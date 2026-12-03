@@ -34,3 +34,7 @@ touches.
 - Node from `.nvmrc`, pnpm from `packageManager` in `package.json` (run
   `corepack enable` once).
 - `pnpm install`, then `pnpm verify` or `pnpm test`.
+- oxfmt formats the whole repo from the root (`.oxfmtrc.json`, 120 columns).
+  Run `pnpm format` before committing; `pnpm verify` starts with
+  `pnpm format:check` and fails on any unformatted file. Generated files and
+  the hand-aligned `packages/training/fixtures/*.json` are ignored.
