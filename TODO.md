@@ -36,13 +36,15 @@ commit. Local `main` is several commits ahead.
 
 ### RFCs 0001 to 0007
 
-- [ ] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
-- [ ] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
+- [x] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
+- [x] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
+- [ ] 🙋 Agree RFCs 0001 to 0009 (all proposed), or ask a thread to change
+      them.
 
 ### RFCs for decisions already made
 
-- [ ] 🤖 0008 Instant (budgets and rules).
-- [ ] 🤖 0009 Monorepo and codegen.
+- [x] 🤖 0008 Instant (budgets and rules).
+- [x] 🤖 0009 Monorepo and codegen.
 - [ ] 🤖 Supabase for Postgres.
 - [ ] 🤖 Supabase Auth as the OAuth 2.1 server, WorkOS AuthKit as fallback.
 - [ ] 🤖 Railway for hosting the API.
@@ -209,7 +211,7 @@ cost with no markup, and its DNS works well with Railway.
 
 ### Swift formatting and lint
 
-- [ ] 🤖 RFC choosing swift-format or SwiftFormat.
+- [x] 🤖 RFC choosing swift-format or SwiftFormat (RFC 0004: swift-format).
 - [ ] 🤖 The formatter inside `pnpm verify` and the edit hook.
 - [ ] 🤖 SwiftLint with opt-in rules named one by one, all errors.
 - [ ] 🤖 Rule in `AGENTS.md`: any new language gets its formatter in `verify`.

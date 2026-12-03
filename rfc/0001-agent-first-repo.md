@@ -1,0 +1,125 @@
+# RFC 0001: Agent-first repository
+
+## Summary
+
+Topset is built mostly by coding agents and reviewed by one maintainer who reads TypeScript but not Swift. An agent-first repository is one where the cheapest way for an agent to make a change is also the correct way, and where a wrong change fails before anyone reviews it. In this repository that matters more than usual: on the Swift side, a reviewer cannot catch a mistake by reading the diff, so whatever the checks do not catch reaches the phone.
+
+This RFC orders the ways of making mistakes fail by how deterministic they are, the same order for both languages. Architecture comes first, then types, lint rules, tests, and runtime verification. Prose instructions come last, for judgment calls only. Most of the effort goes into the bottom layers, because they fail the build, run earliest, and cannot be skipped. Every correction that has to be made twice is pushed down to the lowest layer that can catch it. RFCs 0002 to 0007 design each layer for Swift and TypeScript; 0008 and 0009 add the two rules specific to this product and this repository.
+
+## Problem
+
+Coding agents act on three inputs: the files they open, the nearest existing example, and the feedback their tools return. A convention that is not part of one of those inputs is not reliably followed.
+
+Instructions in context files are model context, not constraints. Compliance is not guaranteed, and adherence drops as files grow [[10]](#sources). In a controlled study across several agents, context files did not generally raise task success while raising inference cost by over 20% [[6]](#sources). Static analysis results shown outside the normal workflow go unused, and warnings get ignored [[4]](#sources). Agents also replicate whatever patterns already exist, including poor ones, so every unenforced convention drifts further with each change [[8]](#sources).
+
+Three facts about this repository raise the stakes.
+
+### Review cannot catch Swift mistakes
+
+Code review is the usual last line of defence. Here, roughly half the code will be Swift, a language the reviewer does not read. A force unwrap that crashes on an empty workout, a write on the wrong thread, or a screen that blocks on the network all look plausible to someone who does not know the language. For the Swift half of the repository, the checks are the review.
+
+### Models write Swift less reliably than TypeScript
+
+Benchmarks of code generation consistently score JavaScript and TypeScript among the strongest languages [[12]](#sources). A Swift-specific benchmark of 44 code models found that scores dropped on problems that need Swift's own features, and that only 5 of the 44 stayed within two points of their Python score [[11]](#sources). The benchmark is small and the gap varies by model, but its direction is consistent: an agent writing Swift needs more feedback, not less.
+
+### Two toolchains, two machines
+
+TypeScript builds and tests anywhere. The iPhone app builds only on a Mac with Xcode, and cloud agents run on Linux. A rule that is only checked on a Mac is not checked for a change a cloud agent makes, unless continuous integration (CI) runs it. The definition of done has to name one command that means the same thing wherever it runs, and say which of its steps a Mac must finish.
+
+## Goals
+
+1. **Mistakes fail before review.** Every convention is enforced by a check at the lowest layer of the pyramid that can express it, in both languages. Only judgment calls are left to prose.
+2. **One command defines done.** A change is finished when `pnpm verify` passes with no errors and no warnings. On Linux it runs every TypeScript step and the Swift targets that build on Linux; on a Mac or in macOS CI it also builds and tests the app. A pull request merges only when both are green.
+3. **Feedback arrives during the edit.** Checks report on an edited file within seconds, so a mistake is fixed in the same step that made it.
+4. **Checks cannot be switched off from the code.** There are no disable comments in either language, no TypeScript `@ts-` directives or assertions other than `as const`, and no Swift force operators or unchecked concurrency escapes. Every exception is a named override in one config file.
+5. **Repeated mistakes stop repeating.** A mistake corrected twice gets a check that fails on it, so the prose layer shrinks over time.
+
+## The priority pyramid
+
+![Priority pyramid: architecture at the base, then types, lint rules, tests, runtime verification, and prose at the top. Each layer names its TypeScript and Swift tools.](assets/0001-pyramid.svg)
+
+The layers are ordered by how deterministic they are. A lower layer fails earlier, cannot be ignored, and costs less per check. Issues caught at compile time are far more often judged real problems than issues reported later on checked-in code (74% against 21% in one large-scale study), and checks only change behaviour when they block [[4]](#sources). Feedback inside the edit loop measurably improves agent results [[1]](#sources) [[2]](#sources) [[3]](#sources), while prose instructions on their own do not [[6]](#sources) [[7]](#sources).
+
+The rule that follows: solve a problem at the lowest layer that can express it. Move up only when the layer below cannot.
+
+The two languages do not have the same strengths, and the pyramid uses that. Swift's compiler enforces module boundaries, exhaustive `switch` statements, unused values and data-race safety on its own, so on the Swift side more rules live in the bottom two layers and fewer need lint. TypeScript's types are erased at runtime and its module system lets any file import any other, so on that side lint carries more of the load.
+
+### 1. Architecture
+
+An agent sees only the files it opens and takes the shortest path that compiles, so the shortest path has to be the right one. Architecture gives every kind of module one home and fixes which code may import which. In Swift that is enforced by the compiler, because each layer is a separate module that can only import what its manifest lists. In TypeScript it is enforced by lint. Structure that is not checked erodes through small, reasonable-looking changes, and agents speed that up by repeating what they see [[5]](#sources) [[8]](#sources).
+
+Design: [RFC 0002: Architecture](0002-architecture.md).
+
+### 2. Types
+
+The compiler is the earliest and most trusted check, but only while nothing can tell it to stop checking. TypeScript's `any`, `as` and `@ts-ignore`, and Swift's `!`, `try!`, `as!` and `@unchecked Sendable`, each silence the compiler without proving anything, and an agent under pressure to pass a build will use whichever escape is available. This layer turns every check on, closes those escapes, and parses every value from outside the program at the boundary where it enters.
+
+Design: [RFC 0003: Types](0003-types.md).
+
+### 3. Lint rules
+
+Lint covers every convention the type system cannot express. A linter that rejects bad edits measurably improves agent results, and its error message acts as the instruction, so every message names the fix [[1]](#sources) [[2]](#sources). Rules are errors, never warnings, and each one lands with every existing violation fixed, because warnings are ignored and existing code gets copied [[4]](#sources).
+
+Design: [RFC 0004: Lint](0004-lint.md).
+
+### 4. Tests
+
+Tests cover what types and lint cannot see: behaviour, data integrity and agreement between the two languages. Feedback from tests lets models repair most of the incorrect programs they produce [[3]](#sources). The training math exists in both languages, so the same fixture files run in both, and a disagreement fails the build.
+
+Design: [RFC 0005: Tests](0005-tests.md).
+
+### 5. Runtime verification
+
+Static checks cannot show that a screen renders, that dark mode is legible, or that an MCP tool answers a real client. Agents have been observed declaring features finished without running them end to end, and giving them a way to drive the product fixed it [[9]](#sources). This layer opens every screen of the app and calls every tool of the API on every change, and keeps screenshots as evidence a reviewer who does not read Swift can check.
+
+Design: [RFC 0006: Runtime verification](0006-runtime-verification.md).
+
+### 6. Prose
+
+Some rules are judgment calls no tool can check, and those go in short `AGENTS.md` files next to the code they govern. Overviews of the repository do not improve results and add cost [[6]](#sources) [[7]](#sources). Nothing fails when an agent skips a prose rule, so a rule lives here only when no lower layer can express it.
+
+Design: [RFC 0007: Prose](0007-prose.md).
+
+### Two cross-cutting rules
+
+Two decisions cut across every layer and get their own RFCs. [RFC 0008: Instant](0008-instant.md) makes "every tap feels immediate" a property of the structure and a set of budgets that fail the build. [RFC 0009: Monorepo and codegen](0009-monorepo-and-codegen.md) keeps the two languages in one repository and generates every type that would otherwise be copied by hand from one to the other.
+
+## Research
+
+### Sources
+
+1. [Yang et al. 2024, SWE-agent](https://arxiv.org/abs/2405.15793). Peer-reviewed (NeurIPS). A linter that rejects invalid edits raised SWE-bench Lite resolution from 15.0% to 18.0%.
+2. [Blyth et al. 2025](https://arxiv.org/abs/2508.14419). Preprint. Iterative static analysis feedback cut security issues from over 40% to 13% and readability issues from over 80% to 11%.
+3. [Dolcetti et al. 2024](https://arxiv.org/abs/2412.14841). Preprint. Test and static analysis feedback let models repair 62% of incorrect programs and 89% of reported vulnerabilities.
+4. [Sadowski et al. 2018, Lessons from building static analysis tools at Google](https://research.google/pubs/lessons-from-building-static-analysis-tools-at-google/). Peer-reviewed (CACM), industry. Build-time checks need no effective false positives; warnings are ignored; 74% of compile-time issues judged real against 21% in checked-in code.
+5. [Li et al. 2021, Understanding architecture erosion](https://arxiv.org/abs/2103.11392). Preprint, practitioner study. Erosion is mostly detected through symptoms, with few dedicated tools.
+6. [Gloaguen et al. 2026](https://arxiv.org/abs/2602.11988). Peer-reviewed (ICLR). Context files did not generally raise success and added over 20% cost.
+7. [Khatri 2026](https://arxiv.org/html/2607.27250v1). Preprint, small sample. No measurable change in correctness across context strategies over 288 runs.
+8. [Lopopolo 2026, Harness engineering (OpenAI)](https://openai.com/index/harness-engineering/). Industry report, self-reported. Layered architecture enforced by custom linters and structural tests; agents replicate existing patterns.
+9. [Young 2025, Effective harnesses for long-running agents (Anthropic)](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents). Industry report. Agents marked features done without end-to-end testing; giving them browser automation fixed it.
+10. [Claude Code memory](https://code.claude.com/docs/en/memory). Official docs. Context files are not enforced; keep each under 200 lines.
+11. [MacPaw Research 2025, SwiftEval](https://arxiv.org/abs/2505.24324). Peer-reviewed workshop paper (FORGE at ICSE). 28 hand-written Swift problems across 44 code models; scores drop on Swift-specific features, and only 5 of 44 stay within two points of Python.
+12. [Cassano et al. 2022, MultiPL-E](https://arxiv.org/abs/2208.08227). Peer-reviewed (TSE). JavaScript and TypeScript scores are consistently high and sometimes exceed Python.
+
+Source 11 was read through its abstract and project page; its benchmark is small and its comparison is to Python, not TypeScript, so it is used for direction only. Industry throughput figures in source 8 are self-reported and are not used.
+
+### What we learned
+
+1. Feedback in the edit loop improves agent output; instructions alone do not measurably help [1] [2] [3] [6] [7].
+2. A check only works if it is actionable, early, and blocking, with near-zero false positives [4].
+3. Existing code is part of the prompt, so a rule lands together with the cleanup of every violation [4] [8].
+4. Architecture has to be checked mechanically to survive [5] [8].
+5. Static checks are not verification of rendered behaviour [9].
+6. Models are measurably weaker in Swift than in TypeScript [11] [12]. This RFC goes further than the sources in concluding that the Swift side needs stricter checks than the TypeScript side, not the same ones, because its reviewer cannot make up the difference.
+
+## Alternatives considered
+
+- **Prose-only conventions in a long `AGENTS.md`.** Cheapest to write. Rejected because nothing fails when an agent ignores it, and controlled studies found no success gain at higher cost.
+- **One rule set per language, each designed on its own.** Each side would follow its community's defaults. Rejected because a maintainer working across both would learn two philosophies, and agents moving between the two halves would carry habits across. The layers are shared; the tools differ.
+- **Rely on review for Swift and on checks only for TypeScript.** Matches how most teams split work by expertise. Rejected because the one reviewer cannot review Swift.
+
+## Tradeoffs and risks
+
+- **Strict rules add friction to small changes.** Mitigated by error messages that state the fix.
+- **False positives erode trust in checks.** Mature programs disable checks above 10% effective false positives [4]. A rule that misfires gets a narrower selector or a named override in the same change.
+- **The Mac is a bottleneck.** Some checks cannot run on Linux. A cloud agent's Swift change is proven only when macOS CI finishes. If that feedback is too slow to be useful, the fix is to move more code into targets that build on Linux, not to weaken the check.

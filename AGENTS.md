@@ -22,6 +22,9 @@ touches.
 - Pounds only, `load × reps @ RPE`, in anything a user reads.
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.
+- Write an RFC in `rfc/` before adding a dependency, a folder, a Swift target
+  or a step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says
+  how.
 
 ## Layout
 
