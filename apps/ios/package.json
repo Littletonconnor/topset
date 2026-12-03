@@ -1,0 +1,11 @@
+{
+  "name": "@topset/ios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Topset iPhone app. Turborepo runs its verify step like any other package; it builds with Xcode, not Node.",
+  "scripts": {
+    "build": "scripts/xcode.sh build",
+    "test": "scripts/xcode.sh test",
+    "verify": "scripts/xcode.sh test && scripts/xcode.sh build"
+  }
+}

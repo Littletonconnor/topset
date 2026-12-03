@@ -27,7 +27,8 @@ touches.
 - `packages/training/`: the training math (e1RM, volume, readiness,
   progression). Pure TypeScript, shared JSON fixtures. Read its `AGENTS.md`.
 - `packages/catalog/`: the 332-exercise seed catalog.
-- `apps/`: the iOS app and the API go here; neither exists yet.
+- `apps/ios/`: the iPhone app (SwiftUI, SwiftData). Read its `AGENTS.md`.
+- `apps/api/`: the API and MCP server go here; it does not exist yet.
 
 ## Tooling
 

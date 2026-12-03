@@ -1,0 +1,40 @@
+import Foundation
+import Store
+import SwiftData
+import SwiftUI
+
+/// The app's one window: opens the on-device database and shows the tabs.
+/// Kept here rather than in the app target so the entry point stays one line
+/// and everything it does is built and tested with the package.
+public struct AppScene: Scene {
+    private let container: ModelContainer
+    private let version: String
+
+    /// - Parameter bundle: where the version shown in Settings comes from.
+    public init(bundle: Bundle = .main) {
+        do {
+            container = try TopsetStore.makeContainer()
+        } catch {
+            // Without its database the app can do nothing useful, and a crash
+            // report with the cause beats a blank screen.
+            fatalError("Could not open the Topset database: \(error)")
+        }
+        version = bundle.versionDescription
+    }
+
+    public var body: some Scene {
+        WindowGroup {
+            RootView(version: version)
+        }
+        .modelContainer(container)
+    }
+}
+
+extension Bundle {
+    /// "0.1 (1)": the marketing version and the build number.
+    var versionDescription: String {
+        let version = object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let build = object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(version) (\(build))"
+    }
+}
