@@ -201,14 +201,6 @@ cost with no markup, and its DNS works well with Railway.
 - [ ] 🙋 Turn on Developer Mode on your iPhone and sign in to Xcode with your
       Apple ID (free is enough for your own phone; re-sign weekly).
 
-### iOS shell
-
-- [ ] 🤖 `apps/ios` with a thin Xcode project and `Packages/TopsetKit`, one
-      target per layer and feature.
-- [ ] 🤖 Swift 6 strict concurrency, warnings as errors.
-- [ ] 🤖 `pnpm ios:build` and `pnpm ios:test`.
-- [ ] 🤖 `apps/ios/AGENTS.md`.
-
 ### Swift formatting and lint
 
 - [x] 🤖 RFC choosing swift-format or SwiftFormat (RFC 0004: swift-format).
@@ -393,6 +385,14 @@ cost with no markup, and its DNS works well with Railway.
       no AI change (3 Dec).
 - [x] Technical defaults: slugs as ids, stable day and slot keys, and undo
       makes a new version (3 Dec).
+
+### iOS shell
+
+- [x] `apps/ios` with a thin Xcode project and `Packages/TopsetKit`, one
+      target per layer and feature.
+- [x] Swift 6 strict concurrency, warnings as errors.
+- [x] `pnpm ios:build` and `pnpm ios:test`.
+- [x] `apps/ios/AGENTS.md`.
 
 ### Training math
 

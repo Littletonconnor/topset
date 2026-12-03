@@ -34,7 +34,8 @@ touches.
 - `packages/schema/`: the Zod contract for every entity and MCP tool;
   `pnpm gen` writes `openapi.json` and `mcp-tools.json` from it. Read its
   `AGENTS.md`.
-- `apps/`: the iOS app and the API go here; neither exists yet.
+- `apps/ios/`: the iPhone app (SwiftUI, SwiftData). Read its `AGENTS.md`.
+- `apps/api/`: the API and MCP server go here; it does not exist yet.
 
 ## Tooling
 
