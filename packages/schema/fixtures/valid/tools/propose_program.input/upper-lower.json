@@ -1,0 +1,123 @@
+{
+  "program": {
+    "name": "Upper/Lower Hypertrophy",
+    "goal": "muscle",
+    "weeks": 8,
+    "start_on": "2026-11-16",
+    "deload": {
+      "weeks": [6],
+      "sets_delta": -1,
+      "load_pct": 0
+    },
+    "progression": {
+      "kind": "double",
+      "miss_limit": 2,
+      "miss_action": "hold"
+    },
+    "days": [
+      {
+        "name": "Legs A",
+        "weekday": "mon",
+        "prescriptions": [
+          {
+            "exercise_id": "back-squat",
+            "sets": 3,
+            "reps": {
+              "min": 5,
+              "max": 7
+            },
+            "target": {
+              "kind": "load",
+              "load_lb": 305
+            },
+            "rpe": {
+              "min": 8,
+              "max": 8
+            },
+            "scheme": "top_backoff",
+            "backoff_pct": 10,
+            "rest_s": 180
+          },
+          {
+            "exercise_id": "romanian-deadlift",
+            "sets": 3,
+            "reps": {
+              "min": 8,
+              "max": 10
+            },
+            "target": {
+              "kind": "load",
+              "load_lb": 245
+            },
+            "rpe": {
+              "min": 7,
+              "max": 8
+            }
+          }
+        ]
+      },
+      {
+        "name": "Push A",
+        "weekday": "wed",
+        "prescriptions": [
+          {
+            "exercise_id": "barbell-bench-press",
+            "sets": 3,
+            "reps": {
+              "min": 6,
+              "max": 8
+            },
+            "target": {
+              "kind": "load",
+              "load_lb": 180
+            },
+            "rpe": {
+              "min": 8,
+              "max": 8
+            },
+            "rest_s": 150
+          },
+          {
+            "exercise_id": "incline-dumbbell-bench-press",
+            "sets": 3,
+            "reps": {
+              "min": 8,
+              "max": 10
+            },
+            "target": {
+              "kind": "load",
+              "load_lb": 60
+            }
+          },
+          {
+            "exercise_id": "cable-fly",
+            "sets": 3,
+            "reps": {
+              "min": 12,
+              "max": 15
+            },
+            "target": {
+              "kind": "load",
+              "load_lb": 30
+            },
+            "rest_s": 60
+          },
+          {
+            "exercise_id": "overhead-cable-triceps-extension",
+            "sets": 3,
+            "reps": {
+              "min": 10,
+              "max": 12
+            },
+            "target": {
+              "kind": "load",
+              "load_lb": 50
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "reason": "4 days to fit Mon/Wed/Thu/Sat, 10–14 hard sets per muscle, no overhead barbell work for the left shoulder.",
+  "idempotency_key": "build-ulh-2026-11-02"
+}

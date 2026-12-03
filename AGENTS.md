@@ -18,6 +18,7 @@ touches.
 - Never hand-edit a generated file, because the next generate erases it.
   `packages/catalog/exercises.json` and `exercises.csv` come from
   `packages/catalog/build.py`.
+  `packages/schema/openapi.json` and `mcp-tools.json` come from `pnpm gen`.
 - Pounds only, `load × reps @ RPE`, in anything a user reads.
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.
@@ -27,6 +28,9 @@ touches.
 - `packages/training/`: the training math (e1RM, volume, readiness,
   progression). Pure TypeScript, shared JSON fixtures. Read its `AGENTS.md`.
 - `packages/catalog/`: the 332-exercise seed catalog.
+- `packages/schema/`: the Zod contract for every entity and MCP tool;
+  `pnpm gen` writes `openapi.json` and `mcp-tools.json` from it. Read its
+  `AGENTS.md`.
 - `apps/ios/`: the iPhone app (SwiftUI, SwiftData). Read its `AGENTS.md`.
 - `apps/api/`: the API and MCP server go here; it does not exist yet.
 

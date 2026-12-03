@@ -6,6 +6,8 @@
     "test": "turbo run test",
     "ios:build": "pnpm --filter @topset/ios build",
     "ios:test": "pnpm --filter @topset/ios test",
+    "gen": "turbo run gen",
+    "gen:check": "turbo run gen:check",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },

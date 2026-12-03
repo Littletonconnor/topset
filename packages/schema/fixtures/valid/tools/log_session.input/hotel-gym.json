@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-29",
+  "name": "Hotel gym",
+  "duration_min": 35,
+  "exercises": [
+    {
+      "exercise_id": "goblet-squat",
+      "sets": [
+        {
+          "load_lb": 70,
+          "reps": 10
+        },
+        {
+          "load_lb": 70,
+          "reps": 10
+        },
+        {
+          "load_lb": 70,
+          "reps": 10
+        },
+        {
+          "load_lb": 70,
+          "reps": 10,
+          "rpe": 8
+        }
+      ]
+    },
+    {
+      "exercise_id": "push-up",
+      "sets": [
+        {
+          "reps": 15
+        },
+        {
+          "reps": 15
+        },
+        {
+          "reps": 12
+        }
+      ]
+    }
+  ],
+  "reason": "Logged from chat: hotel workout on Sunday.",
+  "idempotency_key": "log-hotel-2026-11-29"
+}

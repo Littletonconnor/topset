@@ -1,0 +1,96 @@
+{
+  "why": "At most 20 changes per proposal.",
+  "input": {
+    "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+    "base_version": 4,
+    "changes": [
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      },
+      {
+        "op": "set_weeks",
+        "weeks": 8
+      }
+    ],
+    "title": "Too much",
+    "reason": "Restructuring the whole block.",
+    "idempotency_key": "k2"
+  }
+}

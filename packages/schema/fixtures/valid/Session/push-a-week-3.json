@@ -1,0 +1,177 @@
+{
+  "id": "ses_01JEB2W9K1C4F8T0V3M6Q7Z2HD",
+  "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+  "created_at": "2026-12-02T19:02:11Z",
+  "created_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "updated_at": "2026-12-02T19:02:11Z",
+  "updated_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "rev": 1,
+  "deleted_at": null,
+  "name": "Push A",
+  "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+  "version_id": "ver_01JD3M8R5T7V9X1Z3B5D7F9H1K",
+  "day_key": "push-a",
+  "week": 3,
+  "status": "completed",
+  "local_date": "2026-12-02",
+  "tz": "America/Chicago",
+  "started_at": "2026-12-02T18:04:00Z",
+  "ended_at": "2026-12-02T19:02:00Z",
+  "paused_s": 0,
+  "source": "app",
+  "adjustment_id": null,
+  "readiness": {
+    "band": "yellow",
+    "score": 64
+  },
+  "bodyweight_lb": 182,
+  "note": "Left shoulder fine on incline.",
+  "health_workout_id": null,
+  "exercises": [
+    {
+      "id": "sex_01JEB2W9K1C4F8T0V3M6Q7Z2HE",
+      "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+      "created_at": "2026-12-02T19:02:11Z",
+      "created_by": {
+        "kind": "user",
+        "connection_id": null,
+        "name": "You"
+      },
+      "updated_at": "2026-12-02T19:02:11Z",
+      "updated_by": {
+        "kind": "user",
+        "connection_id": null,
+        "name": "You"
+      },
+      "rev": 1,
+      "deleted_at": null,
+      "exercise_id": "barbell-bench-press",
+      "slot_key": "push-a.1",
+      "position": 1,
+      "superset": null,
+      "prescribed": {
+        "sets": 3,
+        "reps": {
+          "min": 6,
+          "max": 8
+        },
+        "load_lb": 185,
+        "rpe": {
+          "min": 8,
+          "max": 8
+        },
+        "display": "3 × 6–8 @ 8 · 185 lb"
+      },
+      "note": null,
+      "sets": [
+        {
+          "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z21A",
+          "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+          "created_at": "2026-12-02T18:08:00Z",
+          "created_by": {
+            "kind": "user",
+            "connection_id": null,
+            "name": "You"
+          },
+          "updated_at": "2026-12-02T18:08:00Z",
+          "updated_by": {
+            "kind": "user",
+            "connection_id": null,
+            "name": "You"
+          },
+          "rev": 1,
+          "deleted_at": null,
+          "position": 1,
+          "type": "warmup",
+          "amrap": false,
+          "load_lb": 95,
+          "reps": 10,
+          "side": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rpe": null,
+          "completed_at": "2026-12-02T18:08:00Z",
+          "logged_via": "row",
+          "planned": null,
+          "edit_count": 0
+        },
+        {
+          "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z22B",
+          "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+          "created_at": "2026-12-02T18:14:00Z",
+          "created_by": {
+            "kind": "user",
+            "connection_id": null,
+            "name": "You"
+          },
+          "updated_at": "2026-12-02T18:14:00Z",
+          "updated_by": {
+            "kind": "user",
+            "connection_id": null,
+            "name": "You"
+          },
+          "rev": 1,
+          "deleted_at": null,
+          "position": 2,
+          "type": "working",
+          "amrap": false,
+          "load_lb": 185,
+          "reps": 8,
+          "side": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rpe": 8,
+          "completed_at": "2026-12-02T18:14:00Z",
+          "logged_via": "row",
+          "planned": {
+            "load_lb": 185,
+            "reps": 8
+          },
+          "edit_count": 0
+        },
+        {
+          "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z23B",
+          "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+          "created_at": "2026-12-02T18:18:00Z",
+          "created_by": {
+            "kind": "user",
+            "connection_id": null,
+            "name": "You"
+          },
+          "updated_at": "2026-12-02T18:18:00Z",
+          "updated_by": {
+            "kind": "user",
+            "connection_id": null,
+            "name": "You"
+          },
+          "rev": 1,
+          "deleted_at": null,
+          "position": 3,
+          "type": "working",
+          "amrap": false,
+          "load_lb": 185,
+          "reps": 8,
+          "side": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rpe": 9,
+          "completed_at": "2026-12-02T18:18:00Z",
+          "logged_via": "row",
+          "planned": {
+            "load_lb": 185,
+            "reps": 8
+          },
+          "edit_count": 0
+        }
+      ]
+    }
+  ]
+}

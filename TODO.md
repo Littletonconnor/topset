@@ -75,19 +75,6 @@ commit. Local `main` is several commits ahead.
 No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
 12-week program for Connor and reads it back.**
 
-### Schema: entities
-
-- [ ] 🤖 `packages/schema` with Zod schemas for every entity on the Data & MCP
-      contracts page.
-- [ ] 🤖 Typed ids (`SessionID`, `ProgramID`, …).
-- [ ] 🤖 Fixtures that parse, and fixtures that must fail.
-
-### Schema: codegen
-
-- [ ] 🤖 `pnpm gen` writes `openapi.json` and the MCP tool input and output
-      JSON Schemas.
-- [ ] 🤖 `pnpm gen:check` inside `verify`.
-
 ### Local Postgres
 
 - [ ] 🙋 Install Docker Desktop on the Mac.
@@ -421,6 +408,14 @@ cost with no markup, and its DNS works well with Railway.
 ### Formatting
 
 - [x] oxfmt inside `pnpm verify`.
+
+### Schema
+
+- [x] `packages/schema`: Zod schemas for every entity on the Data & MCP
+      contracts page and all 18 MCP tools, typed ids, fixtures that parse and
+      fixtures that must fail.
+- [x] `pnpm gen` writes `openapi.json` and `mcp-tools.json`; `gen:check`
+      runs inside `verify`.
 
 ### Roadmap
 

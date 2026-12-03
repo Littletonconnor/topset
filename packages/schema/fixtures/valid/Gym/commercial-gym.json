@@ -1,0 +1,39 @@
+{
+  "id": "gym_01JBX0B2C3D4E5F6G7H8J9K0MN",
+  "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+  "created_at": "2026-12-02T19:02:11Z",
+  "created_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "updated_at": "2026-12-02T19:02:11Z",
+  "updated_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "rev": 1,
+  "deleted_at": null,
+  "name": "Commercial gym",
+  "is_default": true,
+  "bar_lb": 45,
+  "plates_lb": [45, 35, 25, 10, 5, 2.5, 1.25],
+  "dumbbells": {
+    "min_lb": 5,
+    "max_lb": 100,
+    "step_lb": 5
+  },
+  "machine_step_lb": 5,
+  "equipment": [
+    "barbell",
+    "dumbbell",
+    "cable",
+    "machine",
+    "bench",
+    "squat_rack",
+    "smith_machine",
+    "pullup_bar",
+    "landmine"
+  ]
+}

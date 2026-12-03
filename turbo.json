@@ -6,6 +6,10 @@
     },
     "test": {
       "dependsOn": ["^verify"]
-    }
+    },
+    "gen": {
+      "cache": false
+    },
+    "gen:check": {}
   }
 }
