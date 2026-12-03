@@ -1,183 +1,415 @@
 # Topset roadmap
 
-What is left to build, in the order to build it. The goal is an app Connor uses
-for his own training: one user to start, but with real accounts and per-user
-data from day one so more people can join later without a rewrite.
+What is left to build, in order, toward an app Connor uses for his own
+training: one user to start, with real accounts and per-user data from day one
+so more people can join later without a rewrite.
 
-Each milestone ends with a check you can actually run. Tick items off as they
-land, and keep this file short: when a milestone is done, collapse it to one
-line under "Done".
+## How to use this file
 
-**Who does what**
-
-- 🙋 **Connor**: needs your accounts, your money, your phone, or your call.
-- 🤖 **Thread**: an agent thread can do it on its own. Each 🤖 item is roughly
-  one thread.
-
-Sources: the Topset design canvas (Repo, Data & MCP contracts, Onboarding,
-Progress reports pages) and the Foundations doc. Where this file and the canvas
-disagree on what is decided, the canvas wins; update this file.
-
-## Done
-
-- Design: screens, onboarding, settings, MCP contracts, voice, progress
-  reports (canvas).
-- `packages/training`: e1RM, volume, readiness, progression, with shared JSON
-  fixtures (136 tests). Dumbbell tonnage counts one hand, as logged (settled
-  3 Dec).
-- `packages/catalog`: the 332-exercise seed catalog, regenerated and checked by
-  `verify`.
-- Monorepo: pnpm workspaces, Turborepo, `pnpm verify`, Node 24 via `.nvmrc`.
-- Formatting: oxfmt for TypeScript, JSON and Markdown, inside `pnpm verify`.
-
-## Decisions waiting on Connor
-
-These block nothing today, but each one changes what a later thread builds.
-
-- [ ] 🙋 **Progress reports: the three calls on the orange note** (canvas,
-      Progress reports page). Until these are confirmed, the report tools stay
-      out of the API.
-  - Reports send no notification of their own; they wait on Home.
-  - Topset never starts a check-in; you run the prompt in Claude or schedule
-    it there.
-  - Every finished week shows its numbers and charts even with no AI.
-- [ ] 🙋 **Onboarding: are goal and experience the only required answers?**
-      Everything else (schedule, gym, progression, Health, notifications, AI,
-      import, first program) is skippable today.
-- [ ] 🙋 **API hosting: Fly.io or Railway.** Foundations lists both. Needed
-      before milestone 2 deploys.
-- [ ] 🙋 **The MCP address.** The design uses `mcp.topset.app/v1`. Buy the
-      domain you want, or pick another.
+- Every task is a checkbox. Tick it when it lands.
+- Each section is one small chunk of work, about one thread or one sitting.
+- When every box in a section is ticked, move the whole section below the
+  divider at the bottom, under **Done**.
+- 🙋 means Connor has to do it (accounts, money, his phone, a decision).
+  🤖 means an agent thread can do it alone.
+- Sections are in the order to do them. A milestone ends with a check you can
+  run yourself.
+- Where this file and the design canvas disagree on what is decided, the canvas
+  wins; fix this file.
 
 ## Milestone 1: Repo foundations
 
-Make the repo safe for agents to work in before the apps arrive.
+### Push the repo to GitHub
 
-- [ ] 🙋 **Put the repo on GitHub.** Create the private `topset` repo and push
-      `main` (or [connect GitHub](https://claude.ai/connect-github) so a thread
-      can). Everything with CI waits on this.
-- [ ] 🤖 **CI, Linux job.** GitHub Actions running `pnpm verify` on every PR.
-      The macOS job comes in milestone 3, when there is Swift to build.
-- [ ] 🤖 **`rfc/`.** Port the seven patternbook RFCs (0001 to 0007) for Swift
-      and TypeScript, add 0008 Instant and 0009 Monorepo and codegen, and
-      `rfc/AGENTS.md`. Short RFCs for the decided Supabase and Supabase Auth
-      choices.
-- [ ] 🤖 **Agent tooling.**
-  - `.claude/settings.json` hooks: check each edited file, run `verify`
-    before stopping, block hand edits to generated files.
-  - `pnpm check <file>`: lint, types and related tests for one file.
-  - `pnpm check:agents`: guides under 150 lines, no dead paths or commands,
-    no shouting, `CLAUDE.md` only imports `AGENTS.md`. Runs inside `verify`.
-  - `.mcp.json` with XcodeBuildMCP now, and the local Topset MCP server once
-    it exists.
-- [ ] 🤖 **Oxlint** with every rule named at error, and the strict TypeScript
-      flags from RFC 0003 (`noUncheckedIndexedAccess`,
-      `exactOptionalPropertyTypes`) across packages.
-- [ ] 🤖 **Structure check** (`scripts/`): every kind of file in its one home,
-      imports only point down a layer.
+The GitHub repo `Littletonconnor/topset` exists but only has the first
+commit. Local `main` is several commits ahead.
 
-## Milestone 2: Contracts, API and MCP server
+- [ ] 🙋 Push `main` (`git push -u origin main`), or tell a thread to.
+- [ ] 🙋 Confirm the repo is private.
 
-No app yet. **Done when Claude, connected to the deployed server, writes a
+### CI on Linux
+
+- [ ] 🤖 GitHub Actions workflow that runs `pnpm verify` on every pull request
+      and on `main`.
+- [ ] 🤖 Node from `.nvmrc`, pnpm from `packageManager`, Turborepo cache.
+- [ ] 🤖 Python 3 available for the catalog check.
+
+### RFCs 0001 to 0007
+
+- [ ] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
+- [ ] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
+
+### RFCs for decisions already made
+
+- [ ] 🤖 0008 Instant (budgets and rules).
+- [ ] 🤖 0009 Monorepo and codegen.
+- [ ] 🤖 Supabase for Postgres.
+- [ ] 🤖 Supabase Auth as the OAuth 2.1 server, WorkOS AuthKit as fallback.
+- [ ] 🤖 Railway for hosting the API.
+
+### Agent hooks
+
+- [ ] 🤖 `.claude/settings.json`: run `pnpm check <file>` after each edit.
+- [ ] 🤖 Run `pnpm verify` before an agent stops.
+- [ ] 🤖 Block hand edits to generated files.
+
+### Repo checks
+
+- [ ] 🤖 `pnpm check <file>`: lint, types and related tests for one file.
+- [ ] 🤖 `pnpm check:agents` inside `verify`: guides under 150 lines, no dead
+      paths or commands, no shouting, `CLAUDE.md` only imports `AGENTS.md`.
+
+### Lint and strict types
+
+- [ ] 🤖 Oxlint with every rule named at error, inside `verify`.
+- [ ] 🤖 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` in every
+      package.
+
+### Structure check
+
+- [ ] 🤖 Script in `scripts/` that fails when a file is outside its one home.
+- [ ] 🤖 Fails when an import points up a layer.
+
+## Milestone 2: API and MCP server
+
+No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
 12-week program for Connor and reads it back.**
 
-- [ ] 🤖 **`packages/schema`.** Zod schemas for every entity on the Data & MCP
-      contracts page, typed ids, and `pnpm gen` / `pnpm gen:check` emitting
-      `openapi.json` and the MCP tool input and output JSON Schemas. Swift
-      outputs are added in milestone 3.
-- [ ] 🙋 **Install Docker** on the Mac for local Postgres.
-- [ ] 🙋 **Create the Supabase project** and share the keys with the API's
-      environment (never in the repo).
-- [ ] 🤖 **`apps/api` skeleton.** Hono, Drizzle and migrations, Postgres 17 in
-      Docker, `pnpm dev`, `pnpm db:reset --seed week3`, logs as JSON. Layers:
-      `http/` and `mcp/` call `services/`, only services touch `db/`.
-- [ ] 🤖 **Multi-user from day one.** Every table keyed by user, every service
-      call scoped to the signed-in user, and a test that one user can never read
-      or write another's data.
-- [ ] 🤖 **Auth spike, early.** Supabase Auth as the OAuth 2.1 server (PKCE,
-      scopes, rotating refresh). Prove sign-in works from both Claude and
-      ChatGPT custom connectors before building the rest. WorkOS AuthKit is the
-      fallback if it does not.
-  - [ ] 🙋 Run the connector sign-in yourself in Claude and ChatGPT; it needs
-        your accounts.
-- [ ] 🤖 **The 16 MCP tools**, prompts and resources from the canvas, on the
-      shared service layer: proposals, change log with undo, reasons and
-      idempotency keys on every write, rate limits per connection.
-- [ ] 🤖 **Tool sweep and contract tests.** Every tool and route called over
-      real HTTP against seeded Postgres, output parsed with its schema, refused
-      without its scope, inside its latency budget.
-- [ ] 🤖 **Progress report additions** (after your review above):
-      `save_report`, `list_reports`, `series` on `get_training_summary`, the
-      `block_review` note kind, and the `ui://topset/report` MCP App template.
-      Test the template in Claude and ChatGPT alongside the sign-in spike.
-- [ ] 🤖 **Deploy** the API to the chosen host with a public HTTPS address,
-      deploy on merge to `main`, and a scheduled probe that connects as a test
-      athlete.
-  - [ ] 🙋 Create the hosting account and point the domain at it.
+### Progress reports decisions
+
+The three calls on the orange note on the canvas's Progress reports page.
+
+- [ ] 🙋 Reports send no notification of their own; they wait on Home.
+- [ ] 🙋 Topset never starts a check-in; you run the prompt in Claude or
+      schedule it there.
+- [ ] 🙋 Every finished week shows its numbers and charts even with no AI.
+
+### Schema: entities
+
+- [ ] 🤖 `packages/schema` with Zod schemas for every entity on the Data & MCP
+      contracts page.
+- [ ] 🤖 Typed ids (`SessionID`, `ProgramID`, …).
+- [ ] 🤖 Fixtures that parse, and fixtures that must fail.
+
+### Schema: codegen
+
+- [ ] 🤖 `pnpm gen` writes `openapi.json` and the MCP tool input and output
+      JSON Schemas.
+- [ ] 🤖 `pnpm gen:check` inside `verify`.
+
+### Local Postgres
+
+- [ ] 🙋 Install Docker Desktop on the Mac.
+- [ ] 🤖 Postgres 17 in Docker, `pnpm db:reset --seed week3`.
+
+### API skeleton
+
+- [ ] 🤖 `apps/api` with Hono, Drizzle and the first migration.
+- [ ] 🤖 Layers: `http/` and `mcp/` call `services/`; only services touch `db/`.
+- [ ] 🤖 `pnpm dev` serves the API and MCP server, logs JSON to `.logs/api.log`.
+- [ ] 🤖 `apps/api/AGENTS.md`.
+
+### Per-user data
+
+- [ ] 🤖 Every table keyed by user.
+- [ ] 🤖 Every service call scoped to the signed-in user.
+- [ ] 🤖 A test that one user can never read or write another user's data.
+
+### Supabase project
+
+- [ ] 🙋 Create a Supabase account and a project named `topset`.
+- [ ] 🙋 Put the database URL and keys in a local `.env` (never committed).
+- [ ] 🤖 `.env.example` listing every variable the API needs.
+
+### Auth spike
+
+Prove sign-in works from real AI clients before building every tool.
+
+- [ ] 🤖 Supabase Auth as the OAuth 2.1 server: PKCE, scopes, rotating
+      refresh tokens.
+- [ ] 🤖 One read tool behind it, served over a tunnel.
+- [ ] 🙋 Add it as a custom connector in Claude and sign in.
+- [ ] 🙋 Do the same in ChatGPT.
+- [ ] 🤖 If either fails, switch to WorkOS AuthKit and write down why.
+
+### Railway
+
+The API runs on Railway; the database stays on Supabase.
+
+- [ ] 🙋 Create a Railway account and connect it to GitHub.
+- [ ] 🙋 Create a project from the `topset` repo.
+- [ ] 🤖 Service config for `apps/api`: build and start commands, Node 24,
+      health check route.
+- [ ] 🤖 Environment variables from `.env.example`, set in Railway.
+- [ ] 🤖 Deploy on every merge to `main`.
+- [ ] 🤖 Check the Railway-provided address answers the health check.
+
+### Domain on Cloudflare
+
+The MCP address is `mcp.topset.app/v1`. Cloudflare Registrar sells domains at
+cost with no markup, and its DNS works well with Railway.
+
+- [ ] 🙋 Create a Cloudflare account.
+- [ ] 🙋 Buy `topset.app` in Cloudflare › Domain Registration › Register
+      Domains. If it is taken, pick another and tell a thread to update this
+      file and the canvas.
+- [ ] 🙋 In Railway, open the API service › Settings › Networking › Custom
+      Domain, enter `mcp.topset.app`, and keep the CNAME target and TXT record
+      it shows.
+- [ ] 🙋 In Cloudflare › DNS, add the CNAME `mcp` pointing at the Railway
+      target (proxied), and the TXT record Railway gave you.
+- [ ] 🙋 In Cloudflare › SSL/TLS › Overview, set the mode to **Full** (not
+      Full (strict)).
+- [ ] 🤖 Check `https://mcp.topset.app/v1` answers once Railway shows the
+      domain as verified. If MCP streaming or sign-in misbehaves through the
+      proxy, set the record to DNS only.
+
+### MCP read tools
+
+- [ ] 🤖 `get_athlete`, `get_training_summary`, `get_sessions`,
+      `get_exercise_progress`.
+- [ ] 🤖 `get_readiness`, `get_program`, `search_exercises`, `list_changes`.
+
+### MCP write tools
+
+- [ ] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
+      `propose_session_adjustment`.
+- [ ] 🤖 `log_session`, `add_note`, `withdraw_proposal`, `revert_change`.
+- [ ] 🤖 Every write needs a reason and an idempotency key, lands in the change
+      log, and can be undone.
+- [ ] 🤖 Limits per connection: 60 reads and 10 writes a minute, 20 proposals a
+      day.
+
+### MCP prompts and resources
+
+- [ ] 🤖 The five prompts (Build me a program, Weekly check-in, Debrief, Review
+      my block, Why am I stuck).
+- [ ] 🤖 The four resources (glossary, program schema, exercises, athlete).
+- [ ] 🤖 Server instructions with the voice rules.
+
+### Tool sweep
+
+- [ ] 🤖 Every tool and route called over real HTTP against seeded Postgres.
+- [ ] 🤖 Output parsed with its schema; refused without its scope.
+- [ ] 🤖 Latency budgets: reads p95 ≤ 300 ms, writes p95 ≤ 500 ms.
+
+### Progress report tools
+
+Waits on the Progress reports decisions above.
+
+- [ ] 🤖 `series` option on `get_training_summary`.
+- [ ] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
+- [ ] 🤖 The `ui://topset/report` MCP App template.
+- [ ] 🙋 Check the report draws inside Claude and ChatGPT.
+
+### Production probe
+
+- [ ] 🤖 A scheduled check that connects to `mcp.topset.app` as a test athlete
+      and reads a program.
+
+### Milestone 2 check
+
+- [ ] 🙋 In Claude, ask for a 12-week program. Accept it, then ask Claude to
+      read it back.
 
 ## Milestone 3: iPhone app v0
 
-Today, logging, rest timer, history, programs, and offline sync. **Done when
-Connor logs a real workout on his phone and Claude sees it.**
+**Done when Connor logs a real workout on his phone and Claude sees it.**
 
-- [ ] 🙋 **Xcode 26 on the Mac**, and your iPhone set up for development. A free
-      Apple ID is enough for your own phone (re-sign weekly).
-- [ ] 🤖 **`apps/ios` shell.** Thin Xcode project, `Packages/TopsetKit` with a
-      target per layer and feature, Swift 6 strict concurrency, warnings as
-      errors, the `Screen` enum, deep links.
-- [ ] 🤖 **Swift formatting and lint.** swift-format (or SwiftFormat; decide in
-      an RFC) and SwiftLint with opt-in rules named one by one, wired into
-      `pnpm verify` and the edit hook. Any other language that joins the repo
-      gets its formatter in `verify` the same way.
-- [ ] 🤖 **Swift codegen.** `pnpm gen` also emits the Swift API client
-      (swift-openapi-generator), SwiftData models from the Zod schemas, and
-      `Tokens.swift` from a new `packages/tokens`.
-- [ ] 🤖 **Swift port of the training math**, run against the same JSON
-      fixtures as TypeScript.
-- [ ] 🤖 **CI, macOS job.** Runs when iOS, schema, tokens or training change:
-      build, Swift tests, screen sweep, screenshots on the PR.
-- [ ] 🤖 **Sign in with Apple** and the required onboarding answers.
-- [ ] 🤖 **Logging**: one-tap set, steppers, RPE strip, rest timer, resume after
-      the app is killed, haptics. Held to the log-a-set budget (50 ms).
-- [ ] 🤖 **Home, History, Exercise, Programs**, and reviewing an AI proposal
-      (Accept, Edit, Reject, Undo).
-- [ ] 🤖 **Offline sync**: local writes first, an outbox to the API, no
-      spinners in features.
-- [ ] 🤖 **Screen sweep and perf tests** (`pnpm ios:sweep`, `pnpm ios:perf`,
-      `perf-budgets.json`).
-- [ ] 🙋 **Install on your phone and train with it.** Feel, haptics and speed
-      only your phone can judge.
+### Mac and phone setup
+
+- [ ] 🙋 Install Xcode 26.
+- [ ] 🙋 Turn on Developer Mode on your iPhone and sign in to Xcode with your
+      Apple ID (free is enough for your own phone; re-sign weekly).
+
+### iOS shell
+
+- [ ] 🤖 `apps/ios` with a thin Xcode project and `Packages/TopsetKit`, one
+      target per layer and feature.
+- [ ] 🤖 Swift 6 strict concurrency, warnings as errors.
+- [ ] 🤖 `pnpm ios:build` and `pnpm ios:test`.
+- [ ] 🤖 `apps/ios/AGENTS.md`.
+
+### Swift formatting and lint
+
+- [ ] 🤖 RFC choosing swift-format or SwiftFormat.
+- [ ] 🤖 The formatter inside `pnpm verify` and the edit hook.
+- [ ] 🤖 SwiftLint with opt-in rules named one by one, all errors.
+- [ ] 🤖 Rule in `AGENTS.md`: any new language gets its formatter in `verify`.
+
+### Swift codegen
+
+- [ ] 🤖 `pnpm gen` writes the Swift API client (swift-openapi-generator).
+- [ ] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas.
+- [ ] 🤖 `packages/tokens` and the generated `Tokens.swift`.
+
+### Swift training math
+
+- [ ] 🤖 Port e1RM, volume, readiness and progression to the Training target.
+- [ ] 🤖 Run the same JSON fixtures as TypeScript (`pnpm swift:test`).
+
+### CI on macOS
+
+- [ ] 🤖 A macOS job that runs when iOS, schema, tokens or training change.
+- [ ] 🤖 Build, Swift tests, and screenshots attached to the pull request.
+
+### Sign in and first run
+
+- [ ] 🤖 Sign in with Apple.
+- [ ] 🤖 Onboarding's two required answers: goal and experience.
+- [ ] 🤖 Skip straight to Home after them.
+
+### Logging
+
+- [ ] 🤖 Live workout screen: one-tap set, steppers, RPE strip.
+- [ ] 🤖 Rest timer starts on log, with haptics.
+- [ ] 🤖 Resume after the app is killed.
+- [ ] 🤖 Log-a-set budget (≤ 50 ms) as a performance test.
+
+### Offline sync
+
+- [ ] 🤖 Every tap writes locally first.
+- [ ] 🤖 Outbox that pushes to the API when there is signal.
+- [ ] 🤖 Lint rule: no spinners in features.
+
+### Home, History, Exercise
+
+- [ ] 🤖 Home with today's session and Start.
+- [ ] 🤖 History calendar and past workouts.
+- [ ] 🤖 Exercise screen with the e1RM chart.
+
+### Programs and proposals
+
+- [ ] 🤖 Program screen and editing by hand.
+- [ ] 🤖 Reviewing an AI proposal: Accept, Edit, Reject.
+- [ ] 🤖 Change log with Undo.
+
+### Screen sweep
+
+- [ ] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
+      Apple's accessibility audit.
+- [ ] 🤖 `pnpm ios:perf` and `perf-budgets.json`.
+
+### Milestone 3 check
+
+- [ ] 🙋 Install on your phone and log a real workout.
+- [ ] 🙋 Ask Claude about it.
 
 ## Milestone 4: Health, Live Activity, widgets
 
 **Done when readiness shows on Home from your Watch's HRV and sleep.**
 
-- [ ] 🤖 HealthKit read (HRV, resting HR, sleep, bodyweight) pushed to the API,
-      and strength sessions written back to Health.
-- [ ] 🤖 Rest timer Live Activity (Lock Screen and Dynamic Island).
-- [ ] 🤖 Home Screen, Lock Screen and StandBy widgets.
-- [ ] 🤖 The rest of onboarding (Health and notification primers, connect your
-      AI, first program) and Settings.
+### Apple Health
+
+- [ ] 🤖 Read HRV, resting heart rate, sleep and bodyweight, and send them to
+      the API.
+- [ ] 🤖 Write strength sessions back to Health.
+- [ ] 🤖 Readiness on Home.
+
+### Live Activity
+
+- [ ] 🤖 Rest timer on the Lock Screen and in the Dynamic Island.
+
+### Widgets
+
+- [ ] 🤖 Home Screen widgets.
+- [ ] 🤖 Lock Screen and StandBy widgets.
+
+### Rest of onboarding
+
+- [ ] 🤖 Schedule, gym and progression steps.
+- [ ] 🤖 Health and notification primers.
+- [ ] 🤖 Connect your AI (steps, sign-in, done).
+- [ ] 🤖 First program.
+
+### Settings
+
+- [ ] 🤖 The settings screens from the canvas.
+
+### Milestone 4 check
+
 - [ ] 🙋 Check readiness and the Live Activity on your phone and Watch; neither
       works in the Simulator.
 
 ## Milestone 5: Reports, import, export, TestFlight
 
-The app Connor relies on week to week.
+### Reports in the app
 
-- [ ] 🤖 Progress reports in the app: Week reports from synced stats, check-in
-      and block review cards on Home, Program › Reports.
-- [ ] 🤖 Import from Strong, Hevy and CSV, with undo.
-- [ ] 🤖 Export everything as JSON plus a CSV of sets.
-- [ ] 🤖 Weekly summary notification (off by default).
-- [ ] 🙋 **Apple Developer account** ($99 a year), needed for TestFlight.
+- [ ] 🤖 Week reports from synced stats.
+- [ ] 🤖 Check-in and block review cards on Home.
+- [ ] 🤖 Program › Reports.
+- [ ] 🤖 Weekly summary notification, off by default.
+
+### Import
+
+- [ ] 🤖 Import from Strong, Hevy and CSV.
+- [ ] 🤖 Undo an import.
+
+### Export
+
+- [ ] 🤖 Export everything as JSON.
+- [ ] 🤖 Export sets as CSV.
+
+### TestFlight
+
+- [ ] 🙋 Join the Apple Developer Program ($99 a year).
 - [ ] 🤖 Tagged releases build and upload to TestFlight from CI.
 
 ## Later
 
-- Whoop (server OAuth and webhooks), then Oura, Garmin, Strava.
-- Apple Watch app for logging sets.
-- More AI clients (Gemini, Cursor) with per-app setup steps served from the
-  API.
-- Opening to other people: privacy policy, public sign-up, and billing. Not
-  needed while it is just Connor.
+### Wearables
+
+- [ ] 🤖 Whoop (server OAuth and webhooks).
+- [ ] 🤖 Oura, Garmin, Strava.
+
+### Apple Watch app
+
+- [ ] 🤖 Log sets from the Watch.
+
+### More AI clients
+
+- [ ] 🤖 Gemini and Cursor setup steps, served from the API.
+
+### Opening to other people
+
+- [ ] 🙋 Privacy policy.
+- [ ] 🤖 Public sign-up.
+- [ ] 🙋 Decide on billing.
+
+---
+
+## Done
+
+### Design
+
+- [x] Screens, onboarding, settings, MCP contracts, voice and progress reports
+      on the canvas.
+
+### Decisions
+
+- [x] Onboarding requires only goal and experience; everything else is
+      skippable (3 Dec).
+- [x] The API is hosted on Railway (3 Dec).
+- [x] The MCP address is `mcp.topset.app/v1` (3 Dec).
+- [x] Dumbbell tonnage counts one hand, as logged (3 Dec).
+
+### Training math
+
+- [x] `packages/training`: e1RM, volume, readiness, progression, with shared
+      JSON fixtures (136 tests).
+
+### Exercise catalog
+
+- [x] `packages/catalog`: 332 exercises, regenerated and checked by `verify`.
+
+### Monorepo
+
+- [x] pnpm workspaces, Turborepo, `pnpm verify`, Node 24 via `.nvmrc`.
+
+### Formatting
+
+- [x] oxfmt inside `pnpm verify`.
+
+### Roadmap
+
+- [x] This file.
