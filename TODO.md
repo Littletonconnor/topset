@@ -75,15 +75,6 @@ commit. Local `main` is several commits ahead.
 No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
 12-week program for Connor and reads it back.**
 
-### Progress reports decisions
-
-The three calls on the orange note on the canvas's Progress reports page.
-
-- [ ] 🙋 Reports send no notification of their own; they wait on Home.
-- [ ] 🙋 Topset never starts a check-in; you run the prompt in Claude or
-      schedule it there.
-- [ ] 🙋 Every finished week shows its numbers and charts even with no AI.
-
 ### Schema: entities
 
 - [ ] 🤖 `packages/schema` with Zod schemas for every entity on the Data & MCP
@@ -195,12 +186,11 @@ cost with no markup, and its DNS works well with Railway.
 
 ### Progress report tools
 
-Waits on the Progress reports decisions above.
-
 - [ ] 🤖 `series` option on `get_training_summary`.
 - [ ] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
 - [ ] 🤖 The `ui://topset/report` MCP App template.
-- [ ] 🙋 Check the report draws inside Claude and ChatGPT.
+- [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
+      in the same sitting as the sign-in test.
 
 ### Production probe
 
@@ -256,6 +246,7 @@ Waits on the Progress reports decisions above.
 ### Sign in and first run
 
 - [ ] 🤖 Sign in with Apple.
+- [ ] 🤖 Email sign-in as the fallback.
 - [ ] 🤖 Onboarding's two required answers: goal and experience.
 - [ ] 🤖 Skip straight to Home after them.
 
@@ -319,7 +310,10 @@ Waits on the Progress reports decisions above.
 
 - [ ] 🤖 Schedule, gym and progression steps.
 - [ ] 🤖 Health and notification primers.
-- [ ] 🤖 Connect your AI (steps, sign-in, done).
+- [ ] 🤖 Connect your AI (steps, sign-in, done); ChatGPT, Cursor and Gemini
+      reuse Claude's three screens.
+- [ ] 🤖 After connecting, offer "Accept small tweaks automatically" once, off
+      by default.
 - [ ] 🤖 First program.
 
 ### Settings
@@ -338,7 +332,8 @@ Waits on the Progress reports decisions above.
 - [ ] 🤖 Week reports from synced stats.
 - [ ] 🤖 Check-in and block review cards on Home.
 - [ ] 🤖 Program › Reports.
-- [ ] 🤖 Weekly summary notification, off by default.
+- [ ] 🤖 Weekly summary notification, off by default; Sunday's notification
+      uses the AI headline.
 
 ### Import
 
@@ -392,6 +387,23 @@ Waits on the Progress reports decisions above.
 - [x] The API is hosted on Railway (3 Dec).
 - [x] The MCP address is `mcp.topset.app/v1` (3 Dec).
 - [x] Dumbbell tonnage counts one hand, as logged (3 Dec).
+- [x] ChatGPT, Cursor and Gemini reuse Claude's three connect screens (3 Dec).
+- [x] "Accept small tweaks automatically" is offered once after connecting,
+      off by default (3 Dec).
+- [x] Email is the fallback sign-in (3 Dec).
+- [x] Tagline: "Log the set. Your AI does the rest." (3 Dec).
+- [x] Reports send no notification of their own; they wait on Home (3 Dec).
+- [x] With Weekly summary on, Sunday's notification uses the AI headline
+      (3 Dec).
+- [x] Topset never starts a check-in; you run the prompt in Claude or
+      schedule it there (3 Dec).
+- [x] Every finished week shows its numbers and charts in Reports, even with
+      no AI (3 Dec).
+- [x] Secondary muscles count as half a set (3 Dec).
+- [x] "Let my AI adjust" falls back to double progression after 10 days with
+      no AI change (3 Dec).
+- [x] Technical defaults: slugs as ids, stable day and slot keys, and undo
+      makes a new version (3 Dec).
 
 ### Training math
 
