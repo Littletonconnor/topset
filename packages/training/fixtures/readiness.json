@@ -1,0 +1,1236 @@
+{
+ "about": "readiness (readiness-v1) for 2026-12-02. Each series is one value a day starting at from_date; today lists the day's samples. Expected values come from a separate Python reference implementation of the same rules.",
+ "cases": [
+  {
+   "name": "yellow: low HRV, high resting HR, short sleep",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     48
+    ],
+    "resting_hr_bpm": [
+     54
+    ],
+    "sleep_min": [
+     370
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "yellow",
+    "score": 52,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 48.0,
+      "baseline": 56,
+      "delta_pct": -14,
+      "effect": "down"
+     },
+     {
+      "metric": "resting_hr_bpm",
+      "value": 54.0,
+      "baseline": 51,
+      "delta_pct": 6,
+      "effect": "down"
+     },
+     {
+      "metric": "sleep_min",
+      "value": 370.0,
+      "baseline": 440,
+      "delta_pct": -16,
+      "effect": "down"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "a normal day scores 75",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     56
+    ],
+    "resting_hr_bpm": [
+     51
+    ],
+    "sleep_min": [
+     440
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "green",
+    "score": 75,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 56.0,
+      "baseline": 56,
+      "delta_pct": 0,
+      "effect": "neutral"
+     },
+     {
+      "metric": "resting_hr_bpm",
+      "value": 51.0,
+      "baseline": 51,
+      "delta_pct": 0,
+      "effect": "neutral"
+     },
+     {
+      "metric": "sleep_min",
+      "value": 440.0,
+      "baseline": 440,
+      "delta_pct": 0,
+      "effect": "neutral"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "green: everything better than usual",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     66
+    ],
+    "resting_hr_bpm": [
+     49
+    ],
+    "sleep_min": [
+     500
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "green",
+    "score": 99,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 66.0,
+      "baseline": 56,
+      "delta_pct": 18,
+      "effect": "up"
+     },
+     {
+      "metric": "resting_hr_bpm",
+      "value": 49.0,
+      "baseline": 51,
+      "delta_pct": -4,
+      "effect": "up"
+     },
+     {
+      "metric": "sleep_min",
+      "value": 500.0,
+      "baseline": 440,
+      "delta_pct": 14,
+      "effect": "up"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "red: each input clamps at 3 standard deviations",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     40
+    ],
+    "resting_hr_bpm": [
+     58
+    ],
+    "sleep_min": [
+     300
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "red",
+    "score": 38,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 40.0,
+      "baseline": 56,
+      "delta_pct": -29,
+      "effect": "down"
+     },
+     {
+      "metric": "resting_hr_bpm",
+      "value": 58.0,
+      "baseline": 51,
+      "delta_pct": 14,
+      "effect": "down"
+     },
+     {
+      "metric": "sleep_min",
+      "value": 300.0,
+      "baseline": 440,
+      "delta_pct": -32,
+      "effect": "down"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "HRV samples in a day are averaged",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     44,
+     52
+    ],
+    "resting_hr_bpm": [
+     54
+    ],
+    "sleep_min": [
+     370
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "yellow",
+    "score": 52,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 48.0,
+      "baseline": 56,
+      "delta_pct": -14,
+      "effect": "down"
+     },
+     {
+      "metric": "resting_hr_bpm",
+      "value": 54.0,
+      "baseline": 51,
+      "delta_pct": 6,
+      "effect": "down"
+     },
+     {
+      "metric": "sleep_min",
+      "value": 370.0,
+      "baseline": 440,
+      "delta_pct": -16,
+      "effect": "down"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "no sleep today: scored from HRV and resting HR",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     48
+    ],
+    "resting_hr_bpm": [
+     54
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "yellow",
+    "score": 54,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 48.0,
+      "baseline": 56,
+      "delta_pct": -14,
+      "effect": "down"
+     },
+     {
+      "metric": "resting_hr_bpm",
+      "value": 54.0,
+      "baseline": 51,
+      "delta_pct": 6,
+      "effect": "down"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "none: only 10 days of baseline",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-22",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     48
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "none",
+    "score": null,
+    "inputs": [],
+    "baseline_days": 10,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "none: nothing logged today",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    },
+    {
+     "type": "resting_hr_bpm",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52,
+      50,
+      52
+     ]
+    },
+    {
+     "type": "sleep_min",
+     "from_date": "2026-11-02",
+     "values": [
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470,
+      410,
+      470
+     ]
+    }
+   ],
+   "today": {},
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "none",
+    "score": null,
+    "inputs": [],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "a very steady baseline can't exaggerate a small change",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     49
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "green",
+    "score": 70,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 49.0,
+      "baseline": 50,
+      "delta_pct": -2,
+      "effect": "neutral"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  },
+  {
+   "name": "baseline ignores data older than 30 days",
+   "date": "2026-12-02",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-10-03",
+     "values": [
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34,
+      30,
+      34
+     ]
+    },
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-02",
+     "values": [
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60,
+      52,
+      60
+     ]
+    }
+   ],
+   "today": {
+    "hrv_ms": [
+     56
+    ]
+   },
+   "expected": {
+    "local_date": "2026-12-02",
+    "band": "green",
+    "score": 75,
+    "inputs": [
+     {
+      "metric": "hrv_ms",
+      "value": 56.0,
+      "baseline": 56,
+      "delta_pct": 0,
+      "effect": "neutral"
+     }
+    ],
+    "baseline_days": 30,
+    "algorithm": "readiness-v1"
+   }
+  }
+ ]
+}

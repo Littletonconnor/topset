@@ -1,0 +1,411 @@
+{
+ "about": "weeklyVolume: hard sets per muscle (primary 1, secondary 0.5), per group (best muscle in the group, not the sum), per exercise, and tonnage, per Monday-start week. Worked by hand. Exercises are copied from the catalog so the fixture stands alone.",
+ "exercises": [
+  {
+   "id": "barbell-bench-press",
+   "primary_muscles": [
+    "chest"
+   ],
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "loading_type": "barbell",
+   "laterality": "bilateral",
+   "tracking": "weight_reps"
+  },
+  {
+   "id": "low-incline-barbell-bench-press",
+   "primary_muscles": [
+    "upper_chest",
+    "chest"
+   ],
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "loading_type": "barbell",
+   "laterality": "bilateral",
+   "tracking": "weight_reps"
+  },
+  {
+   "id": "pull-up",
+   "primary_muscles": [
+    "lats"
+   ],
+   "secondary_muscles": [
+    "biceps",
+    "upper_back",
+    "rear_delts"
+   ],
+   "loading_type": "bodyweight",
+   "laterality": "bilateral",
+   "tracking": "reps"
+  },
+  {
+   "id": "bulgarian-split-squat",
+   "primary_muscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondary_muscles": [
+    "adductors",
+    "hamstrings"
+   ],
+   "loading_type": "dumbbell",
+   "laterality": "unilateral",
+   "tracking": "weight_reps"
+  },
+  {
+   "id": "back-squat",
+   "primary_muscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondary_muscles": [
+    "adductors",
+    "lower_back",
+    "hamstrings"
+   ],
+   "loading_type": "barbell",
+   "laterality": "bilateral",
+   "tracking": "weight_reps"
+  },
+  {
+   "id": "plank",
+   "primary_muscles": [
+    "abs"
+   ],
+   "secondary_muscles": [
+    "obliques"
+   ],
+   "loading_type": "time",
+   "laterality": "bilateral",
+   "tracking": "time"
+  },
+  {
+   "id": "cable-fly",
+   "primary_muscles": [
+    "chest"
+   ],
+   "secondary_muscles": [
+    "front_delts"
+   ],
+   "loading_type": "cable",
+   "laterality": "bilateral",
+   "tracking": "weight_reps"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "s1",
+   "local_date": "2026-11-30",
+   "status": "completed",
+   "bodyweight_lb": 180,
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "warmup",
+       "load_lb": 135,
+       "reps": 5,
+       "rpe": null
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8.5
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 9
+      }
+     ]
+    },
+    {
+     "exercise_id": "low-incline-barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 135,
+       "reps": 10,
+       "rpe": 6
+      },
+      {
+       "type": "working",
+       "load_lb": 135,
+       "reps": 10,
+       "rpe": 7
+      },
+      {
+       "type": "working",
+       "load_lb": 135,
+       "reps": 9,
+       "rpe": null
+      }
+     ]
+    },
+    {
+     "exercise_id": "pull-up",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": null,
+       "reps": 10,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": null,
+       "reps": 8,
+       "rpe": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "local_date": "2026-12-02",
+   "status": "completed",
+   "bodyweight_lb": 181,
+   "exercises": [
+    {
+     "exercise_id": "bulgarian-split-squat",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 40,
+       "reps": 10,
+       "rpe": 8,
+       "side": "left"
+      },
+      {
+       "type": "working",
+       "load_lb": 40,
+       "reps": 10,
+       "rpe": 8,
+       "side": "right"
+      },
+      {
+       "type": "working",
+       "load_lb": 40,
+       "reps": 9,
+       "rpe": 9,
+       "side": "left"
+      },
+      {
+       "type": "working",
+       "load_lb": 40,
+       "reps": 9,
+       "rpe": null,
+       "side": "right"
+      }
+     ]
+    },
+    {
+     "exercise_id": "back-squat",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 225,
+       "reps": 5,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 225,
+       "reps": 5,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 225,
+       "reps": 5,
+       "rpe": 8.5
+      }
+     ]
+    },
+    {
+     "exercise_id": "plank",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": null,
+       "reps": null,
+       "rpe": null,
+       "duration_s": 60
+      },
+      {
+       "type": "working",
+       "load_lb": null,
+       "reps": null,
+       "rpe": null,
+       "duration_s": 60
+      }
+     ]
+    },
+    {
+     "exercise_id": "cx_01JD0000000000000000000000",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 50,
+       "reps": 10,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "local_date": "2026-12-06",
+   "status": "discarded",
+   "bodyweight_lb": null,
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "local_date": "2026-12-07",
+   "status": "completed",
+   "bodyweight_lb": null,
+   "exercises": [
+    {
+     "exercise_id": "cable-fly",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 35,
+       "reps": 15,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 35,
+       "reps": 15,
+       "rpe": 8.5
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "expected": [
+  {
+   "week_of": "2026-11-30",
+   "sessions": 2,
+   "tonnage_lb": 16490,
+   "by_muscle": {
+    "chest": 5,
+    "upper_chest": 2,
+    "front_delts": 2.5,
+    "triceps": 2.5,
+    "lats": 2,
+    "biceps": 1,
+    "upper_back": 1,
+    "rear_delts": 1,
+    "quads": 5,
+    "glutes": 5,
+    "adductors": 2.5,
+    "hamstrings": 2.5,
+    "lower_back": 1.5,
+    "abs": 2,
+    "obliques": 1
+   },
+   "by_group": {
+    "chest": 5,
+    "shoulders": 3.5,
+    "arms": 3.5,
+    "back": 3.5,
+    "quads": 5,
+    "glutes": 5,
+    "hamstrings": 2.5,
+    "core": 2
+   },
+   "by_exercise": {
+    "barbell-bench-press": {
+     "hard_sets": 3,
+     "tonnage_lb": 4440
+    },
+    "low-incline-barbell-bench-press": {
+     "hard_sets": 2,
+     "tonnage_lb": 3915
+    },
+    "pull-up": {
+     "hard_sets": 2,
+     "tonnage_lb": 3240
+    },
+    "bulgarian-split-squat": {
+     "hard_sets": 2,
+     "tonnage_lb": 1520
+    },
+    "back-squat": {
+     "hard_sets": 3,
+     "tonnage_lb": 3375
+    },
+    "plank": {
+     "hard_sets": 2,
+     "tonnage_lb": 0
+    }
+   },
+   "unknown_exercises": [
+    "cx_01JD0000000000000000000000"
+   ]
+  },
+  {
+   "week_of": "2026-12-07",
+   "sessions": 1,
+   "tonnage_lb": 1050,
+   "by_muscle": {
+    "chest": 2,
+    "front_delts": 1
+   },
+   "by_group": {
+    "chest": 2,
+    "shoulders": 1
+   },
+   "by_exercise": {
+    "cable-fly": {
+     "hard_sets": 2,
+     "tonnage_lb": 1050
+    }
+   },
+   "unknown_exercises": []
+  }
+ ]
+}

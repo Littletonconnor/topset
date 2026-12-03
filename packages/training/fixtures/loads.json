@@ -1,0 +1,28 @@
+{
+  "about": "snapLoad: round a suggested load to something the gym can load. A gym of null means the default gym (45 lb bar; plates 45, 35, 25, 10, 5, 2.5; dumbbells 5–100 by 5; stack step 5). Ties go down.",
+  "gyms": {
+    "micro": { "bar_lb": 45, "plates_lb": [45, 35, 25, 10, 5, 2.5, 1.25], "dumbbells": { "min_lb": 5, "max_lb": 100, "step_lb": 5 }, "machine_step_lb": 2.5 },
+    "sparse": { "bar_lb": 45, "plates_lb": [45, 25], "dumbbells": { "min_lb": 10, "max_lb": 50, "step_lb": 2.5 }, "machine_step_lb": 10 }
+  },
+  "cases": [
+    { "name": "spec: 187.5 without 1.25 plates becomes 185", "loading_type": "barbell", "gym": null, "target": 187.5, "mode": "nearest", "expected": 185 },
+    { "name": "spec: 187.5 with 1.25 plates stays", "loading_type": "barbell", "gym": "micro", "target": 187.5, "mode": "nearest", "expected": 187.5 },
+    { "name": "nearest goes up past the midpoint", "loading_type": "barbell", "gym": null, "target": 188, "mode": "nearest", "expected": 190 },
+    { "name": "up", "loading_type": "barbell", "gym": null, "target": 186, "mode": "up", "expected": 190 },
+    { "name": "down", "loading_type": "barbell", "gym": null, "target": 189, "mode": "down", "expected": 185 },
+    { "name": "exact load stays", "loading_type": "barbell", "gym": null, "target": 225, "mode": "down", "expected": 225 },
+    { "name": "never below the empty bar", "loading_type": "barbell", "gym": null, "target": 30, "mode": "nearest", "expected": 45 },
+    { "name": "only 45s and 25s: 150 is not loadable", "loading_type": "barbell", "gym": "sparse", "target": 150, "mode": "nearest", "expected": 145 },
+    { "name": "only 45s and 25s: up from 100", "loading_type": "barbell", "gym": "sparse", "target": 100, "mode": "up", "expected": 135 },
+    { "name": "dumbbell nearest", "loading_type": "dumbbell", "gym": null, "target": 67, "mode": "nearest", "expected": 65 },
+    { "name": "dumbbell tie goes down", "loading_type": "dumbbell", "gym": null, "target": 67.5, "mode": "nearest", "expected": 65 },
+    { "name": "dumbbell capped at the heaviest pair", "loading_type": "dumbbell", "gym": null, "target": 120, "mode": "nearest", "expected": 100 },
+    { "name": "dumbbell floor at the lightest pair", "loading_type": "dumbbell", "gym": null, "target": 2, "mode": "nearest", "expected": 5 },
+    { "name": "dumbbell 2.5 steps", "loading_type": "dumbbell", "gym": "sparse", "target": 23, "mode": "nearest", "expected": 22.5 },
+    { "name": "machine stack", "loading_type": "machine", "gym": null, "target": 37, "mode": "nearest", "expected": 35 },
+    { "name": "machine 2.5 stack", "loading_type": "machine", "gym": "micro", "target": 37.5, "mode": "nearest", "expected": 37.5 },
+    { "name": "cable 10 lb stack, up", "loading_type": "cable", "gym": "sparse", "target": 41, "mode": "up", "expected": 50 },
+    { "name": "bodyweight added load in the smallest plate", "loading_type": "bodyweight", "gym": null, "target": 12, "mode": "nearest", "expected": 12.5 },
+    { "name": "bodyweight added load never negative", "loading_type": "bodyweight", "gym": null, "target": -5, "mode": "nearest", "expected": 0 }
+  ]
+}

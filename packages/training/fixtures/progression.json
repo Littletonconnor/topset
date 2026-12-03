@@ -1,0 +1,1987 @@
+{
+ "about": "nextTarget: the ProgressionRule applied to the session just finished. history is most recent first. Default gym and steps unless given. Expected values are worked by hand.",
+ "cases": [
+  {
+   "name": "double: every set at the top, at target RPE \u2192 add the step",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 190,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 8, 8, 8. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: top reps but too hard \u2192 hold",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 9
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Hit 8, 8, 8 at RPE 9. Same 185 until it's RPE 8.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: top reps, no RPE logged \u2192 add the step",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": null
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 190,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 8, 8, 8. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: inside the range \u2192 add reps",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "add_reps",
+    "sets_delta": 0,
+    "because": "Hit 8, 7, 6. Aim for 8 on every set.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: fewer sets than planned \u2192 hold, not a miss",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Did 2 of 3 sets. Same 185 next time.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: under the range once \u2192 hold",
+   "input": {
+    "rule": {
+     "kind": "double",
+     "miss_limit": 2,
+     "miss_action": "drop_10"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-11-25",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Hit 7, 6, 5, under 6. Same 185 next time.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: under the range twice, drop_10 \u2192 166.5 snaps down to 165",
+   "input": {
+    "rule": {
+     "kind": "double",
+     "miss_limit": 2,
+     "miss_action": "drop_10"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-11-25",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 165,
+    "decision": "drop",
+    "sets_delta": 0,
+    "because": "Under 6 twice at 185. Dropping to 165.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: drop_5 \u2192 175.75 snaps down to 175",
+   "input": {
+    "rule": {
+     "kind": "double",
+     "miss_limit": 2,
+     "miss_action": "drop_5"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-11-25",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 175,
+    "decision": "drop",
+    "sets_delta": 0,
+    "because": "Under 6 twice at 185. Dropping to 175.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: misses at a different load don't add up",
+   "input": {
+    "rule": {
+     "kind": "double",
+     "miss_limit": 2,
+     "miss_action": "drop_10"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-11-25",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 180,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 180,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 180,
+        "reps": 5,
+        "rpe": null
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Hit 7, 6, 5, under 6. Same 185 next time.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: deload weeks don't break a miss streak",
+   "input": {
+    "rule": {
+     "kind": "double",
+     "miss_limit": 2,
+     "miss_action": "drop_10"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-09",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 165,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 165,
+        "reps": 8,
+        "rpe": null
+       }
+      ],
+      "deload": true
+     },
+     {
+      "local_date": "2026-11-25",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 165,
+    "decision": "drop",
+    "sets_delta": 0,
+    "because": "Under 6 twice at 185. Dropping to 165.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: miss_action hold keeps the load and says how often",
+   "input": {
+    "rule": {
+     "kind": "double",
+     "miss_limit": 2,
+     "miss_action": "hold"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-09",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     },
+     {
+      "local_date": "2026-11-25",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 7,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 6,
+        "rpe": 9.5
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 5,
+        "rpe": 10
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Under 6 3 times at 185. Holding 185.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: dumbbells go up one pair",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 12
+     },
+     "rpe": null,
+     "target": {
+      "kind": "load",
+      "load_lb": 50
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "dumbbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 50,
+        "reps": 12,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 50,
+        "reps": 12,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 50,
+        "reps": 12,
+        "rpe": null
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "load_lb": 55,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 12, 12, 12. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: heaviest dumbbells in the rack \u2192 hold",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 8,
+      "max": 12
+     },
+     "rpe": null,
+     "target": {
+      "kind": "load",
+      "load_lb": 100
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "dumbbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 100,
+        "reps": 12,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 100,
+        "reps": 12,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 100,
+        "reps": 12,
+        "rpe": null
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "load_lb": 100,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Hit 12, 12, 12. 100 is the heaviest here, so hold.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: a 2.5 lb step on a gym without 1.25 plates rounds up to 5",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 95
+     },
+     "scheme": "straight",
+     "step_lb": 2.5
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 95,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 95,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 95,
+        "reps": 8,
+        "rpe": null
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 100,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 8, 8, 8. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: a 2.5 lb step with 1.25 plates",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 95
+     },
+     "scheme": "straight",
+     "step_lb": 2.5
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 95,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 95,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 95,
+        "reps": 8,
+        "rpe": null
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185,
+    "gym": {
+     "bar_lb": 45,
+     "plates_lb": [
+      45,
+      35,
+      25,
+      10,
+      5,
+      2.5,
+      1.25
+     ],
+     "dumbbells": {
+      "min_lb": 5,
+      "max_lb": 100,
+      "step_lb": 5
+     },
+     "machine_step_lb": 5
+    }
+   },
+   "expected": {
+    "load_lb": 97.5,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 8, 8, 8. Adding 2.5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: assisted pull-up takes assistance away",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 10
+     },
+     "rpe": null,
+     "target": {
+      "kind": "load",
+      "load_lb": 50
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "machine",
+     "tracking": "assisted_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 50,
+        "reps": 10,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 50,
+        "reps": 10,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 50,
+        "reps": 10,
+        "rpe": null
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "load_lb": 45,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 10, 10, 10. Assist down to 45.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: bodyweight pull-ups start adding load",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 10
+     },
+     "rpe": null,
+     "target": {
+      "kind": "bodyweight"
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "bodyweight",
+     "tracking": "reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": null,
+        "reps": 10,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": null,
+        "reps": 10,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": null,
+        "reps": 10,
+        "rpe": null
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "load_lb": 5,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 10, 10, 10. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "double: top + back-off judges the top set only",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 3,
+      "max": 5
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 225
+     },
+     "scheme": "top_backoff",
+     "step_lb": null,
+     "backoff_pct": 10
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 205,
+        "reps": 6,
+        "rpe": 9
+       },
+       {
+        "type": "working",
+        "load_lb": 205,
+        "reps": 5,
+        "rpe": 9.5
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 230,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 5. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "fixed: same weight",
+   "input": {
+    "rule": {
+     "kind": "fixed"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Fixed weight: 185 again.",
+    "rule_applied": "fixed"
+   }
+  },
+  {
+   "name": "ai: waits for the AI inside 10 days",
+   "input": {
+    "rule": {
+     "kind": "ai",
+     "fallback": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185,
+    "ai_quiet_days": 3,
+    "ai_name": "Claude"
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "185 until Claude sends this week's update.",
+    "rule_applied": "ai"
+   }
+  },
+  {
+   "name": "ai: 10 quiet days \u2192 the fallback runs",
+   "input": {
+    "rule": {
+     "kind": "ai",
+     "fallback": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185,
+    "ai_quiet_days": 10,
+    "ai_name": "Claude"
+   },
+   "expected": {
+    "load_lb": 190,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "Hit 8, 8, 8. Adding 5 lb.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "ai: fallback fixed",
+   "input": {
+    "rule": {
+     "kind": "ai",
+     "fallback": "fixed"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185,
+    "ai_quiet_days": 14
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Fixed weight: 185 again.",
+    "rule_applied": "fixed"
+   }
+  },
+  {
+   "name": "deload next week: progress, then take 10% and a set off",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185,
+    "deload_next": {
+     "sets_delta": -1,
+     "load_pct": -10
+    }
+   },
+   "expected": {
+    "load_lb": 170,
+    "decision": "deload",
+    "sets_delta": -1,
+    "because": "Deload week: 170 and 1 set fewer.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "back from a deload: the load before it",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 185
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-09",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 165,
+        "reps": 8,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 165,
+        "reps": 8,
+        "rpe": null
+       }
+      ],
+      "deload": true
+     },
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": 185,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Deload done. Back to 185.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "first time with a planned load",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "load",
+      "load_lb": 135
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [],
+    "current_load_lb": null
+   },
+   "expected": {
+    "load_lb": 135,
+    "decision": "first_time",
+    "sets_delta": 0,
+    "because": "First time. Start at 135.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "first time with an RPE target and an e1RM: 6 reps at RPE 8",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "rpe"
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [],
+    "current_load_lb": null,
+    "e1rm_lb": 247
+   },
+   "expected": {
+    "load_lb": 195,
+    "decision": "first_time",
+    "sets_delta": 0,
+    "because": "First time. Start at 195.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "first time with nothing to go on",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 6,
+      "max": 8
+     },
+     "rpe": {
+      "min": 7,
+      "max": 8
+     },
+     "target": {
+      "kind": "rpe"
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [],
+    "current_load_lb": null
+   },
+   "expected": {
+    "load_lb": null,
+    "decision": "first_time",
+    "sets_delta": 0,
+    "because": "First time. Pick a weight for 8 reps at RPE 8.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "percent of e1RM follows the e1RM",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": {
+      "min": 5,
+      "max": 5
+     },
+     "rpe": null,
+     "target": {
+      "kind": "pct_e1rm",
+      "pct": 80
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "barbell",
+     "tracking": "weight_reps"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "working",
+        "load_lb": 235,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 235,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 235,
+        "reps": 5,
+        "rpe": null
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185,
+    "e1rm_lb": 300
+   },
+   "expected": {
+    "load_lb": 240,
+    "decision": "add_load",
+    "sets_delta": 0,
+    "because": "e1RM 300. 80% is 240.",
+    "rule_applied": "double"
+   }
+  },
+  {
+   "name": "timed slot keeps its time",
+   "input": {
+    "rule": {
+     "kind": "double"
+    },
+    "prescription": {
+     "sets": 3,
+     "reps": null,
+     "rpe": null,
+     "target": {
+      "kind": "time",
+      "seconds": 60
+     },
+     "scheme": "straight",
+     "step_lb": null
+    },
+    "exercise": {
+     "loading_type": "time",
+     "tracking": "time"
+    },
+    "history": [
+     {
+      "local_date": "2026-12-02",
+      "sets": [
+       {
+        "type": "warmup",
+        "load_lb": 135,
+        "reps": 5,
+        "rpe": null
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       },
+       {
+        "type": "working",
+        "load_lb": 185,
+        "reps": 8,
+        "rpe": 8
+       }
+      ]
+     }
+    ],
+    "current_load_lb": 185
+   },
+   "expected": {
+    "load_lb": null,
+    "decision": "hold",
+    "sets_delta": 0,
+    "because": "Same 60 s next time.",
+    "rule_applied": "double"
+   }
+  }
+ ]
+}

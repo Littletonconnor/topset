@@ -1,0 +1,36 @@
+# Topset
+
+An iPhone strength-training log (SwiftUI) with a TypeScript API and MCP
+server, so people's own AIs can read their training and propose programs.
+One repo holds both halves.
+
+## Done
+
+A change is finished when `pnpm verify` passes from the repo root with no
+errors and no warnings. Turborepo runs `verify` in every package the change
+touches.
+
+## Rules
+
+- When a test fails, fix the code. Change a test only when the intended
+  behaviour changed, and say so in the commit, because a test edited to pass
+  hides the bug it found.
+- Never hand-edit a generated file, because the next generate erases it.
+  `packages/catalog/exercises.json` and `exercises.csv` come from
+  `packages/catalog/build.py`.
+- Pounds only, `load × reps @ RPE`, in anything a user reads.
+- Start new code inside the package that uses it. Move it to a shared
+  package only when a second package needs it.
+
+## Layout
+
+- `packages/training/`: the training math (e1RM, volume, readiness,
+  progression). Pure TypeScript, shared JSON fixtures. Read its `AGENTS.md`.
+- `packages/catalog/`: the 332-exercise seed catalog.
+- `apps/`: the iOS app and the API go here; neither exists yet.
+
+## Tooling
+
+- Node from `.nvmrc`, pnpm from `packageManager` in `package.json` (run
+  `corepack enable` once).
+- `pnpm install`, then `pnpm verify` or `pnpm test`.

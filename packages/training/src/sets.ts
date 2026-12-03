@@ -1,0 +1,65 @@
+import { effectiveLoad } from "./e1rm.ts";
+import type { ExerciseInput, SetInput } from "./types.ts";
+
+/** RPE 7 is about three reps from failure, the usual line for a set that builds muscle. */
+export const HARD_SET_MIN_RPE = 7;
+
+function didWork(set: SetInput): boolean {
+  if (set.reps !== null) return set.reps > 0;
+  return (set.duration_s ?? 0) > 0;
+}
+
+/**
+ * A working, drop, failure or AMRAP set with RPE ≥ 7, or no RPE logged
+ * (an unrated work set is assumed hard rather than dropped from volume).
+ */
+export function isHardSet(set: SetInput): boolean {
+  if (set.type === "warmup") return false;
+  if (!didWork(set)) return false;
+  return set.rpe === null || set.rpe >= HARD_SET_MIN_RPE;
+}
+
+/**
+ * How many hard sets one logged row is worth. When left and right are logged
+ * as separate rows, each row is half a set, so one set per side counts once.
+ */
+export function hardSetCredit(set: SetInput): number {
+  if (!isHardSet(set)) return 0;
+  return set.side === "left" || set.side === "right" ? 0.5 : 1;
+}
+
+/**
+ * Load × reps for one set. Warm-ups are 0. A unilateral set logged once
+ * (reps per side) counts both sides; a side-logged row counts its own side.
+ */
+export function setTonnage(
+  set: SetInput,
+  exercise: Pick<ExerciseInput, "tracking" | "loading_type" | "laterality">,
+  bodyweightLb: number | null = null,
+): number {
+  if (set.type === "warmup" || set.reps === null || set.reps <= 0) return 0;
+  const load = effectiveLoad(set, exercise, bodyweightLb);
+  if ("skipped" in load) return 0;
+  const bothSides = exercise.laterality === "unilateral" && (set.side ?? null) === null;
+  return load.load_lb * set.reps * (bothSides ? 2 : 1);
+}
+
+/** Heaviest non-warm-up set; ties go to more reps, then the earlier set. */
+export function topSet(
+  sets: readonly SetInput[],
+  exercise: Pick<ExerciseInput, "tracking" | "loading_type">,
+  bodyweightLb: number | null = null,
+): { readonly set_index: number; readonly load_lb: number; readonly reps: number } | null {
+  let best: { set_index: number; load_lb: number; reps: number } | null = null;
+  sets.forEach((set, index) => {
+    if (set.type === "warmup" || set.reps === null || set.reps <= 0) return;
+    const load = effectiveLoad(set, exercise, bodyweightLb);
+    if ("skipped" in load) return;
+    const better =
+      best === null ||
+      load.load_lb > best.load_lb ||
+      (load.load_lb === best.load_lb && set.reps > best.reps);
+    if (better) best = { set_index: index, load_lb: load.load_lb, reps: set.reps };
+  });
+  return best;
+}

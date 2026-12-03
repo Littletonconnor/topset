@@ -1,0 +1,13 @@
+{
+  "name": "@topset/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The 332-exercise seed catalog. build.py is the source; exercises.json and exercises.csv are generated from it.",
+  "exports": {
+    "./exercises.json": "./exercises.json"
+  },
+  "scripts": {
+    "gen": "python3 build.py .",
+    "verify": "python3 build.py . > /dev/null && git diff --exit-code -- exercises.json exercises.csv"
+  }
+}

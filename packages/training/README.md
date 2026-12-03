@@ -1,0 +1,89 @@
+# @topset/training
+
+Topset's training math as pure TypeScript functions: no I/O, no dependencies, pounds only, true RPE. The server runs it for every number an AI reads, and the iPhone runs a Swift port of it offline. Both run the same JSON fixtures in `fixtures/`, so the phone and the server can't drift.
+
+Server does math, agents do judgment: an AI never computes these numbers, it quotes them.
+
+## What's in it
+
+| File | Does |
+|---|---|
+| `src/e1rm.ts` | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
+| `src/sets.ts` | Hard sets, tonnage, top set |
+| `src/volume.ts` | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise |
+| `src/muscles.ts` | The catalog's 25 muscles and the 9 groups they roll up into |
+| `src/loads.ts` | Snap a suggested load to what the gym can load; the "next weight up" step |
+| `src/readiness.ts` | Daily readiness (green, yellow, red) from HRV, resting HR and sleep |
+| `src/progression/` | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback |
+| `src/weeks.ts` | Monday-start calendar weeks on local dates |
+
+## The formulas, in plain words
+
+### e1RM (estimated one-rep max)
+
+`e1RM = load × (1 + (reps + RIR) / 30)`, where RIR (reps in reserve) is `10 − RPE`.
+
+This is the Epley formula, the most common one, with one change: it counts the reps you had left, not just the reps you did. 185 × 8 @ 8 means you could have done 10, so it's treated like 10 reps to failure: 185 × (1 + 10/30) = 247.
+
+- **No RPE logged:** assumes the set went to failure (RIR 0). The result says `rpe_assumed: true` so an AI can add the caveat.
+- **A true single** (1 rep at RPE 10) is its own 1RM. Plain Epley would add 3.3%, which looks wrong when you just maxed.
+- **Skipped** when reps + RIR is over 12 (estimates from long sets are unreliable), on warm-ups, on 0-rep attempts, and on sets with no load (timed, carries, cardio).
+- **Bodyweight lifts** use your bodyweight: push-ups and weighted pull-ups add the logged load to it; assisted pull-ups subtract the assistance.
+- **Rounding** is done in whole numbers internally (quarter pounds, half reps), so 185 × 8 @ 9 (exactly 240.5) is 241 in TypeScript and Swift alike.
+- A session's e1RM is its **best set**, not an average.
+
+### Hard sets and volume
+
+A **hard set** is any working, drop, failure or AMRAP set at RPE 7 or harder, or with no RPE. RPE 7 is about three reps from failure, the usual line for a set that builds muscle. Warm-ups never count.
+
+**Volume** is hard sets per muscle per calendar week (Monday start, in your own time zone). The exercise's primary muscles get 1 set each, its secondary muscles 0.5. Muscles roll up into 9 groups (chest, back, shoulders, quads, hamstrings, glutes, arms, calves, core) and a group takes its **best** muscle per set, not the sum, so an incline press (upper chest 1, chest 1) is one chest set, not two.
+
+- When left and right are logged as separate rows, each row is half a set, so one set per side counts once.
+- **Tonnage** is load × reps over non-warm-up sets; a unilateral set logged once counts both sides.
+- **Top set** is the heaviest non-warm-up set; ties go to more reps.
+
+### Loads
+
+Every suggested load snaps to something your gym can load. Barbell: the bar plus pairs of the plates you own (185 needs 45 + 25 a side; 187.5 needs 1.25s, else it becomes 185). Dumbbells: the rack's steps, capped at the heaviest pair. Machines and cables: the stack step. Ties go down, the safer miss.
+
+### Readiness (readiness-v1)
+
+Compares today's HRV, resting heart rate and sleep to your own last 30 days.
+
+1. For each input, take the 30-day average and how much it normally varies (standard deviation, never under 5% of the average so a very steady baseline can't make a tiny change look big).
+2. Measure today in "normal swings" from your average: HRV 48 against 56 ± 4 is about 2 swings low. Cap at 3.
+3. Combine: HRV counts half, resting HR and sleep a quarter each. Higher HRV and more sleep are good; a higher resting HR is bad.
+4. Score = 75 + 12.5 per swing, clamped to 0–100. **Green 70+, yellow 50–69, red under 50.**
+
+An input needs a value today and at least 14 days of history. With fewer than 14 days of data overall the band is `none`. Each input reports its value, baseline, percent change and whether it pushed the score up or down, so an AI can explain the colour. Many HRV samples in a day are averaged.
+
+### Progression (nextTarget)
+
+Runs when a workout finishes and answers "what do I lift next time?" for each exercise slot.
+
+**Double progression** (the default): work in a rep range, say 6–8.
+- Every set hit the top (8) at or under the target RPE → add the step (5 lb by default, snapped to your plates).
+- Hit the top reps but harder than the target RPE → same weight until it feels right.
+- Inside the range → same weight, aim for more reps.
+- Fewer sets than planned → same weight, no penalty.
+- Under the bottom of the range → same weight. If that happens `miss_limit` times in a row (default 2) at the same weight, apply `miss_action`: hold, drop 5%, or drop 10%.
+- For top set + back-offs, only the top set is judged. For assisted lifts, "adding weight" means taking assistance away.
+
+**Fixed**: the weight stays where you or an accepted AI draft put it.
+
+**AI adjusts**: no automatic change while your AI is sending weekly updates. After 10 days with nothing, the fallback rule (double by default) runs, so training never stalls on an AI.
+
+**Deload weeks** apply on top (default 10% lighter and one set fewer), and the week after a deload goes back to the load before it. Deload sessions never count as misses.
+
+**Percent-of-e1RM and RPE targets** follow your latest e1RM instead. First-time slots start at the planned load, or from your e1RM, or ask you to pick a weight for the top of the range at the target RPE.
+
+Every result has a `because` line in the house voice, 80 characters max: "Hit 8, 8, 8. Adding 5 lb."
+
+## Commands
+
+```
+pnpm install        # from the repo root
+pnpm verify         # typecheck, lint, tests
+```
+
+Tests: fixtures (shared with Swift), invariants over every rep and RPE combination, the full catalog, and speed budgets.
