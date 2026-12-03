@@ -1,0 +1,29 @@
+{
+  "why": "A weekly report names 1–3 lifts.",
+  "input": {
+    "kind": "weekly",
+    "period": "last_week",
+    "headline": "Good week.",
+    "lifts": [
+      {
+        "exercise_id": "back-squat",
+        "comment": "Up."
+      },
+      {
+        "exercise_id": "barbell-bench-press",
+        "comment": "Flat."
+      },
+      {
+        "exercise_id": "cable-fly",
+        "comment": "Flat."
+      },
+      {
+        "exercise_id": "push-up",
+        "comment": "Up."
+      }
+    ],
+    "next": "Keep going.",
+    "reason": "Weekly check-in for week 2.",
+    "idempotency_key": "checkin-x"
+  }
+}

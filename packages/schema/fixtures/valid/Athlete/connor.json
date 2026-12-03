@@ -1,0 +1,37 @@
+{
+  "id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+  "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+  "created_at": "2026-12-02T19:02:11Z",
+  "created_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "updated_at": "2026-12-02T19:02:11Z",
+  "updated_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "rev": 1,
+  "deleted_at": null,
+  "display_name": "Connor",
+  "tz": "America/Chicago",
+  "experience": "intermediate",
+  "goal": "muscle",
+  "goal_note": "Bench 275 and bigger shoulders by summer",
+  "schedule": {
+    "days": ["mon", "wed", "thu", "sat"],
+    "session_minutes": 60
+  },
+  "constraints": [
+    {
+      "area": "left shoulder",
+      "note": "No behind-the-neck work or heavy overhead barbell pressing",
+      "since": "2026-08-01"
+    }
+  ],
+  "bodyweight_lb": 182,
+  "birth_year": null,
+  "sex": null
+}

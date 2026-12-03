@@ -1,0 +1,105 @@
+// The log: workouts, the exercises in them, and the sets. Sets are the core
+// record: edits are tracked, never silent.
+import { z } from "zod";
+import { rowMeta } from "./common.ts";
+import { ExerciseID, ProgramID, ProposalID, SessionExerciseID, SessionID, SetID, VersionID } from "./ids.ts";
+import { DayKey, Instant, Lb, LocalDate, NoteBody, Range, Rpe, SlotKey, TimeZone } from "./primitives.ts";
+
+/** failure: a rep was missed. */
+export const SetType = z.enum(["warmup", "working", "drop", "failure"]);
+
+export const LoggedVia = z.enum(["row", "dock", "live_activity", "watch", "agent", "import"]);
+
+export const ReadinessBand = z.enum(["green", "yellow", "red", "none"]);
+
+/**
+ * One set. Which fields must be present depends on the exercise's tracking
+ * (weight_reps needs load_lb and reps, time needs duration_s); the API checks
+ * that against the catalog, since the set alone does not know its exercise.
+ */
+export const LoggedSet = z.object({
+  id: SetID,
+  ...rowMeta,
+  /** Order within the exercise, warm-ups first. */
+  position: z.number().int().min(1),
+  type: SetType.default("working"),
+  amrap: z.boolean().default(false),
+  /** External load. Added load for BW+ sets; assistance for assisted sets. */
+  load_lb: Lb.nullable(),
+  /** Per side when unilateral. */
+  reps: z.number().int().min(0).max(100).nullable(),
+  /** Only when left and right are logged apart. */
+  side: z.enum(["left", "right"]).nullable(),
+  duration_s: z.number().int().min(1).nullable(),
+  distance_m: z.number().min(0).nullable(),
+  /** null = not logged. */
+  rpe: Rpe.nullable(),
+  /** When the check was tapped. */
+  completed_at: Instant,
+  logged_via: LoggedVia,
+  /** The pre-filled target, so "as prescribed" and "nudged" can be told apart. */
+  planned: z.object({ load_lb: Lb.nullable(), reps: z.number().int().min(0).nullable() }).nullable(),
+  /** Each edit also writes a ChangeEvent with before and after. */
+  edit_count: z.number().int().min(0).default(0),
+});
+
+/** The plan for one exercise as it stood that day. Adherence compares against it. */
+export const PrescriptionSnapshot = z.object({
+  sets: z.number().int().min(1).max(10),
+  reps: Range.nullable(),
+  load_lb: Lb.nullable(),
+  rpe: Range.nullable(),
+  /** "3 × 6–8 @ 8 · 185 lb". */
+  display: z.string().min(1).max(80),
+});
+
+export const SessionExercise = z.object({
+  id: SessionExerciseID,
+  ...rowMeta,
+  /** What was done, even if swapped mid-workout. */
+  exercise_id: ExerciseID,
+  /** The prescription it fulfilled. null if added on the fly. */
+  slot_key: SlotKey.nullable(),
+  position: z.number().int().min(1),
+  superset: z.string().length(1).nullable(),
+  prescribed: PrescriptionSnapshot.nullable(),
+  note: z.string().max(280).nullable(),
+  sets: z.array(LoggedSet).max(30),
+});
+
+/** One workout. */
+export const Session = z.object({
+  id: SessionID,
+  ...rowMeta,
+  /** The day's name, or "Workout" when ad hoc. */
+  name: z.string().min(1).max(40),
+  /** Both null for an ad-hoc session. */
+  program_id: ProgramID.nullable(),
+  version_id: VersionID.nullable(),
+  day_key: DayKey.nullable(),
+  week: z.number().int().min(1).nullable(),
+  status: z.enum(["in_progress", "completed", "discarded"]),
+  /** Stored with tz so Monday's workout stays Monday after travel. */
+  local_date: LocalDate,
+  tz: TimeZone,
+  started_at: Instant.nullable(),
+  ended_at: Instant.nullable(),
+  /** Total paused time. Duration = ended_at − started_at − paused_s. */
+  paused_s: z.number().int().min(0).default(0),
+  source: z.enum(["app", "watch", "agent", "import", "health"]),
+  /** An accepted one-off session Proposal. */
+  adjustment_id: ProposalID.nullable(),
+  /** Frozen at the start. */
+  readiness: z.object({ band: ReadinessBand, score: z.number().int().min(0).max(100).nullable() }).nullable(),
+  /** At the time; bodyweight sets use it. */
+  bodyweight_lb: Lb.nullable(),
+  note: NoteBody.nullable(),
+  /** The Apple Health workout written on finish. */
+  health_workout_id: z.string().max(64).nullable(),
+  exercises: z.array(SessionExercise).max(30),
+});
+
+export type SetType = z.infer<typeof SetType>;
+export type LoggedSet = z.infer<typeof LoggedSet>;
+export type SessionExercise = z.infer<typeof SessionExercise>;
+export type Session = z.infer<typeof Session>;

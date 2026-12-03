@@ -1,0 +1,116 @@
+{
+  "as_of": "2026-12-02T23:10:04Z",
+  "tz": "America/Chicago",
+  "next_cursor": null,
+  "headline": "Week 2 of 8: 4 of 4 sessions, 57 of 58 sets (98%). Squat up, incline press stalled.",
+  "period": {
+    "label": "Week 2",
+    "from": "2026-11-23",
+    "to": "2026-11-29"
+  },
+  "compare": {
+    "label": "Week 1",
+    "from": "2026-11-16",
+    "to": "2026-11-22"
+  },
+  "program": {
+    "id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+    "name": "Upper/Lower Hypertrophy",
+    "week": 2,
+    "of": 8
+  },
+  "adherence": {
+    "sessions_done": 4,
+    "sessions_planned": 4,
+    "sets_done": 57,
+    "sets_planned": 58,
+    "pct": 98,
+    "display": "57 of 58 sets (98%)"
+  },
+  "lifts": [
+    {
+      "exercise": {
+        "id": "back-squat",
+        "name": "Back Squat"
+      },
+      "top_set": {
+        "load_lb": 310,
+        "reps": 5,
+        "rpe": 8,
+        "display": "310 × 5 @ 8",
+        "date": "2026-11-23",
+        "days_ago": 9
+      },
+      "e1rm": {
+        "value_lb": 382,
+        "change_lb": 6,
+        "vs": "prior week",
+        "display": "e1RM 382 (+6)"
+      },
+      "flags": {
+        "pr": ["e1rm"],
+        "stall": false,
+        "rpe_drift": false
+      }
+    },
+    {
+      "exercise": {
+        "id": "incline-dumbbell-bench-press",
+        "name": "Incline DB Press"
+      },
+      "top_set": {
+        "load_lb": 65,
+        "reps": 10,
+        "rpe": 9.5,
+        "display": "65 × 10 @ 9.5",
+        "date": "2026-11-25",
+        "days_ago": 7
+      },
+      "e1rm": {
+        "value_lb": 88,
+        "change_lb": 0,
+        "vs": "prior week",
+        "display": "e1RM 88 (=)"
+      },
+      "flags": {
+        "pr": [],
+        "stall": true,
+        "rpe_drift": false
+      }
+    }
+  ],
+  "more_lifts": 14,
+  "volume": [
+    {
+      "group": "chest",
+      "hard_sets": 12,
+      "prior": 12,
+      "target": "10–14"
+    },
+    {
+      "group": "shoulders",
+      "hard_sets": 9,
+      "prior": 6,
+      "target": "8–14"
+    }
+  ],
+  "prs": [
+    {
+      "exercise": {
+        "id": "back-squat",
+        "name": "Back Squat"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 382 (+6)"
+    }
+  ],
+  "recovery": {
+    "readiness_days": {
+      "green": 4,
+      "yellow": 3,
+      "red": 0
+    },
+    "display": "4 green, 3 yellow"
+  },
+  "caveats": ["Targets are typical hypertrophy ranges, not the lifter's own."]
+}

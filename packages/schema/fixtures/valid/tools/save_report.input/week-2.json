@@ -1,0 +1,25 @@
+{
+  "kind": "weekly",
+  "period": "last_week",
+  "headline": "4 of 4 sessions, 57 of 58 sets. Squat is moving; incline press has stalled. I proposed one change.",
+  "lifts": [
+    {
+      "exercise_id": "back-squat",
+      "comment": "Moving. On track for 315 next week."
+    },
+    {
+      "exercise_id": "barbell-bench-press",
+      "comment": "One session, not a trend. Tuesday was a yellow day."
+    },
+    {
+      "exercise_id": "incline-dumbbell-bench-press",
+      "comment": "Flat for 3 sessions at RPE 9–9.5. The next jump is 10 lb."
+    }
+  ],
+  "volume": "Shoulders are up to 9 from 6 since adding lateral raises. Hamstrings sit at the bottom of 6–12.",
+  "recovery": "Nothing red. The two yellow days before upper sessions line up with the bench dip.",
+  "next": "I proposed swapping incline dumbbells for low-incline barbell from week 4, 3 × 6–8 at 155, and making the week 6 deload −10% as well.",
+  "proposal_id": "prp_01JEB6H3S8D0N5X2C7V9A4K1QM",
+  "reason": "Weekly check-in for week 2.",
+  "idempotency_key": "checkin-2026-w48"
+}

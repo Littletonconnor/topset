@@ -1,0 +1,84 @@
+// Program writes: validate_program (a dry run), propose_program,
+// propose_program_change, propose_session_adjustment, withdraw_proposal.
+import { z } from "zod";
+import { Diff } from "../audit.ts";
+import { ProgramChange, SessionAdjustment } from "../changes.ts";
+import { ProposalID } from "../ids.ts";
+import { Instant, Reason } from "../primitives.ts";
+import { ProgramSpec } from "../program.ts";
+import { MuscleGroup } from "../vocab.ts";
+import { ProposalRef, writeInput, writeResult } from "./common.ts";
+
+export const ValidateProgramInput = z.object({ program: ProgramSpec });
+
+const Finding = z.object({
+  /** An error code such as unknown_exercise, or a warning code such as volume_low. */
+  code: z.string().regex(/^[a-z_]+$/),
+  /** Into the spec: "days[1].prescriptions[0].rest_s". */
+  path: z.string(),
+  message: z.string(),
+});
+
+export const ValidateProgramOutput = z.object({
+  /** Call until true, then propose. */
+  valid: z.boolean(),
+  headline: z.string(),
+  errors: z.array(Finding),
+  warnings: z.array(Finding),
+  stats: z.object({
+    sessions_per_week: z.number().int(),
+    sets_per_week: z.number().int(),
+    minutes: z.array(z.object({ day: z.string(), min: z.number().int() })),
+    hard_sets_by_group: z.array(
+      z.object({
+        group: MuscleGroup,
+        sets: z.number(),
+        target: z.string(),
+        status: z.enum(["low", "low_edge", "ok", "high_edge", "high"]),
+      }),
+    ),
+  }),
+  constraint_checks: z.array(
+    z.object({ constraint: z.string(), status: z.enum(["ok", "conflict"]), note: z.string() }),
+  ),
+  normalized: z.object({
+    /** "Push A" → "push-a", "Push A / Bench Press" → "push-a.1". */
+    keys_assigned: z.record(z.string(), z.string()),
+    loads_snapped: z.array(z.object({ path: z.string(), from_lb: z.number(), to_lb: z.number(), why: z.string() })),
+  }),
+});
+
+export const ProposeProgramInput = z.object({
+  program: ProgramSpec,
+  /** The card title. Defaults to "{name}, {weeks} weeks". */
+  title: z.string().min(1).max(80).optional(),
+  ...writeInput,
+});
+
+export const ProposeProgramOutput = z.object({ ...writeResult, proposal: ProposalRef });
+
+export const ProposeProgramChangeInput = ProgramChange.extend({
+  /** The card headline. */
+  title: z.string().min(1).max(80),
+  ...writeInput,
+});
+
+/** The diff is exactly what the review card draws, so the model can use the lifter's words. */
+export const ProposeProgramChangeOutput = z.object({ ...writeResult, proposal: ProposalRef, diff: Diff });
+
+export const ProposeSessionAdjustmentInput = SessionAdjustment.extend(writeInput);
+
+/** Accepted at once when the connection has auto-accept on. */
+export const ProposeSessionAdjustmentOutput = z.object({
+  ...writeResult,
+  proposal: ProposalRef,
+  diff: Diff,
+  expires_at: Instant,
+});
+
+export const WithdrawProposalInput = z.object({ proposal_id: ProposalID, reason: Reason });
+
+export const WithdrawProposalOutput = z.object({
+  status: z.literal("withdrawn"),
+  proposal: ProposalRef.pick({ id: true, kind: true }),
+});

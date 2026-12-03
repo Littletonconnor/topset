@@ -1,0 +1,9 @@
+{
+  "why": "A program needs at least one day.",
+  "input": {
+    "name": "Empty",
+    "goal": "general",
+    "weeks": 4,
+    "days": []
+  }
+}

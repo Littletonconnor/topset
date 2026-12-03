@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "op": "change_sets",
+      "delta": -1
+    }
+  ],
+  "reason": "Readiness yellow 3 of the last 4 days. One fewer set per lift on Pull A.",
+  "idempotency_key": "adj-2026-12-03"
+}

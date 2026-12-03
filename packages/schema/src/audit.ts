@@ -1,0 +1,156 @@
+// AI connections, the drafts they propose, and the change log every write lands in.
+import { z } from "zod";
+import { Actor, rowMeta } from "./common.ts";
+import { ChangeID, ConnectionID, ProgramID, ProposalID, VersionID } from "./ids.ts";
+import { IdempotencyKey, Instant, Reason, SlotKey } from "./primitives.ts";
+import { ProgramChange, SessionAdjustment } from "./changes.ts";
+import { ProgramSpec } from "./program.ts";
+
+export const Scope = z.enum(["training:read", "health:read", "program:propose", "log:write", "notes:write"]);
+
+export const AiConnection = z.object({
+  id: ConnectionID,
+  ...rowMeta,
+  client: z.enum(["claude", "chatgpt", "gemini", "cursor", "other"]),
+  /** "Claude". Used in every attribution. */
+  display_name: z.string().min(1).max(40),
+  /** From dynamic client registration. */
+  oauth_client_id: z.string().min(1).max(255),
+  scopes: z.array(Scope),
+  /** Programs always need the lifter; auto-accept covers session tweaks only. */
+  auto_accept: z.enum(["off", "session_adjustments"]),
+  last_used_at: Instant.nullable(),
+  /** Disconnected. Its history stays attributed. */
+  revoked_at: Instant.nullable(),
+});
+
+/** What a review card draws. Server-computed from a proposal's payload. */
+export const DiffItem = z.object({
+  kind: z.enum([
+    "added",
+    "removed",
+    "swapped",
+    "updated",
+    "reordered",
+    "day_added",
+    "day_removed",
+    "day_updated",
+    "deload_changed",
+    "weeks_changed",
+    "progression_changed",
+    "sets",
+    "load",
+    "skipped",
+  ]),
+  /** "Push A · weeks 4–8". */
+  where: z.string().min(1).max(80),
+  slot_key: SlotKey.nullable(),
+  from: z.string().max(140).nullable(),
+  to: z.string().max(140).nullable(),
+});
+
+export const Diff = z.object({
+  /** null for a session adjustment, which writes no version. */
+  from_version: z.number().int().min(1).nullable(),
+  to_version: z.number().int().min(1).nullable(),
+  effective_from_week: z.number().int().min(1).nullable(),
+  items: z.array(DiffItem),
+  /** "18 other exercises unchanged · this week unchanged". */
+  unchanged: z.string().max(140).nullable(),
+});
+
+export const ProposalStatus = z.enum([
+  "pending",
+  "accepted",
+  "rejected",
+  "superseded",
+  "stale",
+  "withdrawn",
+  "expired",
+]);
+
+const proposalFields = {
+  id: ProposalID,
+  ...rowMeta,
+  /** Always an AI connection. */
+  author: Actor,
+  /** The draft program for new_program. */
+  program_id: ProgramID.nullable(),
+  /** What a change was written against. Stale once it is no longer current. */
+  base_version_id: VersionID.nullable(),
+  /** "Swap incline dumbbells for low-incline barbell". */
+  title: z.string().min(1).max(80),
+  reason: Reason,
+  diff: Diff,
+  status: ProposalStatus,
+  decided_at: Instant.nullable(),
+  /** The lifter, or system for auto-accept. */
+  decided_by: Actor.nullable(),
+  edited_by_user: z.boolean(),
+  /** The version accepting created. */
+  result_version_id: VersionID.nullable(),
+  /** 14 days, or the session date for adjustments. */
+  expires_at: Instant,
+  /** Unique per connection. */
+  idempotency_key: IdempotencyKey,
+};
+
+export const NewProgramProposal = z.object({ ...proposalFields, kind: z.literal("new_program"), payload: ProgramSpec });
+export const ProgramChangeProposal = z.object({
+  ...proposalFields,
+  kind: z.literal("program_change"),
+  payload: ProgramChange,
+});
+export const SessionAdjustmentProposal = z.object({
+  ...proposalFields,
+  kind: z.literal("session_adjustment"),
+  payload: SessionAdjustment,
+});
+
+/** An AI draft. Nothing reaches the plan until the lifter accepts it. The payload is stored exactly as sent. */
+export const Proposal = z.discriminatedUnion("kind", [
+  NewProgramProposal,
+  ProgramChangeProposal,
+  SessionAdjustmentProposal,
+]);
+
+export const ChangeAction = z.enum([
+  "program.created",
+  "version.created",
+  "proposal.created",
+  "proposal.decided",
+  "session.logged",
+  "set.edited",
+  "set.deleted",
+  "note.added",
+  "report.saved",
+  "settings.changed",
+  "change.reverted",
+]);
+
+/** The change log. Append-only: undo writes a new event that points at the one it undid. */
+export const ChangeEvent = z.object({
+  id: ChangeID,
+  ...rowMeta,
+  at: Instant,
+  actor: Actor,
+  action: ChangeAction,
+  entity: z.object({ type: z.string().min(1).max(32), id: z.string().min(1).max(64) }),
+  /** "Added lateral raises to Push A · you accepted". */
+  summary: z.string().min(1).max(120),
+  reason: Reason.nullable(),
+  /** Version ids for programs; field values for sets and settings. */
+  before: z.unknown(),
+  after: z.unknown(),
+  undoable: z.boolean(),
+  revert_of: ChangeID.nullable(),
+  reverted_by: ChangeID.nullable(),
+});
+
+export type Scope = z.infer<typeof Scope>;
+export type AiConnection = z.infer<typeof AiConnection>;
+export type Diff = z.infer<typeof Diff>;
+export type ProposalStatus = z.infer<typeof ProposalStatus>;
+export type Proposal = z.infer<typeof Proposal>;
+export type ChangeAction = z.infer<typeof ChangeAction>;
+export type ChangeEvent = z.infer<typeof ChangeEvent>;

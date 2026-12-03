@@ -1,0 +1,123 @@
+// Every named schema in the contract. A name here becomes a component in
+// openapi.json, and so a named type in Swift: register a schema when the
+// phone or the API refers to it by name, including each variant of a union,
+// so Swift gets an enum of named cases instead of anonymous ones.
+import { z } from "zod";
+import * as athlete from "./athlete.ts";
+import * as audit from "./audit.ts";
+import * as body from "./body.ts";
+import * as changes from "./changes.ts";
+import * as common from "./common.ts";
+import * as exercise from "./exercise.ts";
+import * as ids from "./ids.ts";
+import * as log from "./log.ts";
+import * as notes from "./notes.ts";
+import * as primitives from "./primitives.ts";
+import * as program from "./program.ts";
+import * as vocab from "./vocab.ts";
+import { ToolError } from "./mcp/common.ts";
+
+export const NAMED_SCHEMAS = {
+  ...ids,
+  Lb: primitives.Lb,
+  Rpe: primitives.Rpe,
+  Range: primitives.Range,
+  Weekday: primitives.Weekday,
+  Goal: primitives.Goal,
+  DayKey: primitives.DayKey,
+  SlotKey: primitives.SlotKey,
+  ...vocab,
+  ActorKind: common.ActorKind,
+  Actor: common.Actor,
+  CatalogExercise: exercise.CatalogExercise,
+  Exercise: exercise.Exercise,
+  Constraint: athlete.Constraint,
+  Athlete: athlete.Athlete,
+  StepsLb: athlete.StepsLb,
+  Notify: athlete.Notify,
+  Settings: athlete.Settings,
+  Gym: athlete.Gym,
+  ProgressionDouble: program.ProgressionDouble,
+  ProgressionFixed: program.ProgressionFixed,
+  ProgressionAi: program.ProgressionAi,
+  ProgressionRule: program.ProgressionRule,
+  TargetLoad: program.TargetLoad,
+  TargetPctE1rm: program.TargetPctE1rm,
+  TargetRpe: program.TargetRpe,
+  TargetBodyweight: program.TargetBodyweight,
+  TargetTime: program.TargetTime,
+  Target: program.Target,
+  Prescription: program.Prescription,
+  ProgramDay: program.ProgramDay,
+  Deload: program.Deload,
+  PrescriptionSpec: program.PrescriptionSpec,
+  ProgramDaySpec: program.ProgramDaySpec,
+  ProgramSpec: program.ProgramSpec,
+  Program: program.Program,
+  ProgramVersion: program.ProgramVersion,
+  NextTarget: program.NextTarget,
+  SwapExerciseOp: changes.SwapExerciseOp,
+  UpdatePrescriptionOp: changes.UpdatePrescriptionOp,
+  AddExerciseOp: changes.AddExerciseOp,
+  RemoveExerciseOp: changes.RemoveExerciseOp,
+  ReorderOp: changes.ReorderOp,
+  UpdateDayOp: changes.UpdateDayOp,
+  AddDayOp: changes.AddDayOp,
+  RemoveDayOp: changes.RemoveDayOp,
+  SetDeloadOp: changes.SetDeloadOp,
+  SetWeeksOp: changes.SetWeeksOp,
+  SetProgressionOp: changes.SetProgressionOp,
+  ChangeOp: changes.ChangeOp,
+  ProgramChange: changes.ProgramChange,
+  ScaleLoadOp: changes.ScaleLoadOp,
+  ChangeSetsOp: changes.ChangeSetsOp,
+  SetLoadOp: changes.SetLoadOp,
+  AdjustSwapExerciseOp: changes.AdjustSwapExerciseOp,
+  SkipExerciseOp: changes.SkipExerciseOp,
+  AdjustOp: changes.AdjustOp,
+  SessionAdjustment: changes.SessionAdjustment,
+  SetType: log.SetType,
+  LoggedVia: log.LoggedVia,
+  ReadinessBand: log.ReadinessBand,
+  LoggedSet: log.LoggedSet,
+  PrescriptionSnapshot: log.PrescriptionSnapshot,
+  SessionExercise: log.SessionExercise,
+  Session: log.Session,
+  NoteTargetType: notes.NoteTargetType,
+  NoteTarget: notes.NoteTarget,
+  NoteKind: notes.NoteKind,
+  ReportKind: notes.ReportKind,
+  ReportPeriod: notes.ReportPeriod,
+  ReportLift: notes.ReportLift,
+  ReportSections: notes.ReportSections,
+  Report: notes.Report,
+  Note: notes.Note,
+  MetricType: body.MetricType,
+  Metric: body.Metric,
+  ReadinessInput: body.ReadinessInput,
+  Readiness: body.Readiness,
+  DataSource: body.DataSource,
+  Scope: audit.Scope,
+  AiConnection: audit.AiConnection,
+  DiffItem: audit.DiffItem,
+  Diff: audit.Diff,
+  ProposalStatus: audit.ProposalStatus,
+  NewProgramProposal: audit.NewProgramProposal,
+  ProgramChangeProposal: audit.ProgramChangeProposal,
+  SessionAdjustmentProposal: audit.SessionAdjustmentProposal,
+  Proposal: audit.Proposal,
+  ChangeAction: audit.ChangeAction,
+  ChangeEvent: audit.ChangeEvent,
+  ToolError,
+} satisfies Record<string, z.ZodType>;
+
+export type SchemaName = keyof typeof NAMED_SCHEMAS;
+
+/** The registry openapi.json is generated from. Each schema's id is its name above. */
+export function contractRegistry(): z.core.$ZodRegistry<{ id: string }> {
+  const registry = z.registry<{ id: string }>();
+  for (const [id, schema] of Object.entries(NAMED_SCHEMAS)) {
+    registry.add(schema, { id });
+  }
+  return registry;
+}
