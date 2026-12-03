@@ -6,16 +6,16 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 
 ## What's in it
 
-| File | Does |
-|---|---|
-| `src/e1rm.ts` | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
-| `src/sets.ts` | Hard sets, tonnage, top set |
-| `src/volume.ts` | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise |
-| `src/muscles.ts` | The catalog's 25 muscles and the 9 groups they roll up into |
-| `src/loads.ts` | Snap a suggested load to what the gym can load; the "next weight up" step |
-| `src/readiness.ts` | Daily readiness (green, yellow, red) from HRV, resting HR and sleep |
-| `src/progression/` | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback |
-| `src/weeks.ts` | Monday-start calendar weeks on local dates |
+| File               | Does                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `src/e1rm.ts`      | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
+| `src/sets.ts`      | Hard sets, tonnage, top set                                                                   |
+| `src/volume.ts`    | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
+| `src/muscles.ts`   | The catalog's 25 muscles and the 9 groups they roll up into                                   |
+| `src/loads.ts`     | Snap a suggested load to what the gym can load; the "next weight up" step                     |
+| `src/readiness.ts` | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
+| `src/progression/` | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
+| `src/weeks.ts`     | Monday-start calendar weeks on local dates                                                    |
 
 ## The formulas, in plain words
 
@@ -62,6 +62,7 @@ An input needs a value today and at least 14 days of history. With fewer than 14
 Runs when a workout finishes and answers "what do I lift next time?" for each exercise slot.
 
 **Double progression** (the default): work in a rep range, say 6–8.
+
 - Every set hit the top (8) at or under the target RPE → add the step (5 lb by default, snapped to your plates).
 - Hit the top reps but harder than the target RPE → same weight until it feels right.
 - Inside the range → same weight, aim for more reps.

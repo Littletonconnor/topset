@@ -53,7 +53,8 @@ export function effectiveLoad(
   exercise: Pick<ExerciseInput, "tracking" | "loading_type">,
   bodyweightLb: number | null,
 ): { readonly load_lb: number } | { readonly skipped: E1rmSkip } {
-  const bodyweightLift = exercise.tracking === "reps" || (exercise.tracking === "weight_reps" && exercise.loading_type === "bodyweight");
+  const bodyweightLift =
+    exercise.tracking === "reps" || (exercise.tracking === "weight_reps" && exercise.loading_type === "bodyweight");
   if (bodyweightLift) {
     if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
     return { load_lb: bodyweightLb + (set.load_lb ?? 0) };

@@ -56,9 +56,7 @@ export function topSet(
     const load = effectiveLoad(set, exercise, bodyweightLb);
     if ("skipped" in load) return;
     const better =
-      best === null ||
-      load.load_lb > best.load_lb ||
-      (load.load_lb === best.load_lb && set.reps > best.reps);
+      best === null || load.load_lb > best.load_lb || (load.load_lb === best.load_lb && set.reps > best.reps);
     if (better) best = { set_index: index, load_lb: load.load_lb, reps: set.reps };
   });
   return best;

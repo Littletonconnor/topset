@@ -26,7 +26,14 @@ interface Cases<C> {
 }
 
 describe("e1rm.json", () => {
-  type C = { name: string; tracking: Tracking; loading_type: LoadingType; bodyweight_lb?: number; set: SetInput; expected: object };
+  type C = {
+    name: string;
+    tracking: Tracking;
+    loading_type: LoadingType;
+    bodyweight_lb?: number;
+    set: SetInput;
+    expected: object;
+  };
   test.each(fixture<Cases<C>>("e1rm").cases)("$name", (c) => {
     const result = setE1rm(c.set, { tracking: c.tracking, loading_type: c.loading_type }, c.bodyweight_lb ?? null);
     expect(result).toMatchObject(c.expected);
@@ -41,7 +48,14 @@ describe("hard-sets.json", () => {
 });
 
 describe("loads.json", () => {
-  type C = { name: string; loading_type: LoadingType; gym: string | null; target: number; mode: SnapMode; expected: number };
+  type C = {
+    name: string;
+    loading_type: LoadingType;
+    gym: string | null;
+    target: number;
+    mode: SnapMode;
+    expected: number;
+  };
   const doc = fixture<Cases<C> & { gyms: Record<string, GymInput> }>("loads");
   test.each(doc.cases)("$name", (c) => {
     const gym = c.gym === null ? DEFAULT_GYM : doc.gyms[c.gym];

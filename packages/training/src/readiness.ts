@@ -102,11 +102,24 @@ export function readiness(metrics: readonly MetricInput[], localDate: string): R
     weights += weight;
     const effect = z >= EFFECT_SD ? "up" : z <= -EFFECT_SD ? "down" : "neutral";
     const deltaPct = baseline === 0 ? 0 : Math.round(((value - baseline) / baseline) * 100);
-    inputs.push({ metric, value: Math.round(value * 10) / 10, baseline: Math.round(baseline), delta_pct: deltaPct, effect });
+    inputs.push({
+      metric,
+      value: Math.round(value * 10) / 10,
+      baseline: Math.round(baseline),
+      delta_pct: deltaPct,
+      effect,
+    });
   }
   const baselineDays = Math.min(baselineDates.size, BASELINE_WINDOW_DAYS);
   if (weights === 0 || baselineDays < MIN_BASELINE_DAYS) {
-    return { local_date: localDate, band: "none", score: null, inputs, baseline_days: baselineDays, algorithm: READINESS_ALGORITHM };
+    return {
+      local_date: localDate,
+      band: "none",
+      score: null,
+      inputs,
+      baseline_days: baselineDays,
+      algorithm: READINESS_ALGORITHM,
+    };
   }
   const score = Math.round(Math.max(0, Math.min(100, NEUTRAL_SCORE + POINTS_PER_SD * (weighted / weights))));
   const band = score >= GREEN_MIN ? "green" : score >= YELLOW_MIN ? "yellow" : "red";

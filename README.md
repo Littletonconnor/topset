@@ -6,10 +6,10 @@ can read your training and suggest programs.
 This is a monorepo. The iPhone app and the backend will live in `apps/`;
 shared code lives in `packages/`.
 
-| Package | What it is |
-|---|---|
+| Package                                  | What it is                                                     |
+| ---------------------------------------- | -------------------------------------------------------------- |
 | [`packages/training`](packages/training) | Training math: e1RM, hard sets, volume, readiness, progression |
-| [`packages/catalog`](packages/catalog) | The seed catalog of 332 exercises |
+| [`packages/catalog`](packages/catalog)   | The seed catalog of 332 exercises                              |
 
 ## Getting started
 

@@ -42,13 +42,30 @@ function firstTime(input: NextTargetInput, applied: Applied): NextTargetResult {
 
 function fixed(input: NextTargetInput, lifted: number): NextTargetResult {
   const load = plannedLoad(input) ?? lifted;
-  return { load_lb: load, reps: input.prescription.reps, sets_delta: 0, decision: "hold", because: clip(`Fixed weight: ${lb(load)} again.`), rule_applied: "fixed" };
+  return {
+    load_lb: load,
+    reps: input.prescription.reps,
+    sets_delta: 0,
+    decision: "hold",
+    because: clip(`Fixed weight: ${lb(load)} again.`),
+    rule_applied: "fixed",
+  };
 }
 
 function autoregulated(input: NextTargetInput, lifted: number, load: number, applied: Applied): NextTargetResult {
   const decision = load > lifted ? "add_load" : load < lifted ? "drop" : "hold";
-  const how = input.prescription.target.kind === "pct_e1rm" ? `${input.prescription.target.pct}% is ${lb(load)}` : `${lb(load)} should land your RPE`;
-  return { load_lb: load, reps: input.prescription.reps, sets_delta: 0, decision, because: clip(`e1RM ${lb(input.e1rm_lb ?? 0)}. ${how}.`), rule_applied: applied };
+  const how =
+    input.prescription.target.kind === "pct_e1rm"
+      ? `${input.prescription.target.pct}% is ${lb(load)}`
+      : `${lb(load)} should land your RPE`;
+  return {
+    load_lb: load,
+    reps: input.prescription.reps,
+    sets_delta: 0,
+    decision,
+    because: clip(`e1RM ${lb(input.e1rm_lb ?? 0)}. ${how}.`),
+    rule_applied: applied,
+  };
 }
 
 function byRule(rule: ProgressionRule, input: NextTargetInput, lifted: number): NextTargetResult {
@@ -65,7 +82,14 @@ function byRule(rule: ProgressionRule, input: NextTargetInput, lifted: number): 
       }
       const load = plannedLoad(input) ?? lifted;
       const who = input.ai_name ?? "your AI";
-      return { load_lb: load, reps: input.prescription.reps, sets_delta: 0, decision: "hold", because: clip(`${lb(load)} until ${who} sends this week's update.`), rule_applied: "ai" };
+      return {
+        load_lb: load,
+        reps: input.prescription.reps,
+        sets_delta: 0,
+        decision: "hold",
+        because: clip(`${lb(load)} until ${who} sends this week's update.`),
+        rule_applied: "ai",
+      };
     }
   }
 }
@@ -74,7 +98,14 @@ function baseTarget(input: NextTargetInput): NextTargetResult {
   const { target, reps } = input.prescription;
   const applied: Applied = input.rule.kind;
   if (target.kind === "time") {
-    return { load_lb: null, reps, sets_delta: 0, decision: "hold", because: clip(`Same ${target.seconds} s next time.`), rule_applied: applied };
+    return {
+      load_lb: null,
+      reps,
+      sets_delta: 0,
+      decision: "hold",
+      because: clip(`Same ${target.seconds} s next time.`),
+      rule_applied: applied,
+    };
   }
   const assisted = input.exercise.tracking === "assisted_reps";
   const scheme = input.prescription.scheme ?? "straight";
@@ -83,7 +114,14 @@ function baseTarget(input: NextTargetInput): NextTargetResult {
     const before = input.history.find((e) => e.deload !== true && judgedSets(e, scheme).length > 0);
     const load = before === undefined ? plannedLoad(input) : liftedLoad(judgedSets(before, scheme), assisted);
     if (load === null) return firstTime(input, applied);
-    return { load_lb: load, reps, sets_delta: 0, decision: "hold", because: clip(`Deload done. Back to ${lb(load)}.`), rule_applied: applied };
+    return {
+      load_lb: load,
+      reps,
+      sets_delta: 0,
+      decision: "hold",
+      because: clip(`Deload done. Back to ${lb(load)}.`),
+      rule_applied: applied,
+    };
   }
   const judged = last === undefined ? [] : judgedSets(last, scheme);
   if (judged.length === 0) return firstTime(input, applied);
@@ -108,8 +146,20 @@ export function nextTarget(input: NextTargetInput): NextTargetResult {
   const load =
     result.load_lb === null
       ? null
-      : snapLoad(result.load_lb * factor, input.exercise.loading_type, input.gym ?? DEFAULT_GYM, assisted ? "up" : "down");
-  const fewer = deload.sets_delta === 0 ? "" : ` and ${-deload.sets_delta} ${deload.sets_delta === -1 ? "set" : "sets"} fewer`;
+      : snapLoad(
+          result.load_lb * factor,
+          input.exercise.loading_type,
+          input.gym ?? DEFAULT_GYM,
+          assisted ? "up" : "down",
+        );
+  const fewer =
+    deload.sets_delta === 0 ? "" : ` and ${-deload.sets_delta} ${deload.sets_delta === -1 ? "set" : "sets"} fewer`;
   const shown = load === null ? "lighter" : lb(load);
-  return { ...result, load_lb: load, sets_delta: deload.sets_delta, decision: "deload", because: clip(`Deload week: ${shown}${fewer}.`) };
+  return {
+    ...result,
+    load_lb: load,
+    sets_delta: deload.sets_delta,
+    decision: "deload",
+    because: clip(`Deload week: ${shown}${fewer}.`),
+  };
 }

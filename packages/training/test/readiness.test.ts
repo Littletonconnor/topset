@@ -37,7 +37,11 @@ describe("readiness", () => {
   });
 
   test("score stays within 0–100 and the band matches it", () => {
-    for (const [hrv, rhr, sleep] of [[10, 90, 60], [200, 30, 800], [56, 51, 440]] as const) {
+    for (const [hrv, rhr, sleep] of [
+      [10, 90, 60],
+      [200, 30, 800],
+      [56, 51, 440],
+    ] as const) {
       const r = readiness(withToday(hrv, rhr, sleep), today);
       expect(r.score).toBeGreaterThanOrEqual(0);
       expect(r.score).toBeLessThanOrEqual(100);

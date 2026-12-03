@@ -67,7 +67,15 @@ interface MutableWeek {
 }
 
 function emptyWeek(weekOf: string): MutableWeek {
-  return { week_of: weekOf, sessions: 0, by_muscle: {}, by_group: {}, by_exercise: {}, tonnage_lb: 0, unknown_exercises: [] };
+  return {
+    week_of: weekOf,
+    sessions: 0,
+    by_muscle: {},
+    by_group: {},
+    by_exercise: {},
+    tonnage_lb: 0,
+    unknown_exercises: [],
+  };
 }
 
 function addEntry(week: MutableWeek, entry: SessionExerciseInput, exercise: ExerciseInput, bw: number | null): void {
@@ -79,8 +87,10 @@ function addEntry(week: MutableWeek, entry: SessionExerciseInput, exercise: Exer
     tonnage += setTonnage(set, exercise, bw);
   }
   if (hardSets > 0) {
-    for (const [muscle, credit] of credits.muscles) week.by_muscle[muscle] = (week.by_muscle[muscle] ?? 0) + hardSets * credit;
-    for (const [group, credit] of credits.groups) week.by_group[group] = (week.by_group[group] ?? 0) + hardSets * credit;
+    for (const [muscle, credit] of credits.muscles)
+      week.by_muscle[muscle] = (week.by_muscle[muscle] ?? 0) + hardSets * credit;
+    for (const [group, credit] of credits.groups)
+      week.by_group[group] = (week.by_group[group] ?? 0) + hardSets * credit;
   }
   const row = (week.by_exercise[entry.exercise_id] ??= { hard_sets: 0, tonnage_lb: 0 });
   row.hard_sets += hardSets;

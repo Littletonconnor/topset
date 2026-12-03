@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { GROUP_OF, MUSCLES, exerciseVolume, indexCatalog, muscleCredits, weekStart, weeklyVolume, type ExerciseInput } from "../src/index.ts";
+import {
+  GROUP_OF,
+  MUSCLES,
+  exerciseVolume,
+  indexCatalog,
+  muscleCredits,
+  weekStart,
+  weeklyVolume,
+  type ExerciseInput,
+} from "../src/index.ts";
 import { readFileSync } from "node:fs";
 
 const catalogDoc = JSON.parse(readFileSync(new URL("../../catalog/exercises.json", import.meta.url), "utf8")) as {
@@ -79,7 +88,10 @@ describe("exerciseVolume", () => {
   test("a unilateral set logged once counts both sides of tonnage", () => {
     const split = catalog.get("bulgarian-split-squat");
     if (split === undefined) throw new Error("catalog is missing split squat");
-    const result = exerciseVolume({ exercise_id: split.id, sets: [{ type: "working", load_lb: 40, reps: 10, rpe: 8 }] }, split);
+    const result = exerciseVolume(
+      { exercise_id: split.id, sets: [{ type: "working", load_lb: 40, reps: 10, rpe: 8 }] },
+      split,
+    );
     expect(result.tonnage_lb).toBe(800);
     expect(result.hard_sets).toBe(1);
   });
@@ -88,7 +100,15 @@ describe("exerciseVolume", () => {
 describe("weeklyVolume", () => {
   test("in-progress sessions wait until they are finished", () => {
     const weeks = weeklyVolume(
-      [{ local_date: "2026-12-02", status: "in_progress", exercises: [{ exercise_id: "barbell-bench-press", sets: [{ type: "working", load_lb: 185, reps: 8, rpe: 8 }] }] }],
+      [
+        {
+          local_date: "2026-12-02",
+          status: "in_progress",
+          exercises: [
+            { exercise_id: "barbell-bench-press", sets: [{ type: "working", load_lb: 185, reps: 8, rpe: 8 }] },
+          ],
+        },
+      ],
       catalog,
     );
     expect(weeks).toEqual([]);

@@ -1,7 +1,17 @@
 // Instant is a core principle (rfc 0008). These budgets hold the math to it on
 // any machine: they are pure-logic medians, far under what a person can notice.
 import { describe, expect, test } from "vitest";
-import { addDays, indexCatalog, nextTarget, readiness, setE1rm, weeklyVolume, type ExerciseInput, type MetricInput, type SessionInput } from "../src/index.ts";
+import {
+  addDays,
+  indexCatalog,
+  nextTarget,
+  readiness,
+  setE1rm,
+  weeklyVolume,
+  type ExerciseInput,
+  type MetricInput,
+  type SessionInput,
+} from "../src/index.ts";
 import { readFileSync } from "node:fs";
 
 function medianMs(run: () => void, times: number): number {
@@ -15,7 +25,11 @@ function medianMs(run: () => void, times: number): number {
   return samples[Math.floor(samples.length / 2)] ?? 0;
 }
 
-const exercises = (JSON.parse(readFileSync(new URL("../../catalog/exercises.json", import.meta.url), "utf8")) as { exercises: ExerciseInput[] }).exercises;
+const exercises = (
+  JSON.parse(readFileSync(new URL("../../catalog/exercises.json", import.meta.url), "utf8")) as {
+    exercises: ExerciseInput[];
+  }
+).exercises;
 const catalog = indexCatalog(exercises);
 
 describe("budgets", () => {
@@ -31,7 +45,12 @@ describe("budgets", () => {
       for (let i = 0; i < 8; i += 1) {
         nextTarget({
           rule: { kind: "double" },
-          prescription: { sets: 3, reps: { min: 6, max: 8 }, rpe: { min: 7, max: 8 }, target: { kind: "load", load_lb: 185 } },
+          prescription: {
+            sets: 3,
+            reps: { min: 6, max: 8 },
+            rpe: { min: 7, max: 8 },
+            target: { kind: "load", load_lb: 185 },
+          },
           exercise: { loading_type: "barbell", tracking: "weight_reps" },
           history: [{ local_date: "2026-12-02", sets }],
         });
@@ -55,7 +74,9 @@ describe("budgets", () => {
 
   test("readiness from a year of hourly HRV samples ≤ 5 ms", () => {
     const metrics: MetricInput[] = [];
-    for (let d = 0; d < 365; d += 1) for (let h = 0; h < 24; h += 1) metrics.push({ type: "hrv_ms", value: 50 + ((d * 7 + h) % 13), local_date: addDays("2025-12-02", d) });
+    for (let d = 0; d < 365; d += 1)
+      for (let h = 0; h < 24; h += 1)
+        metrics.push({ type: "hrv_ms", value: 50 + ((d * 7 + h) % 13), local_date: addDays("2025-12-02", d) });
     expect(medianMs(() => readiness(metrics, "2026-12-01"), 20)).toBeLessThan(5);
   });
 });

@@ -77,7 +77,12 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
   if (result === "top") {
     const up = nextLoadUp(load, input, assisted);
     if (up === null) {
-      return { ...base, load_lb: load, decision: "hold", because: clip(`Hit ${hit}. ${lb(load)} is the heaviest here, so hold.`) };
+      return {
+        ...base,
+        load_lb: load,
+        decision: "hold",
+        because: clip(`Hit ${hit}. ${lb(load)} is the heaviest here, so hold.`),
+      };
     }
     const change = assisted ? `Assist down to ${lb(up)}.` : `Adding ${lb(up - load)} lb.`;
     return { ...base, load_lb: up, decision: "add_load", because: clip(`Hit ${hit}. ${change}`) };
@@ -89,10 +94,20 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
   if (result === "heavy") {
     const top = input.prescription.rpe?.max ?? 10;
     const felt = Math.max(...sets.map((s) => s.rpe ?? 0));
-    return { ...base, load_lb: load, decision: "hold", because: clip(`Hit ${hit} at RPE ${felt}. Same ${lb(load)} until it's RPE ${top}.`) };
+    return {
+      ...base,
+      load_lb: load,
+      decision: "hold",
+      because: clip(`Hit ${hit} at RPE ${felt}. Same ${lb(load)} until it's RPE ${top}.`),
+    };
   }
   if (result === "short") {
-    return { ...base, load_lb: load, decision: "hold", because: clip(`Did ${sets.length} of ${input.prescription.sets} sets. Same ${lb(load)} next time.`) };
+    return {
+      ...base,
+      load_lb: load,
+      decision: "hold",
+      because: clip(`Did ${sets.length} of ${input.prescription.sets} sets. Same ${lb(load)} next time.`),
+    };
   }
   const limit = rule.miss_limit ?? 2;
   const streak = missStreak(input, load, assisted);
@@ -109,5 +124,10 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
   const target = assisted ? load * (1 + pct) : load * (1 - pct);
   const dropped = snapLoad(target, input.exercise.loading_type, gym, assisted ? "up" : "down");
   const what = assisted ? `Assist up to ${lb(dropped)}.` : `Dropping to ${lb(dropped)}.`;
-  return { ...base, load_lb: dropped, decision: "drop", because: clip(`Under ${reps?.min ?? 0} ${times(streak)} at ${lb(load)}. ${what}`) };
+  return {
+    ...base,
+    load_lb: dropped,
+    decision: "drop",
+    because: clip(`Under ${reps?.min ?? 0} ${times(streak)} at ${lb(load)}. ${what}`),
+  };
 }

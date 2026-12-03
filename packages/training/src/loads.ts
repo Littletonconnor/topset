@@ -86,7 +86,11 @@ export function snapLoad(target: number, loadingType: LoadingType, gym: GymInput
 }
 
 /** "Next weight up": the prescription's own step, else Settings.steps_lb for the loading type. */
-export function stepFor(loadingType: LoadingType, steps: StepsInput = DEFAULT_STEPS, prescriptionStepLb: number | null = null): number {
+export function stepFor(
+  loadingType: LoadingType,
+  steps: StepsInput = DEFAULT_STEPS,
+  prescriptionStepLb: number | null = null,
+): number {
   if (prescriptionStepLb !== null && prescriptionStepLb > 0) return prescriptionStepLb;
   switch (loadingType) {
     case "barbell":
