@@ -15,7 +15,7 @@ shared code lives in `packages/`.
 
 Needs Node 24 (see `.nvmrc`) and Python 3 for the catalog check.
 
-```
+```sh
 nvm use
 corepack enable
 pnpm install

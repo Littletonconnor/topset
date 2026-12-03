@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="Two layer stacks. iOS: entry points, then AppFeature, then feature targets, then Store, then DesignSystem, Training, APIClient and Activities, then Contracts. API: http and mcp, then services, then db, then config, then the shared schema, training and catalog packages. Imports only point down.">
+<rect width="1000" height="640" fill="#ffffff"/>
+<g font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L5 10L10 0z" fill="#8e8e93"/></marker></defs>
+<text x="40" y="36" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">iOS: apps/ios/Packages/TopsetKit targets</text>
+<text x="560" y="36" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">API: apps/api/src folders</text>
+<rect x="40" y="56" width="460" height="70" rx="10" fill="#1d1d1f" stroke="#8e8e93"/>
+<text x="56" y="84" font-size="15" font-weight="700" fill="#ffffff" text-anchor="start">Topset app · TopsetWidgets</text>
+<text x="56" y="106" font-size="12" font-weight="400" fill="#d1d1d6" text-anchor="start">entry points only</text>
+<line x1="270" y1="128" x2="270" y2="140" stroke="#8e8e93" stroke-width="2"/><polygon points="264,138 276,138 270,146" fill="#8e8e93"/>
+<rect x="40" y="148" width="460" height="70" rx="10" fill="#eef6e2" stroke="#8e8e93"/>
+<text x="56" y="176" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">AppFeature</text>
+<text x="56" y="198" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">tabs, navigation, deep links, Screen list</text>
+<line x1="270" y1="220" x2="270" y2="232" stroke="#8e8e93" stroke-width="2"/><polygon points="264,230 276,230 270,238" fill="#8e8e93"/>
+<rect x="40" y="240" width="460" height="70" rx="10" fill="#eef6e2" stroke="#8e8e93"/>
+<text x="56" y="268" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">Home · Logging · Programs · History · Proposals · Settings · Onboarding</text>
+<text x="56" y="290" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">one target each; never import each other</text>
+<line x1="270" y1="312" x2="270" y2="324" stroke="#8e8e93" stroke-width="2"/><polygon points="264,322 276,322 270,330" fill="#8e8e93"/>
+<rect x="40" y="332" width="460" height="70" rx="10" fill="#f7f7fa" stroke="#8e8e93"/>
+<text x="56" y="360" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Store</text>
+<text x="56" y="382" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">SwiftData, outbox, sync; the only target that imports APIClient</text>
+<line x1="270" y1="404" x2="270" y2="416" stroke="#8e8e93" stroke-width="2"/><polygon points="264,414 276,414 270,422" fill="#8e8e93"/>
+<rect x="40" y="424" width="460" height="70" rx="10" fill="#f7f7fa" stroke="#8e8e93"/>
+<text x="56" y="452" font-size="13" font-weight="700" fill="#1d1d1f" text-anchor="start">DesignSystem · Training · APIClient · Activities</text>
+<text x="56" y="474" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">tokens and components, the math, the HTTP client</text>
+<line x1="270" y1="496" x2="270" y2="508" stroke="#8e8e93" stroke-width="2"/><polygon points="264,506 276,506 270,514" fill="#8e8e93"/>
+<rect x="40" y="516" width="460" height="70" rx="10" fill="#f7f7fa" stroke="#8e8e93"/>
+<text x="56" y="544" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">Contracts</text>
+<text x="56" y="566" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">generated types and typed ids; builds on Linux</text>
+<rect x="560" y="56" width="400" height="70" rx="10" fill="#1d1d1f" stroke="#8e8e93"/>
+<text x="576" y="84" font-size="15" font-weight="700" fill="#ffffff" text-anchor="start">http/ · mcp/</text>
+<text x="576" y="106" font-size="12" font-weight="400" fill="#d1d1d6" text-anchor="start">REST routes and MCP tools; thin; never import each other</text>
+<line x1="760" y1="128" x2="760" y2="140" stroke="#8e8e93" stroke-width="2"/><polygon points="754,138 766,138 760,146" fill="#8e8e93"/>
+<rect x="560" y="148" width="400" height="70" rx="10" fill="#eef6e2" stroke="#8e8e93"/>
+<text x="576" y="176" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">services/</text>
+<text x="576" y="198" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">the one service layer shared by routes and tools</text>
+<line x1="760" y1="220" x2="760" y2="232" stroke="#8e8e93" stroke-width="2"/><polygon points="754,230 766,230 760,238" fill="#8e8e93"/>
+<rect x="560" y="240" width="400" height="70" rx="10" fill="#f7f7fa" stroke="#8e8e93"/>
+<text x="576" y="268" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">db/</text>
+<text x="576" y="290" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">tables and queries; only services import it</text>
+<line x1="760" y1="312" x2="760" y2="324" stroke="#8e8e93" stroke-width="2"/><polygon points="754,322 766,322 760,330" fill="#8e8e93"/>
+<rect x="560" y="332" width="400" height="70" rx="10" fill="#f7f7fa" stroke="#8e8e93"/>
+<text x="576" y="360" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">config/</text>
+<text x="576" y="382" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">the parsed environment</text>
+<line x1="760" y1="404" x2="760" y2="416" stroke="#8e8e93" stroke-width="2"/><polygon points="754,414 766,414 760,422" fill="#8e8e93"/>
+<rect x="560" y="424" width="400" height="70" rx="10" fill="#f7f7fa" stroke="#8e8e93"/>
+<text x="576" y="452" font-size="15" font-weight="700" fill="#1d1d1f" text-anchor="start">@topset/schema · training · catalog</text>
+<text x="576" y="474" font-size="12" font-weight="400" fill="#3a3a3c" text-anchor="start">shared packages, importable by any layer</text>
+<text x="560" y="560" font-size="13" font-weight="400" fill="#6e6e73" text-anchor="start">Arrows show the direction imports may point.</text>
+<text x="560" y="580" font-size="13" font-weight="400" fill="#6e6e73" text-anchor="start">iOS: enforced by Package.swift and the compiler.</text>
+<text x="560" y="600" font-size="13" font-weight="400" fill="#6e6e73" text-anchor="start">API: enforced by Oxlint no-restricted-imports.</text>
+</g>
+</svg>
