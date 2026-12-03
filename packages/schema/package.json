@@ -1,0 +1,31 @@
+{
+  "name": "@topset/schema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Zod contract: every entity, id and MCP tool shape. Source of truth for the API, the MCP server, openapi.json and the Swift models. Pounds only.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi.json": "./openapi.json",
+    "./mcp-tools.json": "./mcp-tools.json"
+  },
+  "scripts": {
+    "gen": "node scripts/gen.ts",
+    "gen:check": "node scripts/gen.ts --check",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings src test scripts",
+    "test": "vitest run",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test"
+  },
+  "dependencies": {
+    "@topset/catalog": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "why": "RPE tops out at 10.",
+  "input": {
+    "date": "2026-11-29",
+    "exercises": [
+      {
+        "exercise_id": "goblet-squat",
+        "sets": [
+          {
+            "load_lb": 70,
+            "reps": 10,
+            "rpe": 11
+          }
+        ]
+      }
+    ],
+    "reason": "Logged from chat: hotel workout.",
+    "idempotency_key": "k3"
+  }
+}

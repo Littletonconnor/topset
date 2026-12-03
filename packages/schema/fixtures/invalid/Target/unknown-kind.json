@@ -1,0 +1,7 @@
+{
+  "why": "Targets are load, pct_e1rm, rpe, bodyweight or time.",
+  "input": {
+    "kind": "kg",
+    "load_lb": 100
+  }
+}

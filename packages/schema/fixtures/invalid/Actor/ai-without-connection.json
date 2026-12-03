@@ -1,0 +1,8 @@
+{
+  "why": "An AI actor must name its connection.",
+  "input": {
+    "kind": "ai",
+    "connection_id": null,
+    "name": "Claude"
+  }
+}

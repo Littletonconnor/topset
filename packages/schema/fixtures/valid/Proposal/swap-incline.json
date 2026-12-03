@@ -1,0 +1,88 @@
+{
+  "id": "prp_01JEB6H3S8D0N5X2C7V9A4K1QM",
+  "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+  "created_at": "2026-12-02T20:14:00Z",
+  "created_by": {
+    "kind": "ai",
+    "connection_id": "con_01JBY4C8T2D6G0H3K5M7N9P1QR",
+    "name": "Claude"
+  },
+  "updated_at": "2026-12-02T20:14:00Z",
+  "updated_by": {
+    "kind": "ai",
+    "connection_id": "con_01JBY4C8T2D6G0H3K5M7N9P1QR",
+    "name": "Claude"
+  },
+  "rev": 1,
+  "deleted_at": null,
+  "kind": "program_change",
+  "author": {
+    "kind": "ai",
+    "connection_id": "con_01JBY4C8T2D6G0H3K5M7N9P1QR",
+    "name": "Claude"
+  },
+  "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+  "base_version_id": "ver_01JD3M8R5T7V9X1Z3B5D7F9H1K",
+  "title": "Swap incline dumbbells for low-incline barbell, deload week 6",
+  "reason": "Incline DB stuck at 65 × 10 for 3 sessions at RPE 9–9.5. A barbell moves in 5 lb steps, not 10.",
+  "payload": {
+    "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+    "base_version": 4,
+    "effective_from_week": 4,
+    "changes": [
+      {
+        "op": "swap_exercise",
+        "slot_key": "push-a.2",
+        "exercise_id": "low-incline-barbell-bench-press",
+        "with": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 155
+          }
+        }
+      },
+      {
+        "op": "set_deload",
+        "deload": {
+          "weeks": [6],
+          "sets_delta": -1,
+          "load_pct": -10
+        }
+      }
+    ]
+  },
+  "diff": {
+    "from_version": 4,
+    "to_version": 5,
+    "effective_from_week": 4,
+    "items": [
+      {
+        "kind": "swapped",
+        "where": "Push A · weeks 4–8",
+        "slot_key": "push-a.2",
+        "from": "Incline DB Press · 3 × 8–10 · 65 lb",
+        "to": "Low-Incline Barbell Bench Press · 3 × 6–8 · 155 lb"
+      },
+      {
+        "kind": "deload_changed",
+        "where": "Week 6 · all days",
+        "slot_key": null,
+        "from": "−1 set",
+        "to": "−1 set · −10%"
+      }
+    ],
+    "unchanged": "18 other exercises unchanged · this week unchanged"
+  },
+  "status": "pending",
+  "decided_at": null,
+  "decided_by": null,
+  "edited_by_user": false,
+  "result_version_id": null,
+  "expires_at": "2026-12-16T20:14:00Z",
+  "idempotency_key": "checkin-2026-w49-1"
+}

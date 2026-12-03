@@ -1,0 +1,34 @@
+{
+  "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+  "base_version": 4,
+  "effective_from_week": 4,
+  "changes": [
+    {
+      "op": "swap_exercise",
+      "slot_key": "push-a.2",
+      "exercise_id": "low-incline-barbell-bench-press",
+      "with": {
+        "sets": 3,
+        "reps": {
+          "min": 6,
+          "max": 8
+        },
+        "target": {
+          "kind": "load",
+          "load_lb": 155
+        }
+      }
+    },
+    {
+      "op": "set_deload",
+      "deload": {
+        "weeks": [6],
+        "sets_delta": -1,
+        "load_pct": -10
+      }
+    }
+  ],
+  "title": "Swap incline dumbbells for low-incline barbell, deload week 6",
+  "reason": "Incline DB stuck at 65 × 10 for 3 sessions at RPE 9–9.5. A barbell moves in 5 lb steps, not 10.",
+  "idempotency_key": "checkin-2026-w49-1"
+}

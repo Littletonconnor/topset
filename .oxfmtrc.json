@@ -1,5 +1,11 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
-  "ignorePatterns": ["packages/catalog/exercises.json", "packages/training/fixtures/*.json", "pnpm-lock.yaml"]
+  "ignorePatterns": [
+    "packages/catalog/exercises.json",
+    "packages/schema/openapi.json",
+    "packages/schema/mcp-tools.json",
+    "packages/training/fixtures/*.json",
+    "pnpm-lock.yaml"
+  ]
 }

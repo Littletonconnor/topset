@@ -1,0 +1,122 @@
+{
+  "id": "ver_01JD3M8R5T7V9X1Z3B5D7F9H1K",
+  "athlete_id": "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",
+  "created_at": "2026-11-18T19:40:00Z",
+  "created_by": {
+    "kind": "ai",
+    "connection_id": "con_01JBY4C8T2D6G0H3K5M7N9P1QR",
+    "name": "Claude"
+  },
+  "updated_at": "2026-11-18T19:40:00Z",
+  "updated_by": {
+    "kind": "ai",
+    "connection_id": "con_01JBY4C8T2D6G0H3K5M7N9P1QR",
+    "name": "Claude"
+  },
+  "rev": 1,
+  "deleted_at": null,
+  "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+  "number": 4,
+  "parent_version_id": "ver_01JC9Q2A4C6E8G0J2M4P6R8T0W",
+  "weeks": 8,
+  "deload": {
+    "weeks": [6],
+    "sets_delta": -1,
+    "load_pct": 0
+  },
+  "progression": {
+    "kind": "double",
+    "miss_limit": 2,
+    "miss_action": "hold"
+  },
+  "effective_from_week": 1,
+  "reason": "Shoulders at 6 hard sets a week; target 8–14.",
+  "proposal_id": "prp_01JD3K2B4D6F8H0K2N4Q6S8V0X",
+  "edited_by_user": false,
+  "days": [
+    {
+      "day_key": "push-a",
+      "name": "Push A",
+      "weekday": "wed",
+      "prescriptions": [
+        {
+          "slot_key": "push-a.1",
+          "exercise_id": "barbell-bench-press",
+          "superset": null,
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "amrap_last": false,
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "rpe": {
+            "min": 8,
+            "max": 8
+          },
+          "scheme": "straight",
+          "backoff_pct": null,
+          "rest_s": 150,
+          "step_lb": null,
+          "progression": null,
+          "warmups": "auto",
+          "note": "Pause 1 s on the chest"
+        },
+        {
+          "slot_key": "push-a.2",
+          "exercise_id": "incline-dumbbell-bench-press",
+          "superset": null,
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "amrap_last": false,
+          "target": {
+            "kind": "load",
+            "load_lb": 65
+          },
+          "rpe": {
+            "min": 8,
+            "max": 8
+          },
+          "scheme": "straight",
+          "backoff_pct": null,
+          "rest_s": 120,
+          "step_lb": null,
+          "progression": null,
+          "warmups": "none",
+          "note": null
+        },
+        {
+          "slot_key": "push-a.3",
+          "exercise_id": "dumbbell-lateral-raise",
+          "superset": null,
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15
+          },
+          "amrap_last": false,
+          "target": {
+            "kind": "rpe"
+          },
+          "rpe": {
+            "min": 8,
+            "max": 8
+          },
+          "scheme": "straight",
+          "backoff_pct": null,
+          "rest_s": 60,
+          "step_lb": null,
+          "progression": null,
+          "warmups": "none",
+          "note": null
+        }
+      ]
+    }
+  ]
+}

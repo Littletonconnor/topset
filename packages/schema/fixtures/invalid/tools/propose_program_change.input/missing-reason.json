@@ -1,0 +1,15 @@
+{
+  "why": "Every write needs a reason the lifter will read.",
+  "input": {
+    "program_id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+    "base_version": 4,
+    "changes": [
+      {
+        "op": "remove_exercise",
+        "slot_key": "push-a.3"
+      }
+    ],
+    "title": "Remove cable fly",
+    "idempotency_key": "k1"
+  }
+}

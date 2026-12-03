@@ -1,0 +1,18 @@
+{
+  "why": "carry_forward is for block reports.",
+  "input": {
+    "kind": "weekly",
+    "period": "last_week",
+    "headline": "Good week.",
+    "lifts": [
+      {
+        "exercise_id": "back-squat",
+        "comment": "Up."
+      }
+    ],
+    "carry_forward": ["Keep squatting twice a week."],
+    "next": "Keep going.",
+    "reason": "Weekly check-in for week 2.",
+    "idempotency_key": "checkin-y"
+  }
+}

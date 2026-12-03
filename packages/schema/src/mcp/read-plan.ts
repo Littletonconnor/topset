@@ -1,0 +1,164 @@
+// Reads about the lifter and the plan: get_athlete, get_readiness,
+// get_program, search_exercises.
+import { z } from "zod";
+import { Constraint } from "../athlete.ts";
+import { ProposalStatus, Scope } from "../audit.ts";
+import { ExerciseID, ProgramID, ProposalID } from "../ids.ts";
+import { ReadinessBand } from "../log.ts";
+import { MetricType } from "../body.ts";
+import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday } from "../primitives.ts";
+import { Prescription } from "../program.ts";
+import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
+import { ExerciseRef, readEnvelope } from "./common.ts";
+
+export const GetAthleteInput = z.object({});
+
+export const GetAthleteOutput = z.object({
+  ...readEnvelope,
+  athlete: z.object({
+    name: z.string(),
+    experience: z.enum(["new", "intermediate", "advanced"]),
+    goal: Goal,
+    goal_note: z.string().nullable(),
+    schedule: z.object({ days: z.array(Weekday), session_minutes: z.number().int() }),
+    constraints: z.array(Constraint),
+    bodyweight_lb: Lb.nullable(),
+    bodyweight_display: z.string().nullable(),
+  }),
+  gym: z.object({
+    name: z.string(),
+    bar_lb: Lb,
+    plates_lb: z.array(Lb),
+    dumbbells: z.object({ min_lb: Lb, max_lb: Lb, step_lb: Lb }),
+    machine_step_lb: Lb,
+    equipment: z.array(Equipment),
+  }),
+  training_settings: z.object({
+    progression: z.enum(["double", "fixed", "ai"]),
+    rpe_prompt: z.enum(["never", "working", "every"]),
+  }),
+  connection: z.object({
+    name: z.string(),
+    auto_accept: z.enum(["off", "session_adjustments"]),
+    scopes: z.array(Scope),
+  }),
+});
+
+export const GetReadinessInput = z.object({ days: z.number().int().min(1).max(30).default(7) });
+
+export const GetReadinessOutput = z.object({
+  ...readEnvelope,
+  today: z
+    .object({
+      date: LocalDate,
+      band: ReadinessBand,
+      score: z.number().int().nullable(),
+      inputs: z.array(
+        z.object({
+          metric: MetricType,
+          value: z.number(),
+          baseline: z.number(),
+          delta_pct: z.number(),
+          effect: z.enum(["up", "neutral", "down"]),
+          display: z.string(),
+        }),
+      ),
+      /** "Apple Health". */
+      source: z.string().nullable(),
+    })
+    .nullable(),
+  days: z.array(z.object({ date: LocalDate, band: ReadinessBand, score: z.number().int().nullable() })),
+  baseline_days: z.number().int().min(0).max(30),
+});
+
+export const GetProgramInput = z.object({
+  /** Defaults to the active program. */
+  program_id: ProgramID.optional(),
+  /** outline: one line per slot. full: every Prescription field. */
+  detail: z.enum(["outline", "full"]).default("outline"),
+});
+
+const Slot = z.object({
+  slot_key: SlotKey,
+  exercise: ExerciseRef,
+  /** "3 × 6–8 @ 8 · 2:30". */
+  prescription: z.string(),
+  next: z.object({ display: z.string(), because: z.string().nullable() }).nullable(),
+  /** detail "full" only. */
+  full: Prescription.optional(),
+});
+
+export const GetProgramOutput = z.object({
+  ...readEnvelope,
+  program: z.object({
+    id: ProgramID,
+    name: z.string(),
+    goal: Goal,
+    status: z.enum(["draft", "active", "inactive", "ended"]),
+    version: z.number().int().min(1),
+    weeks: z.number().int(),
+    started_on: LocalDate.nullable(),
+    deload: z.object({ weeks: z.array(z.number().int()), display: z.string() }).nullable(),
+    progression: z.enum(["double", "fixed", "ai"]),
+    /** "Built by ChatGPT". */
+    origin: z.string(),
+  }),
+  position: z
+    .object({
+      week: z.number().int(),
+      of: z.number().int(),
+      next_session: z.object({ date: LocalDate, day_key: DayKey, name: z.string() }).nullable(),
+    })
+    .nullable(),
+  adherence: z.object({ block: z.string(), sessions: z.string() }),
+  days: z.array(z.object({ day_key: DayKey, name: z.string(), weekday: Weekday.nullable(), slots: z.array(Slot) })),
+  proposals: z.object({
+    pending: z.array(
+      z.object({
+        id: ProposalID,
+        title: z.string(),
+        author: z.string(),
+        base_version: z.number().int().nullable(),
+        created: Instant,
+      }),
+    ),
+    recent: z.array(
+      z.object({
+        id: ProposalID,
+        title: z.string(),
+        author: z.string(),
+        status: ProposalStatus,
+        decided: LocalDate.nullable(),
+        result_version: z.number().int().nullable(),
+      }),
+    ),
+  }),
+});
+
+export const SearchExercisesInput = z.object({
+  /** A name or alias: "ohp", "rdl". */
+  query: z.string().max(80).optional(),
+  movement_pattern: MovementPattern.optional(),
+  muscle: Muscle.optional(),
+  equipment: Equipment.optional(),
+  /** Only what the default gym can load. */
+  available_only: z.boolean().default(true),
+  limit: z.number().int().min(1).max(25).default(10),
+});
+
+export const SearchExercisesOutput = z.object({
+  ...readEnvelope,
+  results: z.array(
+    z.object({
+      id: ExerciseID,
+      name: z.string(),
+      pattern: MovementPattern,
+      primary: z.array(Muscle),
+      equipment: z.array(Equipment),
+      tracking: Tracking,
+      last_done: z.object({ date: LocalDate, display: z.string() }).nullable(),
+      e1rm_lb: z.number().nullable(),
+    }),
+  ),
+  more: z.number().int().min(0),
+});

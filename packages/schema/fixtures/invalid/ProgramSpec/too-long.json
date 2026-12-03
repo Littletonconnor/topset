@@ -1,0 +1,27 @@
+{
+  "why": "Programs run 1 to 26 weeks.",
+  "input": {
+    "name": "Forever",
+    "goal": "strength",
+    "weeks": 27,
+    "days": [
+      {
+        "name": "Day",
+        "weekday": null,
+        "prescriptions": [
+          {
+            "exercise_id": "back-squat",
+            "sets": 3,
+            "reps": {
+              "min": 5,
+              "max": 5
+            },
+            "target": {
+              "kind": "rpe"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
