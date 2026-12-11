@@ -39,5 +39,6 @@ the spec; README.md says where this package departs from it.
   `changes`, `log`, `notes`, `body`, `audit`; shared `primitives`, `ids`,
   `attribution`. No index file: import from the file that defines a name.
 - `src/mcp/` tool inputs and outputs, `envelope.ts` for the shapes every tool
-  shares, and `tools.ts`, the list of all 18.
+  shares, `tools.ts`, the list of all 18, and `prompts.ts` and `resources.ts`,
+  the five prompts and four resources.
 - `scripts/gen.ts` the generator. `test/` fixture runner and contract tests.

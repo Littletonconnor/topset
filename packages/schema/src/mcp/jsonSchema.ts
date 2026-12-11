@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { CatalogExerciseID, CustomExerciseID, ExerciseID } from "../ids.ts";
 import { RPE_VALUES, Rpe } from "../primitives.ts";
+import { ProgramSpec } from "../program.ts";
 import { TOOLS, annotationsOf } from "./tools.ts";
 
 type JsonSchema = z.core.JSONSchema.BaseSchema;
@@ -57,4 +58,12 @@ export function toolDefinitions() {
     inputSchema: z.toJSONSchema(tool.input, { io: "input", override }),
     outputSchema: z.toJSONSchema(tool.output, { io: "output", override }),
   }));
+}
+
+/** The program validate_program and propose_program take, served as topset://schema/program. */
+export function programJsonSchema() {
+  return {
+    title: "Topset program",
+    ...z.toJSONSchema(ProgramSpec, { io: "input", override }),
+  };
 }

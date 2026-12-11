@@ -29,6 +29,13 @@
       "when": 1796969590389,
       "tag": "0003_ai_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796971260901,
+      "tag": "0004_read_limit",
+      "breakpoints": true
     }
   ]
 }

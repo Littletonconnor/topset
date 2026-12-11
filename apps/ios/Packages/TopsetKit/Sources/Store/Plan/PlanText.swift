@@ -1,0 +1,89 @@
+import Contracts
+import Training
+
+/// How plans read in Topset's voice: "3 × 6–8 · 185 lb", "2:30",
+/// "5 exercises · 15 sets · ~55 min". Pounds only.
+public enum PlanText {
+    /// "2:30"; "45 s" under a minute.
+    public static func rest(_ seconds: Int) -> String {
+        guard seconds >= 60 else { return "\(seconds) s" }
+        let rest = seconds % 60
+        return "\(seconds / 60):\(rest < 10 ? "0" : "")\(rest)"
+    }
+
+    /// "3 × 6–8", "3 × 45 s" for timed work, "3 × 8+" when the last set is AMRAP.
+    public static func setsAndReps(_ prescription: Prescription) -> String {
+        if case .time(let seconds) = prescription.target {
+            return "\(prescription.sets) × \(rest(seconds))"
+        }
+        let reps = prescription.reps.map { Bounds(min: $0.min, max: $0.max) }
+        let text = StartingPlan.display(sets: prescription.sets, reps: reps)
+        return prescription.amrapLast ? text + "+" : text
+    }
+
+    /// "185 lb", "BW + 25 lb", "RPE 8", "75% e1RM", or nil when there is nothing to say.
+    public static func load(_ prescription: Prescription) -> String? {
+        switch prescription.target {
+        case .load(let lb): "\(poundsText(lb)) lb"
+        case .bodyweight(let added): added.map { "BW + \(poundsText($0)) lb" } ?? "BW"
+        case .percentOfE1RM(let pct): "\(decimalText(pct))% e1RM"
+        case .rpe: prescription.rpe.map { "RPE \(decimalText($0.max))" }
+        case .time: nil
+        }
+    }
+
+    /// "3 × 6–8 · 185 lb".
+    public static func line(_ prescription: Prescription) -> String {
+        [setsAndReps(prescription), load(prescription)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// "@ 8" or "@ 7–8".
+    public static func rpe(_ range: WireRange?) -> String? {
+        guard let range else { return nil }
+        let text =
+            range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
+        return "@ \(text)"
+    }
+
+    /// Working sets in a day.
+    public static func sets(in day: ProgramDay) -> Int {
+        day.prescriptions.reduce(0) { $0 + $1.sets }
+    }
+
+    /// About how long a day takes: 45 s a set plus its rest, to the nearest 5 minutes.
+    public static func minutes(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> Int {
+        let seconds = day.prescriptions.reduce(0) { total, prescription in
+            total + prescription.sets * (45 + (prescription.restSeconds ?? defaultRest(prescription.exerciseID)))
+        }
+        return max(5, Int((Double(seconds) / 300).rounded()) * 5)
+    }
+
+    /// "5 exercises · 15 sets · ~55 min".
+    public static func summary(_ day: ProgramDay, defaultRest: (String) -> Int = { _ in 120 }) -> String {
+        let count = day.prescriptions.count
+        let exercises = count == 1 ? "1 exercise" : "\(count) exercises"
+        return "\(exercises) · \(sets(in: day)) sets · ~\(minutes(day, defaultRest: defaultRest)) min"
+    }
+
+    /// "Weeks 3–8", or "Week 8" for one week.
+    public static func weeks(from first: Int, to last: Int) -> String {
+        first >= last ? "Week \(last)" : "Weeks \(first)–\(last)"
+    }
+
+    /// "Double progression", "Fixed", "Your AI adjusts".
+    public static func progression(_ rule: PlanProgression) -> String {
+        switch rule {
+        case .double: "Double progression"
+        case .fixed: "Fixed"
+        case .ai: "Your AI adjusts"
+        }
+    }
+
+    /// "Week 6", "Weeks 4 and 8", or "None".
+    public static func deload(_ deload: PlanDeload?) -> String {
+        guard let weeks = deload?.weeks.sorted(), !weeks.isEmpty else { return "None" }
+        if weeks.count == 1 { return "Week \(weeks[0])" }
+        let head = weeks.dropLast().map(String.init).joined(separator: ", ")
+        return "Weeks \(head) and \(weeks[weeks.count - 1])"
+    }
+}

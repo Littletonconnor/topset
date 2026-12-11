@@ -62,7 +62,10 @@ struct WorkoutDetailScreen: View {
             SectionLabel("Exercises")
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(workout.orderedExercises) { exercise in
-                    ExerciseRecord(exercise: exercise)
+                    NavigationLink(value: ExerciseScreen.Route(exercise.exerciseID)) {
+                        ExerciseRecord(exercise: exercise).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
                     if exercise.id != workout.orderedExercises.last?.id { Divider() }
                 }
             }

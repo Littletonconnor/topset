@@ -101,16 +101,9 @@ cost with no markup, and its DNS works well with Railway.
 - [x] 🤖 Every write needs a reason and an idempotency key, lands in the change
       log, and can be undone.
 - [x] 🤖 Limits per connection: 10 writes a minute, 20 proposals a day.
-- [ ] 🤖 Limit per connection: 60 reads a minute.
+- [x] 🤖 Limit per connection: 60 reads a minute.
 - [ ] 🤖 Connections come from the OAuth sign-in (with the auth spike); until
       then MCP runs as a "Dev" connection with every scope under dev sign-in.
-
-### MCP prompts and resources
-
-- [ ] 🤖 The five prompts (Build me a program, Weekly check-in, Debrief, Review
-      my block, Why am I stuck).
-- [ ] 🤖 The four resources (glossary, program schema, exercises, athlete).
-- [ ] 🤖 Server instructions with the voice rules.
 
 ### Tool sweep
 
@@ -128,11 +121,11 @@ case (`pnpm new:tool` does it).
 
 ### Progress report tools
 
-- [ ] 🤖 `series` option on `get_training_summary`.
+- [x] 🤖 `series` option on `get_training_summary`.
 - [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
 - [x] 🤖 The `ui://topset/report` MCP App template
       ([RFC 0013](rfc/0013-report-mcp-app.md)).
-- [ ] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
+- [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
       result, and build `figures` in the shape of
       `packages/report-app/src/figures.ts`.
 - [ ] 🤖 Once `mcp.topset.app` is live, set `_meta.ui.domain` on the report
@@ -167,9 +160,7 @@ case (`pnpm new:tool` does it).
 
 - [x] 🤖 `pnpm gen` writes the Swift API client (swift-openapi-generator).
 - [x] 🤖 `packages/tokens` and the generated `Tokens.swift`.
-- [ ] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas. Wait
-      for the Programs and proposals work to merge, since it changes the
-      models in `Store`.
+- [ ] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas.
 - [ ] 🤖 Move `TopsetAPI` and the outbox onto the generated client, and add
       the program routes to `packages/schema/src/routes.ts` as the API gains
       them.
@@ -198,17 +189,18 @@ case (`pnpm new:tool` does it).
       account; sign-in to the API comes with Supabase Auth).
 - [ ] 🤖 Lint rule: no spinners in features.
 
-### Home, History, Exercise
+### Programs on the server
 
-- [x] 🤖 Home with today's session and Start.
-- [x] 🤖 History calendar and past workouts.
-- [ ] 🤖 Exercise screen with the e1RM chart.
+The phone builds, edits and undoes programs on its own; only Accept and
+Reject reach the server so far.
 
-### Programs and proposals
-
-- [ ] 🤖 Program screen and editing by hand.
-- [ ] 🤖 Reviewing an AI proposal: Accept, Edit, Reject.
-- [ ] 🤖 Change log with Undo.
+- [ ] 🤖 `GET`/`PUT /v1/programs` so programs built or edited on the phone
+      reach the API (and the AI), and the phone pulls versions the AI made.
+- [ ] 🤖 Change log ids shared with the server, so Undo on the phone reverts
+      the server's change too.
+- [ ] 🤖 "This week only" for deletes and session adjustments (per-week
+      overrides).
+- [ ] 🤖 Custom exercises in the exercise chooser.
 
 ### Screen sweep
 
@@ -367,6 +359,25 @@ case (`pnpm new:tool` does it).
 
 - [x] 🤖 A macOS job that runs when iOS, schema, tokens or training change.
 - [x] 🤖 Build, Swift tests, and screenshots attached to the pull request.
+
+### MCP prompts and resources
+
+- [x] 🤖 The five prompts (Build me a program, Weekly check-in, Debrief, Review
+      my block, Why am I stuck), listed by scope, with lift completion.
+- [x] 🤖 The four resources (glossary, program schema, exercises, athlete).
+- [x] 🤖 Server instructions with the voice rules.
+
+### Programs and proposals
+
+- [x] 🤖 Program screen and editing by hand.
+- [x] 🤖 Reviewing an AI proposal: Accept, Edit, Reject.
+- [x] 🤖 Change log with Undo.
+
+### Home, History, Exercise
+
+- [x] 🤖 Home with today's session and Start.
+- [x] 🤖 History calendar and past workouts.
+- [x] 🤖 Exercise screen with the e1RM chart.
 
 ### MCP read tools
 

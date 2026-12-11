@@ -3,6 +3,8 @@
 // wrote it can revert it.
 import { ListChangesOutput, ListReportsOutput } from "@topset/schema/mcp/readHistory.ts";
 import * as log from "@topset/schema/mcp/writeLog.ts";
+import { ProposeSessionAdjustmentOutput } from "@topset/schema/mcp/writeProgram.ts";
+import { ReportView } from "@topset/report-app/figures.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Caller } from "../src/services/caller.ts";
 import { WRITES_PER_MINUTE } from "../src/services/rateLimits.ts";
@@ -112,6 +114,22 @@ describe("save_report and list_reports", () => {
     const out = okOf(await mcp.call("save_report", { ...REPORT, ...write() }), log.SaveReportOutput);
     expect(out.status).toBe("saved");
     expect(out.report.period).toEqual({ from: "2026-12-07", to: "2026-12-13" });
+    // The report app draws exactly this; it parses before drawing.
+    const { figures } = ReportView.parse(out);
+    expect(figures.tiles.map((tile) => tile.label)).toEqual(["Sessions", "Sets", "Tonnage", "Bests"]);
+    expect(figures.author).toBe("Claude");
+    const [squat] = figures.lifts;
+    expect(squat?.exercise).toEqual({ id: "back-squat", name: "Back Squat" });
+    expect(squat?.e1rm_by_week.map((week) => week.week_of)).toEqual([
+      "2026-11-02",
+      "2026-11-09",
+      "2026-11-16",
+      "2026-11-23",
+      "2026-11-30",
+      "2026-12-07",
+    ]);
+    expect(squat?.e1rm_lb).toBe(squat?.e1rm_by_week.at(-1)?.e1rm_lb);
+    expect(figures.weeks).toBeNull();
     const listed = okOf(await mcp.call("list_reports", {}), ListReportsOutput);
     expect(listed.reports.map((report) => report.id)).toContain(out.report.id);
   });
@@ -130,5 +148,26 @@ describe("save_report and list_reports", () => {
     const untrained = [{ exercise_id: "lat-pulldown", comment: "Not trained this week at all." }];
     const unknown = errorOf(await mcp.call("save_report", { ...REPORT, lifts: untrained, ...write() }), "unknown_lift");
     expect(unknown.details?.trained).toContainEqual({ id: "back-squat", name: "Back Squat" });
+  });
+});
+
+describe("save_report with a proposal", () => {
+  it("carries the attached proposal as the report's card", async () => {
+    const mcp = as(await connect());
+    const adjustment = { date: "2026-12-17", changes: [{ op: "scale_load", pct: -10 }] };
+    const drafted = okOf(
+      await mcp.call("propose_session_adjustment", { ...adjustment, ...write() }),
+      ProposeSessionAdjustmentOutput,
+    );
+    const out = okOf(
+      await mcp.call("save_report", { ...REPORT, proposal_id: drafted.proposal.id, ...write() }),
+      log.SaveReportOutput,
+    );
+    expect(ReportView.parse(out).figures.proposal).toEqual({
+      id: drafted.proposal.id,
+      title: drafted.proposal.title,
+      context: "Session adjustment · waiting for Sam",
+      status: "pending",
+    });
   });
 });

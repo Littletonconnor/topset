@@ -5,6 +5,7 @@ import { createHttpApp } from "../src/http/app.ts";
 import { silentLogger } from "../src/log.ts";
 import type { Logger } from "../src/log.ts";
 import { mcpHandler } from "../src/mcp/server.ts";
+import { ROOMY_READS } from "./mcpClient.ts";
 import type { Deps } from "../src/services/caller.ts";
 
 export interface Served {
@@ -14,8 +15,17 @@ export interface Served {
   readonly close: () => Promise<void>;
 }
 
-export async function serveApp(deps: Deps, logger: Logger = silentLogger): Promise<Served> {
-  const app = createHttpApp({ deps, authMode: "dev", logger, mcp: mcpHandler(deps, { devSignIn: true }) });
+export async function serveApp(
+  deps: Deps,
+  logger: Logger = silentLogger,
+  options: { readonly readsPerMinute?: number } = {},
+): Promise<Served> {
+  const app = createHttpApp({
+    deps,
+    authMode: "dev",
+    logger,
+    mcp: mcpHandler(deps, { devSignIn: true, readsPerMinute: options.readsPerMinute ?? ROOMY_READS }),
+  });
   // Middleware takes (c, next); an endpoint takes (c).
   const routes = app.routes.filter((route) => route.handler.length < 2).map((route) => `${route.method} ${route.path}`);
   return new Promise((resolve) => {

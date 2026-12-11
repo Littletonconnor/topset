@@ -1,0 +1,75 @@
+import Contracts
+import Foundation
+import SwiftData
+import Training
+
+/// A named plan for a block of weeks. One is active at a time; the rest are
+/// kept under Your programs. Its plan lives in versions, which are never
+/// edited: every change writes the next number, so history stays true.
+@Model
+public final class Program {
+    public enum Status: String, Codable, Sendable {
+        case active
+        /// Replaced by another program before it finished.
+        case inactive
+        case ended
+    }
+
+    /// "prg_" and a ULID.
+    @Attribute(.unique) public var id: String
+    public var name: String
+    var goalRaw: String
+    var statusRaw: String
+    /// Who made version 1: "You", "Claude", "ChatGPT".
+    public var origin: String
+    /// The Monday of week 1, "2026-11-30".
+    public var startedOn: String
+    public var endedAt: Date?
+    public var createdAt: Date
+    public var updatedAt: Date
+    @Relationship(deleteRule: .cascade, inverse: \ProgramVersion.program)
+    public var versions: [ProgramVersion] = []
+
+    public init(name: String, goal: Goal, origin: String, startedOn: String, at date: Date = .now) {
+        id = ProgramID().rawValue
+        self.name = name
+        goalRaw = goal.rawValue
+        statusRaw = Status.active.rawValue
+        self.origin = origin
+        self.startedOn = startedOn
+        createdAt = date
+        updatedAt = date
+    }
+
+    public var goal: Goal {
+        get { Goal(rawValue: goalRaw) ?? .general }
+        set { goalRaw = newValue.rawValue }
+    }
+
+    public var status: Status {
+        get { Status(rawValue: statusRaw) ?? .inactive }
+        set { statusRaw = newValue.rawValue }
+    }
+
+    /// The live version: the highest number.
+    public var current: ProgramVersion? {
+        versions.max { $0.number < $1.number }
+    }
+
+    /// Versions newest first, for the Versions list.
+    public var history: [ProgramVersion] {
+        versions.sorted { $0.number > $1.number }
+    }
+
+    /// Weeks from the first Monday, or nil if the date can't be read.
+    public var calendar: ProgramCalendar? {
+        ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1)
+    }
+
+    /// "Built by ChatGPT", "Built by you", with "· edited by you" once you changed it.
+    public var originText: String {
+        let maker = origin == Actor.you.name ? "you" : origin
+        let edited = versions.contains { $0.number > 1 && $0.authorName == Actor.you.name }
+        return "Built by \(maker)" + (edited && maker != "you" ? " · edited by you" : "")
+    }
+}

@@ -1,6 +1,6 @@
 // AI connections: one per AI client the lifter connected, with the scopes they
 // granted. Revoking keeps the row, so its history stays attributed.
-import { boolean, foreignKey, jsonb, primaryKey, text, unique } from "drizzle-orm/pg-core";
+import { boolean, doublePrecision, foreignKey, jsonb, primaryKey, text, unique } from "drizzle-orm/pg-core";
 import type { Scope } from "@topset/schema/audit.ts";
 import type { ConnectionID } from "@topset/schema/ids.ts";
 import { athletes } from "./athletes.ts";
@@ -23,6 +23,9 @@ export const aiConnections = topset
       /** "Save check-ins in Topset": off shows reports in the chat only. */
       saveReports: boolean("save_reports").notNull().default(true),
       lastUsedAt: instant("last_used_at"),
+      /** The read limit's token bucket: reads left when it was last topped up, and when. null: never read, so full. */
+      readTokens: doublePrecision("read_tokens").notNull().default(0),
+      readsRefilledAt: instant("reads_refilled_at"),
       revokedAt: instant("revoked_at"),
     },
     (table) => [

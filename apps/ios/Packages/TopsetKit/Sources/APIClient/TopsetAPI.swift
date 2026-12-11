@@ -35,6 +35,29 @@ public struct TopsetAPI: Sendable {
         try await send(request(path: "v1/sessions/\(id.rawValue)", method: "DELETE"), accepting: [204, 404])
     }
 
+    /// The lifter's AI drafts, pending ones by default.
+    public func proposals(status: ProposalRecord.Status? = .pending) async throws -> [ProposalRecord] {
+        var request = request(path: "v1/proposals", method: "GET")
+        request.url = request.url?.appending(queryItems: [
+            URLQueryItem(name: "status", value: status?.rawValue ?? "all")
+        ])
+        let data = try await send(request, accepting: [200])
+        return try WireFormat.decoder().decode(ProposalList.self, from: data).proposals
+    }
+
+    /// Accepts a draft. The server writes the next program version.
+    public func acceptProposal(_ id: ProposalID) async throws {
+        try await send(request(path: "v1/proposals/\(id.rawValue)/accept", method: "POST"), accepting: [200])
+    }
+
+    /// Rejects a draft, with an optional note the AI that drafted it can read.
+    public func rejectProposal(_ id: ProposalID, note: String? = nil) async throws {
+        var request = request(path: "v1/proposals/\(id.rawValue)/reject", method: "POST")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try WireFormat.encoder().encode(RejectBody(note: note))
+        try await send(request, accepting: [200])
+    }
+
     private func request(path: String, method: String) -> URLRequest {
         var request = URLRequest(url: baseURL.appending(path: path))
         request.httpMethod = method
@@ -43,7 +66,8 @@ public struct TopsetAPI: Sendable {
         return request
     }
 
-    private func send(_ request: URLRequest, accepting statuses: Set<Int>) async throws {
+    @discardableResult
+    private func send(_ request: URLRequest, accepting statuses: Set<Int>) async throws -> Data {
         let data: Data
         let response: HTTPURLResponse
         do {
@@ -53,9 +77,19 @@ public struct TopsetAPI: Sendable {
         } catch {
             throw APIError.unavailable(status: nil)
         }
-        guard !statuses.contains(response.statusCode) else { return }
+        guard !statuses.contains(response.statusCode) else { return data }
         let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
         throw APIError(status: response.statusCode, message: message)
+    }
+}
+
+/// POST /v1/proposals/:id/reject. The note is written as null when absent.
+private struct RejectBody: Encodable {
+    let note: String?
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(["note": note])
     }
 }
 

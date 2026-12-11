@@ -1,0 +1,2 @@
+ALTER TABLE "topset"."ai_connections" ADD COLUMN "read_tokens" double precision DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "topset"."ai_connections" ADD COLUMN "reads_refilled_at" timestamp (3) with time zone;
