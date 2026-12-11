@@ -47,7 +47,7 @@ The parts are ordered by how much of the result depends on them: where the code 
 
 `packages/report-app` holds the source in `src/`, JSON fixtures in `fixtures/`, and the build in `scripts/build.ts`. `pnpm gen` writes `report.html` beside `package.json`; the file is committed, like `openapi.json`, so the API serves it without a build step at deploy. `src/resource.ts` exports the resource address, MIME type `text/html;profile=mcp-app`, its metadata, and a function that reads the file once per process.
 
-The API's only part is `apps/api/src/mcp/report-app.ts`, which registers the resource on each stateless MCP server. `save_report` declares `_meta.ui.resourceUri` through `REPORT_TOOL_META` when it is registered. A stateless server cannot see a client's MCP Apps capability when it lists tools, so it always declares the app; clients without MCP Apps ignore the metadata [[1]](#sources).
+The API's only part is `apps/api/src/mcp/reportApp.ts`, which registers the resource on each stateless MCP server. `save_report` declares `_meta.ui.resourceUri` through `REPORT_TOOL_META` when it is registered. A stateless server cannot see a client's MCP Apps capability when it lists tools, so it always declares the app; clients without MCP Apps ignore the metadata [[1]](#sources).
 
 The shape of `figures` lives in this package, in `src/figures.ts`, because `packages/schema` deliberately promises only a JSON object and leaves the shape to the template. When a second package needs it, it moves to `packages/schema` ([RFC 0002](0002-architecture.md), part 3).
 
