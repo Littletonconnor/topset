@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Builds the app or runs the TopsetKit tests on an iPhone simulator.
+# Builds the app, runs the TopsetKit tests, or screenshots the app, on an
+# iPhone simulator.
 #
-#   scripts/xcode.sh build   build the Topset app
-#   scripts/xcode.sh test    run every TopsetKit test, warnings as errors
+#   scripts/xcode.sh build         build the Topset app
+#   scripts/xcode.sh test          run every TopsetKit test, warnings as errors
+#   scripts/xcode.sh screenshots   launch the built app and save light and dark
+#                                  screenshots to build/screenshots
+#
+# The Xcode named in the repo's .xcode-version is used when it is installed
+# as /Applications/Xcode_<version>.app (as on GitHub's macOS runners);
+# otherwise the selected Xcode is used, with a note.
 #
 # On a machine without Xcode (Linux CI, cloud agents) it says so and exits 0,
 # because the macOS CI job is where these steps are proven for those changes.
@@ -15,14 +22,26 @@ if ! command -v xcodebuild >/dev/null 2>&1; then
   exit 0
 fi
 
-# The first available iPhone simulator, by its id, so the script does not
-# depend on which device names this Xcode ships with.
+pinned=$(tr -d '[:space:]' <../../.xcode-version)
+if [[ -z "${DEVELOPER_DIR:-}" && -d "/Applications/Xcode_$pinned.app" ]]; then
+  export DEVELOPER_DIR="/Applications/Xcode_$pinned.app/Contents/Developer"
+fi
+selected=$(xcodebuild -version | sed -n 's/^Xcode //p')
+if [[ "$selected" != "$pinned" ]]; then
+  echo "ios: note: using Xcode $selected; .xcode-version pins $pinned."
+fi
+
+# An iPhone simulator on the newest installed iOS runtime, by its id, so the
+# script does not depend on which device names this Xcode ships with. The
+# newest runtime is the one the selected Xcode's SDK matches.
 simulator_id=$(xcrun simctl list devices available --json |
   python3 -c '
-import json, sys
+import json, re, sys
 devices = json.load(sys.stdin)["devices"]
-ids = [d["udid"] for runtime, ds in devices.items() if "iOS" in runtime
-       for d in ds if d["name"].lower().startswith("iphone")]
+def version(runtime):
+    return [int(n) for n in re.findall(r"\d+", runtime.split("iOS")[-1])]
+ios = sorted((r for r in devices if "iOS" in r), key=version, reverse=True)
+ids = [d["udid"] for r in ios for d in devices[r] if d["name"].lower().startswith("iphone")]
 print(ids[0] if ids else "")
 ')
 if [[ -z "$simulator_id" ]]; then
@@ -42,13 +61,44 @@ case "${1:-}" in
     ;;
   test)
     cd Packages/TopsetKit
+    # Xcode names the scheme that holds every test target "TopsetKit-Package"
+    # when the package has more than one target, and "TopsetKit" otherwise.
+    scheme=$(xcodebuild -list -json | python3 -c '
+import json, sys
+schemes = json.load(sys.stdin)["workspace"]["schemes"]
+print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
+')
     xcodebuild test -quiet \
-      -scheme TopsetKit \
+      -scheme "$scheme" \
       -destination "$destination" -derivedDataPath "$derived_data" \
       SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
     ;;
+  screenshots)
+    app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"
+    if [[ ! -d "$app" ]]; then
+      echo "ios: no app at $app; run scripts/xcode.sh build first." >&2
+      exit 1
+    fi
+    out="$PWD/build/screenshots"
+    rm -rf "$out"
+    mkdir -p "$out"
+    xcrun simctl boot "$simulator_id" 2>/dev/null || true
+    xcrun simctl bootstatus "$simulator_id" -b >/dev/null
+    # A fixed status bar, so screenshots differ only when the app does.
+    xcrun simctl status_bar "$simulator_id" override --time 9:41 \
+      --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+    xcrun simctl install "$simulator_id" "$app"
+    for appearance in light dark; do
+      xcrun simctl ui "$simulator_id" appearance "$appearance"
+      xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+      xcrun simctl launch "$simulator_id" app.topset.Topset >/dev/null
+      sleep 4
+      xcrun simctl io "$simulator_id" screenshot --type=png "$out/first-run-$appearance.png" >/dev/null
+    done
+    echo "ios: screenshots in $out"
+    ;;
   *)
-    echo "usage: scripts/xcode.sh build|test" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots" >&2
     exit 64
     ;;
 esac
