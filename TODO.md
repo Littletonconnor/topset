@@ -116,7 +116,7 @@ case (`pnpm new:tool` does it).
       caller with no token).
 - [x] 🤖 Latency budgets from `perf-budgets.json`: reads p95 ≤ 300 ms,
       writes p95 ≤ 500 ms.
-- [ ] 🤖 A session sent with exercise or set ids that another session already
+- [x] 🤖 A session sent with exercise or set ids that another session already
       uses answers 409, not 500.
 
 ### Progress report tools
@@ -156,15 +156,6 @@ case (`pnpm new:tool` does it).
 - [ ] 🙋 Turn on Developer Mode on your iPhone and sign in to Xcode with your
       Apple ID (free is enough for your own phone; re-sign weekly).
 
-### Swift codegen
-
-- [x] 🤖 `pnpm gen` writes the Swift API client (swift-openapi-generator).
-- [x] 🤖 `packages/tokens` and the generated `Tokens.swift`.
-- [ ] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas.
-- [ ] 🤖 Move `TopsetAPI` and the outbox onto the generated client, and add
-      the program routes to `packages/schema/src/routes.ts` as the API gains
-      them.
-
 ### Sign in and first run
 
 - [x] 🤖 Sign in with Apple.
@@ -174,20 +165,6 @@ case (`pnpm new:tool` does it).
 - [ ] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
       (developer.apple.com › Identifiers), then tell a thread to add the
       entitlement.
-
-### Logging
-
-- [x] 🤖 Live workout screen: one-tap set, steppers, RPE strip.
-- [x] 🤖 Rest timer starts on log, with haptics.
-- [x] 🤖 Resume after the app is killed.
-- [ ] 🤖 Log-a-set budget (≤ 50 ms) as a performance test.
-
-### Offline sync
-
-- [x] 🤖 Every tap writes locally first.
-- [x] 🤖 Outbox that pushes to the API when there is signal (waits for an
-      account; sign-in to the API comes with Supabase Auth).
-- [ ] 🤖 Lint rule: no spinners in features.
 
 ### Programs follow-ups
 
@@ -208,9 +185,9 @@ case (`pnpm new:tool` does it).
 
 ### App tooling for agents
 
-- [ ] 🤖 `pnpm ios:run --seed week3` and `pnpm ios:logs`.
-- [ ] 🤖 XcodeBuildMCP in `.mcp.json`, telemetry off.
-- [ ] 🤖 `pnpm new:feature Name` and `pnpm promote path Target`.
+- [x] 🤖 `pnpm ios:run --seed week3` and `pnpm ios:logs`.
+- [x] 🤖 XcodeBuildMCP (now MobileBuildMCP) in `.mcp.json`, telemetry off.
+- [x] 🤖 `pnpm new:feature Name` and `pnpm promote path Target`.
 - [ ] 🙋 Decide where feature specs with numbered acceptance criteria live,
       so a check can trace each one to a test (RFC 0005, part 4). Specs live
       on the canvas today, where a check cannot read them.
@@ -231,50 +208,12 @@ case (`pnpm new:tool` does it).
       `group.app.topset.Topset`, and register `app.topset.Topset.Widgets`
       with the same App Group (RFC 0014). Signed builds need all three.
 
-### Profile and AI connections on the server
-
-Setup and Settings save on the phone only so far, like programs did.
-
-- [ ] 🤖 Athlete, settings and gyms through the API, so your week, limits,
-      gym and progression rule reach your AI.
-- [ ] 🤖 `GET /v1/connections` and a push when an AI is approved, so Connect
-      your AI moves on by itself; per-connection auto-accept and health
-      sharing go to the server.
-- [ ] 🤖 Disconnect revokes on the server: `DELETE /v1/connections/{id}` sets
-      `revoked_at`, sent through the outbox after the local write. Ship it with
-      `GET /v1/connections`, because the phone only gets connection rows from
-      the server, so Disconnect can't be reached before then.
-- [ ] 🤖 A Home card offering "Connect your AI" when setup skipped it.
-- [ ] 🤖 AI draft, workout still running, new best and weekly summary
-      notifications, each with its switch in Settings › Notifications.
-
 ### Milestone 4 check
 
 - [ ] 🙋 Check readiness and the Live Activity on your phone and Watch; neither
       works in the Simulator.
 
 ## Milestone 5: Reports, import, export, TestFlight
-
-### Reports in the app
-
-- [ ] 🤖 Week reports from synced stats.
-- [ ] 🤖 Check-in and block review cards on Home.
-- [ ] 🤖 Program › Reports.
-- [ ] 🤖 Weekly summary notification, off by default; Sunday's notification
-      uses the AI headline.
-
-### Import
-
-- [ ] 🤖 Import from Strong, Hevy and CSV.
-- [ ] 🤖 Undo an import.
-- [ ] 🤖 The Import step in setup, after Connect your AI, and Settings ›
-      Import history.
-
-### Export
-
-- [ ] 🤖 Export everything as JSON.
-- [ ] 🤖 Export sets as CSV.
-- [ ] 🤖 Export in Settings › Your data.
 
 ### TestFlight
 
@@ -325,6 +264,70 @@ Setup and Settings save on the phone only so far, like programs did.
 ---
 
 ## Done
+
+### Export
+
+- [x] 🤖 Export everything as JSON.
+- [x] 🤖 Export sets as CSV.
+- [x] 🤖 Export in Settings › Your data.
+
+### Import
+
+- [x] 🤖 Import from Strong, Hevy and CSV.
+- [x] 🤖 Undo an import.
+- [x] 🤖 The Import step in setup, after Connect your AI, and Settings ›
+      Import history.
+
+### Reports in the app
+
+- [x] 🤖 Week reports from synced stats.
+- [x] 🤖 Check-in and block review cards on Home.
+- [x] 🤖 Program › Reports.
+- [x] 🤖 Weekly summary notification, off by default; Sunday's notification
+      uses the AI headline.
+
+### Profile and AI connections on the server
+
+Setup and Settings save on the phone only so far, like programs did.
+
+- [x] 🤖 Athlete, settings and gyms through the API, so your week, limits,
+      gym and progression rule reach your AI.
+- [x] 🤖 `GET /v1/connections`, checked every few seconds while Connect your
+      AI is open, so it moves on by itself; per-connection auto-accept and
+      health sharing go to the server. A push instead of the check needs APNs
+      (see TestFlight).
+- [x] 🤖 Disconnect revokes on the server: `DELETE /v1/connections/{id}` sets
+      `revoked_at`, sent through the outbox after the local write. Ship it with
+      `GET /v1/connections`, because the phone only gets connection rows from
+      the server, so Disconnect can't be reached before then.
+- [x] 🤖 A Home card offering "Connect your AI" when setup skipped it.
+- [x] 🤖 AI draft, workout still running, new best and weekly summary
+      notifications, each with its switch in Settings › Notifications.
+
+### Offline sync
+
+- [x] 🤖 Every tap writes locally first.
+- [x] 🤖 Outbox that pushes to the API when there is signal (waits for an
+      account; sign-in to the API comes with Supabase Auth).
+- [x] 🤖 Lint rule: no spinners in features.
+
+### Logging
+
+- [x] 🤖 Live workout screen: one-tap set, steppers, RPE strip.
+- [x] 🤖 Rest timer starts on log, with haptics.
+- [x] 🤖 Resume after the app is killed.
+- [x] 🤖 Log-a-set budget (≤ 50 ms) as a performance test.
+
+### Swift codegen
+
+- [x] 🤖 `pnpm gen` writes the Swift API client (swift-openapi-generator).
+- [x] 🤖 `packages/tokens` and the generated `Tokens.swift`.
+- [x] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas.
+- [x] 🤖 Move `TopsetAPI` and the outbox onto the generated route table
+      (`APIClient/Generated/Routes.swift`), with every route the phone calls
+      in `packages/schema/src/routes.ts`. Bodies stay hand-written records:
+      the generated types drop a null field, and the contract tells null from
+      missing.
 
 ### Apple Health
 

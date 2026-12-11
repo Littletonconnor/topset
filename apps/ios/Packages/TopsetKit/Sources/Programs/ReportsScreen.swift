@@ -19,11 +19,16 @@ public struct ReportsScreen: View {
             if weeks.isEmpty && saved.isEmpty {
                 ContentUnavailableView(
                     "No finished weeks yet", systemImage: "chart.bar",
-                    description: Text("Each week's numbers show here once it ends."))
-                    .listRowBackground(Color.clear)
+                    description: Text("Each week's numbers show here once it ends.")
+                )
+                .listRowBackground(Color.clear)
             }
             if !weeks.isEmpty {
-                Section { chart } header: { SectionLabel("Working sets per week") }
+                Section {
+                    chart
+                } header: {
+                    SectionLabel("Working sets per week")
+                }
             }
             let blocks = saved.filter { $0.kind == .block }
             if !blocks.isEmpty {

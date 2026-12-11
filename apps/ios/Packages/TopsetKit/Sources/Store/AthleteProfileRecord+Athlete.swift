@@ -14,7 +14,8 @@ extension AthleteProfileRecord {
             goal: athlete.goal.rawValue,
             goalNote: athlete.goalNote.flatMap { $0.isEmpty ? nil : String($0.prefix(280)) },
             schedule: Schedule(
-                days: athlete.trainingDays.map(\.rawValue), sessionMinutes: min(240, max(10, athlete.sessionMinutes ?? 60))),
+                days: athlete.trainingDays.map(\.rawValue),
+                sessionMinutes: min(240, max(10, athlete.sessionMinutes ?? 60))),
             constraints: athlete.limits.map { Constraint(area: $0.area, note: $0.note, since: $0.since) },
             bodyweightLb: athlete.bodyweightLb,
             birthYear: athlete.birthYear,

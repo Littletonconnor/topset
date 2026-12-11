@@ -78,6 +78,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/changes/{id}/undo`.
     /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)`.
     func undoChange(_ input: Operations.UndoChange.Input) async throws -> Operations.UndoChange.Output
+    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    ///
+    /// - Remark: HTTP `GET /v1/reports`.
+    /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
+    func listReports(_ input: Operations.ListReports.Input) async throws -> Operations.ListReports.Output
     /// The lifter's settings.
     ///
     /// - Remark: HTTP `GET /v1/settings`.
@@ -309,6 +314,19 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
+        ))
+    }
+    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    ///
+    /// - Remark: HTTP `GET /v1/reports`.
+    /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
+    package func listReports(
+        query: Operations.ListReports.Input.Query = .init(),
+        headers: Operations.ListReports.Input.Headers = .init()
+    ) async throws -> Operations.ListReports.Output {
+        try await listReports(Operations.ListReports.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// The lifter's settings.
@@ -4464,6 +4482,287 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
+    ///
+    /// - Remark: HTTP `GET /v1/reports`.
+    /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
+    package enum ListReports {
+        package static let id: Swift.String = "listReports"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/reports/GET/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/reports/GET/query/since`.
+                package var since: Foundation.Date?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - since:
+                package init(since: Foundation.Date? = nil) {
+                    self.since = since
+                }
+            }
+            package var query: Operations.ListReports.Input.Query
+            /// - Remark: Generated from `#/paths/v1/reports/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListReports.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListReports.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListReports.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            package init(
+                query: Operations.ListReports.Input.Query = .init(),
+                headers: Operations.ListReports.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/reports/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/reports/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SavedReportList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.SavedReportList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListReports.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListReports.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The reports.
+            ///
+            /// - Remark: Generated from `#/paths//v1/reports/get(listReports)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListReports.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListReports.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/reports/GET/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/reports/GET/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListReports.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListReports.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// since is not an instant.
+            ///
+            /// - Remark: Generated from `#/paths//v1/reports/get(listReports)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.ListReports.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.ListReports.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/reports/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/reports/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListReports.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListReports.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/reports/get(listReports)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListReports.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListReports.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/reports/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/reports/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListReports.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListReports.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/reports/get(listReports)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListReports.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ListReports.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -17091,6 +17390,164 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "connections"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedReport`.
+        package struct SavedReport: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedReport/kind`.
+            package var kind: Components.Schemas.ReportKind
+            /// - Remark: Generated from `#/components/schemas/SavedReport/period`.
+            package var period: Components.Schemas.ReportPeriod
+            /// - Remark: Generated from `#/components/schemas/SavedReport/sections`.
+            package var sections: Components.Schemas.ReportSections
+            /// - Remark: Generated from `#/components/schemas/SavedReport/figures`.
+            package struct FiguresPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                package var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                /// Creates a new `FiguresPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                package init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                package func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/SavedReport/figures`.
+            package var figures: Components.Schemas.SavedReport.FiguresPayload
+            /// - Remark: Generated from `#/components/schemas/SavedReport/proposal_id`.
+            package var proposalId: Components.Schemas.ProposalID?
+            /// - Remark: Generated from `#/components/schemas/SavedReport/id`.
+            package var id: Components.Schemas.NoteID
+            /// - Remark: Generated from `#/components/schemas/SavedReport/report_id`.
+            package var reportId: Components.Schemas.ReportID
+            /// - Remark: Generated from `#/components/schemas/SavedReport/author`.
+            package var author: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SavedReport/created_at`.
+            package var createdAt: Foundation.Date
+            /// Creates a new `SavedReport`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - period:
+            ///   - sections:
+            ///   - figures:
+            ///   - proposalId:
+            ///   - id:
+            ///   - reportId:
+            ///   - author:
+            ///   - createdAt:
+            package init(
+                kind: Components.Schemas.ReportKind,
+                period: Components.Schemas.ReportPeriod,
+                sections: Components.Schemas.ReportSections,
+                figures: Components.Schemas.SavedReport.FiguresPayload,
+                proposalId: Components.Schemas.ProposalID? = nil,
+                id: Components.Schemas.NoteID,
+                reportId: Components.Schemas.ReportID,
+                author: Swift.String,
+                createdAt: Foundation.Date
+            ) {
+                self.kind = kind
+                self.period = period
+                self.sections = sections
+                self.figures = figures
+                self.proposalId = proposalId
+                self.id = id
+                self.reportId = reportId
+                self.author = author
+                self.createdAt = createdAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case period
+                case sections
+                case figures
+                case proposalId = "proposal_id"
+                case id
+                case reportId = "report_id"
+                case author
+                case createdAt = "created_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.ReportKind.self,
+                    forKey: .kind
+                )
+                self.period = try container.decode(
+                    Components.Schemas.ReportPeriod.self,
+                    forKey: .period
+                )
+                self.sections = try container.decode(
+                    Components.Schemas.ReportSections.self,
+                    forKey: .sections
+                )
+                self.figures = try container.decode(
+                    Components.Schemas.SavedReport.FiguresPayload.self,
+                    forKey: .figures
+                )
+                self.proposalId = try container.decodeIfPresent(
+                    Components.Schemas.ProposalID.self,
+                    forKey: .proposalId
+                )
+                self.id = try container.decode(
+                    Components.Schemas.NoteID.self,
+                    forKey: .id
+                )
+                self.reportId = try container.decode(
+                    Components.Schemas.ReportID.self,
+                    forKey: .reportId
+                )
+                self.author = try container.decode(
+                    Swift.String.self,
+                    forKey: .author
+                )
+                self.createdAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "period",
+                    "sections",
+                    "figures",
+                    "proposal_id",
+                    "id",
+                    "report_id",
+                    "author",
+                    "created_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SavedReportList`.
+        package struct SavedReportList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SavedReportList/reports`.
+            package var reports: [Components.Schemas.SavedReport]
+            /// Creates a new `SavedReportList`.
+            ///
+            /// - Parameters:
+            ///   - reports:
+            package init(reports: [Components.Schemas.SavedReport]) {
+                self.reports = reports
+            }
+            package enum CodingKeys: String, CodingKey {
+                case reports
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.reports = try container.decode(
+                    [Components.Schemas.SavedReport].self,
+                    forKey: .reports
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "reports"
                 ])
             }
         }

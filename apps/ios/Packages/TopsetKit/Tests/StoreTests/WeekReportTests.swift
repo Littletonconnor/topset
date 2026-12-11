@@ -16,7 +16,9 @@ struct WeekReportTests {
 
     @Test("every finished week since the first workout, newest first, gaps included")
     func weeks() {
-        let workouts = [(startedAt: Self.day(2), figures: Self.figures), (startedAt: Self.day(3), figures: Self.figures)]
+        let workouts = [
+            (startedAt: Self.day(2), figures: Self.figures), (startedAt: Self.day(3), figures: Self.figures),
+        ]
         let weeks = WeekReport.weeks(workouts: workouts, checkIns: [], now: Self.day(16))
         #expect(weeks.map(\.id) == ["2026-12-07", "2026-11-30"])
         #expect(weeks.map(\.workouts) == [0, 2])
@@ -26,7 +28,9 @@ struct WeekReportTests {
 
     @Test("the week still running is left out, and a check-in joins its week")
     func checkIn() {
-        let workouts = [(startedAt: Self.day(8), figures: Self.figures), (startedAt: Self.day(15), figures: Self.figures)]
+        let workouts = [
+            (startedAt: Self.day(8), figures: Self.figures), (startedAt: Self.day(15), figures: Self.figures),
+        ]
         let checkIns = [(id: "not_1", from: "2026-12-07", headline: "Every lift moved up")]
         let weeks = WeekReport.weeks(workouts: workouts, checkIns: checkIns, now: Self.day(16))
         #expect(weeks.map(\.id) == ["2026-12-07"])

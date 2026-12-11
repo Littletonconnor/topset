@@ -11,7 +11,8 @@ public enum WeeklySummary {
     public static func schedule(in context: ModelContext, now: Date = .now) {
         let enabled = Profile(context: context).current()?.preferences?.notifyWeeklySummary ?? false
         guard enabled, let week = Calendar.iso.dateInterval(of: .weekOfYear, for: now) else {
-            AppNotifications.scheduleWeekly(AppNotifications.weekly(workouts: 0, sets: 0, headline: nil), enabled: false)
+            AppNotifications.scheduleWeekly(
+                AppNotifications.weekly(workouts: 0, sets: 0, headline: nil), enabled: false)
             return
         }
         let workouts = (try? context.fetch(WorkoutQuery.completed(in: week))) ?? []

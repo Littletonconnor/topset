@@ -18,7 +18,8 @@ public struct ReportScreen: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    SectionLabel(verbatim: "\(report.kindTitle) · \(report.periodLabel) · \(report.author)", accent: true)
+                    SectionLabel(
+                        verbatim: "\(report.kindTitle) · \(report.periodLabel) · \(report.author)", accent: true)
                     Text(verbatim: report.headline)
                         .font(.topsetTitle2)
                         .foregroundStyle(Palette.ink)

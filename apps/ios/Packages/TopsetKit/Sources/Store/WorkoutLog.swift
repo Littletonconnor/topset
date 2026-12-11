@@ -159,20 +159,6 @@ public struct WorkoutLog {
         commit(workout)
     }
 
-    /// Nudges the running rest timer by ±15 s; it never goes below now.
-    public func adjustRest(of workout: Workout, by seconds: Int, now: Date = .now) {
-        guard let ends = workout.restEndsAt else { return }
-        let moved = ends.addingTimeInterval(TimeInterval(seconds))
-        workout.restEndsAt = max(moved, now)
-        workout.restTotalSeconds = max(1, workout.restTotalSeconds + seconds)
-        save()
-    }
-
-    public func endRest(of workout: Workout) {
-        workout.restEndsAt = nil
-        save()
-    }
-
     public func saveNote(_ note: String, on workout: Workout) {
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         workout.note = trimmed.isEmpty ? nil : String(trimmed.prefix(1000))

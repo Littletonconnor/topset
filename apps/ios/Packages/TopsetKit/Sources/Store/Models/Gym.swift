@@ -3,7 +3,6 @@ import Foundation
 import SwiftData
 import Training
 
-
 /// The typed side of the generated `Gym`: what the screens and plate math read.
 extension Gym {
     /// A new gym of one kind, with that kind's usual equipment.

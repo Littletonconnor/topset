@@ -78,18 +78,23 @@ public struct ProgramsScreen: View {
                     }
                 }
             }
-            Section {
-                NavigationLink(value: ProgramsPath.reports) {
-                    Label("Reports", systemImage: "chart.bar.doc.horizontal")
-                }
-                .listRowBackground(Palette.surface1)
-                NavigationLink(value: ProgramsPath.changeLog) {
-                    Label("Change log", systemImage: "clock.arrow.circlepath")
-                }
-                .listRowBackground(Palette.surface1)
-            } footer: {
-                Text("Every week's numbers, your AI's check-ins, and every version, from you or your AI.")
+            records
+        }
+    }
+
+    /// Reports and the change log: the program's record, under its plans.
+    private var records: some View {
+        Section {
+            NavigationLink(value: ProgramsPath.reports) {
+                Label("Reports", systemImage: "chart.bar.doc.horizontal")
             }
+            .listRowBackground(Palette.surface1)
+            NavigationLink(value: ProgramsPath.changeLog) {
+                Label("Change log", systemImage: "clock.arrow.circlepath")
+            }
+            .listRowBackground(Palette.surface1)
+        } footer: {
+            Text("Every week's numbers, your AI's check-ins, and every version, from you or your AI.")
         }
     }
 

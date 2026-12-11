@@ -39,7 +39,9 @@ struct ConnectAICard: View {
 }
 
 #Preview {
-    ConnectAICard {} onDismiss: {}
-        .padding()
-        .background(Palette.bg)
+    ConnectAICard {
+    } onDismiss: {
+    }
+    .padding()
+    .background(Palette.bg)
 }

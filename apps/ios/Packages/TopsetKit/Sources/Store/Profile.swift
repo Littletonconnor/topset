@@ -153,31 +153,6 @@ public struct Profile {
         save()
     }
 
-    // MARK: AI connections
-
-    /// Connected AI apps, oldest first; disconnected ones are left out.
-    public func connections() -> [AIConnection] {
-        let descriptor = FetchDescriptor<AIConnection>(
-            predicate: #Predicate { $0.revokedAt == nil },
-            sortBy: [SortDescriptor(\.connectedAt)]
-        )
-        return (try? context.fetch(descriptor)) ?? []
-    }
-
-    /// Records the answer to the one-time auto-accept offer.
-    public func answerAutoAcceptOffer(_ accept: Bool, for connection: AIConnection) {
-        connection.autoAcceptSessionTweaks = accept
-        connection.offeredAutoAccept = true
-        save()
-    }
-
-    /// Disconnects an AI. What it did stays attributed to it.
-    public func disconnect(_ connection: AIConnection, at date: Date = .now) {
-        connection.revokedAt = date
-        connection.autoAcceptSessionTweaks = false
-        save()
-    }
-
     // MARK: Account
 
     /// Deletes everything on this phone: workouts, programs, connections and the

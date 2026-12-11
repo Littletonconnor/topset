@@ -42,7 +42,8 @@ extension TopsetAPITests {
         let transport = StubTransport(status: 204)
         let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
         let gym = GymRecord(
-            id: GymID(), name: "Garage", isDefault: true, barLb: 45, platesLb: [45, 25], dumbbells: .init(
+            id: GymID(), name: "Garage", isDefault: true, barLb: 45, platesLb: [45, 25],
+            dumbbells: .init(
                 minLb: 5, maxLb: 50, stepLb: 5), machineStepLb: 5, equipment: ["barbell"])
         try await api.putGym(gym)
         #expect(transport.sent.withLock { $0.first?.url?.path() } == "/v1/gyms/\(gym.id.rawValue)")

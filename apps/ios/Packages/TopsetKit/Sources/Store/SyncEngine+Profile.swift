@@ -53,7 +53,8 @@ extension SyncEngine {
             connection.update(from: record, keepingSwitches: unsent.contains(record.id.rawValue))
         }
         let live = Set(records.map(\.id.rawValue))
-        for connection in local where connection.isActive && !live.contains(connection.id) && !unsent.contains(connection.id) {
+        for connection in local
+        where connection.isActive && !live.contains(connection.id) && !unsent.contains(connection.id) {
             connection.revokedAt = now
         }
         save()

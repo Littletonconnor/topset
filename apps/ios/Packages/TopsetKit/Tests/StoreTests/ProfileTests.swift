@@ -99,7 +99,8 @@ struct ProfileTests {
     func queuesProfile() throws {
         let preferences = profile.preferences(of: athlete)
         let gym = try #require(athlete.defaultGym)
-        #expect(queued.isSuperset(of: ["put_profile:\(athlete.id)", "put_settings:\(preferences.id)", "put_gym:\(gym.id)"]))
+        #expect(
+            queued.isSuperset(of: ["put_profile:\(athlete.id)", "put_settings:\(preferences.id)", "put_gym:\(gym.id)"]))
         let home = profile.addGym(named: "Garage", kind: .home, for: athlete)
         profile.remove(home, from: athlete)
         #expect(queued.contains("delete_gym:\(home.id)"))

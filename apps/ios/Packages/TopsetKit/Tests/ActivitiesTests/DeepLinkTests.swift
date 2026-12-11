@@ -5,7 +5,9 @@ import Testing
 
 struct DeepLinkTests {
     @Test func roundTripsThroughItsURL() throws {
-        for link in [DeepLink.workout, .exercise("barbell-bench-press"), .proposal("pro_01JBX0A7Q4M2W7D1B5R6K3N0PZ"), .reports] {
+        for link in [
+            DeepLink.workout, .exercise("barbell-bench-press"), .proposal("pro_01JBX0A7Q4M2W7D1B5R6K3N0PZ"), .reports,
+        ] {
             let url = try #require(link.url)
             #expect(DeepLink(url: url) == link)
         }

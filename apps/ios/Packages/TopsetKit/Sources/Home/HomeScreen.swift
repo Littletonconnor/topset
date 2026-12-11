@@ -72,7 +72,11 @@ public struct HomeScreen: View {
                         HealthPromptCard { onRoute(.connectHealth) }
                     }
                     if connections.isEmpty, !dismissedConnectAI, running.isEmpty {
-                        ConnectAICard { onRoute(.connectAI) } onDismiss: { dismissedConnectAI = true }
+                        ConnectAICard {
+                            onRoute(.connectAI)
+                        } onDismiss: {
+                            dismissedConnectAI = true
+                        }
                     }
                     if let workout = running.first {
                         ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
