@@ -69,8 +69,9 @@ function setColumns(set: LoggedSet, exercise: SessionExercise, meta: Meta) {
 }
 
 /**
- * Creates or replaces one of the caller's sessions with everything in it. The
- * row's meta fields in the payload are ignored; the server owns them.
+ * Creates or replaces one of the caller's sessions with everything in it, and
+ * restores it if it was deleted. The payload's meta fields are ignored; the
+ * server owns them.
  */
 export async function saveSession(deps: Deps, caller: Caller, session: Session): Promise<void> {
   const meta = writeMeta(caller, new Date());
@@ -83,7 +84,14 @@ export async function saveSession(deps: Deps, caller: Caller, session: Session):
       .values({ ...fields, ...meta })
       .onConflictDoUpdate({
         target: [sessions.athleteId, sessions.id],
-        set: { ...fields, updatedAt: meta.updatedAt, updatedBy: meta.updatedBy, rev: sql`${sessions.rev} + 1` },
+        // Saving a deleted session brings it back: the latest write wins.
+        set: {
+          ...fields,
+          updatedAt: meta.updatedAt,
+          updatedBy: meta.updatedBy,
+          deletedAt: null,
+          rev: sql`${sessions.rev} + 1`,
+        },
       });
     await tx.execute(
       sql`delete from ${sets} using ${sessionExercises}

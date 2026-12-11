@@ -60,7 +60,7 @@ describe("routes under /v1", () => {
     expect(sessions[0]?.exercises.map((exercise) => exercise.sets.length)).toEqual([3, 3]);
   });
 
-  it("stores a session sent with PUT and deletes it with DELETE", async () => {
+  it("stores a session with PUT, deletes it with DELETE, and restores it with PUT", async () => {
     const listed = await fetch(`${served.url}/v1/sessions?from=2026-12-14&to=2026-12-14`, { headers: auth });
     const [first] = Listed.parse(await listed.json()).sessions;
     if (first === undefined) throw new Error("week3 seeds a session on 14 Dec");
@@ -76,8 +76,26 @@ describe("routes under /v1", () => {
     expect([read.note, read.rev]).toEqual(["Felt quick.", 1]);
     expect((await fetch(url, { method: "DELETE", headers: auth })).status).toBe(204);
     expect((await fetch(url, { headers: auth })).status).toBe(404);
+    const restored = await fetch(url, {
+      method: "PUT",
+      headers: { ...auth, "content-type": "application/json" },
+      body: JSON.stringify(edited),
+    });
+    expect(restored.status).toBe(204);
+    expect(Session.parse(await (await fetch(url, { headers: auth })).json()).deleted_at).toBeNull();
   });
 
+  it("answers a body that is not JSON with 400", async () => {
+    const response = await fetch(`${served.url}/v1/sessions/ses_x`, {
+      method: "PUT",
+      headers: { ...auth, "content-type": "application/json" },
+      body: "{not json",
+    });
+    expect(response.status).toBe(400);
+  });
+});
+
+describe("the MCP endpoint", () => {
   it("answers an MCP initialize at /v1", async () => {
     const response = await fetch(`${served.url}/v1`, {
       method: "POST",

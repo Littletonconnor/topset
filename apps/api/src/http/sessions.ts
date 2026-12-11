@@ -24,7 +24,8 @@ export function sessionRoutes(options: Pick<HttpOptions, "deps">) {
       return session === null ? c.json({ error: "not_found" }, 404) : c.json(session);
     })
     .put("/:id", async (c) => {
-      const session = Session.safeParse(await c.req.json());
+      const body: unknown = await c.req.json().catch(() => null);
+      const session = Session.safeParse(body);
       if (!session.success || session.data.id !== c.req.param("id")) {
         return c.json({ error: "invalid_input", message: "Send a whole Session whose id matches the path." }, 400);
       }
