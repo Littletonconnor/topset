@@ -90,17 +90,14 @@ cost with no markup, and its DNS works well with Railway.
       domain as verified. If MCP streaming or sign-in misbehaves through the
       proxy, set the record to DNS only.
 
-### MCP read tools
-
-- [ ] 🤖 `get_athlete`, `get_training_summary`, `get_sessions`,
-      `get_exercise_progress`.
-- [ ] 🤖 `get_readiness`, `get_program`, `search_exercises`, `list_changes`.
-
 ### MCP write tools
 
 - [ ] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
       `propose_session_adjustment`.
 - [ ] 🤖 `log_session`, `add_note`, `withdraw_proposal`, `revert_change`.
+- [ ] 🤖 `list_changes`, the change log the writes fill (moved here from the
+      reads: it has nothing to list until writes land).
+- [ ] 🤖 `get_program` lists pending and recent proposals (empty until then).
 - [ ] 🤖 Every write needs a reason and an idempotency key, lands in the change
       log, and can be undone.
 - [ ] 🤖 Limits per connection: 60 reads and 10 writes a minute, 20 proposals a
@@ -311,6 +308,14 @@ cost with no markup, and its DNS works well with Railway.
 ---
 
 ## Done
+
+### MCP read tools
+
+- [x] 🤖 `get_athlete`, `get_training_summary`, `get_sessions`,
+      `get_exercise_progress`.
+- [x] 🤖 `get_readiness`, `get_program`, `search_exercises`.
+- [x] 🤖 Titles, read-only annotations, strict inputs, fixable tool errors,
+      opaque cursors, and tools/list filtered by the connection's scopes.
 
 ### API skeleton
 

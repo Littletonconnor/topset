@@ -9,6 +9,8 @@ the AI's tools, so the two can never disagree.
 - Layers point down: `src/http/` and `src/mcp/` call `src/services/`; only
   services touch `src/db/`; `src/config/` imports nothing. Oxlint enforces it.
   `src/server.ts` is the one file that wires http and mcp together.
+- `deps.now()` is the clock. Read the time through it, never `new Date()`, so
+  tests pin "today" (`SEED_NOW` is the week3 seed's Tuesday).
 - Every service function takes `(deps, caller, input)` and reads or writes
   only `caller.athleteId`'s rows. The owner of a written row comes from the
   caller, never from the payload. `test/isolation.test.ts` proves it; extend
@@ -45,7 +47,12 @@ the AI's tools, so the two can never disagree.
 - `src/db/` one file per table group; `src/db/client.ts` the pool.
 - `src/services/` one file per subject; `src/services/caller.ts` the caller.
 - `src/http/app.ts` routes; `src/http/sign-in.ts` the bearer check.
-- `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1.
+- `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1;
+  `src/mcp/tools.ts` binds each tool's contract to its service, and
+  `src/mcp/calls.ts` checks scope, parses input and shapes every result.
+- A tool's service returns its output or a `Failure` (`src/services/failures.ts`):
+  a code, a message and a fix the model can act on. The math comes from
+  `@topset/training`; services load its inputs and add names and headlines.
 - `test/` suites about the whole API, and their helpers; unit tests sit
   beside their file in `src/`.
 
