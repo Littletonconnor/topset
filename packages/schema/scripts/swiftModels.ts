@@ -110,7 +110,7 @@ function property(path: string, field: JsonSchema, override: FieldOverride | und
 
 function properties(spec: SwiftModelSpec, schema: JsonSchema, prefix = ""): Property[] {
   // Row meta is the server's: skipped on a stored row, which carries athlete_id.
-  const meta = prefix === "" && schema.properties?.["athlete_id"] !== undefined ? META : new Set<string>();
+  const meta = prefix === "" && schema.properties?.athlete_id !== undefined ? META : new Set<string>();
   return Object.entries(schema.properties ?? {}).flatMap(([key, value]) => {
     const field = schemaOf(value);
     const path = `${prefix}${key}`;

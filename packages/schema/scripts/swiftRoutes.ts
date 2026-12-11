@@ -24,7 +24,9 @@ function caseLine(route: Route): string {
 /** The pattern a switch binds: `.putSession(let id)`. */
 function pattern(route: Route): string {
   const names = params(route);
-  return names.length === 0 ? `.${route.operationId}` : `.${route.operationId}(${names.map((name) => `let ${name}`).join(", ")})`;
+  return names.length === 0
+    ? `.${route.operationId}`
+    : `.${route.operationId}(${names.map((name) => `let ${name}`).join(", ")})`;
 }
 
 const swiftPath = (route: Route): string => route.path.slice(1).replaceAll(/\{(\w+)\}/g, String.raw`\($1)`);
@@ -36,9 +38,19 @@ function successes(route: Route): string {
   return `[${codes.join(", ")}]`;
 }
 
-function switchOver(name: string, type: string, value: (route: Route) => string, binds: boolean): string {
-  const arms = ROUTES.map((route) => `        case ${binds ? pattern(route) : `.${route.operationId}`}: ${value(route)}`);
-  return [`    var ${name}: ${type} {`, "        switch self {", ...arms, "        }", "    }"].join("\n");
+interface Accessor {
+  /** The Swift property and its type: "path: String". */
+  readonly declaration: string;
+  readonly value: (route: Route) => string;
+  /** Whether the arms bind the path parameters. */
+  readonly binds: boolean;
+}
+
+function switchOver(accessor: Accessor): string {
+  const arms = ROUTES.map(
+    (route) => `        case ${accessor.binds ? pattern(route) : `.${route.operationId}`}: ${accessor.value(route)}`,
+  );
+  return [`    var ${accessor.declaration} {`, "        switch self {", ...arms, "        }", "    }"].join("\n");
 }
 
 export function swiftRoutes(): string {
@@ -50,13 +62,13 @@ export function swiftRoutes(): string {
     ...ROUTES.map(caseLine),
     "",
     "    /// The HTTP method.",
-    switchOver("method", "String", (route) => `"${route.method.toUpperCase()}"`, false),
+    switchOver({ declaration: "method: String", value: (route) => `"${route.method.toUpperCase()}"`, binds: false }),
     "",
     "    /// The path below the API's origin.",
-    switchOver("path", "String", (route) => `"${swiftPath(route)}"`, true),
+    switchOver({ declaration: "path: String", value: (route) => `"${swiftPath(route)}"`, binds: true }),
     "",
     "    /// The statuses that mean it worked.",
-    switchOver("success", "Set<Int>", successes, false),
+    switchOver({ declaration: "success: Set<Int>", value: successes, binds: false }),
     "}",
     "",
   ].join("\n");
