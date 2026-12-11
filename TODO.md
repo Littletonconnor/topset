@@ -162,7 +162,7 @@ case (`pnpm new:tool` does it).
 - [x] 🤖 Email sign-in as the fallback (kept on the phone until accounts).
 - [x] 🤖 Onboarding's two required answers: goal and experience.
 - [x] 🤖 Skip straight to Home after them.
-- [ ] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
+- [x] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
       (developer.apple.com › Identifiers), then tell a thread to add the
       entitlement.
 
