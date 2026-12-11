@@ -1,0 +1,153 @@
+// What a client gets besides tools: the server instructions at connect, the
+// five prompts, lift completion for "Why am I stuck on…", and the four
+// resources. Prompts and resources follow the connection's scopes like tools.
+import { REPORT_URI } from "@topset/report-app/resource.ts";
+import type { Scope } from "@topset/schema/audit.ts";
+import { PROMPTS } from "@topset/schema/mcp/prompts.ts";
+import { GetAthleteOutput } from "@topset/schema/mcp/readPlan.ts";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import { seededAthleteId } from "../scripts/seeds/build.ts";
+import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { connectAi } from "./aiConnection.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
+import { mcpAs } from "./mcpClient.ts";
+
+let database: TestDatabase;
+const athleteId = seededAthleteId(1);
+
+beforeAll(async () => {
+  database = await createTestDatabase();
+  await seedWeek3(database.deps, { id: athleteId, name: "Sam" });
+});
+
+afterAll(async () => database.drop());
+
+const as = async (scopes?: readonly Scope[]) =>
+  mcpAs(database.deps, await connectAi(database.deps, athleteId, scopes === undefined ? {} : { scopes }));
+
+const Prompts = z.object({ prompts: z.array(z.object({ name: z.string(), title: z.string() })) });
+const Prompt = z.object({
+  messages: z.array(
+    z.object({ role: z.literal("user"), content: z.object({ type: z.literal("text"), text: z.string() }) }),
+  ),
+});
+const Resources = z.object({ resources: z.array(z.object({ uri: z.string(), mimeType: z.string() })) });
+const Contents = z.object({ contents: z.array(z.object({ uri: z.string(), mimeType: z.string(), text: z.string() })) });
+
+const promptText = async (mcp: Awaited<ReturnType<typeof as>>, name: string, args: Record<string, string> = {}) =>
+  Prompt.parse(await mcp.rpc("prompts/get", { name, arguments: args })).messages[0]?.content.text ?? "";
+const read = async (mcp: Awaited<ReturnType<typeof as>>, uri: string) =>
+  Contents.parse(await mcp.rpc("resources/read", { uri })).contents[0]?.text ?? "";
+
+describe("connecting", () => {
+  it("sends the voice rules as server instructions", async () => {
+    const init = await (
+      await as()
+    ).rpc("initialize", {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "test", version: "1" },
+    });
+    const { instructions, capabilities } = z
+      .object({ instructions: z.string(), capabilities: z.record(z.string(), z.unknown()) })
+      .parse(init);
+    expect(instructions).toContain("load × reps @ RPE");
+    expect(instructions).toContain("topset://glossary");
+    expect(Object.keys(capabilities)).toEqual(expect.arrayContaining(["tools", "resources", "prompts", "completions"]));
+  });
+
+  it("names the report app on save_report's tool definition", async () => {
+    const tools = await (await as()).listTools();
+    expect(tools.find((tool) => tool.name === "save_report")).toMatchObject({
+      _meta: { ui: { resourceUri: REPORT_URI } },
+    });
+    expect(tools.find((tool) => tool.name === "get_athlete")).not.toHaveProperty("_meta");
+  });
+});
+
+describe("prompts", () => {
+  it("lists all five in order with every scope", async () => {
+    const { prompts } = Prompts.parse(await (await as()).rpc("prompts/list"));
+    expect(prompts.map((prompt) => prompt.name)).toEqual(PROMPTS.map((prompt) => prompt.name));
+    expect(prompts.map((prompt) => prompt.title)).toContain("Build me a program");
+  });
+
+  it("leaves out Build me a program without program:propose, and check-ins say they can't save", async () => {
+    const mcp = await as(["training:read"]);
+    const { prompts } = Prompts.parse(await mcp.rpc("prompts/list"));
+    expect(prompts.map((prompt) => prompt.name)).not.toContain("build_program");
+    const text = await promptText(mcp, "weekly_check_in");
+    expect(text).toContain("can't save reports");
+    expect(text).not.toContain("save_report");
+  });
+
+  it("the weekly check-in reads with series and ends with save_report", async () => {
+    const text = await promptText(await as(), "weekly_check_in");
+    expect(text).toContain("get_training_summary for last_week with series: true");
+    expect(text).toContain('save_report with kind "weekly"');
+  });
+
+  it("names the lift for Why am I stuck, from an id or a name", async () => {
+    const mcp = await as();
+    expect(await promptText(mcp, "why_stuck", { lift: "barbell-bench-press" })).toMatch(
+      /^Why am I stuck on Barbell Bench Press \(barbell-bench-press\)\?/,
+    );
+    expect(await promptText(mcp, "why_stuck", { lift: "back squat" })).toContain("Back Squat (back-squat)");
+  });
+
+  it("puts the lifter's focus into Build me a program", async () => {
+    const text = await promptText(await as(), "build_program", { focus: "bigger bench, 4 days a week" });
+    expect(text).toMatch(/^Build me a training program for this: bigger bench, 4 days a week\./);
+    expect(text).toContain("validate_program");
+  });
+
+  it("completes lift names as the lifter types", async () => {
+    const result = await (
+      await as()
+    ).rpc("completion/complete", {
+      ref: { type: "ref/prompt", name: "why_stuck" },
+      argument: { name: "lift", value: "back squ" },
+    });
+    const { completion } = z.object({ completion: z.object({ values: z.array(z.string()) }) }).parse(result);
+    expect(completion.values[0]).toBe("Back Squat");
+  });
+});
+
+describe("resources", () => {
+  it("lists the four and the report app, and hides the profile without training:read", async () => {
+    const all = Resources.parse(await (await as()).rpc("resources/list")).resources.map((r) => r.uri);
+    expect(all).toEqual(
+      expect.arrayContaining([
+        "topset://glossary",
+        "topset://schema/program",
+        "topset://exercises",
+        "topset://athlete",
+        REPORT_URI,
+      ]),
+    );
+    const notesOnly = Resources.parse(await (await as(["notes:write"])).rpc("resources/list")).resources;
+    expect(notesOnly.map((r) => r.uri)).not.toContain("topset://athlete");
+  });
+
+  it("reads the glossary, the program schema and the catalog", async () => {
+    const mcp = await as();
+    expect(await read(mcp, "topset://glossary")).toContain("e1RM = load × (1 + (reps + RIR) / 30)");
+    const schema = z.object({ type: z.literal("object"), properties: z.record(z.string(), z.unknown()) });
+    expect(Object.keys(schema.parse(JSON.parse(await read(mcp, "topset://schema/program"))).properties)).toContain(
+      "days",
+    );
+    const catalog = z.object({ exercises: z.array(z.object({ id: z.string(), name: z.string() })) });
+    const { exercises } = catalog.parse(JSON.parse(await read(mcp, "topset://exercises")));
+    expect(exercises).toHaveLength(332);
+    expect(exercises).toContainEqual(expect.objectContaining({ id: "back-squat", name: "Back Squat" }));
+  });
+
+  it("reads the profile as get_athlete returns it", async () => {
+    const mcp = await as();
+    const profile = GetAthleteOutput.parse(JSON.parse(await read(mcp, "topset://athlete")));
+    const tool = GetAthleteOutput.parse((await mcp.call("get_athlete")).structuredContent);
+    expect(profile.headline).toBe(tool.headline);
+  });
+});

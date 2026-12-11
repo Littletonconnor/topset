@@ -35,6 +35,18 @@ const withHealth = aiCaller(athleteId, { ...claude, scopes: ["training:read", "h
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, { id: athleteId, name: "Sam" });
+  // The connection the callers below share; the read limit is kept on its row.
+  const lifter = userCaller(athleteId).actor;
+  await database.deps.db.insert(aiConnections).values({
+    id: claude.connectionId,
+    athleteId,
+    createdBy: lifter,
+    updatedBy: lifter,
+    client: "claude",
+    displayName: claude.name,
+    oauthClientId: "client_access_test",
+    scopes: ["training:read", "health:read"],
+  });
 });
 
 afterAll(async () => database.drop());

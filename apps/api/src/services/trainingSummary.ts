@@ -7,6 +7,8 @@ import { blockWeek, compareSpan } from "@topset/training/periods.ts";
 import type { BlockInput, Span } from "@topset/training/periods.ts";
 import type { BlockWeek } from "@topset/training/block.ts";
 import { trainingSummary } from "@topset/training/summary.ts";
+import type { TrainingSummary } from "@topset/training/summary.ts";
+import type { SessionInput } from "@topset/training/types.ts";
 import { weekStart } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import { hasScope } from "./caller.ts";
@@ -21,6 +23,7 @@ import { getActiveProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
 import { loadMetrics } from "./readiness.ts";
 import { envelope, readContext } from "./readContext.ts";
+import type { ReadContext } from "./readContext.ts";
 import { exerciseRef, liftLine, recoveryOf, SHOWN_LIFTS, summaryHeadline, volumeRows } from "./summaryShape.ts";
 
 type Input = z.output<typeof GetTrainingSummaryInput>;
@@ -66,7 +69,18 @@ function weekLine(week: BlockWeek): NonNullable<Output["weeks"]>[number] {
   return { week: number, from, sessions_done, sessions_planned, sets_done, sets_planned, deload, missed: [...missed] };
 }
 
-export async function summarizeTraining(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
+/** Everything one period's summary is built from, for get_training_summary and save_report. */
+export interface LoadedSummary {
+  readonly context: ReadContext;
+  readonly active: ActiveProgram | null;
+  readonly block: BlockInput | null;
+  readonly sessions: readonly SessionInput[];
+  readonly summary: TrainingSummary;
+  /** The summary's own caveats, plus the in-progress and health:read ones. */
+  readonly caveats: readonly string[];
+}
+
+export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Input): Promise<LoadedSummary | Failure> {
   const [context, active] = await Promise.all([readContext(deps, caller), getActiveProgram(deps, caller)]);
   const block = blockOf(active);
   const span = spanOf(input.period, context.today, block);
@@ -95,6 +109,13 @@ export async function summarizeTraining(deps: Deps, caller: Caller, input: Input
     ...summary.caveats,
     ...(recovery.caveat === null ? [] : [recovery.caveat]),
   ];
+  return { context, active, block, sessions, summary, caveats };
+}
+
+/** A loaded summary in the get_training_summary contract. */
+export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
+  const { context, active, block, summary, caveats } = loaded;
+  const span = summary.period;
   return {
     ...envelope(context, { headline: summaryHeadline(summary), caveats }),
     period: summary.period,
@@ -118,4 +139,9 @@ export async function summarizeTraining(deps: Deps, caller: Caller, input: Input
     recovery: recoveryOf(summary.recovery, input.series),
     ...(summary.weeks === undefined ? {} : { weeks: summary.weeks.map(weekLine) }),
   };
+}
+
+export async function summarizeTraining(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
+  const loaded = await loadTrainingSummary(deps, caller, input);
+  return isFailure(loaded) ? loaded : summaryOutput(loaded, input);
 }

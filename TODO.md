@@ -101,16 +101,9 @@ cost with no markup, and its DNS works well with Railway.
 - [x] 🤖 Every write needs a reason and an idempotency key, lands in the change
       log, and can be undone.
 - [x] 🤖 Limits per connection: 10 writes a minute, 20 proposals a day.
-- [ ] 🤖 Limit per connection: 60 reads a minute.
+- [x] 🤖 Limit per connection: 60 reads a minute.
 - [ ] 🤖 Connections come from the OAuth sign-in (with the auth spike); until
       then MCP runs as a "Dev" connection with every scope under dev sign-in.
-
-### MCP prompts and resources
-
-- [ ] 🤖 The five prompts (Build me a program, Weekly check-in, Debrief, Review
-      my block, Why am I stuck).
-- [ ] 🤖 The four resources (glossary, program schema, exercises, athlete).
-- [ ] 🤖 Server instructions with the voice rules.
 
 ### Tool sweep
 
@@ -128,11 +121,11 @@ case (`pnpm new:tool` does it).
 
 ### Progress report tools
 
-- [ ] 🤖 `series` option on `get_training_summary`.
+- [x] 🤖 `series` option on `get_training_summary`.
 - [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
 - [x] 🤖 The `ui://topset/report` MCP App template
       ([RFC 0013](rfc/0013-report-mcp-app.md)).
-- [ ] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
+- [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
       result, and build `figures` in the shape of
       `packages/report-app/src/figures.ts`.
 - [ ] 🤖 Once `mcp.topset.app` is live, set `_meta.ui.domain` on the report
@@ -362,6 +355,13 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### MCP prompts and resources
+
+- [x] 🤖 The five prompts (Build me a program, Weekly check-in, Debrief, Review
+      my block, Why am I stuck), listed by scope, with lift completion.
+- [x] 🤖 The four resources (glossary, program schema, exercises, athlete).
+- [x] 🤖 Server instructions with the voice rules.
 
 ### MCP read tools
 

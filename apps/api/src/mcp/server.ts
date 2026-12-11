@@ -1,8 +1,9 @@
-// The MCP server, stateless (RFC 0012, part 2): each request builds a server
-// for its caller, answers through the web-standard Streamable HTTP transport,
-// and closes. tools/list serves the contract's own definitions from
-// @topset/schema, in contract order, limited to the tools this caller's
-// scopes allow; tools/call runs each tool's handler in handlers.ts.
+// The MCP server, stateless: each request builds a server for its caller,
+// answers through the web-standard Streamable HTTP transport, and closes.
+// tools/list serves the contract's own definitions from @topset/schema, in
+// contract order, limited to the tools this caller's scopes allow; tools/call
+// runs each tool's handler in handlers.ts. Prompts, resources and the server
+// instructions carry Topset's voice to every client.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
@@ -14,10 +15,14 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { devConnection } from "../services/connections.ts";
+import { READS_PER_MINUTE } from "../services/readLimit.ts";
 import { mayUse } from "./calls.ts";
 import type { BoundTool, CallContext } from "./calls.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
-import { registerReportApp } from "./reportApp.ts";
+import { SERVER_INSTRUCTIONS } from "./instructions.ts";
+import { registerPrompts } from "./prompts.ts";
+import { registerReportApp, toolMeta } from "./reportApp.ts";
+import { registerResources } from "./resources.ts";
 
 export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
 
@@ -37,6 +42,7 @@ const DEFINITIONS = ListToolsResultSchema.parse({
       annotations,
       inputSchema,
       outputSchema,
+      _meta: toolMeta(name),
     })),
 }).tools;
 
@@ -58,8 +64,11 @@ function unknownTool(name: string): CallToolResult {
  * serves the committed definitions and a hidden tool answers scope_missing.
  */
 function buildServer(context: CallContext): McpServer {
-  const mcp = new McpServer(SERVER_INFO, { capabilities: { tools: { listChanged: false }, resources: {} } });
+  const capabilities = { tools: { listChanged: false }, resources: {}, prompts: {}, completions: {} };
+  const mcp = new McpServer(SERVER_INFO, { capabilities, instructions: SERVER_INSTRUCTIONS });
   registerReportApp(mcp);
+  registerResources(mcp, context);
+  registerPrompts(mcp, context.caller);
   const { server } = mcp;
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -75,6 +84,8 @@ function buildServer(context: CallContext): McpServer {
 export interface McpOptions {
   /** Dev sign-in reaches MCP as the lifter; run that as the "Dev" connection. Never in production. */
   readonly devSignIn?: boolean;
+  /** Reads a connection may make a minute. Tests that time hundreds of reads raise it. */
+  readonly readsPerMinute?: number;
 }
 
 /** MCP is for AI connections: the lifter's own sign-in can't call tools, except in dev. */
@@ -94,7 +105,7 @@ export function mcpHandler(deps: Deps, options: McpOptions = {}) {
         { status: 403 },
       );
     }
-    const server = buildServer({ deps, caller });
+    const server = buildServer({ deps, caller, readsPerMinute: options.readsPerMinute ?? READS_PER_MINUTE });
     // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);

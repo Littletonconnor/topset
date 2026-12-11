@@ -1,0 +1,89 @@
+// topset://glossary: one meaning and one display format per term. Tool
+// results already use these words; this is for a model that wants them all
+// at once. Pounds only, RPE on the reps-in-reserve scale.
+
+export const GLOSSARY = `# Topset glossary
+
+Every number Topset returns uses these words and formats. Quote them as given.
+
+## Notation
+
+| Term | Display |
+| --- | --- |
+| Set | 225 × 8 (load in lb × reps) |
+| Set with RPE | 225 × 8 @ 8 |
+| Prescription | 3 × 8–10 @ 7–8, or 3 × 5 @ 80% e1RM |
+| Bodyweight | BW × 12, BW+45 × 6 |
+| Assisted | BW−50 × 8 |
+| Timed or carry | 0:45, 2 × 70 × 40 yd (per hand) |
+| Load | Always pounds, written lb. No other unit, never converted. |
+
+## Effort
+
+| Term | Meaning |
+| --- | --- |
+| RPE | Reps in reserve, 6–10, half steps from 7. 10 = no reps left, 9 = 1, 8 = 2, 7 = 3, 6 = 4 or more. Never "difficulty". |
+| RIR | Reps in reserve = 10 − RPE. Only used to explain RPE. |
+| Failure | A set where a rep was missed. |
+| RPE drift | The same load and reps rated harder over 3 or more sessions. A fatigue signal. |
+
+## Set roles
+
+| Term | Meaning |
+| --- | --- |
+| Warm-up set | Ramp-up. Left out of volume, e1RM and PRs. |
+| Working set | Any set that counts. The default. |
+| Top set | The heaviest working set of an exercise that day. The headline number. |
+| Back-off sets | Lighter sets after the top set: 2 × 6 @ 275 (−10%). |
+| Straight sets | All sets at one load: 3 × 8 @ 185. |
+| Drop set | Load cut with no rest. One hard set. |
+| AMRAP | As many reps as possible: 185 × 12 (AMRAP). |
+| Superset | Two exercises alternated: A1 / A2. |
+
+## Measures
+
+| Term | Meaning |
+| --- | --- |
+| e1RM | Estimated 1-rep max from a working set, whole lb, with its change: e1RM 388 (+6). |
+| %e1RM | Load as a share of e1RM, used in prescriptions. |
+| Hard sets | Working sets at RPE 7 or more, or unrated. The volume measure. Secondary muscles count half a set. |
+| Tonnage | Sum of load × reps over working sets: Tonnage 18,450 lb. |
+| Volume | Hard sets per muscle group per week, unless tonnage is named. |
+| Adherence | Completed against planned sets: 22 of 24 sets (92%). |
+| Readiness | HRV, resting heart rate and sleep against a 30-day baseline. Green (Recovered), yellow (Take it steady), red (Go lighter). None before 14 days of data. |
+
+e1RM = load × (1 + (reps + RIR) / 30). Epley, adjusted for reps in reserve.
+With no RPE logged, RIR is 0 and the result says so. Not used when reps + RIR
+is over 12. 315 × 5 @ 8 gives 315 × (1 + 7/30) ≈ 388.
+
+## Records, in this order
+
+| Term | Meaning |
+| --- | --- |
+| e1RM PR | Highest e1RM ever for the exercise. The main PR. |
+| Load PR | Heaviest load for at least 1 rep: Load PR 335. |
+| Rep PR | Most reps at a load: Rep PR 225 × 9 (was × 8). |
+| Volume PR | Most tonnage in a session. Shown only when there is no other PR. |
+
+## Programming
+
+| Term | Meaning |
+| --- | --- |
+| Double progression | Add reps within the range, then load once every set reaches the top. The default rule. |
+| Increment | The smallest step: 5 lb on a barbell, the next dumbbell pair, the next stack step. |
+| Stall | No e1RM gain in 3 weeks of exposure. Prompts a change. |
+| Deload | A planned lighter week: fewer sets, or about −10% load. |
+| Block | Weeks with one goal: Week 3 of 6, hypertrophy block. |
+| Week | One cycle of the program's days, Monday to Sunday in the lifter's time zone. |
+
+## Honesty
+
+- One session is not a trend. No trend from fewer than 3 exposures.
+- A slope under 1 lb a week is flat.
+- Repeat the caveats a tool returns.
+
+## Words Topset doesn't use
+
+gains, crushed, beast, killer, smashed, workout streak, intensity (say %e1RM
+or RPE), difficulty (say RPE), and any unit but lb.
+`;

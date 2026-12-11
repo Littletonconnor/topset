@@ -1,5 +1,5 @@
-// One path for every tool call: scope check, strict input parsing, the
-// handler, and a result in both forms. Results carry structuredContent that
+// One path for every tool call: scope check, strict input parsing, the read
+// limit, the handler, and a result in both forms. Results carry structuredContent that
 // matches the tool's outputSchema, and the same JSON as text for clients that
 // read only content. Failures come back as isError results the model can act on,
 // as text only: clients check any structuredContent against the outputSchema.
@@ -11,6 +11,7 @@ import { hasScope } from "../services/caller.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { failure, isFailure } from "../services/failures.ts";
 import type { Failure } from "../services/failures.ts";
+import { readLimited } from "../services/readLimit.ts";
 
 export interface BoundTool {
   readonly contract: ToolContract;
@@ -20,6 +21,8 @@ export interface BoundTool {
 export interface CallContext {
   readonly deps: Deps;
   readonly caller: Caller;
+  /** The connection's read limit; reads past it answer rate_limited. */
+  readonly readsPerMinute: number;
 }
 
 function asResult(value: Record<string, unknown>): CallToolResult {
@@ -86,6 +89,12 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
       const parsed = schemas.input.safeParse(args ?? {});
       if (!parsed.success) {
         return asError(invalidInput(parsed.error));
+      }
+      const limited = contract.readOnly
+        ? await readLimited(context.deps, context.caller, { perMinute: context.readsPerMinute })
+        : null;
+      if (limited !== null) {
+        return asError(limited);
       }
       const output = await run(context, parsed.data);
       if (isFailure(output)) {
