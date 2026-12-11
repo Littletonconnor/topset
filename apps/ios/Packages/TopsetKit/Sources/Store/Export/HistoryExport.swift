@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import SwiftData
+import Training
 
 /// The lifter's data, out of the app: everything as JSON, or every logged set
 /// as CSV that a spreadsheet opens and Import reads back.

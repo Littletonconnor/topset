@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { checkSwiftFiles, checkSwiftLayers, checkTypeScriptImports } from "./layers.ts";
+import { checkSwiftFileNames, checkSwiftFiles, checkSwiftLayers, checkTypeScriptImports } from "./layers.ts";
 
 const target = (name: string, dependencies: string[] = [], isTest = false) => ({ name, dependencies, test: isTest });
 const KIT = "apps/ios/Packages/TopsetKit";
@@ -54,5 +54,19 @@ describe("checkTypeScriptImports", () => {
   test("rejects a relative import into another package, and a package importing an app", () => {
     expect(check("packages/schema/src/log.ts", 'import { e1rm } from "../../training/src/e1rm.ts";')).toHaveLength(1);
     expect(check("packages/schema/src/log.ts", 'export { app } from "@topset/api/src/http/app.ts";')).toHaveLength(1);
+  });
+});
+
+describe("Swift file names", () => {
+  const kit = "apps/ios/Packages/TopsetKit/";
+
+  test("two files of one name in a target are refused, even in different folders", () => {
+    const problems = checkSwiftFileNames([
+      `${kit}Sources/Store/Generated/Gym.swift`,
+      `${kit}Sources/Store/Models/Gym.swift`,
+      `${kit}Sources/Settings/Gym.swift`,
+      `${kit}Tests/StoreTests/Models/GymTests.swift`,
+    ]);
+    expect(problems.map((problem) => problem.file)).toEqual([`${kit}Sources/Store/Models/Gym.swift`]);
   });
 });
