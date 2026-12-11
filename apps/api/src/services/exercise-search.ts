@@ -1,0 +1,74 @@
+// search_exercises: catalog matches, limited by default to what the lifter's
+// gym can load, each with when they last did it and their current e1RM.
+import type { ExerciseID } from "@topset/schema/ids.ts";
+import type { SearchExercisesInput, SearchExercisesOutput } from "@topset/schema/mcp/read-plan.ts";
+import { formatSet } from "@topset/training/display.ts";
+import type { LiftHistory } from "@topset/training/exposures.ts";
+import type { z } from "zod";
+import type { Caller, Deps } from "./caller.ts";
+import { type CatalogRow, gymCanLoad, searchCatalog } from "./catalog.ts";
+import { plural } from "./display.ts";
+import { historyOf, loadSessions } from "./history.ts";
+import { envelope, readContext } from "./read-context.ts";
+import { getSetup, setupCaveats } from "./setup.ts";
+
+type Input = z.output<typeof SearchExercisesInput>;
+
+function describeSearch(input: Input): string {
+  const parts = [
+    input.query === undefined ? null : `"${input.query}"`,
+    input.muscle === undefined ? null : input.muscle.replace(/_/g, " "),
+    input.movement_pattern === undefined ? null : input.movement_pattern.replace(/_/g, " "),
+    input.equipment === undefined ? null : input.equipment.replace(/_/g, " "),
+  ].filter((part) => part !== null);
+  return parts.length === 0 ? "the catalog" : parts.join(", ");
+}
+
+function resultOf(row: CatalogRow, history: LiftHistory) {
+  const latest = history.get(row.id)?.at(-1);
+  const top = latest?.top_set ?? null;
+  return {
+    id: row.id,
+    name: row.name,
+    pattern: row.movement_pattern,
+    primary: row.primary_muscles,
+    equipment: row.equipment,
+    tracking: row.tracking,
+    last_done: latest === undefined || top === null ? null : { date: latest.local_date, display: formatSet(top) },
+    e1rm_lb: latest?.e1rm_lb ?? null,
+  };
+}
+
+export async function searchExercises(
+  deps: Deps,
+  caller: Caller,
+  input: Input,
+): Promise<z.input<typeof SearchExercisesOutput>> {
+  const [context, setup] = await Promise.all([readContext(deps, caller), getSetup(deps, caller)]);
+  const matches = searchCatalog({
+    query: input.query,
+    movementPattern: input.movement_pattern,
+    muscle: input.muscle,
+    equipment: input.equipment,
+  });
+  const loadable = input.available_only ? matches.filter((row) => gymCanLoad(row, setup.gym.equipment)) : matches;
+  const shown = loadable.slice(0, input.limit);
+  const ids: ExerciseID[] = shown.map((row) => row.id);
+  const history: LiftHistory =
+    ids.length === 0 ? new Map() : historyOf(await loadSessions(deps, caller, { exerciseIds: ids, to: context.today }));
+  const hidden = matches.length - loadable.length;
+  const caveats = setupCaveats(setup);
+  if (hidden > 0)
+    caveats.push(
+      `${hidden === 1 ? "1 match needs" : `${hidden} matches need`} equipment the gym doesn't have; pass available_only: false to see them.`,
+    );
+  const headline =
+    loadable.length === 0
+      ? `No exercises match ${describeSearch(input)}. Try fewer words or another filter.`
+      : `${plural(loadable.length, "exercise")} ${loadable.length === 1 ? "matches" : "match"} ${describeSearch(input)}; showing ${shown.length}.`;
+  return {
+    ...envelope(context, { headline, caveats }),
+    results: shown.map((row) => resultOf(row, history)),
+    more: loadable.length - shown.length,
+  };
+}

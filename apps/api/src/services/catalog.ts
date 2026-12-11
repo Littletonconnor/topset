@@ -1,0 +1,99 @@
+// The 332-exercise catalog, read once and indexed. Search matches names and
+// aliases word by word, so "ohp", "incline press" and "rdl" all find their lift.
+import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
+import { CatalogExercise } from "@topset/schema/exercise.ts";
+import type { Equipment, MovementPattern, Muscle } from "@topset/schema/vocab.ts";
+import { type Catalog, indexCatalog } from "@topset/training/volume.ts";
+import { z } from "zod";
+import { type Failure, failure } from "./failures.ts";
+
+export type CatalogRow = z.infer<typeof CatalogExercise>;
+
+let loaded: { rows: readonly CatalogRow[]; byId: ReadonlyMap<string, CatalogRow>; math: Catalog } | null = null;
+
+/** Parsed on first use: the schema checks every row, so nothing downstream guesses. */
+function catalog() {
+  if (loaded === null) {
+    const rows = z.array(CatalogExercise).parse(catalogFile.exercises);
+    loaded = { rows, byId: new Map(rows.map((row) => [row.id, row])), math: indexCatalog(rows) };
+  }
+  return loaded;
+}
+
+export const exerciseById = (id: string): CatalogRow | undefined => catalog().byId.get(id);
+
+/** The catalog in the shape packages/training reads. */
+export const trainingCatalog = (): Catalog => catalog().math;
+
+export interface CatalogFilters {
+  readonly query?: string | undefined;
+  readonly movementPattern?: MovementPattern | undefined;
+  readonly muscle?: Muscle | undefined;
+  readonly equipment?: Equipment | undefined;
+}
+
+const words = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** 0: exact name or alias; 1: every query word starts a word of the name; 2: of an alias; null: no match. */
+function matchRank(row: CatalogRow, query: string): number | null {
+  const wanted = words(query);
+  const exact = wanted.join(" ");
+  const names = [row.name, ...row.aliases].map((name) => words(name));
+  if (names.some((name) => name.join(" ") === exact)) return 0;
+  const covers = (name: string[]) => wanted.every((w) => name.some((word) => word.startsWith(w)));
+  if (names[0] !== undefined && covers(names[0])) return 1;
+  return names.slice(1).some(covers) ? 2 : null;
+}
+
+function passesFilters(row: CatalogRow, filters: CatalogFilters): boolean {
+  if (filters.movementPattern !== undefined && row.movement_pattern !== filters.movementPattern) return false;
+  if (filters.equipment !== undefined && !row.equipment.includes(filters.equipment)) return false;
+  const muscle = filters.muscle;
+  return muscle === undefined || row.primary_muscles.includes(muscle) || row.secondary_muscles.includes(muscle);
+}
+
+/** Matching rows, best match first, then by name. */
+export function searchCatalog(filters: CatalogFilters): CatalogRow[] {
+  const ranked: { row: CatalogRow; rank: number }[] = [];
+  for (const row of catalog().rows) {
+    if (!passesFilters(row, filters)) continue;
+    const rank = filters.query === undefined ? 0 : matchRank(row, filters.query);
+    if (rank !== null) ranked.push({ row, rank });
+  }
+  return ranked.toSorted((a, b) => a.rank - b.rank || a.row.name.localeCompare(b.row.name)).map(({ row }) => row);
+}
+
+/** Close matches for a mistyped id: "low-incline-bench" → the low-incline presses. */
+export function suggestExercises(id: string, limit = 5): CatalogRow[] {
+  const exact = searchCatalog({ query: id.replace(/[-_]/g, " ") });
+  if (exact.length > 0) return exact.slice(0, limit);
+  const wanted = words(id);
+  return catalog()
+    .rows.map((row) => ({ row, hits: wanted.filter((w) => words(row.name).includes(w)).length }))
+    .filter(({ hits }) => hits > 0)
+    .toSorted((a, b) => b.hits - a.hits || a.row.name.localeCompare(b.row.name))
+    .slice(0, limit)
+    .map(({ row }) => row);
+}
+
+/** Whether a gym with this equipment can do the exercise: it has every implement listed. */
+export function gymCanLoad(row: CatalogRow, equipment: readonly Equipment[]): boolean {
+  return row.equipment.every((item) => item === "bodyweight" || equipment.includes(item));
+}
+
+/** The failure for an exercise id that is in neither the catalog nor the lifter's own. */
+export function unknownExercise(id: string): Failure {
+  const suggestions = suggestExercises(id).map((row) => ({ id: row.id, name: row.name }));
+  return failure(
+    "unknown_exercise",
+    {
+      message: `No exercise with id "${id}".`,
+      fix: suggestions.length > 0 ? "Use one of the suggestions, or call search_exercises." : "Call search_exercises.",
+    },
+    { suggestions },
+  );
+}

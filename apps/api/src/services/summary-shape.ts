@@ -1,0 +1,86 @@
+// packages/training's TrainingSummary in the get_training_summary contract:
+// exercise ids become { id, name }, volume rows name their group or muscle,
+// and a headline leads with what a check-in would say first.
+import type { GetTrainingSummaryOutput } from "@topset/schema/mcp/read-summary.ts";
+import { Rpe } from "@topset/schema/primitives.ts";
+import { MuscleGroup } from "@topset/schema/vocab.ts";
+import type { LiftFigures } from "@topset/training/lift-summary.ts";
+import type { VolumeRow } from "@topset/training/period-volume.ts";
+import type { Recovery } from "@topset/training/recovery.ts";
+import type { TrainingSummary } from "@topset/training/summary.ts";
+import type { z } from "zod";
+import { exerciseById } from "./catalog.ts";
+import { plural } from "./display.ts";
+
+type Output = z.input<typeof GetTrainingSummaryOutput>;
+type Group = z.infer<typeof MuscleGroup>;
+
+/** Lifts listed in full; the rest are counted in more_lifts. */
+export const SHOWN_LIFTS = 6;
+
+export const exerciseRef = (id: string) => ({ id, name: exerciseById(id)?.name ?? id });
+
+export function liftLine(lift: LiftFigures): Output["lifts"][number] {
+  return {
+    exercise: exerciseRef(lift.exercise_id),
+    top_set: {
+      load_lb: lift.top_set.load_lb,
+      reps: lift.top_set.reps,
+      rpe: Rpe.nullable().catch(null).parse(lift.top_set.rpe),
+      display: lift.top_set.display,
+      date: lift.top_set.date,
+      days_ago: lift.top_set.days_ago,
+    },
+    e1rm: lift.e1rm,
+    flags: { pr: [...lift.flags.pr], stall: lift.flags.stall, rpe_drift: lift.flags.rpe_drift },
+    ...(lift.e1rm_by_week === undefined
+      ? {}
+      : { e1rm_by_week: lift.e1rm_by_week.map((w) => ({ week_of: w.week_of, e1rm_lb: w.e1rm_lb })) }),
+    ...(lift.exposures === undefined ? {} : { exposures: lift.exposures }),
+    ...(lift.block === undefined ? {} : { block: lift.block }),
+  };
+}
+
+const isGroup = (key: string): key is Group => MuscleGroup.safeParse(key).success;
+
+const base = (row: VolumeRow) => ({
+  hard_sets: row.hard_sets,
+  prior: row.prior,
+  target: row.target,
+  status: row.status,
+});
+
+export function volumeRows(rows: readonly VolumeRow[], by: "group" | "muscle"): Output["volume"] {
+  if (by === "group") return rows.flatMap((row) => (isGroup(row.key) ? [{ group: row.key, ...base(row) }] : []));
+  return rows.flatMap((row) => (isGroup(row.key) ? [] : [{ muscle: row.key, ...base(row) }]));
+}
+
+export function recoveryOf(recovery: Recovery | null, series: boolean): Output["recovery"] {
+  if (recovery === null) return null;
+  return {
+    readiness_days: recovery.readiness_days,
+    display: recovery.display,
+    ...(series ? { days: recovery.days.map((d) => ({ date: d.date, band: d.band, word: d.word })) } : {}),
+  };
+}
+
+const liftName = (lift: LiftFigures) => exerciseRef(lift.exercise_id).name;
+
+function liftNews(lifts: readonly LiftFigures[]): string | null {
+  const prs = lifts.filter((lift) => lift.prs.length > 0).map((lift) => `${liftName(lift)} PR`);
+  const stalled = lifts.filter((lift) => lift.flags.stall).map((lift) => `${liftName(lift)} stalled`);
+  const news = [...prs, ...stalled].slice(0, 3);
+  return news.length === 0 ? null : news.join(", ");
+}
+
+/** "Week 3: 2 of 4 sessions, 31 of 33 sets (94%). Back Squat PR, Incline Press stalled." */
+export function summaryHeadline(summary: TrainingSummary): string {
+  const { adherence, period } = summary;
+  if (summary.sessions === 0) return `${period.label}: no sessions logged.`;
+  const sessions =
+    adherence.sessions_planned === 0
+      ? plural(summary.sessions, "session")
+      : `${adherence.sessions_done} of ${plural(adherence.sessions_planned, "session")}`;
+  const news = liftNews(summary.lifts);
+  return `${period.label}: ${sessions}, ${adherence.display}.${news === null ? "" : ` ${news}.`}`;
+}

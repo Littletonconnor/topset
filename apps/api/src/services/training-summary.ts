@@ -1,0 +1,109 @@
+// get_training_summary: a period at a glance, the figures a weekly check-in
+// or block review quotes. The math is packages/training's trainingSummary;
+// this loads its inputs in one query per table and shapes the result.
+import type { GetTrainingSummaryInput, GetTrainingSummaryOutput } from "@topset/schema/mcp/read-summary.ts";
+import { formatDay } from "@topset/training/display.ts";
+import { type BlockInput, blockWeek, compareSpan, type Span } from "@topset/training/periods.ts";
+import type { BlockWeek } from "@topset/training/block.ts";
+import { trainingSummary } from "@topset/training/summary.ts";
+import { weekStart } from "@topset/training/weeks.ts";
+import type { z } from "zod";
+import { type Caller, type Deps, hasScope } from "./caller.ts";
+import { trainingCatalog } from "./catalog.ts";
+import { type Failure, isFailure } from "./failures.ts";
+import { loadSessions } from "./history.ts";
+import { blockOf, spanOf } from "./periods.ts";
+import { plannedDays, plannedInputs } from "./plan.ts";
+import { type ActiveProgram, getActiveProgram } from "./programs.ts";
+import { loadMetrics } from "./readiness.ts";
+import { envelope, readContext } from "./read-context.ts";
+import { exerciseRef, liftLine, recoveryOf, SHOWN_LIFTS, summaryHeadline, volumeRows } from "./summary-shape.ts";
+
+type Input = z.output<typeof GetTrainingSummaryInput>;
+type Output = z.input<typeof GetTrainingSummaryOutput>;
+
+/** A period that ends after today: its figures are partial, so a low week isn't read as a missed one. */
+function inProgressCaveat(span: Span, today: string): string[] {
+  if (span.to <= today) return [];
+  return [`${span.label} runs to ${formatDay(span.to)}; figures count only what's logged so far.`];
+}
+
+const NO_HEALTH_SCOPE = "Recovery is left out: this connection wasn't granted health:read.";
+
+/** The plan for the period, and for the whole block when series draws its weeks. */
+function plannedFor(active: ActiveProgram | null, block: BlockInput | null, scope: { span: Span; series: boolean }) {
+  if (active === null || block === null) return [];
+  const { span, series } = scope;
+  const from = series && weekStart(block.start) < span.from ? weekStart(block.start) : span.from;
+  return plannedInputs(plannedDays({ version: active.version, block }, { from, to: span.to }));
+}
+
+function programLine(active: ActiveProgram | null, block: BlockInput | null, date: string): Output["program"] {
+  const week = blockWeek(block, date);
+  if (active === null || block === null || week === null) return null;
+  return { id: active.program.id, name: active.program.name, week, of: block.weeks };
+}
+
+/** Recovery is on by default with health:read; asking for it without the scope gets a caveat, not an error. */
+function recoveryWanted(caller: Caller, input: Input): { load: boolean; caveat: string | null } {
+  const granted = hasScope(caller, "health:read");
+  const asked = input.include_recovery ?? granted;
+  return { load: asked && granted, caveat: asked && !granted ? NO_HEALTH_SCOPE : null };
+}
+
+function weekLine(week: BlockWeek): NonNullable<Output["weeks"]>[number] {
+  const { week: number, from, sessions_done, sessions_planned, sets_done, sets_planned, deload, missed } = week;
+  return { week: number, from, sessions_done, sessions_planned, sets_done, sets_planned, deload, missed: [...missed] };
+}
+
+export async function summarizeTraining(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
+  const [context, active] = await Promise.all([readContext(deps, caller), getActiveProgram(deps, caller)]);
+  const block = blockOf(active);
+  const span = spanOf(input.period, context.today, block);
+  if (isFailure(span)) return span;
+  const recovery = recoveryWanted(caller, input);
+  const [sessions, metrics] = await Promise.all([
+    loadSessions(deps, caller, { exerciseIds: null, to: context.today }),
+    recovery.load ? loadMetrics(deps, caller, span) : null,
+  ]);
+  const summary = trainingSummary({
+    today: context.today,
+    period: span,
+    compare: compareSpan(span, input.compare_to, block),
+    sessions,
+    catalog: trainingCatalog(),
+    planned: plannedFor(active, block, { span, series: input.series }),
+    block,
+    metrics,
+    volume_by: input.volume_by,
+    series: input.series,
+  });
+  const caveats = [
+    ...inProgressCaveat(span, context.today),
+    ...summary.caveats,
+    ...(recovery.caveat === null ? [] : [recovery.caveat]),
+  ];
+  return {
+    ...envelope(context, { headline: summaryHeadline(summary), caveats }),
+    period: summary.period,
+    compare:
+      summary.compare === null
+        ? null
+        : { label: summary.compare.label, from: summary.compare.from, to: summary.compare.to },
+    program: programLine(active, block, span.to < context.today ? span.to : context.today),
+    adherence: {
+      sessions_done: summary.adherence.sessions_done,
+      sessions_planned: summary.adherence.sessions_planned,
+      sets_done: summary.adherence.sets_done,
+      sets_planned: summary.adherence.sets_planned,
+      pct: summary.adherence.pct,
+      display: summary.adherence.display,
+    },
+    lifts: summary.lifts.slice(0, SHOWN_LIFTS).map(liftLine),
+    more_lifts: Math.max(0, summary.lifts.length - SHOWN_LIFTS),
+    volume: volumeRows(summary.volume, input.volume_by),
+    prs: summary.prs.map((pr) => ({ exercise: exerciseRef(pr.exercise_id), kind: pr.kind, display: pr.display })),
+    recovery: recoveryOf(summary.recovery, input.series),
+    ...(summary.weeks === undefined ? {} : { weeks: summary.weeks.map(weekLine) }),
+  };
+}

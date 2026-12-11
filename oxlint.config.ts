@@ -252,7 +252,8 @@ const errors = (names: readonly string[]) => Object.fromEntries(names.map((name)
 /** One override per API folder that bans importing the layers above it or beside it. */
 function apiLayer(layer: string, banned: readonly string[]) {
   const message = `apps/api/src/${layer}/ may not import ${banned.join(", ")}. Routes and tools call services/; only services/ touches db/.`;
-  const group = banned.map((name) => `**/${name}/**`);
+  // Relative paths only: @topset/schema/mcp/ is the contract, not the API's mcp/ layer.
+  const group = banned.flatMap((name) => [`../${name}/**`, `../../${name}/**`]);
   return [
     {
       files: [`apps/api/src/${layer}/**/*.ts`],

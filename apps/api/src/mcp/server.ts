@@ -1,21 +1,66 @@
 // The MCP server, stateless (RFC 0012, part 2): each request builds a server
 // for its caller, answers through the web-standard Streamable HTTP transport,
-// and closes. Tools are registered from @topset/schema's TOOLS as they are built.
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+// and closes. tools/list serves the contract's own definitions from
+// @topset/schema, in contract order, limited to the tools this caller's
+// scopes allow; tools/call runs through calls.ts.
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import {
+  CallToolRequestSchema,
+  type CallToolResult,
+  ListToolsRequestSchema,
+  ListToolsResultSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+import { toolDefinitions } from "@topset/schema/mcp/json-schema.ts";
 import type { Caller, Deps } from "../services/caller.ts";
+import { type CallContext, mayUse } from "./calls.ts";
+import { BOUND_TOOLS } from "./tools.ts";
 
-export const SERVER_INFO = { name: "topset", version: "0.1.0" } as const;
+export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
 
-/** Builds the server for one caller. Tool handlers will close over deps and caller. */
-function buildServer(_deps: Deps, _caller: Caller): McpServer {
-  return new McpServer(SERVER_INFO, { capabilities: { tools: {} } });
+/** Built once: the definitions of the tools this server has handlers for, checked against MCP's Tool shape. */
+const DEFINITIONS = ListToolsResultSchema.parse({
+  tools: toolDefinitions()
+    .filter((definition) => BOUND_TOOLS.has(definition.name))
+    // scope is Topset's own field, not part of MCP's Tool.
+    .map(({ name, title, description, annotations, inputSchema, outputSchema }) => ({
+      name,
+      title,
+      description,
+      annotations,
+      inputSchema,
+      outputSchema,
+    })),
+}).tools;
+
+function listFor(caller: Caller) {
+  return DEFINITIONS.filter((definition) => {
+    const bound = BOUND_TOOLS.get(definition.name);
+    return bound !== undefined && mayUse(caller, bound.contract);
+  });
+}
+
+function unknownTool(name: string): CallToolResult {
+  const message = `No tool named ${name}. Call tools/list for the tools this connection can use.`;
+  return { content: [{ type: "text", text: message }], isError: true };
+}
+
+/** Builds the server for one caller. */
+function buildServer(context: CallContext): Server {
+  const server = new Server(SERVER_INFO, { capabilities: { tools: { listChanged: false } } });
+  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const bound = BOUND_TOOLS.get(request.params.name);
+    if (bound === undefined) return unknownTool(request.params.name);
+    return bound.call(context, request.params.arguments);
+  });
+  return server;
 }
 
 export function mcpHandler(deps: Deps) {
   return async (request: Request, caller: Caller): Promise<Response> => {
-    const server = buildServer(deps, caller);
-    // No sessionIdGenerator: stateless. JSON replies: no tool streams yet.
+    const server = buildServer({ deps, caller });
+    // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);
     try {

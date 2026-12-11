@@ -19,7 +19,9 @@
   "dependencies": {
     "@hono/node-server": "2.1.11",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@topset/catalog": "workspace:*",
     "@topset/schema": "workspace:*",
+    "@topset/training": "workspace:*",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.24",
     "postgres": "3.4.11",

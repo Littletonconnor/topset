@@ -1,0 +1,136 @@
+// The lifter's completed sessions as packages/training reads them, from one
+// query over sets, their exercise and session. Every progress figure (PRs,
+// trends, flags, summaries) is computed from this by liftHistory.
+import { and, asc, eq, inArray, isNull, lte } from "drizzle-orm";
+import type { ExerciseID } from "@topset/schema/ids.ts";
+import { type LiftHistory, liftHistory } from "@topset/training/exposures.ts";
+import type { PrKind } from "@topset/training/prs.ts";
+import type { SetInput } from "@topset/training/types.ts";
+import { sessionExercises, sessions, sets } from "../db/sessions.ts";
+import type { Caller, Deps } from "./caller.ts";
+import { trainingCatalog } from "./catalog.ts";
+
+interface MutableSession {
+  id: string;
+  local_date: string;
+  status: "completed";
+  bodyweight_lb: number | null;
+  day_key: string | null;
+  exercises: { exercise_id: string; slot_key: string | null; sets: SetInput[] }[];
+}
+
+/** A session as the math reads it (a SessionInput), plus each exercise's slot for progression. */
+export interface LoggedSession {
+  readonly id: string;
+  readonly local_date: string;
+  readonly status: "completed";
+  readonly bodyweight_lb: number | null;
+  readonly day_key: string | null;
+  readonly exercises: readonly {
+    readonly exercise_id: string;
+    readonly slot_key: string | null;
+    readonly sets: readonly SetInput[];
+  }[];
+}
+
+async function rowsFor(deps: Deps, caller: Caller, query: { exerciseIds: readonly ExerciseID[] | null; to: string }) {
+  return deps.db
+    .select({
+      sessionId: sessions.id,
+      localDate: sessions.localDate,
+      bodyweightLb: sessions.bodyweightLb,
+      dayKey: sessions.dayKey,
+      entryId: sessionExercises.id,
+      exerciseId: sessionExercises.exerciseId,
+      slotKey: sessionExercises.slotKey,
+      type: sets.type,
+      amrap: sets.amrap,
+      load_lb: sets.loadLb,
+      reps: sets.reps,
+      rpe: sets.rpe,
+      side: sets.side,
+      duration_s: sets.durationS,
+    })
+    .from(sets)
+    .innerJoin(
+      sessionExercises,
+      and(eq(sessionExercises.athleteId, sets.athleteId), eq(sessionExercises.id, sets.sessionExerciseId)),
+    )
+    .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
+    .where(
+      and(
+        eq(sets.athleteId, caller.athleteId),
+        eq(sessions.status, "completed"),
+        isNull(sessions.deletedAt),
+        isNull(sets.deletedAt),
+        lte(sessions.localDate, query.to),
+        query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
+      ),
+    )
+    .orderBy(asc(sessions.localDate), asc(sessions.startedAt), asc(sessionExercises.position), asc(sets.position));
+}
+
+/**
+ * Completed sessions up to and including `to`, oldest first, holding only the
+ * given exercises (every exercise when null).
+ */
+export async function loadSessions(
+  deps: Deps,
+  caller: Caller,
+  query: { exerciseIds: readonly ExerciseID[] | null; to: string },
+): Promise<LoggedSession[]> {
+  const bySession = new Map<string, MutableSession>();
+  const entries = new Map<string, MutableSession["exercises"][number]>();
+  for (const { sessionId, localDate, bodyweightLb, dayKey, entryId, exerciseId, slotKey, ...set } of await rowsFor(
+    deps,
+    caller,
+    query,
+  )) {
+    let session = bySession.get(sessionId);
+    if (session === undefined) {
+      session = {
+        id: sessionId,
+        local_date: localDate,
+        status: "completed",
+        bodyweight_lb: bodyweightLb,
+        day_key: dayKey,
+        exercises: [],
+      };
+      bySession.set(sessionId, session);
+    }
+    let entry = entries.get(entryId);
+    if (entry === undefined) {
+      entry = { exercise_id: exerciseId, slot_key: slotKey, sets: [] };
+      entries.set(entryId, entry);
+      session.exercises.push(entry);
+    }
+    entry.sets.push(set);
+  }
+  return [...bySession.values()];
+}
+
+/** Each lift's exposures, oldest first, with PRs, from packages/training. */
+export const historyOf = (loaded: readonly LoggedSession[]): LiftHistory => liftHistory(loaded, trainingCatalog());
+
+/**
+ * The PR kinds each session set on each lift, keyed `${sessionId}:${exerciseId}`.
+ * liftHistory keeps one exposure per session and lift, in loadSessions' order,
+ * so the nth session holding a lift is that lift's nth exposure.
+ */
+export function prsBySession(loaded: readonly LoggedSession[], history: LiftHistory): Map<string, PrKind[]> {
+  const seen = new Map<string, number>();
+  const prs = new Map<string, PrKind[]>();
+  for (const session of loaded) {
+    for (const exerciseId of new Set(session.exercises.map((entry) => entry.exercise_id))) {
+      const index = seen.get(exerciseId) ?? 0;
+      const exposure = history.get(exerciseId)?.[index];
+      if (exposure === undefined) continue;
+      seen.set(exerciseId, index + 1);
+      prs.set(
+        `${session.id}:${exerciseId}`,
+        exposure.prs.map((hit) => hit.kind),
+      );
+    }
+  }
+  return prs;
+}

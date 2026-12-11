@@ -1,0 +1,101 @@
+// The athlete's settings and default gym. Both have defaults, so reads work
+// before the app has synced either; the caller is told when a default stood in.
+import { and, eq, isNull } from "drizzle-orm";
+import type { Gym, Settings } from "@topset/schema/athlete.ts";
+import { gyms, settings } from "../db/settings.ts";
+import type { Caller, Deps } from "./caller.ts";
+
+export type GymSetup = Pick<Gym, "name" | "bar_lb" | "plates_lb" | "dumbbells" | "machine_step_lb" | "equipment">;
+export type SettingsSetup = Pick<
+  Settings,
+  "rest_compound_s" | "rest_accessory_s" | "rpe_prompt" | "default_progression" | "steps_lb"
+>;
+
+/** A typical commercial gym, used until the lifter sets theirs up. */
+export const DEFAULT_GYM: GymSetup = {
+  name: "Standard commercial gym",
+  bar_lb: 45,
+  plates_lb: [45, 35, 25, 10, 5, 2.5],
+  dumbbells: { min_lb: 5, max_lb: 100, step_lb: 5 },
+  machine_step_lb: 5,
+  equipment: [
+    "barbell",
+    "bench",
+    "incline_bench",
+    "squat_rack",
+    "dumbbell",
+    "cable",
+    "machine",
+    "pullup_bar",
+    "dip_bars",
+    "bodyweight",
+    "plate",
+    "ez_bar",
+    "rope_attachment",
+  ],
+};
+
+export const DEFAULT_SETTINGS: SettingsSetup = {
+  rest_compound_s: 150,
+  rest_accessory_s: 90,
+  rpe_prompt: "working",
+  default_progression: { kind: "double", miss_limit: 2, miss_action: "hold" },
+  steps_lb: { barbell: 5, dumbbell: 5, machine: 5, cable: 5 },
+};
+
+export interface Setup {
+  readonly gym: GymSetup;
+  readonly settings: SettingsSetup;
+  /** Which of the two are defaults rather than the lifter's own. */
+  readonly defaulted: readonly ("gym" | "settings")[];
+}
+
+export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
+  const [gymRows, settingsRows] = await Promise.all([
+    deps.db
+      .select()
+      .from(gyms)
+      .where(and(eq(gyms.athleteId, caller.athleteId), eq(gyms.isDefault, true), isNull(gyms.deletedAt))),
+    deps.db
+      .select()
+      .from(settings)
+      .where(and(eq(settings.athleteId, caller.athleteId), isNull(settings.deletedAt))),
+  ]);
+  const gym = gymRows[0];
+  const row = settingsRows[0];
+  const defaulted: ("gym" | "settings")[] = [];
+  if (gym === undefined) defaulted.push("gym");
+  if (row === undefined) defaulted.push("settings");
+  return {
+    gym:
+      gym === undefined
+        ? DEFAULT_GYM
+        : {
+            name: gym.name,
+            bar_lb: gym.barLb,
+            plates_lb: gym.platesLb,
+            dumbbells: gym.dumbbells,
+            machine_step_lb: gym.machineStepLb,
+            equipment: gym.equipment,
+          },
+    settings:
+      row === undefined
+        ? DEFAULT_SETTINGS
+        : {
+            rest_compound_s: row.restCompoundS,
+            rest_accessory_s: row.restAccessoryS,
+            rpe_prompt: row.rpePrompt,
+            default_progression: row.defaultProgression,
+            steps_lb: row.stepsLb,
+          },
+    defaulted,
+  };
+}
+
+export function setupCaveats(setup: Setup): string[] {
+  const caveats: string[] = [];
+  if (setup.defaulted.includes("gym"))
+    caveats.push("No gym set up yet; equipment and plates are a standard commercial gym's.");
+  if (setup.defaulted.includes("settings")) caveats.push("Settings not synced yet; defaults shown.");
+  return caveats;
+}
