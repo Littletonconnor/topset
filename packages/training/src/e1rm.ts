@@ -52,24 +52,36 @@ export function effectiveLoad(
   set: Pick<SetInput, "load_lb">,
   exercise: Pick<ExerciseInput, "tracking" | "loading_type">,
   bodyweightLb: number | null,
-): { readonly load_lb: number } | { readonly skipped: E1rmSkip } {
-  const bodyweightLift =
-    exercise.tracking === "reps" || (exercise.tracking === "weight_reps" && exercise.loading_type === "bodyweight");
-  if (bodyweightLift) {
-    if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
-    return { load_lb: bodyweightLb + (set.load_lb ?? 0) };
-  }
+): EffectiveLoad {
   switch (exercise.tracking) {
+    case "reps":
+      return bodyweightPlus(set, bodyweightLb);
     case "weight_reps":
+      if (exercise.loading_type === "bodyweight") return bodyweightPlus(set, bodyweightLb);
       return set.load_lb === null ? { skipped: "missing_load" } : { load_lb: set.load_lb };
-    case "assisted_reps": {
-      if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
-      const load = bodyweightLb - (set.load_lb ?? 0);
-      return load > 0 ? { load_lb: load } : { skipped: "missing_load" };
-    }
-    default:
+    case "assisted_reps":
+      return bodyweightMinus(set, bodyweightLb);
+    case "time":
+    case "weight_time":
+    case "weight_distance":
+    case "distance_time":
       return { skipped: "not_load_based" };
   }
+}
+
+type EffectiveLoad = { readonly load_lb: number } | { readonly skipped: E1rmSkip };
+
+/** BW+ lifts (push-ups, weighted pull-ups): bodyweight plus the logged load. */
+function bodyweightPlus(set: Pick<SetInput, "load_lb">, bodyweightLb: number | null): EffectiveLoad {
+  if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
+  return { load_lb: bodyweightLb + (set.load_lb ?? 0) };
+}
+
+/** Assisted lifts: bodyweight minus the assistance. */
+function bodyweightMinus(set: Pick<SetInput, "load_lb">, bodyweightLb: number | null): EffectiveLoad {
+  if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
+  const load = bodyweightLb - (set.load_lb ?? 0);
+  return load > 0 ? { load_lb: load } : { skipped: "missing_load" };
 }
 
 /** e1RM for one logged set, or why it has none. Warm-ups never count. */

@@ -50,9 +50,11 @@ Targets, bottom up. Imports only point down.
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
 - No force unwraps, `try!`, `as!` or `@unchecked Sendable`. A failure the app
   cannot recover from is a `fatalError` with the cause, at the top level only.
-- Tests mirror sources: `Sources/Store/TopsetStore.swift` is tested by
-  `Tests/StoreTests/TopsetStoreTests.swift`. Test behaviour, not view trees.
+- Tests mirror sources: `Packages/TopsetKit/Sources/Store/TopsetStore.swift`
+  is tested by `Packages/TopsetKit/Tests/StoreTests/TopsetStoreTests.swift`;
+  `pnpm check:repo` fails on a test file with no source. Test behaviour, not
+  view trees.
 - `Palette.swift` mirrors the design system's `tokens.json` by hand until
-  `packages/tokens` generates it; keep names and values identical.
+  a tokens package generates it; keep names and values identical.
 - A new target gets an entry in `Package.swift` and a matching test target;
   the manifest's loop applies the shared compiler settings to it.

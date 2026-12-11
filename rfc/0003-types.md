@@ -1,5 +1,7 @@
 # RFC 0003: Types
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 A type checker proves things about a program before it runs, and its errors point at the line that caused them. That makes it the earliest check that understands what code means, and the cheapest place for an agent to find its own mistakes. Type safety breaks in the same two places in every language: inside the program, wherever the compiler is allowed to assume instead of check, and at its edges, wherever data arrives that the compiler never saw.

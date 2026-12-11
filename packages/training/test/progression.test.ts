@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { barbellLoads, nextTarget, snapLoad, DEFAULT_GYM, type NextTargetInput, type SetInput } from "../src/index.ts";
+import { barbellLoads, snapLoad } from "../src/loads.ts";
+import { nextTarget } from "../src/progression/next-target.ts";
+import { type NextTargetInput } from "../src/progression/types.ts";
+import { DEFAULT_GYM, type SetInput } from "../src/types.ts";
 
 const work = (load: number, reps: number, rpe: number | null = null): SetInput => ({
   type: "working",
@@ -72,14 +75,14 @@ describe("snapLoad never suggests something the gym can't load", () => {
     const loadable = new Set(barbellLoads(DEFAULT_GYM));
     for (let q = 180; q <= 2400; q += 1) {
       for (const mode of ["nearest", "down", "up"] as const)
-        expect(loadable.has(snapLoad(q / 4, "barbell", DEFAULT_GYM, mode))).toBe(true);
+        expect(loadable.has(snapLoad(q / 4, { loadingType: "barbell", gym: DEFAULT_GYM, mode }))).toBe(true);
     }
   });
 
   test("down never goes over and up never goes under", () => {
     for (let q = 180; q <= 2400; q += 7) {
-      expect(snapLoad(q / 4, "barbell", DEFAULT_GYM, "down")).toBeLessThanOrEqual(q / 4);
-      expect(snapLoad(q / 4, "barbell", DEFAULT_GYM, "up")).toBeGreaterThanOrEqual(q / 4);
+      expect(snapLoad(q / 4, { loadingType: "barbell", gym: DEFAULT_GYM, mode: "down" })).toBeLessThanOrEqual(q / 4);
+      expect(snapLoad(q / 4, { loadingType: "barbell", gym: DEFAULT_GYM, mode: "up" })).toBeGreaterThanOrEqual(q / 4);
     }
   });
 });

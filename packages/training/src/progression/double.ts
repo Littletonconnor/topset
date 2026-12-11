@@ -54,80 +54,106 @@ function nextLoadUp(load: number, input: NextTargetInput, assisted: boolean): nu
   const { loading_type } = input.exercise;
   const step = stepFor(loading_type, input.steps, input.prescription.step_lb ?? null);
   if (assisted) {
-    const next = Math.max(0, snapLoad(load - step, loading_type, gym, "nearest"));
+    const next = Math.max(0, snapLoad(load - step, { loadingType: loading_type, gym }));
     return next < load ? next : null;
   }
-  let next = snapLoad(load + step, loading_type, gym, "nearest");
-  if (next <= load) next = snapLoad(load + step, loading_type, gym, "up");
+  let next = snapLoad(load + step, { loadingType: loading_type, gym });
+  if (next <= load) next = snapLoad(load + step, { loadingType: loading_type, gym, mode: "up" });
   return next > load ? next : null;
+}
+
+/** What the last exposure showed, shared by every outcome below. */
+interface Judged {
+  readonly input: NextTargetInput;
+  readonly sets: readonly SetInput[];
+  readonly load: number;
+  readonly assisted: boolean;
+  /** The reps hit, as the voice writes them: "8, 8, 7". */
+  readonly hit: string;
+}
+
+function result(judged: Judged, fields: Pick<NextTargetResult, "load_lb" | "decision" | "because">): NextTargetResult {
+  return { reps: judged.input.prescription.reps, sets_delta: 0, rule_applied: "double", ...fields };
+}
+
+function onTop(judged: Judged): NextTargetResult {
+  const { input, load, assisted, hit } = judged;
+  const up = nextLoadUp(load, input, assisted);
+  if (up === null) {
+    const because = clip(`Hit ${hit}. ${lb(load)} is the heaviest here, so hold.`);
+    return result(judged, { load_lb: load, decision: "hold", because });
+  }
+  const change = assisted ? `Assist down to ${lb(up)}.` : `Adding ${lb(up - load)} lb.`;
+  return result(judged, { load_lb: up, decision: "add_load", because: clip(`Hit ${hit}. ${change}`) });
+}
+
+function onInRange(judged: Judged): NextTargetResult {
+  const reps = judged.input.prescription.reps;
+  const goal = reps === null ? "" : ` Aim for ${reps.max} on every set.`;
+  return result(judged, { load_lb: judged.load, decision: "add_reps", because: clip(`Hit ${judged.hit}.${goal}`) });
+}
+
+function onHeavy(judged: Judged): NextTargetResult {
+  const { input, sets, load, hit } = judged;
+  const top = input.prescription.rpe?.max ?? 10;
+  const felt = Math.max(...sets.map((s) => s.rpe ?? 0));
+  const because = clip(`Hit ${hit} at RPE ${felt}. Same ${lb(load)} until it's RPE ${top}.`);
+  return result(judged, { load_lb: load, decision: "hold", because });
+}
+
+function onShort(judged: Judged): NextTargetResult {
+  const { input, sets, load } = judged;
+  const because = clip(`Did ${sets.length} of ${input.prescription.sets} sets. Same ${lb(load)} next time.`);
+  return result(judged, { load_lb: load, decision: "hold", because });
+}
+
+function onMiss(judged: Judged): NextTargetResult {
+  const { input, load, assisted, hit } = judged;
+  const rule = input.rule.kind === "double" ? input.rule : { kind: "double" as const };
+  const min = input.prescription.reps?.min ?? 0;
+  const streak = missStreak(input, load, assisted);
+  const action = rule.miss_action ?? "hold";
+  if (action !== "hold" && streak >= (rule.miss_limit ?? 2)) return dropAfterMisses(judged, action, streak);
+  const because =
+    streak >= 2
+      ? `Under ${min} ${times(streak)} at ${lb(load)}. Holding ${lb(load)}.`
+      : `Hit ${hit}, under ${min}. Same ${lb(load)} next time.`;
+  return result(judged, { load_lb: load, decision: "hold", because: clip(because) });
+}
+
+/** Too many misses in a row: drop 5 or 10%, or add that much assistance. */
+function dropAfterMisses(judged: Judged, action: "drop_5" | "drop_10", streak: number): NextTargetResult {
+  const { input, load, assisted } = judged;
+  const pct = action === "drop_5" ? 0.05 : 0.1;
+  const target = assisted ? load * (1 + pct) : load * (1 - pct);
+  const gym = input.gym ?? DEFAULT_GYM;
+  const dropped = snapLoad(target, { loadingType: input.exercise.loading_type, gym, mode: assisted ? "up" : "down" });
+  const what = assisted ? `Assist up to ${lb(dropped)}.` : `Dropping to ${lb(dropped)}.`;
+  const because = clip(`Under ${input.prescription.reps?.min ?? 0} ${times(streak)} at ${lb(load)}. ${what}`);
+  return result(judged, { load_lb: dropped, decision: "drop", because });
 }
 
 /** Double progression for one slot, given that history[0] is a judged, non-deload exposure. */
 export function doubleProgression(input: NextTargetInput, last: Exposure): NextTargetResult {
-  const rule = input.rule.kind === "double" ? input.rule : { kind: "double" as const };
-  const scheme = input.prescription.scheme ?? "straight";
   const assisted = input.exercise.tracking === "assisted_reps";
-  const sets = judgedSets(last, scheme);
-  const load = liftedLoad(sets, assisted);
-  const hit = repList(sets.map((s) => s.reps ?? 0));
-  const reps = input.prescription.reps;
-  const base = { reps, sets_delta: 0, rule_applied: "double" as const };
-  const result = outcome(sets, input);
-
-  if (result === "top") {
-    const up = nextLoadUp(load, input, assisted);
-    if (up === null) {
-      return {
-        ...base,
-        load_lb: load,
-        decision: "hold",
-        because: clip(`Hit ${hit}. ${lb(load)} is the heaviest here, so hold.`),
-      };
-    }
-    const change = assisted ? `Assist down to ${lb(up)}.` : `Adding ${lb(up - load)} lb.`;
-    return { ...base, load_lb: up, decision: "add_load", because: clip(`Hit ${hit}. ${change}`) };
-  }
-  if (result === "in_range") {
-    const goal = reps === null ? "" : ` Aim for ${reps.max} on every set.`;
-    return { ...base, load_lb: load, decision: "add_reps", because: clip(`Hit ${hit}.${goal}`) };
-  }
-  if (result === "heavy") {
-    const top = input.prescription.rpe?.max ?? 10;
-    const felt = Math.max(...sets.map((s) => s.rpe ?? 0));
-    return {
-      ...base,
-      load_lb: load,
-      decision: "hold",
-      because: clip(`Hit ${hit} at RPE ${felt}. Same ${lb(load)} until it's RPE ${top}.`),
-    };
-  }
-  if (result === "short") {
-    return {
-      ...base,
-      load_lb: load,
-      decision: "hold",
-      because: clip(`Did ${sets.length} of ${input.prescription.sets} sets. Same ${lb(load)} next time.`),
-    };
-  }
-  const limit = rule.miss_limit ?? 2;
-  const streak = missStreak(input, load, assisted);
-  const action = rule.miss_action ?? "hold";
-  if (streak < limit || action === "hold") {
-    const because =
-      streak >= 2
-        ? `Under ${reps?.min ?? 0} ${times(streak)} at ${lb(load)}. Holding ${lb(load)}.`
-        : `Hit ${hit}, under ${reps?.min ?? 0}. Same ${lb(load)} next time.`;
-    return { ...base, load_lb: load, decision: "hold", because: clip(because) };
-  }
-  const pct = action === "drop_5" ? 0.05 : 0.1;
-  const gym = input.gym ?? DEFAULT_GYM;
-  const target = assisted ? load * (1 + pct) : load * (1 - pct);
-  const dropped = snapLoad(target, input.exercise.loading_type, gym, assisted ? "up" : "down");
-  const what = assisted ? `Assist up to ${lb(dropped)}.` : `Dropping to ${lb(dropped)}.`;
-  return {
-    ...base,
-    load_lb: dropped,
-    decision: "drop",
-    because: clip(`Under ${reps?.min ?? 0} ${times(streak)} at ${lb(load)}. ${what}`),
+  const sets = judgedSets(last, input.prescription.scheme ?? "straight");
+  const judged: Judged = {
+    input,
+    sets,
+    load: liftedLoad(sets, assisted),
+    assisted,
+    hit: repList(sets.map((s) => s.reps ?? 0)),
   };
+  switch (outcome(sets, input)) {
+    case "top":
+      return onTop(judged);
+    case "in_range":
+      return onInRange(judged);
+    case "heavy":
+      return onHeavy(judged);
+    case "short":
+      return onShort(judged);
+    case "miss":
+      return onMiss(judged);
+  }
 }

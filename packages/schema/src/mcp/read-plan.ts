@@ -9,7 +9,7 @@ import { MetricType } from "../body.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday } from "../primitives.ts";
 import { Prescription } from "../program.ts";
 import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
-import { ExerciseRef, readEnvelope } from "./common.ts";
+import { ExerciseRef, readEnvelope } from "./envelope.ts";
 
 export const GetAthleteInput = z.object({});
 

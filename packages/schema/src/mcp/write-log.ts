@@ -5,7 +5,7 @@ import { ChangeID, ExerciseID, NoteID, ProposalID, ReportID, SessionID } from ".
 import { SetType } from "../log.ts";
 import { NoteKind, NoteTarget, ReportFigures, ReportKind, ReportLift } from "../notes.ts";
 import { DayKey, Lb, LocalDate, NoteBody, Rpe } from "../primitives.ts";
-import { Period, PrKind, writeInput, writeResult } from "./common.ts";
+import { Period, PrKind, writeInput, writeResult } from "./envelope.ts";
 
 /** Fields are checked against the exercise's tracking type. */
 export const LogSetInput = z.object({

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
-import { ChangeOp, ProgramID, SessionID, TOOLS } from "../src/index.ts";
+import { ChangeOp } from "../src/changes.ts";
+import { ProgramID, SessionID } from "../src/ids.ts";
+import { TOOLS } from "../src/mcp/tools.ts";
 
 describe("typed ids", () => {
   test("an id parses only as its own type", () => {

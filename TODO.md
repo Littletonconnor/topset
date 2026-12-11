@@ -17,54 +17,6 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
-## Milestone 1: Repo foundations
-
-### Push the repo to GitHub
-
-`main` is on GitHub at `Littletonconnor/topset`, but the repo is public.
-
-- [x] 🙋 Push `main` (`git push -u origin main`), or tell a thread to.
-- [ ] 🙋 Make the repo private (GitHub › Settings › General › Danger Zone ›
-      Change visibility).
-
-### RFCs 0001 to 0007
-
-- [x] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
-- [x] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
-- [ ] 🙋 Agree RFCs 0001 to 0009 (all proposed), or ask a thread to change
-      them.
-
-### RFCs for decisions already made
-
-- [x] 🤖 0008 Instant (budgets and rules).
-- [x] 🤖 0009 Monorepo and codegen.
-- [ ] 🤖 Supabase for Postgres.
-- [ ] 🤖 Supabase Auth as the OAuth 2.1 server, WorkOS AuthKit as fallback.
-- [ ] 🤖 Railway for hosting the API.
-
-### Agent hooks
-
-- [ ] 🤖 `.claude/settings.json`: run `pnpm check <file>` after each edit.
-- [ ] 🤖 Run `pnpm verify` before an agent stops.
-- [ ] 🤖 Block hand edits to generated files.
-
-### Repo checks
-
-- [ ] 🤖 `pnpm check <file>`: lint, types and related tests for one file.
-- [ ] 🤖 `pnpm check:agents` inside `verify`: guides under 150 lines, no dead
-      paths or commands, no shouting, `CLAUDE.md` only imports `AGENTS.md`.
-
-### Lint and strict types
-
-- [ ] 🤖 Oxlint with every rule named at error, inside `verify`.
-- [x] 🤖 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` in every
-      package.
-
-### Structure check
-
-- [ ] 🤖 Script in `scripts/` that fails when a file is outside its one home.
-- [ ] 🤖 Fails when an import points up a layer.
-
 ## Milestone 2: API and MCP server
 
 No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
@@ -90,9 +42,15 @@ No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
 
 ### Supabase project
 
-- [ ] 🙋 Create a Supabase account and a project named `topset`.
+See [RFC 0010](rfc/0010-supabase.md).
+
+- [ ] 🙋 Create a Supabase account and a project named `topset`, in the
+      region the Railway service will use.
 - [ ] 🙋 Put the database URL and keys in a local `.env` (never committed).
 - [ ] 🤖 `.env.example` listing every variable the API needs.
+- [ ] 🤖 Tables in a `topset` schema with row-level security on and no
+      policies; a test that Supabase's data API returns nothing.
+- [ ] 🤖 Connect through the session pooler with a small pool of our own.
 
 ### Auth spike
 
@@ -100,21 +58,28 @@ Prove sign-in works from real AI clients before building every tool.
 
 - [ ] 🤖 Supabase Auth as the OAuth 2.1 server: PKCE, scopes, rotating
       refresh tokens.
+- [ ] 🤖 Protected Resource Metadata, Topset's own consent page, and scopes
+      stored per connection.
+- [ ] 🤖 The MCP server accepts only tokens issued to MCP clients.
 - [ ] 🤖 One read tool behind it, served over a tunnel.
 - [ ] 🙋 Add it as a custom connector in Claude and sign in.
 - [ ] 🙋 Do the same in ChatGPT.
-- [ ] 🤖 If either fails, switch to WorkOS AuthKit and write down why.
+- [ ] 🤖 If either fails, switch to WorkOS AuthKit and write a new RFC that
+      replaces part 5 of RFC 0010.
 
 ### Railway
 
-The API runs on Railway; the database stays on Supabase.
+The API runs on Railway; the database stays on Supabase. See
+[RFC 0011](rfc/0011-railway.md).
 
 - [ ] 🙋 Create a Railway account and connect it to GitHub.
 - [ ] 🙋 Create a project from the `topset` repo.
-- [ ] 🤖 Service config for `apps/api`: build and start commands, Node 24,
-      health check route.
+- [ ] 🤖 `.railway/railway.ts`: build and start commands, Node 24, the
+      `/healthz` route, the region; add `.railway/` to the placement check.
+- [ ] 🤖 `/healthz` checks the database; migrations run as the pre-deploy
+      command.
 - [ ] 🤖 Environment variables from `.env.example`, set in Railway.
-- [ ] 🤖 Deploy on every merge to `main`.
+- [ ] 🤖 Deploy on every merge to `main`, with Wait for CI on.
 - [ ] 🤖 Check the Railway-provided address answers the health check.
 
 ### Domain on Cloudflare
@@ -197,7 +162,7 @@ cost with no markup, and its DNS works well with Railway.
 ### Swift formatting and lint
 
 - [x] 🤖 RFC choosing swift-format or SwiftFormat (RFC 0004: swift-format).
-- [ ] 🤖 The formatter inside `pnpm verify` and the edit hook.
+- [ ] 🤖 The formatter inside `pnpm verify` and `pnpm check`.
 - [ ] 🤖 SwiftLint with opt-in rules named one by one, all errors.
 - [ ] 🤖 Rule in `AGENTS.md`: any new language gets its formatter in `verify`.
 
@@ -356,6 +321,46 @@ cost with no markup, and its DNS works well with Railway.
 ---
 
 ## Done
+
+### Repo on GitHub
+
+- [x] `main` is on GitHub at `Littletonconnor/topset`, and the repo stays
+      public (11 Dec).
+
+### RFCs 0001 to 0009
+
+- [x] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
+- [x] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
+- [x] 🤖 0008 Instant (budgets and rules) and 0009 Monorepo and codegen.
+- [x] 🙋 Agree RFCs 0001 to 0009 (all accepted, 11 Dec).
+
+### RFCs for decisions already made
+
+- [x] 🤖 [0010](rfc/0010-supabase.md): Supabase for Postgres, and Supabase
+      Auth as the OAuth 2.1 server with WorkOS AuthKit as fallback.
+- [x] 🤖 [0011](rfc/0011-railway.md): Railway for hosting the API.
+
+### Repo checks
+
+- [x] 🤖 `pnpm check <file>`: lint, types and related tests for one file.
+- [x] 🤖 `pnpm check:agents` inside `verify`: guides under 150 lines, no dead
+      paths or commands, no shouting, `CLAUDE.md` only imports `AGENTS.md`.
+- [x] 🤖 Root `AGENTS.md` rewritten: commands, layout, rules, done and the
+      Instant budgets. No agent hooks (11 Dec).
+
+### Lint and strict types
+
+- [x] 🤖 Oxlint with every rule named at error, type-aware, inside `verify`
+      (`oxlint.config.ts`).
+- [x] 🤖 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` in every
+      package.
+- [x] 🤖 Disable comments fail `verify`.
+
+### Structure check
+
+- [x] 🤖 Script in `scripts/` that fails when a file is outside its one home.
+- [x] 🤖 Fails when an import points up a layer (Swift targets and packages in
+      `scripts/`, API folders in Oxlint).
 
 ### Design
 

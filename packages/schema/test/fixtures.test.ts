@@ -5,7 +5,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod";
-import { NAMED_SCHEMAS, TOOLS } from "../src/index.ts";
+import { NAMED_SCHEMAS } from "../src/contract.ts";
+import { TOOLS } from "../src/mcp/tools.ts";
 
 const ROOT = new URL("../fixtures/", import.meta.url).pathname;
 
@@ -23,7 +24,7 @@ function schemaFor(name: string): z.ZodType {
 function fixtureFiles(kind: "valid" | "invalid"): { name: string; file: string }[] {
   return readdirSync(join(ROOT, kind), { recursive: true, encoding: "utf8" })
     .filter((path) => path.endsWith(".json"))
-    .sort()
+    .toSorted()
     .map((path) => ({ name: path.slice(0, path.lastIndexOf("/")), file: join(ROOT, kind, path) }));
 }
 

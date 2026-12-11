@@ -46,18 +46,14 @@ function override(ctx: { zodSchema: z.core.$ZodTypes; jsonSchema: JsonSchema }):
  */
 function addDiscriminators(schemas: Record<string, JsonSchema>): void {
   for (const [id, zodSchema] of Object.entries(NAMED_SCHEMAS)) {
-    const def = zodSchema._zod.def;
-    if (def.type !== "union" || !("discriminator" in def) || typeof def.discriminator !== "string") continue;
-    const propertyName = def.discriminator;
+    const propertyName = discriminatorOf(zodSchema);
+    if (propertyName === null) continue;
     const target = schemas[id];
     if (target?.oneOf === undefined) throw new Error(`Tagged union ${id} did not generate oneOf`);
     const mapping: Record<string, string> = {};
     for (const variant of target.oneOf) {
-      const ref = variant.$ref;
-      const variantId = ref?.replace("#/components/schemas/", "");
-      const property = variantId === undefined ? undefined : schemas[variantId]?.properties?.[propertyName];
-      const tag = typeof property === "object" ? property.const : undefined;
-      if (ref === undefined || typeof tag !== "string") {
+      const [tag, ref] = variantTag(schemas, variant, propertyName) ?? [];
+      if (tag === undefined || ref === undefined) {
         throw new Error(
           `Every variant of ${id} must be a named schema with a literal "${propertyName}". Add it to NAMED_SCHEMAS.`,
         );
@@ -66,6 +62,26 @@ function addDiscriminators(schemas: Record<string, JsonSchema>): void {
     }
     target.discriminator = { propertyName, mapping };
   }
+}
+
+/** The tag property of a Zod discriminated union, or null for any other schema. */
+function discriminatorOf(zodSchema: z.core.$ZodType): string | null {
+  const def = zodSchema._zod.def;
+  if (def.type !== "union" || !("discriminator" in def)) return null;
+  return typeof def.discriminator === "string" ? def.discriminator : null;
+}
+
+/** A union variant's literal tag and its $ref, or undefined when the variant is not a named schema with one. */
+function variantTag(
+  schemas: Record<string, JsonSchema>,
+  variant: JsonSchema,
+  propertyName: string,
+): readonly [string, string] | undefined {
+  const ref = variant.$ref;
+  if (ref === undefined) return undefined;
+  const property = schemas[ref.replace("#/components/schemas/", "")]?.properties?.[propertyName];
+  const tag = typeof property === "object" ? property.const : undefined;
+  return typeof tag === "string" ? [tag, ref] : undefined;
 }
 
 /** The non-null half of `anyOf: [X, {type: "null"}]`, or undefined for any other shape. */
@@ -88,19 +104,25 @@ function swiftReadableNullables(schema: JsonSchema): void {
   const properties = schema.properties ?? {};
   for (const [key, property] of Object.entries(properties)) {
     if (typeof property !== "object") continue;
-    const inner = nullableInner(property);
-    if (inner !== undefined && inner.$ref !== undefined) {
-      properties[key] = { $ref: inner.$ref };
-      if (schema.required !== undefined) schema.required = schema.required.filter((name) => name !== key);
-    } else if (inner !== undefined && typeof inner.type === "string") {
-      delete property.anyOf;
-      Object.assign(property, inner, { type: [inner.type, "null"] });
-    }
+    rewriteNullable(schema, key, property);
     swiftReadableNullables(property);
   }
   const children = [schema.items, ...(schema.anyOf ?? []), ...(schema.oneOf ?? [])];
   for (const child of children) {
     if (typeof child === "object" && !Array.isArray(child)) swiftReadableNullables(child);
+  }
+}
+
+/** Rewrites one nullable property of `schema` in place, as swiftReadableNullables describes. */
+function rewriteNullable(schema: JsonSchema, key: string, property: JsonSchema): void {
+  const inner = nullableInner(property);
+  if (inner === undefined) return;
+  if (inner.$ref !== undefined) {
+    (schema.properties ?? {})[key] = { $ref: inner.$ref };
+    if (schema.required !== undefined) schema.required = schema.required.filter((name) => name !== key);
+  } else if (typeof inner.type === "string") {
+    delete property.anyOf;
+    Object.assign(property, inner, { type: [inner.type, "null"] });
   }
 }
 

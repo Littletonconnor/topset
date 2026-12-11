@@ -4,7 +4,7 @@ import { ChangeAction, ProposalStatus } from "../audit.ts";
 import { ChangeID, ProgramID, ProposalID, ReportID } from "../ids.ts";
 import { ReportKind, ReportSections } from "../notes.ts";
 import { Instant, LocalDate } from "../primitives.ts";
-import { DateSpan, readEnvelope } from "./common.ts";
+import { DateSpan, readEnvelope } from "./envelope.ts";
 
 export const ListChangesInput = z.object({
   /** Defaults to 30 days ago. */

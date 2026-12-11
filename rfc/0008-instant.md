@@ -1,5 +1,7 @@
 # RFC 0008: Instant
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 Topset is used between sets: a lifter has a minute or two of rest, tired hands, and attention on the bar, not the phone. Every tap that waits costs part of that rest and breaks the rhythm of a session. The product's promise is that every tap feels immediate, on any network or none. Research on response times puts the limit for an action to feel like it directly caused what appears at about a tenth of a second [[1]](#sources) [[2]](#sources), and Apple's guidance places noticeable hangs at 50 to 100 milliseconds of main-thread work [[3]](#sources). A network round trip on a phone in a gym is unbounded, so no tap can wait for one.

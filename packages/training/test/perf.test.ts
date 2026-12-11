@@ -1,17 +1,12 @@
 // Instant is a core principle (rfc 0008). These budgets hold the math to it on
 // any machine: they are pure-logic medians, far under what a person can notice.
 import { describe, expect, test } from "vitest";
-import {
-  addDays,
-  indexCatalog,
-  nextTarget,
-  readiness,
-  setE1rm,
-  weeklyVolume,
-  type ExerciseInput,
-  type MetricInput,
-  type SessionInput,
-} from "../src/index.ts";
+import { setE1rm } from "../src/e1rm.ts";
+import { nextTarget } from "../src/progression/next-target.ts";
+import { readiness, type MetricInput } from "../src/readiness.ts";
+import { type ExerciseInput, type SessionInput } from "../src/types.ts";
+import { indexCatalog, weeklyVolume } from "../src/volume.ts";
+import { addDays } from "../src/weeks.ts";
 import { readFileSync } from "node:fs";
 
 function medianMs(run: () => void, times: number): number {

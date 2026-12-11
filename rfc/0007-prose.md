@@ -1,5 +1,7 @@
 # RFC 0007: Prose
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 Some rules are judgment calls that no type, lint rule, test or script can check: whether a failing test or the code is wrong, whether a change needs an RFC, how a tool description should read to an AI client, when a screen should use a system component instead of a custom one. Agents learn these rules from prose, in instruction files such as `AGENTS.md` loaded into their context. Prose is the weakest way to state a rule. Nothing fails when an agent skips it, every line costs context on every task, and it goes stale unnoticed. Controlled studies found that instruction files did not generally raise agent success and raised cost by over 20%, although agents did follow the instructions in them [[1]](#sources), and adherence falls as instructions accumulate [[2]](#sources).
@@ -16,7 +18,7 @@ Most instruction files describe architecture and implementation details [[4]](#s
 
 ### Rules that a check could enforce
 
-A rule stated in prose and enforced by a check exists twice, and the prose copy drifts. If something must happen every time, it belongs in a check or a hook, not in an instruction file [[5]](#sources).
+A rule stated in prose and enforced by a check exists twice, and the prose copy drifts. If something must happen every time, it belongs in a check, not in an instruction file [[5]](#sources).
 
 ### Training data older than the codebase
 

@@ -1,7 +1,7 @@
 // Body: raw metrics from wearables or manual entry, the daily readiness derived
 // from them, and the links to each source.
 import { z } from "zod";
-import { rowMeta } from "./common.ts";
+import { rowMeta } from "./attribution.ts";
 import { DataSourceID, MetricID } from "./ids.ts";
 import { Instant, LocalDate } from "./primitives.ts";
 import { ReadinessBand } from "./log.ts";

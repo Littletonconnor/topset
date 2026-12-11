@@ -1,22 +1,22 @@
 import { describe, expect, test } from "vitest";
-import { RPE_VALUES, bestE1rm, epleyRir, loadForReps, rirFromRpe, setE1rm } from "../src/index.ts";
+import { bestE1rm, epleyRir, loadForReps, setE1rm } from "../src/e1rm.ts";
+import { RPE_VALUES, rirFromRpe } from "../src/rpe.ts";
 
 const barbell = { tracking: "weight_reps", loading_type: "barbell" } as const;
 const squatAt = (rpe: number) => setE1rm({ type: "working", load_lb: 225, reps: 5, rpe }, barbell);
 
 describe("epleyRir", () => {
   test("matches the plain formula, rounded half up, for every load, rep count and RPE", () => {
+    const repsAndRir = Array.from({ length: 11 }, (_, i) => i + 2).flatMap((reps) =>
+      RPE_VALUES.map((rpe) => [reps, rirFromRpe(rpe)] as const).filter(([, rir]) => reps + rir <= 12),
+    );
     for (let quarter = 4; quarter <= 4 * 600; quarter += 3) {
       const load = quarter / 4;
-      for (let reps = 2; reps <= 12; reps += 1) {
-        for (const rpe of RPE_VALUES) {
-          const rir = rirFromRpe(rpe);
-          if (reps + rir > 12) continue;
-          // Exact rational value, then half-up: the integer version must agree.
-          const exact = (load * (30 + reps + rir)) / 30;
-          const expected = Math.floor(exact + 0.5 + 1e-9);
-          expect(epleyRir(load, reps, rir)).toBe(expected);
-        }
+      for (const [reps, rir] of repsAndRir) {
+        // Exact rational value, then half-up: the integer version must agree.
+        const exact = (load * (30 + reps + rir)) / 30;
+        const expected = Math.floor(exact + 0.5 + 1e-9);
+        expect(epleyRir(load, reps, rir)).toBe(expected);
       }
     }
   });

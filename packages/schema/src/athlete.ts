@@ -1,6 +1,6 @@
 // You: who the lifter is, how the app behaves, and what each gym can load.
 import { z } from "zod";
-import { rowMeta } from "./common.ts";
+import { rowMeta } from "./attribution.ts";
 import { AthleteID, GymID, SettingsID } from "./ids.ts";
 import { Goal, Lb, LocalDate, LocalTime, TimeZone, Weekday } from "./primitives.ts";
 import { ProgressionRule } from "./program.ts";

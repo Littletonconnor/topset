@@ -1,7 +1,7 @@
 // The log: workouts, the exercises in them, and the sets. Sets are the core
 // record: edits are tracked, never silent.
 import { z } from "zod";
-import { rowMeta } from "./common.ts";
+import { rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionExerciseID, SessionID, SetID, VersionID } from "./ids.ts";
 import { DayKey, Instant, Lb, LocalDate, NoteBody, Range, Rpe, SlotKey, TimeZone } from "./primitives.ts";
 

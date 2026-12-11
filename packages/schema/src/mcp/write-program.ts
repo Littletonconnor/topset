@@ -7,7 +7,7 @@ import { ProposalID } from "../ids.ts";
 import { Instant, Reason } from "../primitives.ts";
 import { ProgramSpec } from "../program.ts";
 import { MuscleGroup } from "../vocab.ts";
-import { ProposalRef, writeInput, writeResult } from "./common.ts";
+import { ProposalRef, writeInput, writeResult } from "./envelope.ts";
 
 export const ValidateProgramInput = z.object({ program: ProgramSpec });
 
