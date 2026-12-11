@@ -1,0 +1,56 @@
+import Training
+
+/// One exercise from the seed catalog (packages/catalog/exercises.json).
+public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
+    /// A slug that never changes: "barbell-bench-press".
+    public let id: String
+    public let name: String
+    public let aliases: [String]
+    public let primaryMuscles: [String]
+    public let equipment: [String]
+    public let loadingType: LoadingType
+    public let mechanic: Mechanic
+    public let laterality: Laterality
+    public let tracking: Tracking
+    public let equipmentBadge: String?
+
+    public init(
+        id: String,
+        name: String,
+        aliases: [String] = [],
+        primaryMuscles: [String] = [],
+        equipment: [String] = [],
+        loadingType: LoadingType,
+        mechanic: Mechanic,
+        laterality: Laterality,
+        tracking: Tracking,
+        equipmentBadge: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.aliases = aliases
+        self.primaryMuscles = primaryMuscles
+        self.equipment = equipment
+        self.loadingType = loadingType
+        self.mechanic = mechanic
+        self.laterality = laterality
+        self.tracking = tracking
+        self.equipmentBadge = equipmentBadge
+    }
+
+    public var traits: ExerciseTraits {
+        ExerciseTraits(tracking: tracking, loadingType: loadingType, laterality: laterality)
+    }
+
+    /// "Chest · Barbell": the line under the name in the picker.
+    public var detail: String {
+        let muscle = primaryMuscles.first.map(Self.words) ?? ""
+        let badge = equipmentBadge.map(Self.words) ?? ""
+        return [muscle, badge].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private static func words(_ slug: String) -> String {
+        let spaced = slug.replacing("_", with: " ").replacing("-", with: " ")
+        return spaced.prefix(1).uppercased() + spaced.dropFirst()
+    }
+}

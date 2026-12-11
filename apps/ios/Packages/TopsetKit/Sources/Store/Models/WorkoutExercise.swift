@@ -1,0 +1,65 @@
+import Contracts
+import Foundation
+import SwiftData
+import Training
+
+/// One exercise in a workout, with the plan it was started with.
+@Model
+public final class WorkoutExercise {
+    /// "sex_" and a ULID.
+    @Attribute(.unique) public var id: String
+    /// A catalog slug, "barbell-bench-press".
+    public var exerciseID: String
+    /// Kept with the row so History reads without the catalog.
+    public var name: String
+    public var position: Int
+    /// The plan: sets, rep range and RPE range, and the load it aimed for.
+    public var plannedSets: Int
+    public var repsMin: Double?
+    public var repsMax: Double?
+    public var rpeMin: Double?
+    public var rpeMax: Double?
+    public var targetLoadLb: Double?
+    /// "185 × 8, 8, 7 @ 8.5", frozen when the exercise was added.
+    public var lastTime: String?
+    public var note: String?
+    public var workout: Workout?
+    @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
+    public var sets: [WorkoutSet] = []
+
+    public init(
+        exercise: CatalogExercise, position: Int, plan: PrescriptionInput, targetLoadLb: Double?, lastTime: String?
+    ) {
+        id = SessionExerciseID().rawValue
+        exerciseID = exercise.id
+        name = exercise.name
+        self.position = position
+        plannedSets = plan.sets
+        repsMin = plan.reps?.min
+        repsMax = plan.reps?.max
+        rpeMin = plan.rpe?.min
+        rpeMax = plan.rpe?.max
+        self.targetLoadLb = targetLoadLb
+        self.lastTime = lastTime
+    }
+
+    /// Warm-ups first, then working sets, in the order they were planned.
+    public var orderedSets: [WorkoutSet] {
+        sets.sorted { $0.position < $1.position }
+    }
+
+    public var repRange: Bounds? {
+        guard let repsMin, let repsMax else { return nil }
+        return Bounds(min: repsMin, max: repsMax)
+    }
+
+    public var rpeRange: Bounds? {
+        guard let rpeMin, let rpeMax else { return nil }
+        return Bounds(min: rpeMin, max: rpeMax)
+    }
+
+    /// "3 × 6–8": the plan as the subtitle shows it.
+    public var planText: String {
+        StartingPlan.display(sets: plannedSets, reps: repRange)
+    }
+}
