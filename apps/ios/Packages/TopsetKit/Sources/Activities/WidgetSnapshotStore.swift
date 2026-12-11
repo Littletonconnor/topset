@@ -10,7 +10,8 @@ public nonisolated enum WidgetSnapshotStore {
     static let fileName = "widget-snapshot.json"
     private static let log = Logger(subsystem: "app.topset.Topset", category: "widgets")
 
-    static var defaultURL: URL? {
+    /// The snapshot file in the App Group, or nil without the App Group.
+    public static var defaultURL: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
             .appending(path: fileName)
     }
