@@ -1,0 +1,48 @@
+name: CI
+
+# Runs `pnpm verify`, the repository's definition of done, on every pull
+# request and on every push to main. Linux only: the iOS package's verify
+# skips itself without Xcode, and the macOS job comes later (TODO.md).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # pnpm's version comes from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The catalog check runs packages/catalog/build.py.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      # Turborepo's local cache, so unchanged packages replay their verify.
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm verify

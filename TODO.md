@@ -27,13 +27,6 @@ so more people can join later without a rewrite.
 - [ ] 🙋 Make the repo private (GitHub › Settings › General › Danger Zone ›
       Change visibility).
 
-### CI on Linux
-
-- [ ] 🤖 GitHub Actions workflow that runs `pnpm verify` on every pull request
-      and on `main`.
-- [ ] 🤖 Node from `.nvmrc`, pnpm from `packageManager`, Turborepo cache.
-- [ ] 🤖 Python 3 available for the catalog check.
-
 ### RFCs 0001 to 0007
 
 - [x] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
@@ -422,3 +415,10 @@ cost with no markup, and its DNS works well with Railway.
 ### Roadmap
 
 - [x] This file.
+
+### CI on Linux
+
+- [x] 🤖 GitHub Actions workflow that runs `pnpm verify` on every pull request
+      and on `main`.
+- [x] 🤖 Node from `.nvmrc`, pnpm from `packageManager`, Turborepo cache.
+- [x] 🤖 Python 3 available for the catalog check.
