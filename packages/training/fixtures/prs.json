@@ -1,0 +1,300 @@
+{
+ "about": "PRs per session against every earlier session of the lift, and the PRs a period reports. The first session sets the bests and is never a PR; a tie is never a PR; a volume PR (most tonnage) shows only when nothing else did. Order: e1RM, load, rep, volume. Worked by hand.",
+ "exercise": {
+  "id": "barbell-bench-press",
+  "primary_muscles": [
+   "chest"
+  ],
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "loading_type": "barbell",
+  "laterality": "bilateral",
+  "tracking": "weight_reps"
+ },
+ "sessions": [
+  {
+   "local_date": "2026-11-02",
+   "status": "completed",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-05",
+   "status": "completed",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-09",
+   "status": "completed",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-12",
+   "status": "completed",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "warmup",
+       "load_lb": 225,
+       "reps": 3,
+       "rpe": null
+      },
+      {
+       "type": "working",
+       "load_lb": 190,
+       "reps": 8,
+       "rpe": 8.5
+      },
+      {
+       "type": "working",
+       "load_lb": 190,
+       "reps": 7,
+       "rpe": 9
+      },
+      {
+       "type": "working",
+       "load_lb": 190,
+       "reps": 7,
+       "rpe": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-16",
+   "status": "completed",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 225,
+       "reps": 3,
+       "rpe": 10
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 5,
+       "rpe": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-19",
+   "status": "completed",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 205,
+       "reps": 5,
+       "rpe": 10
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "expected": [
+  {
+   "local_date": "2026-11-02",
+   "why": "First session: the bests start here (e1RM 247, load 185, 8 reps at 185, 4,440 lb).",
+   "prs": []
+  },
+  {
+   "local_date": "2026-11-05",
+   "why": "Same 185 x 8 @ 8 three times: ties everything, so nothing.",
+   "prs": []
+  },
+  {
+   "local_date": "2026-11-09",
+   "why": "A fourth set: 5,920 lb beats 4,440, and nothing else moved.",
+   "prs": [
+    {
+     "kind": "volume",
+     "value": 5920,
+     "display": "Volume PR: 5,920 lb"
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-12",
+   "why": "190 x 8 @ 8.5 = 250 beats 247; 190 beats 185. The 225 warm-up counts for nothing. No rep PR: never 190 or heavier before.",
+   "prs": [
+    {
+     "kind": "e1rm",
+     "value": 250,
+     "display": "e1RM 250 (+3)"
+    },
+    {
+     "kind": "load",
+     "value": 190,
+     "display": "Load PR: 190"
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-16",
+   "why": "225 x 3 @ 10 = 248, under 250. 225 is a load PR. 185 x 5 is no rep PR: 8 reps were done at 185 or heavier.",
+   "prs": [
+    {
+     "kind": "load",
+     "value": 225,
+     "display": "Load PR: 225"
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-19",
+   "why": "205 x 5: the most reps at 205 or heavier was 3 (225 x 3), so 5 is a rep PR. e1RM 239 and load 205 are not.",
+   "prs": [
+    {
+     "kind": "rep",
+     "value": 5,
+     "display": "Rep PR: 205 × 5"
+    }
+   ]
+  }
+ ],
+ "periods": [
+  {
+   "name": "a week with only a volume PR",
+   "from": "2026-11-09",
+   "to": "2026-11-09",
+   "prs": [
+    {
+     "kind": "volume",
+     "value": 5920,
+     "display": "Volume PR: 5,920 lb"
+    }
+   ]
+  },
+  {
+   "name": "volume drops out when anything else is a PR",
+   "from": "2026-11-09",
+   "to": "2026-11-15",
+   "prs": [
+    {
+     "kind": "e1rm",
+     "value": 250,
+     "display": "e1RM 250 (+3)"
+    },
+    {
+     "kind": "load",
+     "value": 190,
+     "display": "Load PR: 190"
+    }
+   ]
+  },
+  {
+   "name": "the latest of each kind, in order",
+   "from": "2026-11-12",
+   "to": "2026-11-22",
+   "prs": [
+    {
+     "kind": "e1rm",
+     "value": 250,
+     "display": "e1RM 250 (+3)"
+    },
+    {
+     "kind": "load",
+     "value": 225,
+     "display": "Load PR: 225"
+    },
+    {
+     "kind": "rep",
+     "value": 5,
+     "display": "Rep PR: 205 × 5"
+    }
+   ]
+  }
+ ]
+}

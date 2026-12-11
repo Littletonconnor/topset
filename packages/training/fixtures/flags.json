@@ -1,0 +1,616 @@
+{
+ "about": "Stall and RPE drift, judged on the 3 calendar weeks that end on as_of (this week and the 2 before). Stall: 3+ sessions with an e1RM and no e1RM PR among them. RPE drift: one load × reps in 3+ sessions, its easiest rating each session never easier than the last, ending 1+ RPE above where it started. Worked by hand.",
+ "exercise": {
+  "id": "barbell-bench-press",
+  "primary_muscles": [
+   "chest"
+  ],
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "loading_type": "barbell",
+  "laterality": "bilateral",
+  "tracking": "weight_reps"
+ },
+ "cases": [
+  {
+   "name": "stalled: three sessions under an older best",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-02",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Window 9–29 Nov: 241, 241, 241, none beats 247 from 2 Nov",
+   "expected": {
+    "stall": true,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "a PR in the window ends the stall",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-02",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 9,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "185 × 9 @ 8 = 253, a PR",
+   "expected": {
+    "stall": false,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "two sessions are not enough",
+   "as_of": "2026-11-22",
+   "sessions": [
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Window 2–22 Nov holds only 16 and 19 Nov",
+   "expected": {
+    "stall": false,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "a lift's first sessions can stall",
+   "as_of": "2026-11-22",
+   "sessions": [
+    {
+     "local_date": "2026-11-02",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Window 2–22 Nov: 247, 241, 241. The first sets the best and the next two don't beat it",
+   "expected": {
+    "stall": true,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "the window ends on as_of",
+   "as_of": "2026-12-20",
+   "sessions": [
+    {
+     "local_date": "2026-11-02",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 7,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Window 7–20 Dec holds nothing",
+   "expected": {
+    "stall": false,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "drift: 185 × 8 from 7.5 to 8.5",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 7.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8.5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "7.5, 8, 8.5: never easier, +1. The first is the best e1RM (250), so it stalls too",
+   "expected": {
+    "stall": true,
+    "rpe_drift": true
+   }
+  },
+  {
+   "name": "no drift when a rating got easier",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 7.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8.5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "9 then 8.5",
+   "expected": {
+    "stall": true,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "each session counts its easiest rating",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 7.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 9.5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "7.5, 8, 8: the 9.5 on a later set doesn't count, +0.5 is under 1",
+   "expected": {
+    "stall": true,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "unrated sets are left out of drift",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 7.5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8.5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Only two sessions rate 185 × 8, so no drift. The unrated one still has an e1RM (234, assumed to failure), so 250, 234, 244 stalls",
+   "expected": {
+    "stall": true,
+    "rpe_drift": false
+   }
+  }
+ ]
+}

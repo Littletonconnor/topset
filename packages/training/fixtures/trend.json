@@ -1,0 +1,292 @@
+{
+ "about": "e1rmTrend: least-squares slope of weekly best e1RM over x = weeks since the first point. Exact in whole numbers, then rounded to a tenth half away from zero. Under 1.0 lb a week either way is flat. No trend under 3 sessions or within one week. Worked by hand.",
+ "cases": [
+  {
+   "name": "canvas sample: flat for 3 weeks",
+   "points": [
+    {
+     "week_of": "2026-11-09",
+     "e1rm_lb": 242
+    },
+    {
+     "week_of": "2026-11-16",
+     "e1rm_lb": 246
+    },
+    {
+     "week_of": "2026-11-23",
+     "e1rm_lb": 237
+    },
+    {
+     "week_of": "2026-11-30",
+     "e1rm_lb": 247
+    }
+   ],
+   "exposures": 4,
+   "why": "n 4, Σx 6, Σx² 14, Σy 972, Σxy 1461: (4·1461 − 6·972) / (4·14 − 36) = 12/20 = 0.6",
+   "expected": {
+    "slope_lb_per_week": 0.6,
+    "label": "flat",
+    "weeks": 3,
+    "display": "Flat for 3 weeks (+0.6 lb a week)"
+   }
+  },
+  {
+   "name": "steady climb",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 360
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 364
+    },
+    {
+     "week_of": "2026-10-19",
+     "e1rm_lb": 368
+    },
+    {
+     "week_of": "2026-10-26",
+     "e1rm_lb": 372
+    },
+    {
+     "week_of": "2026-11-02",
+     "e1rm_lb": 376
+    },
+    {
+     "week_of": "2026-11-09",
+     "e1rm_lb": 380
+    }
+   ],
+   "exposures": 6,
+   "why": "+4 every week",
+   "expected": {
+    "slope_lb_per_week": 4,
+    "label": "up",
+    "weeks": 5,
+    "display": "Up 4.0 lb a week over 5 weeks"
+   }
+  },
+  {
+   "name": "no change at all",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 200
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 200
+    },
+    {
+     "week_of": "2026-10-19",
+     "e1rm_lb": 200
+    }
+   ],
+   "exposures": 3,
+   "why": "slope 0",
+   "expected": {
+    "slope_lb_per_week": 0,
+    "label": "flat",
+    "weeks": 2,
+    "display": "Flat for 2 weeks"
+   }
+  },
+  {
+   "name": "steady drop",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 250
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 248
+    },
+    {
+     "week_of": "2026-10-19",
+     "e1rm_lb": 246
+    }
+   ],
+   "exposures": 3,
+   "why": "−2 every week",
+   "expected": {
+    "slope_lb_per_week": -2,
+    "label": "down",
+    "weeks": 2,
+    "display": "Down 2.0 lb a week over 2 weeks"
+   }
+  },
+  {
+   "name": "exactly 1 lb a week is up",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 200
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 201
+    }
+   ],
+   "exposures": 3,
+   "why": "slope 1.0 is not under 1",
+   "expected": {
+    "slope_lb_per_week": 1,
+    "label": "up",
+    "weeks": 1,
+    "display": "Up 1.0 lb a week over 1 week"
+   }
+  },
+  {
+   "name": "a skipped week keeps its place on the axis",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 200
+    },
+    {
+     "week_of": "2026-10-19",
+     "e1rm_lb": 210
+    },
+    {
+     "week_of": "2026-10-26",
+     "e1rm_lb": 215
+    }
+   ],
+   "exposures": 3,
+   "why": "x 0, 2, 3: (3·1065 − 5·625) / (3·13 − 25) = 70/14 = 5",
+   "expected": {
+    "slope_lb_per_week": 5,
+    "label": "up",
+    "weeks": 3,
+    "display": "Up 5.0 lb a week over 3 weeks"
+   }
+  },
+  {
+   "name": "half a tenth rounds away from zero, up",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-10-19",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-10-26",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-02",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-09",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-16",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-23",
+     "e1rm_lb": 303
+    }
+   ],
+   "exposures": 8,
+   "why": "(8·Σxy − 28·Σy) / 336 = 84/336 = 0.25 → 0.3",
+   "expected": {
+    "slope_lb_per_week": 0.3,
+    "label": "flat",
+    "weeks": 7,
+    "display": "Flat for 7 weeks (+0.3 lb a week)"
+   }
+  },
+  {
+   "name": "half a tenth rounds away from zero, down",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-10-19",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-10-26",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-02",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-09",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-16",
+     "e1rm_lb": 300
+    },
+    {
+     "week_of": "2026-11-23",
+     "e1rm_lb": 297
+    }
+   ],
+   "exposures": 8,
+   "why": "−84/336 = −0.25 → −0.3 (not −0.2)",
+   "expected": {
+    "slope_lb_per_week": -0.3,
+    "label": "flat",
+    "weeks": 7,
+    "display": "Flat for 7 weeks (−0.3 lb a week)"
+   }
+  },
+  {
+   "name": "under 3 sessions: no trend",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 200
+    },
+    {
+     "week_of": "2026-10-12",
+     "e1rm_lb": 210
+    }
+   ],
+   "exposures": 2,
+   "why": "dots only",
+   "expected": null
+  },
+  {
+   "name": "3 sessions in one week: no slope",
+   "points": [
+    {
+     "week_of": "2026-10-05",
+     "e1rm_lb": 200
+    }
+   ],
+   "exposures": 3,
+   "why": "one x value",
+   "expected": null
+  },
+  {
+   "name": "no points",
+   "points": [],
+   "exposures": 0,
+   "why": "nothing logged",
+   "expected": null
+  }
+ ]
+}
