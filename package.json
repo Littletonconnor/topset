@@ -10,6 +10,8 @@
     "test": "turbo run test",
     "gen": "turbo run gen",
     "gen:check": "turbo run gen:check",
+    "dev": "pnpm --filter @topset/api dev",
+    "db:reset": "pnpm --filter @topset/api db:reset",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "ios:build": "pnpm --filter @topset/ios build",

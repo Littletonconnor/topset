@@ -1,0 +1,134 @@
+// "week3": an intermediate lifter in week 3 of a 12-week upper/lower program
+// that started Monday 30 Nov 2026. Weeks 1 and 2 are logged in full and week
+// 3 has its Monday session, so "today" is Tuesday 15 Dec 2026.
+import { ProgramID, VersionID } from "@topset/schema/ids.ts";
+import { ProgramDay } from "@topset/schema/program.ts";
+import type { AthleteID } from "@topset/schema/ids.ts";
+import type { Rpe } from "@topset/schema/primitives.ts";
+import { programs, programVersions } from "../../src/db/programs.ts";
+import { type Deps, userCaller } from "../../src/services/caller.ts";
+import { saveSession } from "../../src/services/log-session.ts";
+import { completedSession, idMaker, insertAthlete, type Lift, SEED_ACTOR } from "./build.ts";
+
+const START = "2026-11-30";
+
+/** Day key, name, offset from Monday, and each lift's week-1 load and weekly step. */
+const DAYS = [
+  {
+    key: "upper-a",
+    name: "Upper A",
+    offset: 0,
+    lifts: [
+      ["barbell-bench-press", 205, 5],
+      ["barbell-row", 165, 5],
+    ],
+  },
+  {
+    key: "lower-a",
+    name: "Lower A",
+    offset: 1,
+    lifts: [
+      ["back-squat", 255, 10],
+      ["romanian-deadlift", 205, 10],
+    ],
+  },
+  {
+    key: "upper-b",
+    name: "Upper B",
+    offset: 3,
+    lifts: [
+      ["overhead-press", 115, 5],
+      ["pull-up", 0, 0],
+    ],
+  },
+  {
+    key: "lower-b",
+    name: "Lower B",
+    offset: 4,
+    lifts: [
+      ["deadlift", 315, 10],
+      ["leg-press", 360, 20],
+    ],
+  },
+] as const;
+
+const RPES: readonly Rpe[] = [7.5, 8, 8.5];
+
+function dateAfter(days: number): string {
+  return new Date(Date.parse(`${START}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function programDays() {
+  return DAYS.map((day) =>
+    ProgramDay.parse({
+      day_key: day.key,
+      name: day.name,
+      weekday: (["mon", "tue", "wed", "thu", "fri"] as const)[day.offset],
+      prescriptions: day.lifts.map(([exercise, load], index) => ({
+        slot_key: `${day.key}.${index + 1}`,
+        exercise_id: exercise,
+        sets: 3,
+        reps: { min: 6, max: 8 },
+        target: load === 0 ? { kind: "bodyweight", added_lb: null } : { kind: "load", load_lb: load },
+        rpe: { min: 7, max: 8 },
+      })),
+    }),
+  );
+}
+
+async function insertProgram(deps: Deps, athlete: AthleteID, ids: { id: ProgramID; version: VersionID }) {
+  const meta = { athleteId: athlete, createdBy: SEED_ACTOR, updatedBy: SEED_ACTOR };
+  await deps.db.transaction(async (tx) => {
+    await tx.insert(programs).values({
+      id: ids.id,
+      ...meta,
+      name: "Upper/Lower Strength",
+      goal: "strength",
+      status: "active",
+      currentVersionId: ids.version,
+      startedOn: START,
+      origin: "built",
+    });
+    await tx.insert(programVersions).values({
+      id: ids.version,
+      ...meta,
+      programId: ids.id,
+      number: 1,
+      weeks: 12,
+      progression: { kind: "double", miss_limit: 2, miss_action: "hold" },
+      effectiveFromWeek: 1,
+      days: programDays(),
+    });
+  });
+}
+
+/** Week n's sets for one lift: three working sets, 8, 8 and 7 reps, a step heavier each week. */
+function liftFor(lift: (typeof DAYS)[number]["lifts"][number], week: number): Lift {
+  const [exercise, load, step] = lift;
+  const weekLoad = load + step * (week - 1);
+  return [exercise, RPES.map((rpe, i) => [weekLoad, i === 2 ? 7 : 8, rpe] as const)];
+}
+
+export async function seedWeek3(deps: Deps, athlete: { id: AthleteID; name: string }): Promise<void> {
+  const id = idMaker();
+  const program = { id: id("prg", ProgramID), version: id("ver", VersionID) };
+  await insertAthlete(deps, athlete);
+  await insertProgram(deps, athlete.id, program);
+  const logged = [1, 2].flatMap((week) => DAYS.map((day) => ({ week, day }))).concat({ week: 3, day: DAYS[0] });
+  const sessions = logged.map(({ week, day }) =>
+    completedSession(
+      {
+        athlete: athlete.id,
+        program,
+        name: day.name,
+        dayKey: day.key,
+        week,
+        date: dateAfter((week - 1) * 7 + day.offset),
+        lifts: day.lifts.map((lift) => liftFor(lift, week)),
+      },
+      id,
+    ),
+  );
+  const caller = userCaller(athlete.id);
+  await Promise.all(sessions.map(async (session) => saveSession(deps, caller, session)));
+}

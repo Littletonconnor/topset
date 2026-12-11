@@ -46,9 +46,12 @@ function catchAllName(file: string): string | null {
   return bad === undefined ? null : `"${bad}" is a catch-all name. Name it after what it does.`;
 }
 
+/** apps/api/: src/ by layer, plus scripts/, test/ and Drizzle Kit's config (RFC 0012, part 5). */
 function apiHome(parts: readonly string[]): string | null {
   const [src, layer = "", file] = parts;
-  if (src !== "src") return "API code lives in apps/api/src/.";
+  if (parts.length === 1 && src === "drizzle.config.ts") return null;
+  if (src === "scripts" || src === "test") return null;
+  if (src !== "src") return "API code lives in apps/api/src/, scripts/ or test/.";
   if (file === undefined || API_LAYERS.has(layer)) return null;
   return `apps/api/src/ has the layers ${[...API_LAYERS].join(", ")}. Move it into one.`;
 }
@@ -64,7 +67,7 @@ function typeScriptHome(file: string): string | null {
 
 function testHome(file: string, all: ReadonlySet<string>): string | null {
   if (!file.endsWith(".test.ts")) return null;
-  if (/^packages\/[^/]+\/test\//.test(file)) return null;
+  if (/^(packages\/[^/]+|apps\/api)\/test\//.test(file)) return null;
   const subject = file.replace(/\.test\.ts$/, ".ts");
   return all.has(subject) ? null : `A test sits beside the file it tests; ${subject} does not exist.`;
 }

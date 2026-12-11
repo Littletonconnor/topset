@@ -25,20 +25,7 @@ No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
 ### Local Postgres
 
 - [ ] 🙋 Install Docker Desktop on the Mac.
-- [ ] 🤖 Postgres 17 in Docker, `pnpm db:reset --seed week3`.
-
-### API skeleton
-
-- [ ] 🤖 `apps/api` with Hono, Drizzle and the first migration.
-- [ ] 🤖 Layers: `http/` and `mcp/` call `services/`; only services touch `db/`.
-- [ ] 🤖 `pnpm dev` serves the API and MCP server, logs JSON to `.logs/api.log`.
-- [ ] 🤖 `apps/api/AGENTS.md`.
-
-### Per-user data
-
-- [ ] 🤖 Every table keyed by user.
-- [ ] 🤖 Every service call scoped to the signed-in user.
-- [ ] 🤖 A test that one user can never read or write another user's data.
+- [x] 🤖 Postgres 17 in Docker, `pnpm db:reset --seed week3`.
 
 ### Supabase project
 
@@ -47,10 +34,11 @@ See [RFC 0010](rfc/0010-supabase.md).
 - [ ] 🙋 Create a Supabase account and a project named `topset`, in the
       region the Railway service will use.
 - [ ] 🙋 Put the database URL and keys in a local `.env` (never committed).
-- [ ] 🤖 `.env.example` listing every variable the API needs.
-- [ ] 🤖 Tables in a `topset` schema with row-level security on and no
-      policies; a test that Supabase's data API returns nothing.
-- [ ] 🤖 Connect through the session pooler with a small pool of our own.
+- [x] 🤖 `.env.example` listing every variable the API needs.
+- [x] 🤖 Tables in a `topset` schema with row-level security on and no
+      policies; a test that Supabase's data API returns nothing (run against
+      local `anon` and `authenticated` roles).
+- [x] 🤖 Connect through the session pooler with a small pool of our own.
 
 ### Auth spike
 
@@ -143,6 +131,8 @@ cost with no markup, and its DNS works well with Railway.
 
 - [ ] 🤖 A scheduled check that connects to `mcp.topset.app` as a test athlete
       and reads a program.
+- [ ] 🤖 The same check calls the live Supabase data API with the public key
+      and gets nothing back.
 
 ### Milestone 2 check
 
@@ -321,6 +311,26 @@ cost with no markup, and its DNS works well with Railway.
 ---
 
 ## Done
+
+### API skeleton
+
+See [RFC 0012](rfc/0012-api-stack.md).
+
+- [x] 🤖 `apps/api` with Hono, Drizzle and the first migration.
+- [x] 🤖 Layers: `http/` and `mcp/` call `services/`; only services touch `db/`.
+- [x] 🤖 `pnpm dev` serves the API and MCP server, logs JSON to `.logs/api.log`.
+- [x] 🤖 `apps/api/AGENTS.md`.
+
+### Per-user data
+
+- [x] 🤖 Every table keyed by user.
+- [x] 🤖 Every service call scoped to the signed-in user.
+- [x] 🤖 A test that one user can never read or write another user's data.
+
+### RFC 0012
+
+- [x] 🤖 [0012](rfc/0012-api-stack.md): Hono 4, the MCP SDK, Drizzle with
+      postgres.js, Postgres 17 in Docker (accepted 11 Dec).
 
 ### Repo on GitHub
 

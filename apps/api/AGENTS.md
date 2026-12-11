@@ -1,0 +1,55 @@
+# apps/api
+
+The Topset API and MCP server: Hono on Node, the official MCP SDK, Drizzle
+over Postgres 17 (RFC 0012). One service layer serves the app's routes and
+the AI's tools, so the two can never disagree.
+
+## Rules
+
+- Layers point down: `src/http/` and `src/mcp/` call `src/services/`; only
+  services touch `src/db/`; `src/config/` imports nothing. Oxlint enforces it.
+  `src/server.ts` is the one file that wires http and mcp together.
+- Every service function takes `(deps, caller, input)` and reads or writes
+  only `caller.athleteId`'s rows. The owner of a written row comes from the
+  caller, never from the payload. `test/isolation.test.ts` proves it; extend
+  it with every new service.
+- Every table lives in the `topset` schema, has `athlete_id` first in its
+  primary key, and calls `.enableRLS()` with no policies. Children point at
+  their parent through `(athlete_id, id)`.
+- Parse every input with `@topset/schema` before it reaches a service.
+- Ids are typed: make them with `newId(prefix, Schema)` from
+  `src/services/ids.ts`. Branded id columns use `.$type<...>()`.
+- Load related rows in one query per table (`inArray`), never one by one.
+- Changed a table? Run `pnpm gen` and commit the SQL it writes into
+  `db/migrations/`. Never edit a migration that has been merged.
+- Log with the logger in `src/log.ts`, never `console`. Scripts may print.
+- Pounds only, `load × reps @ RPE`, in anything a user or an AI reads.
+
+## Commands
+
+- `pnpm db:reset --seed week3`: start Postgres in Docker, recreate
+  `topset_dev`, migrate, seed. Prints the dev token to sign in with.
+  Scenarios live in `scripts/seeds/scenarios.ts`.
+- `pnpm dev`: serve on port 8787 with dev sign-in; logs JSON lines to
+  api.log in the repo root's `.logs` folder, made on first run.
+- `pnpm verify`: typecheck, lint, migration check, tests. Tests need local
+  Postgres; each test file makes its own database.
+- `pnpm vitest run test/<file>`: one test file.
+- `pnpm db:migrate`: apply migrations to `DATABASE_URL` (Railway's pre-deploy).
+
+## Where things live
+
+- `src/main.ts` starts the server; `src/server.ts` builds it.
+- `src/config/env.ts` parses the environment; `.env.example` lists every
+  variable, `.env.development` holds the local defaults.
+- `src/db/` one file per table group; `src/db/client.ts` the pool.
+- `src/services/` one file per subject; `src/services/caller.ts` the caller.
+- `src/http/app.ts` routes; `src/http/sign-in.ts` the bearer check.
+- `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1.
+- `test/` suites about the whole API, and their helpers; unit tests sit
+  beside their file in `src/`.
+
+## Sign-in for now
+
+`AUTH_MODE=dev` accepts `Bearer dev_<athlete id>` and is refused in
+production. Supabase tokens arrive with the auth spike (RFC 0010, part 4).
