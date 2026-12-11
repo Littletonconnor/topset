@@ -1,6 +1,7 @@
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 
 /// "New exercise" in the chooser: a name and four choices, so volume,

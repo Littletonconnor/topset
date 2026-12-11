@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 
 /// "This week only" on a day of the running program: changes that apply to

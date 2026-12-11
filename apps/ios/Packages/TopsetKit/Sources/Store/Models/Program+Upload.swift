@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import SwiftData
+import Training
 
 /// What the server has not heard about a program yet, as one upload.
 extension Program {

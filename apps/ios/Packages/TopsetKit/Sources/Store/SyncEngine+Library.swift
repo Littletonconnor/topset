@@ -2,6 +2,7 @@ import APIClient
 import Contracts
 import Foundation
 import SwiftData
+import Training
 
 /// Reading programs and custom exercises back from the server: a phone
 /// restoring, or an override an AI's auto-accepted adjustment made. The phone
@@ -47,7 +48,7 @@ extension SyncEngine {
             origin: header.origin == .ai ? "AI" : Actor.you.name,
             startedOn: header.startedOn ?? LocalDate.string(for: header.createdAt), at: header.createdAt)
         switch header.status {
-        case .active: program.status = canBeActive ? .active : .inactive
+        case .active: program.status = canBeActive ? Program.Status.active : Program.Status.inactive
         case .inactive: program.status = .inactive
         case .ended: program.status = .ended
         }
