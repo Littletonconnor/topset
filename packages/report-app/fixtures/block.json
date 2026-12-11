@@ -1,0 +1,724 @@
+{
+  "status": "saved",
+  "change_id": "chg_01JEBA7K3M9Q2X5V8C4N6R1T0J",
+  "app_link": "topset://reports/rpt_01JHKQ4W8Z2M6P0R3T5V7X9B1D",
+  "message": "Saved to Topset. Connor sees it on Home.",
+  "warnings": [],
+  "report": {
+    "id": "rpt_01JHKQ4W8Z2M6P0R3T5V7X9B1D",
+    "kind": "block",
+    "title": "Block review",
+    "period": {
+      "from": "2026-11-16",
+      "to": "2027-01-10"
+    }
+  },
+  "figures": {
+    "program": "Upper/Lower Hypertrophy",
+    "author": "Claude",
+    "tiles": [
+      {
+        "label": "Sessions",
+        "value": "31",
+        "suffix": "of 32",
+        "detail": "97%"
+      },
+      {
+        "label": "Sets",
+        "value": "428",
+        "suffix": "of 445",
+        "detail": "96%"
+      },
+      {
+        "label": "Bests",
+        "value": "9",
+        "suffix": null,
+        "detail": "3 e1RM PRs"
+      },
+      {
+        "label": "Squat e1RM",
+        "value": "402",
+        "suffix": "lb",
+        "detail": "+26"
+      }
+    ],
+    "lifts": [
+      {
+        "exercise": {
+          "id": "back-squat",
+          "name": "Back Squat"
+        },
+        "flag": "pr",
+        "top_set": "325 × 5 @ 8",
+        "e1rm_lb": 402,
+        "change_lb": 4,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 376
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 380
+          },
+          {
+            "week_of": "2026-11-30",
+            "e1rm_lb": 385
+          },
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 388
+          },
+          {
+            "week_of": "2026-12-14",
+            "e1rm_lb": 390
+          },
+          {
+            "week_of": "2026-12-21",
+            "e1rm_lb": 392
+          },
+          {
+            "week_of": "2026-12-28",
+            "e1rm_lb": 398
+          },
+          {
+            "week_of": "2027-01-04",
+            "e1rm_lb": 402
+          }
+        ],
+        "exposures": 16,
+        "block": {
+          "start_lb": 376,
+          "end_lb": 402,
+          "change_lb": 26,
+          "from_week": 1,
+          "to_week": 8
+        }
+      },
+      {
+        "exercise": {
+          "id": "romanian-deadlift",
+          "name": "Romanian DL"
+        },
+        "flag": null,
+        "top_set": "275 × 8 @ 8",
+        "e1rm_lb": 318,
+        "change_lb": 2,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 300
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 303
+          },
+          {
+            "week_of": "2026-11-30",
+            "e1rm_lb": 306
+          },
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 309
+          },
+          {
+            "week_of": "2026-12-14",
+            "e1rm_lb": 311
+          },
+          {
+            "week_of": "2026-12-21",
+            "e1rm_lb": 312
+          },
+          {
+            "week_of": "2026-12-28",
+            "e1rm_lb": 316
+          },
+          {
+            "week_of": "2027-01-04",
+            "e1rm_lb": 318
+          }
+        ],
+        "exposures": 8,
+        "block": {
+          "start_lb": 300,
+          "end_lb": 318,
+          "change_lb": 18,
+          "from_week": 1,
+          "to_week": 8
+        }
+      },
+      {
+        "exercise": {
+          "id": "barbell-bench-press",
+          "name": "Bench Press"
+        },
+        "flag": "pr",
+        "top_set": "205 × 7 @ 8.5",
+        "e1rm_lb": 258,
+        "change_lb": 3,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 242
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 244
+          },
+          {
+            "week_of": "2026-11-30",
+            "e1rm_lb": 247
+          },
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 249
+          },
+          {
+            "week_of": "2026-12-14",
+            "e1rm_lb": 250
+          },
+          {
+            "week_of": "2026-12-21",
+            "e1rm_lb": 251
+          },
+          {
+            "week_of": "2026-12-28",
+            "e1rm_lb": 255
+          },
+          {
+            "week_of": "2027-01-04",
+            "e1rm_lb": 258
+          }
+        ],
+        "exposures": 16,
+        "block": {
+          "start_lb": 242,
+          "end_lb": 258,
+          "change_lb": 16,
+          "from_week": 1,
+          "to_week": 8
+        }
+      },
+      {
+        "exercise": {
+          "id": "barbell-row",
+          "name": "Barbell Row"
+        },
+        "flag": null,
+        "top_set": "185 × 8 @ 8",
+        "e1rm_lb": 225,
+        "change_lb": 1,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 215
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 217
+          },
+          {
+            "week_of": "2026-11-30",
+            "e1rm_lb": 218
+          },
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 220
+          },
+          {
+            "week_of": "2026-12-14",
+            "e1rm_lb": 221
+          },
+          {
+            "week_of": "2026-12-21",
+            "e1rm_lb": 222
+          },
+          {
+            "week_of": "2026-12-28",
+            "e1rm_lb": 224
+          },
+          {
+            "week_of": "2027-01-04",
+            "e1rm_lb": 225
+          }
+        ],
+        "exposures": 8,
+        "block": {
+          "start_lb": 215,
+          "end_lb": 225,
+          "change_lb": 10,
+          "from_week": 1,
+          "to_week": 8
+        }
+      },
+      {
+        "exercise": {
+          "id": "low-incline-barbell-bench-press",
+          "name": "Low-Incline Bench"
+        },
+        "flag": null,
+        "top_set": "165 × 8 @ 8",
+        "e1rm_lb": 205,
+        "change_lb": 4,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2026-11-30",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 190
+          },
+          {
+            "week_of": "2026-12-14",
+            "e1rm_lb": 194
+          },
+          {
+            "week_of": "2026-12-21",
+            "e1rm_lb": 196
+          },
+          {
+            "week_of": "2026-12-28",
+            "e1rm_lb": 201
+          },
+          {
+            "week_of": "2027-01-04",
+            "e1rm_lb": 205
+          }
+        ],
+        "exposures": 10,
+        "block": {
+          "start_lb": 190,
+          "end_lb": 205,
+          "change_lb": 15,
+          "from_week": 4,
+          "to_week": 8
+        }
+      },
+      {
+        "exercise": {
+          "id": "incline-dumbbell-bench-press",
+          "name": "Incline DB Press"
+        },
+        "flag": "stall",
+        "top_set": null,
+        "e1rm_lb": null,
+        "change_lb": null,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 88
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 88
+          },
+          {
+            "week_of": "2026-11-30",
+            "e1rm_lb": 88
+          },
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2026-12-14",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2026-12-21",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2026-12-28",
+            "e1rm_lb": null
+          },
+          {
+            "week_of": "2027-01-04",
+            "e1rm_lb": null
+          }
+        ],
+        "exposures": 6,
+        "block": {
+          "start_lb": 88,
+          "end_lb": 88,
+          "change_lb": 0,
+          "from_week": 1,
+          "to_week": 3
+        }
+      }
+    ],
+    "volume": {
+      "compare_label": "block plan",
+      "per_week": true,
+      "groups": [
+        {
+          "label": "Chest",
+          "sets": 12.5,
+          "target_min": 10,
+          "target_max": 14,
+          "prior": 12,
+          "flag": null
+        },
+        {
+          "label": "Back",
+          "sets": 14,
+          "target_min": 10,
+          "target_max": 16,
+          "prior": 14,
+          "flag": null
+        },
+        {
+          "label": "Shoulders",
+          "sets": 8.5,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": 9,
+          "flag": null
+        },
+        {
+          "label": "Quads",
+          "sets": 9,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": 9,
+          "flag": null
+        },
+        {
+          "label": "Hamstrings",
+          "sets": 6,
+          "target_min": 6,
+          "target_max": 12,
+          "prior": 6,
+          "flag": "low"
+        },
+        {
+          "label": "Arms",
+          "sets": 10,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": 10,
+          "flag": null
+        }
+      ]
+    },
+    "recovery": {
+      "days": [
+        {
+          "date": "2026-11-16",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-17",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-18",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-19",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-20",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-21",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-22",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-23",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-24",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-25",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-11-26",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-27",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-11-28",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-29",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-11-30",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-01",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-02",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-03",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-04",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-05",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-06",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-07",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-08",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-09",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-10",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-11",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-12",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-13",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-14",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-15",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-16",
+          "band": "red"
+        },
+        {
+          "date": "2026-12-17",
+          "band": "red"
+        },
+        {
+          "date": "2026-12-18",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-19",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-20",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-21",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-22",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-23",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-24",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-25",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-12-26",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-27",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-28",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-29",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-30",
+          "band": "green"
+        },
+        {
+          "date": "2026-12-31",
+          "band": "yellow"
+        },
+        {
+          "date": "2027-01-01",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-02",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-03",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-04",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-05",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-06",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-07",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-08",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-09",
+          "band": "green"
+        },
+        {
+          "date": "2027-01-10",
+          "band": "yellow"
+        }
+      ]
+    },
+    "weeks": [
+      {
+        "week": 1,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 57,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": []
+      },
+      {
+        "week": 2,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 56,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": []
+      },
+      {
+        "week": 3,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 57,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": []
+      },
+      {
+        "week": 4,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 57,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": []
+      },
+      {
+        "week": 5,
+        "sessions_done": 3,
+        "sessions_planned": 4,
+        "sets_done": 43,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": ["Upper B"]
+      },
+      {
+        "week": 6,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 46,
+        "sets_planned": 46,
+        "deload": true,
+        "missed": []
+      },
+      {
+        "week": 7,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 56,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": []
+      },
+      {
+        "week": 8,
+        "sessions_done": 4,
+        "sessions_planned": 4,
+        "sets_done": 56,
+        "sets_planned": 57,
+        "deload": false,
+        "missed": []
+      }
+    ],
+    "proposal": {
+      "id": "prp_01JHKQ2N6R8T0V2X4Z6B8D0F2H",
+      "title": "Upper/Lower Strength, 6 weeks",
+      "context": "New program · waiting for Connor · starts Mon, Jan 11",
+      "status": "pending"
+    },
+    "caveats": ["Hard set targets are typical ranges, not rules."]
+  },
+  "note_id": "not_01JEBA7K3M9Q2X5V8C4N6R1T0K"
+}

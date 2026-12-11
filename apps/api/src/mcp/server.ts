@@ -9,6 +9,7 @@ import type { ToolContract } from "@topset/schema/mcp/tools.ts";
 import { z } from "zod";
 import type { Caller, Deps } from "../services/caller.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
+import { registerReportApp } from "./reportApp.ts";
 import type { ToolHandler } from "./handlers.ts";
 
 export const SERVER_INFO = { name: "topset", version: "0.1.0" } as const;
@@ -31,7 +32,8 @@ function register(server: McpServer, tool: ToolContract, run: (input: unknown) =
 
 /** Builds the server for one caller; each handler closes over deps and caller. */
 function buildServer(deps: Deps, caller: Caller): McpServer {
-  const server = new McpServer(SERVER_INFO, { capabilities: { tools: {} } });
+  const server = new McpServer(SERVER_INFO, { capabilities: { tools: {}, resources: {} } });
+  registerReportApp(server);
   for (const tool of TOOLS) {
     const handler: ToolHandler | undefined = TOOL_HANDLERS[tool.name];
     if (handler !== undefined) {
