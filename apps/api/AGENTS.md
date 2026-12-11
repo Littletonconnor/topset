@@ -30,8 +30,8 @@ the AI's tools, so the two can never disagree.
 - `pnpm db:reset --seed week3`: start Postgres in Docker, recreate
   `topset_dev`, migrate, seed. Prints the dev token to sign in with.
   Scenarios live in `scripts/seeds/scenarios.ts`.
-- `pnpm dev`: serve on port 8787 with dev sign-in; logs JSON to
-  `.logs/api.log` at the repo root.
+- `pnpm dev`: serve on port 8787 with dev sign-in; logs JSON lines to
+  api.log in the repo root's `.logs` folder, made on first run.
 - `pnpm verify`: typecheck, lint, migration check, tests. Tests need local
   Postgres; each test file makes its own database.
 - `pnpm vitest run test/<file>`: one test file.
