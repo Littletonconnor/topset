@@ -322,6 +322,14 @@ cost with no markup, and its DNS works well with Railway.
 ### TestFlight
 
 - [ ] 🙋 Join the Apple Developer Program ($99 a year).
+- [ ] 🙋 Register the `app.topset.Topset` bundle ID, create the Topset app
+      record in App Store Connect, and add yourself to an internal TestFlight
+      group.
+- [ ] 🙋 Create an Admin team API key and add the `APPLE_TEAM_ID`,
+      `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` repo secrets.
+- [ ] 🤖 Pull requests upload to TestFlight once CI and the Claude review pass,
+      and comment the build number (`.github/workflows/testflight.yml`). Tick
+      after the first upload succeeds.
 - [ ] 🤖 Tagged releases build and upload to TestFlight from CI.
 
 ## Later
