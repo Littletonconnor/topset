@@ -13,6 +13,7 @@ import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
 import { type PlanScope, plannedDays, plannedInputs } from "./plan.ts";
+import { programProposals } from "./program-proposals.ts";
 import { prescriptionLine, type SlotContext, slotNext } from "./program-slots.ts";
 import { type ActiveProgram, getActiveProgram, getProgram } from "./programs.ts";
 import { envelope, type ReadContext, readContext } from "./read-context.ts";
@@ -161,7 +162,10 @@ export async function programView(
       sessions: `${num(done.sessions_done)} of ${num(done.sessions_planned)}`,
     },
     days: daysOf(found, slots),
-    // Proposals arrive with the write tools; until then there are none to report.
-    proposals: { pending: [], recent: [] },
+    proposals: await programProposals(deps, caller, {
+      programId: found.program.id,
+      versionId: found.version.id,
+      tz: context.athlete.tz,
+    }),
   };
 }

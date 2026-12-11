@@ -1,0 +1,106 @@
+// A one-off tweak to one planned session: which day it touches, and the diff
+// the card draws. It writes no version; the phone pre-fills that session with it.
+import type { DiffItem } from "@topset/schema/audit.ts";
+import type { AdjustOp } from "@topset/schema/changes.ts";
+import type { Prescription, ProgramDay } from "@topset/schema/program.ts";
+import { snapLoad } from "@topset/training/loads.ts";
+import type { GymInput } from "@topset/training/types.ts";
+import type { z } from "zod";
+import { exerciseById, unknownExercise } from "./catalog.ts";
+import { lb, plural } from "./display.ts";
+import { type Failure, failure } from "./failures.ts";
+import { exerciseName } from "./program-display.ts";
+
+type Item = z.infer<typeof DiffItem>;
+
+const totalSets = (items: readonly Prescription[]): number => items.reduce((n, item) => n + item.sets, 0);
+
+function slotsFor(day: ProgramDay, slotKey: string | undefined, index: number): Prescription[] | Failure {
+  if (slotKey === undefined) return day.prescriptions;
+  const found = day.prescriptions.find((item) => item.slot_key === slotKey);
+  if (found !== undefined) return [found];
+  return failure("invalid_input", {
+    message: `changes[${index}]: ${slotKey} is not in ${day.name}.`,
+    fix: `Use one of ${day.prescriptions.map((item) => item.slot_key).join(", ")}, or leave slot_key out for every lift.`,
+  });
+}
+
+const scope = (day: ProgramDay, items: readonly Prescription[]): string =>
+  items.length === 1 && items[0] !== undefined
+    ? `${day.name} · ${exerciseName(items[0].exercise_id)}`
+    : `${day.name} · all ${plural(items.length, "exercise")}`;
+
+const percent = (pct: number): string => `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
+
+function loadLine(item: Prescription, pct: number, gym: GymInput): string {
+  if (item.target.kind !== "load") return percent(pct);
+  const loadingType = exerciseById(item.exercise_id)?.loading_type ?? "machine";
+  return lb(snapLoad((item.target.load_lb * (100 + pct)) / 100, { loadingType, gym }));
+}
+
+interface Target {
+  readonly day: ProgramDay;
+  readonly items: readonly Prescription[];
+  readonly gym: GymInput;
+}
+
+type OpOf<K extends AdjustOp["op"]> = Extract<AdjustOp, { op: K }>;
+
+/** The one prescription an op touches, or undefined when it touches the whole day. */
+const single = (target: Target): Prescription | undefined => (target.items.length === 1 ? target.items[0] : undefined);
+
+function base(target: Target) {
+  return { where: scope(target.day, target.items), slot_key: single(target)?.slot_key ?? null };
+}
+
+function changeSets(op: OpOf<"change_sets">, target: Target): Item {
+  const after = target.items.reduce((n, item) => n + Math.max(1, item.sets + op.delta), 0);
+  return { kind: "sets", ...base(target), from: plural(totalSets(target.items), "set"), to: plural(after, "set") };
+}
+
+function scaleLoad(op: OpOf<"scale_load">, target: Target): Item {
+  const one = single(target);
+  const from = one?.target.kind === "load" ? lb(one.target.load_lb) : "Planned loads";
+  const to = one === undefined ? percent(op.pct) : loadLine(one, op.pct, target.gym);
+  return { kind: "load", ...base(target), from, to };
+}
+
+function setLoad(op: OpOf<"set_load">, target: Target): Item {
+  const first = target.items[0];
+  const from = first?.target.kind === "load" ? lb(first.target.load_lb) : "Planned";
+  return { kind: "load", ...base(target), from, to: lb(op.load_lb) };
+}
+
+function swap(op: OpOf<"swap_exercise">, target: Target): Item | Failure {
+  if (exerciseById(op.exercise_id) === undefined) return unknownExercise(op.exercise_id);
+  const from = exerciseName(target.items[0]?.exercise_id ?? "");
+  return { kind: "swapped", ...base(target), from, to: exerciseName(op.exercise_id) };
+}
+
+function itemFor(op: AdjustOp, target: Target): Item | Failure {
+  switch (op.op) {
+    case "change_sets":
+      return changeSets(op, target);
+    case "scale_load":
+      return scaleLoad(op, target);
+    case "set_load":
+      return setLoad(op, target);
+    case "swap_exercise":
+      return swap(op, target);
+    case "skip_exercise":
+      return { kind: "skipped", ...base(target), from: exerciseName(target.items[0]?.exercise_id ?? ""), to: null };
+  }
+}
+
+/** The diff items for an adjustment, or the first op that names a slot the day lacks. */
+export function adjustmentItems(day: ProgramDay, ops: readonly AdjustOp[], gym: GymInput): Item[] | Failure {
+  const items: Item[] = [];
+  for (const [index, op] of ops.entries()) {
+    const slots = slotsFor(day, "slot_key" in op ? op.slot_key : undefined, index);
+    if (!Array.isArray(slots)) return slots;
+    const item = itemFor(op, { day, items: slots, gym });
+    if ("error" in item) return item;
+    items.push(item);
+  }
+  return items;
+}

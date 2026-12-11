@@ -6,6 +6,7 @@ import type { SessionID } from "@topset/schema/ids.ts";
 import type { LoggedSet, Session, SessionExercise } from "@topset/schema/log.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
+import type { Write } from "./writes.ts";
 import { dateOrNull, writeMeta } from "./rows.ts";
 
 type Meta = ReturnType<typeof writeMeta>;
@@ -68,42 +69,46 @@ function setColumns(set: LoggedSet, exercise: SessionExercise, meta: Meta) {
   };
 }
 
+/** Writes a session and everything in it inside a transaction: insert, or replace and restore. */
+export async function writeSession({ tx, caller, now }: Write, session: Session): Promise<void> {
+  const meta = writeMeta(caller, now);
+  const fields = sessionFields(session);
+  const exerciseRows = session.exercises.map((exercise) => exerciseColumns(exercise, session.id, meta));
+  const setRows = session.exercises.flatMap((exercise) => exercise.sets.map((set) => setColumns(set, exercise, meta)));
+  await tx
+    .insert(sessions)
+    .values({ ...fields, ...meta })
+    .onConflictDoUpdate({
+      target: [sessions.athleteId, sessions.id],
+      // Saving a deleted session brings it back: the latest write wins.
+      set: {
+        ...fields,
+        updatedAt: meta.updatedAt,
+        updatedBy: meta.updatedBy,
+        deletedAt: null,
+        rev: sql`${sessions.rev} + 1`,
+      },
+    });
+  await tx.execute(
+    sql`delete from ${sets} using ${sessionExercises}
+        where ${sets.athleteId} = ${caller.athleteId} and ${sessionExercises.athleteId} = ${caller.athleteId}
+        and ${sets.sessionExerciseId} = ${sessionExercises.id} and ${sessionExercises.sessionId} = ${session.id}`,
+  );
+  await tx
+    .delete(sessionExercises)
+    .where(and(eq(sessionExercises.athleteId, caller.athleteId), eq(sessionExercises.sessionId, session.id)));
+  if (exerciseRows.length > 0) await tx.insert(sessionExercises).values(exerciseRows);
+  if (setRows.length > 0) await tx.insert(sets).values(setRows);
+}
+
 /**
  * Creates or replaces one of the caller's sessions with everything in it, and
  * restores it if it was deleted. The payload's meta fields are ignored; the
  * server owns them.
  */
 export async function saveSession(deps: Deps, caller: Caller, session: Session): Promise<void> {
-  const meta = writeMeta(caller, new Date());
-  const fields = sessionFields(session);
-  const exerciseRows = session.exercises.map((exercise) => exerciseColumns(exercise, session.id, meta));
-  const setRows = session.exercises.flatMap((exercise) => exercise.sets.map((set) => setColumns(set, exercise, meta)));
-  await deps.db.transaction(async (tx) => {
-    await tx
-      .insert(sessions)
-      .values({ ...fields, ...meta })
-      .onConflictDoUpdate({
-        target: [sessions.athleteId, sessions.id],
-        // Saving a deleted session brings it back: the latest write wins.
-        set: {
-          ...fields,
-          updatedAt: meta.updatedAt,
-          updatedBy: meta.updatedBy,
-          deletedAt: null,
-          rev: sql`${sessions.rev} + 1`,
-        },
-      });
-    await tx.execute(
-      sql`delete from ${sets} using ${sessionExercises}
-          where ${sets.athleteId} = ${caller.athleteId} and ${sessionExercises.athleteId} = ${caller.athleteId}
-          and ${sets.sessionExerciseId} = ${sessionExercises.id} and ${sessionExercises.sessionId} = ${session.id}`,
-    );
-    await tx
-      .delete(sessionExercises)
-      .where(and(eq(sessionExercises.athleteId, caller.athleteId), eq(sessionExercises.sessionId, session.id)));
-    if (exerciseRows.length > 0) await tx.insert(sessionExercises).values(exerciseRows);
-    if (setRows.length > 0) await tx.insert(sets).values(setRows);
-  });
+  const now = deps.now();
+  await deps.db.transaction(async (tx) => writeSession({ tx, caller, now }, session));
 }
 
 /** Soft-deletes one of the caller's sessions. Returns false when the caller has no such session. */

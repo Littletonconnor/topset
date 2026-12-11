@@ -2,40 +2,50 @@
 // caller first, and reads or writes only that athlete's rows (RFC 0010, part 3).
 import type { Actor } from "@topset/schema/attribution.ts";
 import { Scope } from "@topset/schema/audit.ts";
-import type { AthleteID } from "@topset/schema/ids.ts";
+import type { AthleteID, ConnectionID } from "@topset/schema/ids.ts";
 import type { Database } from "../db/client.ts";
 
 export interface Deps {
   readonly db: Database;
-  /** The clock. Tests pin it so "this week" means the same week on every run. */
+  /** The clock. Tests pin it. */
   readonly now: () => Date;
 }
 
-/** An AI client the lifter connected, and what they let it do. */
+/** The AI connection a call came through, and what the lifter granted it. */
 export interface Connection {
-  /** "Claude". Shown in attributions and returned by get_athlete. */
+  readonly connectionId: ConnectionID;
+  /** "Claude". Used in every attribution. */
   readonly name: string;
   readonly scopes: readonly Scope[];
   readonly autoAccept: "off" | "session_adjustments";
+  /** Off: reports show in the chat only and nothing is saved. */
+  readonly saveReports: boolean;
 }
 
 export interface Caller {
   readonly athleteId: AthleteID;
   /** Written into created_by and updated_by. */
   readonly actor: Actor;
-  /** null: the lifter in the app, who may do everything. */
+  /** null for the lifter in the app, who has every scope. */
   readonly connection: Connection | null;
 }
+
+export const ALL_SCOPES: readonly Scope[] = Scope.options;
 
 /** The lifter, acting in the app. */
 export function userCaller(athleteId: AthleteID): Caller {
   return { athleteId, actor: { kind: "user", connection_id: null, name: "You" }, connection: null };
 }
 
-/** Whether the caller may use a scope. The lifter always may. */
+/** An AI, acting through one of the lifter's connections. */
+export function aiCaller(athleteId: AthleteID, connection: Connection): Caller {
+  const actor: Actor = { kind: "ai", connection_id: connection.connectionId, name: connection.name };
+  return { athleteId, actor, connection };
+}
+
 export function hasScope(caller: Caller, scope: Scope): boolean {
   return caller.connection === null || caller.connection.scopes.includes(scope);
 }
 
-/** Every scope there is, as the lifter holds them. */
-export const ALL_SCOPES: readonly Scope[] = Scope.options;
+/** The system: progression, expiry, auto-accept. */
+export const SYSTEM_ACTOR: Actor = { kind: "system", connection_id: null, name: "Topset" };

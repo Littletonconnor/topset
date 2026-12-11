@@ -2,6 +2,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import type { Program, ProgramVersion } from "@topset/schema/program.ts";
+import type { Database, Transaction } from "../db/client.ts";
 import { programs, programVersions } from "../db/programs.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { metaOf } from "./rows.ts";
@@ -14,7 +15,7 @@ export interface ActiveProgram {
   readonly version: ProgramVersion;
 }
 
-function toProgram(row: ProgramRow): Program {
+export function toProgram(row: ProgramRow): Program {
   return {
     id: row.id,
     ...metaOf(row),
@@ -28,7 +29,7 @@ function toProgram(row: ProgramRow): Program {
   };
 }
 
-function toVersion(row: VersionRow): ProgramVersion {
+export function toVersion(row: VersionRow): ProgramVersion {
   return {
     id: row.id,
     ...metaOf(row),
@@ -62,7 +63,16 @@ export async function getActiveProgram(deps: Deps, caller: Caller): Promise<Acti
 
 /** One of the caller's programs by id, with its current version. */
 export async function getProgram(deps: Deps, caller: Caller, id: ProgramID): Promise<ActiveProgram | null> {
-  const [row] = await deps.db
+  return loadProgram(deps.db, caller, id);
+}
+
+/** One of the caller's programs with its current version, or null. Drafts and ended programs too. */
+export async function loadProgram(
+  db: Database | Transaction,
+  caller: Caller,
+  id: ProgramID,
+): Promise<ActiveProgram | null> {
+  const [row] = await db
     .select()
     .from(programs)
     .innerJoin(
