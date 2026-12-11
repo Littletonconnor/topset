@@ -4,20 +4,43 @@ import SwiftUI
 /// system's prominent Liquid Glass button, tinted volt, full width and
 /// `HitTarget.primary` tall. Use it once per screen, in the bottom third.
 public struct PrimaryButton: View {
-    private let title: LocalizedStringKey
+    private let title: Text
+    private let systemImage: String?
+    private let detail: String?
     private let action: () -> Void
 
-    public init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
-        self.title = title
+    public init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
+        self.title = Text(title)
+        self.systemImage = systemImage
+        self.detail = nil
+        self.action = action
+    }
+
+    /// A title with a figure after it, as on the dock: "Log set 2 · 185 × 8".
+    public init(_ title: String, systemImage: String? = nil, detail: String?, action: @escaping () -> Void) {
+        self.title = Text(verbatim: title)
+        self.systemImage = systemImage
+        self.detail = detail
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.onAccent)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
+            HStack(spacing: Space.s2) {
+                if let systemImage {
+                    Image(systemName: systemImage).fontWeight(.bold)
+                }
+                title
+                if let detail {
+                    Text(verbatim: "·")
+                    Text(verbatim: detail).monospacedDigit()
+                }
+            }
+            .font(.topsetHeadline)
+            .foregroundStyle(Palette.onAccent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
         }
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.roundedRectangle(radius: Radius.xl))
@@ -25,11 +48,43 @@ public struct PrimaryButton: View {
     }
 }
 
+/// A plain action beside the primary one, such as "Add a note": a solid
+/// control fill, never volt.
+public struct SecondaryButton: View {
+    private let title: LocalizedStringKey
+    private let systemImage: String?
+    private let action: () -> Void
+
+    public init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.s2) {
+                if let systemImage { Image(systemName: systemImage) }
+                Text(title)
+            }
+            .font(.topsetHeadline)
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, Space.s4)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.gym)
+            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.lg))
+            .contentShape(.rect(cornerRadius: Radius.lg))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 #Preview {
     VStack {
         Spacer()
+        SecondaryButton("Add exercise", systemImage: "plus") {}
+        PrimaryButton("Log set 2", systemImage: "checkmark", detail: "185 × 8") {}
         PrimaryButton("Start workout") {}
-            .padding(Space.s4)
     }
+    .padding(Space.s4)
     .background(Palette.bg)
 }

@@ -1,0 +1,120 @@
+import Foundation
+import SwiftData
+import Training
+
+extension WorkoutLog {
+    /// Finishes a workout: drops rows that were never logged, works out each
+    /// exercise's next target and bests, and returns what the summary shows.
+    /// A workout with nothing logged is discarded instead, and returns nil.
+    public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
+        for exercise in workout.exercises {
+            for set in exercise.sets where !set.isLogged { context.delete(set) }
+            if !exercise.sets.contains(where: \.isLogged) { context.delete(exercise) }
+        }
+        let done = workout.orderedExercises.filter { $0.sets.contains(where: \.isLogged) }
+        guard !done.isEmpty else {
+            discard(workout)
+            return nil
+        }
+        workout.status = .completed
+        workout.endedAt = date
+        workout.restEndsAt = nil
+        var bests: [WorkoutResult.Best] = []
+        var nextTimes: [WorkoutResult.NextTime] = []
+        for exercise in done {
+            let outcome = progress(exercise, in: workout)
+            if let best = outcome.best {
+                bests.append(.init(exerciseID: exercise.exerciseID, name: exercise.name, best: best))
+            }
+            nextTimes.append(outcome.next)
+        }
+        let figures = WorkoutQuery.figures(of: workout)
+        let previous = WorkoutQuery.previous(named: workout.name, before: workout.startedAt, in: context)
+        commit(workout, at: date)
+        return WorkoutResult(
+            workoutID: workout.id,
+            name: workout.name,
+            startedAt: workout.startedAt,
+            figures: figures,
+            tonnageChange: WorkoutFigures.change(
+                figures.tonnageLb, from: previous.map { WorkoutQuery.figures(of: $0).tonnageLb }),
+            bests: bests,
+            nextTimes: nextTimes
+        )
+    }
+
+    /// Throws away a workout. One already sent to the server is deleted there too.
+    public func discard(_ workout: Workout) {
+        workout.status = .discarded
+        workout.restEndsAt = nil
+        Outbox.enqueue(.deleteSession, recordID: workout.id, in: context)
+        context.delete(workout)
+        save()
+    }
+
+    /// Deletes a finished workout from History.
+    public func delete(_ workout: Workout) {
+        discard(workout)
+    }
+
+    /// Runs the progression rule for one exercise and updates its stats.
+    private func progress(_ exercise: WorkoutExercise, in workout: Workout) -> (
+        best: PersonalBest?, next: WorkoutResult.NextTime
+    ) {
+        let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
+        let catalog = Catalog.exercise(exercise.exerciseID)
+        let traits =
+            catalog?.traits ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let stats =
+            ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)
+            ?? {
+                let created = ExerciseStats(
+                    exerciseID: exercise.exerciseID, name: exercise.name, performedAt: workout.startedAt)
+                context.insert(created)
+                return created
+            }()
+        let earlier = ExerciseStatsQuery.exposures(of: exercise.exerciseID, before: workout.startedAt, in: context)
+        let history =
+            [Exposure(localDate: workout.localDate, sets: logged)]
+            + earlier.map {
+                Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
+            }
+        let input = NextTargetInput(
+            rule: .double(),
+            prescription: PrescriptionInput(
+                sets: exercise.plannedSets,
+                reps: exercise.repRange,
+                rpe: exercise.rpeRange,
+                target: exercise.targetLoadLb.map { .load(lb: $0) } ?? .rpe
+            ),
+            loadingType: traits.loadingType,
+            tracking: traits.tracking,
+            history: history,
+            currentLoadLb: exercise.targetLoadLb
+        )
+        let target = nextTarget(input)
+        stats.apply(target, sets: exercise.plannedSets)
+        let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: stats.bestE1RMLb)
+        recordBest(logged, traits: traits, on: stats, at: workout.startedAt)
+        stats.name = exercise.name
+        stats.lastSets = logged.filter { $0.type != .warmup }
+        stats.lastPerformedAt = workout.startedAt
+        let next = WorkoutResult.NextTime(
+            exerciseID: exercise.exerciseID,
+            name: exercise.name,
+            loadLb: target.loadLb,
+            because: target.because,
+            decision: target.decision
+        )
+        return (best, next)
+    }
+
+    /// Keeps the exercise's best e1RM current, including the very first one.
+    private func recordBest(_ sets: [SetInput], traits: ExerciseTraits, on stats: ExerciseStats, at date: Date) {
+        guard let top = E1RM.best(sets, tracking: traits.tracking, loadingType: traits.loadingType) else { return }
+        guard top.e1rmLb > (stats.bestE1RMLb ?? 0) else { return }
+        stats.bestE1RMLb = top.e1rmLb
+        stats.bestSetText = PersonalBest.setText(sets[top.setIndex])
+        stats.bestAt = date
+    }
+}

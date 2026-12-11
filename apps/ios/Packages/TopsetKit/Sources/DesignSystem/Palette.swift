@@ -19,6 +19,11 @@ public enum Palette {
     /// Avatars and solid chips on `surface1`.
     public static let surface3 = dynamic(dark: 0x2C2C2E, light: 0xD8D8DE)
 
+    /// Secondary buttons, steppers, RPE pills and icon buttons.
+    public static let fillControl = dynamic(dark: (0xFFFFFF, 0.10), light: (0x000000, 0.06))
+    /// Pressed controls and the current set's check button.
+    public static let fillControlStrong = dynamic(dark: (0xFFFFFF, 0.14), light: (0x000000, 0.10))
+
     /// Primary text and numbers.
     public static let ink = dynamic(dark: 0xFFFFFF, light: 0x000000)
     /// Secondary text. Passes 4.5:1 on `bg` and `surface1` in both themes.
@@ -32,6 +37,9 @@ public enum Palette {
     public static let onAccent = dynamic(dark: 0x0A0A0A, light: 0x0A0A0A)
     /// Accent as text or a line; darkens to olive in light mode for 4.5:1.
     public static let accentText = dynamic(dark: 0xC8FF3D, light: 0x3F5C00)
+
+    /// Inset outline on the current set row.
+    public static let accentRing = dynamic(dark: (0xC8FF3D, 0.35), light: (0x3F5C00, 0.35))
 
     /// Readiness and status only, always next to a word.
     public static let ready = dynamic(dark: 0x34C759, light: 0x248A3D)

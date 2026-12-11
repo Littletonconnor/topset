@@ -3,12 +3,13 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The app's one window: opens the on-device database and shows the tabs.
-/// Kept here rather than in the app target so the entry point stays one line
-/// and everything it does is built and tested with the package.
+/// The app's one window: opens the on-device database, starts sync and shows
+/// the root view. Kept here rather than in the app target so the entry point
+/// stays one line and everything it does is built and tested with the package.
 public struct AppScene: Scene {
     private let container: ModelContainer
     private let version: String
+    @State private var sync: SyncService
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
@@ -20,11 +21,15 @@ public struct AppScene: Scene {
             fatalError("Could not open the Topset database: \(error)")
         }
         version = bundle.versionDescription
+        // Accounts arrive with the auth work; until then sync has no
+        // configuration and the outbox keeps every change for later.
+        _sync = State(initialValue: SyncService(container: container))
+        Catalog.warm()
     }
 
     public var body: some Scene {
         WindowGroup {
-            RootView(version: version)
+            RootView(version: version, sync: sync)
         }
         .modelContainer(container)
     }

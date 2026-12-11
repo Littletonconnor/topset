@@ -1,0 +1,67 @@
+import Contracts
+import Foundation
+import SwiftData
+import Training
+
+/// One set row. Rows are planned when an exercise is added, pre-filled with
+/// the target, and become logged sets when the check is tapped.
+@Model
+public final class WorkoutSet {
+    public enum Via: String, Codable, Sendable {
+        /// The check on the row itself.
+        case row
+        /// The Log set button in the dock.
+        case dock
+    }
+
+    /// "set_" and a ULID.
+    @Attribute(.unique) public var id: String
+    public var position: Int
+    var typeRaw: String
+    public var loadLb: Double?
+    public var reps: Int?
+    /// True RPE; nil when not rated.
+    public var rpe: Double?
+    /// When the check was tapped; nil while the row is only planned.
+    public var completedAt: Date?
+    var viaRaw: String
+    /// The pre-filled numbers, so "as planned" and "nudged" can be told apart.
+    public var plannedLoadLb: Double?
+    public var plannedReps: Int?
+    /// Edits made after logging.
+    public var editCount: Int
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var exercise: WorkoutExercise?
+
+    public init(position: Int, row: Prefill.Row) {
+        id = SetID().rawValue
+        self.position = position
+        typeRaw = row.type.rawValue
+        loadLb = row.loadLb
+        reps = row.reps
+        viaRaw = Via.row.rawValue
+        plannedLoadLb = row.loadLb
+        plannedReps = row.reps
+        editCount = 0
+        createdAt = .now
+        updatedAt = .now
+    }
+
+    public var type: SetType {
+        get { SetType(rawValue: typeRaw) ?? .working }
+        set { typeRaw = newValue.rawValue }
+    }
+
+    public var via: Via {
+        get { Via(rawValue: viaRaw) ?? .row }
+        set { viaRaw = newValue.rawValue }
+    }
+
+    public var isLogged: Bool { completedAt != nil }
+
+    /// The set as the training math reads it.
+    public var input: SetInput {
+        SetInput(type: type, loadLb: loadLb, reps: reps, rpe: rpe)
+    }
+}

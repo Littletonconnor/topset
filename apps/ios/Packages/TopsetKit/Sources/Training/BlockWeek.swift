@@ -1,0 +1,38 @@
+// A block review's "sets by week": each program week's sessions and sets,
+// done against planned. Ported from packages/training/src/block.ts.
+
+public struct BlockWeek: Codable, Hashable, Sendable {
+    public var week: Int
+    /// The week's Monday.
+    public var from: String
+    public var sessionsDone: Int
+    public var sessionsPlanned: Int
+    public var setsDone: Int
+    public var setsPlanned: Int
+    public var deload: Bool
+    public var missed: [String]
+
+    /// One row per block week that has started by `asOf`, week 1 first.
+    public static func rows(
+        block: BlockInput,
+        planned: [PlannedSessionInput],
+        sessions: [SessionInput],
+        asOf: String
+    ) -> [BlockWeek] {
+        let start = LocalDay.weekStart(block.start)
+        let last = asOf < block.end ? asOf : block.end
+        var rows: [BlockWeek] = []
+        for week in 1...max(1, block.weeks) where week <= block.weeks {
+            let from = LocalDay.adding(7 * (week - 1), to: start)
+            if from > last { break }
+            let a = Adherence(
+                planned: planned, sessions: sessions, from: from, to: LocalDay.adding(6, to: from), asOf: asOf)
+            rows.append(
+                BlockWeek(
+                    week: week, from: from, sessionsDone: a.sessionsDone, sessionsPlanned: a.sessionsPlanned,
+                    setsDone: a.setsDone, setsPlanned: a.setsPlanned, deload: block.deloadWeeks.contains(week),
+                    missed: a.missed))
+        }
+        return rows
+    }
+}

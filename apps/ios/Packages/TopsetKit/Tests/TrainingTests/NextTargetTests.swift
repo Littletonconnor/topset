@@ -1,0 +1,157 @@
+import Testing
+
+@testable import Training
+
+@Suite("Next target")
+struct NextTargetTests {
+    static let loaded = loadFixture("progression", as: Cases<Case>.self)
+    static let cases = (try? loaded.get().cases) ?? []
+
+    @Test("the shared fixture file has cases")
+    func fixtureLoads() throws {
+        #expect(try Self.loaded.get().cases.count > 20)
+    }
+
+    @Test("matches progression.json", arguments: cases)
+    func matchesFixture(_ c: Case) throws {
+        let input = try c.input.model()
+        let result = nextTarget(input)
+        #expect(result == c.expected.model(reps: input.prescription.reps))
+        #expect(result.because.count <= 80)
+    }
+
+    @Test("a long sentence is clipped to 80 characters with an ellipsis")
+    func clipping() {
+        let long = String(repeating: "word ", count: 30)
+        let clipped = clip(long)
+        #expect(clipped.count == 80)
+        #expect(clipped.hasSuffix("…"))
+    }
+}
+
+// The fixture's JSON shapes, mapped onto the Swift types.
+extension NextTargetTests {
+    struct Case: Decodable, Sendable, CustomTestStringConvertible {
+        let name: String
+        let input: Input
+        let expected: Expected
+
+        var testDescription: String { name }
+    }
+
+    struct Rule: Decodable, Sendable {
+        let kind: String
+        let missLimit: Int?
+        let missAction: ProgressionRule.MissAction?
+        let fallback: ProgressionRule.Fallback?
+    }
+
+    struct TargetJSON: Decodable, Sendable {
+        let kind: String
+        let loadLb: Double?
+        let pct: Double?
+        let addedLb: Double?
+        let seconds: Int?
+    }
+
+    struct Prescription: Decodable, Sendable {
+        let sets: Int
+        let reps: Bounds?
+        let rpe: Bounds?
+        let target: TargetJSON
+        let scheme: Scheme?
+        let stepLb: Double?
+    }
+
+    struct Exercise: Decodable, Sendable {
+        let loadingType: LoadingType
+        let tracking: Tracking
+    }
+
+    struct Input: Decodable, Sendable {
+        let rule: Rule
+        let prescription: Prescription
+        let exercise: Exercise
+        let history: [Exposure]
+        let currentLoadLb: Double?
+        let e1rmLb: Double?
+        let gym: GymInput?
+        let steps: LoadSteps?
+        let deloadNext: Deload?
+        let aiQuietDays: Int?
+        let aiName: String?
+    }
+
+    struct Expected: Decodable, Sendable {
+        let loadLb: Double?
+        let decision: NextTargetResult.Decision
+        let setsDelta: Int
+        let because: String
+        let ruleApplied: NextTargetResult.RuleApplied
+
+        func model(reps: Bounds?) -> NextTargetResult {
+            NextTargetResult(
+                loadLb: loadLb,
+                reps: reps,
+                setsDelta: setsDelta,
+                decision: decision,
+                because: because,
+                ruleApplied: ruleApplied
+            )
+        }
+    }
+
+    struct UnknownKind: Error {
+        let kind: String
+    }
+}
+
+extension NextTargetTests.Input {
+    func model() throws -> NextTargetInput {
+        NextTargetInput(
+            rule: try rule.model(),
+            prescription: PrescriptionInput(
+                sets: prescription.sets,
+                reps: prescription.reps,
+                rpe: prescription.rpe,
+                target: try prescription.target.model(),
+                scheme: prescription.scheme ?? .straight,
+                stepLb: prescription.stepLb
+            ),
+            loadingType: exercise.loadingType,
+            tracking: exercise.tracking,
+            history: history,
+            currentLoadLb: currentLoadLb,
+            e1rmLb: e1rmLb,
+            gym: gym ?? .standard,
+            steps: steps ?? .standard,
+            deloadNext: deloadNext,
+            aiQuietDays: aiQuietDays,
+            aiName: aiName
+        )
+    }
+}
+
+extension NextTargetTests.Rule {
+    func model() throws -> ProgressionRule {
+        switch kind {
+        case "double": .double(missLimit: missLimit ?? 2, missAction: missAction ?? .hold)
+        case "fixed": .fixed
+        case "ai": .ai(fallback: fallback ?? .double)
+        default: throw NextTargetTests.UnknownKind(kind: kind)
+        }
+    }
+}
+
+extension NextTargetTests.TargetJSON {
+    func model() throws -> Target {
+        switch kind {
+        case "load": .load(lb: loadLb ?? 0)
+        case "pct_e1rm": .percentOfE1RM(pct ?? 0)
+        case "rpe": .rpe
+        case "bodyweight": .bodyweight(addedLb: addedLb)
+        case "time": .time(seconds: seconds ?? 0)
+        default: throw NextTargetTests.UnknownKind(kind: kind)
+        }
+    }
+}

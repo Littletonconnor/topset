@@ -183,9 +183,12 @@ case (`pnpm new:tool` does it).
 
 ### Swift training math
 
-- [ ] 🤖 Port e1RM, volume, readiness and progression to the Training target.
-- [ ] 🤖 Run the same JSON fixtures as TypeScript (`pnpm swift:test`).
-      `check:repo` already fails on any fixture `Tests/TrainingTests` skips.
+- [x] 🤖 Port e1RM, tonnage and progression to the Training target, tested
+      against the TypeScript JSON fixtures.
+- [ ] 🤖 Port muscle-group volume and readiness.
+- [ ] 🤖 `pnpm swift:test`: the Linux-safe targets (Training, Contracts,
+      APIClient) tested on Linux inside `verify`. `check:repo` already fails
+      on any fixture `Tests/TrainingTests` skips.
 - [ ] 🤖 Contract tests: the generated Swift types decode every schema
       fixture, including `fixtures/released/`.
 
@@ -196,28 +199,32 @@ case (`pnpm new:tool` does it).
 
 ### Sign in and first run
 
-- [ ] 🤖 Sign in with Apple.
-- [ ] 🤖 Email sign-in as the fallback.
-- [ ] 🤖 Onboarding's two required answers: goal and experience.
-- [ ] 🤖 Skip straight to Home after them.
+- [x] 🤖 Sign in with Apple.
+- [x] 🤖 Email sign-in as the fallback (kept on the phone until accounts).
+- [x] 🤖 Onboarding's two required answers: goal and experience.
+- [x] 🤖 Skip straight to Home after them.
+- [ ] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
+      (developer.apple.com › Identifiers), then tell a thread to add the
+      entitlement.
 
 ### Logging
 
-- [ ] 🤖 Live workout screen: one-tap set, steppers, RPE strip.
-- [ ] 🤖 Rest timer starts on log, with haptics.
-- [ ] 🤖 Resume after the app is killed.
+- [x] 🤖 Live workout screen: one-tap set, steppers, RPE strip.
+- [x] 🤖 Rest timer starts on log, with haptics.
+- [x] 🤖 Resume after the app is killed.
 - [ ] 🤖 Log-a-set budget (≤ 50 ms) as a performance test.
 
 ### Offline sync
 
-- [ ] 🤖 Every tap writes locally first.
-- [ ] 🤖 Outbox that pushes to the API when there is signal.
+- [x] 🤖 Every tap writes locally first.
+- [x] 🤖 Outbox that pushes to the API when there is signal (waits for an
+      account; sign-in to the API comes with Supabase Auth).
 - [ ] 🤖 Lint rule: no spinners in features.
 
 ### Home, History, Exercise
 
-- [ ] 🤖 Home with today's session and Start.
-- [ ] 🤖 History calendar and past workouts.
+- [x] 🤖 Home with today's session and Start.
+- [x] 🤖 History calendar and past workouts.
 - [ ] 🤖 Exercise screen with the e1RM chart.
 
 ### Programs and proposals
