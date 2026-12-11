@@ -17,6 +17,9 @@ the AI's tools, so the two can never disagree.
   primary key, and calls `.enableRLS()` with no policies. Children point at
   their parent through `(athlete_id, id)`.
 - Parse every input with `@topset/schema` before it reaches a service.
+- A new route or MCP tool gets a case in `test/sweep-cases.ts` in the same
+  change. The sweep calls it over HTTP, parses the reply with its schema and
+  holds it to its budget in `perf-budgets.json`; it fails on anything missing.
 - Ids are typed: make them with `newId(prefix, Schema)` from
   `src/services/ids.ts`. Branded id columns use `.$type<...>()`.
 - Load related rows in one query per table (`inArray`), never one by one.

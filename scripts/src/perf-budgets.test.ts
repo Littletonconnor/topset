@@ -1,0 +1,29 @@
+import { expect, test } from "vitest";
+import { checkBudgetTests, checkBudgetsTighten, parseBudgets } from "./perf-budgets.ts";
+
+const api = { id: "mcp_read", limit: 300, platform: "api", reason: "Reads.", test: "apps/api/test/sweep.test.ts" };
+const ios = { id: "log_set", limit: 50, platform: "ios", reason: "Logging." };
+
+test("parses the budgets file and refuses a budget without a reason", () => {
+  expect(parseBudgets(JSON.stringify({ budgets: [api, ios] }))).toEqual([api, ios]);
+  expect(() => parseBudgets(JSON.stringify({ budgets: [{ ...ios, reason: "" }] }))).toThrow("log_set needs a reason");
+});
+
+test("an API budget's test must exist and look the budget up by id", () => {
+  const read = (file: string) => (file === api.test ? 'budget("mcp_read")' : "");
+  expect(checkBudgetTests([api], [api.test], read)).toEqual([]);
+  expect(checkBudgetTests([api], [], read)[0]?.message).toContain("does not exist");
+  expect(checkBudgetTests([api], [api.test], () => "")[0]?.message).toContain("never reads this budget");
+});
+
+test("an iPhone budget may wait for its test until the UI test target exists", () => {
+  expect(checkBudgetTests([ios], [], () => "")).toEqual([]);
+  const withUiTests = ["apps/ios/TopsetUITests/LaunchTests.swift"];
+  expect(checkBudgetTests([ios], withUiTests, () => "")[0]?.message).toContain("log_set names no test");
+});
+
+test("a budget may fall freely, and rise only with a new reason", () => {
+  expect(checkBudgetsTighten([api], [{ ...api, limit: 250 }])).toEqual([]);
+  expect(checkBudgetsTighten([api], [{ ...api, limit: 400 }])[0]?.message).toContain("rose from 300 to 400");
+  expect(checkBudgetsTighten([api], [{ ...api, limit: 400, reason: "Reads now join four tables." }])).toEqual([]);
+});

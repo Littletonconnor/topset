@@ -1,0 +1,107 @@
+{
+  "$comment": "Every critical path's budget (RFC 0008, part 5). A budget only moves down; raising one changes its reason in the same change. check:repo enforces both, and that each path names the test that measures it.",
+  "budgets": [
+    {
+      "id": "tap_handler",
+      "path": "Tap to visible change: main-thread work per tap",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "signpost around each tap handler",
+      "reason": "One frame at 120 Hz; Apple reports hangs from 50 to 100 ms."
+    },
+    {
+      "id": "log_set",
+      "path": "Log a set: saved, timer running, Live Activity requested",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "signpost log_set",
+      "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
+    },
+    {
+      "id": "cold_launch",
+      "path": "Cold launch to first frame",
+      "limit": 400,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "XCTApplicationLaunchMetric",
+      "reason": "Apple's launch target (WWDC 2019, Optimizing app launch)."
+    },
+    {
+      "id": "home_ready",
+      "path": "Launch to usable Home with a year of data",
+      "limit": 600,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "signpost home_ready",
+      "reason": "Starting proposal; tune once there is a real build."
+    },
+    {
+      "id": "resume_workout",
+      "path": "Resume a workout, back to the current set",
+      "limit": 150,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "UI performance test",
+      "reason": "Starting proposal; tune once there is a real build."
+    },
+    {
+      "id": "open_screen",
+      "path": "Open any screen: content in the first frame",
+      "limit": 1,
+      "unit": "frames",
+      "platform": "ios",
+      "measuredBy": "screen sweep signposts",
+      "reason": "No empty-state flash: screens read local data."
+    },
+    {
+      "id": "scroll_hitches",
+      "path": "Scrolling History and Exercise",
+      "limit": 5,
+      "unit": "ms hitching per s",
+      "platform": "ios",
+      "measuredBy": "XCTOSSignpostMetric scroll metric",
+      "reason": "Apple's boundary between good and noticeable hitching (WWDC 2020)."
+    },
+    {
+      "id": "hangs",
+      "path": "Hangs in the logging flow",
+      "limit": 250,
+      "unit": "ms, none at or over",
+      "platform": "ios",
+      "measuredBy": "MetricKit in the field",
+      "reason": "Where Apple's tools start reporting hangs."
+    },
+    {
+      "id": "sync_push",
+      "path": "Sync push: the app's writes, p95 on the server",
+      "limit": 150,
+      "unit": "ms p95",
+      "platform": "api",
+      "measuredBy": "the route and tool sweep",
+      "test": "apps/api/test/sweep.test.ts",
+      "reason": "Starting proposal; the outbox sends in the background, so this guards server cost, not feel."
+    },
+    {
+      "id": "mcp_read",
+      "path": "MCP read tools and REST reads, p95",
+      "limit": 300,
+      "unit": "ms p95",
+      "platform": "api",
+      "measuredBy": "the route and tool sweep",
+      "test": "apps/api/test/sweep.test.ts",
+      "reason": "Starting proposal; an AI makes several reads per answer."
+    },
+    {
+      "id": "mcp_write",
+      "path": "MCP write tools, p95",
+      "limit": 500,
+      "unit": "ms p95",
+      "platform": "api",
+      "measuredBy": "the route and tool sweep",
+      "test": "apps/api/test/sweep.test.ts",
+      "reason": "Starting proposal; writes also record the change log."
+    }
+  ]
+}

@@ -15,6 +15,7 @@ const TOP_FILES = new Set([
   "oxlint.config.ts",
   "package.json",
   "pnpm-lock.yaml",
+  "perf-budgets.json",
   "pnpm-workspace.yaml",
   "tsconfig.base.json",
   "turbo.json",

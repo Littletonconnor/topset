@@ -1,9 +1,9 @@
 {
   "lintOverrides": 3,
   "tests": {
-    "@topset/api": 29,
+    "@topset/api": 45,
     "@topset/schema": 65,
-    "@topset/scripts": 31,
+    "@topset/scripts": 37,
     "@topset/training": 136
   }
 }

@@ -8,6 +8,7 @@
     "check:repo": "node scripts/check-repo.ts",
     "check:agents": "node scripts/check-agents.ts",
     "check:tests": "node scripts/check-tests.ts",
+    "check:pr-body": "node scripts/check-pr-body.ts",
     "test": "turbo run test",
     "gen": "turbo run gen",
     "gen:check": "turbo run gen:check",
