@@ -13,6 +13,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { toolDefinitions } from "@topset/schema/mcp/json-schema.ts";
 import type { Caller, Deps } from "../services/caller.ts";
+import { devConnection } from "../services/connections.ts";
 import { type CallContext, mayUse } from "./calls.ts";
 import { BOUND_TOOLS } from "./tools.ts";
 
@@ -57,8 +58,26 @@ function buildServer(context: CallContext): Server {
   return server;
 }
 
-export function mcpHandler(deps: Deps) {
-  return async (request: Request, caller: Caller): Promise<Response> => {
+export interface McpOptions {
+  /** Dev sign-in reaches MCP as the lifter; run that as the "Dev" connection. Never in production. */
+  readonly devSignIn: boolean;
+}
+
+/** MCP is for AI connections: the lifter's own sign-in can't call tools, except in dev. */
+async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions): Promise<Caller | null> {
+  if (caller.connection !== null) return caller;
+  return options.devSignIn ? devConnection(deps, caller) : null;
+}
+
+export function mcpHandler(deps: Deps, options: McpOptions = { devSignIn: false }) {
+  return async (request: Request, signedIn: Caller): Promise<Response> => {
+    const caller = await connectionCaller(deps, signedIn, options);
+    if (caller === null) {
+      return Response.json(
+        { error: "forbidden", message: "Connect an AI to Topset to use its tools." },
+        { status: 403 },
+      );
+    }
     const server = buildServer({ deps, caller });
     // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });

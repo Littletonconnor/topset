@@ -2,7 +2,7 @@
 // tools are listed and callable; every mistake is a tool error with a code and
 // a fix the model can act on, never a protocol error.
 import { and, eq } from "drizzle-orm";
-import { ExerciseID } from "@topset/schema/ids.ts";
+import { ConnectionID, ExerciseID } from "@topset/schema/ids.ts";
 import { GetExerciseProgressOutput } from "@topset/schema/mcp/read-training.ts";
 import { ToolError } from "@topset/schema/mcp/envelope.ts";
 import { GetAthleteOutput } from "@topset/schema/mcp/read-plan.ts";
@@ -10,23 +10,25 @@ import { GetTrainingSummaryOutput } from "@topset/schema/mcp/read-summary.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { sessionExercises } from "../src/db/sessions.ts";
-import type { Caller } from "../src/services/caller.ts";
+import { aiConnections } from "../src/db/connections.ts";
+import { mcpHandler } from "../src/mcp/server.ts";
+import { aiCaller, userCaller } from "../src/services/caller.ts";
+import { devConnectionId } from "../src/services/connections.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { createTestDatabase, type TestDatabase } from "./database.ts";
+import { createTestDatabase, SEED_NOW, type TestDatabase } from "./database.ts";
 import { mcpAs, type ToolResult } from "./mcp-client.ts";
 
 let database: TestDatabase;
 const athleteId = seededAthleteId(1);
-const trainingOnly: Caller = {
-  athleteId,
-  actor: { kind: "ai", connection_id: null, name: "Claude" },
-  connection: { name: "Claude", scopes: ["training:read"], autoAccept: "off" },
-};
-const withHealth: Caller = {
-  ...trainingOnly,
-  connection: { name: "Claude", scopes: ["training:read", "health:read"], autoAccept: "off" },
-};
+const claude = {
+  connectionId: ConnectionID.parse("con_01JQ0000000000000000000001"),
+  name: "Claude",
+  autoAccept: "off",
+  saveReports: true,
+} as const;
+const trainingOnly = aiCaller(athleteId, { ...claude, scopes: ["training:read"] });
+const withHealth = aiCaller(athleteId, { ...claude, scopes: ["training:read", "health:read"] });
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -129,5 +131,27 @@ describe("deleted rows", () => {
     expect(sessions.structuredContent?.["sessions"]).toEqual([]);
     const summary = summaryOf(await asHealth().call("get_training_summary", { period: "last_28_days" }));
     expect(summary.lifts.map((lift) => lift.exercise.id)).not.toContain("leg-press");
+  });
+});
+
+/** A tools/list request straight to the handler. */
+const listTools = () =>
+  new Request("http://test/v1", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+  });
+
+describe("connections", () => {
+  it("refuses the lifter's own sign-in outside dev, and a revoked Dev connection, with 403", async () => {
+    const lifter = userCaller(athleteId);
+    expect((await mcpHandler(database.deps)(listTools(), lifter)).status).toBe(403);
+    const dev = mcpHandler(database.deps, { devSignIn: true });
+    expect((await dev(listTools(), lifter)).status).toBe(200);
+    await database.deps.db
+      .update(aiConnections)
+      .set({ revokedAt: SEED_NOW })
+      .where(eq(aiConnections.id, devConnectionId(lifter)));
+    expect((await dev(listTools(), lifter)).status).toBe(403);
   });
 });

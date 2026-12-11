@@ -7,13 +7,14 @@ import { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import type { Rpe } from "@topset/schema/primitives.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { userCaller } from "../src/services/caller.ts";
+import { type Caller, userCaller } from "../src/services/caller.ts";
 import { saveSession } from "../src/services/log-session.ts";
 import { newId } from "../src/services/ids.ts";
 import { completedSession, type Lift, seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { createTestDatabase, type TestDatabase } from "./database.ts";
 import { mcpAs } from "./mcp-client.ts";
+import { connectAi } from "./ai-connection.ts";
 
 const MCP_READ_P95_MS = 300;
 const CALLS = 20;
@@ -49,10 +50,14 @@ async function seedTwoYears(): Promise<void> {
   await Promise.all(sessions.map(async (session) => saveSession(database.deps, caller, session)));
 }
 
+/** The AI connection every call runs as. */
+let ai: Caller;
+
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, { id: athleteId, name: "Sam" });
   await seedTwoYears();
+  ai = await connectAi(database.deps, athleteId);
   // A live database's autovacuum analyzes after bulk writes. Without it the
   // planner still thinks the tables are empty and picks plans no user would get.
   await database.deps.db.execute(sql`analyze`);
@@ -73,7 +78,7 @@ async function p95(call: () => Promise<unknown>): Promise<number> {
   return sorted[Math.ceil(sorted.length * 0.95) - 1] ?? Number.NaN;
 }
 
-const mcp = () => mcpAs(database.deps, userCaller(athleteId));
+const mcp = () => mcpAs(database.deps, ai);
 
 describe("two years of history", () => {
   it(
