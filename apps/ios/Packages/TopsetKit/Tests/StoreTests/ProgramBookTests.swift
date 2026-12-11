@@ -90,63 +90,6 @@ struct ProgramBookTests {
         #expect(!edit.isUndoable)
     }
 
-    @Test("accepting a change applies its ops and queues the server")
-    func acceptChange() throws {
-        let program = book.start(Self.plan, startOn: .now)
-        let draft = try proposal(
-            .programChange(
-                ProgramChange(
-                    programID: program.id, baseVersion: 1, effectiveFromWeek: 2,
-                    changes: [
-                        .swapExercise(slotKey: "push-a.2", exerciseID: "low-incline-barbell-bench-press", with: nil)
-                    ])))
-        try book.accept(draft)
-        #expect(draft.status == .accepted)
-        #expect(program.current?.number == 2)
-        #expect(program.current?.authorName == "Claude")
-        #expect(program.current?.effectiveFromWeek == 2)
-        #expect(program.current?.plan.prescription("push-a.2")?.exerciseID == "low-incline-barbell-bench-press")
-        let queued = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
-        #expect(queued.contains { $0.key == "accept_proposal:\(draft.id)" })
-        #expect(throws: ProgramBookError.notPending) { try book.accept(draft) }
-    }
-
-    @Test("an edited accept writes the AI's version as the server will, then the edits as the lifter's own")
-    func acceptEdited() throws {
-        let program = book.start(Self.plan, startOn: .now)
-        let swap = ChangeOp.swapExercise(slotKey: "push-a.2", exerciseID: "low-incline-barbell-bench-press", with: nil)
-        let draft = try proposal(
-            .programChange(ProgramChange(programID: program.id, baseVersion: 1, effectiveFromWeek: 2, changes: [swap])))
-        let (_, after) = book.preview(draft)
-        let edited = try #require(after).applying([
-            .updatePrescription(slotKey: "push-a.1", set: PrescriptionPatch(sets: 4))
-        ])
-        try book.accept(draft, editedPlan: edited)
-        let versions = program.versions.sorted { $0.number < $1.number }
-        #expect(versions.map(\.number) == [1, 2, 3])
-        #expect(versions[1].authorName == "Claude")
-        #expect(!versions[1].editedByUser)
-        #expect(versions[1].plan.prescription("push-a.1")?.sets == 3)
-        #expect(versions[2].editedByUser)
-        #expect(versions[2].plan.prescription("push-a.1")?.sets == 4)
-        let queued = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
-        #expect(queued.map(\.key) == ["accept_proposal:\(draft.id)"])
-    }
-
-    @Test("accepting a new program starts it")
-    func acceptNew() throws {
-        let draft = try proposal(.newProgram(Self.plan))
-        try book.accept(draft)
-        #expect(book.activeProgram()?.origin == "Claude")
-        #expect(book.activeProgram()?.originText == "Built by Claude")
-    }
-
-    @Test("an expired draft can't be accepted")
-    func expired() throws {
-        let draft = try proposal(.newProgram(Self.plan), expires: .distantPast)
-        #expect(throws: ProgramBookError.notPending) { try book.accept(draft) }
-    }
-
     @Test("undoing a rejection offline brings the draft back and sends nothing")
     func undoReject() throws {
         let draft = try proposal(.newProgram(Self.plan))

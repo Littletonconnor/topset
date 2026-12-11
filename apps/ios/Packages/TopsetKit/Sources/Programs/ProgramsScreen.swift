@@ -20,63 +20,67 @@ public struct ProgramsScreen: View {
 
     public var body: some View {
         NavigationStack {
-            List {
-                if let current {
-                    Section {
-                        NavigationLink(value: current) { CurrentProgramRow(program: current) }
+            programList
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(Palette.bg)
+                .navigationTitle("Programs")
+                .navigationDestination(for: Program.self) { ProgramScreen(program: $0, onRoute: onRoute) }
+                .navigationDestination(for: ProgramsPath.self) { path in
+                    switch path {
+                    case .changeLog: ChangeLogScreen()
+                    }
+                }
+                .toolbar {
+                    Menu("New program", systemImage: "plus") {
+                        Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
+                        Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
+                    }
+                }
+                .sheet(item: $newProgram) { start in
+                    NewProgramSheet(start: start)
+                }
+        }
+    }
+
+    private var programList: some View {
+        List {
+            if let current {
+                Section {
+                    NavigationLink(value: current) { CurrentProgramRow(program: current) }
+                        .listRowBackground(Palette.surface1)
+                }
+            }
+            if !waiting.isEmpty {
+                Section("Waiting for you") {
+                    ForEach(waiting) { proposal in
+                        ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                             .listRowBackground(Palette.surface1)
                     }
                 }
-                if !waiting.isEmpty {
-                    Section("Waiting for you") {
-                        ForEach(waiting) { proposal in
-                            ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-                                .listRowBackground(Palette.surface1)
-                        }
+            }
+            Section("Start a new program") {
+                startRow(
+                    "Build it yourself", detail: "Pick days and exercises", systemImage: "square.and.pencil",
+                    start: .build)
+                startRow(
+                    "Ask your AI", detail: "Claude or ChatGPT builds it", systemImage: "sparkles", start: .ask)
+            }
+            if !past.isEmpty {
+                Section("Your programs") {
+                    ForEach(past) { program in
+                        NavigationLink(value: program) { PastProgramRow(program: program) }
+                            .listRowBackground(Palette.surface1)
                     }
                 }
-                Section("Start a new program") {
-                    startRow(
-                        "Build it yourself", detail: "Pick days and exercises", systemImage: "square.and.pencil",
-                        start: .build)
-                    startRow(
-                        "Ask your AI", detail: "Claude or ChatGPT builds it", systemImage: "sparkles", start: .ask)
-                }
-                if !past.isEmpty {
-                    Section("Your programs") {
-                        ForEach(past) { program in
-                            NavigationLink(value: program) { PastProgramRow(program: program) }
-                                .listRowBackground(Palette.surface1)
-                        }
-                    }
-                }
-                Section {
-                    NavigationLink(value: ProgramsPath.changeLog) {
-                        Label("Change log", systemImage: "clock.arrow.circlepath")
-                    }
-                    .listRowBackground(Palette.surface1)
-                } footer: {
-                    Text("Every version, from you or your AI. Any of them can be undone.")
-                }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .navigationTitle("Programs")
-            .navigationDestination(for: Program.self) { ProgramScreen(program: $0, onRoute: onRoute) }
-            .navigationDestination(for: ProgramsPath.self) { path in
-                switch path {
-                case .changeLog: ChangeLogScreen()
+            Section {
+                NavigationLink(value: ProgramsPath.changeLog) {
+                    Label("Change log", systemImage: "clock.arrow.circlepath")
                 }
-            }
-            .toolbar {
-                Menu("New program", systemImage: "plus") {
-                    Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
-                    Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
-                }
-            }
-            .sheet(item: $newProgram) { start in
-                NewProgramSheet(start: start)
+                .listRowBackground(Palette.surface1)
+            } footer: {
+                Text("Every version, from you or your AI. Any of them can be undone.")
             }
         }
     }

@@ -4,10 +4,17 @@ import Foundation
 /// it was; a nullable field sent as null is cleared, so those are double
 /// optionals: `nil` leaves it, `.some(nil)` clears it.
 public struct PrescriptionPatch: Hashable, Sendable {
+    /// What the patch does to the last set: makes it as many reps as possible,
+    /// or back to the prescribed reps.
+    public enum LastSet: Hashable, Sendable {
+        case asManyAsPossible
+        case prescribed
+    }
+
     public var superset: String??
     public var sets: Int?
     public var reps: WireRange??
-    public var amrapLast: Bool?
+    public var lastSet: LastSet?
     public var target: LoadTarget?
     public var rpe: WireRange??
     public var scheme: Prescription.Scheme?
@@ -35,20 +42,29 @@ public struct PrescriptionPatch: Hashable, Sendable {
     /// The prescription with this patch applied.
     public func applied(to prescription: Prescription) -> Prescription {
         var next = prescription
-        if let superset { next.superset = superset }
-        if let sets { next.sets = sets }
-        if let reps { next.reps = reps }
-        if let amrapLast { next.amrapLast = amrapLast }
-        if let target { next.target = target }
-        if let rpe { next.rpe = rpe }
-        if let scheme { next.scheme = scheme }
-        if let backoffPct { next.backoffPct = backoffPct }
-        if let restSeconds { next.restSeconds = restSeconds }
-        if let stepLb { next.stepLb = stepLb }
-        if let progression { next.progression = progression }
-        if let warmups { next.warmups = warmups }
-        if let note { next.note = note }
+        Self.set(superset, \.superset, on: &next)
+        Self.set(sets, \.sets, on: &next)
+        Self.set(reps, \.reps, on: &next)
+        Self.set(lastSet.map { $0 == .asManyAsPossible }, \.amrapLast, on: &next)
+        Self.set(target, \.target, on: &next)
+        Self.set(rpe, \.rpe, on: &next)
+        Self.set(scheme, \.scheme, on: &next)
+        Self.set(backoffPct, \.backoffPct, on: &next)
+        Self.set(restSeconds, \.restSeconds, on: &next)
+        Self.set(stepLb, \.stepLb, on: &next)
+        Self.set(progression, \.progression, on: &next)
+        Self.set(warmups, \.warmups, on: &next)
+        Self.set(note, \.note, on: &next)
         return next
+    }
+
+    /// Writes a field the patch names; a field it leaves out (`nil`) stays.
+    private static func set<Value>(
+        _ value: Value?,
+        _ field: WritableKeyPath<Prescription, Value>,
+        on prescription: inout Prescription
+    ) {
+        if let value { prescription[keyPath: field] = value }
     }
 }
 

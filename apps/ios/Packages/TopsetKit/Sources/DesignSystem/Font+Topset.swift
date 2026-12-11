@@ -14,6 +14,8 @@ extension Font {
     /// Short uppercase labels such as SET, LB, REST. Pair with
     /// `.textCase(.uppercase)` and `.tracking(0.96)` (0.08 em at 12 pt).
     public static let topsetLabel = Font.system(.caption, weight: .bold)
+    /// The smallest label, such as the phase under a week number. Scales with Dynamic Type.
+    public static let topsetMicro = Font.system(.caption2, weight: .bold)
     /// The "topset" wordmark beside the Stack mark. A fixed size: it is a
     /// logo, not text that reflows. Pair with `.tracking(-1.2)`.
     public static let topsetWordmark = Font.system(size: 24, weight: .heavy)

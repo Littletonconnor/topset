@@ -22,30 +22,9 @@ public struct ExerciseScreen: View {
     @State private var history: ExerciseHistory?
     @State private var metric: ExerciseHistory.Metric = .e1rm
     @State private var period: Period = .sixMonths
-    @State private var selected: Date?
 
     public init(exerciseID: String) {
         self.exerciseID = exerciseID
-    }
-
-    /// How far back the chart looks.
-    enum Period: String, CaseIterable, Identifiable {
-        case threeMonths = "3M"
-        case sixMonths = "6M"
-        case year = "1Y"
-        var id: String { rawValue }
-
-        var months: Int {
-            switch self {
-            case .threeMonths: 3
-            case .sixMonths: 6
-            case .year: 12
-            }
-        }
-
-        func start(from now: Date = .now) -> Date {
-            Calendar.current.date(byAdding: .month, value: -months, to: now) ?? now
-        }
     }
 
     public var body: some View {
@@ -59,7 +38,7 @@ public struct ExerciseScreen: View {
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
                         headline(history)
-                        chart(history)
+                        ExerciseChart(history: history, metric: $metric, period: $period)
                         repMaxes(history)
                         sessions(history)
                     }
@@ -129,70 +108,6 @@ public struct ExerciseScreen: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func chart(_ history: ExerciseHistory) -> some View {
-        let points = history.points(metric, since: period.start())
-        let picked = selected.flatMap { date in
-            points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
-        }
-        return VStack(alignment: .leading, spacing: Space.s3) {
-            Picker("Chart", selection: $metric) {
-                Text("Est. 1RM").tag(ExerciseHistory.Metric.e1rm)
-                Text("Top set").tag(ExerciseHistory.Metric.topSet)
-                Text("Tonnage").tag(ExerciseHistory.Metric.tonnage)
-            }
-            .pickerStyle(.segmented)
-            Chart {
-                ForEach(points) { point in
-                    LineMark(x: .value("Date", point.date), y: .value(axisLabel, point.value))
-                        .foregroundStyle(Palette.accentText)
-                        .interpolationMethod(.monotone)
-                    PointMark(x: .value("Date", point.date), y: .value(axisLabel, point.value))
-                        .foregroundStyle(Palette.accentText)
-                        .symbolSize(points.count > 30 ? 0 : 24)
-                }
-                if let picked {
-                    RuleMark(x: .value("Date", picked.date))
-                        .foregroundStyle(Palette.ink3)
-                        .annotation(position: .top, overflowResolution: .init(x: .fit, y: .disabled)) {
-                            VStack(spacing: 0) {
-                                Text(verbatim: "\(poundsText(picked.value.rounded())) lb")
-                                    .font(.topsetFootnote.weight(.bold)).monospacedDigit()
-                                Text(verbatim: picked.date.formatted(.dateTime.day().month(.abbreviated)))
-                                    .font(.caption2)
-                            }
-                            .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, Space.s2).padding(.vertical, Space.s1)
-                            .background(Palette.surface2, in: .rect(cornerRadius: Radius.sm))
-                        }
-                }
-            }
-            .chartXSelection(value: $selected)
-            .chartYScale(domain: .automatic(includesZero: false))
-            .frame(height: 200)
-            .overlay {
-                if points.count < 2 {
-                    Text("Two sessions in this window draw a line.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-            .sensoryFeedback(.selection, trigger: picked?.date)
-            Picker("Period", selection: $period) {
-                ForEach(Period.allCases) { Text(verbatim: $0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-        }
-        .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-    }
-
-    private var axisLabel: String {
-        switch metric {
-        case .e1rm: "Est. 1RM"
-        case .topSet: "Top set"
-        case .tonnage: "Tonnage"
-        }
     }
 
     private func repMaxes(_ history: ExerciseHistory) -> some View {

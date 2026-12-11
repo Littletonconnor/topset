@@ -8,7 +8,7 @@ import Training
 struct ExerciseHistoryTests {
     let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
 
-    func day(_ n: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(n) * 86_400) }
+    func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
 
     func set(_ load: Double, _ reps: Int, rpe: Double? = nil, warmup: Bool = false) -> SetInput {
         SetInput(type: warmup ? .warmup : .working, loadLb: load, reps: reps, rpe: rpe)

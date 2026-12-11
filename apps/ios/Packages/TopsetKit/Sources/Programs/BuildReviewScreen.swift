@@ -18,25 +18,7 @@ struct BuildReviewScreen: View {
     var body: some View {
         let plan = draft.plan
         List {
-            Section {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: plan.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-                    Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                .listRowBackground(Color.clear)
-                WeekChips(weeks: plan.weeks, current: nil, deload: plan.deload, selected: $week)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                HStack(spacing: Space.s2) {
-                    StatTile("Sessions", value: "\(plan.days.count * plan.weeks)")
-                    StatTile("Sets a week", value: "\(plan.days.reduce(0) { $0 + PlanText.sets(in: $1) })")
-                    StatTile("Per session", value: "~\(averageMinutes)", unit: "min")
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            } header: {
-                StepHeader(step: 3, title: "Review")
-            }
+            overviewSection
             Section("Days") {
                 ForEach(plan.days) { day in
                     DayRow(day: day).listRowBackground(Palette.surface1)
@@ -72,6 +54,29 @@ struct BuildReviewScreen: View {
                 .disabled(!draft.isComplete)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+        }
+    }
+
+    private var overviewSection: some View {
+        let plan = draft.plan
+        return Section {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: plan.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
+                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+            .listRowBackground(Color.clear)
+            WeekChips(weeks: plan.weeks, current: nil, deload: plan.deload, selected: $week)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            HStack(spacing: Space.s2) {
+                StatTile("Sessions", value: "\(plan.days.count * plan.weeks)")
+                StatTile("Sets a week", value: "\(plan.days.reduce(0) { $0 + PlanText.sets(in: $1) })")
+                StatTile("Per session", value: "~\(averageMinutes)", unit: "min")
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        } header: {
+            StepHeader(step: 3, title: "Review")
         }
     }
 

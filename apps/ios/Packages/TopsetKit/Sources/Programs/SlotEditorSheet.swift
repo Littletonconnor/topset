@@ -27,49 +27,9 @@ struct SlotEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Stepper(value: $draft.sets, in: 1...10) {
-                        LabeledContent("Sets", value: "\(draft.sets)")
-                    }
-                    if draft.reps != nil {
-                        Stepper(value: repsMin, in: 1...30) {
-                            LabeledContent("Reps from", value: decimalText(draft.reps?.min ?? 0))
-                        }
-                        Stepper(value: repsMax, in: 1...30) {
-                            LabeledContent("Reps to", value: decimalText(draft.reps?.max ?? 0))
-                        }
-                    }
-                } header: {
-                    Text("Prescription")
-                } footer: {
-                    if draft.reps != nil {
-                        Text("A range: add weight when every set reaches the top.")
-                    }
-                }
-                Section {
-                    Toggle("Set a starting weight", isOn: hasLoad)
-                    if case .load(let lb) = draft.target {
-                        Stepper(value: load, in: 0...1500, step: step) {
-                            LabeledContent("Weight", value: "\(poundsText(lb)) lb")
-                        }
-                    }
-                } footer: {
-                    Text(loadFooter)
-                }
-                Section {
-                    Stepper(value: rest, in: 15...600, step: 15) {
-                        LabeledContent("Rest", value: PlanText.rest(rest.wrappedValue))
-                    }
-                    Picker("Target effort (RPE)", selection: rpe) {
-                        Text("Off").tag(Double?.none)
-                        ForEach([7.0, 8.0, 9.0], id: \.self) { Text(verbatim: decimalText($0)).tag(Double?.some($0)) }
-                    }
-                    .pickerStyle(.segmented)
-                } header: {
-                    Text("Rest and effort")
-                } footer: {
-                    Text("RPE 8 means about 2 reps left in the tank.")
-                }
+                prescriptionSection
+                loadSection
+                restSection
                 if draft != original {
                     Section {
                         Text(verbatim: "Was \(PlanText.line(original)). Changes show in the review before you save.")
@@ -95,6 +55,58 @@ struct SlotEditorSheet: View {
             .sensoryFeedback(.selection, trigger: draft)
         }
         .presentationDetents([.large])
+    }
+
+    private var prescriptionSection: some View {
+        Section {
+            Stepper(value: $draft.sets, in: 1...10) {
+                LabeledContent("Sets", value: "\(draft.sets)")
+            }
+            if draft.reps != nil {
+                Stepper(value: repsMin, in: 1...30) {
+                    LabeledContent("Reps from", value: decimalText(draft.reps?.min ?? 0))
+                }
+                Stepper(value: repsMax, in: 1...30) {
+                    LabeledContent("Reps to", value: decimalText(draft.reps?.max ?? 0))
+                }
+            }
+        } header: {
+            Text("Prescription")
+        } footer: {
+            if draft.reps != nil {
+                Text("A range: add weight when every set reaches the top.")
+            }
+        }
+    }
+
+    private var loadSection: some View {
+        Section {
+            Toggle("Set a starting weight", isOn: hasLoad)
+            if case .load(let lb) = draft.target {
+                Stepper(value: load, in: 0...1500, step: step) {
+                    LabeledContent("Weight", value: "\(poundsText(lb)) lb")
+                }
+            }
+        } footer: {
+            Text(loadFooter)
+        }
+    }
+
+    private var restSection: some View {
+        Section {
+            Stepper(value: rest, in: 15...600, step: 15) {
+                LabeledContent("Rest", value: PlanText.rest(rest.wrappedValue))
+            }
+            Picker("Target effort (RPE)", selection: rpe) {
+                Text("Off").tag(Double?.none)
+                ForEach([7.0, 8.0, 9.0], id: \.self) { Text(verbatim: decimalText($0)).tag(Double?.some($0)) }
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("Rest and effort")
+        } footer: {
+            Text("RPE 8 means about 2 reps left in the tank.")
+        }
     }
 
     private var loadFooter: String {

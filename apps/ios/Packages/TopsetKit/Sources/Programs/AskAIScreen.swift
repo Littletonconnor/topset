@@ -16,43 +16,8 @@ struct AskAIScreen: View {
 
     var body: some View {
         List {
-            Section {
-                step(
-                    1, "Ask in Claude or ChatGPT",
-                    "Use the prompt below, or say it your own way. Mention your goal, days and any injuries.")
-                step(
-                    2, "It reads your history",
-                    "Through its Topset connection it sees your past workouts, bests and RPE. Nothing else.")
-                step(
-                    3, "A draft shows up here",
-                    "Review the whole plan, edit anything, then accept. Until then nothing changes.")
-            } header: {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Have your AI build it").font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-                    Text(
-                        "There's no chatbot in this app. You talk to the AI you already use, and it builds the program here."
-                    )
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
-                }
-                .padding(.bottom, Space.s2)
-                .listRowInsets(EdgeInsets())
-            }
-            Section {
-                Text(verbatim: "“\(prompt)”")
-                    .font(.topsetBody)
-                    .foregroundStyle(Palette.ink)
-                    .textSelection(.enabled)
-                    .listRowBackground(Palette.surface1)
-                Button("Copy prompt", systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = prompt
-                    copied += 1
-                }
-                .listRowBackground(Palette.surface1)
-            } header: {
-                Text("Suggested prompt")
-            } footer: {
-                Text("Your AI needs its Topset connection to read your history.")
-            }
+            stepsSection
+            promptSection
             Section {
                 Button("Open ChatGPT", systemImage: "arrow.up.forward.app") { open("https://chatgpt.com/?q=") }
                     .listRowBackground(Palette.surface1)
@@ -68,6 +33,49 @@ struct AskAIScreen: View {
             PrimaryButton("Open Claude", systemImage: "arrow.up.forward.app") { open("https://claude.ai/new?q=") }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+        }
+    }
+
+    private var stepsSection: some View {
+        Section {
+            step(
+                1, "Ask in Claude or ChatGPT",
+                "Use the prompt below, or say it your own way. Mention your goal, days and any injuries.")
+            step(
+                2, "It reads your history",
+                "Through its Topset connection it sees your past workouts, bests and RPE. Nothing else.")
+            step(
+                3, "A draft shows up here",
+                "Review the whole plan, edit anything, then accept. Until then nothing changes.")
+        } header: {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("Have your AI build it").font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
+                Text(
+                    "There's no chatbot in this app. You talk to the AI you already use, and it builds the program here."
+                )
+                .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
+            }
+            .padding(.bottom, Space.s2)
+            .listRowInsets(EdgeInsets())
+        }
+    }
+
+    private var promptSection: some View {
+        Section {
+            Text(verbatim: "“\(prompt)”")
+                .font(.topsetBody)
+                .foregroundStyle(Palette.ink)
+                .textSelection(.enabled)
+                .listRowBackground(Palette.surface1)
+            Button("Copy prompt", systemImage: "doc.on.doc") {
+                UIPasteboard.general.string = prompt
+                copied += 1
+            }
+            .listRowBackground(Palette.surface1)
+        } header: {
+            Text("Suggested prompt")
+        } footer: {
+            Text("Your AI needs its Topset connection to read your history.")
         }
     }
 

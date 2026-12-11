@@ -158,6 +158,9 @@ custom_rules:
     name: "Pounds only"
     regex: "\"[^\"\\n]*\\b(kg|kgs|kilograms?)\\b[^\"\\n]*\""
     match_kinds: [string]
+    # Tests are never shown to anyone, and some assert that no metric unit appears.
+    excluded:
+      - "apps/ios/Packages/TopsetKit/Tests/"
     message: "Topset is pounds only. Write lb, never kg, in anything a user reads."
     severity: error
   network_only_in_store:

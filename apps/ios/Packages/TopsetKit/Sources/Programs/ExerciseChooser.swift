@@ -32,52 +32,58 @@ struct ExerciseChooser: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if case .swap(let replacing) = mode, query.isEmpty {
-                    Section("Replacing") {
-                        SlotRow(prescription: replacing).listRowBackground(Palette.surface1)
+            exerciseList
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(Palette.bg)
+                .searchable(
+                    text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text(verbatim: "Search \(Self.plannable.count) exercises")
+                )
+                .navigationTitle(isAdding ? "Add exercise" : "Swap exercise")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
                     }
                 }
-                if query.isEmpty, !suggestions.isEmpty {
-                    Section("Works the same muscles") { ForEach(suggestions) { row($0) } }
-                }
-                if query.isEmpty, !recent.isEmpty {
-                    Section("Recent") { ForEach(recent) { row($0) } }
-                }
-                Section(query.isEmpty ? "All exercises" : "Results") {
-                    ForEach(Catalog.search(query, in: Self.plannable)) { row($0) }
-                }
-                Section {
-                    EmptyView()
-                } footer: {
-                    Text("Custom exercises are coming. For now, pick the closest one.")
-                }
-            }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .searchable(
-                text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                prompt: Text(verbatim: "Search \(Self.plannable.count) exercises")
-            )
-            .navigationTitle(isAdding ? "Add exercise" : "Swap exercise")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
-            .safeAreaBar(edge: .bottom) {
-                if isAdding, !picked.isEmpty {
-                    PrimaryButton(picked.count == 1 ? "Add 1 exercise" : "Add \(picked.count) exercises", detail: nil) {
-                        onPick(picked)
-                        dismiss()
+                .safeAreaBar(edge: .bottom) {
+                    if isAdding, !picked.isEmpty {
+                        PrimaryButton(
+                            picked.count == 1 ? "Add 1 exercise" : "Add \(picked.count) exercises", detail: nil
+                        ) {
+                            onPick(picked)
+                            dismiss()
+                        }
+                        .padding(.horizontal, Space.s4)
+                        .padding(.bottom, Space.s2)
                     }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s2)
+                }
+                .sensoryFeedback(.selection, trigger: picked.count)
+        }
+    }
+
+    private var exerciseList: some View {
+        List {
+            if case .swap(let replacing) = mode, query.isEmpty {
+                Section("Replacing") {
+                    SlotRow(prescription: replacing).listRowBackground(Palette.surface1)
                 }
             }
-            .sensoryFeedback(.selection, trigger: picked.count)
+            if query.isEmpty, !suggestions.isEmpty {
+                Section("Works the same muscles") { ForEach(suggestions) { row($0) } }
+            }
+            if query.isEmpty, !recent.isEmpty {
+                Section("Recent") { ForEach(recent) { row($0) } }
+            }
+            Section(query.isEmpty ? "All exercises" : "Results") {
+                ForEach(Catalog.search(query, in: Self.plannable)) { row($0) }
+            }
+            Section {
+                EmptyView()
+            } footer: {
+                Text("Custom exercises are coming. For now, pick the closest one.")
+            }
         }
     }
 

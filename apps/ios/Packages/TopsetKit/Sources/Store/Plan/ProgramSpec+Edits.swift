@@ -34,6 +34,16 @@ extension ProgramSpec {
 
     public mutating func apply(_ op: ChangeOp) throws(PlanEditError) {
         switch op {
+        case .swapExercise, .updatePrescription, .addExercise, .removeExercise, .reorder:
+            try applyToExercises(op)
+        case .updateDay, .addDay, .removeDay, .setDeload, .setWeeks, .setProgression:
+            try applyToDays(op)
+        }
+    }
+
+    /// The ops that change the exercises inside one day.
+    private mutating func applyToExercises(_ op: ChangeOp) throws(PlanEditError) {
+        switch op {
         case .swapExercise(let slotKey, let exerciseID, let with):
             let at = try slot(slotKey)
             var prescription = days[at.day].prescriptions[at.slot]
@@ -68,6 +78,14 @@ extension ProgramSpec {
                 throw .reorderMismatch(dayKey)
             }
             days[dayIndex].prescriptions = slotKeys.compactMap { key in current.first { $0.slotKey == key } }
+        case .updateDay, .addDay, .removeDay, .setDeload, .setWeeks, .setProgression:
+            try applyToDays(op)
+        }
+    }
+
+    /// The ops that change the days or the program as a whole.
+    private mutating func applyToDays(_ op: ChangeOp) throws(PlanEditError) {
+        switch op {
         case .updateDay(let dayKey, let name, let weekday):
             let dayIndex = try day(dayKey)
             if let name { days[dayIndex].name = name }
@@ -86,6 +104,8 @@ extension ProgramSpec {
             self.weeks = weeks
         case .setProgression(let progression):
             self.progression = progression
+        case .swapExercise, .updatePrescription, .addExercise, .removeExercise, .reorder:
+            try applyToExercises(op)
         }
     }
 

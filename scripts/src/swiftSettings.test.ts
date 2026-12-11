@@ -23,10 +23,8 @@ test("a missing upcoming feature is named", () => {
 });
 
 test("a UI target without the main-actor default fails, even with resources before its settings", () => {
-  const broken = manifest.replace(
-    /(\.target\(name: "Home", dependencies: \[[^\]]*\]), swiftSettings: uiSettings\)/,
-    "$1)",
-  );
+  const broken = manifest.replace(/(name: "Home", dependencies: \[[^\]]*\]),\s*swiftSettings: uiSettings/, "$1");
+  expect(broken).not.toBe(manifest);
   expect(checkSwiftSettings(broken).map((problem) => problem.message)).toEqual([
     "Home is a UI target; give it `swiftSettings: uiSettings` so it defaults to the main actor.",
   ]);

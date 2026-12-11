@@ -32,42 +32,8 @@ struct DayEditorScreen: View {
 
     private func content(_ day: ProgramDay) -> some View {
         List {
-            Section {
-                TextField("Name", text: name)
-                Picker("Day", selection: weekday) {
-                    Text("Any day").tag(Weekday?.none)
-                    ForEach(Weekday.allCases, id: \.self) { Text(verbatim: $0.name).tag(Weekday?.some($0)) }
-                }
-            } header: {
-                SectionLabel(verbatim: day.weekday?.name ?? "Any day", accent: true)
-            }
-            Section {
-                ForEach(day.prescriptions) { prescription in
-                    SlotRow(prescription: prescription, pairedWith: partner(of: prescription, in: day))
-                        .contentShape(.rect)
-                        .onTapGesture { if !reordering { editing = prescription } }
-                        .onLongPressGesture(minimumDuration: 0.4) {
-                            guard !reordering else { return }
-                            held += 1
-                            options = prescription
-                        }
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityAction(named: "Options") { options = prescription }
-                        .listRowBackground(Palette.surface1)
-                }
-                .onMove { draft.move(in: dayKey, from: $0, to: $1) }
-                if !reordering, day.prescriptions.count < 15 {
-                    Button("Add exercise", systemImage: "plus") { adding = true }
-                        .foregroundStyle(Palette.accentText)
-                        .listRowBackground(Palette.surface1)
-                }
-            } header: {
-                Text(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
-            } footer: {
-                Text(
-                    "Long-press an exercise to edit, swap, reorder or delete it. Warm-up sets are suggested when you start, not planned here."
-                )
-            }
+            nameSection(day)
+            exercisesSection(day)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -108,6 +74,48 @@ struct DayEditorScreen: View {
         }
         .sheet(isPresented: $adding) {
             ExerciseChooser(mode: .add, suggestions: []) { draft.add($0, to: dayKey) }
+        }
+    }
+
+    private func nameSection(_ day: ProgramDay) -> some View {
+        Section {
+            TextField("Name", text: name)
+            Picker("Day", selection: weekday) {
+                Text("Any day").tag(Weekday?.none)
+                ForEach(Weekday.allCases, id: \.self) { Text(verbatim: $0.name).tag(Weekday?.some($0)) }
+            }
+        } header: {
+            SectionLabel(verbatim: day.weekday?.name ?? "Any day", accent: true)
+        }
+    }
+
+    private func exercisesSection(_ day: ProgramDay) -> some View {
+        Section {
+            ForEach(day.prescriptions) { prescription in
+                SlotRow(prescription: prescription, pairedWith: partner(of: prescription, in: day))
+                    .contentShape(.rect)
+                    .onTapGesture { if !reordering { editing = prescription } }
+                    .onLongPressGesture(minimumDuration: 0.4) {
+                        guard !reordering else { return }
+                        held += 1
+                        options = prescription
+                    }
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction(named: "Options") { options = prescription }
+                    .listRowBackground(Palette.surface1)
+            }
+            .onMove { draft.move(in: dayKey, from: $0, to: $1) }
+            if !reordering, day.prescriptions.count < 15 {
+                Button("Add exercise", systemImage: "plus") { adding = true }
+                    .foregroundStyle(Palette.accentText)
+                    .listRowBackground(Palette.surface1)
+            }
+        } header: {
+            Text(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
+        } footer: {
+            Text(
+                "Long-press an exercise to edit, swap, reorder or delete it. Warm-up sets are suggested when you start, not planned here."
+            )
         }
     }
 
