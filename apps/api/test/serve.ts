@@ -12,7 +12,12 @@ export interface Served {
 }
 
 export async function serveApp(deps: Deps): Promise<Served> {
-  const app = createHttpApp({ deps, authMode: "dev", logger: silentLogger, mcp: mcpHandler(deps) });
+  const app = createHttpApp({
+    deps,
+    authMode: "dev",
+    logger: silentLogger,
+    mcp: mcpHandler(deps, { devSignIn: true }),
+  });
   return new Promise((resolve) => {
     const server = serve({ fetch: app.fetch, port: 0, hostname: "127.0.0.1" }, (info: AddressInfo) => {
       resolve({

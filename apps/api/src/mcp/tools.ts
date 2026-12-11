@@ -12,6 +12,7 @@ import { readinessReport } from "../services/readiness.ts";
 import { sessionHistory } from "../services/session-history.ts";
 import { summarizeTraining } from "../services/training-summary.ts";
 import { bind, type BoundTool } from "./calls.ts";
+import { WRITE_TOOLS } from "./write-tools.ts";
 
 const tools: BoundTool[] = [
   bind({ name: "get_athlete", input: plan.GetAthleteInput, output: plan.GetAthleteOutput }, async ({ deps, caller }) =>
@@ -51,4 +52,6 @@ const tools: BoundTool[] = [
   ),
 ];
 
-export const BOUND_TOOLS: ReadonlyMap<string, BoundTool> = new Map(tools.map((tool) => [tool.contract.name, tool]));
+export const BOUND_TOOLS: ReadonlyMap<string, BoundTool> = new Map(
+  [...tools, ...WRITE_TOOLS].map((tool) => [tool.contract.name, tool]),
+);
