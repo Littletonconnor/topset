@@ -1,0 +1,130 @@
+{
+  "status": "saved",
+  "change_id": "chg_01JEBA7K3M9Q2X5V8C4N6R1T0J",
+  "app_link": "topset://reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H",
+  "message": "Saved to Topset. Connor sees it on Home.",
+  "warnings": [],
+  "report": {
+    "id": "rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H",
+    "kind": "weekly",
+    "title": "Week 1 of 8",
+    "period": {
+      "from": "2026-12-07",
+      "to": "2026-12-13"
+    }
+  },
+  "figures": {
+    "program": "Full Body Base",
+    "author": "ChatGPT",
+    "tiles": [
+      {
+        "label": "Sessions",
+        "value": "2",
+        "suffix": "of 3",
+        "detail": "1 missed"
+      },
+      {
+        "label": "Sets",
+        "value": "31",
+        "suffix": "of 45",
+        "detail": "69%"
+      },
+      {
+        "label": "Tonnage",
+        "value": "28.6k",
+        "suffix": "lb",
+        "detail": "first week"
+      },
+      {
+        "label": "Bests",
+        "value": "0",
+        "suffix": null,
+        "detail": "none yet"
+      }
+    ],
+    "lifts": [
+      {
+        "exercise": {
+          "id": "back-squat",
+          "name": "Back Squat"
+        },
+        "flag": null,
+        "top_set": "225 × 5 @ 7",
+        "e1rm_lb": 262,
+        "change_lb": null,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 262
+          }
+        ],
+        "exposures": 2,
+        "block": null
+      },
+      {
+        "exercise": {
+          "id": "barbell-bench-press",
+          "name": "Bench Press"
+        },
+        "flag": null,
+        "top_set": "155 × 6 @ 8",
+        "e1rm_lb": 186,
+        "change_lb": null,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-12-07",
+            "e1rm_lb": 186
+          }
+        ],
+        "exposures": 1,
+        "block": null
+      }
+    ],
+    "volume": {
+      "compare_label": null,
+      "per_week": false,
+      "groups": [
+        {
+          "label": "Chest",
+          "sets": 6,
+          "target_min": 10,
+          "target_max": 14,
+          "prior": null,
+          "flag": "under"
+        },
+        {
+          "label": "Back",
+          "sets": 7,
+          "target_min": 10,
+          "target_max": 16,
+          "prior": null,
+          "flag": "under"
+        },
+        {
+          "label": "Quads",
+          "sets": 8,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": null,
+          "flag": "low"
+        },
+        {
+          "label": "Hamstrings",
+          "sets": 4,
+          "target_min": 6,
+          "target_max": 12,
+          "prior": null,
+          "flag": "under"
+        }
+      ]
+    },
+    "recovery": null,
+    "weeks": null,
+    "proposal": null,
+    "caveats": [
+      "Recovery is hidden: Topset has 9 days of readiness data and needs 14.",
+      "Hard set targets are typical ranges, not rules."
+    ]
+  },
+  "note_id": "not_01JEBA7K3M9Q2X5V8C4N6R1T0K"
+}

@@ -4,6 +4,7 @@
   "ignorePatterns": [
     "apps/api/db/migrations/**",
     "packages/catalog/exercises.json",
+    "packages/report-app/report.html",
     "packages/schema/openapi.json",
     "packages/schema/mcp-tools.json",
     "packages/training/fixtures/*.json",

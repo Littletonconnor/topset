@@ -19,7 +19,7 @@ const TOP_FILES = new Set([
   "turbo.json",
 ]);
 const APPS = new Set(["api", "ios"]);
-const PACKAGES = new Set(["catalog", "schema", "tokens", "training"]);
+const PACKAGES = new Set(["catalog", "report-app", "schema", "tokens", "training"]);
 const API_LAYERS = new Set(["config", "db", "http", "mcp", "services"]);
 const CATCH_ALL = /^(utils?|helpers?|common|misc|shared|core|extensions?)$/i;
 const SWIFT_HOMES = [
@@ -36,7 +36,8 @@ function topLevel(file: string): string | null {
   if (!TOP_FOLDERS.has(first)) return `Top-level folders are ${[...TOP_FOLDERS].join(", ")}. Move it into one.`;
   const [second = ""] = rest;
   if (first === "apps" && !APPS.has(second)) return "apps/ holds ios/ and api/ only.";
-  if (first === "packages" && !PACKAGES.has(second)) return "packages/ holds schema, training, catalog and tokens.";
+  if (first === "packages" && !PACKAGES.has(second))
+    return "packages/ holds schema, training, catalog, tokens and report-app.";
   return null;
 }
 

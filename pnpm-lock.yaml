@@ -29,6 +29,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@topset/report-app':
+        specifier: workspace:*
+        version: link:../../packages/report-app
       '@topset/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -64,6 +67,31 @@ importers:
   apps/ios: {}
 
   packages/catalog: {}
+
+  packages/report-app:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@topset/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      oxlint:
+        specifier: 1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/schema:
     dependencies:

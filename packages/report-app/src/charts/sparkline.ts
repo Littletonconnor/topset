@@ -1,0 +1,89 @@
+// e1RM sparkline: best e1RM each week, oldest first. The reported week is the
+// last point, drawn in accent; every other mark is ink. Under 3 exposures it
+// draws dots only, because a line through one or two sessions implies a trend
+// that is not there.
+import type { Lift } from "../figures.ts";
+import { wholeLb } from "../format.ts";
+import { coord, html, type Html } from "../html.ts";
+
+const WIDTH = 220;
+const HEIGHT = 40;
+const LEFT = 5;
+const RIGHT = WIDTH - 40;
+const TOP = 8;
+const BOTTOM = HEIGHT - 8;
+export const MIN_EXPOSURES_FOR_TREND = 3;
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+  readonly lb: number;
+}
+
+function points(weeks: Lift["e1rm_by_week"]): Point[] {
+  const values = weeks.flatMap((week) => (week.e1rm_lb === null ? [] : [week.e1rm_lb]));
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const span = high - low;
+  const step = weeks.length > 1 ? (RIGHT - LEFT) / (weeks.length - 1) : 0;
+  return weeks.flatMap((week, index) => {
+    if (week.e1rm_lb === null) return [];
+    const y = span === 0 ? (TOP + BOTTOM) / 2 : BOTTOM - ((week.e1rm_lb - low) / span) * (BOTTOM - TOP);
+    return [{ x: weeks.length > 1 ? LEFT + step * index : RIGHT, y, lb: week.e1rm_lb }];
+  });
+}
+
+function label(lift: Lift, locale: string): string {
+  const values = lift.e1rm_by_week.map((week) =>
+    week.e1rm_lb === null ? "no session" : wholeLb(week.e1rm_lb, locale),
+  );
+  const weeks = lift.e1rm_by_week.length;
+  const span = weeks > 1 ? `by week, last ${weeks} weeks` : "this week";
+  return `${lift.exercise.name}, best e1RM ${span}: ${values.join(", ")} lb`;
+}
+
+export function hasTrend(lift: Lift): boolean {
+  const known = lift.e1rm_by_week.filter((week) => week.e1rm_lb !== null).length;
+  return lift.exposures >= MIN_EXPOSURES_FOR_TREND && known >= 2;
+}
+
+function line(all: readonly Point[]): Html {
+  const path = all.map((point) => `${coord(point.x)},${coord(point.y)}`).join(" ");
+  const last = all.at(-1);
+  const before = all.at(-2);
+  const tail =
+    last !== undefined && before !== undefined
+      ? html`<line
+          class="spark-now"
+          x1="${coord(before.x)}"
+          y1="${coord(before.y)}"
+          x2="${coord(last.x)}"
+          y2="${coord(last.y)}"
+        />`
+      : null;
+  return html`<polyline class="spark-line" points="${path}" />${tail}`;
+}
+
+export function sparkline(lift: Lift, locale: string): Html {
+  const all = points(lift.e1rm_by_week);
+  const last = all.at(-1);
+  const lastIsReported = lift.e1rm_by_week.at(-1)?.e1rm_lb !== null;
+  const dots = all.map((point, index) => {
+    const now = lastIsReported && index === all.length - 1;
+    return html`<circle
+      class="${now ? "spark-dot-now" : "spark-dot"}"
+      cx="${coord(point.x)}"
+      cy="${coord(point.y)}"
+      r="${now ? 4.5 : 2.5}"
+    />`;
+  });
+  const value =
+    last === undefined
+      ? null
+      : html`<text class="spark-value" x="${coord(RIGHT + 10)}" y="${coord(last.y + 4)}"
+          >${wholeLb(last.lb, locale)}</text
+        >`;
+  return html`<svg class="spark" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${label(lift, locale)}">
+    ${hasTrend(lift) ? html`<line class="spark-base" x1="${LEFT}" x2="${RIGHT}" y1="${HEIGHT - 1}" y2="${HEIGHT - 1}" />${line(all)}` : null}${dots}${value}
+  </svg>`;
+}

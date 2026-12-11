@@ -4,12 +4,15 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { Caller, Deps } from "../services/caller.ts";
+import { registerReportApp } from "./report-app.ts";
 
 export const SERVER_INFO = { name: "topset", version: "0.1.0" } as const;
 
 /** Builds the server for one caller. Tool handlers will close over deps and caller. */
 function buildServer(_deps: Deps, _caller: Caller): McpServer {
-  return new McpServer(SERVER_INFO, { capabilities: { tools: {} } });
+  const server = new McpServer(SERVER_INFO, { capabilities: { tools: {}, resources: {} } });
+  registerReportApp(server);
+  return server;
 }
 
 export function mcpHandler(deps: Deps) {

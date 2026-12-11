@@ -1,0 +1,32 @@
+{
+  "name": "@topset/report-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The ui://topset/report MCP App: the progress report Claude and ChatGPT draw inline after save_report. One self-contained HTML file, built from src/ into report.html (RFC 0013).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "gen": "node scripts/build.ts",
+    "gen:check": "node scripts/build.ts --check",
+    "preview": "node scripts/preview.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts",
+    "test": "vitest run",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@topset/schema": "workspace:*",
+    "@types/node": "^22.10.0",
+    "esbuild": "0.28.2",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -123,7 +123,14 @@ cost with no markup, and its DNS works well with Railway.
 
 - [ ] 🤖 `series` option on `get_training_summary`.
 - [ ] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
-- [ ] 🤖 The `ui://topset/report` MCP App template.
+- [x] 🤖 The `ui://topset/report` MCP App template
+      ([RFC 0013](rfc/0013-report-mcp-app.md)).
+- [ ] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
+      result, and build `figures` in the shape of
+      `packages/report-app/src/figures.ts`.
+- [ ] 🤖 Once `mcp.topset.app` is live, set `_meta.ui.domain` on the report
+      resource (ChatGPT needs it to list the app) and send an https link
+      that opens the app instead of `topset://`.
 - [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
       in the same sitting as the sign-in test.
 
