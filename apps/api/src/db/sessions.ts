@@ -80,6 +80,8 @@ export const sessionExercises = topset
       primaryKey({ columns: [table.athleteId, table.id] }),
       foreignKey({ columns: [table.athleteId, table.sessionId], foreignColumns: [sessions.athleteId, sessions.id] }),
       index().on(table.athleteId, table.exerciseId),
+      // Children are loaded by parent: a session's exercises, an exercise's sets.
+      index().on(table.athleteId, table.sessionId),
     ],
   )
   .enableRLS();
@@ -111,6 +113,7 @@ export const sets = topset
         columns: [table.athleteId, table.sessionExerciseId],
         foreignColumns: [sessionExercises.athleteId, sessionExercises.id],
       }),
+      index().on(table.athleteId, table.sessionExerciseId),
     ],
   )
   .enableRLS();

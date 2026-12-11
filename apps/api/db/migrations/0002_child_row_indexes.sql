@@ -1,0 +1,2 @@
+CREATE INDEX "session_exercises_athlete_id_session_id_index" ON "topset"."session_exercises" USING btree ("athlete_id","session_id");--> statement-breakpoint
+CREATE INDEX "sets_athlete_id_session_exercise_id_index" ON "topset"."sets" USING btree ("athlete_id","session_exercise_id");

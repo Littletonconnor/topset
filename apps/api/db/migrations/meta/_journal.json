@@ -15,6 +15,13 @@
       "when": 1796967543473,
       "tag": "0001_gyms_and_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796969144152,
+      "tag": "0002_child_row_indexes",
+      "breakpoints": true
     }
   ]
 }
