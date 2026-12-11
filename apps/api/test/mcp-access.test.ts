@@ -1,0 +1,112 @@
+// What a connection may see and what a bad call gets back. Scopes decide which
+// tools are listed and callable; every mistake is a tool error with a code and
+// a fix the model can act on, never a protocol error.
+import { ToolError } from "@topset/schema/mcp/envelope.ts";
+import { GetAthleteOutput } from "@topset/schema/mcp/read-plan.ts";
+import { GetTrainingSummaryOutput } from "@topset/schema/mcp/read-summary.ts";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import type { Caller } from "../src/services/caller.ts";
+import { seededAthleteId } from "../scripts/seeds/build.ts";
+import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { createTestDatabase, type TestDatabase } from "./database.ts";
+import { mcpAs, type ToolResult } from "./mcp-client.ts";
+
+let database: TestDatabase;
+const athleteId = seededAthleteId(1);
+const trainingOnly: Caller = {
+  athleteId,
+  actor: { kind: "ai", connection_id: null, name: "Claude" },
+  connection: { name: "Claude", scopes: ["training:read"], autoAccept: "off" },
+};
+const withHealth: Caller = {
+  ...trainingOnly,
+  connection: { name: "Claude", scopes: ["training:read", "health:read"], autoAccept: "off" },
+};
+
+beforeAll(async () => {
+  database = await createTestDatabase();
+  await seedWeek3(database.deps, { id: athleteId, name: "Sam" });
+});
+
+afterAll(async () => database.drop());
+
+const Issues = z.object({ issues: z.array(z.object({ path: z.string(), message: z.string() })) });
+const Suggestions = z.object({ suggestions: z.array(z.object({ id: z.string() })) });
+const summary = (result: ToolResult) => GetTrainingSummaryOutput.parse(result.structuredContent);
+const asHealth = () => mcpAs(database.deps, withHealth);
+
+/** The error a failed call returns, checked to carry the code and a fix. */
+function errorOf(result: ToolResult, code: string) {
+  expect(result.isError).toBe(true);
+  const { error } = ToolError.parse(result.structuredContent);
+  expect(error.code).toBe(code);
+  expect(error.fix.length).toBeGreaterThan(0);
+  return error;
+}
+
+describe("scopes", () => {
+  it("hides get_readiness from a connection without health:read, and refuses a call to it", async () => {
+    const mcp = mcpAs(database.deps, trainingOnly);
+    expect((await mcp.listTools()).map((tool) => tool.name)).not.toContain("get_readiness");
+    errorOf(await mcp.call("get_readiness"), "scope_missing");
+  });
+
+  it("leaves recovery out of the summary without health:read, and says why when asked for it", async () => {
+    const mcp = mcpAs(database.deps, trainingOnly);
+    expect(summary(await mcp.call("get_training_summary")).recovery).toBeNull();
+    const asked = summary(await mcp.call("get_training_summary", { include_recovery: true }));
+    expect(asked.recovery).toBeNull();
+    expect(asked.caveats).toContain("Recovery is left out: this connection wasn't granted health:read.");
+  });
+
+  it("includes recovery by default with health:read, and leaves it out on request", async () => {
+    const mcp = mcpAs(database.deps, withHealth);
+    expect((await mcp.listTools()).map((tool) => tool.name)).toContain("get_readiness");
+    expect(summary(await mcp.call("get_training_summary")).recovery).not.toBeNull();
+    expect(summary(await mcp.call("get_training_summary", { include_recovery: false })).recovery).toBeNull();
+  });
+
+  it("says which connection is asking in get_athlete", async () => {
+    const out = GetAthleteOutput.parse(
+      (await mcpAs(database.deps, trainingOnly).call("get_athlete")).structuredContent,
+    );
+    expect(out.connection).toMatchObject({ name: "Claude", scopes: ["training:read"] });
+  });
+});
+
+describe("mistakes come back as tool errors", () => {
+  it("names the field when the input breaks the schema", async () => {
+    const error = errorOf(await asHealth().call("get_readiness", { days: 99 }), "invalid_input");
+    expect(Issues.parse(error.details).issues[0]?.path).toBe("days");
+  });
+
+  it("refuses fields the tool does not take", async () => {
+    const error = errorOf(await asHealth().call("get_athlete", { verbose: true }), "invalid_input");
+    expect(error.message).toMatch(/verbose/);
+  });
+
+  it("suggests real exercises for a mistyped id", async () => {
+    const error = errorOf(
+      await asHealth().call("get_exercise_progress", { exercise_id: "back-squatt" }),
+      "unknown_exercise",
+    );
+    expect(Suggestions.parse(error.details).suggestions.map((s) => s.id)).toContain("back-squat");
+  });
+
+  it("refuses a cursor this server did not issue", async () => {
+    const error = errorOf(await asHealth().call("get_sessions", { cursor: "not-a-cursor" }), "invalid_input");
+    expect(error.message).toMatch(/cursor/);
+  });
+
+  it("answers not_found for a block that does not exist", async () => {
+    const error = errorOf(await asHealth().call("get_training_summary", { period: "last_block" }), "not_found");
+    expect(error.fix).toMatch(/last_28_days/);
+  });
+
+  it("answers an unknown tool with an error result, not a protocol error", async () => {
+    const result = await asHealth().call("get_everything");
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toMatch(/tools\/list/);
+  });
+});

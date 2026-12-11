@@ -2,17 +2,23 @@
 // and Ben are seeded identically, so they even share row ids; every read and
 // write below is made as one of them against the other's rows.
 import { sql } from "drizzle-orm";
-import { NoteID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
+import { ExerciseID, NoteID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import type { Session } from "@topset/schema/log.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sets } from "../src/db/sessions.ts";
 import { getAthlete } from "../src/services/athletes.ts";
+import { exerciseProgress } from "../src/services/exercise-progress.ts";
+import { searchExercises } from "../src/services/exercise-search.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { newId } from "../src/services/ids.ts";
 import { deleteSession, saveSession } from "../src/services/log-session.ts";
 import { addNote, listNotes } from "../src/services/notes.ts";
+import { programView } from "../src/services/program-view.ts";
 import { getActiveProgram } from "../src/services/programs.ts";
+import { readinessReport } from "../src/services/readiness.ts";
+import { sessionHistory } from "../src/services/session-history.ts";
 import { getSession, listSessions } from "../src/services/sessions.ts";
+import { summarizeTraining } from "../src/services/training-summary.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { createTestDatabase, type TestDatabase } from "./database.ts";
@@ -22,6 +28,8 @@ const ana = userCaller(seededAthleteId(1));
 const ben = userCaller(seededAthleteId(2));
 const ALL = { from: "2026-01-01", to: "2026-12-31" };
 let anaOnly: Session;
+/** Ana squats 405 × 5 before the seed starts, so the tests that list her newest sessions never meet it. */
+let anaSquat: Session;
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -31,6 +39,24 @@ beforeAll(async () => {
   if (template === undefined) throw new Error("week3 seeds sessions");
   anaOnly = { ...template, id: newId("ses", SessionID), local_date: "2026-12-15", exercises: [] };
   await saveSession(database.deps, ana, anaOnly);
+  const [entry] = template.exercises;
+  if (entry === undefined) throw new Error("week3 seeds exercises");
+  anaSquat = {
+    ...anaOnly,
+    id: newId("ses", SessionID),
+    local_date: "2026-11-02",
+    exercises: [
+      {
+        ...entry,
+        id: newId("sex", SessionExerciseID),
+        exercise_id: ExerciseID.parse("back-squat"),
+        sets: entry.sets.map((set) =>
+          Object.assign(structuredClone(set), { id: newId("set", SetID), load_lb: 405, reps: 5 }),
+        ),
+      },
+    ],
+  };
+  await saveSession(database.deps, ana, anaSquat);
 });
 
 afterAll(async () => database.drop());
@@ -52,6 +78,36 @@ describe("reads", () => {
     await addNote(database.deps, ana, { target, kind: "note", body: "Ana's note" });
     expect(await listNotes(database.deps, ben, target)).toEqual([]);
     expect(NoteID.safeParse((await listNotes(database.deps, ana, target))[0]?.id).success).toBe(true);
+  });
+});
+
+describe("MCP reads", () => {
+  const squat = ExerciseID.parse("back-squat");
+
+  it("never show another athlete's sessions, lifts or records", async () => {
+    const sessions = await sessionHistory(database.deps, ben, {
+      period: { from: "2026-11-02", to: "2026-11-02" },
+      detail: "summary",
+      limit: 50,
+    });
+    expect("sessions" in sessions && sessions.sessions.map((s) => s.id)).not.toContain(anaSquat.id);
+    const progress = await exerciseProgress(database.deps, ben, { exercise_id: squat, weeks: 12 });
+    expect("prs" in progress && progress.prs.load?.value_lb).toBe(265);
+    const summary = await summarizeTraining(database.deps, ben, {
+      period: "this_week",
+      compare_to: "prior_period",
+      volume_by: "group",
+      series: false,
+    });
+    expect("lifts" in summary && summary.lifts.map((lift) => lift.exercise.id)).not.toContain(squat);
+    const search = await searchExercises(database.deps, ben, { query: "back squat", available_only: true, limit: 1 });
+    expect(search.results[0]?.last_done?.date).toBe("2026-12-08");
+  });
+
+  it("read only the caller's program and readiness", async () => {
+    const view = await programView(database.deps, ben, { detail: "outline" });
+    expect("program" in view && view.program?.id).toBe((await getActiveProgram(database.deps, ben))?.program.id);
+    expect((await readinessReport(database.deps, ben, { days: 7 })).days).toHaveLength(6);
   });
 });
 
@@ -111,6 +167,6 @@ describe("the database itself", () => {
       from information_schema.tables t where t.table_schema = 'topset' order by t.table_name`);
     const keyed = [...rows].map((row) => [row.table_name, row.first === "athlete_id" || row.table_name === "athletes"]);
     expect(keyed.filter(([, ok]) => ok !== true)).toEqual([]);
-    expect(keyed).toHaveLength(8);
+    expect(keyed).toHaveLength(10);
   });
 });
