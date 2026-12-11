@@ -57,7 +57,7 @@ const sessions = async (args: unknown = {}) => read("get_sessions", training.Get
 
 describe("tools/list", () => {
   it("lists the seven reads in contract order, exactly as mcp-tools.json defines them", async () => {
-    const listed = Listed.parse(await mcp.listTools());
+    const listed = Listed.parse(await mcp.listTools()).filter((tool) => READS.includes(tool.name));
     expect(listed.map((tool) => tool.name)).toEqual(READS);
     const file = new URL("../../../packages/schema/mcp-tools.json", import.meta.url);
     const generated = Generated.parse(JSON.parse(readFileSync(file, "utf8")));
@@ -66,7 +66,7 @@ describe("tools/list", () => {
   });
 
   it("marks every read read-only, idempotent and closed-world, with a title", async () => {
-    const listed = Listed.parse(await mcp.listTools());
+    const listed = Listed.parse(await mcp.listTools()).filter((tool) => READS.includes(tool.name));
     expect(listed.map((tool) => tool.annotations)).toEqual(
       listed.map((tool) => ({ title: tool.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false })),
     );

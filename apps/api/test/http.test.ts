@@ -111,3 +111,25 @@ describe("the MCP endpoint", () => {
     expect(await response.json()).toMatchObject({ result: { serverInfo: { name: "topset" } } });
   });
 });
+
+describe("proposals and undo for the lifter", () => {
+  it("lists pending drafts, answers 404 for an unknown one, and refuses a malformed status", async () => {
+    const listed = await fetch(`${served.url}/v1/proposals`, { headers: auth });
+    expect(listed.status).toBe(200);
+    expect(await listed.json()).toEqual({ proposals: [] });
+    const unknown = await fetch(`${served.url}/v1/proposals/prp_01M8QEDC000000000000000009/accept`, {
+      method: "POST",
+      headers: auth,
+    });
+    expect(unknown.status).toBe(404);
+    expect((await fetch(`${served.url}/v1/proposals?status=maybe`, { headers: auth })).status).toBe(400);
+  });
+
+  it("answers 404 to undo a change that doesn't exist", async () => {
+    const response = await fetch(`${served.url}/v1/changes/chg_01M8QEDC000000000000000009/undo`, {
+      method: "POST",
+      headers: auth,
+    });
+    expect(response.status).toBe(404);
+  });
+});
