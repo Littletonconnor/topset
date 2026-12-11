@@ -31,7 +31,7 @@ struct WeekChips: View {
         } label: {
             VStack(spacing: 2) {
                 Text(verbatim: "\(week)").font(.topsetHeadline).monospacedDigit()
-                Text(verbatim: label(week)).font(.system(size: 9, weight: .bold)).tracking(0.5)
+                Text(verbatim: label(week)).font(.topsetMicro).tracking(0.5)
             }
             .foregroundStyle(isSelected ? Palette.onAccent : (week == current ? Palette.accentText : Palette.ink))
             .frame(width: 48, height: 52)

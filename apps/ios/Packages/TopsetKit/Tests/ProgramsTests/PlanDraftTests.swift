@@ -8,7 +8,8 @@ import Training
 @Suite("Plan draft")
 struct PlanDraftTests {
     func blank() -> PlanDraft {
-        PlanDraft.blank(goal: .muscle, experience: .intermediate, startingLoad: { $0 == "barbell-bench-press" ? 185 : nil })
+        PlanDraft.blank(
+            goal: .muscle, experience: .intermediate, startingLoad: { $0 == "barbell-bench-press" ? 185 : nil })
     }
 
     @Test("a new plan starts with four named days on the chosen weekdays")
@@ -77,7 +78,7 @@ struct PlanDraftTests {
                     prescriptions: [
                         Prescription(
                             slotKey: "push-a.1", exerciseID: "barbell-bench-press", sets: 3,
-                            reps: WireRange(min: 6, max: 8), target: .load(lb: 185)),
+                            reps: WireRange(min: 6, max: 8), target: .load(lb: 185))
                     ])
             ])
         let draft = PlanDraft(plan: plan, original: plan, experience: .intermediate, startingLoad: { _ in nil })

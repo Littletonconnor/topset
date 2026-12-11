@@ -40,7 +40,8 @@ public enum PlanText {
     /// "@ 8" or "@ 7–8".
     public static func rpe(_ range: WireRange?) -> String? {
         guard let range else { return nil }
-        let text = range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
+        let text =
+            range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
         return "@ \(text)"
     }
 

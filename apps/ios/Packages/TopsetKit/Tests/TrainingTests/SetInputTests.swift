@@ -4,7 +4,7 @@ import Testing
 @testable import Training
 
 @Suite("Training types")
-struct TrainingTypesTests {
+struct SetInputTests {
     @Test("halves round up, as JavaScript's Math.round does")
     func halvesRoundUp() {
         #expect(roundHalfUp(240.5) == 241)
@@ -118,10 +118,10 @@ enum JSONValue: Decodable, Equatable, Sendable, CustomStringConvertible {
     /// tests do for optional fields.
     func matches(_ other: JSONValue) -> Bool {
         switch (self, other) {
-        case (.object(let a), .object(let b)):
-            return Set(a.keys).union(b.keys).allSatisfy { (a[$0] ?? .null).matches(b[$0] ?? .null) }
-        case (.array(let a), .array(let b)):
-            return a.count == b.count && zip(a, b).allSatisfy { $0.matches($1) }
+        case (.object(let mine), .object(let theirs)):
+            return Set(mine.keys).union(theirs.keys).allSatisfy { (mine[$0] ?? .null).matches(theirs[$0] ?? .null) }
+        case (.array(let mine), .array(let theirs)):
+            return mine.count == theirs.count && zip(mine, theirs).allSatisfy { $0.matches($1) }
         default:
             return self == other
         }

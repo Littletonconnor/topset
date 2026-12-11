@@ -32,7 +32,9 @@ extension PrescriptionPatch: Codable {
         superset = try container.decodePatch(String.self, forKey: .superset)
         sets = try container.decodeIfPresent(Int.self, forKey: .sets)
         reps = try container.decodePatch(WireRange.self, forKey: .reps)
-        amrapLast = try container.decodeIfPresent(Bool.self, forKey: .amrapLast)
+        lastSet = try container.decodeIfPresent(Bool.self, forKey: .amrapLast).map {
+            $0 ? .asManyAsPossible : .prescribed
+        }
         target = try container.decodeIfPresent(LoadTarget.self, forKey: .target)
         rpe = try container.decodePatch(WireRange.self, forKey: .rpe)
         scheme = try container.decodeIfPresent(Prescription.Scheme.self, forKey: .scheme)
@@ -49,7 +51,7 @@ extension PrescriptionPatch: Codable {
         try container.encodePatch(superset, forKey: .superset)
         try container.encodeIfPresent(sets, forKey: .sets)
         try container.encodePatch(reps, forKey: .reps)
-        try container.encodeIfPresent(amrapLast, forKey: .amrapLast)
+        try container.encodeIfPresent(lastSet.map { $0 == .asManyAsPossible }, forKey: .amrapLast)
         try container.encodeIfPresent(target, forKey: .target)
         try container.encodePatch(rpe, forKey: .rpe)
         try container.encodeIfPresent(scheme, forKey: .scheme)
@@ -88,95 +90,95 @@ extension ChangeOp: Codable {
     }
 
     public init(from decoder: any Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        switch try c.decode(Op.self, forKey: .op) {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        switch try container.decode(Op.self, forKey: .op) {
         case .swapExercise:
             self = .swapExercise(
-                slotKey: try c.decode(String.self, forKey: .slotKey),
-                exerciseID: try c.decode(String.self, forKey: .exerciseID),
-                with: try c.decodeIfPresent(PrescriptionPatch.self, forKey: .with)
+                slotKey: try container.decode(String.self, forKey: .slotKey),
+                exerciseID: try container.decode(String.self, forKey: .exerciseID),
+                with: try container.decodeIfPresent(PrescriptionPatch.self, forKey: .with)
             )
         case .updatePrescription:
             self = .updatePrescription(
-                slotKey: try c.decode(String.self, forKey: .slotKey),
-                set: try c.decode(PrescriptionPatch.self, forKey: .set)
+                slotKey: try container.decode(String.self, forKey: .slotKey),
+                set: try container.decode(PrescriptionPatch.self, forKey: .set)
             )
         case .addExercise:
             self = .addExercise(
-                dayKey: try c.decode(String.self, forKey: .dayKey),
-                afterSlotKey: try c.decodeIfPresent(String.self, forKey: .afterSlotKey),
-                prescription: try c.decode(Prescription.self, forKey: .prescription)
+                dayKey: try container.decode(String.self, forKey: .dayKey),
+                afterSlotKey: try container.decodeIfPresent(String.self, forKey: .afterSlotKey),
+                prescription: try container.decode(Prescription.self, forKey: .prescription)
             )
         case .removeExercise:
-            self = .removeExercise(slotKey: try c.decode(String.self, forKey: .slotKey))
+            self = .removeExercise(slotKey: try container.decode(String.self, forKey: .slotKey))
         case .reorder:
             self = .reorder(
-                dayKey: try c.decode(String.self, forKey: .dayKey),
-                slotKeys: try c.decode([String].self, forKey: .slotKeys)
+                dayKey: try container.decode(String.self, forKey: .dayKey),
+                slotKeys: try container.decode([String].self, forKey: .slotKeys)
             )
         case .updateDay:
             self = .updateDay(
-                dayKey: try c.decode(String.self, forKey: .dayKey),
-                name: try c.decodeIfPresent(String.self, forKey: .name),
-                weekday: try c.decodePatch(Weekday.self, forKey: .weekday)
+                dayKey: try container.decode(String.self, forKey: .dayKey),
+                name: try container.decodeIfPresent(String.self, forKey: .name),
+                weekday: try container.decodePatch(Weekday.self, forKey: .weekday)
             )
         case .addDay:
-            self = .addDay(try c.decode(ProgramDay.self, forKey: .day))
+            self = .addDay(try container.decode(ProgramDay.self, forKey: .day))
         case .removeDay:
-            self = .removeDay(dayKey: try c.decode(String.self, forKey: .dayKey))
+            self = .removeDay(dayKey: try container.decode(String.self, forKey: .dayKey))
         case .setDeload:
-            self = .setDeload(try c.decodeIfPresent(PlanDeload.self, forKey: .deload))
+            self = .setDeload(try container.decodeIfPresent(PlanDeload.self, forKey: .deload))
         case .setWeeks:
-            self = .setWeeks(try c.decode(Int.self, forKey: .weeks))
+            self = .setWeeks(try container.decode(Int.self, forKey: .weeks))
         case .setProgression:
-            self = .setProgression(try c.decode(PlanProgression.self, forKey: .progression))
+            self = .setProgression(try container.decode(PlanProgression.self, forKey: .progression))
         }
     }
 
     public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
+        var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
         case .swapExercise(let slotKey, let exerciseID, let with):
-            try c.encode(Op.swapExercise, forKey: .op)
-            try c.encode(slotKey, forKey: .slotKey)
-            try c.encode(exerciseID, forKey: .exerciseID)
-            try c.encodeIfPresent(with, forKey: .with)
+            try container.encode(Op.swapExercise, forKey: .op)
+            try container.encode(slotKey, forKey: .slotKey)
+            try container.encode(exerciseID, forKey: .exerciseID)
+            try container.encodeIfPresent(with, forKey: .with)
         case .updatePrescription(let slotKey, let set):
-            try c.encode(Op.updatePrescription, forKey: .op)
-            try c.encode(slotKey, forKey: .slotKey)
-            try c.encode(set, forKey: .set)
+            try container.encode(Op.updatePrescription, forKey: .op)
+            try container.encode(slotKey, forKey: .slotKey)
+            try container.encode(set, forKey: .set)
         case .addExercise(let dayKey, let afterSlotKey, let prescription):
-            try c.encode(Op.addExercise, forKey: .op)
-            try c.encode(dayKey, forKey: .dayKey)
-            try c.encode(afterSlotKey, forKey: .afterSlotKey)
-            try c.encode(prescription, forKey: .prescription)
+            try container.encode(Op.addExercise, forKey: .op)
+            try container.encode(dayKey, forKey: .dayKey)
+            try container.encode(afterSlotKey, forKey: .afterSlotKey)
+            try container.encode(prescription, forKey: .prescription)
         case .removeExercise(let slotKey):
-            try c.encode(Op.removeExercise, forKey: .op)
-            try c.encode(slotKey, forKey: .slotKey)
+            try container.encode(Op.removeExercise, forKey: .op)
+            try container.encode(slotKey, forKey: .slotKey)
         case .reorder(let dayKey, let slotKeys):
-            try c.encode(Op.reorder, forKey: .op)
-            try c.encode(dayKey, forKey: .dayKey)
-            try c.encode(slotKeys, forKey: .slotKeys)
+            try container.encode(Op.reorder, forKey: .op)
+            try container.encode(dayKey, forKey: .dayKey)
+            try container.encode(slotKeys, forKey: .slotKeys)
         case .updateDay(let dayKey, let name, let weekday):
-            try c.encode(Op.updateDay, forKey: .op)
-            try c.encode(dayKey, forKey: .dayKey)
-            try c.encodeIfPresent(name, forKey: .name)
-            try c.encodePatch(weekday, forKey: .weekday)
+            try container.encode(Op.updateDay, forKey: .op)
+            try container.encode(dayKey, forKey: .dayKey)
+            try container.encodeIfPresent(name, forKey: .name)
+            try container.encodePatch(weekday, forKey: .weekday)
         case .addDay(let day):
-            try c.encode(Op.addDay, forKey: .op)
-            try c.encode(day, forKey: .day)
+            try container.encode(Op.addDay, forKey: .op)
+            try container.encode(day, forKey: .day)
         case .removeDay(let dayKey):
-            try c.encode(Op.removeDay, forKey: .op)
-            try c.encode(dayKey, forKey: .dayKey)
+            try container.encode(Op.removeDay, forKey: .op)
+            try container.encode(dayKey, forKey: .dayKey)
         case .setDeload(let deload):
-            try c.encode(Op.setDeload, forKey: .op)
-            try c.encode(deload, forKey: .deload)
+            try container.encode(Op.setDeload, forKey: .op)
+            try container.encode(deload, forKey: .deload)
         case .setWeeks(let weeks):
-            try c.encode(Op.setWeeks, forKey: .op)
-            try c.encode(weeks, forKey: .weeks)
+            try container.encode(Op.setWeeks, forKey: .op)
+            try container.encode(weeks, forKey: .weeks)
         case .setProgression(let progression):
-            try c.encode(Op.setProgression, forKey: .op)
-            try c.encode(progression, forKey: .progression)
+            try container.encode(Op.setProgression, forKey: .op)
+            try container.encode(progression, forKey: .progression)
         }
     }
 }

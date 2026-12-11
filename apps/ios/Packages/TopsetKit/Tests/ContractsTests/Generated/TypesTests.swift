@@ -1,0 +1,72 @@
+import Foundation
+import Testing
+
+@testable import Contracts
+
+/// The generated API types read every payload the schema package says is valid,
+/// and every payload a released app version sent, so a Zod change the Swift
+/// types cannot decode fails here before it reaches a phone.
+@Suite("Generated API types")
+struct TypesTests {
+    /// Each schema with fixtures and its generated type. A fixture folder with no
+    /// entry here fails the coverage test below.
+    static let types: [String: any (Decodable & Sendable).Type] = [
+        "Athlete": Components.Schemas.Athlete.self,
+        "Gym": Components.Schemas.Gym.self,
+        "ProgramVersion": Components.Schemas.ProgramVersion.self,
+        "Proposal": Components.Schemas.Proposal.self,
+        "Session": Components.Schemas.Session.self,
+    ]
+
+    struct Fixture: CustomTestStringConvertible, Sendable {
+        let schema: String
+        let url: URL
+        var testDescription: String { "\(schema)/\(url.lastPathComponent)" }
+    }
+
+    static let fixtures: URL = URL(filePath: #filePath).resolvingSymlinksInPath()
+        .deletingLastPathComponent()  // Generated
+        .deletingLastPathComponent()  // ContractsTests
+        .deletingLastPathComponent()  // Tests
+        .deletingLastPathComponent()  // TopsetKit
+        .deletingLastPathComponent()  // Packages
+        .deletingLastPathComponent()  // ios
+        .deletingLastPathComponent()  // apps
+        .deletingLastPathComponent()  // repository root
+        .appending(path: "packages/schema/fixtures")
+
+    /// The JSON files one level down in each schema folder under `folder`. The
+    /// tools folder holds MCP tool inputs and outputs, which the app never decodes.
+    static func files(in folder: URL) -> [Fixture] {
+        let manager = FileManager.default
+        let schemas = (try? manager.contentsOfDirectory(atPath: folder.path())) ?? []
+        return schemas.filter { $0 != "tools" }.sorted().flatMap { schema in
+            let directory = folder.appending(path: schema)
+            let names = (try? manager.contentsOfDirectory(atPath: directory.path())) ?? []
+            return names.filter { $0.hasSuffix(".json") }.sorted().map {
+                Fixture(schema: schema, url: directory.appending(path: $0))
+            }
+        }
+    }
+
+    /// fixtures/valid, then fixtures/released/<app version> for each version.
+    static func allFixtures() -> [Fixture] {
+        let released = fixtures.appending(path: "released")
+        let versions = (try? FileManager.default.contentsOfDirectory(atPath: released.path())) ?? []
+        return files(in: fixtures.appending(path: "valid"))
+            + versions.sorted().flatMap { files(in: released.appending(path: $0)) }
+    }
+
+    @Test("every fixture folder has a generated type here")
+    func coversEveryFixture() {
+        let missing = Set(Self.allFixtures().map(\.schema)).subtracting(Self.types.keys)
+        #expect(missing.isEmpty, "Add these to TypesTests.types: \(missing.sorted())")
+    }
+
+    @Test("decodes", arguments: allFixtures())
+    func decodes(_ fixture: Fixture) throws {
+        let type = try #require(Self.types[fixture.schema])
+        let data = try Data(contentsOf: fixture.url)
+        _ = try WireFormat.decoder().decode(type, from: data)
+    }
+}

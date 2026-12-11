@@ -16,8 +16,12 @@ struct WeekPlanScreen: View {
         List {
             Section {
                 ForEach(draft.plan.days) { day in
-                    Button { onDay(day.dayKey) } label: { DayRow(day: day) }
-                        .listRowBackground(Palette.surface1)
+                    Button {
+                        onDay(day.dayKey)
+                    } label: {
+                        DayRow(day: day)
+                    }
+                    .listRowBackground(Palette.surface1)
                 }
             } header: {
                 StepHeader(step: 2, title: "Your week")

@@ -1,0 +1,145 @@
+name: iOS
+
+# Builds the iPhone app and runs every TopsetKit test on a GitHub-hosted macOS
+# runner, then screenshots the app in light and dark mode and shows the
+# screenshots on the pull request. It needs no Apple account or secrets: the
+# app is built for the simulator, unsigned. Linux CI cannot build SwiftUI, so
+# this job is where a Swift change is proven.
+#
+# It runs only when something the app is built from changed: the app, the
+# shared schema, tokens and training packages, the pinned Xcode, or this file.
+
+on:
+  pull_request:
+    paths:
+      - "apps/ios/**"
+      - "packages/schema/**"
+      - "packages/tokens/**"
+      - "packages/training/**"
+      - "packages/catalog/exercises.json"
+      - ".xcode-version"
+      - ".swiftlint.yml"
+      - ".swift-format"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/ios/**"
+      - "packages/schema/**"
+      - "packages/tokens/**"
+      - "packages/training/**"
+      - "packages/catalog/exercises.json"
+      - ".xcode-version"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          if [[ ! -d "$xcode" ]]; then
+            echo "::error::.xcode-version names an Xcode this runner does not have: $xcode"
+            ls -d /Applications/Xcode_*.app
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+          DEVELOPER_DIR="$xcode/Contents/Developer" swift --version
+
+      # Resolved packages, keyed on the manifest and its lock file.
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Test TopsetKit
+        run: apps/ios/scripts/xcode.sh test
+
+      - name: Build the app
+        if: success() || failure()
+        run: apps/ios/scripts/xcode.sh build
+
+      - name: Screenshot the app
+        id: screenshots
+        run: apps/ios/scripts/xcode.sh screenshots
+
+      - uses: actions/upload-artifact@v6
+        if: steps.screenshots.outcome == 'success'
+        with:
+          name: screenshots
+          path: apps/ios/build/screenshots/
+
+  # Shows the screenshots inline on the pull request. Images in a comment need
+  # a URL, so they are committed to the `ci-screenshots` branch, which holds
+  # nothing else, and the comment links them. Pull requests from forks skip
+  # this, because their workflows cannot write to the repository.
+  screenshots:
+    needs: build-and-test
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: screenshots
+          path: shots
+
+      - name: Commit the screenshots and comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          dir="pr-$PR/${SHA:0:7}"
+          git init -q site
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:$GH_TOKEN@github.com/$REPO.git"
+          if git fetch -q --depth=1 "$remote" ci-screenshots; then
+            git checkout -q FETCH_HEAD
+          else
+            git checkout -q --orphan ci-screenshots
+          fi
+          mkdir -p "$dir"
+          cp ../shots/*.png "$dir/"
+          git add "$dir"
+          git commit -q -m "Screenshots for #$PR at ${SHA:0:7}"
+          git push -q "$remote" HEAD:refs/heads/ci-screenshots
+
+          base="https://raw.githubusercontent.com/$REPO/ci-screenshots/$dir"
+          marker="<!-- ios-screenshots -->"
+          body="$marker
+          **App screenshots** at ${SHA:0:7} (iPhone simulator, first launch).
+
+          | Light | Dark |
+          | --- | --- |
+          | <img src=\"$base/first-run-light.png\" width=\"300\"> | <img src=\"$base/first-run-dark.png\" width=\"300\"> |"
+
+          existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+          if [[ -n "$existing" ]]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" >/dev/null
+          fi

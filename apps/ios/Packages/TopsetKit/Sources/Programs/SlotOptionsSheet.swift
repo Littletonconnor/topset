@@ -26,47 +26,58 @@ struct SlotOptionsSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if confirming {
-                    confirmation
-                } else {
-                    Section {
-                        option("Edit sets, reps and weight", detail: "Now \(PlanText.line(prescription))", "slider.horizontal.3", .edit)
-                        option("Swap for another exercise", detail: "Keeps sets and reps", "arrow.left.arrow.right", .swap)
-                        if !otherDays.isEmpty {
-                            NavigationLink {
-                                moveList
-                            } label: {
-                                Label("Move to another day", systemImage: "calendar")
-                            }
-                        }
-                        option("Change order", detail: "Drag exercises in this day", "arrow.up.arrow.down", .reorder)
-                        if prescription.superset != nil {
-                            option("Split superset", detail: nil, "link", .superset)
-                        } else if let next {
-                            option("Superset with \(Catalog.name(next.exerciseID))", detail: nil, "link", .superset)
-                        }
-                        if canShowHistory {
-                            option("View history", detail: nil, "chart.xyaxis.line", .history)
-                        }
-                    }
-                    Section {
-                        Button("Delete from program", systemImage: "trash", role: .destructive) {
-                            withAnimation(.snappy) { confirming = true }
-                        }
+            optionsList
+                .navigationTitle(Text(verbatim: Catalog.name(prescription.exerciseID)))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
                     }
                 }
-            }
-            .navigationTitle(Text(verbatim: Catalog.name(prescription.exerciseID)))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
-                }
-            }
         }
         .presentationDetents([.medium, .large])
         .sensoryFeedback(.warning, trigger: confirming) { _, new in new }
+    }
+
+    private var changeSection: some View {
+        Section {
+            option(
+                "Edit sets, reps and weight", detail: "Now \(PlanText.line(prescription))",
+                "slider.horizontal.3", .edit)
+            option(
+                "Swap for another exercise", detail: "Keeps sets and reps", "arrow.left.arrow.right", .swap)
+            if !otherDays.isEmpty {
+                NavigationLink {
+                    moveList
+                } label: {
+                    Label("Move to another day", systemImage: "calendar")
+                }
+            }
+            option("Change order", detail: "Drag exercises in this day", "arrow.up.arrow.down", .reorder)
+            if prescription.superset != nil {
+                option("Split superset", detail: nil, "link", .superset)
+            } else if let next {
+                option("Superset with \(Catalog.name(next.exerciseID))", detail: nil, "link", .superset)
+            }
+            if canShowHistory {
+                option("View history", detail: nil, "chart.xyaxis.line", .history)
+            }
+        }
+    }
+
+    private var optionsList: some View {
+        List {
+            if confirming {
+                confirmation
+            } else {
+                changeSection
+                Section {
+                    Button("Delete from program", systemImage: "trash", role: .destructive) {
+                        withAnimation(.snappy) { confirming = true }
+                    }
+                }
+            }
+        }
     }
 
     private var confirmation: some View {

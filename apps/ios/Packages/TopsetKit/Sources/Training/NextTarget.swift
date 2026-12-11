@@ -4,7 +4,7 @@
 /// was lifted, snapped to what the gym can load, with the deload on top when
 /// the coming week is a deload week.
 public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
-    let result = Progression.baseTarget(input)
+    let result = NextTarget.baseTarget(input)
     guard let deload = input.deloadNext else { return result }
     // Lighter means less load, or more assistance on an assisted lift.
     let factor = input.isAssisted ? 1 - deload.loadPct / 100 : 1 + deload.loadPct / 100
@@ -22,14 +22,14 @@ public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
     return deloaded
 }
 
-enum Progression {
+enum NextTarget {
     static func baseTarget(_ input: NextTargetInput) -> NextTargetResult {
         let applied = input.rule.kind
         if case .time(let seconds) = input.prescription.target {
-            return result(input, load: nil, .hold, "Same \(seconds) s next time.", applied)
+            return input.result(load: nil, .hold, "Same \(seconds) s next time.", applied)
         }
         let last = input.history.first
-        if last?.deload == true { return afterDeload(input, applied) }
+        if last?.deload ?? false { return afterDeload(input, applied) }
         let judged = last.map { DoubleProgression.judgedSets($0, scheme: input.prescription.scheme) } ?? []
         if judged.isEmpty { return firstTime(input, applied) }
         let lifted = DoubleProgression.liftedLoad(judged, assisted: input.isAssisted)
@@ -37,22 +37,6 @@ enum Progression {
             return autoregulated(input, lifted: lifted, load: fromE1rm, applied)
         }
         return byRule(input.rule, input, lifted: lifted)
-    }
-
-    private static func result(
-        _ input: NextTargetInput,
-        load: Double?,
-        _ decision: NextTargetResult.Decision,
-        _ because: String,
-        _ applied: NextTargetResult.RuleApplied
-    ) -> NextTargetResult {
-        NextTargetResult(
-            loadLb: load,
-            reps: input.prescription.reps,
-            decision: decision,
-            because: clip(because),
-            ruleApplied: applied
-        )
     }
 
     private static func plannedLoad(_ input: NextTargetInput) -> Double? {
@@ -86,17 +70,17 @@ enum Progression {
     private static func firstTime(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied) -> NextTargetResult
     {
         if let load = e1rmLoad(input) ?? plannedLoad(input) {
-            return result(input, load: load, .firstTime, "First time. Start at \(poundsText(load)).", applied)
+            return input.result(load: load, .firstTime, "First time. Start at \(poundsText(load)).", applied)
         }
         let effort = decimalText(input.prescription.rpe?.max ?? 8)
         let count = decimalText(input.prescription.reps?.max ?? 8)
-        return result(
-            input, load: nil, .firstTime, "First time. Pick a weight for \(count) reps at RPE \(effort).", applied)
+        return input.result(
+            load: nil, .firstTime, "First time. Pick a weight for \(count) reps at RPE \(effort).", applied)
     }
 
     private static func fixed(_ input: NextTargetInput, lifted: Double) -> NextTargetResult {
         let load = plannedLoad(input) ?? lifted
-        return result(input, load: load, .hold, "Fixed weight: \(poundsText(load)) again.", .fixed)
+        return input.result(load: load, .hold, "Fixed weight: \(poundsText(load)) again.", .fixed)
     }
 
     private static func autoregulated(
@@ -112,7 +96,7 @@ enum Progression {
             } else {
                 "\(poundsText(load)) should land your RPE"
             }
-        return result(input, load: load, decision, "e1RM \(poundsText(input.e1rmLb ?? 0)). \(how).", applied)
+        return input.result(load: load, decision, "e1RM \(poundsText(input.e1rmLb ?? 0)). \(how).", applied)
     }
 
     private static func byRule(_ rule: ProgressionRule, _ input: NextTargetInput, lifted: Double) -> NextTargetResult {
@@ -130,7 +114,7 @@ enum Progression {
             }
             let load = plannedLoad(input) ?? lifted
             let who = input.aiName ?? "your AI"
-            return result(input, load: load, .hold, "\(poundsText(load)) until \(who) sends this week's update.", .ai)
+            return input.result(load: load, .hold, "\(poundsText(load)) until \(who) sends this week's update.", .ai)
         }
     }
 
@@ -140,7 +124,7 @@ enum Progression {
     {
         let scheme = input.prescription.scheme
         let before = input.history.first {
-            $0.deload != true && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
+            !$0.deload && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
         }
         let load =
             before.map {
@@ -149,6 +133,24 @@ enum Progression {
             }
             ?? plannedLoad(input)
         guard let load else { return firstTime(input, applied) }
-        return result(input, load: load, .hold, "Deload done. Back to \(poundsText(load)).", applied)
+        return input.result(load: load, .hold, "Deload done. Back to \(poundsText(load)).", applied)
+    }
+}
+
+extension NextTargetInput {
+    /// The result for this slot: its prescribed reps and the load, with the reason clipped to one line.
+    fileprivate func result(
+        load: Double?,
+        _ decision: NextTargetResult.Decision,
+        _ because: String,
+        _ applied: NextTargetResult.RuleApplied
+    ) -> NextTargetResult {
+        NextTargetResult(
+            loadLb: load,
+            reps: prescription.reps,
+            decision: decision,
+            because: clip(because),
+            ruleApplied: applied
+        )
     }
 }

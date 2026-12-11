@@ -1,0 +1,26 @@
+{
+  "name": "@topset/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Topset's design tokens: colours, spacing, radii, tap targets and number styles. pnpm gen writes the app's Tokens.swift from tokens.json.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*",
+    "./tokens.json": "./tokens.json"
+  },
+  "scripts": {
+    "gen": "node scripts/gen.ts",
+    "gen:check": "node scripts/gen.ts --check",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts",
+    "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

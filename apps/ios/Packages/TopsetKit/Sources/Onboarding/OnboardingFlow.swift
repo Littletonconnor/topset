@@ -51,8 +51,7 @@ public struct OnboardingFlow: View {
         guard let goal = form.goal, let experience = form.experience else { return }
         let athlete = Profile(context: context).create(
             name: form.savedName,
-            email: identity.email,
-            appleUserID: identity.appleUserID,
+            account: Profile.Account(email: identity.email, appleUserID: identity.appleUserID),
             goal: goal,
             experience: experience
         )

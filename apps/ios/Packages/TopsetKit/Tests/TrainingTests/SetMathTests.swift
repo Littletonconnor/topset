@@ -37,9 +37,9 @@ struct HardSetTests {
     func fixtureCases() throws {
         let doc = try rawFixture("hard-sets")
         #expect(!doc["cases"].items.isEmpty)
-        for c in doc["cases"].items {
-            let set: SetInput = try c["set"].decode()
-            try expectMatch(SetMath.hardSetCredit(set), c["expected"], c["name"].text)
+        for testCase in doc["cases"].items {
+            let set: SetInput = try testCase["set"].decode()
+            try expectMatch(SetMath.hardSetCredit(set), testCase["expected"], testCase["name"].text)
         }
     }
 }

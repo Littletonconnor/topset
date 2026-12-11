@@ -18,10 +18,12 @@
     "new:migration": "node scripts/new.ts migration",
     "dev": "pnpm --filter @topset/api dev",
     "db:reset": "pnpm --filter @topset/api db:reset",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format": "oxfmt && node scripts/swift.ts format",
+    "format:check": "oxfmt --check && node scripts/swift.ts format:check",
     "ios:build": "pnpm --filter @topset/ios build",
-    "ios:test": "pnpm --filter @topset/ios test"
+    "ios:test": "pnpm --filter @topset/ios test",
+    "lint:swift": "node scripts/swift.ts lint",
+    "swift:test": "pnpm --filter @topset/ios swift:test"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",

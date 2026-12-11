@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
+import { ROUTES, routeKey } from "@topset/schema/routes.ts";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod";
 import type { Level } from "../src/log.ts";
@@ -104,6 +105,10 @@ async function measure(call: () => Promise<number>): Promise<number[]> {
 describe("the sweep covers everything the server offers", () => {
   test("every endpoint has a case in test/sweepRoutes.ts, and every case an endpoint", () => {
     expect(served.routes.toSorted()).toEqual(Object.keys(ROUTE_CASES).toSorted());
+  });
+
+  test("every route in @topset/schema's route table, which the Swift client is generated from, is served", () => {
+    expect(ROUTES.map(routeKey).filter((key) => !served.routes.includes(key))).toEqual([]);
   });
 
   test("every MCP tool the server lists has a case, and is in @topset/schema's TOOLS", async () => {

@@ -14,6 +14,7 @@ import * as log from "./log.ts";
 import * as notes from "./notes.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
+import * as routes from "./routes.ts";
 import * as vocab from "./vocab.ts";
 import { ToolError } from "./mcp/envelope.ts";
 
@@ -102,6 +103,7 @@ export const NAMED_SCHEMAS = {
   DiffItem: audit.DiffItem,
   Diff: audit.Diff,
   ProposalStatus: audit.ProposalStatus,
+  ProposalRejection: audit.ProposalRejection,
   NewProgramProposal: audit.NewProgramProposal,
   ProgramChangeProposal: audit.ProgramChangeProposal,
   SessionAdjustmentProposal: audit.SessionAdjustmentProposal,
@@ -109,6 +111,9 @@ export const NAMED_SCHEMAS = {
   ChangeAction: audit.ChangeAction,
   ChangeEvent: audit.ChangeEvent,
   ToolError,
+  HttpError: routes.HttpError,
+  SessionList: routes.SessionList,
+  ProposalList: routes.ProposalList,
 } satisfies Record<string, z.ZodType>;
 
 export type SchemaName = keyof typeof NAMED_SCHEMAS;

@@ -35,7 +35,8 @@ struct ReviewChangesScreen: View {
             }
             if !draft.volumeChanges.isEmpty {
                 Section("Sets per muscle, per week") {
-                    VolumeBars(rows: draft.volumeChanges, before: draft.volumeBefore).listRowBackground(Palette.surface1)
+                    VolumeBars(rows: draft.volumeChanges, before: draft.volumeBefore).listRowBackground(
+                        Palette.surface1)
                 }
             }
         }

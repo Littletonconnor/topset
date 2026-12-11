@@ -56,20 +56,20 @@ public enum Loads {
         }
     }
 
-    /// Loads on a fixed grid: base + n × step, kept within min and max.
+    /// Loads on a fixed grid from the lowest limit: min + n × step, kept within min and max.
     private static func stepped(
         _ target: Double,
-        base: Double,
         step: Double,
         within limits: ClosedRange<Double>,
         _ mode: SnapMode
     ) -> Double {
-        let k = (target - base) / step
+        let base = limits.lowerBound
+        let stepsAbove = (target - base) / step
         let rounded: Double
         switch mode {
-        case .down: rounded = (k + 1e-9).rounded(.down)
-        case .up: rounded = (k - 1e-9).rounded(.up)
-        case .nearest: rounded = roundHalfUp(k - 1e-9)
+        case .down: rounded = (stepsAbove + 1e-9).rounded(.down)
+        case .up: rounded = (stepsAbove - 1e-9).rounded(.up)
+        case .nearest: rounded = roundHalfUp(stepsAbove - 1e-9)
         }
         return min(limits.upperBound, max(limits.lowerBound, base + rounded * step))
     }
@@ -88,12 +88,12 @@ public enum Loads {
             return pick(barbellLoads(barLb: gym.barLb, platesLb: gym.platesLb), max(target, gym.barLb), mode)
         case .dumbbell:
             let rack = gym.dumbbells
-            return stepped(target, base: rack.minLb, step: rack.stepLb, within: rack.minLb...rack.maxLb, mode)
+            return stepped(target, step: rack.stepLb, within: rack.minLb...rack.maxLb, mode)
         case .machine, .cable:
-            return stepped(target, base: 0, step: gym.machineStepLb, within: 0...maxLb, mode)
+            return stepped(target, step: gym.machineStepLb, within: 0...maxLb, mode)
         case .bodyweight:
             let smallest = min(gym.platesLb.filter { $0 > 0 }.min() ?? 5, 5)
-            return stepped(target, base: 0, step: smallest, within: 0...maxLb, mode)
+            return stepped(target, step: smallest, within: 0...maxLb, mode)
         case .time:
             return target
         }

@@ -15,7 +15,8 @@ public enum PlanDiff {
         }
         if old.weeks != new.weeks {
             items.append(
-                DiffItem(kind: .weeksChanged, location: "Program", from: "\(old.weeks) weeks", to: "\(new.weeks) weeks"))
+                DiffItem(kind: .weeksChanged, location: "Program", from: "\(old.weeks) weeks", to: "\(new.weeks) weeks")
+            )
         }
         if old.deload != new.deload {
             items.append(
@@ -106,11 +107,13 @@ public enum PlanDiff {
             guard before != slot else { continue }
             let kind: DiffItem.Kind = before.exerciseID == slot.exerciseID ? .updated : .swapped
             items.append(
-                DiffItem(kind: kind, location: new.name, slotKey: slot.slotKey, from: describe(before), to: describe(slot))
+                DiffItem(
+                    kind: kind, location: new.name, slotKey: slot.slotKey, from: describe(before), to: describe(slot))
             )
         }
         let kept = old.prescriptions.map(\.slotKey).filter(newSlots.contains)
-        let keptNow = new.prescriptions.map(\.slotKey).filter { key in old.prescriptions.contains { $0.slotKey == key } }
+        let keptNow = new.prescriptions.map(\.slotKey).filter { key in old.prescriptions.contains { $0.slotKey == key }
+        }
         if kept != keptNow {
             items.append(DiffItem(kind: .reordered, location: new.name, from: nil, to: "New order"))
         }

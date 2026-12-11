@@ -40,6 +40,8 @@ struct PlanDiffTests {
         let items = PlanDiff.items(from: plan, to: one, exerciseName: { $0 == "cable-fly" ? "Cable Fly" : $0 })
         #expect(PlanDiff.sentence(items) == "Removed Cable Fly from Push A")
         let many = try plan.applying([.removeExercise(slotKey: "push-a.3"), .setWeeks(10)])
-        #expect(PlanDiff.sentence(PlanDiff.items(from: plan, to: many, exerciseName: { $0 })) == "2 changes to Program and Push A")
+        #expect(
+            PlanDiff.sentence(PlanDiff.items(from: plan, to: many, exerciseName: { $0 }))
+                == "2 changes to Program and Push A")
     }
 }

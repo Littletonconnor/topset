@@ -89,8 +89,20 @@ extension View {
     /// A short side-to-side shake each time `trigger` changes, as for a wrong
     /// code. Still under Reduce Motion.
     func shake(on trigger: Int, enabled: Bool) -> some View {
-        keyframeAnimator(initialValue: CGFloat.zero, trigger: trigger) { content, offset in
-            content.offset(x: enabled ? offset : 0)
+        modifier(Shake(trigger: trigger, enabled: enabled))
+    }
+}
+
+/// A concrete modifier rather than a generic `View` extension, so the
+/// animator's closures capture only this Sendable struct's values.
+private struct Shake: ViewModifier {
+    let trigger: Int
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        let enabled = enabled
+        return content.keyframeAnimator(initialValue: CGFloat.zero, trigger: trigger) { view, offset in
+            view.offset(x: enabled ? offset : 0)
         } keyframes: { _ in
             KeyframeTrack {
                 CubicKeyframe(10, duration: 0.06)
@@ -101,14 +113,4 @@ extension View {
             }
         }
     }
-}
-
-#Preview {
-    VStack(spacing: Space.s6) {
-        CodeBoxes(entry: CodeEntry("418"), look: .typing, isFocused: true)
-        CodeBoxes(entry: CodeEntry("418270"), look: .wrong, isFocused: false)
-        CodeBoxes(entry: CodeEntry("418207"), look: .accepted, isFocused: false)
-    }
-    .padding()
-    .background(Palette.bg)
 }

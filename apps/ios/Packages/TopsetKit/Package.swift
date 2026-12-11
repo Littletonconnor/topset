@@ -24,11 +24,21 @@ let strictSettings: [SwiftSetting] = [
 // Pure targets (Training, Contracts, APIClient) and Store stay nonisolated.
 let uiSettings: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
+let openAPIRuntime: Target.Dependency = .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")
+let httpTypes: Target.Dependency = .product(name: "HTTPTypes", package: "swift-http-types")
+
 let package = Package(
     name: "TopsetKit",
     platforms: [.iOS(.v26)],
     products: [
         .library(name: "AppFeature", targets: ["AppFeature"])
+    ],
+    // The runtime the generated API types and client in Contracts/Generated and
+    // APIClient/Generated are written against. Pinned exactly, like every
+    // dependency, and kept in step with scripts/openapi's generator.
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
+        .package(url: "https://github.com/apple/swift-http-types", exact: "1.8.0"),
     ],
     targets: [
         // The training math, ported from packages/training. Plain Swift with no
@@ -36,12 +46,14 @@ let package = Package(
         .target(name: "Training"),
 
         // The wire types shared with the API: ids and session records, encoded
-        // exactly as packages/schema describes them. Plain Swift, like Training.
-        .target(name: "Contracts"),
+        // exactly as packages/schema describes them, and the types generated
+        // from its openapi.json. Plain Swift, like Training.
+        .target(name: "Contracts", dependencies: [openAPIRuntime]),
 
-        // HTTP calls to the Topset API. Only Store may import it, so no screen
-        // can wait on the network (RFC 0008).
-        .target(name: "APIClient", dependencies: ["Contracts"]),
+        // HTTP calls to the Topset API, and the client generated from
+        // openapi.json. Only Store may import it, so no screen can wait on the
+        // network (RFC 0008).
+        .target(name: "APIClient", dependencies: ["Contracts", openAPIRuntime, httpTypes]),
 
         // Tokens, shared components and the exercise drawings.
         .target(
@@ -60,11 +72,13 @@ let package = Package(
         ),
 
         // Features: one target each, and they never import each other.
-        .target(name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings),
+        .target(
+            name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings),
         .target(name: "Logging", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
         .target(name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
         .target(
-            name: "Programs", dependencies: ["DesignSystem", "Store", "Contracts", "Training"], swiftSettings: uiSettings
+            name: "Programs", dependencies: ["DesignSystem", "Store", "Contracts", "Training"],
+            swiftSettings: uiSettings
         ),
         .target(
             name: "Proposals", dependencies: ["DesignSystem", "Store", "Contracts", "Training"],
@@ -76,7 +90,8 @@ let package = Package(
         .target(
             name: "AppFeature",
             dependencies: [
-                "DesignSystem", "Store", "Contracts", "Home", "Logging", "Onboarding", "Programs", "Proposals", "History",
+                "DesignSystem", "Store", "Contracts", "Home", "Logging", "Onboarding", "Programs", "Proposals",
+                "History",
                 "Settings",
             ],
             swiftSettings: uiSettings

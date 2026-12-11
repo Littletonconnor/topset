@@ -1,0 +1,182 @@
+# SwiftLint for every Swift file in the repository. Every enabled rule is
+# named here, and `strict` makes each finding an error, so upgrading SwiftLint
+# never changes what is enforced. Run it with `pnpm lint:swift`; `pnpm verify`
+# and `pnpm check <file>` run it too. Disable comments are banned: a real
+# exception is a nested .swiftlint.yml that disables a rule for one folder,
+# with its reason, and the count of those can only go down.
+
+strict: true
+
+included:
+  - apps/ios
+excluded:
+  - apps/ios/build
+  - apps/ios/Packages/TopsetKit/.build
+  - "apps/ios/Packages/TopsetKit/Sources/*/Generated"
+
+only_rules:
+  # Escape hatches the compiler accepts.
+  - force_unwrapping
+  - force_try
+  - force_cast
+  - implicitly_unwrapped_optional
+  - discouraged_optional_boolean
+  - superfluous_disable_command
+  - blanket_disable_command
+
+  # Size, so every file can be read whole.
+  - file_length
+  - function_body_length
+  - closure_body_length
+  - type_body_length
+  - cyclomatic_complexity
+  - nesting
+  - function_parameter_count
+  - large_tuple
+
+  # Correctness the compiler allows.
+  - weak_delegate
+  - unowned_variable_capture
+  - unused_closure_parameter
+  - discarded_notification_center_observer
+  - empty_count
+  - contains_over_filter_count
+  - first_where
+  - reduce_into
+  - private_over_fileprivate
+  - explicit_init
+  - implicit_optional_initialization
+
+  # Naming.
+  - type_name
+  - identifier_name
+  - file_name
+
+  # Topset's own rules, below.
+  - custom_rules
+
+file_length:
+  warning: 200
+  ignore_comment_only_lines: true
+function_body_length:
+  warning: 60
+closure_body_length:
+  warning: 40
+type_body_length:
+  warning: 150
+cyclomatic_complexity:
+  warning: 10
+  ignores_case_statements: true
+nesting:
+  type_level: 2
+  function_level: 3
+function_parameter_count:
+  warning: 4
+  ignores_default_parameters: false
+large_tuple:
+  warning: 3
+identifier_name:
+  min_length: 2
+  max_length: 50
+  excluded: [id, x, y]
+type_name:
+  min_length: 2
+  max_length: 50
+file_name:
+  # Extensions are named Type+Concern.swift; tests are named after the file
+  # they test, plus Tests.
+  suffix_pattern: "\\+.*"
+
+custom_rules:
+  unchecked_sendable:
+    name: "@unchecked Sendable"
+    regex: "@unchecked\\s+Sendable"
+    message: "@unchecked Sendable turns off the data-race check. Make the type Sendable for real: immutable, or an actor."
+    severity: error
+  nonisolated_unsafe:
+    name: "nonisolated(unsafe)"
+    regex: "nonisolated\\(unsafe\\)"
+    message: "nonisolated(unsafe) turns off the data-race check. Move the state into an actor or make it immutable."
+    severity: error
+  assume_isolated:
+    name: "assumeIsolated"
+    regex: "\\.assumeIsolated\\b"
+    message: "assumeIsolated crashes when the guess is wrong. Mark the caller with the actor instead."
+    severity: error
+  preconcurrency:
+    name: "@preconcurrency"
+    regex: "@preconcurrency\\b"
+    message: "@preconcurrency hides data-race errors. Fix the isolation instead."
+    severity: error
+  diagnose_attribute:
+    name: "@diagnose"
+    regex: "@diagnose\\b"
+    message: "@diagnose changes how the compiler treats a warning. Fix the code instead."
+    severity: error
+  exported_import:
+    name: "@_exported"
+    regex: "@_exported\\b"
+    message: "@_exported re-exports a module. Import the module where it is used."
+    severity: error
+  fatal_error:
+    name: "fatalError"
+    regex: "\\b(fatalError|preconditionFailure)\\("
+    match_kinds: [identifier]
+    excluded:
+      - "apps/ios/Packages/TopsetKit/Sources/AppFeature/AppScene\\.swift"
+    message: "Handle the failure and show it, or throw. A crash is allowed only at the app's top level, in AppScene."
+    severity: error
+  grand_central_dispatch:
+    name: "DispatchQueue and Thread"
+    regex: "\\b(DispatchQueue|Thread)\\."
+    match_kinds: [identifier]
+    message: "Use Swift concurrency (async, actors, Task) so the compiler can check it, not DispatchQueue or Thread."
+    severity: error
+
+  no_spinners_in_features:
+    name: "No spinners in features"
+    regex: "\\bProgressView\\b"
+    match_kinds: [identifier]
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings)/"
+    message: "Features show no spinners: the screen updates from the local write. Export, first sync and connecting an AI are the exceptions, each named in this rule."
+    severity: error
+  design_tokens_only:
+    name: "Colours, fonts and spacing from DesignSystem"
+    regex: "(Color\\(\\s*(red|hue|white):|Color\\(\\s*hex:|#[0-9A-Fa-f]{6}\\b|Font\\.system\\(size:|\\.font\\(\\.system\\(size:|\\.padding\\(\\s*[0-9])"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|AppFeature|Store)/"
+    message: "Use Palette, the type styles and Space from DesignSystem, not a literal colour, font size or padding."
+    severity: error
+  one_logger:
+    name: "One logger"
+    regex: "\\b(print|debugPrint|NSLog)\\("
+    match_kinds: [identifier]
+    message: "Use Logger (import os) so the app's log reads as structured text."
+    severity: error
+  pounds_only:
+    name: "Pounds only"
+    regex: "\"[^\"\\n]*\\b(kg|kgs|kilograms?)\\b[^\"\\n]*\""
+    match_kinds: [string]
+    # Tests are never shown to anyone, and some assert that no metric unit appears.
+    excluded:
+      - "apps/ios/Packages/TopsetKit/Tests/"
+    message: "Topset is pounds only. Write lb, never kg, in anything a user reads."
+    severity: error
+  network_only_in_store:
+    name: "Only Store reaches the network"
+    regex: "(\\bURLSession\\b|^\\s*import\\s+APIClient\\b)"
+    excluded:
+      - "apps/ios/Packages/TopsetKit/Sources/(Store|APIClient)/"
+      - "apps/ios/Packages/TopsetKit/Tests/(StoreTests|APIClientTests)/"
+    message: "Only Store reaches the network, so no screen waits on it. Write to the local store and let sync send it."
+    severity: error
+
+  no_disabled_tests:
+    name: "No switched-off tests"
+    regex: "(\\.disabled\\(|\\.enabled\\(if:|withKnownIssue|XCTSkip|XCTExpectFailure)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Tests/"
+      - "apps/ios/TopsetUITests/"
+    message: "A test that is switched off hides the bug it found. Fix the code, or delete the test and say why in the commit."
+    severity: error

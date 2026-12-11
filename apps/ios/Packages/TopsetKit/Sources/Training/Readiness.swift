@@ -106,8 +106,8 @@ public enum Readiness {
         guard let today = days.values[localDate], history.count >= minBaselineDays else { return nil }
         let value = mean(today)
         let baseline = mean(history)
-        let z = max(-maxSD, min(maxSD, (value - baseline) / spread(history, baseline) * spec.direction))
-        let effect: ReadinessResult.Effect = z >= effectSD ? .up : z <= -effectSD ? .down : .neutral
+        let zScore = max(-maxSD, min(maxSD, (value - baseline) / spread(history, baseline) * spec.direction))
+        let effect: ReadinessResult.Effect = zScore >= effectSD ? .up : zScore <= -effectSD ? .down : .neutral
         let deltaPct = baseline == 0 ? 0 : roundHalfUp((value - baseline) / baseline * 100)
         let result = ReadinessResult.Input(
             metric: spec.metric,
@@ -116,7 +116,7 @@ public enum Readiness {
             deltaPct: deltaPct,
             effect: effect
         )
-        return (z, result)
+        return (zScore, result)
     }
 
     static func mean(_ values: [Double]) -> Double {

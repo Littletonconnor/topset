@@ -111,9 +111,9 @@ public struct TrainingSummary: Codable, Hashable, Sendable {
         (lift.prs.isEmpty ? 0 : 2) + (lift.flags.stall || lift.flags.rpeDrift ? 1 : 0)
     }
 
-    private static func moreNotable(_ a: LiftFigures, _ b: LiftFigures) -> Bool {
-        if notability(a) != notability(b) { return notability(a) > notability(b) }
-        if a.hardSets != b.hardSets { return a.hardSets > b.hardSets }
-        return a.exerciseId < b.exerciseId
+    private static func moreNotable(_ lhs: LiftFigures, _ rhs: LiftFigures) -> Bool {
+        if notability(lhs) != notability(rhs) { return notability(lhs) > notability(rhs) }
+        if lhs.hardSets != rhs.hardSets { return lhs.hardSets > rhs.hardSets }
+        return lhs.exerciseId < rhs.exerciseId
     }
 }

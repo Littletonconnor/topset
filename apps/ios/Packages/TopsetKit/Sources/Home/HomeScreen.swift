@@ -89,7 +89,9 @@ public struct HomeScreen: View {
             SectionLabel("From your history")
             VStack(spacing: 0) {
                 ForEach(lifts) { stats in
-                    Button { onRoute(.exercise(id: stats.exerciseID)) } label: {
+                    Button {
+                        onRoute(.exercise(id: stats.exerciseID))
+                    } label: {
                         LiftRow(stats: stats, now: now).contentShape(.rect)
                     }
                     .buttonStyle(.plain)

@@ -59,6 +59,13 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-
 
+      # The Swift API generator, built once per pin. pnpm gen:check runs it to
+      # check the generated Swift API files against openapi.json.
+      - uses: actions/cache@v6
+        with:
+          path: scripts/openapi/.build
+          key: openapi-generator-${{ runner.os }}-${{ hashFiles('scripts/openapi/Package.resolved', '.swift-version') }}
+
       - run: pnpm install --frozen-lockfile
 
       # Proves a fresh database migrates and seeds (RFC 0012, goal 3).

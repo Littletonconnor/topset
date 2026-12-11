@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 extension LiveWorkoutScreen {
     /// Everything that opens over the live workout.

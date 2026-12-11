@@ -29,7 +29,6 @@ struct EditProgramScreen: View {
     @State private var draft: PlanDraft?
     @State private var path: [Step] = []
     @State private var confirmingDiscard = false
-    @State private var confirmingEnd = false
     @State private var failure: String?
 
     init(program: Program) {
@@ -42,124 +41,61 @@ struct EditProgramScreen: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            Group {
-                if let draft {
-                    form(draft)
-                } else {
-                    ContentUnavailableView("Nothing to edit", systemImage: "list.bullet.rectangle")
-                }
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        if draft?.changes.isEmpty ?? true { dismiss() } else { confirmingDiscard = true }
-                    }
-                }
-            }
-            .confirmationDialog("Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                Button("Discard changes", role: .destructive) { dismiss() }
-                Button("Keep editing", role: .cancel) {}
-            }
-            .navigationDestination(for: Step.self) { step in
-                if let draft {
-                    switch step {
-                    case .day(let key): DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
-                    case .review:
-                        ReviewChangesScreen(draft: draft, title: reviewTitle, detail: reviewDetail, saveTitle: saveTitle) {
-                            save(draft)
+            root
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            if draft?.changes.isEmpty ?? true { dismiss() } else { confirmingDiscard = true }
                         }
                     }
                 }
+                .confirmationDialog("Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible)
+            {
+                Button("Discard changes", role: .destructive) { dismiss() }
+                Button("Keep editing", role: .cancel) {}
             }
-            .alert("Couldn't save", isPresented: showsFailure) {
-                Button("OK") { failure = nil }
-            } message: {
-                Text(verbatim: failure ?? "")
-            }
+                .navigationDestination(for: Step.self) { destination($0) }
+                .alert("Couldn't save", isPresented: showsFailure) {
+                    Button("OK") { failure = nil }
+                } message: {
+                    Text(verbatim: failure ?? "")
+                }
         }
         .interactiveDismissDisabled(!(draft?.changes.isEmpty ?? true))
         .onAppear(perform: load)
     }
 
-    private func form(_ draft: PlanDraft) -> some View {
-        @Bindable var draft = draft
-        return Form {
-            Section("Program") {
-                TextField("Name", text: $draft.plan.name)
-                Stepper(value: $draft.plan.weeks, in: max(1, currentWeek)...26) {
-                    LabeledContent("Length", value: "\(draft.plan.weeks) weeks")
-                }
-                DeloadPicker(plan: $draft.plan)
+    private var root: some View {
+        Group {
+            if let draft {
+                EditProgramForm(
+                    draft: draft, subject: subject, currentWeek: currentWeek,
+                    onReview: { path.append(.review) },
+                    onEnd: { program in
+                        ProgramBook(context: context).end(program)
+                        dismiss()
+                    })
+            } else {
+                ContentUnavailableView("Nothing to edit", systemImage: "list.bullet.rectangle")
             }
-            Section("How weights go up") {
-                ProgressionPicker(progression: $draft.plan.progression)
-            }
-            if case .program = subject, draft.plan.weeks > currentWeek {
-                Section {
-                    Picker("Changes apply from", selection: $draft.fromWeek) {
-                        ForEach(currentWeek...draft.plan.weeks, id: \.self) { week in
-                            Text(verbatim: week == currentWeek ? "Week \(week) (now)" : "Week \(week)").tag(week)
-                        }
-                    }
-                } footer: {
-                    Text("Finished weeks never change, so your history stays true.")
-                }
-            }
-            Section {
-                ForEach(draft.plan.days) { day in
-                    NavigationLink(value: Step.day(day.dayKey)) { DayRow(day: day) }
-                        .contextMenu {
-                            Button("Delete day", systemImage: "trash", role: .destructive) {
-                                withAnimation { draft.removeDay(day.dayKey) }
-                            }
-                            .disabled(draft.plan.days.count == 1)
-                        }
-                }
-                if draft.plan.days.count < 7 {
-                    Button("Add a day", systemImage: "plus") { withAnimation { draft.addDay() } }
-                        .foregroundStyle(Palette.accentText)
-                }
-            } header: {
-                Text("Days")
-            } footer: {
-                Text("Tap a day, then long-press an exercise to change it.")
-            }
-            if case .program(let program) = subject {
-                Section {
-                    Button("End this program", role: .destructive) { confirmingEnd = true }
-                        .confirmationDialog(
-                            "End \(program.name)?", isPresented: $confirmingEnd, titleVisibility: .visible
-                        ) {
-                            Button("End program", role: .destructive) {
-                                ProgramBook(context: context).end(program)
-                                dismiss()
-                            }
-                        } message: {
-                            Text("It moves to Your programs, with its history. You can undo this from the change log.")
-                        }
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ step: Step) -> some View {
+        if let draft {
+            switch step {
+            case .day(let key): DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
+            case .review:
+                ReviewChangesScreen(
+                    draft: draft, title: reviewTitle, detail: reviewDetail, saveTitle: saveTitle
+                ) {
+                    save(draft)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.bg)
-        .safeAreaBar(edge: .bottom) {
-            if !draft.changes.isEmpty {
-                VStack(spacing: Space.s2) {
-                    let count = draft.changes.count
-                    Text(verbatim: "\(count) change\(count == 1 ? "" : "s") · not saved yet")
-                        .font(.topsetFootnote.weight(.semibold))
-                        .foregroundStyle(Palette.ink2)
-                    PrimaryButton("Review changes") { path.append(.review) }
-                        .disabled(!draft.isComplete)
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(.snappy, value: draft.changes.isEmpty)
     }
 
     private var showsFailure: Binding<Bool> {
@@ -235,17 +171,6 @@ struct EditProgramScreen: View {
             } catch {
                 failure = ProposalFailure.text(error)
             }
-        }
-    }
-}
-
-/// What to tell the lifter when a draft can't be accepted.
-enum ProposalFailure {
-    static func text(_ error: ProgramBookError) -> String {
-        switch error {
-        case .notPending: "This draft was already decided, withdrawn or has expired."
-        case .noProgram: "This change is for a program that isn't active on this phone."
-        case .doesNotApply: "This change is for an older version of your program. Ask your AI for a fresh one."
         }
     }
 }

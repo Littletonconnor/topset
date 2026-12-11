@@ -49,7 +49,7 @@ const recorded = parseRatchets(readFileSync(ratchetsPath, "utf8"));
 const counts = Object.fromEntries(vitestPackages().map(({ name, dir }) => [name, countTests(dir)]));
 const problems = checkTestCounts(recorded.tests, counts);
 if (problems.length === 0) {
-  const next = tightened(recorded, recorded.lintOverrides, counts);
+  const next = tightened(recorded, recorded, counts);
   writeFileSync(ratchetsPath, `${JSON.stringify(next, null, 2)}\n`);
 }
 process.exitCode = report("check:tests", problems);

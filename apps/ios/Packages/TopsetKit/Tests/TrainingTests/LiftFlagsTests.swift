@@ -9,10 +9,11 @@ struct LiftFlagsTests {
         let doc = try rawFixture("flags")
         let exercise: ExerciseInput = try doc["exercise"].decode()
         #expect(!doc["cases"].items.isEmpty)
-        for c in doc["cases"].items {
-            let sessions: [SessionInput] = try c["sessions"].decode()
+        for testCase in doc["cases"].items {
+            let sessions: [SessionInput] = try testCase["sessions"].decode()
             let exposures = LiftHistory(sessions, catalog: ExerciseCatalog(indexing: [exercise]))[exercise.id]
-            try expectMatch(LiftFlags(exposures, asOf: c["as_of"].text), c["expected"], c["name"].text)
+            try expectMatch(
+                LiftFlags(exposures, asOf: testCase["as_of"].text), testCase["expected"], testCase["name"].text)
         }
     }
 }

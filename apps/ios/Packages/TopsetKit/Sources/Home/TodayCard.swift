@@ -38,8 +38,10 @@ struct DraftCard: View {
             HStack(spacing: Space.s3) {
                 Image(systemName: "sparkles").foregroundStyle(Palette.accentText)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "\(proposal.authorName) sent a \(proposal.kind == .newProgram ? "program" : "change")")
-                        .font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(
+                        verbatim: "\(proposal.authorName) sent a \(proposal.kind == .newProgram ? "program" : "change")"
+                    )
+                    .font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text(verbatim: proposal.title).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
                 }
                 Spacer(minLength: Space.s2)

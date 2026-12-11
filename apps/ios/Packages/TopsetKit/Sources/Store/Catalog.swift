@@ -1,4 +1,5 @@
 import Foundation
+import Training
 import os
 
 /// The 332-exercise seed catalog, read once from the package's resources.

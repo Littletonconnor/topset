@@ -19,8 +19,9 @@ public struct ExerciseHistory: Hashable, Sendable {
 
         /// "185 × 8, 8, 8 @ 8": working sets the house way.
         public var text: String {
-            Prefill.lastTimeText(sets) ?? sets.filter { $0.type != .warmup }.map(PersonalBest.setText).joined(
-                separator: ", ")
+            Prefill.lastTimeText(sets)
+                ?? sets.filter { $0.type != .warmup }.map(PersonalBest.setText).joined(
+                    separator: ", ")
         }
     }
 

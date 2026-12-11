@@ -26,7 +26,10 @@ struct VolumeBars: View {
                             Capsule().fill(Palette.fillControl)
                             Rectangle()
                                 .fill(Palette.fillControlStrong)
-                                .frame(width: width * (PlanVolume.suggested.upperBound - PlanVolume.suggested.lowerBound) / top)
+                                .frame(
+                                    width: width * (PlanVolume.suggested.upperBound - PlanVolume.suggested.lowerBound)
+                                        / top
+                                )
                                 .offset(x: width * PlanVolume.suggested.lowerBound / top)
                             Capsule()
                                 .fill(Palette.accent)

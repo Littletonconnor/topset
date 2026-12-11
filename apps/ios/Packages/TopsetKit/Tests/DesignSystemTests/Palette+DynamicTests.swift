@@ -28,19 +28,25 @@ struct PaletteTests {
     @Test("bg is true black in dark mode")
     func trueBlack() {
         let black = rgba(Palette.bg, .dark)
-        #expect(black.r == 0 && black.g == 0 && black.b == 0)
+        #expect(black.red == 0 && black.green == 0 && black.blue == 0)
     }
 }
 
 private struct RGBA {
-    var r: Double, g: Double, b: Double, a: Double
+    var red: Double
+    var green: Double
+    var blue: Double
+    var alpha: Double
 }
 
 private func rgba(_ color: Color, _ style: UIUserInterfaceStyle) -> RGBA {
     let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
-    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-    resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
-    return RGBA(r: r, g: g, b: b, a: a)
+    var red: CGFloat = 0
+    var green: CGFloat = 0
+    var blue: CGFloat = 0
+    var alpha: CGFloat = 0
+    resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+    return RGBA(red: red, green: green, blue: blue, alpha: alpha)
 }
 
 /// WCAG 2 contrast ratio, compositing a translucent foreground over the background.
@@ -48,19 +54,19 @@ private func contrast(_ foreground: Color, on background: Color, _ style: UIUser
     let fg = rgba(foreground, style)
     let bg = rgba(background, style)
     let blended = RGBA(
-        r: fg.r * fg.a + bg.r * (1 - fg.a),
-        g: fg.g * fg.a + bg.g * (1 - fg.a),
-        b: fg.b * fg.a + bg.b * (1 - fg.a),
-        a: 1
+        red: fg.red * fg.alpha + bg.red * (1 - fg.alpha),
+        green: fg.green * fg.alpha + bg.green * (1 - fg.alpha),
+        blue: fg.blue * fg.alpha + bg.blue * (1 - fg.alpha),
+        alpha: 1
     )
     let lighter = max(luminance(blended), luminance(bg))
     let darker = min(luminance(blended), luminance(bg))
     return (lighter + 0.05) / (darker + 0.05)
 }
 
-private func luminance(_ c: RGBA) -> Double {
-    func channel(_ v: Double) -> Double {
-        v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+private func luminance(_ color: RGBA) -> Double {
+    func channel(_ value: Double) -> Double {
+        value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
     }
-    return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b)
+    return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
 }

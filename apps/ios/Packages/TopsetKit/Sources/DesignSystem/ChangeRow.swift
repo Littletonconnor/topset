@@ -57,7 +57,8 @@ public struct ChangeRow: View {
 
 #Preview {
     VStack(alignment: .leading) {
-        ChangeRow(.changed, from: "Incline DB Press · 3 × 8–10 · 65 lb", to: "Low-Incline Bench Press · 3 × 6–8 · 155 lb")
+        ChangeRow(
+            .changed, from: "Incline DB Press · 3 × 8–10 · 65 lb", to: "Low-Incline Bench Press · 3 × 6–8 · 155 lb")
         ChangeRow(.added, from: nil, to: "Lateral Raise · 3 × 12–15")
         ChangeRow(.removed, from: "Cable Fly · 3 × 12–15", to: nil)
     }

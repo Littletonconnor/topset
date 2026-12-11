@@ -1,4 +1,5 @@
 import Store
+import Training
 
 /// How long to rest after a set: the lifter's setting for compound or
 /// isolation work. Warm-ups get a short breather instead.

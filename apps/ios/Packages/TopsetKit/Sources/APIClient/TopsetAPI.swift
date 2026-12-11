@@ -38,7 +38,9 @@ public struct TopsetAPI: Sendable {
     /// The lifter's AI drafts, pending ones by default.
     public func proposals(status: ProposalRecord.Status? = .pending) async throws -> [ProposalRecord] {
         var request = request(path: "v1/proposals", method: "GET")
-        request.url = request.url?.appending(queryItems: [URLQueryItem(name: "status", value: status?.rawValue ?? "all")])
+        request.url = request.url?.appending(queryItems: [
+            URLQueryItem(name: "status", value: status?.rawValue ?? "all")
+        ])
         let data = try await send(request, accepting: [200])
         return try WireFormat.decoder().decode(ProposalList.self, from: data).proposals
     }
