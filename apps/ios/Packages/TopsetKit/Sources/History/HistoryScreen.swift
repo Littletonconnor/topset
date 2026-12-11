@@ -19,6 +19,7 @@ public struct HistoryScreen: View {
                 .background(Palette.bg)
                 .navigationTitle("History")
                 .navigationDestination(for: Workout.self) { WorkoutDetailScreen(workout: $0) }
+                .navigationDestination(for: ExerciseScreen.Route.self) { ExerciseScreen(exerciseID: $0.exerciseID) }
         }
     }
 

@@ -220,17 +220,18 @@ case (`pnpm new:tool` does it).
       account; sign-in to the API comes with Supabase Auth).
 - [ ] 🤖 Lint rule: no spinners in features.
 
-### Home, History, Exercise
+### Programs on the server
 
-- [x] 🤖 Home with today's session and Start.
-- [x] 🤖 History calendar and past workouts.
-- [ ] 🤖 Exercise screen with the e1RM chart.
+The phone builds, edits and undoes programs on its own; only Accept and
+Reject reach the server so far.
 
-### Programs and proposals
-
-- [ ] 🤖 Program screen and editing by hand.
-- [ ] 🤖 Reviewing an AI proposal: Accept, Edit, Reject.
-- [ ] 🤖 Change log with Undo.
+- [ ] 🤖 `GET`/`PUT /v1/programs` so programs built or edited on the phone
+      reach the API (and the AI), and the phone pulls versions the AI made.
+- [ ] 🤖 Change log ids shared with the server, so Undo on the phone reverts
+      the server's change too.
+- [ ] 🤖 "This week only" for deletes and session adjustments (per-week
+      overrides).
+- [ ] 🤖 Custom exercises in the exercise chooser.
 
 ### Screen sweep
 
@@ -362,6 +363,18 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### Programs and proposals
+
+- [x] 🤖 Program screen and editing by hand.
+- [x] 🤖 Reviewing an AI proposal: Accept, Edit, Reject.
+- [x] 🤖 Change log with Undo.
+
+### Home, History, Exercise
+
+- [x] 🤖 Home with today's session and Start.
+- [x] 🤖 History calendar and past workouts.
+- [x] 🤖 Exercise screen with the e1RM chart.
 
 ### MCP read tools
 

@@ -100,4 +100,41 @@ struct TopsetAPITests {
         let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
         try await api.deleteSession(SessionID())
     }
+
+    @Test("lists pending proposals")
+    func listsProposals() async throws {
+        let root = URL(filePath: #filePath).resolvingSymlinksInPath()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let fixture = try String(
+            contentsOf: root.appending(path: "packages/schema/fixtures/valid/Proposal/swap-incline.json"),
+            encoding: .utf8)
+        let transport = StubTransport(status: 200, body: #"{"proposals":["# + fixture + "]}")
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let proposals = try await api.proposals()
+        #expect(proposals.first?.author.name == "Claude")
+        let url = transport.sent.withLock { $0.first?.url?.absoluteString }
+        #expect(url == "https://api.example.test/v1/proposals?status=pending")
+    }
+
+    @Test("rejecting sends the note, or null")
+    func rejectsWithNote() async throws {
+        let transport = StubTransport(status: 200, body: "{}")
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let id = ProposalID()
+        try await api.rejectProposal(id)
+        let request = transport.sent.withLock { $0.first }
+        #expect(request?.httpMethod == "POST")
+        #expect(request?.url?.path() == "/v1/proposals/\(id.rawValue)/reject")
+        #expect(request?.httpBody.map { String(decoding: $0, as: UTF8.self) } == #"{"note":null}"#)
+    }
+
+    @Test("accepting a draft that is no longer pending is a refusal")
+    func acceptConflict() async throws {
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 409))
+        await #expect(throws: APIError.rejected(status: 409, message: nil)) {
+            try await api.acceptProposal(ProposalID())
+        }
+    }
 }

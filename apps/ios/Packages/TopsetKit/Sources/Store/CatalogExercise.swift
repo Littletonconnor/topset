@@ -7,6 +7,7 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     public let name: String
     public let aliases: [String]
     public let primaryMuscles: [String]
+    public let secondaryMuscles: [String]
     public let equipment: [String]
     public let loadingType: LoadingType
     public let mechanic: Mechanic
@@ -19,6 +20,7 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         name: String,
         aliases: [String] = [],
         primaryMuscles: [String] = [],
+        secondaryMuscles: [String] = [],
         equipment: [String] = [],
         loadingType: LoadingType,
         mechanic: Mechanic,
@@ -30,6 +32,7 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         self.name = name
         self.aliases = aliases
         self.primaryMuscles = primaryMuscles
+        self.secondaryMuscles = secondaryMuscles
         self.equipment = equipment
         self.loadingType = loadingType
         self.mechanic = mechanic
@@ -40,6 +43,13 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
 
     public var traits: ExerciseTraits {
         ExerciseTraits(tracking: tracking, loadingType: loadingType, laterality: laterality)
+    }
+
+    /// The exercise as the training math reads it, for volume per muscle.
+    public var input: ExerciseInput {
+        ExerciseInput(
+            id: id, primaryMuscles: primaryMuscles, secondaryMuscles: secondaryMuscles, loadingType: loadingType,
+            laterality: laterality, tracking: tracking)
     }
 
     /// "Chest · Barbell": the line under the name in the picker.

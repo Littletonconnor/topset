@@ -60,10 +60,15 @@ let package = Package(
         ),
 
         // Features: one target each, and they never import each other.
-        .target(name: "Home", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
+        .target(name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings),
         .target(name: "Logging", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
         .target(name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
-        .target(name: "Programs", dependencies: ["DesignSystem", "Store"], swiftSettings: uiSettings),
+        .target(
+            name: "Programs", dependencies: ["DesignSystem", "Store", "Contracts", "Training"], swiftSettings: uiSettings
+        ),
+        .target(
+            name: "Proposals", dependencies: ["DesignSystem", "Store", "Contracts", "Training"],
+            swiftSettings: uiSettings),
         .target(name: "History", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
         .target(name: "Settings", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
 
@@ -71,7 +76,8 @@ let package = Package(
         .target(
             name: "AppFeature",
             dependencies: [
-                "DesignSystem", "Store", "Home", "Logging", "Onboarding", "Programs", "History", "Settings",
+                "DesignSystem", "Store", "Contracts", "Home", "Logging", "Onboarding", "Programs", "Proposals", "History",
+                "Settings",
             ],
             swiftSettings: uiSettings
         ),
@@ -89,6 +95,11 @@ let package = Package(
         ),
         .testTarget(name: "OnboardingTests", dependencies: ["Onboarding", "Training"], swiftSettings: uiSettings),
         .testTarget(name: "HistoryTests", dependencies: ["History"], swiftSettings: uiSettings),
+        .testTarget(
+            name: "ProgramsTests", dependencies: ["Programs", "Store", "Contracts", "Training"],
+            swiftSettings: uiSettings),
+        .testTarget(
+            name: "ProposalsTests", dependencies: ["Proposals", "Store", "Contracts"], swiftSettings: uiSettings),
         .testTarget(name: "SettingsTests", dependencies: ["Settings", "Store"], swiftSettings: uiSettings),
         .testTarget(name: "AppFeatureTests", dependencies: ["AppFeature"], swiftSettings: uiSettings),
     ]

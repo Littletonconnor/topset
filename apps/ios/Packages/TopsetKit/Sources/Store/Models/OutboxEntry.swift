@@ -10,6 +10,8 @@ public final class OutboxEntry {
     public enum Kind: String, Codable, Sendable {
         case putSession = "put_session"
         case deleteSession = "delete_session"
+        case acceptProposal = "accept_proposal"
+        case rejectProposal = "reject_proposal"
     }
 
     /// "<kind>:<record id>", so a record has at most one entry.

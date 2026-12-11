@@ -43,8 +43,16 @@ public enum AthleteKind: IDKind { public static let prefix = "ath" }
 public enum SessionKind: IDKind { public static let prefix = "ses" }
 public enum SessionExerciseKind: IDKind { public static let prefix = "sex" }
 public enum SetKind: IDKind { public static let prefix = "set" }
+public enum ProgramKind: IDKind { public static let prefix = "prg" }
+public enum VersionKind: IDKind { public static let prefix = "ver" }
+public enum ProposalKind: IDKind { public static let prefix = "prp" }
+public enum ChangeKind: IDKind { public static let prefix = "chg" }
 
 public typealias AthleteID = TypedID<AthleteKind>
 public typealias SessionID = TypedID<SessionKind>
 public typealias SessionExerciseID = TypedID<SessionExerciseKind>
 public typealias SetID = TypedID<SetKind>
+public typealias ProgramID = TypedID<ProgramKind>
+public typealias VersionID = TypedID<VersionKind>
+public typealias ProposalID = TypedID<ProposalKind>
+public typealias ChangeID = TypedID<ChangeKind>
