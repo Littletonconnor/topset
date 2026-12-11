@@ -51,9 +51,9 @@ afterAll(async () => {
 
 describe("saveMetrics", () => {
   it("keeps one value per external id: a resend replaces it", async () => {
-    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(40, "2026-12-11")] });
-    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(44, "2026-12-11")] });
-    expect(await rowsFor("hrv_ms:2026-12-11")).toEqual([{ value: 44, rev: 1 }]);
+    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(40, "2026-12-20")] });
+    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(44, "2026-12-20")] });
+    expect(await rowsFor("hrv_ms:2026-12-20")).toEqual([{ value: 44, rev: 1 }]);
   });
 
   it("takes the last of two metrics with the same external id in one batch", async () => {

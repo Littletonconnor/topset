@@ -133,7 +133,7 @@ export async function insertWearableData(
         measuredAt: atNoonUtc(date),
         localDate: date,
         sourceId: source,
-        externalId: null,
+        externalId: `${type}:${date}`,
       });
     }
   }
