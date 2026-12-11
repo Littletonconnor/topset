@@ -32,6 +32,7 @@ public struct ProgramsScreen: View {
                 .navigationDestination(for: ProgramsPath.self) { path in
                     switch path {
                     case .changeLog: ChangeLogScreen()
+                    case .reports: ReportsScreen()
                     }
                 }
                 .toolbar {
@@ -78,12 +79,16 @@ public struct ProgramsScreen: View {
                 }
             }
             Section {
+                NavigationLink(value: ProgramsPath.reports) {
+                    Label("Reports", systemImage: "chart.bar.doc.horizontal")
+                }
+                .listRowBackground(Palette.surface1)
                 NavigationLink(value: ProgramsPath.changeLog) {
                     Label("Change log", systemImage: "clock.arrow.circlepath")
                 }
                 .listRowBackground(Palette.surface1)
             } footer: {
-                Text("Every version, from you or your AI. Any of them can be undone.")
+                Text("Every week's numbers, your AI's check-ins, and every version, from you or your AI.")
             }
         }
     }
@@ -123,6 +128,7 @@ public struct ProgramsScreen: View {
 /// Screens pushed from the Programs tab that are not a program.
 enum ProgramsPath: Hashable {
     case changeLog
+    case reports
 }
 
 /// The active program: where you are in it and what's next.

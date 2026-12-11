@@ -952,6 +952,71 @@
         ]
       }
     },
+    "/v1/reports": {
+      "get": {
+        "operationId": "listReports",
+        "summary": "The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reports.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedReportList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "since is not an instant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/settings": {
       "get": {
         "operationId": "getSettings",
@@ -6657,6 +6722,71 @@
         },
         "required": [
           "connections"
+        ],
+        "additionalProperties": false
+      },
+      "SavedReport": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReportKind"
+          },
+          "period": {
+            "$ref": "#/components/schemas/ReportPeriod"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ReportSections"
+          },
+          "figures": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "proposal_id": {
+            "$ref": "#/components/schemas/ProposalID"
+          },
+          "id": {
+            "$ref": "#/components/schemas/NoteID"
+          },
+          "report_id": {
+            "$ref": "#/components/schemas/ReportID"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "period",
+          "sections",
+          "figures",
+          "id",
+          "report_id",
+          "author",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "SavedReportList": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedReport"
+            }
+          }
+        },
+        "required": [
+          "reports"
         ],
         "additionalProperties": false
       }

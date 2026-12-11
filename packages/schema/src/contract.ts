@@ -141,6 +141,8 @@ export const NAMED_SCHEMAS = {
   UndoResult: syncRoutes.UndoResult,
   GymList: profileRoutes.GymList,
   ConnectionList: profileRoutes.ConnectionList,
+  SavedReport: notes.SavedReport,
+  SavedReportList: profileRoutes.SavedReportList,
 } satisfies Record<string, z.ZodType>;
 
 export type SchemaName = keyof typeof NAMED_SCHEMAS;

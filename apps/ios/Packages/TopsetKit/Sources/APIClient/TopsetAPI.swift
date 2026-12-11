@@ -6,7 +6,9 @@ import Foundation
 #endif
 
 /// The Topset API under /v1. Only `Store` uses it, from its sync actor, so no
-/// screen ever waits on the network (RFC 0008).
+/// screen ever waits on the network (RFC 0008). Every request is built from
+/// the generated route table (`Generated/Routes.swift`), so the phone can only
+/// call routes the contract names, with their method, path and success codes.
 public struct TopsetAPI: Sendable {
     public let baseURL: URL
     private let token: String
@@ -24,62 +26,69 @@ public struct TopsetAPI: Sendable {
     /// Creates or replaces a whole session. Idempotent: the same body twice is
     /// the same as once, so the outbox can resend after a timeout.
     public func putSession(_ session: SessionRecord) async throws {
-        var request = request(path: "v1/sessions/\(session.id.rawValue)", method: "PUT")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try WireFormat.encoder().encode(session)
-        try await send(request, accepting: [204])
+        try await send(.putSession(id: session.id.rawValue), body: session)
     }
 
     /// Deletes a session. A session the server never saw counts as deleted.
     public func deleteSession(_ id: SessionID) async throws {
-        try await send(request(path: "v1/sessions/\(id.rawValue)", method: "DELETE"), accepting: [204, 404])
+        try await send(.deleteSession(id: id.rawValue), alsoAccepting: [404])
     }
 
     /// Adds or replaces days of Apple Health metrics. Idempotent: each day is
     /// matched by its external id, so a resend replaces instead of adding.
     public func saveMetrics(_ batch: MetricBatchRecord) async throws {
-        var request = request(path: "v1/metrics", method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try WireFormat.encoder().encode(batch)
-        try await send(request, accepting: [204])
+        try await send(.saveMetrics, body: batch)
     }
 
     /// The lifter's AI drafts, pending ones by default.
     public func proposals(status: ProposalRecord.Status? = .pending) async throws -> [ProposalRecord] {
-        var request = request(path: "v1/proposals", method: "GET")
-        request.url = request.url?.appending(queryItems: [
-            URLQueryItem(name: "status", value: status?.rawValue ?? "all")
-        ])
-        let data = try await send(request, accepting: [200])
-        return try WireFormat.decoder().decode(ProposalList.self, from: data).proposals
+        let query = [URLQueryItem(name: "status", value: status?.rawValue ?? "all")]
+        return try await fetch(.listProposals, query: query, as: ProposalList.self).proposals
     }
 
     /// Accepts a draft under the ids the phone already gave what it writes.
     /// Resending the same ids after a lost answer succeeds again.
     public func acceptProposal(_ id: ProposalID, ids: DecisionIDs = DecisionIDs()) async throws {
-        try await send(post("v1/proposals/\(id.rawValue)/accept", body: ids), accepting: [200])
+        try await send(.acceptProposal(id: id.rawValue), body: ids)
     }
 
     /// Rejects a draft, with an optional note the AI that drafted it can read,
     /// logged under the phone's change id.
     public func rejectProposal(_ id: ProposalID, note: String? = nil, changeID: ChangeID? = nil) async throws {
         let body = RejectBody(note: note, changeID: changeID)
-        try await send(post("v1/proposals/\(id.rawValue)/reject", body: body), accepting: [200])
+        try await send(.rejectProposal(id: id.rawValue), body: body)
     }
 
-    func post(_ path: String, body: some Encodable) throws -> URLRequest {
-        var request = request(path: path, method: "POST")
+    /// Sends a route with a JSON body. Throws `APIError` unless it answers a success code.
+    @discardableResult
+    func send(_ route: Route, body: some Encodable, alsoAccepting: Set<Int> = []) async throws -> Data {
+        var request = request(route, query: [])
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try WireFormat.encoder().encode(body)
-        return request
+        return try await send(request, accepting: route.success.union(alsoAccepting))
     }
 
-    func request(path: String, method: String) -> URLRequest {
-        var request = URLRequest(url: baseURL.appending(path: path))
-        request.httpMethod = method
+    /// Sends a route with no body. Throws `APIError` unless it answers a success code.
+    @discardableResult
+    func send(_ route: Route, query: [URLQueryItem] = [], alsoAccepting: Set<Int> = []) async throws -> Data {
+        try await send(request(route, query: query), accepting: route.success.union(alsoAccepting))
+    }
+
+    func request(_ route: Route, query: [URLQueryItem]) -> URLRequest {
+        var url = baseURL.appending(path: route.path)
+        if !query.isEmpty { url = url.appending(queryItems: query) }
+        var request = URLRequest(url: url)
+        request.httpMethod = route.method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         return request
+    }
+
+    /// Sends a route with no body and decodes its answer.
+    func fetch<Answer: Decodable>(_ route: Route, query: [URLQueryItem] = [], as type: Answer.Type) async throws
+        -> Answer
+    {
+        try WireFormat.decoder().decode(type, from: try await send(route, query: query))
     }
 
     @discardableResult

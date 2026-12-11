@@ -32,6 +32,7 @@ public struct WorkoutLog {
         let workout = Workout(name: name, startedAt: date)
         context.insert(workout)
         commit(workout)
+        followStillRunning(from: date)
         return workout
     }
 
@@ -83,6 +84,13 @@ public struct WorkoutLog {
             workout.restTotalSeconds = restSeconds
         }
         commit(workout, at: date)
+        followStillRunning(from: date)
+    }
+
+    /// Moves "Workout still running" to hours after the latest set, or takes it back with nil.
+    func followStillRunning(from date: Date?) {
+        let enabled = Profile(context: context).current()?.preferences?.notifyStillRunning ?? true
+        AppNotifications.followWorkout(lastActivity: date, enabled: enabled, now: date ?? .now)
     }
 
     /// Takes a logged set back to planned, keeping its numbers.

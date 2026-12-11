@@ -187,7 +187,8 @@ public struct Profile {
         for model in TopsetSchemaV1.models {
             deleteAll(model)
         }
-        save()
+        // Not through save(): deleting this phone's copy is not a change to send.
+        commit()
     }
 
     private func deleteAll<Model: PersistentModel>(_ type: Model.Type) {
@@ -195,7 +196,33 @@ public struct Profile {
         for row in rows { context.delete(row) }
     }
 
+    /// Saves, and queues what changed for the server: the profile, settings
+    /// and gyms whole, a connection's switches, and Disconnect.
     public func save() {
+        enqueueChanges()
+        commit()
+    }
+
+    func enqueueChanges() {
+        let written = context.insertedModelsArray + context.changedModelsArray
+        let deleted = context.deletedModelsArray
+        for model in written {
+            switch model {
+            case let athlete as Athlete: Outbox.enqueue(.putProfile, recordID: athlete.id, in: context)
+            case let preferences as Preferences: Outbox.enqueue(.putSettings, recordID: preferences.id, in: context)
+            case let gym as Gym: Outbox.enqueue(.putGym, recordID: gym.id, in: context)
+            case let connection as AIConnection:
+                let kind: OutboxEntry.Kind = connection.isActive ? .putConnection : .deleteConnection
+                Outbox.enqueue(kind, recordID: connection.id, in: context)
+            default: continue
+            }
+        }
+        for case let gym as Gym in deleted {
+            Outbox.enqueue(.deleteGym, recordID: gym.id, in: context)
+        }
+    }
+
+    private func commit() {
         do {
             try context.save()
         } catch {

@@ -1,0 +1,67 @@
+import Contracts
+import Foundation
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+/// The lifter's profile, settings, gyms and AI connections. The phone holds
+/// them and sends each whole when it changes, so the lifter's AI reads the
+/// same week, limits, gym and progression rule; it reads connections back,
+/// because only the server makes them.
+extension TopsetAPI {
+    /// Creates or replaces the signed-in lifter's profile. Idempotent.
+    public func putProfile(_ profile: AthleteProfileRecord) async throws {
+        try await send(.putMe, body: profile)
+    }
+
+    /// The lifter's settings, or nil before any phone has sent them.
+    public func settings() async throws -> SettingsRecord? {
+        let data = try await send(.getSettings, alsoAccepting: [404])
+        return try? WireFormat.decoder().decode(SettingsRecord.self, from: data)
+    }
+
+    /// Creates or replaces the lifter's settings. Idempotent.
+    public func putSettings(_ settings: SettingsRecord) async throws {
+        try await send(.putSettings, body: settings)
+    }
+
+    /// The lifter's gyms, the default first.
+    public func gyms() async throws -> [GymRecord] {
+        try await fetch(.listGyms, as: GymList.self).gyms
+    }
+
+    /// Creates or replaces a gym; one sent as the default takes over. Idempotent.
+    public func putGym(_ gym: GymRecord) async throws {
+        try await send(.putGym(id: gym.id.rawValue), body: gym)
+    }
+
+    /// Deletes a gym. A gym the server never saw counts as deleted.
+    public func deleteGym(_ id: GymID) async throws {
+        try await send(.deleteGym(id: id.rawValue), alsoAccepting: [404])
+    }
+
+    /// The AIs the lifter has connected and not disconnected.
+    public func connections() async throws -> [AIConnectionRecord] {
+        try await fetch(.listConnections, as: AIConnectionList.self).connections
+    }
+
+    /// Sets one connection's switches. Idempotent.
+    public func putConnectionPreferences(_ id: ConnectionID, _ preferences: ConnectionPreferencesRecord) async throws {
+        try await send(.putConnectionPreferences(id: id.rawValue), body: preferences)
+    }
+
+    /// Disconnects an AI. One the server no longer has counts as disconnected.
+    public func deleteConnection(_ id: ConnectionID) async throws {
+        try await send(.deleteConnection(id: id.rawValue), alsoAccepting: [404])
+    }
+}
+
+/// The AI's saved reports.
+extension TopsetAPI {
+    /// Reports saved after `since`, or every one without it, oldest first.
+    public func reports(since: Date?) async throws -> [SavedReportRecord] {
+        let query = since.map { [URLQueryItem(name: "since", value: $0.formatted(.iso8601))] } ?? []
+        return try await fetch(.listReports, query: query, as: SavedReportList.self).reports
+    }
+}

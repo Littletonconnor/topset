@@ -29,6 +29,7 @@ struct AppTabs: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(NotificationRouter.self) private var notifications: NotificationRouter?
     @State var selection: AppTab = .home
     @State var workout: Workout?
     @State var sheet: AppSheet?
@@ -57,6 +58,24 @@ struct AppTabs: View {
                 ProposalEditorScreen(proposalID: id)
             case .connectAI:
                 ConnectAIFlow()
+            case .reports:
+                NavigationStack {
+                    ReportsScreen()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { self.sheet = nil }
+                            }
+                        }
+                }
+            case .report(let id):
+                NavigationStack {
+                    ReportLookupScreen(id: id)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { self.sheet = nil }
+                            }
+                        }
+                }
             case .changeLog:
                 NavigationStack {
                     ChangeLogScreen()
@@ -93,12 +112,18 @@ struct AppTabs: View {
             case .active: Task { await refreshHealth() }
             case .background:
                 writeWidgets()
+                WeeklySummary.schedule(in: context)
                 sync.schedule(after: .zero)
             default: break
             }
         }
         .onOpenURL { url in
             if let link = DeepLink(url: url) { open(link) }
+        }
+        .onChange(of: notifications?.link) {
+            guard let link = notifications?.link else { return }
+            notifications?.link = nil
+            open(link)
         }
     }
 
@@ -112,6 +137,8 @@ struct AppTabs: View {
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
         case .connectHealth: connectHealth()
+        case .connectAI: sheet = .connectAI
+        case .report(let id): sheet = .report(id)
         }
     }
 
@@ -167,6 +194,8 @@ enum AppSheet: Identifiable, Hashable {
     case exercise(String)
     case connectAI
     case changeLog
+    case reports
+    case report(String)
 
     var id: Self { self }
 }

@@ -37,6 +37,10 @@ extension WorkoutLog {
         let figures = WorkoutQuery.figures(of: workout)
         let previous = WorkoutQuery.previous(named: workout.name, before: workout.startedAt, in: context)
         commit(workout, at: date)
+        followStillRunning(from: nil)
+        AppNotifications.bests(
+            AppNotifications.newBests(bests.map { ($0.name, $0.best) }),
+            enabled: athlete?.preferences?.notifyNewBests ?? true)
         return WorkoutResult(
             workoutID: workout.id,
             name: workout.name,
@@ -56,6 +60,7 @@ extension WorkoutLog {
         Outbox.enqueue(.deleteSession, recordID: workout.id, in: context)
         context.delete(workout)
         save()
+        followStillRunning(from: nil)
     }
 
     /// Deletes a finished workout from History.

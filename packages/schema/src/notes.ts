@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
 import { ExerciseID, NoteID, ProposalID, ReportID } from "./ids.ts";
-import { LocalDate, NoteBody } from "./primitives.ts";
+import { Instant, LocalDate, NoteBody } from "./primitives.ts";
 
 export const NoteTargetType = z.enum(["session", "exercise", "program", "day", "athlete"]);
 
@@ -61,7 +61,23 @@ export const Note = z.object({
   report: Report.nullable(),
 });
 
+/**
+ * A report as the phone stores it: the report, under the id of the note that
+ * holds it, with who wrote it and when. GET /v1/reports sends these.
+ */
+export const SavedReport = Report.omit({ id: true }).extend({
+  id: NoteID,
+  report_id: ReportID,
+  /** "Claude". */
+  author: z.string().min(1).max(40),
+  created_at: Instant,
+});
+
+/** GET /v1/reports: reports saved after `since`, when given. */
+export const SavedReportQuery = z.object({ since: Instant.optional() });
+
 export type NoteTarget = z.infer<typeof NoteTarget>;
 export type NoteKind = z.infer<typeof NoteKind>;
 export type Report = z.infer<typeof Report>;
 export type Note = z.infer<typeof Note>;
+export type SavedReport = z.infer<typeof SavedReport>;

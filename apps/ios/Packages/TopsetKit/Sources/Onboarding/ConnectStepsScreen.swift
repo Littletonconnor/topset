@@ -13,6 +13,7 @@ struct ConnectStepsScreen: View {
     let onConnected: (AIConnection) -> Void
 
     @Environment(\.openURL) private var openURL
+    @Environment(SyncService.self) private var sync: SyncService?
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
     @State private var openedAt = Date.now
@@ -47,6 +48,7 @@ struct ConnectStepsScreen: View {
             }
         }
         .onChange(of: connections.count) { arrived() }
+        .task { await sync?.watchConnections() }
     }
 
     private var stepsSection: some View {

@@ -1,0 +1,86 @@
+import Contracts
+import Foundation
+import Synchronization
+import Testing
+
+@testable import APIClient
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+/// The profile, settings, gyms and AI connections.
+extension TopsetAPITests {
+    static func profile() -> AthleteProfileRecord {
+        AthleteProfileRecord(
+            displayName: "Connor", tz: "America/Chicago", experience: "intermediate", goal: "muscle", goalNote: nil,
+            schedule: .init(days: ["mon", "thu"], sessionMinutes: 60), constraints: [], bodyweightLb: nil,
+            birthYear: nil, sex: nil)
+    }
+
+    @Test("PUT /v1/me writes every key, nulls included")
+    func putProfile() async throws {
+        let transport = StubTransport(status: 204)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        try await api.putProfile(Self.profile())
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.httpMethod == "PUT")
+        #expect(request.url?.path() == "/v1/me")
+        let body = try #require(request.httpBody.map { String(decoding: $0, as: UTF8.self) })
+        #expect(body.contains(#""goal_note":null"#))
+        #expect(body.contains(#""schedule":{"days":["mon","thu"],"session_minutes":60}"#))
+    }
+
+    @Test("no settings on the server yet reads as nil, not an error")
+    func settingsMissing() async throws {
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
+        #expect(try await api.settings() == nil)
+    }
+
+    @Test("a gym goes to its own path; deleting one the server lacks still counts")
+    func gyms() async throws {
+        let transport = StubTransport(status: 204)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let gym = GymRecord(
+            id: GymID(), name: "Garage", isDefault: true, barLb: 45, platesLb: [45, 25], dumbbells: .init(
+                minLb: 5, maxLb: 50, stepLb: 5), machineStepLb: 5, equipment: ["barbell"])
+        try await api.putGym(gym)
+        #expect(transport.sent.withLock { $0.first?.url?.path() } == "/v1/gyms/\(gym.id.rawValue)")
+        let gone = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
+        try await gone.deleteGym(gym.id)
+    }
+
+    @Test("reads connections with their switches, and sets them back")
+    func connections() async throws {
+        let id = ConnectionID()
+        let body = """
+            {"connections":[{"id":"\(id.rawValue)","athlete_id":"ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ",\
+            "created_at":"2026-12-11T15:00:00.000Z","created_by":{"kind":"user","connection_id":null,"name":"You"},\
+            "updated_at":"2026-12-11T15:00:00.000Z","updated_by":{"kind":"user","connection_id":null,"name":"You"},\
+            "rev":0,"deleted_at":null,"client":"claude","display_name":"Claude","oauth_client_id":"abc",\
+            "scopes":["training:read","health:read"],"auto_accept":"session_adjustments","save_reports":true,\
+            "shares_health":false,"last_used_at":null,"revoked_at":null}]}
+            """
+        let api = TopsetAPI(
+            baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 200, body: body))
+        let connection = try #require(try await api.connections().first)
+        #expect(connection.id == id)
+        #expect(connection.preferences.autoAcceptSessionTweaks)
+        #expect(!connection.preferences.sharesHealth)
+
+        let transport = StubTransport(status: 200, body: "{}")
+        let sender = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        try await sender.putConnectionPreferences(id, connection.preferences)
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.url?.path() == "/v1/connections/\(id.rawValue)/preferences")
+        #expect(
+            request.httpBody.map { String(decoding: $0, as: UTF8.self) }
+                == #"{"auto_accept":"session_adjustments","save_reports":true,"shares_health":false}"#)
+    }
+
+    @Test("disconnecting one the server no longer has still counts")
+    func disconnect() async throws {
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
+        try await api.deleteConnection(ConnectionID())
+    }
+}

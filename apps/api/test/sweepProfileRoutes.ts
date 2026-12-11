@@ -3,7 +3,7 @@
 import { AthleteProfile, GymSpec, Settings, SettingsSpec } from "@topset/schema/athlete.ts";
 import { AiConnection } from "@topset/schema/audit.ts";
 import { GymID } from "@topset/schema/ids.ts";
-import { ConnectionList, GymList } from "@topset/schema/profileRoutes.ts";
+import { ConnectionList, GymList, SavedReportList } from "@topset/schema/profileRoutes.ts";
 import { getAthlete } from "../src/services/athletes.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { listGyms } from "../src/services/gyms.ts";
@@ -124,5 +124,12 @@ export const PROFILE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
       const id = await connectionId(ctx);
       return new Request(`${ctx.url}/v1/connections/${id}`, { method: "DELETE", headers: ctx.headers });
     },
+  },
+  "GET /v1/reports": {
+    budget: "mcp_read",
+    status: 200,
+    output: SavedReportList,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/reports?since=2026-01-01T00:00:00Z`, { headers: ctx.headers }),
   },
 };

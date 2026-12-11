@@ -20,9 +20,9 @@ enum Outbox {
         } else {
             context.insert(OutboxEntry(kind: kind, recordID: recordID, at: date))
         }
-        if kind == .deleteSession {
-            // Deleting supersedes any pending upload of the same workout.
-            let putKey = "\(OutboxEntry.Kind.putSession.rawValue):\(recordID)"
+        if let superseded = kind.supersedes {
+            // Deleting supersedes any pending upload of the same record.
+            let putKey = "\(superseded.rawValue):\(recordID)"
             try? context.delete(model: OutboxEntry.self, where: #Predicate { $0.key == putKey })
         }
     }

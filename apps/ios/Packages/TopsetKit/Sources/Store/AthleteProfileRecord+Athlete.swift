@@ -1,0 +1,24 @@
+import Contracts
+import Foundation
+
+extension AthleteProfileRecord {
+    /// What PUT /v1/me sends for the lifter on this phone. The contract needs a
+    /// name and a session length, which setup lets the lifter skip, so those
+    /// fall back to "Lifter" and an hour.
+    init(athlete: Athlete) {
+        let name = athlete.displayName.trimmingCharacters(in: .whitespaces)
+        self.init(
+            displayName: name.isEmpty ? "Lifter" : String(name.prefix(40)),
+            tz: athlete.tz,
+            experience: athlete.experience.rawValue,
+            goal: athlete.goal.rawValue,
+            goalNote: athlete.goalNote.flatMap { $0.isEmpty ? nil : String($0.prefix(280)) },
+            schedule: Schedule(
+                days: athlete.trainingDays.map(\.rawValue), sessionMinutes: min(240, max(10, athlete.sessionMinutes ?? 60))),
+            constraints: athlete.limits.map { Constraint(area: $0.area, note: $0.note, since: $0.since) },
+            bodyweightLb: athlete.bodyweightLb,
+            birthYear: athlete.birthYear,
+            sex: athlete.sexRaw
+        )
+    }
+}

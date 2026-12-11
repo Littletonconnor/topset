@@ -91,6 +91,32 @@ struct ProfileTests {
         #expect(profile.connections().isEmpty)
     }
 
+    private var queued: Set<String> {
+        Set(((try? container.mainContext.fetch(FetchDescriptor<OutboxEntry>())) ?? []).map(\.key))
+    }
+
+    @Test("the profile, settings and gyms are queued for the server when they change")
+    func queuesProfile() throws {
+        let preferences = profile.preferences(of: athlete)
+        let gym = try #require(athlete.defaultGym)
+        #expect(queued.isSuperset(of: ["put_profile:\(athlete.id)", "put_settings:\(preferences.id)", "put_gym:\(gym.id)"]))
+        let home = profile.addGym(named: "Garage", kind: .home, for: athlete)
+        profile.remove(home, from: athlete)
+        #expect(queued.contains("delete_gym:\(home.id)"))
+        #expect(!queued.contains("put_gym:\(home.id)"))
+    }
+
+    @Test("a connection's switches are queued, and Disconnect replaces them with a revoke")
+    func queuesConnection() {
+        let claude = AIConnection(client: .claude)
+        container.mainContext.insert(claude)
+        profile.answerAutoAcceptOffer(true, for: claude)
+        #expect(queued.contains("put_connection:\(claude.id)"))
+        profile.disconnect(claude)
+        #expect(queued.contains("delete_connection:\(claude.id)"))
+        #expect(!queued.contains("put_connection:\(claude.id)"))
+    }
+
     @Test("deleting the account leaves nothing behind")
     func deleteEverything() throws {
         let log = WorkoutLog(context: container.mainContext)

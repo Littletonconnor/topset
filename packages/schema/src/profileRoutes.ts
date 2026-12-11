@@ -1,15 +1,17 @@
-// The routes that keep the lifter's profile, settings, gyms and AI connections
-// in step between the phone and the API, so an AI reads the week, limits, gym
+// The routes that keep the lifter's profile, settings, gyms, AI connections and
+// the AI's reports in step between the phone and the API, so an AI reads the week, limits, gym
 // and progression rule the lifter set in the app. Part of the ROUTES table in
 // routes.ts.
 import { z } from "zod";
 import { Gym } from "./athlete.ts";
 import { AiConnection } from "./audit.ts";
+import { SavedReport, SavedReportQuery } from "./notes.ts";
 import { signedOut } from "./route.ts";
 import type { Route, RouteResponse } from "./route.ts";
 
 export const GymList = z.object({ gyms: z.array(Gym) });
 export const ConnectionList = z.object({ connections: z.array(AiConnection) });
+export const SavedReportList = z.object({ reports: z.array(SavedReport) });
 
 const lifterOnly: Record<number, RouteResponse> = {
   403: { description: "Only the lifter can do this, in the app.", body: "HttpError" },
@@ -17,6 +19,18 @@ const lifterOnly: Record<number, RouteResponse> = {
 };
 
 export const PROFILE_ROUTES: readonly Route[] = [
+  {
+    operationId: "listReports",
+    method: "get",
+    path: "/v1/reports",
+    summary: "The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.",
+    query: SavedReportQuery,
+    responses: {
+      200: { description: "The reports.", body: "SavedReportList" },
+      400: { description: "since is not an instant.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
   {
     operationId: "putMe",
     method: "put",

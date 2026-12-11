@@ -1,12 +1,17 @@
 import Foundation
 
-/// Where a tap on a widget or the Live Activity opens the app: topset:// URLs
-/// that the widgets write and `AppFeature` reads.
+/// Where a tap on a widget, the Live Activity or a notification opens the
+/// app: topset:// URLs that the widgets and notifications write and
+/// `AppFeature` reads.
 public nonisolated enum DeepLink: Hashable, Sendable {
     /// The running workout, or Home when none runs.
     case workout
     /// An exercise's history and chart, by catalog id.
     case exercise(String)
+    /// An AI's draft, on its review screen.
+    case proposal(String)
+    /// Program › Reports.
+    case reports
 
     public static let scheme = "topset"
 
@@ -19,6 +24,10 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case .exercise(let id):
             components.host = "exercise"
             components.path = "/\(id)"
+        case .proposal(let id):
+            components.host = "proposals"
+            components.path = "/\(id)"
+        case .reports: components.host = "reports"
         }
         return components.url
     }
@@ -32,6 +41,10 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case "exercise":
             guard let id, !id.isEmpty else { return nil }
             self = .exercise(id)
+        case "proposals":
+            guard let id, !id.isEmpty else { return nil }
+            self = .proposal(id)
+        case "reports": self = .reports
         default: return nil
         }
     }

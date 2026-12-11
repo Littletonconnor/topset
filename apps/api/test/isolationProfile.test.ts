@@ -6,10 +6,13 @@ import { getAthlete, saveAthlete } from "../src/services/athletes.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { listConnections, revokeConnection, setConnectionPreferences } from "../src/services/connectionPreferences.ts";
 import { deleteGym, listGyms, saveGym } from "../src/services/gyms.ts";
+import { savedReports } from "../src/services/savedReports.ts";
 import { getSettings, saveSettings } from "../src/services/settings.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { connectAi } from "./aiConnection.ts";
+import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
+import { connectAi, okOf, write } from "./aiConnection.ts";
+import { mcpAs } from "./mcpClient.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 
@@ -61,6 +64,27 @@ describe("profile writes", () => {
     await deleteGym(database.deps, ben, anaGym.id);
     expect((await listGyms(database.deps, ana)).map((gym) => gym.id)).toContain(anaGym.id);
     expect(benOwn.length).toBeGreaterThan(0);
+  });
+});
+
+describe("saved reports", () => {
+  it("list only the caller's", async () => {
+    const mcp = mcpAs(database.deps, await connectAi(database.deps, ana.athleteId));
+    const saved = okOf(
+      await mcp.call("save_report", {
+        kind: "weekly",
+        period: "last_week",
+        headline: "Every lift moved up",
+        lifts: [{ exercise_id: "back-squat", comment: "Up again at the same effort." }],
+        next: "Same plan this week.",
+        ...write(),
+      }),
+      SaveReportOutput,
+    );
+    const anaReports = (await savedReports(database.deps, ana, null)).map((report) => report.report_id);
+    const benReports = (await savedReports(database.deps, ben, null)).map((report) => report.report_id);
+    expect(anaReports).toContain(saved.report.id);
+    expect(benReports).not.toContain(saved.report.id);
   });
 });
 

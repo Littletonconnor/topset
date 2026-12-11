@@ -20,6 +20,10 @@ public enum HomeRoute: Equatable, Sendable {
     case exercise(id: String)
     /// Apple Health's permission sheet, for readiness.
     case connectHealth
+    /// Connect your AI's three screens, when setup skipped them.
+    case connectAI
+    /// One of the AI's saved reports.
+    case report(id: String)
 }
 
 /// The Home tab: this week at a glance, the workout to resume or start, and
@@ -36,6 +40,10 @@ public struct HomeScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query private var healthDays: [BodyMetric]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
+    @Query(ReportQuery.unseen()) private var newReports: [SavedReport]
+    /// "Not now" on the Connect your AI card puts it away on this phone.
+    @AppStorage("home.connectAI.dismissed") private var dismissedConnectAI = false
     /// Worked out when the stored days change, never in `body`.
     @State private var readiness: ReadinessResult?
 
@@ -63,10 +71,16 @@ public struct HomeScreen: View {
                     } else if offersHealth {
                         HealthPromptCard { onRoute(.connectHealth) }
                     }
+                    if connections.isEmpty, !dismissedConnectAI, running.isEmpty {
+                        ConnectAICard { onRoute(.connectAI) } onDismiss: { dismissedConnectAI = true }
+                    }
                     if let workout = running.first {
                         ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
                     } else if let today {
                         TodayCard(day: today.day, program: today.program)
+                    }
+                    if let report = newReports.first {
+                        ReportCard(report: report) { onRoute(.report(id: report.id)) }
                     }
                     ForEach(waiting) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
