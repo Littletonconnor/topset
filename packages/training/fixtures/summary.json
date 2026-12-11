@@ -1,0 +1,821 @@
+{
+ "about": "trainingSummary end to end: a 3-week block (deload in week 3) of squat on Legs A and bench on Push A. Week 2 squat 310 × 5 @ 8 is an e1RM and load PR; Push A is missed in the deload week. Worked by hand; the why lines show the sums.",
+ "exercises": [
+  {
+   "id": "barbell-bench-press",
+   "primary_muscles": [
+    "chest"
+   ],
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "loading_type": "barbell",
+   "laterality": "bilateral",
+   "tracking": "weight_reps"
+  },
+  {
+   "id": "back-squat",
+   "primary_muscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondary_muscles": [
+    "adductors",
+    "lower_back",
+    "hamstrings"
+   ],
+   "loading_type": "barbell",
+   "laterality": "bilateral",
+   "tracking": "weight_reps"
+  }
+ ],
+ "sessions": [
+  {
+   "local_date": "2026-11-16",
+   "status": "completed",
+   "day_key": "legs-a",
+   "exercises": [
+    {
+     "exercise_id": "back-squat",
+     "sets": [
+      {
+       "type": "warmup",
+       "load_lb": 135,
+       "reps": 5,
+       "rpe": null
+      },
+      {
+       "type": "working",
+       "load_lb": 300,
+       "reps": 5,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 300,
+       "reps": 5,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 300,
+       "reps": 5,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-18",
+   "status": "completed",
+   "day_key": "push-a",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-24",
+   "status": "completed",
+   "day_key": "legs-a",
+   "exercises": [
+    {
+     "exercise_id": "back-squat",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 310,
+       "reps": 5,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 310,
+       "reps": 5,
+       "rpe": 8
+      },
+      {
+       "type": "working",
+       "load_lb": 310,
+       "reps": 5,
+       "rpe": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-25",
+   "status": "completed",
+   "day_key": "push-a",
+   "exercises": [
+    {
+     "exercise_id": "barbell-bench-press",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 7,
+       "rpe": 8.5
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 7,
+       "rpe": 9
+      },
+      {
+       "type": "working",
+       "load_lb": 185,
+       "reps": 6,
+       "rpe": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "local_date": "2026-11-30",
+   "status": "completed",
+   "day_key": "legs-a",
+   "exercises": [
+    {
+     "exercise_id": "back-squat",
+     "sets": [
+      {
+       "type": "working",
+       "load_lb": 280,
+       "reps": 5,
+       "rpe": 7
+      },
+      {
+       "type": "working",
+       "load_lb": 280,
+       "reps": 5,
+       "rpe": 7
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "planned": [
+  {
+   "local_date": "2026-11-16",
+   "day_key": "legs-a",
+   "name": "Legs A",
+   "sets_planned": 3
+  },
+  {
+   "local_date": "2026-11-18",
+   "day_key": "push-a",
+   "name": "Push A",
+   "sets_planned": 3
+  },
+  {
+   "local_date": "2026-11-23",
+   "day_key": "legs-a",
+   "name": "Legs A",
+   "sets_planned": 3
+  },
+  {
+   "local_date": "2026-11-25",
+   "day_key": "push-a",
+   "name": "Push A",
+   "sets_planned": 3
+  },
+  {
+   "local_date": "2026-11-30",
+   "day_key": "legs-a",
+   "name": "Legs A",
+   "sets_planned": 2
+  },
+  {
+   "local_date": "2026-12-02",
+   "day_key": "push-a",
+   "name": "Push A",
+   "sets_planned": 3
+  }
+ ],
+ "block": {
+  "start": "2026-11-16",
+  "weeks": 3,
+  "deload_weeks": [
+   3
+  ]
+ },
+ "why": {
+  "e1rm": "Squat 300 × 5 @ 8 = 370, 310 × 5 @ 8 = 382, 280 × 5 @ 7 = 355. Bench 185 × 8 @ 8 = 247; 185 × 7 @ 8.5 = 237 (the week's best: 7 + 1.5 to failure), 185 × 7 @ 9 = 234, 185 × 6 @ 9 = 228.",
+  "tonnage": "4,500 + 4,440 + 4,650 + 3,700 + 2,800 = 20,090; week 2 is 4,650 + 3,700 = 8,350.",
+  "volume": "A squat set: quads 1, glutes 1, back ½ (lower back), hamstrings ½. A bench set: chest 1, shoulders ½, arms ½. The block averages 3 weeks: 8 squat sets → quads 8/3 = 2.67 → 2.5; 6 bench sets → chest 2.",
+  "block": "Week 3 is a deload, so squat's block change ends at week 2: 370 → 382. Adherence: 3+3+3+3+2 = 14 of 3+3+3+3+2+3 = 17, 82%."
+ },
+ "cases": [
+  {
+   "name": "week 1 starts the block but is not a block review; no series",
+   "today": "2026-11-23",
+   "period": {
+    "label": "Week 1",
+    "from": "2026-11-16",
+    "to": "2026-11-22"
+   },
+   "compare": null,
+   "volume_by": "group",
+   "series": false,
+   "why": "No PRs in a lift's first session. Equal notability and hard sets, so by id.",
+   "expected": {
+    "period": {
+     "label": "Week 1",
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "compare": null,
+    "adherence": {
+     "sessions_done": 2,
+     "sessions_planned": 2,
+     "sets_done": 6,
+     "sets_planned": 6,
+     "pct": 100,
+     "display": "6 of 6 sets (100%)",
+     "missed": []
+    },
+    "sessions": 2,
+    "tonnage_lb": 8940,
+    "lifts": [
+     {
+      "exercise_id": "back-squat",
+      "top_set": {
+       "load_lb": 300,
+       "reps": 5,
+       "rpe": 8,
+       "display": "300 × 5 @ 8",
+       "date": "2026-11-16",
+       "days_ago": 7
+      },
+      "e1rm": {
+       "value_lb": 370,
+       "change_lb": null,
+       "vs": null,
+       "display": "e1RM 370"
+      },
+      "flags": {
+       "pr": [],
+       "stall": false,
+       "rpe_drift": false
+      },
+      "prs": [],
+      "hard_sets": 3
+     },
+     {
+      "exercise_id": "barbell-bench-press",
+      "top_set": {
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8,
+       "display": "185 × 8 @ 8",
+       "date": "2026-11-18",
+       "days_ago": 5
+      },
+      "e1rm": {
+       "value_lb": 247,
+       "change_lb": null,
+       "vs": null,
+       "display": "e1RM 247"
+      },
+      "flags": {
+       "pr": [],
+       "stall": false,
+       "rpe_drift": false
+      },
+      "prs": [],
+      "hard_sets": 3
+     }
+    ],
+    "volume": [
+     {
+      "key": "chest",
+      "hard_sets": 3,
+      "prior": null,
+      "target": "10–14",
+      "status": "low"
+     },
+     {
+      "key": "back",
+      "hard_sets": 1.5,
+      "prior": null,
+      "target": "10–16",
+      "status": "low"
+     },
+     {
+      "key": "shoulders",
+      "hard_sets": 1.5,
+      "prior": null,
+      "target": "8–14",
+      "status": "low"
+     },
+     {
+      "key": "quads",
+      "hard_sets": 3,
+      "prior": null,
+      "target": "8–14",
+      "status": "low"
+     },
+     {
+      "key": "hamstrings",
+      "hard_sets": 1.5,
+      "prior": null,
+      "target": "6–12",
+      "status": "low"
+     },
+     {
+      "key": "glutes",
+      "hard_sets": 3,
+      "prior": null,
+      "target": "6–12",
+      "status": "low"
+     },
+     {
+      "key": "arms",
+      "hard_sets": 1.5,
+      "prior": null,
+      "target": "8–14",
+      "status": "low"
+     }
+    ],
+    "prs": [],
+    "recovery": null,
+    "caveats": [
+     "Targets are typical hypertrophy ranges, not the lifter's own."
+    ]
+   }
+  },
+  {
+   "name": "weekly check-in, week 2 against week 1",
+   "today": "2026-11-30",
+   "period": {
+    "label": "Week 2",
+    "from": "2026-11-23",
+    "to": "2026-11-29"
+   },
+   "compare": {
+    "label": "Week 1",
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "vs": "prior week"
+   },
+   "volume_by": "group",
+   "series": true,
+   "expected": {
+    "period": {
+     "label": "Week 2",
+     "from": "2026-11-23",
+     "to": "2026-11-29"
+    },
+    "compare": {
+     "label": "Week 1",
+     "from": "2026-11-16",
+     "to": "2026-11-22",
+     "vs": "prior week"
+    },
+    "adherence": {
+     "sessions_done": 2,
+     "sessions_planned": 2,
+     "sets_done": 6,
+     "sets_planned": 6,
+     "pct": 100,
+     "display": "6 of 6 sets (100%)",
+     "missed": []
+    },
+    "sessions": 2,
+    "tonnage_lb": 8350,
+    "lifts": [
+     {
+      "exercise_id": "back-squat",
+      "top_set": {
+       "load_lb": 310,
+       "reps": 5,
+       "rpe": 8,
+       "display": "310 × 5 @ 8",
+       "date": "2026-11-24",
+       "days_ago": 6
+      },
+      "e1rm": {
+       "value_lb": 382,
+       "change_lb": 12,
+       "vs": "prior week",
+       "display": "e1RM 382 (+12)"
+      },
+      "flags": {
+       "pr": [
+        "e1rm",
+        "load"
+       ],
+       "stall": false,
+       "rpe_drift": false
+      },
+      "prs": [
+       {
+        "kind": "e1rm",
+        "value": 382,
+        "display": "e1RM 382 (+12)"
+       },
+       {
+        "kind": "load",
+        "value": 310,
+        "display": "Load PR: 310"
+       }
+      ],
+      "hard_sets": 3,
+      "e1rm_by_week": [
+       {
+        "week_of": "2026-11-16",
+        "e1rm_lb": 370,
+        "best_set": "300 × 5 @ 8"
+       },
+       {
+        "week_of": "2026-11-23",
+        "e1rm_lb": 382,
+        "best_set": "310 × 5 @ 8"
+       }
+      ],
+      "exposures": 2
+     },
+     {
+      "exercise_id": "barbell-bench-press",
+      "top_set": {
+       "load_lb": 185,
+       "reps": 7,
+       "rpe": 8.5,
+       "display": "185 × 7 @ 8.5",
+       "date": "2026-11-25",
+       "days_ago": 5
+      },
+      "e1rm": {
+       "value_lb": 237,
+       "change_lb": -10,
+       "vs": "prior week",
+       "display": "e1RM 237 (−10)"
+      },
+      "flags": {
+       "pr": [],
+       "stall": false,
+       "rpe_drift": false
+      },
+      "prs": [],
+      "hard_sets": 3,
+      "e1rm_by_week": [
+       {
+        "week_of": "2026-11-16",
+        "e1rm_lb": 247,
+        "best_set": "185 × 8 @ 8"
+       },
+       {
+        "week_of": "2026-11-23",
+        "e1rm_lb": 237,
+        "best_set": "185 × 7 @ 8.5"
+       }
+      ],
+      "exposures": 2
+     }
+    ],
+    "volume": [
+     {
+      "key": "chest",
+      "hard_sets": 3,
+      "prior": 3,
+      "target": "10–14",
+      "status": "low"
+     },
+     {
+      "key": "back",
+      "hard_sets": 1.5,
+      "prior": 1.5,
+      "target": "10–16",
+      "status": "low"
+     },
+     {
+      "key": "shoulders",
+      "hard_sets": 1.5,
+      "prior": 1.5,
+      "target": "8–14",
+      "status": "low"
+     },
+     {
+      "key": "quads",
+      "hard_sets": 3,
+      "prior": 3,
+      "target": "8–14",
+      "status": "low"
+     },
+     {
+      "key": "hamstrings",
+      "hard_sets": 1.5,
+      "prior": 1.5,
+      "target": "6–12",
+      "status": "low"
+     },
+     {
+      "key": "glutes",
+      "hard_sets": 3,
+      "prior": 3,
+      "target": "6–12",
+      "status": "low"
+     },
+     {
+      "key": "arms",
+      "hard_sets": 1.5,
+      "prior": 1.5,
+      "target": "8–14",
+      "status": "low"
+     }
+    ],
+    "prs": [
+     {
+      "kind": "e1rm",
+      "value": 382,
+      "display": "e1RM 382 (+12)",
+      "exercise_id": "back-squat"
+     },
+     {
+      "kind": "load",
+      "value": 310,
+      "display": "Load PR: 310",
+      "exercise_id": "back-squat"
+     }
+    ],
+    "recovery": null,
+    "caveats": [
+     "Targets are typical hypertrophy ranges, not the lifter's own."
+    ]
+   }
+  },
+  {
+   "name": "block review with series",
+   "today": "2026-12-07",
+   "period": {
+    "label": "This block",
+    "from": "2026-11-16",
+    "to": "2026-12-06"
+   },
+   "compare": null,
+   "volume_by": "group",
+   "series": true,
+   "expected": {
+    "period": {
+     "label": "This block",
+     "from": "2026-11-16",
+     "to": "2026-12-06"
+    },
+    "compare": null,
+    "adherence": {
+     "sessions_done": 5,
+     "sessions_planned": 6,
+     "sets_done": 14,
+     "sets_planned": 17,
+     "pct": 82,
+     "display": "14 of 17 sets (82%)",
+     "missed": [
+      "Push A"
+     ]
+    },
+    "sessions": 5,
+    "tonnage_lb": 20090,
+    "lifts": [
+     {
+      "exercise_id": "back-squat",
+      "top_set": {
+       "load_lb": 310,
+       "reps": 5,
+       "rpe": 8,
+       "display": "310 × 5 @ 8",
+       "date": "2026-11-24",
+       "days_ago": 13
+      },
+      "e1rm": {
+       "value_lb": 382,
+       "change_lb": null,
+       "vs": null,
+       "display": "e1RM 382"
+      },
+      "flags": {
+       "pr": [
+        "e1rm",
+        "load"
+       ],
+       "stall": false,
+       "rpe_drift": false
+      },
+      "prs": [
+       {
+        "kind": "e1rm",
+        "value": 382,
+        "display": "e1RM 382 (+12)"
+       },
+       {
+        "kind": "load",
+        "value": 310,
+        "display": "Load PR: 310"
+       }
+      ],
+      "hard_sets": 8,
+      "e1rm_by_week": [
+       {
+        "week_of": "2026-11-16",
+        "e1rm_lb": 370,
+        "best_set": "300 × 5 @ 8"
+       },
+       {
+        "week_of": "2026-11-23",
+        "e1rm_lb": 382,
+        "best_set": "310 × 5 @ 8"
+       },
+       {
+        "week_of": "2026-11-30",
+        "e1rm_lb": 355,
+        "best_set": "280 × 5 @ 7"
+       }
+      ],
+      "exposures": 3,
+      "block": {
+       "start_lb": 370,
+       "end_lb": 382,
+       "change_lb": 12,
+       "from_week": 1,
+       "display": "e1RM 370 → 382 (+12)"
+      }
+     },
+     {
+      "exercise_id": "barbell-bench-press",
+      "top_set": {
+       "load_lb": 185,
+       "reps": 8,
+       "rpe": 8,
+       "display": "185 × 8 @ 8",
+       "date": "2026-11-18",
+       "days_ago": 19
+      },
+      "e1rm": {
+       "value_lb": 247,
+       "change_lb": null,
+       "vs": null,
+       "display": "e1RM 247"
+      },
+      "flags": {
+       "pr": [],
+       "stall": false,
+       "rpe_drift": false
+      },
+      "prs": [],
+      "hard_sets": 6,
+      "e1rm_by_week": [
+       {
+        "week_of": "2026-11-16",
+        "e1rm_lb": 247,
+        "best_set": "185 × 8 @ 8"
+       },
+       {
+        "week_of": "2026-11-23",
+        "e1rm_lb": 237,
+        "best_set": "185 × 7 @ 8.5"
+       }
+      ],
+      "exposures": 2,
+      "block": {
+       "start_lb": 247,
+       "end_lb": 237,
+       "change_lb": -10,
+       "from_week": 1,
+       "display": "e1RM 247 → 237 (−10)"
+      }
+     }
+    ],
+    "volume": [
+     {
+      "key": "chest",
+      "hard_sets": 2,
+      "prior": null,
+      "target": "10–14",
+      "status": "low"
+     },
+     {
+      "key": "back",
+      "hard_sets": 1.5,
+      "prior": null,
+      "target": "10–16",
+      "status": "low"
+     },
+     {
+      "key": "shoulders",
+      "hard_sets": 1,
+      "prior": null,
+      "target": "8–14",
+      "status": "low"
+     },
+     {
+      "key": "quads",
+      "hard_sets": 2.5,
+      "prior": null,
+      "target": "8–14",
+      "status": "low"
+     },
+     {
+      "key": "hamstrings",
+      "hard_sets": 1.5,
+      "prior": null,
+      "target": "6–12",
+      "status": "low"
+     },
+     {
+      "key": "glutes",
+      "hard_sets": 2.5,
+      "prior": null,
+      "target": "6–12",
+      "status": "low"
+     },
+     {
+      "key": "arms",
+      "hard_sets": 1,
+      "prior": null,
+      "target": "8–14",
+      "status": "low"
+     }
+    ],
+    "prs": [
+     {
+      "kind": "e1rm",
+      "value": 382,
+      "display": "e1RM 382 (+12)",
+      "exercise_id": "back-squat"
+     },
+     {
+      "kind": "load",
+      "value": 310,
+      "display": "Load PR: 310",
+      "exercise_id": "back-squat"
+     }
+    ],
+    "recovery": null,
+    "caveats": [
+     "Targets are typical hypertrophy ranges, not the lifter's own."
+    ],
+    "weeks": [
+     {
+      "week": 1,
+      "from": "2026-11-16",
+      "sessions_done": 2,
+      "sessions_planned": 2,
+      "sets_done": 6,
+      "sets_planned": 6,
+      "deload": false,
+      "missed": []
+     },
+     {
+      "week": 2,
+      "from": "2026-11-23",
+      "sessions_done": 2,
+      "sessions_planned": 2,
+      "sets_done": 6,
+      "sets_planned": 6,
+      "deload": false,
+      "missed": []
+     },
+     {
+      "week": 3,
+      "from": "2026-11-30",
+      "sessions_done": 1,
+      "sessions_planned": 2,
+      "sets_done": 2,
+      "sets_planned": 5,
+      "deload": true,
+      "missed": [
+       "Push A"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

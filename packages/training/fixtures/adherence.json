@@ -1,0 +1,725 @@
+{
+ "about": "adherence: sets done against planned. A logged session fulfils the first open planned session with its day_key in the same calendar week. Warm-ups and 0-rep rows are not sets; left and right rows are half a set each. Planned sessions after as_of are not due unless done early. pct rounds half up and stops at 100. Worked by hand.",
+ "cases": [
+  {
+   "name": "all done, Legs moved to Tuesday",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    },
+    {
+     "local_date": "2026-11-25",
+     "day_key": "push-a",
+     "name": "Push A",
+     "sets_planned": 4
+    }
+   ],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-24",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "warmup",
+         "load_lb": 135,
+         "reps": 5,
+         "rpe": null
+        },
+        {
+         "type": "warmup",
+         "load_lb": 135,
+         "reps": 5,
+         "rpe": null
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-25",
+     "status": "completed",
+     "day_key": "push-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "sessions_done": 2,
+    "sessions_planned": 2,
+    "sets_done": 9,
+    "sets_planned": 9,
+    "pct": 100,
+    "display": "9 of 9 sets (100%)",
+    "missed": []
+   }
+  },
+  {
+   "name": "one missed, sides logged apart",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    },
+    {
+     "local_date": "2026-11-25",
+     "day_key": "push-a",
+     "name": "Push A",
+     "sets_planned": 4
+    }
+   ],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 40,
+         "reps": 10,
+         "rpe": 8,
+         "side": "left"
+        },
+        {
+         "type": "working",
+         "load_lb": 40,
+         "reps": 10,
+         "rpe": 8,
+         "side": "right"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "3 + ½ + ½ = 4 of 9; 400/9 = 44.4 → 44",
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 2,
+    "sets_done": 4,
+    "sets_planned": 9,
+    "pct": 44,
+    "display": "4 of 9 sets (44%)",
+    "missed": [
+     "Push A"
+    ]
+   }
+  },
+  {
+   "name": "a session later in the week isn't due yet",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    },
+    {
+     "local_date": "2026-11-25",
+     "day_key": "push-a",
+     "name": "Push A",
+     "sets_planned": 4
+    }
+   ],
+   "as_of": "2026-11-24",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 1,
+    "sets_done": 5,
+    "sets_planned": 5,
+    "pct": 100,
+    "display": "5 of 5 sets (100%)",
+    "missed": []
+   }
+  },
+  {
+   "name": "done early still counts",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    },
+    {
+     "local_date": "2026-11-25",
+     "day_key": "push-a",
+     "name": "Push A",
+     "sets_planned": 4
+    }
+   ],
+   "as_of": "2026-11-23",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "push-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Push A on Monday, planned Wednesday. Legs A is due today and not done yet",
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 2,
+    "sets_done": 4,
+    "sets_planned": 9,
+    "pct": 44,
+    "display": "4 of 9 sets (44%)",
+    "missed": [
+     "Legs A"
+    ]
+   }
+  },
+  {
+   "name": "ad-hoc and discarded workouts don't count",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    }
+   ],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": null,
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-24",
+     "status": "discarded",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "sessions_done": 0,
+    "sessions_planned": 1,
+    "sets_done": 0,
+    "sets_planned": 5,
+    "pct": 0,
+    "display": "0 of 5 sets (0%)",
+    "missed": [
+     "Legs A"
+    ]
+   }
+  },
+  {
+   "name": "a session from another week doesn't fill this one",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    }
+   ],
+   "as_of": "2026-11-29",
+   "from": "2026-11-16",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-17",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Legs A of 23 Nov; the 17 Nov session is in the week before, which planned nothing",
+   "expected": {
+    "sessions_done": 0,
+    "sessions_planned": 1,
+    "sets_done": 0,
+    "sets_planned": 5,
+    "pct": 0,
+    "display": "0 of 5 sets (0%)",
+    "missed": [
+     "Legs A"
+    ]
+   }
+  },
+  {
+   "name": "extra sets stop at 100%",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    }
+   ],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 0,
+         "rpe": 10
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "6 sets done; the 0-rep attempt is no set",
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 1,
+    "sets_done": 6,
+    "sets_planned": 5,
+    "pct": 100,
+    "display": "6 of 5 sets (100%)",
+    "missed": []
+   }
+  },
+  {
+   "name": "no plan",
+   "planned": [],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "Nothing planned, so everything logged counts",
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 0,
+    "sets_done": 7,
+    "sets_planned": 0,
+    "pct": null,
+    "display": "7 sets",
+    "missed": []
+   }
+  },
+  {
+   "name": "half up: 1 of 8",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 8
+    }
+   ],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 300,
+         "reps": 5,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "12.5% → 13",
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 1,
+    "sets_done": 1,
+    "sets_planned": 8,
+    "pct": 13,
+    "display": "1 of 8 sets (13%)",
+    "missed": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,311 @@
+{
+ "about": "periodRecovery: readiness-v1 for each day of a period up to as_of, its word, and the count of green, yellow and red days. HRV only here, so a day's score is 75 + 12.5 × its z-score. null when no day has a band. Baseline: 30 days alternating 50 and 60 ms (mean 55, SD 5.1).",
+ "why": "23 Nov: 55 against 55 → 75. 24 Nov: 40 against 55.2 ± 5.0 is −3 SD (capped) → 37.5 → 38, red. 25 Nov: 47 is about −1.3 SD → 58, yellow. Later days fold these into their own baselines.",
+ "cases": [
+  {
+   "name": "a finished week",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-10-24",
+     "values": [
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      55,
+      40,
+      47,
+      55,
+      60,
+      50,
+      58
+     ]
+    }
+   ],
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "as_of": "2026-11-30",
+   "expected": {
+    "readiness_days": {
+     "green": 4,
+     "yellow": 2,
+     "red": 1
+    },
+    "display": "4 green, 2 yellow, 1 red",
+    "days": [
+     {
+      "date": "2026-11-23",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-24",
+      "band": "red",
+      "score": 38,
+      "word": "Go lighter"
+     },
+     {
+      "date": "2026-11-25",
+      "band": "yellow",
+      "score": 58,
+      "word": "Take it steady"
+     },
+     {
+      "date": "2026-11-26",
+      "band": "green",
+      "score": 76,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-27",
+      "band": "green",
+      "score": 88,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-28",
+      "band": "yellow",
+      "score": 65,
+      "word": "Take it steady"
+     },
+     {
+      "date": "2026-11-29",
+      "band": "green",
+      "score": 83,
+      "word": "Recovered"
+     }
+    ]
+   }
+  },
+  {
+   "name": "this week so far",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-10-24",
+     "values": [
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      50,
+      60,
+      55,
+      40,
+      47,
+      55,
+      60,
+      50,
+      58
+     ]
+    }
+   ],
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "as_of": "2026-11-25",
+   "expected": {
+    "readiness_days": {
+     "green": 1,
+     "yellow": 1,
+     "red": 1
+    },
+    "display": "1 green, 1 yellow, 1 red",
+    "days": [
+     {
+      "date": "2026-11-23",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-24",
+      "band": "red",
+      "score": 38,
+      "word": "Go lighter"
+     },
+     {
+      "date": "2026-11-25",
+      "band": "yellow",
+      "score": 58,
+      "word": "Take it steady"
+     }
+    ]
+   }
+  },
+  {
+   "name": "days before 14 days of baseline have no band",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-11",
+     "values": [
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55
+     ]
+    }
+   ],
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "as_of": "2026-11-30",
+   "why": "Data from 11 Nov: 23 Nov has 12 days behind it, 25 Nov the first with 14. A flat 55 is 0 SD, so 75",
+   "expected": {
+    "readiness_days": {
+     "green": 5,
+     "yellow": 0,
+     "red": 0
+    },
+    "display": "5 green",
+    "days": [
+     {
+      "date": "2026-11-23",
+      "band": "none",
+      "score": null,
+      "word": "No data"
+     },
+     {
+      "date": "2026-11-24",
+      "band": "none",
+      "score": null,
+      "word": "No data"
+     },
+     {
+      "date": "2026-11-25",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-26",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-27",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-28",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     },
+     {
+      "date": "2026-11-29",
+      "band": "green",
+      "score": 75,
+      "word": "Recovered"
+     }
+    ]
+   }
+  },
+  {
+   "name": "under 14 days all week",
+   "series": [
+    {
+     "type": "hrv_ms",
+     "from_date": "2026-11-17",
+     "values": [
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55,
+      55
+     ]
+    }
+   ],
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "as_of": "2026-11-30",
+   "why": "29 Nov has only 12 days behind it",
+   "expected": null
+  },
+  {
+   "name": "no health data",
+   "series": [],
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "as_of": "2026-11-30",
+   "expected": null
+  }
+ ]
+}
