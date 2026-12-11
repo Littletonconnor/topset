@@ -1,5 +1,5 @@
 {
-  "$comment": "Every critical path's budget (RFC 0008, part 5). A budget only moves down; raising one changes its reason in the same change. check:repo enforces both, and that each path names the test that measures it.",
+  "$comment": "Every critical path's budget (RFC 0008, part 5). A budget only moves down; raising one changes its reason in the same change, and removing one lists it under retired with a reason. check:repo enforces both, and that each path names the test that measures it.",
   "budgets": [
     {
       "id": "tap_handler",

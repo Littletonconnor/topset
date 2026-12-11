@@ -55,8 +55,37 @@ export function checkBudgetTests(budgets: readonly Budget[], files: readonly str
   });
 }
 
-/** Against main's file: a budget that rose must carry a new reason. */
-export function checkBudgetsTighten(base: readonly Budget[], current: readonly Budget[]): Problem[] {
+/** Ids in the file's "retired" list: budgets removed on purpose, each with a reason. */
+export function parseRetired(text: string): string[] {
+  const value: unknown = JSON.parse(text);
+  const rows = isRecord(value) ? value["retired"] : undefined;
+  if (rows === undefined) return [];
+  if (!Array.isArray(rows)) throw new Error(`${BUDGETS_FILE}: "retired" is a list of {id, reason}.`);
+  return rows.map((row: unknown) => {
+    const ok = isRecord(row) && typeof row["id"] === "string" && typeof row["reason"] === "string";
+    if (!ok || row["reason"] === "") throw new Error(`${BUDGETS_FILE}: each retired budget has an id and a reason.`);
+    return String(row["id"]);
+  });
+}
+
+/** Against main's file: a budget that rose must carry a new reason, and one that left must be retired with a reason. */
+export function checkBudgetsTighten(
+  base: readonly Budget[],
+  current: readonly Budget[],
+  retired: readonly string[] = [],
+) {
+  const gone = base
+    .filter((old) => !current.some((budget) => budget.id === old.id) && !retired.includes(old.id))
+    .map((old) => ({
+      file: BUDGETS_FILE,
+      message:
+        `${old.id} was removed. A budget only leaves when its path does: add {"id": "${old.id}", "reason": ...} ` +
+        `to "retired", or put it back. (RFC 0008)`,
+    }));
+  return [...gone, ...raised(base, current)];
+}
+
+function raised(base: readonly Budget[], current: readonly Budget[]): Problem[] {
   return current.flatMap((budget) => {
     const before = base.find((old) => old.id === budget.id);
     if (before === undefined || budget.limit <= before.limit || budget.reason !== before.reason) return [];

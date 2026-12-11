@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkBudgetTests, checkBudgetsTighten, parseBudgets } from "./perf-budgets.ts";
+import { checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./perf-budgets.ts";
 
 const api = { id: "mcp_read", limit: 300, platform: "api", reason: "Reads.", test: "apps/api/test/sweep.test.ts" };
 const ios = { id: "log_set", limit: 50, platform: "ios", reason: "Logging." };
@@ -26,4 +26,15 @@ test("a budget may fall freely, and rise only with a new reason", () => {
   expect(checkBudgetsTighten([api], [{ ...api, limit: 250 }])).toEqual([]);
   expect(checkBudgetsTighten([api], [{ ...api, limit: 400 }])[0]?.message).toContain("rose from 300 to 400");
   expect(checkBudgetsTighten([api], [{ ...api, limit: 400, reason: "Reads now join four tables." }])).toEqual([]);
+});
+
+test("a budget may leave only through the retired list, with a reason", () => {
+  expect(checkBudgetsTighten([api, ios], [ios])[0]?.message).toContain("mcp_read was removed");
+  expect(checkBudgetsTighten([api, ios], [ios], ["mcp_read"])).toEqual([]);
+  expect(parseRetired(JSON.stringify({ budgets: [], retired: [{ id: "mcp_read", reason: "Reads moved." }] }))).toEqual([
+    "mcp_read",
+  ]);
+  expect(() => parseRetired(JSON.stringify({ retired: [{ id: "mcp_read", reason: "" }] }))).toThrow(
+    "has an id and a reason",
+  );
 });

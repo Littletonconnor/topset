@@ -8,7 +8,7 @@ import { commandChecker } from "./src/commands.ts";
 import { checkDisableComments } from "./src/disable-comments.ts";
 import { PACKAGE_SWIFT, checkSwiftFiles, checkSwiftLayers, checkTypeScriptImports } from "./src/layers.ts";
 import { checkPlacement } from "./src/placement.ts";
-import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets } from "./src/perf-budgets.ts";
+import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./src/perf-budgets.ts";
 import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
 import { checkSharedFixtures } from "./src/shared-fixtures.ts";
@@ -44,6 +44,6 @@ process.exitCode = report("check:repo", [
   ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
-  ...checkBudgetsTighten(mainBudgets, budgets),
+  ...checkBudgetsTighten(mainBudgets, budgets, parseRetired(repo.read(BUDGETS_FILE))),
   ...checkAgents({ ...repo, knownCommand: commandChecker(root) }),
 ]);
