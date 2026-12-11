@@ -1,0 +1,6 @@
+{
+  "why": "get_athlete takes no arguments; unknown keys are refused.",
+  "input": {
+    "verbose": true
+  }
+}

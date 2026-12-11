@@ -51,7 +51,7 @@ export interface ReadinessResult {
   readonly algorithm: typeof READINESS_ALGORITHM;
 }
 
-const mean = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
+export const mean = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 function spread(xs: readonly number[], avg: number): number {
   const variance = xs.length < 2 ? 0 : xs.reduce((a, x) => a + (x - avg) ** 2, 0) / (xs.length - 1);

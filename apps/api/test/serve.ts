@@ -15,7 +15,7 @@ export interface Served {
 }
 
 export async function serveApp(deps: Deps, logger: Logger = silentLogger): Promise<Served> {
-  const app = createHttpApp({ deps, authMode: "dev", logger, mcp: mcpHandler(deps) });
+  const app = createHttpApp({ deps, authMode: "dev", logger, mcp: mcpHandler(deps, { devSignIn: true }) });
   // Middleware takes (c, next); an endpoint takes (c).
   const routes = app.routes.filter((route) => route.handler.length < 2).map((route) => `${route.method} ${route.path}`);
   return new Promise((resolve) => {

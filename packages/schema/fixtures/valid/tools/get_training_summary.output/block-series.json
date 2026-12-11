@@ -1,0 +1,590 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "This block: 9 of 9 sessions, 54 of 54 sets (100%). Barbell Bench Press PR, Barbell Row PR, Back Squat PR.",
+  "caveats": [
+    "This block runs to 21 Feb; figures count only what's logged so far.",
+    "Targets are typical hypertrophy ranges, not the lifter's own."
+  ],
+  "next_cursor": null,
+  "period": {
+    "label": "This block",
+    "from": "2026-11-30",
+    "to": "2027-02-21"
+  },
+  "compare": {
+    "label": "7 Sep – 29 Nov",
+    "from": "2026-09-07",
+    "to": "2026-11-29"
+  },
+  "program": {
+    "id": "prg_01M8QEDC000000000000000001",
+    "name": "Upper/Lower Strength",
+    "week": 3,
+    "of": 12
+  },
+  "adherence": {
+    "sessions_done": 9,
+    "sessions_planned": 9,
+    "sets_done": 54,
+    "sets_planned": 54,
+    "pct": 100,
+    "display": "54 of 54 sets (100%)"
+  },
+  "lifts": [
+    {
+      "exercise": {
+        "id": "barbell-bench-press",
+        "name": "Barbell Bench Press"
+      },
+      "top_set": {
+        "load_lb": 215,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "215 × 8 @ 7.5",
+        "date": "2026-12-14",
+        "days_ago": 1
+      },
+      "e1rm": {
+        "value_lb": 290,
+        "change_lb": null,
+        "vs": "prior period",
+        "display": "e1RM 290"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      },
+      "e1rm_by_week": [
+        {
+          "week_of": "2026-11-30",
+          "e1rm_lb": 277
+        },
+        {
+          "week_of": "2026-12-07",
+          "e1rm_lb": 284
+        },
+        {
+          "week_of": "2026-12-14",
+          "e1rm_lb": 290
+        }
+      ],
+      "exposures": 3,
+      "block": {
+        "start_lb": 277,
+        "end_lb": 290,
+        "change_lb": 13,
+        "from_week": 1,
+        "display": "e1RM 277 → 290 (+13)"
+      }
+    },
+    {
+      "exercise": {
+        "id": "barbell-row",
+        "name": "Barbell Row"
+      },
+      "top_set": {
+        "load_lb": 175,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "175 × 8 @ 7.5",
+        "date": "2026-12-14",
+        "days_ago": 1
+      },
+      "e1rm": {
+        "value_lb": 236,
+        "change_lb": null,
+        "vs": "prior period",
+        "display": "e1RM 236"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      },
+      "e1rm_by_week": [
+        {
+          "week_of": "2026-11-30",
+          "e1rm_lb": 223
+        },
+        {
+          "week_of": "2026-12-07",
+          "e1rm_lb": 230
+        },
+        {
+          "week_of": "2026-12-14",
+          "e1rm_lb": 236
+        }
+      ],
+      "exposures": 3,
+      "block": {
+        "start_lb": 223,
+        "end_lb": 236,
+        "change_lb": 13,
+        "from_week": 1,
+        "display": "e1RM 223 → 236 (+13)"
+      }
+    },
+    {
+      "exercise": {
+        "id": "back-squat",
+        "name": "Back Squat"
+      },
+      "top_set": {
+        "load_lb": 265,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "265 × 8 @ 7.5",
+        "date": "2026-12-08",
+        "days_ago": 7
+      },
+      "e1rm": {
+        "value_lb": 358,
+        "change_lb": null,
+        "vs": "prior period",
+        "display": "e1RM 358"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      },
+      "e1rm_by_week": [
+        {
+          "week_of": "2026-11-30",
+          "e1rm_lb": 344
+        },
+        {
+          "week_of": "2026-12-07",
+          "e1rm_lb": 358
+        }
+      ],
+      "exposures": 2,
+      "block": {
+        "start_lb": 344,
+        "end_lb": 358,
+        "change_lb": 14,
+        "from_week": 1,
+        "display": "e1RM 344 → 358 (+14)"
+      }
+    },
+    {
+      "exercise": {
+        "id": "deadlift",
+        "name": "Deadlift"
+      },
+      "top_set": {
+        "load_lb": 325,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "325 × 8 @ 7.5",
+        "date": "2026-12-11",
+        "days_ago": 4
+      },
+      "e1rm": {
+        "value_lb": 439,
+        "change_lb": null,
+        "vs": "prior period",
+        "display": "e1RM 439"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      },
+      "e1rm_by_week": [
+        {
+          "week_of": "2026-11-30",
+          "e1rm_lb": 425
+        },
+        {
+          "week_of": "2026-12-07",
+          "e1rm_lb": 439
+        }
+      ],
+      "exposures": 2,
+      "block": {
+        "start_lb": 425,
+        "end_lb": 439,
+        "change_lb": 14,
+        "from_week": 1,
+        "display": "e1RM 425 → 439 (+14)"
+      }
+    },
+    {
+      "exercise": {
+        "id": "leg-press",
+        "name": "Leg Press"
+      },
+      "top_set": {
+        "load_lb": 380,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "380 × 8 @ 7.5",
+        "date": "2026-12-11",
+        "days_ago": 4
+      },
+      "e1rm": {
+        "value_lb": 513,
+        "change_lb": null,
+        "vs": "prior period",
+        "display": "e1RM 513"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      },
+      "e1rm_by_week": [
+        {
+          "week_of": "2026-11-30",
+          "e1rm_lb": 486
+        },
+        {
+          "week_of": "2026-12-07",
+          "e1rm_lb": 513
+        }
+      ],
+      "exposures": 2,
+      "block": {
+        "start_lb": 486,
+        "end_lb": 513,
+        "change_lb": 27,
+        "from_week": 1,
+        "display": "e1RM 486 → 513 (+27)"
+      }
+    },
+    {
+      "exercise": {
+        "id": "overhead-press",
+        "name": "Overhead Press"
+      },
+      "top_set": {
+        "load_lb": 120,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "120 × 8 @ 7.5",
+        "date": "2026-12-10",
+        "days_ago": 5
+      },
+      "e1rm": {
+        "value_lb": 162,
+        "change_lb": null,
+        "vs": "prior period",
+        "display": "e1RM 162"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      },
+      "e1rm_by_week": [
+        {
+          "week_of": "2026-11-30",
+          "e1rm_lb": 155
+        },
+        {
+          "week_of": "2026-12-07",
+          "e1rm_lb": 162
+        }
+      ],
+      "exposures": 2,
+      "block": {
+        "start_lb": 155,
+        "end_lb": 162,
+        "change_lb": 7,
+        "from_week": 1,
+        "display": "e1RM 155 → 162 (+7)"
+      }
+    }
+  ],
+  "more_lifts": 2,
+  "volume": [
+    {
+      "hard_sets": 1,
+      "prior": 0,
+      "target": "10–14",
+      "status": "low",
+      "group": "chest"
+    },
+    {
+      "hard_sets": 2.5,
+      "prior": 0,
+      "target": "10–16",
+      "status": "low",
+      "group": "back"
+    },
+    {
+      "hard_sets": 1.5,
+      "prior": 0,
+      "target": "8–14",
+      "status": "low",
+      "group": "shoulders"
+    },
+    {
+      "hard_sets": 1.5,
+      "prior": 0,
+      "target": "8–14",
+      "status": "low",
+      "group": "quads"
+    },
+    {
+      "hard_sets": 1.5,
+      "prior": 0,
+      "target": "6–12",
+      "status": "low",
+      "group": "hamstrings"
+    },
+    {
+      "hard_sets": 2,
+      "prior": 0,
+      "target": "6–12",
+      "status": "low",
+      "group": "glutes"
+    },
+    {
+      "hard_sets": 2,
+      "prior": 0,
+      "target": "8–14",
+      "status": "low",
+      "group": "arms"
+    }
+  ],
+  "prs": [
+    {
+      "exercise": {
+        "id": "barbell-bench-press",
+        "name": "Barbell Bench Press"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 290 (+6)"
+    },
+    {
+      "exercise": {
+        "id": "barbell-bench-press",
+        "name": "Barbell Bench Press"
+      },
+      "kind": "load",
+      "display": "Load PR: 215"
+    },
+    {
+      "exercise": {
+        "id": "barbell-row",
+        "name": "Barbell Row"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 236 (+6)"
+    },
+    {
+      "exercise": {
+        "id": "barbell-row",
+        "name": "Barbell Row"
+      },
+      "kind": "load",
+      "display": "Load PR: 175"
+    },
+    {
+      "exercise": {
+        "id": "back-squat",
+        "name": "Back Squat"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 358 (+14)"
+    },
+    {
+      "exercise": {
+        "id": "back-squat",
+        "name": "Back Squat"
+      },
+      "kind": "load",
+      "display": "Load PR: 265"
+    },
+    {
+      "exercise": {
+        "id": "deadlift",
+        "name": "Deadlift"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 439 (+14)"
+    },
+    {
+      "exercise": {
+        "id": "deadlift",
+        "name": "Deadlift"
+      },
+      "kind": "load",
+      "display": "Load PR: 325"
+    },
+    {
+      "exercise": {
+        "id": "leg-press",
+        "name": "Leg Press"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 513 (+27)"
+    },
+    {
+      "exercise": {
+        "id": "leg-press",
+        "name": "Leg Press"
+      },
+      "kind": "load",
+      "display": "Load PR: 380"
+    },
+    {
+      "exercise": {
+        "id": "overhead-press",
+        "name": "Overhead Press"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 162 (+7)"
+    },
+    {
+      "exercise": {
+        "id": "overhead-press",
+        "name": "Overhead Press"
+      },
+      "kind": "load",
+      "display": "Load PR: 120"
+    },
+    {
+      "exercise": {
+        "id": "romanian-deadlift",
+        "name": "Romanian Deadlift"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 290 (+13)"
+    },
+    {
+      "exercise": {
+        "id": "romanian-deadlift",
+        "name": "Romanian Deadlift"
+      },
+      "kind": "load",
+      "display": "Load PR: 215"
+    }
+  ],
+  "recovery": {
+    "readiness_days": {
+      "green": 11,
+      "yellow": 5,
+      "red": 0
+    },
+    "display": "11 green, 5 yellow",
+    "days": [
+      {
+        "date": "2026-11-30",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-01",
+        "band": "yellow",
+        "word": "Take it steady"
+      },
+      {
+        "date": "2026-12-02",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-03",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-04",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-05",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-06",
+        "band": "yellow",
+        "word": "Take it steady"
+      },
+      {
+        "date": "2026-12-07",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-08",
+        "band": "yellow",
+        "word": "Take it steady"
+      },
+      {
+        "date": "2026-12-09",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-10",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-11",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-12",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-13",
+        "band": "yellow",
+        "word": "Take it steady"
+      },
+      {
+        "date": "2026-12-14",
+        "band": "green",
+        "word": "Recovered"
+      },
+      {
+        "date": "2026-12-15",
+        "band": "yellow",
+        "word": "Take it steady"
+      }
+    ]
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "from": "2026-11-30",
+      "sessions_done": 4,
+      "sessions_planned": 4,
+      "sets_done": 24,
+      "sets_planned": 24,
+      "deload": false,
+      "missed": []
+    },
+    {
+      "week": 2,
+      "from": "2026-12-07",
+      "sessions_done": 4,
+      "sessions_planned": 4,
+      "sets_done": 24,
+      "sets_planned": 24,
+      "deload": false,
+      "missed": []
+    },
+    {
+      "week": 3,
+      "from": "2026-12-14",
+      "sessions_done": 1,
+      "sessions_planned": 1,
+      "sets_done": 6,
+      "sets_planned": 6,
+      "deload": false,
+      "missed": []
+    }
+  ]
+}

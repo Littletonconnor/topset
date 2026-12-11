@@ -7,6 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { z } from "zod";
 import type { Level } from "../src/log.ts";
 import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
@@ -17,8 +18,9 @@ import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
-import { ROUTE_CASES, TOOL_CASES } from "./sweepCases.ts";
+import { TOOL_CASES } from "./sweepCases.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
+import { ROUTE_CASES } from "./sweepRoutes.ts";
 
 const CALLS = 20;
 const BUDGET_IDS: readonly BudgetId[] = ["mcp_read", "mcp_write", "sync_push"];
@@ -44,8 +46,20 @@ beforeAll(async () => {
   if (session === undefined) {
     throw new Error("week3 seeds sessions");
   }
-  ctx = { url: served.url, headers: { authorization: `Bearer ${devToken(athlete.id)}` }, session };
   mcp = new Client({ name: "sweep", version: "1" });
+  const callTool = async (name: string, args: Readonly<Record<string, unknown>>) => {
+    const result = await mcp.callTool({ name, arguments: args });
+    expect(result.isError === true ? result.content : null, `Sweep setup: ${name}`).toBeNull();
+    return z.record(z.string(), z.unknown()).parse(result.structuredContent);
+  };
+  ctx = {
+    url: served.url,
+    headers: { authorization: `Bearer ${devToken(athlete.id)}` },
+    session,
+    callTool,
+    deps: database.deps,
+    athleteId: athlete.id,
+  };
   await mcp.connect(
     new StreamableHTTPClientTransport(new URL(`${served.url}/v1`), { requestInit: { headers: ctx.headers } }),
   );
@@ -88,7 +102,7 @@ async function measure(call: () => Promise<number>): Promise<number[]> {
 }
 
 describe("the sweep covers everything the server offers", () => {
-  test("every endpoint has a case in test/sweepCases.ts, and every case an endpoint", () => {
+  test("every endpoint has a case in test/sweepRoutes.ts, and every case an endpoint", () => {
     expect(served.routes.toSorted()).toEqual(Object.keys(ROUTE_CASES).toSorted());
   });
 
@@ -132,9 +146,10 @@ test.each(Object.entries(TOOL_CASES))("MCP tool %s answers in its output schema,
   if (contract === undefined) {
     throw new Error(`${name} is not in @topset/schema's TOOLS.`);
   }
+  const prepared = (await tool.prepare?.(ctx)) ?? {};
   const durations = await measure(async () => {
-    const { value, ms } = await timed(async () => mcp.callTool({ name, arguments: tool.arguments(ctx) }));
-    expect(value.isError ?? false).toBe(false);
+    const { value, ms } = await timed(async () => mcp.callTool({ name, arguments: tool.arguments(ctx, prepared) }));
+    expect(value.isError === true ? value.content : null).toBeNull();
     expect(contract.output.safeParse(value.structuredContent).error?.issues ?? []).toEqual([]);
     return ms;
   });

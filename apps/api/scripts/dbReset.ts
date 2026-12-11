@@ -57,7 +57,7 @@ async function main(): Promise<number> {
   await migrateDatabase(url.toString());
   const database = openDatabase({ url: url.toString(), poolMax: 2 });
   const athlete = { id: seededAthleteId(1), name: "Sam" };
-  await scenario({ db: database.db }, athlete);
+  await scenario({ db: database.db, now: () => new Date() }, athlete);
   await database.close();
   console.log(`db:reset: ${name} migrated and seeded with "${values.seed}".`);
   console.log(`db:reset: sign in as ${athlete.name} with  Authorization: Bearer ${devToken(athlete.id)}`);

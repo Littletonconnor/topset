@@ -11,8 +11,11 @@ import type { Deps } from "../../src/services/caller.ts";
 import { saveSession } from "../../src/services/logSession.ts";
 import { completedSession, idMaker, insertAthlete, SEED_ACTOR } from "./build.ts";
 import type { Lift } from "./build.ts";
+import { insertSettingsAndGym, insertWearableData } from "./setup.ts";
 
 const START = "2026-11-30";
+/** The scenario's today: Tuesday of week 3. */
+export const WEEK3_TODAY = "2026-12-15";
 
 /** Day key, name, offset from Monday, and each lift's week-1 load and weekly step. */
 const DAYS = [
@@ -116,6 +119,8 @@ export async function seedWeek3(deps: Deps, athlete: { id: AthleteID; name: stri
   const program = { id: id("prg", ProgramID), version: id("ver", VersionID) };
   await insertAthlete(deps, athlete);
   await insertProgram(deps, athlete.id, program);
+  await insertSettingsAndGym(deps, athlete.id, id);
+  await insertWearableData(deps, { id: athlete.id, today: WEEK3_TODAY }, id);
   const logged = [...[1, 2].flatMap((week) => DAYS.map((day) => ({ week, day }))), { week: 3, day: DAYS[0] }];
   const sessions = logged.map(({ week, day }) =>
     completedSession(

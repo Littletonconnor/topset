@@ -90,21 +90,20 @@ cost with no markup, and its DNS works well with Railway.
       domain as verified. If MCP streaming or sign-in misbehaves through the
       proxy, set the record to DNS only.
 
-### MCP read tools
-
-- [ ] 🤖 `get_athlete`, `get_training_summary`, `get_sessions`,
-      `get_exercise_progress`.
-- [ ] 🤖 `get_readiness`, `get_program`, `search_exercises`, `list_changes`.
-
 ### MCP write tools
 
-- [ ] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
+- [x] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
       `propose_session_adjustment`.
-- [ ] 🤖 `log_session`, `add_note`, `withdraw_proposal`, `revert_change`.
-- [ ] 🤖 Every write needs a reason and an idempotency key, lands in the change
+- [x] 🤖 `log_session`, `add_note`, `withdraw_proposal`, `revert_change`.
+- [x] 🤖 `list_changes`, the change log the writes fill (moved here from the
+      reads: it has nothing to list until writes land).
+- [x] 🤖 `get_program` lists pending and recent proposals (empty until then).
+- [x] 🤖 Every write needs a reason and an idempotency key, lands in the change
       log, and can be undone.
-- [ ] 🤖 Limits per connection: 60 reads and 10 writes a minute, 20 proposals a
-      day.
+- [x] 🤖 Limits per connection: 10 writes a minute, 20 proposals a day.
+- [ ] 🤖 Limit per connection: 60 reads a minute.
+- [ ] 🤖 Connections come from the OAuth sign-in (with the auth spike); until
+      then MCP runs as a "Dev" connection with every scope under dev sign-in.
 
 ### MCP prompts and resources
 
@@ -130,7 +129,7 @@ case (`pnpm new:tool` does it).
 ### Progress report tools
 
 - [ ] 🤖 `series` option on `get_training_summary`.
-- [ ] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
+- [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
 - [x] 🤖 The `ui://topset/report` MCP App template
       ([RFC 0013](rfc/0013-report-mcp-app.md)).
 - [ ] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
@@ -363,6 +362,14 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### MCP read tools
+
+- [x] 🤖 `get_athlete`, `get_training_summary`, `get_sessions`,
+      `get_exercise_progress`.
+- [x] 🤖 `get_readiness`, `get_program`, `search_exercises`.
+- [x] 🤖 Titles, read-only annotations, strict inputs, fixable tool errors,
+      opaque cursors, and tools/list filtered by the connection's scopes.
 
 ### Architecture lint
 

@@ -1,0 +1,8 @@
+{
+  "why": "A date range needs both from and to.",
+  "input": {
+    "period": {
+      "from": "2026-11-01"
+    }
+  }
+}

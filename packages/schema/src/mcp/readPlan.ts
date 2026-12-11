@@ -11,7 +11,7 @@ import { Prescription } from "../program.ts";
 import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
 import { ExerciseRef, readEnvelope } from "./envelope.ts";
 
-export const GetAthleteInput = z.object({});
+export const GetAthleteInput = z.strictObject({});
 
 export const GetAthleteOutput = z.object({
   ...readEnvelope,
@@ -44,7 +44,9 @@ export const GetAthleteOutput = z.object({
   }),
 });
 
-export const GetReadinessInput = z.object({ days: z.number().int().min(1).max(30).default(7) });
+export const GetReadinessInput = z.strictObject({
+  days: z.number().int().min(1).max(30).default(7).describe("How many days of history, today included."),
+});
 
 export const GetReadinessOutput = z.object({
   ...readEnvelope,
@@ -71,11 +73,12 @@ export const GetReadinessOutput = z.object({
   baseline_days: z.number().int().min(0).max(30),
 });
 
-export const GetProgramInput = z.object({
-  /** Defaults to the active program. */
-  program_id: ProgramID.optional(),
-  /** outline: one line per slot. full: every Prescription field. */
-  detail: z.enum(["outline", "full"]).default("outline"),
+export const GetProgramInput = z.strictObject({
+  program_id: ProgramID.optional().describe("A program id, prg_…. Leave out for the active program."),
+  detail: z
+    .enum(["outline", "full"])
+    .default("outline")
+    .describe('"outline": one line per slot. "full": also every prescription field, for writing changes.'),
 });
 
 const Slot = z.object({
@@ -135,15 +138,13 @@ export const GetProgramOutput = z.object({
   }),
 });
 
-export const SearchExercisesInput = z.object({
-  /** A name or alias: "ohp", "rdl". */
-  query: z.string().max(80).optional(),
-  movement_pattern: MovementPattern.optional(),
-  muscle: Muscle.optional(),
-  equipment: Equipment.optional(),
-  /** Only what the default gym can load. */
-  available_only: z.boolean().default(true),
-  limit: z.number().int().min(1).max(25).default(10),
+export const SearchExercisesInput = z.strictObject({
+  query: z.string().min(1).max(80).optional().describe('A name or alias, such as "incline press", "ohp" or "rdl".'),
+  movement_pattern: MovementPattern.optional().describe("Only this movement pattern."),
+  muscle: Muscle.optional().describe("Only exercises that work this muscle, primary or secondary."),
+  equipment: Equipment.optional().describe("Only exercises that use this equipment."),
+  available_only: z.boolean().default(true).describe("Only exercises the lifter's default gym has the equipment for."),
+  limit: z.number().int().min(1).max(25).default(10).describe("Most results to return."),
 });
 
 export const SearchExercisesOutput = z.object({

@@ -1,9 +1,9 @@
 {
   "lintOverrides": 4,
   "tests": {
-    "@topset/api": 47,
+    "@topset/api": 131,
     "@topset/report-app": 36,
-    "@topset/schema": 65,
+    "@topset/schema": 93,
     "@topset/scripts": 55,
     "@topset/training": 226
   }

@@ -1,0 +1,6 @@
+{
+  "why": "period is a named period or { from, to }.",
+  "input": {
+    "period": "last_month"
+  }
+}

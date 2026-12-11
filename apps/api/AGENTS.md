@@ -13,6 +13,8 @@ the AI's tools, so the two can never disagree.
 - Request and reply shapes come from `@topset/schema`; routes and tools
   define no `z.object` of their own.
   `src/server.ts` is the one file that wires http and mcp together.
+- `deps.now()` is the clock. Read the time through it, never `new Date()`, so
+  tests pin "today" (`SEED_NOW` is the week3 seed's Tuesday).
 - Every service function takes `(deps, caller, input)` and reads or writes
   only `caller.athleteId`'s rows. The owner of a written row comes from the
   caller, never from the payload. `test/isolation.test.ts` proves it; extend
@@ -54,7 +56,14 @@ the AI's tools, so the two can never disagree.
 - `src/db/` one file per table group; `src/db/client.ts` the pool.
 - `src/services/` one file per subject; `src/services/caller.ts` the caller.
 - `src/http/app.ts` routes; `src/http/signIn.ts` the bearer check.
-- `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1.
+- `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1;
+  `src/mcp/handlers.ts` names every tool's handler (`readTools.ts`,
+  `writeTools.ts`, and one file per tool from `pnpm new:tool`), each bound to
+  its contract with `bind` from `src/mcp/calls.ts`, which checks scope, parses
+  input and shapes every result.
+- A tool's service returns its output or a `Failure` (`src/services/failures.ts`):
+  a code, a message and a fix the model can act on. The math comes from
+  `@topset/training`; services load its inputs and add names and headlines.
 - `test/` suites about the whole API, and their helpers; unit tests sit
   beside their file in `src/`.
 

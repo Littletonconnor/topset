@@ -20,29 +20,33 @@ function schemaModule(name: string, sources: Readonly<Record<string, string>>): 
 
 function handlerFile(name: string, module: string): string {
   const [Name, fn] = [pascal(name), camel(name)];
-  return `// MCP tool ${name}. Thin: parse the input, call the service, return its output.
-import { ${Name}Input } from "${module}";
-import type { Caller, Deps } from "../services/caller.ts";
+  return `// MCP tool ${name}, bound to its contract. calls.ts checks the scope and parses
+// the input; the handler is one service call.
+import { ${Name}Input, ${Name}Output } from "${module}";
 import { ${fn} } from "../services/${fileStem(name)}.ts";
+import { bind } from "./calls.ts";
 
-export function ${fn}Tool(deps: Deps, caller: Caller, input: unknown) {
-  return ${fn}(deps, caller, ${Name}Input.parse(input));
-}
+export const ${fn}Tool = bind(
+  { name: "${name}", input: ${Name}Input, output: ${Name}Output },
+  async ({ deps, caller }, input) => ${fn}(deps, caller, input),
+);
 `;
 }
 
 function serviceFile(name: string, module: string): string {
   const [Name, fn] = [pascal(name), camel(name)];
-  return `// The service behind MCP tool ${name}. Reads or writes only caller.athleteId's rows.
+  return `// The service behind MCP tool ${name}. Reads or writes only caller.athleteId's rows,
+// and returns the contract's output or a Failure the model can act on.
 import type { ${Name}Input, ${Name}Output } from "${module}";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
+import type { Failure } from "./failures.ts";
 
 export function ${fn}(
   _deps: Deps,
   _caller: Caller,
-  _input: z.infer<typeof ${Name}Input>,
-): Promise<z.infer<typeof ${Name}Output>> {
+  _input: z.output<typeof ${Name}Input>,
+): Promise<z.input<typeof ${Name}Output> | Failure> {
   return Promise.reject(new Error("${name} is not built yet: return the contract's output for the caller's own rows."));
 }
 `;

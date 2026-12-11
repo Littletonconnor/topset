@@ -4,12 +4,32 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { athletes } from "./athletes.ts";
+import { changeEvents } from "./changes.ts";
+import { aiConnections } from "./connections.ts";
+import { idempotencyKeys } from "./idempotency.ts";
 import { metrics } from "./metrics.ts";
 import { notes } from "./notes.ts";
 import { programs, programVersions } from "./programs.ts";
+import { proposals } from "./proposals.ts";
 import { sessionExercises, sessions, sets } from "./sessions.ts";
+import { gyms, settings } from "./settings.ts";
 
-export const tables = { athletes, programs, programVersions, sessions, sessionExercises, sets, notes, metrics };
+export const tables = {
+  athletes,
+  settings,
+  gyms,
+  programs,
+  programVersions,
+  sessions,
+  sessionExercises,
+  sets,
+  notes,
+  metrics,
+  aiConnections,
+  proposals,
+  changeEvents,
+  idempotencyKeys,
+};
 
 export interface DatabaseOptions {
   readonly url: string;
@@ -23,3 +43,6 @@ export function openDatabase(options: DatabaseOptions) {
 }
 
 export type Database = ReturnType<typeof openDatabase>["db"];
+
+/** A transaction handle: what services write through when several rows change together. */
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];

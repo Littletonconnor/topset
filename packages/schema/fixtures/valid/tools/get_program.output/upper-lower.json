@@ -1,0 +1,162 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "Upper/Lower Strength, version 1. Week 3 of 12.",
+  "caveats": [],
+  "next_cursor": null,
+  "program": {
+    "id": "prg_01M8QEDC000000000000000001",
+    "name": "Upper/Lower Strength",
+    "goal": "strength",
+    "status": "active",
+    "version": 1,
+    "weeks": 12,
+    "started_on": "2026-11-30",
+    "deload": null,
+    "progression": "double",
+    "origin": "Built in Topset"
+  },
+  "position": {
+    "week": 3,
+    "of": 12,
+    "next_session": {
+      "date": "2026-12-15",
+      "day_key": "lower-a",
+      "name": "Lower A"
+    }
+  },
+  "adherence": {
+    "block": "54 of 54 sets (100%)",
+    "sessions": "9 of 9"
+  },
+  "days": [
+    {
+      "day_key": "upper-a",
+      "name": "Upper A",
+      "weekday": "mon",
+      "slots": [
+        {
+          "slot_key": "upper-a.1",
+          "exercise": {
+            "id": "barbell-bench-press",
+            "name": "Barbell Bench Press"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "215 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        },
+        {
+          "slot_key": "upper-a.2",
+          "exercise": {
+            "id": "barbell-row",
+            "name": "Barbell Row"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "175 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        }
+      ]
+    },
+    {
+      "day_key": "lower-a",
+      "name": "Lower A",
+      "weekday": "tue",
+      "slots": [
+        {
+          "slot_key": "lower-a.1",
+          "exercise": {
+            "id": "back-squat",
+            "name": "Back Squat"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "265 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        },
+        {
+          "slot_key": "lower-a.2",
+          "exercise": {
+            "id": "romanian-deadlift",
+            "name": "Romanian Deadlift"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "215 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        }
+      ]
+    },
+    {
+      "day_key": "upper-b",
+      "name": "Upper B",
+      "weekday": "thu",
+      "slots": [
+        {
+          "slot_key": "upper-b.1",
+          "exercise": {
+            "id": "overhead-press",
+            "name": "Overhead Press"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "120 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        },
+        {
+          "slot_key": "upper-b.2",
+          "exercise": {
+            "id": "pull-up",
+            "name": "Pull-Up"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "BW × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        }
+      ]
+    },
+    {
+      "day_key": "lower-b",
+      "name": "Lower B",
+      "weekday": "fri",
+      "slots": [
+        {
+          "slot_key": "lower-b.1",
+          "exercise": {
+            "id": "deadlift",
+            "name": "Deadlift"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "325 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        },
+        {
+          "slot_key": "lower-b.2",
+          "exercise": {
+            "id": "leg-press",
+            "name": "Leg Press"
+          },
+          "prescription": "3 × 6–8 @ 7–8 · 2:30",
+          "next": {
+            "display": "380 × 6–8",
+            "because": "Hit 8, 8, 7. Aim for 8 on every set."
+          }
+        }
+      ]
+    }
+  ],
+  "proposals": {
+    "pending": [],
+    "recent": []
+  }
+}

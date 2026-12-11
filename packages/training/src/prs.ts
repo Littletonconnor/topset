@@ -47,8 +47,13 @@ function repsAtOrAbove(bests: RunningBests, load: number): number | null {
 /** A rep PR: more reps than ever at that load or heavier. The heaviest such set wins. */
 function repPr(bests: RunningBests, day: Day): PrHit | null {
   let hit: { load_lb: number; reps: number } | null = null;
+  // Sets usually repeat a load, so each load's best is looked up once.
+  const beforeAt = new Map<number, number | null>();
   for (const set of day.sets) {
-    const before = repsAtOrAbove(bests, set.load_lb);
+    if (!beforeAt.has(set.load_lb)) {
+      beforeAt.set(set.load_lb, repsAtOrAbove(bests, set.load_lb));
+    }
+    const before = beforeAt.get(set.load_lb) ?? null;
     if (before === null || set.reps <= before) {
       continue;
     }

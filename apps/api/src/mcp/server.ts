@@ -1,52 +1,101 @@
 // The MCP server, stateless (RFC 0012, part 2): each request builds a server
 // for its caller, answers through the web-standard Streamable HTTP transport,
-// and closes. Tools are registered from @topset/schema's TOOLS, for each one
-// that has a handler in handlers.ts, so the shapes an AI sees are the contract's.
+// and closes. tools/list serves the contract's own definitions from
+// @topset/schema, in contract order, limited to the tools this caller's
+// scopes allow; tools/call runs each tool's handler in handlers.ts.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { TOOLS } from "@topset/schema/mcp/tools.ts";
-import type { ToolContract } from "@topset/schema/mcp/tools.ts";
-import { z } from "zod";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+  ListToolsResultSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
 import type { Caller, Deps } from "../services/caller.ts";
+import { devConnection } from "../services/connections.ts";
+import { mayUse } from "./calls.ts";
+import type { BoundTool, CallContext } from "./calls.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
 import { registerReportApp } from "./reportApp.ts";
-import type { ToolHandler } from "./handlers.ts";
 
-export const SERVER_INFO = { name: "topset", version: "0.1.0" } as const;
+export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
 
-/** Every tool output is an object; MCP carries it as structuredContent. */
-const StructuredContent = z.record(z.string(), z.unknown());
-
-function annotations(tool: ToolContract) {
-  return tool.readOnly ? { readOnlyHint: true } : { readOnlyHint: false, destructiveHint: false, idempotentHint: true };
+function handlerOf(name: string): BoundTool | undefined {
+  return Object.hasOwn(TOOL_HANDLERS, name) ? TOOL_HANDLERS[name] : undefined;
 }
 
-function register(server: McpServer, tool: ToolContract, run: (input: unknown) => Promise<unknown>): void {
-  const config = { description: tool.description, inputSchema: tool.input, outputSchema: tool.output };
-  server.registerTool(tool.name, { ...config, annotations: annotations(tool) }, async (input: unknown) => {
-    const output = await run(input);
-    const structuredContent = StructuredContent.parse(tool.output.parse(output));
-    return { structuredContent, content: [{ type: "text" as const, text: JSON.stringify(structuredContent) }] };
+/** Built once: the definitions of the tools this server has handlers for, checked against MCP's Tool shape. */
+const DEFINITIONS = ListToolsResultSchema.parse({
+  tools: toolDefinitions()
+    .filter((definition) => handlerOf(definition.name) !== undefined)
+    // scope is Topset's own field, not part of MCP's Tool.
+    .map(({ name, title, description, annotations, inputSchema, outputSchema }) => ({
+      name,
+      title,
+      description,
+      annotations,
+      inputSchema,
+      outputSchema,
+    })),
+}).tools;
+
+function listFor(caller: Caller) {
+  return DEFINITIONS.filter((definition) => {
+    const bound = handlerOf(definition.name);
+    return bound !== undefined && mayUse(caller, bound.contract);
   });
 }
 
-/** Builds the server for one caller; each handler closes over deps and caller. */
-function buildServer(deps: Deps, caller: Caller): McpServer {
-  const server = new McpServer(SERVER_INFO, { capabilities: { tools: {}, resources: {} } });
-  registerReportApp(server);
-  for (const tool of TOOLS) {
-    const handler: ToolHandler | undefined = TOOL_HANDLERS[tool.name];
-    if (handler !== undefined) {
-      register(server, tool, async (input) => handler(deps, caller, input));
-    }
-  }
-  return server;
+function unknownTool(name: string): CallToolResult {
+  const message = `No tool named ${name}. Call tools/list for the tools this connection can use.`;
+  return { content: [{ type: "text", text: message }], isError: true };
 }
 
-export function mcpHandler(deps: Deps) {
-  return async (request: Request, caller: Caller): Promise<Response> => {
-    const server = buildServer(deps, caller);
-    // No sessionIdGenerator: stateless. JSON replies: no tool streams yet.
+/**
+ * Builds the server for one caller. McpServer runs the protocol; the tools
+ * requests are answered here rather than by its registerTool, so tools/list
+ * serves the committed definitions and a hidden tool answers scope_missing.
+ */
+function buildServer(context: CallContext): McpServer {
+  const mcp = new McpServer(SERVER_INFO, { capabilities: { tools: { listChanged: false }, resources: {} } });
+  registerReportApp(mcp);
+  const { server } = mcp;
+  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const bound = handlerOf(request.params.name);
+    if (bound === undefined) {
+      return unknownTool(request.params.name);
+    }
+    return bound.call(context, request.params.arguments);
+  });
+  return mcp;
+}
+
+export interface McpOptions {
+  /** Dev sign-in reaches MCP as the lifter; run that as the "Dev" connection. Never in production. */
+  readonly devSignIn?: boolean;
+}
+
+/** MCP is for AI connections: the lifter's own sign-in can't call tools, except in dev. */
+async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions): Promise<Caller | null> {
+  if (caller.connection !== null) {
+    return caller;
+  }
+  return options.devSignIn === true ? devConnection(deps, caller) : null;
+}
+
+export function mcpHandler(deps: Deps, options: McpOptions = {}) {
+  return async (request: Request, signedIn: Caller): Promise<Response> => {
+    const caller = await connectionCaller(deps, signedIn, options);
+    if (caller === null) {
+      return Response.json(
+        { error: "forbidden", message: "Connect an AI to Topset to use its tools." },
+        { status: 403 },
+      );
+    }
+    const server = buildServer({ deps, caller });
+    // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);
     try {

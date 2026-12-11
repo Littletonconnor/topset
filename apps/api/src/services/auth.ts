@@ -25,6 +25,7 @@ async function devCaller(deps: Deps, token: string): Promise<Caller | null> {
     .select({ id: athletes.id })
     .from(athletes)
     .where(and(eq(athletes.id, parsed.data), isNull(athletes.deletedAt)));
+  // The lifter. The MCP endpoint turns this into the "Dev" connection (services/connections.ts).
   return found.length === 1 ? userCaller(parsed.data) : null;
 }
 

@@ -1,10 +1,16 @@
-// Every MCP tool the server answers, by name. A handler is thin: it parses the
-// input with the tool's schema, calls one service, and returns the contract's
-// output (RFC 0002, part 1). `pnpm new:tool <name>` adds an entry here.
-import type { Caller, Deps } from "../services/caller.ts";
+// Every MCP tool the server answers, by name. Each handler is bound to its
+// contract in calls.ts, which checks the scope, parses the input and shapes the
+// result; the work is one service call. `pnpm new:tool <name>` adds an entry here.
+import type { BoundTool } from "./calls.ts";
+import { READ_TOOLS } from "./readTools.ts";
+import { WRITE_TOOLS } from "./writeTools.ts";
 
-export type ToolHandler = (deps: Deps, caller: Caller, input: unknown) => Promise<unknown>;
+function byName(tools: readonly BoundTool[]): Record<string, BoundTool> {
+  return Object.fromEntries(tools.map((tool) => [tool.contract.name, tool]));
+}
 
-export const TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = {
+export const TOOL_HANDLERS: Readonly<Record<string, BoundTool>> = {
+  ...byName(READ_TOOLS),
+  ...byName(WRITE_TOOLS),
   // pnpm new:tool adds each tool above this line.
 };

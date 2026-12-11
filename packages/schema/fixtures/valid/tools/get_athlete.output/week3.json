@@ -1,0 +1,64 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "Intermediate, training for strength, 4 days a week, 75 min.",
+  "caveats": [],
+  "next_cursor": null,
+  "athlete": {
+    "name": "Sam",
+    "experience": "intermediate",
+    "goal": "strength",
+    "goal_note": "Bench 275 by summer",
+    "schedule": {
+      "days": ["mon", "tue", "thu", "fri"],
+      "session_minutes": 75
+    },
+    "constraints": [],
+    "bodyweight_lb": 185,
+    "bodyweight_display": "185 lb (9 Dec)"
+  },
+  "gym": {
+    "name": "Commercial gym",
+    "bar_lb": 45,
+    "plates_lb": [45, 35, 25, 10, 5, 2.5],
+    "dumbbells": {
+      "min_lb": 5,
+      "max_lb": 100,
+      "step_lb": 5
+    },
+    "machine_step_lb": 5,
+    "equipment": [
+      "barbell",
+      "bench",
+      "incline_bench",
+      "dumbbell",
+      "cable",
+      "machine",
+      "pullup_bar",
+      "dip_bars",
+      "bodyweight",
+      "plate",
+      "plate_loaded_machine",
+      "smith_machine",
+      "ez_bar",
+      "rope_attachment",
+      "kettlebell",
+      "band",
+      "squat_rack",
+      "trap_bar",
+      "landmine",
+      "decline_bench",
+      "preacher_bench",
+      "box"
+    ]
+  },
+  "training_settings": {
+    "progression": "double",
+    "rpe_prompt": "working"
+  },
+  "connection": {
+    "name": "Dev",
+    "auto_accept": "off",
+    "scopes": ["training:read", "health:read", "program:propose", "log:write", "notes:write"]
+  }
+}

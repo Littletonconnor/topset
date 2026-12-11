@@ -5,12 +5,30 @@ import { ChangeID, ExerciseID, ProposalID } from "../ids.ts";
 import { IdempotencyKey, Instant, LbDelta, LocalDate, Reason, Rpe, TimeZone } from "../primitives.ts";
 
 /** Tools that take a window accept one shape, so models don't do date math. "Block" is the current program. */
-export const Period = z.union([
-  z.enum(["this_week", "last_week", "last_7_days", "last_28_days", "this_block", "last_block"]),
-  z.object({ from: LocalDate, to: LocalDate }),
-]);
+export const Period = z
+  .union([
+    z.enum(["this_week", "last_week", "last_7_days", "last_28_days", "this_block", "last_block"]),
+    z.strictObject({
+      from: LocalDate.describe("First day, YYYY-MM-DD, in the lifter's time zone."),
+      to: LocalDate.describe("Last day, inclusive."),
+    }),
+  ])
+  .describe(
+    'A named window or {from, to} local dates. Weeks start Monday in the lifter\'s time zone; "block" is the current program from its start.',
+  );
 
-export const CompareTo = z.enum(["prior_period", "plan", "block_start", "none"]);
+export const CompareTo = z
+  .enum(["prior_period", "plan", "block_start", "none"])
+  .describe(
+    "What changes are measured against: the same length just before, the plan only, the program's first week, or nothing.",
+  );
+
+/** An opaque page token from a previous call's next_cursor. */
+export const Cursor = z
+  .string()
+  .min(1)
+  .max(200)
+  .describe("next_cursor from the previous page. Leave out for the first page.");
 
 /** Names travel with ids, never a bare id. */
 export const ExerciseRef = z.object({ id: ExerciseID, name: z.string().min(1) });
