@@ -43,6 +43,14 @@ public actor SyncEngine {
                     "Sync of \(entry.key, privacy: .public) failed: \(entry.lastError ?? "", privacy: .public)")
             }
         }
+        do {
+            try await pullProposals(using: api)
+        } catch APIError.unauthorized {
+            save()
+            return .needsSignIn
+        } catch {
+            Self.log.error("Could not read proposals: \(String(describing: error), privacy: .public)")
+        }
         save()
         let remaining = (try? modelContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? 0
         return .sent(count: sent, remaining: remaining)
@@ -62,6 +70,41 @@ public actor SyncEngine {
         case .deleteSession:
             guard let id = SessionID(rawValue: entry.recordID) else { return }
             try await api.deleteSession(id)
+        case .acceptProposal:
+            guard let id = ProposalID(rawValue: entry.recordID) else { return }
+            try await api.acceptProposal(id)
+        case .rejectProposal:
+            guard let id = ProposalID(rawValue: entry.recordID) else { return }
+            try await api.rejectProposal(id)
+            markRejectionSent(entry.recordID)
+        }
+    }
+
+    /// The server now holds the rejection, so the phone stops offering Undo on it.
+    private func markRejectionSent(_ proposalID: String) {
+        let action = ChangeEntry.Action.proposalRejected.rawValue
+        let entries = try? modelContext.fetch(
+            FetchDescriptor<ChangeEntry>(
+                predicate: #Predicate { $0.proposalID == proposalID && $0.actionRaw == action && $0.sentAt == nil }))
+        for entry in entries ?? [] {
+            entry.sentAt = .now
+        }
+    }
+
+    /// Copies the server's drafts to the phone: new ones arrive, and ones the
+    /// AI withdrew or that expired close. A draft the lifter decided on this
+    /// phone keeps that decision until the server has heard it.
+    func pullProposals(using api: TopsetAPI) async throws {
+        let records = try await api.proposals(status: nil)
+        let local = (try? modelContext.fetch(FetchDescriptor<Proposal>())) ?? []
+        let byID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for record in records {
+            guard let existing = byID[record.id.rawValue] else {
+                modelContext.insert(Proposal(record))
+                continue
+            }
+            guard existing.decidedAt == nil || record.status != .pending else { continue }
+            existing.update(from: record)
         }
     }
 

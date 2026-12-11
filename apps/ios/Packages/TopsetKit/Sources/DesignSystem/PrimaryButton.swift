@@ -8,6 +8,7 @@ public struct PrimaryButton: View {
     private let systemImage: String?
     private let detail: String?
     private let action: () -> Void
+    private var isWorking = false
 
     public init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
         self.title = Text(title)
@@ -27,7 +28,9 @@ public struct PrimaryButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: Space.s2) {
-                if let systemImage {
+                if isWorking {
+                    StackLoader(tint: Palette.onAccent)
+                } else if let systemImage {
                     Image(systemName: systemImage).fontWeight(.bold)
                 }
                 title
@@ -45,6 +48,15 @@ public struct PrimaryButton: View {
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.roundedRectangle(radius: Radius.xl))
         .tint(Palette.accent)
+        .allowsHitTesting(!isWorking)
+    }
+
+    /// Shows the Stack loader in place of the icon and ignores taps, for the
+    /// rare action that waits on the network (signing in).
+    public func working(_ isWorking: Bool) -> PrimaryButton {
+        var copy = self
+        copy.isWorking = isWorking
+        return copy
     }
 }
 
@@ -84,6 +96,7 @@ public struct SecondaryButton: View {
         SecondaryButton("Add exercise", systemImage: "plus") {}
         PrimaryButton("Log set 2", systemImage: "checkmark", detail: "185 × 8") {}
         PrimaryButton("Start workout") {}
+        PrimaryButton("Send code") {}.working(true)
     }
     .padding(Space.s4)
     .background(Palette.bg)

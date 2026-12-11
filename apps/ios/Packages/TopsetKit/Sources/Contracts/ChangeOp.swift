@@ -1,0 +1,113 @@
+import Foundation
+
+/// The fields an `update_prescription` edit may set. A field left out stays as
+/// it was; a nullable field sent as null is cleared, so those are double
+/// optionals: `nil` leaves it, `.some(nil)` clears it.
+public struct PrescriptionPatch: Hashable, Sendable {
+    public var superset: String??
+    public var sets: Int?
+    public var reps: WireRange??
+    public var amrapLast: Bool?
+    public var target: LoadTarget?
+    public var rpe: WireRange??
+    public var scheme: Prescription.Scheme?
+    public var backoffPct: Int??
+    public var restSeconds: Int??
+    public var stepLb: Double??
+    public var progression: PlanProgression??
+    public var warmups: Prescription.Warmups?
+    public var note: String??
+
+    public init(
+        sets: Int? = nil,
+        reps: WireRange?? = nil,
+        target: LoadTarget? = nil,
+        rpe: WireRange?? = nil,
+        restSeconds: Int?? = nil
+    ) {
+        self.sets = sets
+        self.reps = reps
+        self.target = target
+        self.rpe = rpe
+        self.restSeconds = restSeconds
+    }
+
+    /// The prescription with this patch applied.
+    public func applied(to prescription: Prescription) -> Prescription {
+        var next = prescription
+        if let superset { next.superset = superset }
+        if let sets { next.sets = sets }
+        if let reps { next.reps = reps }
+        if let amrapLast { next.amrapLast = amrapLast }
+        if let target { next.target = target }
+        if let rpe { next.rpe = rpe }
+        if let scheme { next.scheme = scheme }
+        if let backoffPct { next.backoffPct = backoffPct }
+        if let restSeconds { next.restSeconds = restSeconds }
+        if let stepLb { next.stepLb = stepLb }
+        if let progression { next.progression = progression }
+        if let warmups { next.warmups = warmups }
+        if let note { next.note = note }
+        return next
+    }
+}
+
+/// One edit to a program version, addressed by stable day and slot keys, as
+/// `ChangeOp` in packages/schema/src/changes.ts.
+public enum ChangeOp: Hashable, Sendable {
+    case swapExercise(slotKey: String, exerciseID: String, with: PrescriptionPatch?)
+    case updatePrescription(slotKey: String, set: PrescriptionPatch)
+    /// `afterSlotKey` nil puts it first in the day.
+    case addExercise(dayKey: String, afterSlotKey: String?, prescription: Prescription)
+    case removeExercise(slotKey: String)
+    case reorder(dayKey: String, slotKeys: [String])
+    /// `weekday` nil leaves it; `.some(nil)` makes it "any day".
+    case updateDay(dayKey: String, name: String?, weekday: Weekday??)
+    case addDay(ProgramDay)
+    case removeDay(dayKey: String)
+    case setDeload(PlanDeload?)
+    case setWeeks(Int)
+    case setProgression(PlanProgression)
+}
+
+/// An AI's edit to the current program: accepting it writes the next version.
+public struct ProgramChange: Hashable, Sendable, Codable {
+    public var programID: String
+    /// The version number the AI read.
+    public var baseVersion: Int
+    /// The first week the change applies to. nil = next week.
+    public var effectiveFromWeek: Int?
+    public var changes: [ChangeOp]
+
+    public init(programID: String, baseVersion: Int, effectiveFromWeek: Int?, changes: [ChangeOp]) {
+        self.programID = programID
+        self.baseVersion = baseVersion
+        self.effectiveFromWeek = effectiveFromWeek
+        self.changes = changes
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case programID = "program_id"
+        case baseVersion = "base_version"
+        case effectiveFromWeek = "effective_from_week"
+        case changes
+    }
+}
+
+/// A one-off tweak to one planned session. The phone shows its diff; the
+/// server applies it.
+public struct SessionAdjustment: Hashable, Sendable, Codable {
+    /// "2026-12-11".
+    public var date: String
+    public var dayKey: String?
+
+    public init(date: String, dayKey: String?) {
+        self.date = date
+        self.dayKey = dayKey
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case date
+        case dayKey = "day_key"
+    }
+}

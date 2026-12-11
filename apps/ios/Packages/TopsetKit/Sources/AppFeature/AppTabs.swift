@@ -1,8 +1,10 @@
+import Contracts
 import DesignSystem
 import History
 import Home
 import Logging
 import Programs
+import Proposals
 import Settings
 import Store
 import SwiftData
@@ -21,6 +23,7 @@ struct AppTabs: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = .home
     @State private var workout: Workout?
+    @State private var sheet: AppSheet?
 
     var body: some View {
         TabView(selection: $selection) {
@@ -28,13 +31,30 @@ struct AppTabs: View {
                 HomeScreen(onRoute: open)
             }
             Tab(AppTab.programs.title, systemImage: AppTab.programs.symbol, value: .programs) {
-                ProgramsScreen()
+                ProgramsScreen(onRoute: open)
             }
             Tab(AppTab.history.title, systemImage: AppTab.history.symbol, value: .history) {
                 HistoryScreen()
             }
             Tab(AppTab.you.title, systemImage: AppTab.you.symbol, value: .you) {
                 SettingsScreen(version: version, syncStatus: sync.status)
+            }
+        }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .review(let id):
+                ProposalReviewScreen(proposalID: id, onRoute: open)
+            case .editProposal(let id):
+                ProposalEditorScreen(proposalID: id)
+            case .exercise(let id):
+                NavigationStack {
+                    ExerciseScreen(exerciseID: id)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Close", systemImage: "xmark") { self.sheet = nil }
+                            }
+                        }
+                }
             }
         }
         .fullScreenCover(item: $workout) { workout in
@@ -56,6 +76,23 @@ struct AppTabs: View {
         case .startWorkout: workout = log.start()
         case .resumeWorkout: workout = log.activeWorkout()
         case .programs: selection = .programs
+        case .startDay(let day): workout = log.start(day, for: athlete)
+        case .review(let id): sheet = .review(id)
+        case .exercise(let id): sheet = .exercise(id)
+        }
+    }
+
+    func open(_ route: ProgramsRoute) {
+        switch route {
+        case .review(let id): sheet = .review(id)
+        case .exercise(let id): sheet = .exercise(id)
+        case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
+        }
+    }
+
+    func open(_ route: ProposalsRoute) {
+        switch route {
+        case .edit(let id): sheet = .editProposal(id)
         }
     }
 
@@ -63,4 +100,13 @@ struct AppTabs: View {
         workout = nil
         sync.schedule()
     }
+}
+
+/// Screens AppFeature opens over the tabs for any feature that asks.
+enum AppSheet: Identifiable, Hashable {
+    case review(String)
+    case editProposal(String)
+    case exercise(String)
+
+    var id: Self { self }
 }

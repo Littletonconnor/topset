@@ -1,4 +1,6 @@
+import Contracts
 import DesignSystem
+import Foundation
 import Store
 import SwiftData
 import SwiftUI
@@ -10,6 +12,12 @@ public enum HomeRoute: Equatable, Sendable {
     case startWorkout
     case resumeWorkout
     case programs
+    /// Today's day from the active program.
+    case startDay(ProgramDay)
+    /// An AI's draft, on its review screen.
+    case review(proposalID: String)
+    /// An exercise's history and chart.
+    case exercise(id: String)
 }
 
 /// The Home tab: this week at a glance, the workout to resume or start, and
@@ -22,6 +30,8 @@ public struct HomeScreen: View {
     @Query private var running: [Workout]
     @Query private var thisWeek: [Workout]
     @Query(ExerciseStatsQuery.recent(limit: 6)) private var lifts: [ExerciseStats]
+    @Query(ProgramQuery.all()) private var programs: [Program]
+    @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
 
     public init(now: Date = .now, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
@@ -40,6 +50,11 @@ public struct HomeScreen: View {
                     WeekStrip(days: week.days)
                     if let workout = running.first {
                         ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
+                    } else if let today {
+                        TodayCard(day: today.day, program: today.program)
+                    }
+                    ForEach(waiting) { proposal in
+                        DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
                     if !lifts.isEmpty { history }
                 }
@@ -74,7 +89,10 @@ public struct HomeScreen: View {
             SectionLabel("From your history")
             VStack(spacing: 0) {
                 ForEach(lifts) { stats in
-                    LiftRow(stats: stats, now: now)
+                    Button { onRoute(.exercise(id: stats.exerciseID)) } label: {
+                        LiftRow(stats: stats, now: now).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
                     if stats.exerciseID != lifts.last?.exerciseID {
                         Divider().padding(.leading, 48 + Space.s4 * 2)
                     }
@@ -84,9 +102,28 @@ public struct HomeScreen: View {
         }
     }
 
+    /// The active program's day for today, unless it is already logged.
+    private var today: (day: ProgramDay, program: Program)? {
+        guard let program = programs.first(where: { $0.status == .active }), let plan = program.current?.plan,
+            let calendar = program.calendar, calendar.week(of: now) >= 1, calendar.week(of: now) <= calendar.weeks,
+            let day = plan.days.first(where: { $0.weekday == calendar.weekday(of: now) })
+        else { return nil }
+        let date = LocalDate.string(for: now)
+        guard !thisWeek.contains(where: { $0.localDate == date && $0.name == day.name }) else { return nil }
+        return (day, program)
+    }
+
+    private var waiting: [Proposal] {
+        proposals.filter { $0.isPending(now: now) }
+    }
+
     private var dock: some View {
         Group {
-            if running.isEmpty {
+            if running.isEmpty, let today {
+                PrimaryButton("Start \(today.day.name)", systemImage: "play.fill", detail: nil) {
+                    onRoute(.startDay(today.day))
+                }
+            } else if running.isEmpty {
                 PrimaryButton("Start an empty workout", systemImage: "plus") { onRoute(.startWorkout) }
             } else {
                 PrimaryButton("Resume workout", systemImage: "play.fill") { onRoute(.resumeWorkout) }
