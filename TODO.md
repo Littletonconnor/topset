@@ -253,6 +253,10 @@ Setup and Settings save on the phone only so far, like programs did.
 - [ ] 🤖 `GET /v1/connections` and a push when an AI is approved, so Connect
       your AI moves on by itself; per-connection auto-accept and health
       sharing go to the server.
+- [ ] 🤖 Disconnect revokes on the server: `DELETE /v1/connections/{id}` sets
+      `revoked_at`, sent through the outbox after the local write. Ship it with
+      `GET /v1/connections`, because the phone only gets connection rows from
+      the server, so Disconnect can't be reached before then.
 - [ ] 🤖 A Home card offering "Connect your AI" when setup skipped it.
 - [ ] 🤖 AI draft, workout still running, new best and weekly summary
       notifications, each with its switch in Settings › Notifications.
