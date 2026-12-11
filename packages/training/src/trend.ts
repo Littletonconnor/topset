@@ -35,9 +35,15 @@ function rate(slopeTenths: number): string {
 
 function describe(label: Trend["label"], slopeTenths: number, weeks: number): string {
   const span = weeks === 1 ? "1 week" : `${weeks} weeks`;
-  if (label === "up") return `Up ${rate(slopeTenths)} over ${span}`;
-  if (label === "down") return `Down ${rate(slopeTenths)} over ${span}`;
-  if (slopeTenths === 0) return `Flat for ${span}`;
+  if (label === "up") {
+    return `Up ${rate(slopeTenths)} over ${span}`;
+  }
+  if (label === "down") {
+    return `Down ${rate(slopeTenths)} over ${span}`;
+  }
+  if (slopeTenths === 0) {
+    return `Flat for ${span}`;
+  }
   return `Flat for ${span} (${slopeTenths > 0 ? "+" : "\u2212"}${rate(slopeTenths)})`;
 }
 
@@ -47,7 +53,9 @@ function describe(label: Trend["label"], slopeTenths: number, weeks: number): st
  */
 export function e1rmTrend(points: readonly WeekPoint[], exposures: number): Trend | null {
   const first = points[0];
-  if (first === undefined || exposures < MIN_TREND_EXPOSURES) return null;
+  if (first === undefined || exposures < MIN_TREND_EXPOSURES) {
+    return null;
+  }
   let n = 0;
   let sx = 0;
   let sy = 0;
@@ -64,8 +72,11 @@ export function e1rmTrend(points: readonly WeekPoint[], exposures: number): Tren
     lastX = Math.max(lastX, x);
   }
   const den = n * sxx - sx * sx;
-  if (den === 0) return null;
+  if (den === 0) {
+    return null;
+  }
   const slopeTenths = tenths(n * sxy - sx * sy, den);
-  const label = Math.abs(slopeTenths) < FLAT_TENTHS ? "flat" : slopeTenths > 0 ? "up" : "down";
+  const rising = slopeTenths > 0 ? "up" : "down";
+  const label = Math.abs(slopeTenths) < FLAT_TENTHS ? "flat" : rising;
   return { slope_lb_per_week: slopeTenths / 10, label, weeks: lastX, display: describe(label, slopeTenths, lastX) };
 }

@@ -156,6 +156,7 @@ Generators live in `scripts/`, are written in TypeScript, and their templates ar
 - **API layers** use `no-restricted-imports` in one Oxlint override per folder ([RFC 0004](0004-lint.md)). Each message names where the import should come from.
 - **File placement, names and test placement** are checked by the structure script in `scripts/`, which runs inside `pnpm verify` on Linux.
 - **File and function size** use SwiftLint and Oxlint, as in part 3.
+- **File names** use Oxlint's `unicorn/filename-case`, set to camelCase ([RFC 0004](0004-lint.md)).
 
 ## Research
 

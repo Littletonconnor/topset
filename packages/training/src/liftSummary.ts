@@ -1,10 +1,13 @@
 // One lift's figures for a period: its top set, e1RM against the comparison,
 // PRs and flags, and with series the weekly e1RM a sparkline draws.
 import { formatDelta, formatLb, formatSet } from "./display.ts";
-import { within, type Exposure, type WorkSet } from "./exposures.ts";
+import { within } from "./exposures.ts";
+import type { Exposure, WorkSet } from "./exposures.ts";
 import { liftFlags } from "./flags.ts";
-import { blockWeek, type BlockInput, type CompareSpan } from "./periods.ts";
-import { periodPrs, type PrHit, type PrKind } from "./prs.ts";
+import { blockWeek } from "./periods.ts";
+import type { BlockInput, CompareSpan } from "./periods.ts";
+import { periodPrs } from "./prs.ts";
+import type { PrHit, PrKind } from "./prs.ts";
 import { daysBetween } from "./weeks.ts";
 
 /** A report's sparkline shows this many weeks, the reported week last. */
@@ -58,7 +61,11 @@ export interface LiftFigures {
 
 function bestE1rmIn(exposures: readonly Exposure[]): number | null {
   let best: number | null = null;
-  for (const e of exposures) if (e.e1rm_lb !== null && (best === null || e.e1rm_lb > best)) best = e.e1rm_lb;
+  for (const e of exposures) {
+    if (e.e1rm_lb !== null && (best === null || e.e1rm_lb > best)) {
+      best = e.e1rm_lb;
+    }
+  }
   return best;
 }
 
@@ -66,11 +73,16 @@ function topSetIn(exposures: readonly Exposure[], today: string): TopSetLine | n
   let top: { set: WorkSet; date: string } | null = null;
   for (const e of exposures) {
     const set = e.top_set;
-    if (set === null) continue;
-    if (top === null || set.load_lb > top.set.load_lb || (set.load_lb === top.set.load_lb && set.reps > top.set.reps))
+    if (set === null) {
+      continue;
+    }
+    if (top === null || set.load_lb > top.set.load_lb || (set.load_lb === top.set.load_lb && set.reps > top.set.reps)) {
       top = { set, date: e.local_date };
+    }
   }
-  if (top === null) return null;
+  if (top === null) {
+    return null;
+  }
   return {
     ...top.set,
     display: formatSet(top.set),
@@ -80,9 +92,12 @@ function topSetIn(exposures: readonly Exposure[], today: string): TopSetLine | n
 }
 
 function e1rmChange(value: number | null, prior: number | null, compare: CompareSpan | null): E1rmChange | null {
-  if (value === null) return null;
-  if (compare === null || prior === null)
+  if (value === null) {
+    return null;
+  }
+  if (compare === null || prior === null) {
     return { value_lb: value, change_lb: null, vs: compare?.vs ?? null, display: `e1RM ${formatLb(value)}` };
+  }
   const change = value - prior;
   return {
     value_lb: value,
@@ -96,10 +111,13 @@ function e1rmChange(value: number | null, prior: number | null, compare: Compare
 export function e1rmByWeek(exposures: readonly Exposure[]): E1rmWeek[] {
   const weeks = new Map<string, E1rmWeek>();
   for (const e of exposures) {
-    if (e.e1rm_lb === null || e.e1rm_set === null) continue;
+    if (e.e1rm_lb === null || e.e1rm_set === null) {
+      continue;
+    }
     const best = weeks.get(e.week_of);
-    if (best === undefined || e.e1rm_lb > best.e1rm_lb)
+    if (best === undefined || e.e1rm_lb > best.e1rm_lb) {
       weeks.set(e.week_of, { week_of: e.week_of, e1rm_lb: e.e1rm_lb, best_set: formatSet(e.e1rm_set) });
+    }
   }
   return [...weeks.values()];
 }
@@ -114,7 +132,9 @@ export function blockChange(weeks: readonly E1rmWeek[], block: BlockInput): Bloc
   const first = working[0];
   const last = working.at(-1);
   const fromWeek = first === undefined ? null : blockWeek(block, first.week_of);
-  if (first === undefined || last === undefined || fromWeek === null) return null;
+  if (first === undefined || last === undefined || fromWeek === null) {
+    return null;
+  }
   const change = last.e1rm_lb - first.e1rm_lb;
   const display = `e1RM ${formatLb(first.e1rm_lb)} \u2192 ${formatLb(last.e1rm_lb)} (${formatDelta(change)})`;
   return { start_lb: first.e1rm_lb, end_lb: last.e1rm_lb, change_lb: change, from_week: fromWeek, display };
@@ -140,7 +160,9 @@ export function liftFigures(input: LiftInput): LiftFigures | null {
   const inPeriod = within(history, period.from, period.to);
   const topSet = topSetIn(inPeriod, input.today);
   const id = history[0]?.exercise_id;
-  if (topSet === null || id === undefined) return null;
+  if (topSet === null || id === undefined) {
+    return null;
+  }
   const prior = compare === null ? null : bestE1rmIn(within(history, compare.from, compare.to));
   const prs = periodPrs(inPeriod);
   const figures: LiftFigures = {
@@ -151,7 +173,9 @@ export function liftFigures(input: LiftInput): LiftFigures | null {
     prs,
     hard_sets: inPeriod.reduce((sum, e) => sum + e.hard_sets, 0),
   };
-  if (series_from === null) return figures;
+  if (series_from === null) {
+    return figures;
+  }
   const seriesExposures = within(history, series_from, period.to);
   const weeks = e1rmByWeek(seriesExposures);
   const change = block === null ? null : blockChange(weeks, block);

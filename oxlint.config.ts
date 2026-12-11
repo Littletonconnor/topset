@@ -247,22 +247,235 @@ const tests = ["vitest/no-restricted-matchers", "vitest/no-restricted-vi-methods
 // House rules: strict equality, one logger later in apps/api, no var.
 const house = ["eqeqeq", "no-console", "no-var", "prefer-const"];
 
+// More code that is wrong or misleads the reader: the rest of the recommended sets that type-checked linting offers.
+const moreBugs = [
+  "array-callback-return",
+  "default-param-last",
+  "grouped-accessor-pairs",
+  "guard-for-in",
+  "import/export",
+  "no-alert",
+  "no-array-constructor",
+  "no-case-declarations",
+  "no-empty",
+  "no-fallthrough",
+  "no-implicit-coercion",
+  "no-inner-declarations",
+  "no-label-var",
+  "no-labels",
+  "no-lone-blocks",
+  "no-multi-assign",
+  "no-new-func",
+  "no-new-wrappers",
+  "no-object-constructor",
+  "no-promise-executor-return",
+  "no-proto",
+  "no-prototype-builtins",
+  "no-regex-spaces",
+  "no-return-assign",
+  "no-script-url",
+  "no-self-compare",
+  "no-sequences",
+  "no-throw-literal",
+  "no-useless-assignment",
+  "oxc/bad-bitwise-operator",
+  "promise/no-return-in-finally",
+  "radix",
+  "symbol-description",
+  "typescript/no-confusing-void-expression",
+  "typescript/no-deprecated",
+  "typescript/no-dynamic-delete",
+  "typescript/no-empty-function",
+  "typescript/no-invalid-void-type",
+  "typescript/no-unnecessary-condition",
+  "typescript/related-getter-setter-pairs",
+  "typescript/require-await",
+  "typescript/strict-void-return",
+  "unicode-bom",
+  "unicorn/error-message",
+  "unicorn/no-instanceof-array",
+  "unicorn/no-object-as-default-parameter",
+  "unicorn/no-this-assignment",
+  "unicorn/prefer-type-error",
+  "unicorn/throw-new-error",
+];
+
+// More escape hatches and legacy TypeScript forms (RFC 0003). Type-aware where the rule needs types.
+const moreTypeSafety = [
+  "typescript/no-empty-object-type",
+  "typescript/no-import-type-side-effects",
+  "typescript/no-mixed-enums",
+  "typescript/no-namespace",
+  "typescript/no-require-imports",
+  "typescript/no-unnecessary-qualifier",
+  "typescript/no-unsafe-function-type",
+  "typescript/non-nullable-type-assertion-style",
+  "typescript/prefer-enum-initializers",
+  "typescript/prefer-literal-enum-member",
+  "typescript/prefer-reduce-type-parameter",
+  "typescript/prefer-return-this-type",
+  "typescript/use-unknown-in-catch-callback-variable",
+];
+
+// Modules are ES modules with named exports, imported once each and typed at the top.
+const moreModules = [
+  "import/consistent-type-specifier-style",
+  "import/first",
+  "import/no-anonymous-default-export",
+  "import/no-default-export",
+  "import/no-duplicates",
+  "import/no-mutable-exports",
+  "unicorn/prefer-module",
+  "unicorn/prefer-node-protocol",
+  "unicorn/prefer-top-level-await",
+];
+
+// Test files are named *.test.ts and use Vitest, never node:test.
+const moreTests = ["vitest/consistent-test-filename", "vitest/no-import-node-test"];
+
+// One way to write each thing, so a diff from any agent reads like the rest of the code. Most fix themselves with --fix.
+const oneWay = [
+  "arrow-body-style",
+  "curly",
+  "max-classes-per-file",
+  "no-else-return",
+  "no-nested-ternary",
+  "no-param-reassign",
+  "no-plusplus",
+  "no-useless-computed-key",
+  "no-void",
+  "node/no-path-concat",
+  "object-shorthand",
+  "operator-assignment",
+  "prefer-arrow-callback",
+  "prefer-exponentiation-operator",
+  "prefer-numeric-literals",
+  "prefer-object-has-own",
+  "prefer-object-spread",
+  "prefer-rest-params",
+  "prefer-spread",
+  "prefer-template",
+  "typescript/adjacent-overload-signatures",
+  "typescript/array-type",
+  "typescript/class-literal-property-style",
+  "typescript/consistent-generic-constructors",
+  "typescript/consistent-indexed-object-style",
+  "typescript/consistent-type-definitions",
+  "typescript/dot-notation",
+  "typescript/method-signature-style",
+  "typescript/no-inferrable-types",
+  "typescript/parameter-properties",
+  "typescript/prefer-find",
+  "typescript/prefer-for-of",
+  "typescript/prefer-function-type",
+  "typescript/prefer-includes",
+  "typescript/prefer-nullish-coalescing",
+  "typescript/prefer-optional-chain",
+  "typescript/prefer-readonly",
+  "typescript/prefer-regexp-exec",
+  "typescript/prefer-string-starts-ends-with",
+  "typescript/strict-boolean-expressions",
+  "typescript/unified-signatures",
+  "unicorn/catch-error-name",
+  "unicorn/consistent-empty-array-spread",
+  "unicorn/escape-case",
+  "unicorn/explicit-length-check",
+  "unicorn/no-array-for-each",
+  "unicorn/no-array-method-this-argument",
+  "unicorn/no-hex-escape",
+  "unicorn/no-lonely-if",
+  "unicorn/no-magic-array-flat-depth",
+  "unicorn/no-negated-condition",
+  "unicorn/no-negation-in-equality-check",
+  "unicorn/no-static-only-class",
+  "unicorn/no-typeof-undefined",
+  "unicorn/no-unnecessary-array-flat-depth",
+  "unicorn/no-unnecessary-array-splice-count",
+  "unicorn/no-unnecessary-slice-end",
+  "unicorn/no-unreadable-array-destructuring",
+  "unicorn/no-useless-promise-resolve-reject",
+  "unicorn/no-zero-fractions",
+  "unicorn/number-literal-case",
+  "unicorn/numeric-separators-style",
+  "unicorn/prefer-array-flat",
+  "unicorn/prefer-array-index-of",
+  "unicorn/prefer-array-some",
+  "unicorn/prefer-at",
+  "unicorn/prefer-class-fields",
+  "unicorn/prefer-code-point",
+  "unicorn/prefer-date-now",
+  "unicorn/prefer-default-parameters",
+  "unicorn/prefer-global-this",
+  "unicorn/prefer-includes",
+  "unicorn/prefer-logical-operator-over-ternary",
+  "unicorn/prefer-math-min-max",
+  "unicorn/prefer-modern-math-apis",
+  "unicorn/prefer-native-coercion-functions",
+  "unicorn/prefer-negative-index",
+  "unicorn/prefer-number-properties",
+  "unicorn/prefer-object-from-entries",
+  "unicorn/prefer-optional-catch-binding",
+  "unicorn/prefer-prototype-methods",
+  "unicorn/prefer-regexp-test",
+  "unicorn/prefer-single-call",
+  "unicorn/prefer-spread",
+  "unicorn/prefer-string-raw",
+  "unicorn/prefer-string-replace-all",
+  "unicorn/prefer-string-slice",
+  "unicorn/prefer-structured-clone",
+  "unicorn/prefer-ternary",
+  "unicorn/switch-case-braces",
+  "unicorn/text-encoding-identifier-case",
+  "yoda",
+];
+
+// Topset's own rules, in scripts/src/lint/. Each enforces a decision the generic rules cannot see.
+const topsetRules = [
+  "topset/contract-in-schema",
+  "topset/no-ambient-time",
+  "topset/no-catch-all-names",
+  "topset/pounds-only",
+];
+
 const errors = (names: readonly string[]) => Object.fromEntries(names.map((name) => [name, "error" as const]));
 
-/** One override per API folder that bans importing the layers above it or beside it. */
-function apiLayer(layer: string, banned: readonly string[]) {
-  const message = `apps/api/src/${layer}/ may not import ${banned.join(", ")}. Routes and tools call services/; only services/ touches db/.`;
-  const group = banned.map((name) => `**/${name}/**`);
-  return [
-    {
-      files: [`apps/api/src/${layer}/**/*.ts`],
-      rules: { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] },
-    },
-  ];
+type RestrictedImports = ["error", { patterns: { regex: string; message: string }[] }];
+
+/** One no-restricted-imports rule from pairs of a regex over the import path and the message naming the fix. */
+function restrictImports(...patterns: readonly (readonly [string, string])[]): RestrictedImports {
+  return ["error", { patterns: patterns.map(([regex, message]) => ({ regex, message })) }];
+}
+
+/** Matches an import of any of the packages, or a subpath of one. */
+const packages = (names: readonly string[]) => `^(${names.join("|")})(/|$)`;
+
+/** Shipped code never reaches into tests or test fixtures. */
+const NO_TESTS = [
+  "(^|/)(test|fixtures)/",
+  "Shipped code may not import tests or fixtures. Move what both need into src/.",
+] as const;
+
+// Which library each API folder may use: the server framework in http/, the MCP SDK in mcp/, the database
+// driver in services/ and db/. Swapping one then touches one folder.
+const LIBRARIES = {
+  hono: ["hono", "@hono/node-server"],
+  mcp: ["@modelcontextprotocol/sdk"],
+  database: ["drizzle-orm", "postgres"],
+} as const;
+
+/** One override per API folder that bans the layers above or beside it, and the libraries other folders own. */
+function apiLayer(layer: string, banned: readonly string[], libraries: readonly (keyof typeof LIBRARIES)[]) {
+  const layers = `apps/api/src/${layer}/ may not import ${banned.join(", ")}. Routes and tools call services/; only services/ touches db/.`;
+  const names = libraries.flatMap((library) => LIBRARIES[library]);
+  const owned = `apps/api/src/${layer}/ may not use ${names.join(", ")}: each library is used from the one folder that owns it.`;
+  // Relative paths only, so @topset/schema/mcp/... is not mistaken for the API's own mcp/ folder.
+  const rule = restrictImports([`^(\\.\\.?/)+(${banned.join("|")})(/|$)`, layers], [packages(names), owned], NO_TESTS);
+  return [{ files: [`apps/api/src/${layer}/**/*.ts`], rules: { "no-restricted-imports": rule } }];
 }
 
 export default defineConfig({
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "vitest", "promise", "node"],
+  jsPlugins: ["./scripts/src/lint/plugin.ts"],
   categories: {
     correctness: "off",
     suspicious: "off",
@@ -284,8 +497,22 @@ export default defineConfig({
     ...errors(modules),
     ...errors(tests),
     ...errors(house),
+    ...errors(moreBugs),
+    ...errors(moreTypeSafety),
+    ...errors(moreModules),
+    ...errors(moreTests),
+    ...errors(oneWay),
+    ...errors(topsetRules),
+    "unicorn/filename-case": ["error", { case: "camelCase" }],
+    "topset/service-caller": [
+      "error",
+      // Neither acts for a user: one checks the database is up, the other finds the caller from a token.
+      { allow: ["databaseIsUp", "callerForToken"] },
+    ],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "vitest/valid-expect": ["error", { maxArgs: 2 }],
+    // A lint rule's test asserts through Oxlint's RuleTester, which throws on a failing case.
+    "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "ruleTester.run"] }],
     "no-underscore-dangle": ["error", { allow: ["_zod"] }],
     "vitest/no-restricted-matchers": [
       "error",
@@ -304,11 +531,50 @@ export default defineConfig({
   },
   overrides: [
     // API layers (RFC 0002, part 1): http/ and mcp/ call services/, only services/ touches db/, config/ imports nothing.
-    ...apiLayer("http", ["mcp", "db"]),
-    ...apiLayer("mcp", ["http", "db"]),
-    ...apiLayer("services", ["http", "mcp"]),
-    ...apiLayer("db", ["http", "mcp", "services"]),
-    ...apiLayer("config", ["http", "mcp", "services", "db"]),
+    ...apiLayer("http", ["mcp", "db"], ["mcp", "database"]),
+    ...apiLayer("mcp", ["http", "db"], ["hono", "database"]),
+    ...apiLayer("services", ["http", "mcp"], ["hono", "mcp"]),
+    ...apiLayer("db", ["http", "mcp", "services"], ["hono", "mcp"]),
+    ...apiLayer("config", ["http", "mcp", "services", "db"], ["hono", "mcp", "database"]),
+    {
+      // The training math is pure and portable: the Swift port runs the same fixtures, so it uses no package and
+      // no Node API, only its own files.
+      files: ["packages/training/src/**/*.ts"],
+      rules: {
+        "no-restricted-imports": restrictImports(
+          [
+            "^[^.]",
+            "packages/training/src/ imports only its own files: no packages and no Node APIs, so the Swift port can match it.",
+          ],
+          NO_TESTS,
+        ),
+      },
+    },
+    {
+      // The API's entry files and the contract package: no tests or fixtures either.
+      files: ["apps/api/src/*.ts", "packages/schema/src/**/*.ts"],
+      rules: { "no-restricted-imports": restrictImports(NO_TESTS) },
+    },
+    {
+      // Product code reads its environment once, through config/, and reaches the network only through a
+      // client module per external service (RFC 0004, part 2). Tests, scripts and config/ are not product code.
+      files: ["apps/api/src/*.ts", "apps/api/src/{http,mcp,services,db}/**/*.ts", "packages/*/src/**/*.ts"],
+      rules: {
+        "node/no-process-env": "error",
+        "no-restricted-globals": [
+          "error",
+          {
+            name: "fetch",
+            message: "Call the network from one client module per external service, named as an override here.",
+          },
+        ],
+      },
+    },
+    {
+      // Drizzle Kit and Oxlint load these files by their default export.
+      files: ["apps/api/drizzle.config.ts", "scripts/src/lint/plugin.ts"],
+      rules: { "import/no-default-export": "off" },
+    },
     {
       // Tests read JSON fixtures and name their shape; the fixture runners check that shape.
       files: ["**/test/**/*.ts"],

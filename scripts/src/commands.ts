@@ -6,9 +6,13 @@ import { dirname, join } from "node:path";
 const BUILT_INS = new Set(["add", "dlx", "exec", "install", "remove", "run", "update"]);
 
 function scriptsIn(packageJson: string): string[] {
-  if (!existsSync(packageJson)) return [];
+  if (!existsSync(packageJson)) {
+    return [];
+  }
   const parsed: unknown = JSON.parse(readFileSync(packageJson, "utf8"));
-  if (typeof parsed !== "object" || parsed === null || !("scripts" in parsed)) return [];
+  if (typeof parsed !== "object" || parsed === null || !("scripts" in parsed)) {
+    return [];
+  }
   const { scripts } = parsed;
   return typeof scripts === "object" && scripts !== null ? Object.keys(scripts) : [];
 }
@@ -26,7 +30,9 @@ export function commandChecker(root: string): (file: string, name: string) => bo
   return (file, name) => {
     const pkg = packageDir(root, dirname(file));
     const scripts = new Set([...scriptsIn(join(root, "package.json")), ...scriptsIn(join(root, pkg, "package.json"))]);
-    if (scripts.has(name) || BUILT_INS.has(name)) return true;
+    if (scripts.has(name) || BUILT_INS.has(name)) {
+      return true;
+    }
     return [root, join(root, pkg)].some((dir) => existsSync(join(dir, "node_modules", ".bin", name)));
   };
 }

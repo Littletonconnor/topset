@@ -28,7 +28,10 @@ import type {
 } from "@topset/schema/ids.ts";
 import type { Rpe } from "@topset/schema/primitives.ts";
 
-type Readiness = { band: "green" | "yellow" | "red" | "none"; score: number | null };
+interface Readiness {
+  band: "green" | "yellow" | "red" | "none";
+  score: number | null;
+}
 
 export const sessions = topset
   .table(

@@ -79,7 +79,9 @@ function toSession(row: SessionRow, children: { exercises: readonly ExerciseRow[
 }
 
 async function withChildren(deps: Deps, caller: Caller, rows: readonly SessionRow[]): Promise<Session[]> {
-  if (rows.length === 0) return [];
+  if (rows.length === 0) {
+    return [];
+  }
   const owner = eq(sessionExercises.athleteId, caller.athleteId);
   const exercises = await deps.db
     .select()

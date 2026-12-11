@@ -5,7 +5,8 @@ import { and, eq, isNull } from "drizzle-orm";
 import { AthleteID } from "@topset/schema/ids.ts";
 import type { AuthMode } from "../config/env.ts";
 import { athletes } from "../db/athletes.ts";
-import { type Caller, type Deps, userCaller } from "./caller.ts";
+import { userCaller } from "./caller.ts";
+import type { Caller, Deps } from "./caller.ts";
 
 const DEV_PREFIX = "dev_";
 
@@ -13,9 +14,13 @@ const DEV_PREFIX = "dev_";
 export const devToken = (athleteId: AthleteID): string => `${DEV_PREFIX}${athleteId}`;
 
 async function devCaller(deps: Deps, token: string): Promise<Caller | null> {
-  if (!token.startsWith(DEV_PREFIX)) return null;
+  if (!token.startsWith(DEV_PREFIX)) {
+    return null;
+  }
   const parsed = AthleteID.safeParse(token.slice(DEV_PREFIX.length));
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const found = await deps.db
     .select({ id: athletes.id })
     .from(athletes)

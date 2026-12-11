@@ -55,6 +55,8 @@ export async function getActiveProgram(deps: Deps, caller: Caller): Promise<Acti
       and(eq(programVersions.athleteId, programs.athleteId), eq(programVersions.id, programs.currentVersionId)),
     )
     .where(and(eq(programs.athleteId, caller.athleteId), eq(programs.status, "active"), isNull(programs.deletedAt)));
-  if (row === undefined) return null;
+  if (row === undefined) {
+    return null;
+  }
   return { program: toProgram(row.programs), version: toVersion(row.program_versions) };
 }

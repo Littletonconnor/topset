@@ -3,11 +3,11 @@
 // Schemas, so the contract and the server cannot list different tools.
 import type { z } from "zod";
 import type { Scope } from "../audit.ts";
-import * as history from "./read-history.ts";
-import * as plan from "./read-plan.ts";
-import * as training from "./read-training.ts";
-import * as log from "./write-log.ts";
-import * as program from "./write-program.ts";
+import * as history from "./readHistory.ts";
+import * as plan from "./readPlan.ts";
+import * as training from "./readTraining.ts";
+import * as log from "./writeLog.ts";
+import * as program from "./writeProgram.ts";
 
 export interface ToolContract {
   readonly name: string;

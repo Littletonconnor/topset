@@ -37,7 +37,9 @@ export function epleyRir(loadLb: number, reps: number, rir: number): number {
   const quarterLb = Math.round(loadLb * 4);
   const halfRir = Math.round(rir * 2);
   const repsToFailureX2 = 2 * reps + halfRir;
-  if (repsToFailureX2 <= 2) return Math.round(quarterLb / 4);
+  if (repsToFailureX2 <= 2) {
+    return Math.round(quarterLb / 4);
+  }
   const numerator = quarterLb * (60 + repsToFailureX2);
   const denominator = 240;
   return Math.floor((2 * numerator + denominator) / (2 * denominator));
@@ -54,18 +56,24 @@ export function effectiveLoad(
   bodyweightLb: number | null,
 ): EffectiveLoad {
   switch (exercise.tracking) {
-    case "reps":
+    case "reps": {
       return bodyweightPlus(set, bodyweightLb);
-    case "weight_reps":
-      if (exercise.loading_type === "bodyweight") return bodyweightPlus(set, bodyweightLb);
+    }
+    case "weight_reps": {
+      if (exercise.loading_type === "bodyweight") {
+        return bodyweightPlus(set, bodyweightLb);
+      }
       return set.load_lb === null ? { skipped: "missing_load" } : { load_lb: set.load_lb };
-    case "assisted_reps":
+    }
+    case "assisted_reps": {
       return bodyweightMinus(set, bodyweightLb);
+    }
     case "time":
     case "weight_time":
     case "weight_distance":
-    case "distance_time":
+    case "distance_time": {
       return { skipped: "not_load_based" };
+    }
   }
 }
 
@@ -73,13 +81,17 @@ type EffectiveLoad = { readonly load_lb: number } | { readonly skipped: E1rmSkip
 
 /** BW+ lifts (push-ups, weighted pull-ups): bodyweight plus the logged load. */
 function bodyweightPlus(set: Pick<SetInput, "load_lb">, bodyweightLb: number | null): EffectiveLoad {
-  if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
+  if (bodyweightLb === null) {
+    return { skipped: "needs_bodyweight" };
+  }
   return { load_lb: bodyweightLb + (set.load_lb ?? 0) };
 }
 
 /** Assisted lifts: bodyweight minus the assistance. */
 function bodyweightMinus(set: Pick<SetInput, "load_lb">, bodyweightLb: number | null): EffectiveLoad {
-  if (bodyweightLb === null) return { skipped: "needs_bodyweight" };
+  if (bodyweightLb === null) {
+    return { skipped: "needs_bodyweight" };
+  }
   const load = bodyweightLb - (set.load_lb ?? 0);
   return load > 0 ? { load_lb: load } : { skipped: "missing_load" };
 }
@@ -90,14 +102,26 @@ export function setE1rm(
   exercise: Pick<ExerciseInput, "tracking" | "loading_type">,
   bodyweightLb: number | null = null,
 ): E1rmResult {
-  if (set.type === "warmup") return { e1rm_lb: null, skipped: "warmup" };
+  if (set.type === "warmup") {
+    return { e1rm_lb: null, skipped: "warmup" };
+  }
   const load = effectiveLoad(set, exercise, bodyweightLb);
-  if ("skipped" in load) return { e1rm_lb: null, skipped: load.skipped };
-  if (set.reps === null) return { e1rm_lb: null, skipped: "missing_reps" };
-  if (set.reps <= 0) return { e1rm_lb: null, skipped: "zero_reps" };
-  if (set.rpe !== null && !isRpe(set.rpe)) return { e1rm_lb: null, skipped: "invalid_rpe" };
+  if ("skipped" in load) {
+    return { e1rm_lb: null, skipped: load.skipped };
+  }
+  if (set.reps === null) {
+    return { e1rm_lb: null, skipped: "missing_reps" };
+  }
+  if (set.reps <= 0) {
+    return { e1rm_lb: null, skipped: "zero_reps" };
+  }
+  if (set.rpe !== null && !isRpe(set.rpe)) {
+    return { e1rm_lb: null, skipped: "invalid_rpe" };
+  }
   const rir = set.rpe === null ? 0 : rirFromRpe(set.rpe);
-  if (set.reps + rir > MAX_REPS_TO_FAILURE) return { e1rm_lb: null, skipped: "too_many_reps" };
+  if (set.reps + rir > MAX_REPS_TO_FAILURE) {
+    return { e1rm_lb: null, skipped: "too_many_reps" };
+  }
   return {
     e1rm_lb: epleyRir(load.load_lb, set.reps, rir),
     load_lb: load.load_lb,
@@ -114,12 +138,12 @@ export function bestE1rm(
   bodyweightLb: number | null = null,
 ): { readonly e1rm_lb: number; readonly set_index: number } | null {
   let best: { e1rm_lb: number; set_index: number } | null = null;
-  sets.forEach((set, index) => {
+  for (const [index, set] of sets.entries()) {
     const result = setE1rm(set, exercise, bodyweightLb);
     if (result.e1rm_lb !== null && (best === null || result.e1rm_lb > best.e1rm_lb)) {
       best = { e1rm_lb: result.e1rm_lb, set_index: index };
     }
-  });
+  }
   return best;
 }
 
@@ -129,6 +153,8 @@ export function bestE1rm(
  */
 export function loadForReps(e1rmLb: number, reps: number, rir: number): number {
   const repsToFailure = reps + rir;
-  if (repsToFailure <= 1) return e1rmLb;
+  if (repsToFailure <= 1) {
+    return e1rmLb;
+  }
   return (e1rmLb * 30) / (30 + repsToFailure);
 }

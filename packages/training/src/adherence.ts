@@ -31,7 +31,9 @@ export interface Adherence {
 export function setsDone(sets: readonly SetInput[]): number {
   let done = 0;
   for (const set of sets) {
-    if (set.type === "warmup" || !didWork(set)) continue;
+    if (set.type === "warmup" || !didWork(set)) {
+      continue;
+    }
     done += set.side === "left" || set.side === "right" ? 0.5 : 1;
   }
   return done;
@@ -55,7 +57,7 @@ export interface AdherenceInput {
 
 const inSpan = (date: string, from: string, to: string): boolean => date >= from && date <= to;
 const byDate = <T extends { readonly local_date: string }>(a: T, b: T): number =>
-  a.local_date < b.local_date ? -1 : a.local_date > b.local_date ? 1 : 0;
+  Number(a.local_date > b.local_date) - Number(a.local_date < b.local_date);
 
 /** Pairs each logged program session with the first open planned session of its week and day. */
 function match(
@@ -68,7 +70,9 @@ function match(
     const slot = planned.find(
       (p) => !matched.has(p) && p.day_key === session.day_key && weekStart(p.local_date) === week,
     );
-    if (slot !== undefined) matched.set(slot, session);
+    if (slot !== undefined) {
+      matched.set(slot, session);
+    }
   }
   return matched;
 }
@@ -90,7 +94,9 @@ function unplanned(logged: readonly SessionInput[]): Adherence {
 export function adherence({ planned, sessions, from, to, as_of }: AdherenceInput): Adherence {
   const plan = planned.filter((p) => inSpan(p.local_date, from, to)).toSorted(byDate);
   const logged = sessions.filter((s) => isCompleted(s) && inSpan(s.local_date, from, to)).toSorted(byDate);
-  if (plan.length === 0) return unplanned(logged);
+  if (plan.length === 0) {
+    return unplanned(logged);
+  }
   const matched = match(
     plan,
     logged.filter((s) => (s.day_key ?? null) !== null),
@@ -101,7 +107,9 @@ export function adherence({ planned, sessions, from, to, as_of }: AdherenceInput
   for (const p of due) {
     setsPlanned += p.sets_planned;
     const session = matched.get(p);
-    if (session !== undefined) done += sessionSets(session);
+    if (session !== undefined) {
+      done += sessionSets(session);
+    }
   }
   const setsDoneWhole = Math.round(done);
   const pct =

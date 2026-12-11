@@ -6,9 +6,11 @@ import { ProgramDay } from "@topset/schema/program.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type { Rpe } from "@topset/schema/primitives.ts";
 import { programs, programVersions } from "../../src/db/programs.ts";
-import { type Deps, userCaller } from "../../src/services/caller.ts";
-import { saveSession } from "../../src/services/log-session.ts";
-import { completedSession, idMaker, insertAthlete, type Lift, SEED_ACTOR } from "./build.ts";
+import { userCaller } from "../../src/services/caller.ts";
+import type { Deps } from "../../src/services/caller.ts";
+import { saveSession } from "../../src/services/logSession.ts";
+import { completedSession, idMaker, insertAthlete, SEED_ACTOR } from "./build.ts";
+import type { Lift } from "./build.ts";
 
 const START = "2026-11-30";
 
@@ -114,7 +116,7 @@ export async function seedWeek3(deps: Deps, athlete: { id: AthleteID; name: stri
   const program = { id: id("prg", ProgramID), version: id("ver", VersionID) };
   await insertAthlete(deps, athlete);
   await insertProgram(deps, athlete.id, program);
-  const logged = [1, 2].flatMap((week) => DAYS.map((day) => ({ week, day }))).concat({ week: 3, day: DAYS[0] });
+  const logged = [...[1, 2].flatMap((week) => DAYS.map((day) => ({ week, day }))), { week: 3, day: DAYS[0] }];
   const sessions = logged.map(({ week, day }) =>
     completedSession(
       {

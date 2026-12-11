@@ -2,10 +2,12 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "verify": {
-      "dependsOn": ["^verify"]
+      "dependsOn": ["^verify"],
+      "outputs": [".test-results.json"]
     },
     "test": {
-      "dependsOn": ["^verify"]
+      "dependsOn": ["^verify"],
+      "outputs": [".test-results.json"]
     },
     "gen": {
       "cache": false

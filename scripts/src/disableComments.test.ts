@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkDisableComments } from "./disable-comments.ts";
+import { checkDisableComments } from "./disableComments.ts";
 
 // Built from parts so this file does not trip the check it tests.
 const directive = (head: string, tail: string) => head + tail;

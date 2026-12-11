@@ -7,7 +7,7 @@ import { migrateDatabase } from "../src/db/migrate.ts";
 import type { Deps } from "../src/services/caller.ts";
 
 /** The server to make test databases on; a superuser so tests can also create Supabase's roles. */
-export const ADMIN_URL = process.env["TEST_DATABASE_ADMIN_URL"] ?? "postgres://topset:topset@localhost:5432/postgres";
+export const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? "postgres://topset:topset@localhost:5432/postgres";
 
 export interface TestDatabase {
   readonly url: string;
@@ -25,9 +25,9 @@ async function admin<T>(run: (sql: postgres.Sql) => Promise<T>): Promise<T> {
   const sql = postgres(ADMIN_URL, { max: 1, onnotice: () => undefined, connect_timeout: 5 });
   try {
     return await run(sql);
-  } catch (err) {
+  } catch (error) {
     const hint = `Postgres is not reachable at ${new URL(ADMIN_URL).host}. Run \`pnpm db:reset\` (needs Docker).`;
-    throw new Error(hint, { cause: err });
+    throw new Error(hint, { cause: error });
   } finally {
     await sql.end({ timeout: 5 });
   }

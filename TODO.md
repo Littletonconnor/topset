@@ -115,9 +115,17 @@ cost with no markup, and its DNS works well with Railway.
 
 ### Tool sweep
 
-- [ ] 🤖 Every tool and route called over real HTTP against seeded Postgres.
-- [ ] 🤖 Output parsed with its schema; refused without its scope.
-- [ ] 🤖 Latency budgets: reads p95 ≤ 300 ms, writes p95 ≤ 500 ms.
+`apps/api/test/sweep.test.ts` runs every route and tool; each new tool adds a
+case (`pnpm new:tool` does it).
+
+- [x] 🤖 Every tool and route called over real HTTP against seeded Postgres.
+- [x] 🤖 Output parsed with its schema.
+- [ ] 🤖 Refused without its scope (with the auth spike; today it checks a
+      caller with no token).
+- [x] 🤖 Latency budgets from `perf-budgets.json`: reads p95 ≤ 300 ms,
+      writes p95 ≤ 500 ms.
+- [ ] 🤖 A session sent with exercise or set ids that another session already
+      uses answers 409, not 500.
 
 ### Progress report tools
 
@@ -153,8 +161,12 @@ cost with no markup, and its DNS works well with Railway.
 
 - [x] 🤖 RFC choosing swift-format or SwiftFormat (RFC 0004: swift-format).
 - [ ] 🤖 The formatter inside `pnpm verify` and `pnpm check`.
-- [ ] 🤖 SwiftLint with opt-in rules named one by one, all errors.
+- [ ] 🤖 SwiftLint with opt-in rules named one by one, all errors, counted
+      in `scripts/ratchets.json` like Oxlint's overrides.
 - [ ] 🤖 Rule in `AGENTS.md`: any new language gets its formatter in `verify`.
+- [ ] 🤖 A check that every Swift target carries RFC 0003's settings.
+- [ ] 🤖 `.xcode-version` and `.swift-version`, and a check that they name the
+      same Swift release.
 
 ### Swift codegen
 
@@ -166,6 +178,9 @@ cost with no markup, and its DNS works well with Railway.
 
 - [ ] 🤖 Port e1RM, volume, readiness and progression to the Training target.
 - [ ] 🤖 Run the same JSON fixtures as TypeScript (`pnpm swift:test`).
+      `check:repo` already fails on any fixture `Tests/TrainingTests` skips.
+- [ ] 🤖 Contract tests: the generated Swift types decode every schema
+      fixture, including `fixtures/released/`.
 
 ### CI on macOS
 
@@ -208,7 +223,18 @@ cost with no markup, and its DNS works well with Railway.
 
 - [ ] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
       Apple's accessibility audit.
-- [ ] 🤖 `pnpm ios:perf` and `perf-budgets.json`.
+- [ ] 🤖 `pnpm ios:perf`, measuring the iPhone rows of `perf-budgets.json`
+      (`check:repo` requires a test for each once `TopsetUITests` exists).
+- [ ] 🤖 Visual baselines for DesignSystem components.
+
+### App tooling for agents
+
+- [ ] 🤖 `pnpm ios:run --seed week3` and `pnpm ios:logs`.
+- [ ] 🤖 XcodeBuildMCP in `.mcp.json`, telemetry off.
+- [ ] 🤖 `pnpm new:feature Name` and `pnpm promote path Target`.
+- [ ] 🙋 Decide where feature specs with numbered acceptance criteria live,
+      so a check can trace each one to a test (RFC 0005, part 4). Specs live
+      on the canvas today, where a check cannot read them.
 
 ### Milestone 3 check
 
@@ -298,6 +324,18 @@ cost with no markup, and its DNS works well with Railway.
 
 - [ ] 🤖 Log sets from the Watch.
 
+### Mutation testing
+
+- [ ] 🤖 RFC naming the mutation-testing tool for `packages/training`
+      (RFC 0005, part 6; Stryker runs with Vitest 5 if it skips its tsconfig
+      step and runs in place), then `pnpm mutate`.
+
+### Type coverage
+
+- [ ] 🤖 Add `type-coverage` (RFC 0003, part 6) once it runs on TypeScript 7,
+      which has no JavaScript compiler API yet. Until then the type-aware
+      `no-unsafe-*` rules hold `any` at zero.
+
 ### More AI clients
 
 - [ ] 🤖 Gemini and Cursor setup steps, served from the API.
@@ -311,6 +349,37 @@ cost with no markup, and its DNS works well with Railway.
 ---
 
 ## Done
+
+### Architecture lint
+
+The rest of the strict and stylistic rules, import boundaries per library,
+and Topset's own lint rules (RFC 0004, 11 Dec).
+
+- [x] 🤖 225 → 396 named rules, all errors, with the code fixed to pass.
+- [x] 🤖 Each library used from one API folder; `packages/training/src`
+      imports only its own files; shipped code imports no tests.
+- [x] 🤖 Plugin in `scripts/src/lint/`: pounds-only, no-ambient-time,
+      service-caller, contract-in-schema, no-catch-all-names, each tested.
+- [x] 🤖 camelCase file names, enforced; generators write camelCase.
+
+### RFC enforcement
+
+One check, ratchet or generator for each promise in RFCs 0002 to 0009 that
+runs on Linux (11 Dec).
+
+- [x] 🤖 0002: `pnpm new:tool`, `new:entity`, `new:migration`, `new:rfc`.
+- [x] 🤖 0003: one `tsconfig.base.json` with `noImplicitReturns` and
+      `erasableSyntaxOnly`; `oxlint.config.ts` type-checked; lint overrides
+      can only go down.
+- [x] 🤖 0004: `process.env` only in `config/`, no bare `fetch`, no kg in the
+      generated contracts.
+- [x] 🤖 0005: tests shuffled with no retries, test counts can only go up,
+      every training fixture run, released fixtures parsed.
+- [x] 🤖 0006: the route and tool sweep; the pull request template, and a
+      check that each description says what changed.
+- [x] 🤖 0008: `perf-budgets.json`, each budget tied to its test, raised only
+      with a new reason.
+- [x] 🤖 0009: exact versions in every `package.json`; generated files marked.
 
 ### API skeleton
 
@@ -339,8 +408,8 @@ See [RFC 0012](rfc/0012-api-stack.md).
 
 ### RFCs 0001 to 0009
 
-- [x] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
-- [x] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
+- [x] 🤖 `rfc/AGENTS.md` with the RFC process and template.
+- [x] 🤖 Write RFCs 0001 to 0007 for Swift and TypeScript.
 - [x] 🤖 0008 Instant (budgets and rules) and 0009 Monorepo and codegen.
 - [x] 🙋 Agree RFCs 0001 to 0009 (all accepted, 11 Dec).
 

@@ -43,10 +43,12 @@ describe("display", () => {
   test.each([
     [0, "0"],
     [999, "999"],
-    [12400, "12,400"],
-    [1234567, "1,234,567"],
+    [12_400, "12,400"],
+    [1_234_567, "1,234,567"],
     [-9, "−9"],
-  ])("formatLb(%d) = %s", (value, text) => expect(formatLb(value)).toBe(text));
+  ])("formatLb(%d) = %s", (value, text) => {
+    expect(formatLb(value)).toBe(text);
+  });
 
   test("formatDelta uses a real minus sign and = for no change", () => {
     expect([formatDelta(6), formatDelta(-9), formatDelta(0)]).toEqual(["+6", "−9", "="]);
@@ -61,7 +63,10 @@ describe("display", () => {
 });
 
 const sessions = year();
-const labelFor = (slope: number): string => (Math.abs(slope) < 1 ? "flat" : slope > 0 ? "up" : "down");
+const labelFor = (slope: number): string => {
+  const rising = slope > 0 ? "up" : "down";
+  return Math.abs(slope) < 1 ? "flat" : rising;
+};
 const history = [...liftHistory(sessions, catalog).values()];
 
 describe("PRs over a year of training", () => {
@@ -81,7 +86,9 @@ describe("PRs over a year of training", () => {
       let best: number | null = null;
       return exposures.filter((e) => {
         const beats = e.e1rm_lb !== null && best !== null && e.e1rm_lb > best;
-        if (e.e1rm_lb !== null) best = Math.max(best ?? 0, e.e1rm_lb);
+        if (e.e1rm_lb !== null) {
+          best = Math.max(best ?? 0, e.e1rm_lb);
+        }
         return beats !== e.prs.some((p) => p.kind === "e1rm");
       });
     });

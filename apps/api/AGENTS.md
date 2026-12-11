@@ -8,6 +8,10 @@ the AI's tools, so the two can never disagree.
 
 - Layers point down: `src/http/` and `src/mcp/` call `src/services/`; only
   services touch `src/db/`; `src/config/` imports nothing. Oxlint enforces it.
+  Each library has one home: Hono in `src/http/`, the MCP SDK in `src/mcp/`,
+  Drizzle and postgres in `src/services/` and `src/db/`.
+- Request and reply shapes come from `@topset/schema`; routes and tools
+  define no `z.object` of their own.
   `src/server.ts` is the one file that wires http and mcp together.
 - Every service function takes `(deps, caller, input)` and reads or writes
   only `caller.athleteId`'s rows. The owner of a written row comes from the
@@ -17,6 +21,11 @@ the AI's tools, so the two can never disagree.
   primary key, and calls `.enableRLS()` with no policies. Children point at
   their parent through `(athlete_id, id)`.
 - Parse every input with `@topset/schema` before it reaches a service.
+- Start an MCP tool with `pnpm new:tool <name>` and a stored entity with
+  `pnpm new:entity <Name> <prefix>`, from the repo root.
+- A new route or MCP tool gets a case in `test/sweepCases.ts` in the same
+  change. The sweep calls it over HTTP, parses the reply with its schema and
+  holds it to its budget in `perf-budgets.json`; it fails on anything missing.
 - Ids are typed: make them with `newId(prefix, Schema)` from
   `src/services/ids.ts`. Branded id columns use `.$type<...>()`.
 - Load related rows in one query per table (`inArray`), never one by one.
@@ -44,7 +53,7 @@ the AI's tools, so the two can never disagree.
   variable, `.env.development` holds the local defaults.
 - `src/db/` one file per table group; `src/db/client.ts` the pool.
 - `src/services/` one file per subject; `src/services/caller.ts` the caller.
-- `src/http/app.ts` routes; `src/http/sign-in.ts` the bearer check.
+- `src/http/app.ts` routes; `src/http/signIn.ts` the bearer check.
 - `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1.
 - `test/` suites about the whole API, and their helpers; unit tests sit
   beside their file in `src/`.
