@@ -1,5 +1,6 @@
 import Activities
 import Foundation
+import Health
 import Home
 import Store
 

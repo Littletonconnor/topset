@@ -37,16 +37,10 @@ public enum WorkoutActivity {
             return
         }
         let content = ActivityContent(state: state(of: workout), staleDate: nil)
-        var current: Activity<WorkoutActivityAttributes>?
-        for activity in Activity<WorkoutActivityAttributes>.activities {
-            if activity.attributes.workoutID == workout.id {
-                current = activity
-            } else {
-                Task { await activity.end(nil, dismissalPolicy: .immediate) }
-            }
-        }
-        if let current {
-            Task { await current.update(content) }
+        let id = workout.id
+        Task { await endActivities { $0 != id } }
+        if Activity<WorkoutActivityAttributes>.activities.contains(where: { $0.attributes.workoutID == id }) {
+            Task { await update(workoutID: id, to: content) }
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -60,9 +54,25 @@ public enum WorkoutActivity {
 
     /// Ends the workout's activity, or every one when `workoutID` is nil.
     public static func end(workoutID: String? = nil) {
+        Task { await endActivities { workoutID == nil || $0 == workoutID } }
+    }
+
+    // ActivityKit's activities are not Sendable, so they are looked up and
+    // ended or updated in one place off the main actor, never handed across.
+
+    @concurrent nonisolated private static func endActivities(where shouldEnd: @Sendable (String) -> Bool) async {
         for activity in Activity<WorkoutActivityAttributes>.activities
-        where workoutID == nil || activity.attributes.workoutID == workoutID {
-            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        where shouldEnd(activity.attributes.workoutID) {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+
+    @concurrent nonisolated private static func update(
+        workoutID: String, to content: ActivityContent<WorkoutActivityAttributes.ContentState>
+    ) async {
+        for activity in Activity<WorkoutActivityAttributes>.activities
+        where activity.attributes.workoutID == workoutID {
+            await activity.update(content)
         }
     }
 
