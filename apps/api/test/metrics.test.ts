@@ -21,6 +21,8 @@ const athlete = { id: seededAthleteId(1), name: "Sam" };
 const caller = userCaller(athlete.id);
 const auth = { authorization: `Bearer ${devToken(athlete.id)}`, "content-type": "application/json" };
 
+// Each test writes its own day, because the tests run in a random order;
+// the readiness test writes today, 2026-12-15 in the seeded clock.
 const hrv = (value: number, day = "2026-12-15"): MetricUpload => ({
   type: "hrv_ms",
   value,
@@ -49,9 +51,9 @@ afterAll(async () => {
 
 describe("saveMetrics", () => {
   it("keeps one value per external id: a resend replaces it", async () => {
-    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(40)] });
-    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(44)] });
-    expect(await rowsFor("hrv_ms:2026-12-15")).toEqual([{ value: 44, rev: 1 }]);
+    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(40, "2026-12-11")] });
+    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(44, "2026-12-11")] });
+    expect(await rowsFor("hrv_ms:2026-12-11")).toEqual([{ value: 44, rev: 1 }]);
   });
 
   it("takes the last of two metrics with the same external id in one batch", async () => {
@@ -63,7 +65,7 @@ describe("saveMetrics", () => {
   });
 
   it("uses the athlete's one Apple Health source and stamps its last sync", async () => {
-    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(45)] });
+    await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(45, "2026-12-12")] });
     const sources = await database.deps.db
       .select({ provider: dataSources.provider, lastSyncAt: dataSources.lastSyncAt })
       .from(dataSources)
@@ -89,16 +91,15 @@ describe("POST /v1/metrics", () => {
   });
 
   it("answers an empty batch, or one from another provider, with 400", async () => {
-    for (const batch of [
+    const batches = [
       { provider: "apple_health", metrics: [] },
       { provider: "whoop", metrics: [hrv(50)] },
-    ]) {
-      const response = await fetch(`${served.url}/v1/metrics`, {
-        method: "POST",
-        headers: auth,
-        body: JSON.stringify(batch),
-      });
-      expect(response.status).toBe(400);
-    }
+    ];
+    const responses = await Promise.all(
+      batches.map((batch) =>
+        fetch(`${served.url}/v1/metrics`, { method: "POST", headers: auth, body: JSON.stringify(batch) }),
+      ),
+    );
+    expect(responses.map((response) => response.status)).toEqual([400, 400]);
   });
 });

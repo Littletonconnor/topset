@@ -10,21 +10,24 @@ import type { Caller, Deps } from "./caller.ts";
 import { newId } from "./ids.ts";
 import { writeMeta } from "./rows.ts";
 
+type Meta = ReturnType<typeof writeMeta>;
+
 /** The caller's source for a provider, made the first time it sends anything. */
-async function sourceFor(
-  tx: Transaction,
-  caller: Caller,
-  provider: MetricBatch["provider"],
-  now: Date,
-): Promise<DataSourceID> {
+async function sourceFor(tx: Transaction, meta: Meta, provider: MetricBatch["provider"]): Promise<DataSourceID> {
   await tx
     .insert(dataSources)
-    .values({ id: newId("src", DataSourceID), ...writeMeta(caller, now), provider, status: "connected" })
+    .values({ id: newId("src", DataSourceID), ...meta, provider, status: "connected" })
     .onConflictDoNothing({ target: [dataSources.athleteId, dataSources.provider] });
   const [row] = await tx
     .update(dataSources)
-    .set({ lastSyncAt: now, status: "connected", updatedAt: now, updatedBy: caller.actor, deletedAt: null })
-    .where(and(eq(dataSources.athleteId, caller.athleteId), eq(dataSources.provider, provider)))
+    .set({
+      lastSyncAt: meta.updatedAt,
+      status: "connected",
+      updatedAt: meta.updatedAt,
+      updatedBy: meta.updatedBy,
+      deletedAt: null,
+    })
+    .where(and(eq(dataSources.athleteId, meta.athleteId), eq(dataSources.provider, provider)))
     .returning({ id: dataSources.id });
   if (row === undefined) {
     throw new Error("the data source was just written");
@@ -37,21 +40,26 @@ function lastPerExternalId(uploads: readonly MetricUpload[]): MetricUpload[] {
   return [...new Map(uploads.map((upload) => [upload.external_id, upload])).values()];
 }
 
+function metricColumns(metric: MetricUpload, sourceId: DataSourceID, meta: Meta) {
+  return {
+    id: newId("met", MetricID),
+    ...meta,
+    type: metric.type,
+    value: metric.value,
+    measuredAt: new Date(metric.measured_at),
+    localDate: metric.local_date,
+    sourceId,
+    externalId: metric.external_id,
+  };
+}
+
 /** Stores a batch for the caller: new days are added, days sent before are replaced and restored. */
 export async function saveMetrics(deps: Deps, caller: Caller, batch: MetricBatch): Promise<void> {
   const now = deps.now();
   await deps.db.transaction(async (tx) => {
-    const sourceId = await sourceFor(tx, caller, batch.provider, now);
-    const rows = lastPerExternalId(batch.metrics).map((metric) => ({
-      id: newId("met", MetricID),
-      ...writeMeta(caller, now),
-      type: metric.type,
-      value: metric.value,
-      measuredAt: new Date(metric.measured_at),
-      localDate: metric.local_date,
-      sourceId,
-      externalId: metric.external_id,
-    }));
+    const meta = writeMeta(caller, now);
+    const sourceId = await sourceFor(tx, meta, batch.provider);
+    const rows = lastPerExternalId(batch.metrics).map((metric) => metricColumns(metric, sourceId, meta));
     await tx
       .insert(metrics)
       .values(rows)

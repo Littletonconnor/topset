@@ -112,11 +112,12 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     status: 204,
     signedIn: true,
     make: (ctx) => {
+      const day = { measured_at: "2026-12-08T07:00:00Z", local_date: "2026-12-08" };
       const metrics = [
-        { type: "hrv_ms", value: 52, measured_at: "2026-12-08T07:00:00Z", local_date: "2026-12-08" },
-        { type: "sleep_min", value: 431, measured_at: "2026-12-08T07:00:00Z", local_date: "2026-12-08" },
-        { type: "bodyweight_lb", value: 184.6, measured_at: "2026-12-08T07:05:00Z", local_date: "2026-12-08" },
-      ].map((metric) => ({ ...metric, external_id: `${metric.type}:${metric.local_date}` }));
+        { type: "hrv_ms", value: 52, external_id: "hrv_ms:2026-12-08", ...day },
+        { type: "sleep_min", value: 431, external_id: "sleep_min:2026-12-08", ...day },
+        { type: "bodyweight_lb", value: 184.6, external_id: "bodyweight_lb:2026-12-08", ...day },
+      ];
       const body = JSON.stringify({ provider: "apple_health", metrics });
       return new Request(`${ctx.url}/v1/metrics`, { method: "POST", headers: json(ctx), body });
     },
