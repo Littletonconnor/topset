@@ -2,7 +2,8 @@
 import type { AddressInfo } from "node:net";
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "../src/http/app.ts";
-import { type Logger, silentLogger } from "../src/log.ts";
+import { silentLogger } from "../src/log.ts";
+import type { Logger } from "../src/log.ts";
 import { mcpHandler } from "../src/mcp/server.ts";
 import type { Deps } from "../src/services/caller.ts";
 
@@ -24,7 +25,9 @@ export async function serveApp(deps: Deps, logger: Logger = silentLogger): Promi
         routes,
         close: async () =>
           new Promise<void>((done) => {
-            server.close(() => done());
+            server.close(() => {
+              done();
+            });
           }),
       });
     });

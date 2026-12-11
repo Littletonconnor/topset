@@ -14,9 +14,15 @@ export interface SwiftTarget {
 function callBody(text: string, open: number): string {
   let depth = 0;
   for (let i = open; i < text.length; i += 1) {
-    if (text[i] === "(") depth += 1;
-    if (text[i] === ")") depth -= 1;
-    if (depth === 0) return text.slice(open + 1, i);
+    if (text[i] === "(") {
+      depth += 1;
+    }
+    if (text[i] === ")") {
+      depth -= 1;
+    }
+    if (depth === 0) {
+      return text.slice(open + 1, i);
+    }
   }
   return text.slice(open + 1);
 }
@@ -24,7 +30,7 @@ function callBody(text: string, open: number): string {
 /** Targets in this package that a target depends on. `.product(...)` entries come from other packages and are skipped. */
 function dependencyNames(body: string): string[] {
   const list = /dependencies:\s*\[([^\]]*)\]/.exec(body)?.[1] ?? "";
-  const local = list.replace(/\.product\([^)]*\)/g, "");
+  const local = list.replaceAll(/\.product\([^)]*\)/g, "");
   return [...local.matchAll(/"([^"]+)"/g)].map((match) => match[1] ?? "");
 }
 
@@ -35,13 +41,16 @@ export function parsePackageSwift(text: string): SwiftTarget[] {
   let end = 0;
   for (const match of text.matchAll(TARGET_KINDS)) {
     // A `.target(name:)` inside a dependency list is a reference, not a declaration.
-    if (match.index < end) continue;
+    if (match.index < end) {
+      continue;
+    }
     const open = match.index + match[0].length - 1;
     const body = callBody(text, open);
     end = open + body.length + 2;
     const name = /name:\s*"([^"]+)"/.exec(body)?.[1];
-    if (name !== undefined)
+    if (name !== undefined) {
       targets.push({ name, dependencies: dependencyNames(body), test: match[1] === "testTarget" });
+    }
   }
   return targets;
 }

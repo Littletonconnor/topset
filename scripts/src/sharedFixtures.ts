@@ -20,7 +20,9 @@ export function checkSharedFixtures(files: readonly string[], read: (file: strin
   const names = fixtureNames(files);
   return SUITES.flatMap((suite) => {
     const tests = files.filter((file) => file.startsWith(suite.folder) && file.endsWith(suite.extension));
-    if (tests.length === 0 && !suite.required) return [];
+    if (tests.length === 0 && !suite.required) {
+      return [];
+    }
     const text = tests.map((file) => read(file)).join("\n");
     return names
       .filter((name) => !text.includes(`"${name}"`))

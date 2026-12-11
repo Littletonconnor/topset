@@ -28,7 +28,9 @@ export type Env = z.infer<typeof Env>;
 /** Parses the environment or throws one error naming every bad variable. */
 export function parseEnv(source: Readonly<Record<string, string | undefined>>): Env {
   const result = Env.safeParse(source);
-  if (result.success) return result.data;
+  if (result.success) {
+    return result.data;
+  }
   const lines = result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
   throw new Error(`Invalid environment. See apps/api/.env.example.\n${lines.join("\n")}`);
 }

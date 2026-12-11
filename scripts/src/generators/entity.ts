@@ -3,7 +3,8 @@
 // contract; a valid and an invalid fixture; and its table in apps/api, keyed
 // (athlete_id, id) with row-level security on. new.ts then regenerates
 // openapi.json and writes the migration that adds the table.
-import { kebab, type Plan } from "./scaffold.ts";
+import { fileStem, snake } from "./scaffold.ts";
+import type { Plan } from "./scaffold.ts";
 
 const SCHEMA = "packages/schema/";
 const ZERO_ULID = "0".repeat(26);
@@ -25,7 +26,7 @@ export type ${name} = z.infer<typeof ${name}>;
 }
 
 function tableFile(name: string, table: string): string {
-  const variable = table.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
+  const variable = table.replaceAll(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
   return `// ${name}s, one row each, owned by an athlete (RFC 0010, part 3).
 import { foreignKey, primaryKey, text } from "drizzle-orm/pg-core";
 import type { ${name}ID } from "@topset/schema/ids.ts";
@@ -66,12 +67,20 @@ function example(prefix: string) {
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 export function planEntity(name: string, prefix: string, idsSource: string): Plan {
-  if (!/^[A-Z][A-Za-z0-9]+$/.test(name)) throw new Error(`"${name}" is not PascalCase. Name it like BodyMetric.`);
-  if (!/^[a-z]{2,4}$/.test(prefix)) throw new Error(`"${prefix}" is not an id prefix: two to four lowercase letters.`);
-  if (idsSource.includes(`prefixedId("${prefix}"`)) throw new Error(`The id prefix "${prefix}" is taken.`);
-  if (idsSource.includes(`export const ${name}ID`)) throw new Error(`${name}ID already exists.`);
-  const file = kebab(name);
-  const table = `${file.replace(/-/g, "_")}s`;
+  if (!/^[A-Z][A-Za-z0-9]+$/.test(name)) {
+    throw new Error(`"${name}" is not PascalCase. Name it like BodyMetric.`);
+  }
+  if (!/^[a-z]{2,4}$/.test(prefix)) {
+    throw new Error(`"${prefix}" is not an id prefix: two to four lowercase letters.`);
+  }
+  if (idsSource.includes(`prefixedId("${prefix}"`)) {
+    throw new Error(`The id prefix "${prefix}" is taken.`);
+  }
+  if (idsSource.includes(`export const ${name}ID`)) {
+    throw new Error(`${name}ID already exists.`);
+  }
+  const file = fileStem(name);
+  const table = `${snake(name)}s`;
   const valid = example(prefix);
   return {
     files: [
@@ -93,12 +102,12 @@ export function planEntity(name: string, prefix: string, idsSource: string): Pla
       {
         path: `${SCHEMA}src/contract.ts`,
         afterImports: true,
-        text: `import * as ${file.replace(/-/g, "")} from "./${file}.ts";`,
+        text: `import * as ${file} from "./${file}.ts";`,
       },
       {
         path: `${SCHEMA}src/contract.ts`,
         before: "} satisfies Record<string, z.ZodType>;",
-        text: `  ${name}: ${file.replace(/-/g, "")}.${name},`,
+        text: `  ${name}: ${file}.${name},`,
       },
     ],
     migration: `add_${table}`,

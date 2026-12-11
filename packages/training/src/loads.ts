@@ -1,4 +1,5 @@
-import { DEFAULT_STEPS, type GymInput, type LoadingType, type StepsInput } from "./types.ts";
+import { DEFAULT_STEPS } from "./types.ts";
+import type { GymInput, LoadingType, StepsInput } from "./types.ts";
 
 export type SnapMode = "nearest" | "down" | "up";
 
@@ -12,7 +13,9 @@ const barbellCache = new Map<string, readonly number[]>();
 export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">): readonly number[] {
   const key = `${gym.bar_lb}|${gym.plates_lb.toSorted((a, b) => a - b).join(",")}`;
   const hit = barbellCache.get(key);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined) {
+    return hit;
+  }
   // Work in quarter pounds per side so 1.25 lb plates stay exact.
   const plates = gym.plates_lb.map((p) => Math.round(p * 4)).filter((p) => p > 0);
   const maxSide = Math.floor(((MAX_LB - gym.bar_lb) / 2) * 4);
@@ -27,9 +30,11 @@ export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">): reado
     }
   }
   const loads: number[] = [];
-  reachable.forEach((ok, side) => {
-    if (ok === 1) loads.push(gym.bar_lb + (side * 2) / 4);
-  });
+  for (const [side, ok] of reachable.entries()) {
+    if (ok === 1) {
+      loads.push(gym.bar_lb + (side * 2) / 4);
+    }
+  }
   barbellCache.set(key, loads);
   return loads;
 }
@@ -40,8 +45,11 @@ function firstAtOrAbove(options: readonly number[], target: number): number {
   let hi = options.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if ((options[mid] ?? Infinity) < target) lo = mid + 1;
-    else hi = mid;
+    if ((options[mid] ?? Infinity) < target) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
   }
   return lo;
 }
@@ -50,11 +58,21 @@ function pick(options: readonly number[], target: number, mode: SnapMode): numbe
   const lo = firstAtOrAbove(options, target);
   const above = options[lo];
   const below = options[lo - 1];
-  if (above === target) return target;
-  if (above === undefined) return below ?? target;
-  if (below === undefined) return above;
-  if (mode === "down") return below;
-  if (mode === "up") return above;
+  if (above === target) {
+    return target;
+  }
+  if (above === undefined) {
+    return below ?? target;
+  }
+  if (below === undefined) {
+    return above;
+  }
+  if (mode === "down") {
+    return below;
+  }
+  if (mode === "up") {
+    return above;
+  }
   // Nearest; a tie goes down, the safer miss.
   return target - below <= above - target ? below : above;
 }
@@ -69,7 +87,12 @@ interface Grid {
 
 function stepped(target: number, { base, step, min, max }: Grid, mode: SnapMode): number {
   const k = (target - base) / step;
-  const rounded = mode === "down" ? Math.floor(k + 1e-9) : mode === "up" ? Math.ceil(k - 1e-9) : Math.round(k - 1e-9);
+  let rounded = Math.round(k - 1e-9);
+  if (mode === "down") {
+    rounded = Math.floor(k + 1e-9);
+  } else if (mode === "up") {
+    rounded = Math.ceil(k - 1e-9);
+  }
   return Math.min(max, Math.max(min, base + rounded * step));
 }
 
@@ -87,21 +110,24 @@ export interface SnapTo {
 
 export function snapLoad(target: number, { loadingType, gym, mode = "nearest" }: SnapTo): number {
   switch (loadingType) {
-    case "barbell":
+    case "barbell": {
       return pick(barbellLoads(gym), Math.max(target, gym.bar_lb), mode);
+    }
     case "dumbbell": {
       const { min_lb, max_lb, step_lb } = gym.dumbbells;
       return stepped(target, { base: min_lb, step: step_lb, min: min_lb, max: max_lb }, mode);
     }
     case "machine":
-    case "cable":
+    case "cable": {
       return stepped(target, { base: 0, step: gym.machine_step_lb, min: 0, max: MAX_LB }, mode);
+    }
     case "bodyweight": {
       const smallest = Math.min(...gym.plates_lb.filter((p) => p > 0), 5);
       return stepped(target, { base: 0, step: smallest, min: 0, max: MAX_LB }, mode);
     }
-    case "time":
+    case "time": {
       return target;
+    }
   }
 }
 
@@ -111,19 +137,27 @@ export function stepFor(
   steps: StepsInput = DEFAULT_STEPS,
   prescriptionStepLb: number | null = null,
 ): number {
-  if (prescriptionStepLb !== null && prescriptionStepLb > 0) return prescriptionStepLb;
+  if (prescriptionStepLb !== null && prescriptionStepLb > 0) {
+    return prescriptionStepLb;
+  }
   switch (loadingType) {
-    case "barbell":
+    case "barbell": {
       return steps.barbell;
-    case "dumbbell":
+    }
+    case "dumbbell": {
       return steps.dumbbell;
-    case "machine":
+    }
+    case "machine": {
       return steps.machine;
-    case "cable":
+    }
+    case "cable": {
       return steps.cable;
-    case "bodyweight":
+    }
+    case "bodyweight": {
       return steps.barbell;
-    case "time":
+    }
+    case "time": {
       return 0;
+    }
   }
 }

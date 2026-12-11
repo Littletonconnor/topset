@@ -6,7 +6,8 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { createTestDatabase, type TestDatabase } from "./database.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
 
 const ROLES = ["anon", "authenticated"] as const;
 let database: TestDatabase;

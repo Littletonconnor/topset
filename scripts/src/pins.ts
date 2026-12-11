@@ -13,10 +13,14 @@ export function checkPins(files: readonly string[], read: (file: string) => stri
     .filter((file) => file === "package.json" || file.endsWith("/package.json"))
     .flatMap((file) => {
       const manifest: unknown = JSON.parse(read(file));
-      if (!isRecord(manifest)) return [];
+      if (!isRecord(manifest)) {
+        return [];
+      }
       return SECTIONS.flatMap((section) => {
         const deps = manifest[section];
-        if (!isRecord(deps)) return [];
+        if (!isRecord(deps)) {
+          return [];
+        }
         return Object.entries(deps)
           .filter(([, version]) => typeof version !== "string" || !EXACT.test(version))
           .map(([name, version]) => ({

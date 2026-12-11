@@ -4,10 +4,12 @@
 // that has a handler in handlers.ts, so the shapes an AI sees are the contract's.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { TOOLS, type ToolContract } from "@topset/schema/mcp/tools.ts";
+import { TOOLS } from "@topset/schema/mcp/tools.ts";
+import type { ToolContract } from "@topset/schema/mcp/tools.ts";
 import { z } from "zod";
 import type { Caller, Deps } from "../services/caller.ts";
-import { TOOL_HANDLERS, type ToolHandler } from "./handlers.ts";
+import { TOOL_HANDLERS } from "./handlers.ts";
+import type { ToolHandler } from "./handlers.ts";
 
 export const SERVER_INFO = { name: "topset", version: "0.1.0" } as const;
 
@@ -32,7 +34,9 @@ function buildServer(deps: Deps, caller: Caller): McpServer {
   const server = new McpServer(SERVER_INFO, { capabilities: { tools: {} } });
   for (const tool of TOOLS) {
     const handler: ToolHandler | undefined = TOOL_HANDLERS[tool.name];
-    if (handler !== undefined) register(server, tool, async (input) => handler(deps, caller, input));
+    if (handler !== undefined) {
+      register(server, tool, async (input) => handler(deps, caller, input));
+    }
   }
   return server;
 }

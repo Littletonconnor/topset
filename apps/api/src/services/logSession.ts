@@ -101,8 +101,12 @@ export async function saveSession(deps: Deps, caller: Caller, session: Session):
     await tx
       .delete(sessionExercises)
       .where(and(eq(sessionExercises.athleteId, caller.athleteId), eq(sessionExercises.sessionId, session.id)));
-    if (exerciseRows.length > 0) await tx.insert(sessionExercises).values(exerciseRows);
-    if (setRows.length > 0) await tx.insert(sets).values(setRows);
+    if (exerciseRows.length > 0) {
+      await tx.insert(sessionExercises).values(exerciseRows);
+    }
+    if (setRows.length > 0) {
+      await tx.insert(sets).values(setRows);
+    }
   });
 }
 

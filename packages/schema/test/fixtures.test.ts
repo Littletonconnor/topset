@@ -16,15 +16,21 @@ function schemaFor(name: string): z.ZodType {
   const toolMatch = /^tools\/([a-z_]+)\.(input|output)$/.exec(name);
   if (toolMatch !== null) {
     const tool = TOOLS.find((candidate) => candidate.name === toolMatch[1]);
-    if (tool === undefined) throw new Error(`No tool named ${toolMatch[1]} for fixtures/${name}`);
+    if (tool === undefined) {
+      throw new Error(`No tool named ${toolMatch[1]} for fixtures/${name}`);
+    }
     return toolMatch[2] === "input" ? tool.input : tool.output;
   }
-  if (!(name in NAMED_SCHEMAS)) throw new Error(`No schema named ${name} for fixtures/${name}`);
+  if (!(name in NAMED_SCHEMAS)) {
+    throw new Error(`No schema named ${name} for fixtures/${name}`);
+  }
   return NAMED_SCHEMAS[name as keyof typeof NAMED_SCHEMAS];
 }
 
 function fixtureFiles(kind: "valid" | "invalid" | "released"): { name: string; file: string }[] {
-  if (!existsSync(join(ROOT, kind))) return [];
+  if (!existsSync(join(ROOT, kind))) {
+    return [];
+  }
   return readdirSync(join(ROOT, kind), { recursive: true, encoding: "utf8" })
     .filter((path) => path.endsWith(".json"))
     .toSorted()

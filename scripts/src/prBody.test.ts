@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkPrBody } from "./pr-body.ts";
+import { checkPrBody } from "./prBody.ts";
 
 test("accepts a description with a written What this changes section", () => {
   const body = "_Requested by Connor_\n\n## What this changes\n\nSets can be logged offline now.\n\n## Evidence\n";

@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { applyEdit, camel, kebab, pascal } from "./scaffold.ts";
+import { applyEdit, camel, fileStem, pascal, snake } from "./scaffold.ts";
 
 test("converts names between the repository's cases", () => {
-  expect([camel("get_training_summary"), pascal("get_training_summary"), kebab("get_training_summary")]).toEqual([
+  expect([camel("get_training_summary"), pascal("get_training_summary"), fileStem("get_training_summary")]).toEqual([
     "getTrainingSummary",
     "GetTrainingSummary",
-    "get-training-summary",
+    "getTrainingSummary",
   ]);
-  expect(kebab("BodyMetric")).toBe("body-metric");
+  expect([fileStem("BodyMetric"), snake("BodyMetric")]).toEqual(["bodyMetric", "body_metric"]);
 });
 
 test("adds a line above an anchor, after the imports, or at the end", () => {

@@ -350,6 +350,18 @@ case (`pnpm new:tool` does it).
 
 ## Done
 
+### Architecture lint
+
+The rest of the strict and stylistic rules, import boundaries per library,
+and Topset's own lint rules (RFC 0013, 11 Dec).
+
+- [x] 🤖 225 → 396 named rules, all errors, with the code fixed to pass.
+- [x] 🤖 Each library used from one API folder; `packages/training/src`
+      imports only its own files; shipped code imports no tests.
+- [x] 🤖 Plugin in `scripts/src/lint/`: pounds-only, no-ambient-time,
+      service-caller, contract-in-schema, no-catch-all-names, each tested.
+- [x] 🤖 camelCase file names, enforced; generators write camelCase.
+
 ### RFC enforcement
 
 One check, ratchet or generator for each promise in RFCs 0002 to 0009 that

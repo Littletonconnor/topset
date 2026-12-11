@@ -13,9 +13,12 @@ import { userCaller } from "../src/services/caller.ts";
 import { listSessions } from "../src/services/sessions.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { createTestDatabase, type TestDatabase } from "./database.ts";
-import { type Served, serveApp } from "./serve.ts";
-import { type BudgetId, ROUTE_CASES, type SweepContext, TOOL_CASES } from "./sweep-cases.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
+import { serveApp } from "./serve.ts";
+import type { Served } from "./serve.ts";
+import { ROUTE_CASES, TOOL_CASES } from "./sweepCases.ts";
+import type { BudgetId, SweepContext } from "./sweepCases.ts";
 
 const CALLS = 20;
 const BUDGET_IDS: readonly BudgetId[] = ["mcp_read", "mcp_write", "sync_push"];
@@ -32,9 +35,15 @@ const athlete = { id: seededAthleteId(1), name: "Sam" };
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
-  served = await serveApp(database.deps, { log: (level) => levels.push(level) });
+  served = await serveApp(database.deps, {
+    log: (level) => {
+      levels.push(level);
+    },
+  });
   const [session] = await listSessions(database.deps, userCaller(athlete.id), { from: "2026-12-01", to: "2026-12-31" });
-  if (session === undefined) throw new Error("week3 seeds sessions");
+  if (session === undefined) {
+    throw new Error("week3 seeds sessions");
+  }
   ctx = { url: served.url, headers: { authorization: `Bearer ${devToken(athlete.id)}` }, session };
   mcp = new Client({ name: "sweep", version: "1" });
   await mcp.connect(
@@ -50,7 +59,9 @@ afterAll(async () => {
 
 function limitOf(id: BudgetId): number {
   const budget = budgets.find((candidate) => candidate.id === id);
-  if (budget === undefined) throw new Error(`perf-budgets.json has no budget "${id}".`);
+  if (budget === undefined) {
+    throw new Error(`perf-budgets.json has no budget "${id}".`);
+  }
   return budget.limit;
 }
 
@@ -77,7 +88,7 @@ async function measure(call: () => Promise<number>): Promise<number[]> {
 }
 
 describe("the sweep covers everything the server offers", () => {
-  test("every endpoint has a case in test/sweep-cases.ts, and every case an endpoint", () => {
+  test("every endpoint has a case in test/sweepCases.ts, and every case an endpoint", () => {
     expect(served.routes.toSorted()).toEqual(Object.keys(ROUTE_CASES).toSorted());
   });
 
@@ -118,7 +129,9 @@ describe("routes", () => {
 // Not in a describe of its own: until the first tool lands the list is empty, and Vitest refuses an empty suite.
 test.each(Object.entries(TOOL_CASES))("MCP tool %s answers in its output schema, within budget", async (name, tool) => {
   const contract = TOOLS.find((candidate) => candidate.name === name);
-  if (contract === undefined) throw new Error(`${name} is not in @topset/schema's TOOLS.`);
+  if (contract === undefined) {
+    throw new Error(`${name} is not in @topset/schema's TOOLS.`);
+  }
   const durations = await measure(async () => {
     const { value, ms } = await timed(async () => mcp.callTool({ name, arguments: tool.arguments(ctx) }));
     expect(value.isError ?? false).toBe(false);

@@ -22,7 +22,9 @@ function run(
 /** The folder of the nearest package.json above the file, inside the repo. */
 function packageOf(file: string): string {
   let dir = dirname(file);
-  while (dir.startsWith(root) && !existsSync(join(dir, "package.json"))) dir = dirname(dir);
+  while (dir.startsWith(root) && !existsSync(join(dir, "package.json"))) {
+    dir = dirname(dir);
+  }
   return dir.startsWith(root) ? dir : root;
 }
 
@@ -41,22 +43,30 @@ function checkTypeScript(file: string, pkg: string): boolean[] {
 
 function checkFile(file: string): boolean {
   const results: boolean[] = [];
-  if (FORMATTED.test(file))
+  if (FORMATTED.test(file)) {
     results.push(run("format", "pnpm", { argv: ["exec", "oxfmt", "--check", file], cwd: root }));
-  if (file.endsWith(".ts")) results.push(...checkTypeScript(file, packageOf(file)));
-  if (file.endsWith(".md"))
-    results.push(run("instruction files", "node", { argv: ["scripts/check-agents.ts"], cwd: root }));
-  if (file.endsWith(".swift")) process.stdout.write("check: Swift is built and tested by pnpm ios:test on a Mac.\n");
+  }
+  if (file.endsWith(".ts")) {
+    results.push(...checkTypeScript(file, packageOf(file)));
+  }
+  if (file.endsWith(".md")) {
+    results.push(run("instruction files", "node", { argv: ["scripts/checkAgents.ts"], cwd: root }));
+  }
+  if (file.endsWith(".swift")) {
+    process.stdout.write("check: Swift is built and tested by pnpm ios:test on a Mac.\n");
+  }
   return results.every(Boolean);
 }
 
-const files = process.argv.slice(2).map((file) => resolve(process.env["INIT_CWD"] ?? process.cwd(), file));
+const files = process.argv.slice(2).map((file) => resolve(process.env.INIT_CWD ?? process.cwd(), file));
 if (files.length === 0) {
   process.stderr.write("Usage: pnpm check <file> [file...]\n");
   process.exitCode = 2;
 } else {
   const missing = files.filter((file) => !existsSync(file));
-  for (const file of missing) process.stderr.write(`check: ${relative(root, file)} does not exist\n`);
+  for (const file of missing) {
+    process.stderr.write(`check: ${relative(root, file)} does not exist\n`);
+  }
   const ok = files.filter((file) => existsSync(file)).map((file) => checkFile(file));
   process.exitCode = missing.length === 0 && ok.every(Boolean) ? 0 : 1;
 }

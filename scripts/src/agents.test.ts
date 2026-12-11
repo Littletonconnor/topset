@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { type AgentsContext, checkAgents, pnpmCommand } from "./agents.ts";
+import { checkAgents, pnpmCommand } from "./agents.ts";
+import type { AgentsContext } from "./agents.ts";
 
 function context(files: Record<string, string>, existing: string[] = []): AgentsContext {
   return {

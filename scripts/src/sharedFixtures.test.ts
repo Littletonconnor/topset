@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkSharedFixtures } from "./shared-fixtures.ts";
+import { checkSharedFixtures } from "./sharedFixtures.ts";
 
 const TS_TEST = "packages/training/test/fixtures.test.ts";
 const SWIFT_TEST = "apps/ios/Packages/TopsetKit/Tests/TrainingTests/E1RMTests.swift";

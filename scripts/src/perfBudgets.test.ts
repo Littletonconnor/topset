@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./perf-budgets.ts";
+import { checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./perfBudgets.ts";
 
 const api = { id: "mcp_read", limit: 300, platform: "api", reason: "Reads.", test: "apps/api/test/sweep.test.ts" };
 const ios = { id: "log_set", limit: 50, platform: "ios", reason: "Logging." };

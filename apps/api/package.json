@@ -7,9 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file=.env.development --env-file-if-exists=.env src/main.ts",
     "start": "node src/main.ts",
-    "db:reset": "node --env-file=.env.development --env-file-if-exists=.env scripts/db-reset.ts",
+    "db:reset": "node --env-file=.env.development --env-file-if-exists=.env scripts/dbReset.ts",
     "gen": "drizzle-kit generate",
-    "gen:check": "node scripts/migrations-check.ts",
+    "gen:check": "node scripts/migrationsCheck.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts drizzle.config.ts",
     "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",

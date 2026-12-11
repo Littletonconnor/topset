@@ -4,7 +4,7 @@
 // checked by Oxlint (no-restricted-imports in oxlint.config.ts).
 import { dirname, join, normalize } from "node:path";
 import type { Problem } from "./problem.ts";
-import type { SwiftTarget } from "./swift-package.ts";
+import type { SwiftTarget } from "./swiftPackage.ts";
 
 export const PACKAGE_SWIFT = "apps/ios/Packages/TopsetKit/Package.swift";
 const KIT = "apps/ios/Packages/TopsetKit/";
@@ -25,7 +25,9 @@ export const SWIFT_LAYERS: Readonly<Record<string, readonly string[]>> = {
 };
 
 function allowedFor(target: SwiftTarget): readonly string[] | undefined {
-  if (!target.test) return SWIFT_LAYERS[target.name];
+  if (!target.test) {
+    return SWIFT_LAYERS[target.name];
+  }
   const subject = target.name.replace(/Tests$/, "");
   const below = SWIFT_LAYERS[subject];
   return below === undefined ? undefined : [subject, ...below];
@@ -49,9 +51,15 @@ export function checkSwiftLayers(targets: readonly SwiftTarget[]): Problem[] {
 
 function swiftFileProblem(file: string, names: ReadonlySet<string>, all: ReadonlySet<string>): string | null {
   const [folder = "", target = "", ...rest] = file.slice(KIT.length).split("/");
-  if (folder !== "Sources" && folder !== "Tests") return null;
-  if (!names.has(target)) return `${target} is not a target in Package.swift.`;
-  if (folder === "Sources") return null;
+  if (folder !== "Sources" && folder !== "Tests") {
+    return null;
+  }
+  if (!names.has(target)) {
+    return `${target} is not a target in Package.swift.`;
+  }
+  if (folder === "Sources") {
+    return null;
+  }
   const source = `${KIT}Sources/${target.replace(/Tests$/, "")}/${rest.join("/").replace(/Tests\.swift$/, ".swift")}`;
   return all.has(source) ? null : `A test file mirrors a source file; ${source} does not exist.`;
 }
@@ -71,7 +79,9 @@ export function checkSwiftFiles(files: readonly string[], targets: readonly Swif
 /** The folder a TypeScript file belongs to: its package, scripts/, or the API. */
 function ownerOf(file: string): string {
   const parts = file.split("/");
-  if (parts[0] === "packages" || parts[0] === "apps") return parts.slice(0, 2).join("/");
+  if (parts[0] === "packages" || parts[0] === "apps") {
+    return parts.slice(0, 2).join("/");
+  }
   return parts[0] === "scripts" ? "scripts" : "";
 }
 
@@ -79,8 +89,12 @@ function importProblem(file: string, specifier: string): string | null {
   const owner = ownerOf(file);
   if (specifier.startsWith(".")) {
     const target = normalize(join(dirname(file), specifier));
-    if (owner === "" || target.startsWith(`${owner}/`)) return null;
-    if (owner === "scripts" && !target.includes("/")) return null; // the root configs the checks read
+    if (owner === "" || target.startsWith(`${owner}/`)) {
+      return null;
+    }
+    if (owner === "scripts" && !target.includes("/")) {
+      return null;
+    } // the root configs the checks read
     return `"${specifier}" reaches outside ${owner}. Import the other package by name (@topset/...).`;
   }
   if (owner.startsWith("packages/") && /^@topset\/(api|ios)\b/.test(specifier)) {

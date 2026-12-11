@@ -20,13 +20,13 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 /** Reads scripts/ratchets.json, refusing any shape but the one above. */
 export function parseRatchets(text: string): Ratchets {
   const value: unknown = JSON.parse(text);
-  if (!isRecord(value) || typeof value["lintOverrides"] !== "number" || !isRecord(value["tests"])) {
+  if (!isRecord(value) || typeof value.lintOverrides !== "number" || !isRecord(value.tests)) {
     throw new Error(`${RATCHETS_FILE} must be {"lintOverrides": number, "tests": {package: number}}.`);
   }
-  const tests = Object.entries(value["tests"]).flatMap(([pkg, count]) =>
+  const tests = Object.entries(value.tests).flatMap(([pkg, count]) =>
     typeof count === "number" ? [[pkg, count] as const] : [],
   );
-  return { lintOverrides: value["lintOverrides"], tests: Object.fromEntries(tests) };
+  return { lintOverrides: value.lintOverrides, tests: Object.fromEntries(tests) };
 }
 
 interface Override {
@@ -44,7 +44,9 @@ export function countLintOverrides(overrides: readonly Override[]): number {
 }
 
 export function checkLintOverrides(recorded: number, current: number): Problem[] {
-  if (current <= recorded) return [];
+  if (current <= recorded) {
+    return [];
+  }
   const message =
     `${current} rules are switched off in overrides; the bar is ${recorded}. Fix the code instead of adding an override. ` +
     `A real exception lowers another first, or raises lintOverrides in ${RATCHETS_FILE} with the reason in the commit. (RFC 0004)`;
@@ -55,7 +57,9 @@ export function checkLintOverrides(recorded: number, current: number): Problem[]
 export function checkTestCounts(recorded: Ratchets["tests"], current: Ratchets["tests"]): Problem[] {
   return Object.entries(recorded).flatMap(([pkg, bar]) => {
     const now = current[pkg] ?? 0;
-    if (now >= bar) return [];
+    if (now >= bar) {
+      return [];
+    }
     const message =
       `${pkg} has ${now} tests; the bar is ${bar}. Restore the deleted tests, or lower tests["${pkg}"] ` +
       `in ${RATCHETS_FILE} in the same change and say why in the commit. (RFC 0005)`;

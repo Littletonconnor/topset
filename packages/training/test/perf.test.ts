@@ -2,14 +2,15 @@
 // any machine: they are pure-logic medians, far under what a person can notice.
 import { describe, expect, test } from "vitest";
 import { setE1rm } from "../src/e1rm.ts";
-import { nextTarget } from "../src/progression/next-target.ts";
-import { readiness, type MetricInput } from "../src/readiness.ts";
-import { type ExerciseInput, type SessionInput } from "../src/types.ts";
+import { nextTarget } from "../src/progression/nextTarget.ts";
+import { readiness } from "../src/readiness.ts";
+import type { MetricInput } from "../src/readiness.ts";
+import type { ExerciseInput, SessionInput } from "../src/types.ts";
 import { indexCatalog, weeklyVolume } from "../src/volume.ts";
 import { addDays } from "../src/weeks.ts";
 import { readFileSync } from "node:fs";
 
-function medianMs(run: () => void, times: number): number {
+function medianMs(run: () => unknown, times: number): number {
   const samples: number[] = [];
   for (let i = 0; i < times; i += 1) {
     const start = performance.now();
@@ -69,9 +70,11 @@ describe("budgets", () => {
 
   test("readiness from a year of hourly HRV samples ≤ 5 ms", () => {
     const metrics: MetricInput[] = [];
-    for (let d = 0; d < 365; d += 1)
-      for (let h = 0; h < 24; h += 1)
+    for (let d = 0; d < 365; d += 1) {
+      for (let h = 0; h < 24; h += 1) {
         metrics.push({ type: "hrv_ms", value: 50 + ((d * 7 + h) % 13), local_date: addDays("2025-12-02", d) });
+      }
+    }
     expect(medianMs(() => readiness(metrics, "2026-12-01"), 20)).toBeLessThan(5);
   });
 });

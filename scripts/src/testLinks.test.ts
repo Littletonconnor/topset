@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkTestRfcLinks } from "./test-links.ts";
+import { checkTestRfcLinks } from "./testLinks.ts";
 
 const rfc = (number: string) => `RFC ${number}`;
 

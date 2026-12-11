@@ -13,9 +13,11 @@ export function nextRfcNumber(files: readonly string[]): string {
 }
 
 export function planRfc(slug: string, files: readonly string[], template: string): Plan {
-  if (!SLUG.test(slug)) throw new Error(`"${slug}" is not a slug. Use lowercase words joined by dashes: offline-sync.`);
+  if (!SLUG.test(slug)) {
+    throw new Error(`"${slug}" is not a slug. Use lowercase words joined by dashes: offline-sync.`);
+  }
   const number = nextRfcNumber(files);
-  const title = slug.replace(/-/g, " ").replace(/^[a-z]/, (letter) => letter.toUpperCase());
+  const title = slug.replaceAll("-", " ").replace(/^[a-z]/, (letter) => letter.toUpperCase());
   const content = template.replace("# RFC NNNN: Title", `# RFC ${number}: ${title}`).replaceAll("NNNN", number);
   const path = `rfc/${number}-${slug}.md`;
   return {

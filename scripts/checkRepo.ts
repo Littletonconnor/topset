@@ -5,17 +5,17 @@ import { fileURLToPath } from "node:url";
 import lintConfig from "../oxlint.config.ts";
 import { checkAgents } from "./src/agents.ts";
 import { commandChecker } from "./src/commands.ts";
-import { checkDisableComments } from "./src/disable-comments.ts";
+import { checkDisableComments } from "./src/disableComments.ts";
 import { PACKAGE_SWIFT, checkSwiftFiles, checkSwiftLayers, checkTypeScriptImports } from "./src/layers.ts";
 import { checkPlacement } from "./src/placement.ts";
-import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./src/perf-budgets.ts";
+import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./src/perfBudgets.ts";
 import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
-import { checkSharedFixtures } from "./src/shared-fixtures.ts";
-import { checkTestRfcLinks } from "./src/test-links.ts";
+import { checkSharedFixtures } from "./src/sharedFixtures.ts";
+import { checkTestRfcLinks } from "./src/testLinks.ts";
 import { RATCHETS_FILE, checkLintOverrides, countLintOverrides, parseRatchets, tightened } from "./src/ratchets.ts";
-import { openRepo } from "./src/repo-files.ts";
-import { parsePackageSwift } from "./src/swift-package.ts";
+import { openRepo } from "./src/repoFiles.ts";
+import { parsePackageSwift } from "./src/swiftPackage.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const repo = openRepo(root);
@@ -23,7 +23,7 @@ const targets = repo.exists(PACKAGE_SWIFT) ? parsePackageSwift(repo.read(PACKAGE
 
 const ratchetsPath = `${root}${RATCHETS_FILE}`;
 const ratchets = parseRatchets(readFileSync(ratchetsPath, "utf8"));
-const overrides = countLintOverrides(lintConfig.overrides ?? []);
+const overrides = countLintOverrides(lintConfig.overrides);
 if (overrides < ratchets.lintOverrides) {
   writeFileSync(ratchetsPath, `${JSON.stringify(tightened(ratchets, overrides, {}), null, 2)}\n`);
 }

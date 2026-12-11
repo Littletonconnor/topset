@@ -24,19 +24,19 @@ export interface Plan {
 }
 
 /** get_training_summary → getTrainingSummary. */
-export const camel = (name: string) => name.replace(/[_-]([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+export const camel = (name: string) => name.replaceAll(/[_-]([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
 /** get_training_summary → GetTrainingSummary. */
 export const pascal = (name: string) => camel(name).replace(/^[a-z]/, (letter) => letter.toUpperCase());
-/** GetTrainingSummary or get_training_summary → get-training-summary. */
-export const kebab = (name: string) =>
-  name
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/_/g, "-")
-    .toLowerCase();
+/** BodyMetric → body_metric, for table names. */
+export const snake = (name: string) => name.replaceAll(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+/** BodyMetric or get_training_summary → bodyMetric or getTrainingSummary, for file names. */
+export const fileStem = (name: string) => camel(name).replace(/^[A-Z]/, (letter) => letter.toLowerCase());
 
 function lastImportEnd(lines: readonly string[]): number {
   const start = lines.findLastIndex((line) => line.startsWith("import "));
-  if (start === -1) return -1;
+  if (start === -1) {
+    return -1;
+  }
   const end = lines.findIndex((line, index) => index >= start && /;\s*$/.test(line));
   return end === -1 ? start : end;
 }
@@ -44,12 +44,16 @@ function lastImportEnd(lines: readonly string[]): number {
 /** The file's text with one edit applied. Throws naming the anchor when it is missing. */
 export function applyEdit(source: string, edit: Edit): string {
   const lines = source.split("\n");
-  if ("atEnd" in edit) return `${source.replace(/\n*$/, "\n")}${edit.text}\n`;
+  if ("atEnd" in edit) {
+    return `${source.replace(/\n*$/, "\n")}${edit.text}\n`;
+  }
   if ("afterImports" in edit) {
     const at = lastImportEnd(lines) + 1;
     return [...lines.slice(0, at), edit.text, ...lines.slice(at)].join("\n");
   }
   const at = lines.findIndex((line) => line.trim() === edit.before);
-  if (at === -1) throw new Error(`${edit.path} has no line "${edit.before}" to add above.`);
+  if (at === -1) {
+    throw new Error(`${edit.path} has no line "${edit.before}" to add above.`);
+  }
   return [...lines.slice(0, at), edit.text, ...lines.slice(at)].join("\n");
 }

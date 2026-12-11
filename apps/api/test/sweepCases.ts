@@ -25,7 +25,7 @@ export interface RouteCase {
   readonly output?: z.ZodType;
   /** Whether a call without a token must be refused. */
   readonly signedIn: boolean;
-  readonly make: (ctx: SweepContext) => Promise<Request>;
+  readonly make: (ctx: SweepContext) => Request | Promise<Request>;
 }
 
 const json = (ctx: SweepContext) => ({ ...ctx.headers, "content-type": "application/json" });
@@ -43,7 +43,9 @@ async function storeCopy(ctx: SweepContext): Promise<Session> {
     headers: json(ctx),
     body: JSON.stringify(copy),
   });
-  if (stored.status !== 204) throw new Error(`Storing a session for the sweep answered ${stored.status}.`);
+  if (stored.status !== 204) {
+    throw new Error(`Storing a session for the sweep answered ${stored.status}.`);
+  }
   return copy;
 }
 
@@ -60,14 +62,14 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     status: 200,
     output: z.object({ ok: z.literal(true) }),
     signedIn: false,
-    make: async (ctx) => new Request(`${ctx.url}/healthz`),
+    make: (ctx) => new Request(`${ctx.url}/healthz`),
   },
   "ALL /v1": {
     budget: "mcp_read",
     status: 200,
     output: z.object({ result: z.object({ serverInfo: z.object({ name: z.literal("topset") }) }) }),
     signedIn: true,
-    make: async (ctx) =>
+    make: (ctx) =>
       new Request(`${ctx.url}/v1`, {
         method: "POST",
         headers: { ...json(ctx), accept: "application/json, text/event-stream" },
@@ -79,27 +81,27 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     status: 200,
     output: Athlete,
     signedIn: true,
-    make: async (ctx) => new Request(`${ctx.url}/v1/me`, { headers: ctx.headers }),
+    make: (ctx) => new Request(`${ctx.url}/v1/me`, { headers: ctx.headers }),
   },
   "GET /v1/sessions": {
     budget: "mcp_read",
     status: 200,
     output: z.object({ sessions: z.array(Session).min(1) }),
     signedIn: true,
-    make: async (ctx) => new Request(`${ctx.url}/v1/sessions?from=2026-12-01&to=2026-12-31`, { headers: ctx.headers }),
+    make: (ctx) => new Request(`${ctx.url}/v1/sessions?from=2026-12-01&to=2026-12-31`, { headers: ctx.headers }),
   },
   "GET /v1/sessions/:id": {
     budget: "mcp_read",
     status: 200,
     output: Session,
     signedIn: true,
-    make: async (ctx) => new Request(`${ctx.url}/v1/sessions/${ctx.session.id}`, { headers: ctx.headers }),
+    make: (ctx) => new Request(`${ctx.url}/v1/sessions/${ctx.session.id}`, { headers: ctx.headers }),
   },
   "PUT /v1/sessions/:id": {
     budget: "sync_push",
     status: 204,
     signedIn: true,
-    make: async (ctx) => {
+    make: (ctx) => {
       const body = JSON.stringify({ ...ctx.session, note: "Swept." });
       return new Request(`${ctx.url}/v1/sessions/${ctx.session.id}`, { method: "PUT", headers: json(ctx), body });
     },

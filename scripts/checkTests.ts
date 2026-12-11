@@ -17,11 +17,15 @@ function vitestPackages(): { name: string; dir: string }[] {
   );
   return [...dirs, join(root, "scripts")].flatMap((dir) => {
     const file = join(dir, "package.json");
-    if (!existsSync(file)) return [];
+    if (!existsSync(file)) {
+      return [];
+    }
     const manifest: unknown = JSON.parse(readFileSync(file, "utf8"));
-    if (!isRecord(manifest) || !isRecord(manifest["scripts"])) return [];
+    if (!isRecord(manifest) || !isRecord(manifest.scripts)) {
+      return [];
+    }
     const { name } = manifest;
-    const test = manifest["scripts"]["test"];
+    const test = manifest.scripts.test;
     const usesVitest = typeof test === "string" && test.includes("vitest");
     return usesVitest && typeof name === "string" ? [{ name, dir }] : [];
   });
@@ -29,10 +33,14 @@ function vitestPackages(): { name: string; dir: string }[] {
 
 function countTests(dir: string): number {
   const file = join(dir, ".test-results.json");
-  if (!existsSync(file)) throw new Error(`${file} is missing. Run pnpm verify, which runs the tests first.`);
+  if (!existsSync(file)) {
+    throw new Error(`${file} is missing. Run pnpm verify, which runs the tests first.`);
+  }
   const results: unknown = JSON.parse(readFileSync(file, "utf8"));
-  const total = isRecord(results) ? results["numTotalTests"] : undefined;
-  if (typeof total !== "number") throw new Error(`${file} has no numTotalTests.`);
+  const total = isRecord(results) ? results.numTotalTests : undefined;
+  if (typeof total !== "number") {
+    throw new TypeError(`${file} has no numTotalTests.`);
+  }
   return total;
 }
 

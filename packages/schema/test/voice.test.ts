@@ -8,12 +8,15 @@ const METRIC_WEIGHT = /\b(kg|kgs|kilos?|kilograms?)\b/i;
 
 /** Every string inside a JSON value, with the path that leads to it. */
 function strings(value: unknown, path = "$"): { path: string; text: string }[] {
-  if (typeof value === "string") return [{ path, text: value }];
-  if (Array.isArray(value)) return value.flatMap((item, index) => strings(item, `${path}[${index}]`));
+  if (typeof value === "string") {
+    return [{ path, text: value }];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => strings(item, `${path}[${index}]`));
+  }
   if (typeof value === "object" && value !== null) {
-    return Object.entries(value).flatMap(([key, item]) =>
-      strings(key, `${path}.<key>`).concat(strings(item, `${path}.${key}`)),
-    );
+    const keys = Object.keys(value).flatMap((key) => strings(key, `${path}.<key>`));
+    return [...keys, ...Object.entries(value).flatMap(([key, item]) => strings(item, `${path}.${key}`))];
   }
   return [];
 }

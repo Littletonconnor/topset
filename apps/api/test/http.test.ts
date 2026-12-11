@@ -5,8 +5,10 @@ import { z } from "zod";
 import { devToken } from "../src/services/auth.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { createTestDatabase, type TestDatabase } from "./database.ts";
-import { type Served, serveApp } from "./serve.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
+import { serveApp } from "./serve.ts";
+import type { Served } from "./serve.ts";
 
 let database: TestDatabase;
 let served: Served;
@@ -63,7 +65,9 @@ describe("routes under /v1", () => {
   it("stores a session with PUT, deletes it with DELETE, and restores it with PUT", async () => {
     const listed = await fetch(`${served.url}/v1/sessions?from=2026-12-14&to=2026-12-14`, { headers: auth });
     const [first] = Listed.parse(await listed.json()).sessions;
-    if (first === undefined) throw new Error("week3 seeds a session on 14 Dec");
+    if (first === undefined) {
+      throw new Error("week3 seeds a session on 14 Dec");
+    }
     const edited = { ...first, note: "Felt quick." };
     const url = `${served.url}/v1/sessions/${first.id}`;
     const put = await fetch(url, {

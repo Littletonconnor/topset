@@ -67,6 +67,10 @@ anything else (RFC 0002).
   `mcp-tools.json` come from `pnpm gen`.
 - A lint finding is fixed in the code. Disable comments fail `check:repo`; a
   real exception is a named override with its reason in `oxlint.config.ts`.
+  Many findings fix themselves: `pnpm exec oxlint -c oxlint.config.ts --fix <file>`.
+- TypeScript files are named in camelCase after what they export, never
+  `utils` or `helpers`. Topset's own lint rules live in `scripts/src/lint/`,
+  one file and one test per rule (RFC 0013).
 - Pounds only, `load × reps @ RPE`, in anything a user reads.
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.
