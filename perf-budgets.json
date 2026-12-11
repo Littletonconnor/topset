@@ -16,7 +16,8 @@
       "limit": 50,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "signpost log_set",
+      "measuredBy": "the slowest of three sets logged with a year of history in the store",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/WorkoutLogTests.swift",
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {

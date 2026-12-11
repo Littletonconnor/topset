@@ -97,4 +97,36 @@ struct WorkoutLogTests {
         #expect(first.type == .warmup)
         #expect(first.loadLb == 110)
     }
+
+    @Test("logging a set stays inside its budget with a year of history on the phone")
+    func logSetBudget() throws {
+        let limit = try Self.budget("log_set")
+        let year = (0..<150).map { day in
+            String(
+                format: "2025-%02d-%02d 07:00:00,Upper,Bench Press (Barbell),%d,8", 1 + day / 13, 1 + day % 13,
+                135 + day)
+        }
+        let text = (["Date,Workout Name,Exercise Name,Weight (lbs),Reps"] + year).joined(separator: "\n")
+        HistoryImporter(context: container.mainContext).apply(try HistoryFile.read(text), fileName: "year.csv")
+        let workout = log.start()
+        let entry = log.add(bench, to: workout, for: nil)
+        let clock = ContinuousClock()
+        let times = entry.orderedSets.map { set in
+            clock.measure { log.log(set, via: .row, restSeconds: 90) }
+        }
+        let slowest = try #require(times.max())
+        #expect(slowest < .milliseconds(limit), "log_set took \(slowest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/WorkoutLogTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
+    }
 }
