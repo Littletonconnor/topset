@@ -1,11 +1,14 @@
 // pnpm new:rfc <slug> | new:tool <name> | new:entity <Name> <prefix> | new:migration <slug>
+//   | new:feature <Name> | promote <path> <Target>
 // Creates a new piece of the codebase in its one home, wired into everything
 // that must know it exists (RFC 0002, part 6), then formats what it touched.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planEntity } from "./src/generators/entity.ts";
+import { planFeature } from "./src/generators/feature.ts";
+import { planPromote } from "./src/generators/promote.ts";
 import { planRfc } from "./src/generators/rfc.ts";
 import { applyEdit } from "./src/generators/scaffold.ts";
 import type { Plan } from "./src/generators/scaffold.ts";
@@ -13,7 +16,8 @@ import { SCHEMA_TOOLS, planTool } from "./src/generators/tool.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), "utf8");
-const USAGE = "Usage: pnpm new:rfc <slug> | new:tool <name> | new:entity <Name> <prefix> | new:migration <slug>";
+const USAGE =
+  "Usage: pnpm new:rfc <slug> | new:tool <name> | new:entity <Name> <prefix> | new:migration <slug> | new:feature <Name> | promote <path> <Target>";
 
 function run(command: string, args: readonly string[], cwd = root): void {
   const result = spawnSync(command, args, { cwd, stdio: "inherit" });
@@ -33,6 +37,9 @@ function plan(kind: string, args: readonly string[]): Plan {
   }
   if (kind === "entity") {
     return planEntity(first, second, read("packages/schema/src/ids.ts"));
+  }
+  if (kind === "feature") {
+    return planFeature(first, read("apps/ios/Packages/TopsetKit/Package.swift"));
   }
   if (kind === "tool") {
     const folder = "packages/schema/src/mcp";
@@ -63,8 +70,25 @@ function apply({ files, edits }: Plan): string[] {
   return [...files.map((file) => file.path), ...edited.keys()];
 }
 
+/** Moves a Swift file, and its mirrored test, to another TopsetKit target. */
+function promote([path = "", target = ""]: readonly string[]): void {
+  const { moves, next } = planPromote(path, target, (file) => existsSync(join(root, file)));
+  for (const { from, to } of moves) {
+    mkdirSync(dirname(join(root, to)), { recursive: true });
+    renameSync(join(root, from), join(root, to));
+    console.log(`promote: moved ${from} to ${to}`);
+  }
+  for (const step of next) {
+    console.log(`  next: ${step}`);
+  }
+}
+
 function main(): void {
   const [kind = "", ...args] = process.argv.slice(2);
+  if (kind === "promote") {
+    promote(args);
+    return;
+  }
   if (kind === "migration") {
     if (!/^[a-z0-9]+(_[a-z0-9]+)*$/.test(args[0] ?? "")) {
       throw new Error("Name the migration in snake_case: backfill_rpe.");

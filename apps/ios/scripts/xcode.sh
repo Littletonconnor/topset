@@ -6,6 +6,11 @@
 #   scripts/xcode.sh test          run every TopsetKit test, warnings as errors
 #   scripts/xcode.sh screenshots   launch the built app and save light and dark
 #                                  screenshots to build/screenshots
+#   scripts/xcode.sh run [--seed week3]
+#                                  build, install and open the app on the
+#                                  simulator, optionally with a seeded lifter
+#   scripts/xcode.sh logs          stream the app's log (subsystem
+#                                  app.topset.Topset) from the simulator
 #
 # The Xcode named in the repo's .xcode-version is used when it is installed
 # as /Applications/Xcode_<version>.app (as on GitHub's macOS runners);
@@ -102,8 +107,35 @@ print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
     done
     echo "ios: screenshots in $out"
     ;;
+  run)
+    seed=()
+    if [[ "${2:-}" == "--seed" ]]; then
+      # Debug builds read -TopsetSeed and load that lifter into an empty
+      # store; erase the simulator's copy first so the seed always lands.
+      seed=(-TopsetSeed "${3:?--seed needs a name, such as week3}")
+    fi
+    xcodebuild build -quiet \
+      -project Topset.xcodeproj -scheme Topset \
+      -destination "$destination" -derivedDataPath "$derived_data" \
+      CODE_SIGNING_ALLOWED=NO
+    app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"
+    xcrun simctl boot "$simulator_id" 2>/dev/null || true
+    open -a Simulator
+    xcrun simctl bootstatus "$simulator_id" -b >/dev/null
+    if [[ ${#seed[@]} -gt 0 ]]; then
+      xcrun simctl uninstall "$simulator_id" app.topset.Topset 2>/dev/null || true
+    fi
+    xcrun simctl install "$simulator_id" "$app"
+    xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+    xcrun simctl launch "$simulator_id" app.topset.Topset ${seed[@]+"${seed[@]}"}
+    echo "ios: Topset is running. pnpm ios:logs streams its log."
+    ;;
+  logs)
+    xcrun simctl spawn "$simulator_id" log stream --level debug --style compact \
+      --predicate 'subsystem == "app.topset.Topset"'
+    ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|run [--seed name]|logs" >&2
     exit 64
     ;;
 esac

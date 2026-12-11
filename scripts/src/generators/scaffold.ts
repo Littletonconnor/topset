@@ -12,7 +12,9 @@ export type Edit =
   | { readonly path: string; readonly before: string; readonly text: string }
   /** Adds `text` after the file's last import, or at the end of the file. */
   | { readonly path: string; readonly afterImports: true; readonly text: string }
-  | { readonly path: string; readonly atEnd: true; readonly text: string };
+  | { readonly path: string; readonly atEnd: true; readonly text: string }
+  /** Replaces the one occurrence of `replace` with `text`. */
+  | { readonly path: string; readonly replace: string; readonly text: string };
 
 export interface Plan {
   readonly files: readonly NewFile[];
@@ -46,6 +48,12 @@ export function applyEdit(source: string, edit: Edit): string {
   const lines = source.split("\n");
   if ("atEnd" in edit) {
     return `${source.replace(/\n*$/, "\n")}${edit.text}\n`;
+  }
+  if ("replace" in edit) {
+    if (source.split(edit.replace).length !== 2) {
+      throw new Error(`${edit.path} must hold "${edit.replace}" exactly once.`);
+    }
+    return source.replace(edit.replace, () => edit.text);
   }
   if ("afterImports" in edit) {
     const at = lastImportEnd(lines) + 1;

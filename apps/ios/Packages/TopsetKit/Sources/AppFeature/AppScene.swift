@@ -38,6 +38,12 @@ public struct AppScene: Scene {
         // The Live Activity's buttons run in this process, even in the background.
         WorkoutActivity.install(container: container)
         Catalog.warm()
+        #if DEBUG
+            // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
+            if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
+                DemoSeed.apply(seed, to: container.mainContext)
+            }
+        #endif
         Self.registerCustomExercises(in: container)
     }
 
