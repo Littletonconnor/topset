@@ -101,7 +101,7 @@ export function trainingSummary(input: SummaryInput): TrainingSummary {
   const summary: TrainingSummary = {
     period,
     compare,
-    adherence: adherence({ planned: input.planned, sessions, from: period.from, to: period.to, as_of: asOf }),
+    adherence: adherence({ planned: input.planned, sessions, from: period.from, to: period.to, as_of: today }),
     sessions: inPeriod.length,
     tonnage_lb: volume.tonnage_lb,
     lifts,
@@ -111,5 +111,5 @@ export function trainingSummary(input: SummaryInput): TrainingSummary {
     caveats: summaryCaveats({ input, history, volume, recovery }),
   };
   if (!input.series || !blockPeriod) return summary;
-  return { ...summary, weeks: blockWeeks({ block: input.block, planned: input.planned, sessions, as_of: asOf }) };
+  return { ...summary, weeks: blockWeeks({ block: input.block, planned: input.planned, sessions, as_of: today }) };
 }

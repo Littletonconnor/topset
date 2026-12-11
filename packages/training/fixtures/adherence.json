@@ -1,5 +1,5 @@
 {
- "about": "adherence: sets done against planned. A logged session fulfils the first open planned session with its day_key in the same calendar week. Warm-ups and 0-rep rows are not sets; left and right rows are half a set each. Planned sessions after as_of are not due unless done early. pct rounds half up and stops at 100. Worked by hand.",
+ "about": "adherence: sets done against planned. A logged session fulfils the first open planned session with its day_key in the same calendar week. Warm-ups and 0-rep rows are not sets; left and right rows are half a set each. as_of is today: a planned day is due once it has passed or once it's logged, so today's workout is never called missed. pct rounds half up and stops at 100. Worked by hand.",
  "cases": [
   {
    "name": "all done, Legs moved to Tuesday",
@@ -330,14 +330,44 @@
      ]
     }
    ],
-   "why": "Push A on Monday, planned Wednesday. Legs A is due today and not done yet",
+   "why": "Push A on Monday, planned Wednesday, counts. Legs A is planned today and not logged yet, so it isn't due, and not missed",
    "expected": {
     "sessions_done": 1,
-    "sessions_planned": 2,
+    "sessions_planned": 1,
     "sets_done": 4,
-    "sets_planned": 9,
-    "pct": 44,
-    "display": "4 of 9 sets (44%)",
+    "sets_planned": 4,
+    "pct": 100,
+    "display": "4 of 4 sets (100%)",
+    "missed": []
+   }
+  },
+  {
+   "name": "yesterday's unlogged session is missed",
+   "planned": [
+    {
+     "local_date": "2026-11-23",
+     "day_key": "legs-a",
+     "name": "Legs A",
+     "sets_planned": 5
+    },
+    {
+     "local_date": "2026-11-25",
+     "day_key": "push-a",
+     "name": "Push A",
+     "sets_planned": 4
+    }
+   ],
+   "as_of": "2026-11-24",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [],
+   "expected": {
+    "sessions_done": 0,
+    "sessions_planned": 1,
+    "sets_done": 0,
+    "sets_planned": 5,
+    "pct": 0,
+    "display": "0 of 5 sets (0%)",
     "missed": [
      "Legs A"
     ]

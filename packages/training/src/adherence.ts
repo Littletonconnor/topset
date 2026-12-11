@@ -46,7 +46,10 @@ export interface AdherenceInput {
   readonly sessions: readonly SessionInput[];
   readonly from: string;
   readonly to: string;
-  /** Planned sessions after this date aren't due yet, unless already done early. */
+  /**
+   * Today. A planned day is due once it has passed, or once it's logged, so
+   * today's workout isn't called missed before the lifter has trained.
+   */
   readonly as_of: string;
 }
 
@@ -92,7 +95,7 @@ export function adherence({ planned, sessions, from, to, as_of }: AdherenceInput
     plan,
     logged.filter((s) => (s.day_key ?? null) !== null),
   );
-  const due = plan.filter((p) => matched.has(p) || p.local_date <= as_of);
+  const due = plan.filter((p) => matched.has(p) || p.local_date < as_of);
   let setsPlanned = 0;
   let done = 0;
   for (const p of due) {

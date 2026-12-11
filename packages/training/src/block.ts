@@ -22,6 +22,7 @@ export interface BlockWeeksInput {
   readonly planned: readonly PlannedSessionInput[];
   readonly sessions: readonly SessionInput[];
   /** Weeks that start after this date aren't listed yet. */
+  /** Today: weeks that start later aren't listed, and today's planned day isn't missed yet. */
   readonly as_of: string;
 }
 
