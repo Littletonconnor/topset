@@ -1,0 +1,34 @@
+// AI connections: one per AI client the lifter connected, with the scopes they
+// granted. Revoking keeps the row, so its history stays attributed.
+import { boolean, foreignKey, jsonb, primaryKey, text, unique } from "drizzle-orm/pg-core";
+import type { Scope } from "@topset/schema/audit.ts";
+import type { ConnectionID } from "@topset/schema/ids.ts";
+import { athletes } from "./athletes.ts";
+import { instant, rowColumns } from "./columns.ts";
+import { topset } from "./namespace.ts";
+
+export const aiConnections = topset
+  .table(
+    "ai_connections",
+    {
+      id: text("id").$type<ConnectionID>().notNull(),
+      ...rowColumns(),
+      client: text("client", { enum: ["claude", "chatgpt", "gemini", "cursor", "other"] }).notNull(),
+      displayName: text("display_name").notNull(),
+      oauthClientId: text("oauth_client_id").notNull(),
+      scopes: jsonb("scopes").$type<Scope[]>().notNull(),
+      autoAccept: text("auto_accept", { enum: ["off", "session_adjustments"] })
+        .notNull()
+        .default("off"),
+      /** "Save check-ins in Topset": off shows reports in the chat only. */
+      saveReports: boolean("save_reports").notNull().default(true),
+      lastUsedAt: instant("last_used_at"),
+      revokedAt: instant("revoked_at"),
+    },
+    (table) => [
+      primaryKey({ columns: [table.athleteId, table.id] }),
+      foreignKey({ columns: [table.athleteId], foreignColumns: [athletes.id] }),
+      unique().on(table.athleteId, table.oauthClientId),
+    ],
+  )
+  .enableRLS();
