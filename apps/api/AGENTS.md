@@ -8,6 +8,10 @@ the AI's tools, so the two can never disagree.
 
 - Layers point down: `src/http/` and `src/mcp/` call `src/services/`; only
   services touch `src/db/`; `src/config/` imports nothing. Oxlint enforces it.
+  Each library has one home: Hono in `src/http/`, the MCP SDK in `src/mcp/`,
+  Drizzle and postgres in `src/services/` and `src/db/`.
+- Request and reply shapes come from `@topset/schema`; routes and tools
+  define no `z.object` of their own.
   `src/server.ts` is the one file that wires http and mcp together.
 - `deps.now()` is the clock. Read the time through it, never `new Date()`, so
   tests pin "today" (`SEED_NOW` is the week3 seed's Tuesday).
@@ -19,6 +23,11 @@ the AI's tools, so the two can never disagree.
   primary key, and calls `.enableRLS()` with no policies. Children point at
   their parent through `(athlete_id, id)`.
 - Parse every input with `@topset/schema` before it reaches a service.
+- Start an MCP tool with `pnpm new:tool <name>` and a stored entity with
+  `pnpm new:entity <Name> <prefix>`, from the repo root.
+- A new route or MCP tool gets a case in `test/sweepCases.ts` in the same
+  change. The sweep calls it over HTTP, parses the reply with its schema and
+  holds it to its budget in `perf-budgets.json`; it fails on anything missing.
 - Ids are typed: make them with `newId(prefix, Schema)` from
   `src/services/ids.ts`. Branded id columns use `.$type<...>()`.
 - Load related rows in one query per table (`inArray`), never one by one.
@@ -46,10 +55,12 @@ the AI's tools, so the two can never disagree.
   variable, `.env.development` holds the local defaults.
 - `src/db/` one file per table group; `src/db/client.ts` the pool.
 - `src/services/` one file per subject; `src/services/caller.ts` the caller.
-- `src/http/app.ts` routes; `src/http/sign-in.ts` the bearer check.
+- `src/http/app.ts` routes; `src/http/signIn.ts` the bearer check.
 - `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1;
-  `src/mcp/tools.ts` binds each tool's contract to its service, and
-  `src/mcp/calls.ts` checks scope, parses input and shapes every result.
+  `src/mcp/handlers.ts` names every tool's handler (`readTools.ts`,
+  `writeTools.ts`, and one file per tool from `pnpm new:tool`), each bound to
+  its contract with `bind` from `src/mcp/calls.ts`, which checks scope, parses
+  input and shapes every result.
 - A tool's service returns its output or a `Failure` (`src/services/failures.ts`):
   a code, a message and a fix the model can act on. The math comes from
   `@topset/training`; services load its inputs and add names and headlines.

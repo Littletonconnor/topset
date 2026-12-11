@@ -1,6 +1,7 @@
 // Readiness across a period: one band a day for the report's strip or grid,
 // and the count of green, yellow and red days.
-import { BASELINE_WINDOW_DAYS, mean, readiness, type MetricInput, type ReadinessResult } from "./readiness.ts";
+import { BASELINE_WINDOW_DAYS, mean, readiness } from "./readiness.ts";
+import type { MetricInput, ReadinessResult } from "./readiness.ts";
 import { addDays } from "./weeks.ts";
 
 type Band = ReadinessResult["band"];
@@ -34,11 +35,16 @@ export interface Recovery {
 function dailyMeans(metrics: readonly MetricInput[], from: string, to: string): MetricInput[] {
   const samples = new Map<string, { type: string; local_date: string; values: number[] }>();
   for (const m of metrics) {
-    if (m.local_date < from || m.local_date > to || !Number.isFinite(m.value)) continue;
+    if (m.local_date < from || m.local_date > to || !Number.isFinite(m.value)) {
+      continue;
+    }
     const key = `${m.type} ${m.local_date}`;
     const day = samples.get(key);
-    if (day === undefined) samples.set(key, { type: m.type, local_date: m.local_date, values: [m.value] });
-    else day.values.push(m.value);
+    if (day === undefined) {
+      samples.set(key, { type: m.type, local_date: m.local_date, values: [m.value] });
+    } else {
+      day.values.push(m.value);
+    }
   }
   return [...samples.values()].map((day) => ({ type: day.type, local_date: day.local_date, value: mean(day.values) }));
 }
@@ -64,11 +70,19 @@ export function periodRecovery(
   asOf: string,
 ): Recovery | null {
   const to = span.to < asOf ? span.to : asOf;
-  if (to < span.from) return null;
+  if (to < span.from) {
+    return null;
+  }
   const days = readinessDays(metrics, span.from, to);
   const counts = { green: 0, yellow: 0, red: 0 };
-  for (const day of days) if (day.band !== "none") counts[day.band] += 1;
+  for (const day of days) {
+    if (day.band !== "none") {
+      counts[day.band] += 1;
+    }
+  }
   const parts = (["green", "yellow", "red"] as const).filter((b) => counts[b] > 0).map((b) => `${counts[b]} ${b}`);
-  if (parts.length === 0) return null;
+  if (parts.length === 0) {
+    return null;
+  }
   return { readiness_days: counts, display: parts.join(", "), days };
 }

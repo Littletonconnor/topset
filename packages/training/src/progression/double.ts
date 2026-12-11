@@ -1,12 +1,15 @@
 import { snapLoad, stepFor } from "../loads.ts";
-import { DEFAULT_GYM, type SetInput } from "../types.ts";
+import { DEFAULT_GYM } from "../types.ts";
+import type { SetInput } from "../types.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { clip, lb, repList } from "./voice.ts";
 
 /** The sets double progression judges: work sets, or just the top set for top + back-off. */
 export function judgedSets(exposure: Exposure, scheme: "straight" | "top_backoff"): SetInput[] {
   const work = exposure.sets.filter((s) => (s.type === "working" || s.type === "failure") && s.reps !== null);
-  if (scheme === "straight" || work.length === 0) return work;
+  if (scheme === "straight" || work.length === 0) {
+    return work;
+  }
   const top = work.reduce((a, b) => ((b.load_lb ?? 0) > (a.load_lb ?? 0) ? b : a));
   return [top];
 }
@@ -22,10 +25,18 @@ type Outcome = "top" | "heavy" | "in_range" | "short" | "miss";
 
 function outcome(sets: readonly SetInput[], input: NextTargetInput): Outcome {
   const { reps, rpe, sets: planned, scheme } = input.prescription;
-  if (reps === null || sets.length === 0) return "short";
-  if (sets.some((s) => (s.reps ?? 0) < reps.min)) return "miss";
-  if (scheme !== "top_backoff" && sets.length < planned) return "short";
-  if (!sets.every((s) => (s.reps ?? 0) >= reps.max)) return "in_range";
+  if (reps === null || sets.length === 0) {
+    return "short";
+  }
+  if (sets.some((s) => (s.reps ?? 0) < reps.min)) {
+    return "miss";
+  }
+  if (scheme !== "top_backoff" && sets.length < planned) {
+    return "short";
+  }
+  if (!sets.every((s) => (s.reps ?? 0) >= reps.max)) {
+    return "in_range";
+  }
   const effortOk = rpe === null || sets.every((s) => s.rpe === null || s.rpe <= rpe.max);
   return effortOk ? "top" : "heavy";
 }
@@ -39,10 +50,16 @@ function missStreak(input: NextTargetInput, load: number, assisted: boolean): nu
   const scheme = input.prescription.scheme ?? "straight";
   let streak = 0;
   for (const exposure of input.history) {
-    if (exposure.deload === true) continue;
+    if (exposure.deload === true) {
+      continue;
+    }
     const sets = judgedSets(exposure, scheme);
-    if (sets.length === 0 || liftedLoad(sets, assisted) !== load) break;
-    if (outcome(sets, input) !== "miss") break;
+    if (sets.length === 0 || liftedLoad(sets, assisted) !== load) {
+      break;
+    }
+    if (outcome(sets, input) !== "miss") {
+      break;
+    }
     streak += 1;
   }
   return streak;
@@ -58,7 +75,9 @@ function nextLoadUp(load: number, input: NextTargetInput, assisted: boolean): nu
     return next < load ? next : null;
   }
   let next = snapLoad(load + step, { loadingType: loading_type, gym });
-  if (next <= load) next = snapLoad(load + step, { loadingType: loading_type, gym, mode: "up" });
+  if (next <= load) {
+    next = snapLoad(load + step, { loadingType: loading_type, gym, mode: "up" });
+  }
   return next > load ? next : null;
 }
 
@@ -113,7 +132,9 @@ function onMiss(judged: Judged): NextTargetResult {
   const min = input.prescription.reps?.min ?? 0;
   const streak = missStreak(input, load, assisted);
   const action = rule.miss_action ?? "hold";
-  if (action !== "hold" && streak >= (rule.miss_limit ?? 2)) return dropAfterMisses(judged, action, streak);
+  if (action !== "hold" && streak >= (rule.miss_limit ?? 2)) {
+    return dropAfterMisses(judged, action, streak);
+  }
   const because =
     streak >= 2
       ? `Under ${min} ${times(streak)} at ${lb(load)}. Holding ${lb(load)}.`
@@ -145,15 +166,20 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
     hit: repList(sets.map((s) => s.reps ?? 0)),
   };
   switch (outcome(sets, input)) {
-    case "top":
+    case "top": {
       return onTop(judged);
-    case "in_range":
+    }
+    case "in_range": {
       return onInRange(judged);
-    case "heavy":
+    }
+    case "heavy": {
       return onHeavy(judged);
-    case "short":
+    }
+    case "short": {
       return onShort(judged);
-    case "miss":
+    }
+    case "miss": {
       return onMiss(judged);
+    }
   }
 }

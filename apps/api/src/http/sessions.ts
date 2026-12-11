@@ -1,21 +1,20 @@
 // /v1/sessions: the app's workouts. Thin: parse, call a service, shape the reply.
 import { Hono } from "hono";
-import { z } from "zod";
 import { SessionID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
-import { LocalDate } from "@topset/schema/primitives.ts";
-import { deleteSession, saveSession } from "../services/log-session.ts";
+import { DateWindow } from "@topset/schema/primitives.ts";
+import { deleteSession, saveSession } from "../services/logSession.ts";
 import { getSession, listSessions } from "../services/sessions.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
-
-const Window = z.object({ from: LocalDate, to: LocalDate });
 
 export function sessionRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
     .get("/", async (c) => {
-      const window = Window.safeParse(c.req.query());
-      if (!window.success) return c.json({ error: "invalid_input", message: "Give from and to as local dates." }, 400);
+      const window = DateWindow.safeParse(c.req.query());
+      if (!window.success) {
+        return c.json({ error: "invalid_input", message: "Give from and to as local dates." }, 400);
+      }
       return c.json({ sessions: await listSessions(deps, c.get("caller"), window.data) });
     })
     .get("/:id", async (c) => {

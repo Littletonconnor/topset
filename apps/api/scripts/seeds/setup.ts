@@ -7,7 +7,8 @@ import type { AthleteID } from "@topset/schema/ids.ts";
 import { metrics } from "../../src/db/metrics.ts";
 import { gyms, settings } from "../../src/db/settings.ts";
 import type { Deps } from "../../src/services/caller.ts";
-import { type IdMaker, SEED_ACTOR } from "./build.ts";
+import { SEED_ACTOR } from "./build.ts";
+import type { IdMaker } from "./build.ts";
 
 const DAYS = 42;
 
@@ -90,7 +91,9 @@ async function insertGym(deps: Deps, athlete: AthleteID, id: IdMaker): Promise<v
 /** Day n of the series, oldest first: a steady baseline with a weekly wobble, and a rough last night. */
 function valuesFor(n: number, last: boolean) {
   const wobble = [0, 2, -1, 3, -2, 1, -3][n % 7] ?? 0;
-  if (last) return { hrv_ms: 51, resting_hr_bpm: 54, sleep_min: 405 };
+  if (last) {
+    return { hrv_ms: 51, resting_hr_bpm: 54, sleep_min: 405 };
+  }
   return { hrv_ms: 58 + wobble, resting_hr_bpm: 52 - Math.round(wobble / 2), sleep_min: 445 + wobble * 6 };
 }
 

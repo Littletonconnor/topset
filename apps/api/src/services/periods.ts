@@ -1,8 +1,10 @@
 // Dates in the athlete's time zone, and the program run that named periods
 // ("this_block", "Week 3") are measured against. The period math itself is
 // packages/training's resolvePeriod and compareSpan.
-import { type BlockInput, type PeriodInput, resolvePeriod, type Span } from "@topset/training/periods.ts";
-import { type Failure, failure } from "./failures.ts";
+import { resolvePeriod } from "@topset/training/periods.ts";
+import type { BlockInput, PeriodInput, Span } from "@topset/training/periods.ts";
+import { failure } from "./failures.ts";
+import type { Failure } from "./failures.ts";
 import type { ActiveProgram } from "./programs.ts";
 
 /** The athlete's local date at an instant: "2026-12-15". */
@@ -15,14 +17,18 @@ export function localDate(at: Date, tz: string): string {
 /** A started program's run, or null for a draft or no program. */
 export function blockOf(found: ActiveProgram | null): BlockInput | null {
   const start = found?.program.started_on ?? null;
-  if (found === null || start === null) return null;
+  if (found === null || start === null) {
+    return null;
+  }
   return { start, weeks: found.version.weeks, deload_weeks: found.version.deload?.weeks ?? [] };
 }
 
 /** The span a period names today, or a not_found failure for a block period with no started program. */
 export function spanOf(period: PeriodInput, today: string, block: BlockInput | null): Span | Failure {
   const span = resolvePeriod({ period, today, block, previous_block: null });
-  if (span !== null) return span;
+  if (span !== null) {
+    return span;
+  }
   return failure("not_found", {
     message:
       period === "last_block"

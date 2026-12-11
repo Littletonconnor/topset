@@ -4,7 +4,8 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { ConnectionID } from "@topset/schema/ids.ts";
 import { aiConnections } from "../db/connections.ts";
-import { ALL_SCOPES, aiCaller, type Caller, type Connection, type Deps } from "./caller.ts";
+import { ALL_SCOPES, aiCaller } from "./caller.ts";
+import type { Caller, Connection, Deps } from "./caller.ts";
 
 type ConnectionRow = typeof aiConnections.$inferSelect;
 
@@ -29,7 +30,9 @@ export function devConnectionId(caller: Caller): ConnectionID {
  * tried locally and writes are attributed like any AI's.
  */
 export async function devConnection(deps: Deps, caller: Caller): Promise<Caller | null> {
-  if (caller.connection !== null) return caller;
+  if (caller.connection !== null) {
+    return caller;
+  }
   const id = devConnectionId(caller);
   await deps.db
     .insert(aiConnections)
@@ -55,7 +58,9 @@ export async function connectionCaller(deps: Deps, caller: Caller, id: Connectio
     .where(
       and(eq(aiConnections.athleteId, caller.athleteId), eq(aiConnections.id, id), isNull(aiConnections.revokedAt)),
     );
-  if (row === undefined) return null;
+  if (row === undefined) {
+    return null;
+  }
   return aiCaller(caller.athleteId, connectionOf(row));
 }
 

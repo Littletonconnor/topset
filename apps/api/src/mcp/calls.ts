@@ -1,12 +1,16 @@
 // One path for every tool call: scope check, strict input parsing, the
 // handler, and a result in both forms. Results carry structuredContent that
 // matches the tool's outputSchema, and the same JSON as text for clients that
-// read only content. Failures come back as isError results the model can act on.
+// read only content. Failures come back as isError results the model can act on,
+// as text only: clients check any structuredContent against the outputSchema.
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { TOOLS, type ToolContract } from "@topset/schema/mcp/tools.ts";
+import { TOOLS } from "@topset/schema/mcp/tools.ts";
+import type { ToolContract } from "@topset/schema/mcp/tools.ts";
 import type { z } from "zod";
-import { type Caller, type Deps, hasScope } from "../services/caller.ts";
-import { type Failure, failure, isFailure } from "../services/failures.ts";
+import { hasScope } from "../services/caller.ts";
+import type { Caller, Deps } from "../services/caller.ts";
+import { failure, isFailure } from "../services/failures.ts";
+import type { Failure } from "../services/failures.ts";
 
 export interface BoundTool {
   readonly contract: ToolContract;
@@ -18,12 +22,13 @@ export interface CallContext {
   readonly caller: Caller;
 }
 
-function asResult(value: Record<string, unknown>, isError: boolean): CallToolResult {
-  return {
-    content: [{ type: "text", text: JSON.stringify(value) }],
-    structuredContent: value,
-    ...(isError ? { isError: true } : {}),
-  };
+function asResult(value: Record<string, unknown>): CallToolResult {
+  return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value };
+}
+
+/** A failure as the model reads it: the error JSON as text, flagged isError. */
+function asError(failed: Failure): CallToolResult {
+  return { content: [{ type: "text", text: JSON.stringify(failed) }], isError: true };
 }
 
 function invalidInput(error: z.ZodError): Failure {
@@ -54,7 +59,9 @@ export function mayUse(caller: Caller, tool: ToolContract): boolean {
 
 function contractFor(name: string): ToolContract {
   const contract = TOOLS.find((tool) => tool.name === name);
-  if (contract === undefined) throw new Error(`No tool named ${name} in @topset/schema`);
+  if (contract === undefined) {
+    throw new Error(`No tool named ${name} in @topset/schema`);
+  }
   return contract;
 }
 
@@ -67,18 +74,25 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
   run: (context: CallContext, input: z.output<I>) => Promise<z.input<O> | Failure>,
 ): BoundTool {
   const contract = contractFor(schemas.name);
-  if (contract.input !== schemas.input || contract.output !== schemas.output)
+  if (contract.input !== schemas.input || contract.output !== schemas.output) {
     throw new Error(`${schemas.name} must be bound with the schemas its contract names`);
+  }
   return {
     contract,
     call: async (context, args) => {
-      if (!mayUse(context.caller, contract)) return asResult(missingScope(contract), true);
+      if (!mayUse(context.caller, contract)) {
+        return asError(missingScope(contract));
+      }
       const parsed = schemas.input.safeParse(args ?? {});
-      if (!parsed.success) return asResult(invalidInput(parsed.error), true);
+      if (!parsed.success) {
+        return asError(invalidInput(parsed.error));
+      }
       const output = await run(context, parsed.data);
-      if (isFailure(output)) return asResult(output, true);
+      if (isFailure(output)) {
+        return asError(output);
+      }
       // A result that breaks the contract is a server bug: fail loudly rather than mislead the model.
-      return asResult(schemas.output.parse(output), false);
+      return asResult(schemas.output.parse(output));
     },
   };
 }

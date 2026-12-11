@@ -57,7 +57,9 @@ export async function getActiveProgram(deps: Deps, caller: Caller): Promise<Acti
       and(eq(programVersions.athleteId, programs.athleteId), eq(programVersions.id, programs.currentVersionId)),
     )
     .where(and(eq(programs.athleteId, caller.athleteId), eq(programs.status, "active"), isNull(programs.deletedAt)));
-  if (row === undefined) return null;
+  if (row === undefined) {
+    return null;
+  }
   return { program: toProgram(row.programs), version: toVersion(row.program_versions) };
 }
 
@@ -80,7 +82,9 @@ export async function loadProgram(
       and(eq(programVersions.athleteId, programs.athleteId), eq(programVersions.id, programs.currentVersionId)),
     )
     .where(and(eq(programs.athleteId, caller.athleteId), eq(programs.id, id), isNull(programs.deletedAt)));
-  if (row === undefined) return null;
+  if (row === undefined) {
+    return null;
+  }
   return { program: toProgram(row.programs), version: toVersion(row.program_versions) };
 }
 
@@ -96,7 +100,9 @@ export async function versionsById(
   caller: Caller,
   ids: readonly VersionID[],
 ): Promise<ReadonlyMap<VersionID, VersionLabel>> {
-  if (ids.length === 0) return new Map();
+  if (ids.length === 0) {
+    return new Map();
+  }
   const rows = await deps.db
     .select({ id: programVersions.id, number: programVersions.number, days: programVersions.days, name: programs.name })
     .from(programVersions)

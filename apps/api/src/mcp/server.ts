@@ -2,27 +2,32 @@
 // for its caller, answers through the web-standard Streamable HTTP transport,
 // and closes. tools/list serves the contract's own definitions from
 // @topset/schema, in contract order, limited to the tools this caller's
-// scopes allow; tools/call runs through calls.ts.
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+// scopes allow; tools/call runs each tool's handler in handlers.ts.
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
   CallToolRequestSchema,
-  type CallToolResult,
   ListToolsRequestSchema,
   ListToolsResultSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { toolDefinitions } from "@topset/schema/mcp/json-schema.ts";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { devConnection } from "../services/connections.ts";
-import { type CallContext, mayUse } from "./calls.ts";
-import { BOUND_TOOLS } from "./tools.ts";
+import { mayUse } from "./calls.ts";
+import type { BoundTool, CallContext } from "./calls.ts";
+import { TOOL_HANDLERS } from "./handlers.ts";
 
 export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
+
+function handlerOf(name: string): BoundTool | undefined {
+  return Object.hasOwn(TOOL_HANDLERS, name) ? TOOL_HANDLERS[name] : undefined;
+}
 
 /** Built once: the definitions of the tools this server has handlers for, checked against MCP's Tool shape. */
 const DEFINITIONS = ListToolsResultSchema.parse({
   tools: toolDefinitions()
-    .filter((definition) => BOUND_TOOLS.has(definition.name))
+    .filter((definition) => handlerOf(definition.name) !== undefined)
     // scope is Topset's own field, not part of MCP's Tool.
     .map(({ name, title, description, annotations, inputSchema, outputSchema }) => ({
       name,
@@ -36,7 +41,7 @@ const DEFINITIONS = ListToolsResultSchema.parse({
 
 function listFor(caller: Caller) {
   return DEFINITIONS.filter((definition) => {
-    const bound = BOUND_TOOLS.get(definition.name);
+    const bound = handlerOf(definition.name);
     return bound !== undefined && mayUse(caller, bound.contract);
   });
 }
@@ -46,30 +51,39 @@ function unknownTool(name: string): CallToolResult {
   return { content: [{ type: "text", text: message }], isError: true };
 }
 
-/** Builds the server for one caller. */
-function buildServer(context: CallContext): Server {
-  const server = new Server(SERVER_INFO, { capabilities: { tools: { listChanged: false } } });
+/**
+ * Builds the server for one caller. McpServer runs the protocol; the tools
+ * requests are answered here rather than by its registerTool, so tools/list
+ * serves the committed definitions and a hidden tool answers scope_missing.
+ */
+function buildServer(context: CallContext): McpServer {
+  const mcp = new McpServer(SERVER_INFO, { capabilities: { tools: { listChanged: false } } });
+  const { server } = mcp;
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const bound = BOUND_TOOLS.get(request.params.name);
-    if (bound === undefined) return unknownTool(request.params.name);
+    const bound = handlerOf(request.params.name);
+    if (bound === undefined) {
+      return unknownTool(request.params.name);
+    }
     return bound.call(context, request.params.arguments);
   });
-  return server;
+  return mcp;
 }
 
 export interface McpOptions {
   /** Dev sign-in reaches MCP as the lifter; run that as the "Dev" connection. Never in production. */
-  readonly devSignIn: boolean;
+  readonly devSignIn?: boolean;
 }
 
 /** MCP is for AI connections: the lifter's own sign-in can't call tools, except in dev. */
 async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions): Promise<Caller | null> {
-  if (caller.connection !== null) return caller;
-  return options.devSignIn ? devConnection(deps, caller) : null;
+  if (caller.connection !== null) {
+    return caller;
+  }
+  return options.devSignIn === true ? devConnection(deps, caller) : null;
 }
 
-export function mcpHandler(deps: Deps, options: McpOptions = { devSignIn: false }) {
+export function mcpHandler(deps: Deps, options: McpOptions = {}) {
   return async (request: Request, signedIn: Caller): Promise<Response> => {
     const caller = await connectionCaller(deps, signedIn, options);
     if (caller === null) {

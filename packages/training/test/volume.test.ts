@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { GROUP_OF, MUSCLES, muscleCredits } from "../src/muscles.ts";
-import { type ExerciseInput } from "../src/types.ts";
+import type { ExerciseInput } from "../src/types.ts";
 import { exerciseVolume, indexCatalog, weeklyVolume } from "../src/volume.ts";
 import { weekStart } from "../src/weeks.ts";
 import { readFileSync } from "node:fs";
@@ -29,7 +29,9 @@ describe("the catalog", () => {
 
   test("a group never gets more than one set per set", () => {
     for (const exercise of catalogDoc.exercises) {
-      for (const [, credit] of muscleCredits(exercise).groups) expect(credit).toBeLessThanOrEqual(1);
+      for (const [, credit] of muscleCredits(exercise).groups) {
+        expect(credit).toBeLessThanOrEqual(1);
+      }
     }
   });
 });
@@ -55,7 +57,9 @@ describe("weekStart", () => {
 describe("exerciseVolume", () => {
   const bench = catalog.get("barbell-bench-press");
   test("sums one exercise in one session", () => {
-    if (bench === undefined) throw new Error("catalog is missing bench press");
+    if (bench === undefined) {
+      throw new Error("catalog is missing bench press");
+    }
     const result = exerciseVolume(
       {
         exercise_id: "barbell-bench-press",
@@ -81,7 +85,9 @@ describe("exerciseVolume", () => {
 
   test("a unilateral set logged once counts both sides of tonnage", () => {
     const split = catalog.get("bulgarian-split-squat");
-    if (split === undefined) throw new Error("catalog is missing split squat");
+    if (split === undefined) {
+      throw new Error("catalog is missing split squat");
+    }
     const result = exerciseVolume(
       { exercise_id: split.id, sets: [{ type: "working", load_lb: 40, reps: 10, rpe: 8 }] },
       split,

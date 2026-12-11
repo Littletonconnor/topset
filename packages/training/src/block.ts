@@ -1,7 +1,9 @@
 // A block review's "sets by week": each program week's sessions and sets,
 // done against planned, with deload weeks and missed sessions named.
-import { adherence, type PlannedSessionInput } from "./adherence.ts";
-import { blockEnd, type BlockInput } from "./periods.ts";
+import { adherence } from "./adherence.ts";
+import type { PlannedSessionInput } from "./adherence.ts";
+import { blockEnd } from "./periods.ts";
+import type { BlockInput } from "./periods.ts";
 import type { SessionInput } from "./types.ts";
 import { addDays, weekStart } from "./weeks.ts";
 
@@ -33,7 +35,9 @@ export function blockWeeks({ block, planned, sessions, as_of }: BlockWeeksInput)
   const rows: BlockWeek[] = [];
   for (let week = 1; week <= block.weeks; week += 1) {
     const from = addDays(start, 7 * (week - 1));
-    if (from > last) break;
+    if (from > last) {
+      break;
+    }
     const a = adherence({ planned, sessions, from, to: addDays(from, 6), as_of });
     rows.push({
       week,

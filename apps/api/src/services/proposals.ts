@@ -2,8 +2,10 @@
 // that ends drafts the world has moved past (expired, or stale because the
 // program moved on). Proposing, deciding and undoing build on these.
 import { and, desc, eq, inArray, lte, ne, sql } from "drizzle-orm";
-import { type Diff, Proposal } from "@topset/schema/audit.ts";
-import { ProposalID, type ProgramID, type VersionID } from "@topset/schema/ids.ts";
+import { Proposal } from "@topset/schema/audit.ts";
+import type { Diff } from "@topset/schema/audit.ts";
+import { ProposalID } from "@topset/schema/ids.ts";
+import type { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import { programs } from "../db/programs.ts";
 import { proposals } from "../db/proposals.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -11,7 +13,7 @@ import type { Write } from "./writes.ts";
 import { recordChange } from "./changes.ts";
 import { newId } from "./ids.ts";
 import { instantOrNull, metaOf, writeMeta } from "./rows.ts";
-import { writer } from "./write-guard.ts";
+import { writer } from "./caller.ts";
 
 export type ProposalRow = typeof proposals.$inferSelect;
 export type ProposalKind = ProposalRow["kind"];
@@ -47,7 +49,9 @@ export function toProposal(row: ProposalRow): Proposal {
 /** Soft-deletes the draft programs of new-program drafts that ended without being accepted. */
 export async function dropDrafts({ tx, caller, now }: Write, programIds: readonly (ProgramID | null)[]) {
   const ids = programIds.filter((id): id is ProgramID => id !== null);
-  if (ids.length === 0) return;
+  if (ids.length === 0) {
+    return;
+  }
   await tx
     .update(programs)
     .set({ deletedAt: now, updatedAt: now, updatedBy: caller.actor, rev: sql`${programs.rev} + 1` })
@@ -106,11 +110,12 @@ async function supersede(write: Write, draft: { kind: ProposalKind; subject: str
       ),
     )
     .returning({ id: proposals.id, programId: proposals.programId, title: proposals.title });
-  if (draft.kind === "new_program")
+  if (draft.kind === "new_program") {
     await dropDrafts(
       write,
       replaced.map((row) => row.programId),
     );
+  }
   return replaced;
 }
 
@@ -145,7 +150,9 @@ export async function insertProposal(write: Write, draft: NewProposal) {
       ...draft,
     })
     .returning();
-  if (row === undefined) throw new Error("Inserting a proposal returned no row");
+  if (row === undefined) {
+    throw new Error("Inserting a proposal returned no row");
+  }
   const changeId = await recordChange(
     { tx, caller, now },
     {

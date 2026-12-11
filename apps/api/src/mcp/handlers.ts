@@ -1,0 +1,16 @@
+// Every MCP tool the server answers, by name. Each handler is bound to its
+// contract in calls.ts, which checks the scope, parses the input and shapes the
+// result; the work is one service call. `pnpm new:tool <name>` adds an entry here.
+import type { BoundTool } from "./calls.ts";
+import { READ_TOOLS } from "./readTools.ts";
+import { WRITE_TOOLS } from "./writeTools.ts";
+
+function byName(tools: readonly BoundTool[]): Record<string, BoundTool> {
+  return Object.fromEntries(tools.map((tool) => [tool.contract.name, tool]));
+}
+
+export const TOOL_HANDLERS: Readonly<Record<string, BoundTool>> = {
+  ...byName(READ_TOOLS),
+  ...byName(WRITE_TOOLS),
+  // pnpm new:tool adds each tool above this line.
+};

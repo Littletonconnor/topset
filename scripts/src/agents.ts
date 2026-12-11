@@ -19,9 +19,9 @@ const PNPM_FLAGS_WITH_VALUE = new Set(["--filter", "-F", "--dir", "-C"]);
 
 /** Prose with fenced blocks removed, and the inline code spans that were in it. */
 function split(text: string): { prose: string; spans: string[] } {
-  const unfenced = text.replace(/^```[\s\S]*?^```/gm, "");
+  const unfenced = text.replaceAll(/^```[\s\S]*?^```/gm, "");
   const spans = [...unfenced.matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? "");
-  return { prose: unfenced.replace(/`[^`\n]+`/g, ""), spans };
+  return { prose: unfenced.replaceAll(/`[^`\n]+`/g, ""), spans };
 }
 
 /** The command `pnpm` would run, skipping workspace flags and `run` / `exec`. */
@@ -29,8 +29,11 @@ export function pnpmCommand(span: string): string | null {
   const words = span.split(/\s+/).slice(1);
   for (let i = 0; i < words.length; i += 1) {
     const word = words[i] ?? "";
-    if (PNPM_FLAGS_WITH_VALUE.has(word)) i += 1;
-    else if (!word.startsWith("-") && word !== "run" && word !== "exec") return word;
+    if (PNPM_FLAGS_WITH_VALUE.has(word)) {
+      i += 1;
+    } else if (!word.startsWith("-") && word !== "run" && word !== "exec") {
+      return word;
+    }
   }
   return null;
 }
@@ -44,7 +47,9 @@ function spanProblem(file: string, span: string, ctx: AgentsContext): string | n
     const name = pnpmCommand(span);
     return name === null || ctx.knownCommand(file, name) ? null : `\`${span}\`: no script or tool named ${name}.`;
   }
-  if (!looksLikePath(span)) return null;
+  if (!looksLikePath(span)) {
+    return null;
+  }
   const path = span.replace(/\/$/, "");
   const found = ctx.exists(path) || ctx.exists(normalize(join(dirname(file), path)));
   return found ? null : `\`${span}\` does not exist. Fix the path or delete the line.`;

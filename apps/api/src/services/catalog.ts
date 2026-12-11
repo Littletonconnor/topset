@@ -3,9 +3,11 @@
 import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
 import { CatalogExercise } from "@topset/schema/exercise.ts";
 import type { Equipment, MovementPattern, Muscle } from "@topset/schema/vocab.ts";
-import { type Catalog, indexCatalog } from "@topset/training/volume.ts";
+import { indexCatalog } from "@topset/training/volume.ts";
+import type { Catalog } from "@topset/training/volume.ts";
 import { z } from "zod";
-import { type Failure, failure } from "./failures.ts";
+import { failure } from "./failures.ts";
+import type { Failure } from "./failures.ts";
 
 export type CatalogRow = z.infer<typeof CatalogExercise>;
 
@@ -43,15 +45,23 @@ function matchRank(row: CatalogRow, query: string): number | null {
   const wanted = words(query);
   const exact = wanted.join(" ");
   const names = [row.name, ...row.aliases].map((name) => words(name));
-  if (names.some((name) => name.join(" ") === exact)) return 0;
+  if (names.some((name) => name.join(" ") === exact)) {
+    return 0;
+  }
   const covers = (name: string[]) => wanted.every((w) => name.some((word) => word.startsWith(w)));
-  if (names[0] !== undefined && covers(names[0])) return 1;
+  if (names[0] !== undefined && covers(names[0])) {
+    return 1;
+  }
   return names.slice(1).some(covers) ? 2 : null;
 }
 
 function passesFilters(row: CatalogRow, filters: CatalogFilters): boolean {
-  if (filters.movementPattern !== undefined && row.movement_pattern !== filters.movementPattern) return false;
-  if (filters.equipment !== undefined && !row.equipment.includes(filters.equipment)) return false;
+  if (filters.movementPattern !== undefined && row.movement_pattern !== filters.movementPattern) {
+    return false;
+  }
+  if (filters.equipment !== undefined && !row.equipment.includes(filters.equipment)) {
+    return false;
+  }
   const muscle = filters.muscle;
   return muscle === undefined || row.primary_muscles.includes(muscle) || row.secondary_muscles.includes(muscle);
 }
@@ -60,17 +70,23 @@ function passesFilters(row: CatalogRow, filters: CatalogFilters): boolean {
 export function searchCatalog(filters: CatalogFilters): CatalogRow[] {
   const ranked: { row: CatalogRow; rank: number }[] = [];
   for (const row of catalog().rows) {
-    if (!passesFilters(row, filters)) continue;
+    if (!passesFilters(row, filters)) {
+      continue;
+    }
     const rank = filters.query === undefined ? 0 : matchRank(row, filters.query);
-    if (rank !== null) ranked.push({ row, rank });
+    if (rank !== null) {
+      ranked.push({ row, rank });
+    }
   }
   return ranked.toSorted((a, b) => a.rank - b.rank || a.row.name.localeCompare(b.row.name)).map(({ row }) => row);
 }
 
 /** Close matches for a mistyped id: "low-incline-bench" → the low-incline presses. */
 export function suggestExercises(id: string, limit = 5): CatalogRow[] {
-  const exact = searchCatalog({ query: id.replace(/[-_]/g, " ") });
-  if (exact.length > 0) return exact.slice(0, limit);
+  const exact = searchCatalog({ query: id.replaceAll(/[-_]/g, " ") });
+  if (exact.length > 0) {
+    return exact.slice(0, limit);
+  }
   const wanted = words(id);
   return catalog()
     .rows.map((row) => ({ row, hits: wanted.filter((w) => words(row.name).includes(w)).length }))

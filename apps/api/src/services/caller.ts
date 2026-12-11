@@ -49,3 +49,12 @@ export function hasScope(caller: Caller, scope: Scope): boolean {
 
 /** The system: progression, expiry, auto-accept. */
 export const SYSTEM_ACTOR: Actor = { kind: "system", connection_id: null, name: "Topset" };
+
+/** The connection a write comes through. Only AI connections write through tools. */
+export function writer(caller: Caller): ConnectionID {
+  const id = caller.actor.connection_id;
+  if (caller.actor.kind !== "ai" || id === null) {
+    throw new Error("AI writes need an AI caller with a connection");
+  }
+  return id;
+}

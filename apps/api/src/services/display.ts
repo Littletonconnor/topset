@@ -24,9 +24,13 @@ export const setLine = formatSet;
 /** Working sets in one line: "185 × 8, 8, 7 @ 7.5–8.5" when the load holds, else each set. */
 export function setsLine(sets: readonly { load_lb: number | null; reps: number | null; rpe: number | null }[]): string {
   const first = sets[0];
-  if (first === undefined) return "No working sets";
+  if (first === undefined) {
+    return "No working sets";
+  }
   const sameLoad = sets.every((set) => set.load_lb === first.load_lb);
-  if (!sameLoad) return sets.map(setLine).join(", ");
+  if (!sameLoad) {
+    return sets.map(setLine).join(", ");
+  }
   const rpes = sets.flatMap((set) => (set.rpe === null ? [] : [set.rpe]));
   const reps = sets.map((set) => (set.reps === null ? "?" : String(set.reps))).join(", ");
   const head = first.load_lb === null ? "" : num(first.load_lb);
@@ -36,7 +40,9 @@ export function setsLine(sets: readonly { load_lb: number | null; reps: number |
 
 /** "+6", "−9", "=". Uses a real minus sign. */
 export function signed(value: number): string {
-  if (value === 0) return "=";
+  if (value === 0) {
+    return "=";
+  }
   return value > 0 ? `+${num(value)}` : `−${num(-value)}`;
 }
 
@@ -58,6 +64,8 @@ export function plural(count: number, word: string): string {
 
 /** "today", "yesterday", "3 days ago". */
 export function daysAgo(days: number): string {
-  if (days === 0) return "today";
+  if (days === 0) {
+    return "today";
+  }
   return days === 1 ? "yesterday" : `${days} days ago`;
 }

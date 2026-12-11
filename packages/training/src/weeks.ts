@@ -5,7 +5,9 @@ const DAY_MS = 86_400_000;
 
 function toDayNumber(localDate: string): number {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate);
-  if (match === null) throw new RangeError(`Not a YYYY-MM-DD date: ${localDate}`);
+  if (match === null) {
+    throw new RangeError(`Not a YYYY-MM-DD date: ${localDate}`);
+  }
   const [, y, m, d] = match;
   return Date.UTC(Number(y), Number(m) - 1, Number(d)) / DAY_MS;
 }
@@ -21,12 +23,16 @@ const MONDAYS_KEPT = 10_000;
 /** The Monday on or before a local date: weekStart("2026-12-02") → "2026-11-30". */
 export function weekStart(localDate: string): string {
   const known = mondays.get(localDate);
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    return known;
+  }
   const day = toDayNumber(localDate);
   // 1970-01-01 was a Thursday, so day 0 has Monday-based index 3.
   const mondayIndex = (((day + 3) % 7) + 7) % 7;
   const monday = fromDayNumber(day - mondayIndex);
-  if (mondays.size >= MONDAYS_KEPT) mondays.clear();
+  if (mondays.size >= MONDAYS_KEPT) {
+    mondays.clear();
+  }
   mondays.set(localDate, monday);
   return monday;
 }

@@ -7,12 +7,14 @@ const MINUS = "−";
 export function formatLb(value: number): string {
   const sign = value < 0 ? MINUS : "";
   const digits = String(Math.abs(Math.round(value)));
-  return sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + digits.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 /** A change: "+6", "−9", or "=" for none. */
 export function formatDelta(value: number): string {
-  if (value === 0) return "=";
+  if (value === 0) {
+    return "=";
+  }
   return value > 0 ? `+${formatLb(value)}` : formatLb(value);
 }
 

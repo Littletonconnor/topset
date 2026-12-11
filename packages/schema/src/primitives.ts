@@ -20,6 +20,9 @@ export const Rpe = z.union(
 /** A local calendar date, "2026-12-02". */
 export const LocalDate = z.iso.date();
 
+/** A range of local dates, both ends included: ?from=2026-12-01&to=2026-12-31. */
+export const DateWindow = z.object({ from: LocalDate, to: LocalDate });
+
 /** A UTC instant, "2026-12-02T23:10:04Z". */
 export const Instant = z.iso.datetime();
 

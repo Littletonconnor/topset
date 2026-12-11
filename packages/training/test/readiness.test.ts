@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { readiness, type MetricInput } from "../src/readiness.ts";
+import { readiness } from "../src/readiness.ts";
+import type { MetricInput } from "../src/readiness.ts";
 import { addDays } from "../src/weeks.ts";
 
 const today = "2026-12-02";
@@ -46,15 +47,15 @@ describe("readiness", () => {
       const r = readiness(withToday(hrv, rhr, sleep), today);
       expect(r.score).toBeGreaterThanOrEqual(0);
       expect(r.score).toBeLessThanOrEqual(100);
-      const band = (r.score ?? 0) >= 70 ? "green" : (r.score ?? 0) >= 50 ? "yellow" : "red";
-      expect(r.band).toBe(band);
+      const score = r.score ?? 0;
+      expect(r.band).toBe(["red", "yellow", "green"][Number(score >= 50) + Number(score >= 70)]);
     }
   });
 
   test("future data and other metric types are ignored", () => {
     const extra: MetricInput[] = [
       { type: "hrv_ms", value: 5, local_date: addDays(today, 1) },
-      { type: "steps", value: 20000, local_date: today },
+      { type: "steps", value: 20_000, local_date: today },
     ];
     expect(readiness([...withToday(56), ...extra], today)).toEqual(readiness(withToday(56), today));
   });

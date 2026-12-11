@@ -1,7 +1,8 @@
 // Opaque page cursors: the sort key of the last row returned, so the next page
 // starts after it. Encoded so models pass them back rather than build them.
 import { z } from "zod";
-import { type Failure, failure } from "./failures.ts";
+import { failure } from "./failures.ts";
+import type { Failure } from "./failures.ts";
 
 const Encoded = z.object({ at: z.iso.datetime(), id: z.string().min(1) });
 
@@ -17,7 +18,9 @@ export function decodeCursor<S extends z.ZodType<string>>(
   cursor: string | undefined,
   id: S,
 ): Position<z.output<S>> | null | Failure {
-  if (cursor === undefined) return null;
+  if (cursor === undefined) {
+    return null;
+  }
   try {
     const raw = Encoded.parse(JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")));
     return { at: raw.at, id: id.parse(raw.id) };

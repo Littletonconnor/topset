@@ -6,7 +6,7 @@ import { databaseIsUp } from "../services/health.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionRoutes } from "./sessions.ts";
-import { signIn } from "./sign-in.ts";
+import { signIn } from "./signIn.ts";
 
 export function createHttpApp(options: HttpOptions) {
   const { deps, logger } = options;

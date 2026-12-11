@@ -3,7 +3,8 @@
 // trends, flags, summaries) is computed from this by liftHistory.
 import { and, asc, eq, inArray, isNull, lte } from "drizzle-orm";
 import type { ExerciseID } from "@topset/schema/ids.ts";
-import { type LiftHistory, liftHistory } from "@topset/training/exposures.ts";
+import { liftHistory } from "@topset/training/exposures.ts";
+import type { LiftHistory } from "@topset/training/exposures.ts";
 import type { PrKind } from "@topset/training/prs.ts";
 import type { SetInput } from "@topset/training/types.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
@@ -125,7 +126,9 @@ export function prsBySession(loaded: readonly LoggedSession[], history: LiftHist
     for (const exerciseId of new Set(session.exercises.map((entry) => entry.exercise_id))) {
       const index = seen.get(exerciseId) ?? 0;
       const exposure = history.get(exerciseId)?.[index];
-      if (exposure === undefined) continue;
+      if (exposure === undefined) {
+        continue;
+      }
       seen.set(exerciseId, index + 1);
       prs.set(
         `${session.id}:${exerciseId}`,

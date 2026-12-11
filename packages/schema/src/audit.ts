@@ -114,6 +114,14 @@ export const Proposal = z.discriminatedUnion("kind", [
   SessionAdjustmentProposal,
 ]);
 
+/** GET /v1/proposals: which drafts the app lists. */
+export const ProposalListQuery = z.object({
+  status: z.union([ProposalStatus, z.literal("all")]).default("pending"),
+});
+
+/** POST /v1/proposals/:id/reject: the lifter's optional note, shown to the AI that drafted it. */
+export const ProposalRejection = z.object({ note: z.string().min(1).max(280).nullable().default(null) });
+
 export const ChangeAction = z.enum([
   "program.created",
   "version.created",

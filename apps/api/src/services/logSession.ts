@@ -1,0 +1,126 @@
+// Writing workouts. A session arrives whole, with ids the phone made, and is
+// stored under the caller: the owner columns come from the caller, never from
+// the payload, so a session sent with someone else's ids is still the caller's.
+import { and, eq, sql } from "drizzle-orm";
+import type { SessionID } from "@topset/schema/ids.ts";
+import type { LoggedSet, Session, SessionExercise } from "@topset/schema/log.ts";
+import { sessionExercises, sessions, sets } from "../db/sessions.ts";
+import type { Caller, Deps } from "./caller.ts";
+import type { Write } from "./writes.ts";
+import { dateOrNull, writeMeta } from "./rows.ts";
+
+type Meta = ReturnType<typeof writeMeta>;
+
+function sessionFields(session: Session) {
+  return {
+    id: session.id,
+    name: session.name,
+    programId: session.program_id,
+    versionId: session.version_id,
+    dayKey: session.day_key,
+    week: session.week,
+    status: session.status,
+    localDate: session.local_date,
+    tz: session.tz,
+    startedAt: dateOrNull(session.started_at),
+    endedAt: dateOrNull(session.ended_at),
+    pausedS: session.paused_s,
+    source: session.source,
+    adjustmentId: session.adjustment_id,
+    readiness: session.readiness,
+    bodyweightLb: session.bodyweight_lb,
+    note: session.note,
+    healthWorkoutId: session.health_workout_id,
+  };
+}
+
+function exerciseColumns(exercise: SessionExercise, sessionId: SessionID, meta: Meta) {
+  return {
+    id: exercise.id,
+    ...meta,
+    sessionId,
+    exerciseId: exercise.exercise_id,
+    slotKey: exercise.slot_key,
+    position: exercise.position,
+    superset: exercise.superset,
+    prescribed: exercise.prescribed,
+    note: exercise.note,
+  };
+}
+
+function setColumns(set: LoggedSet, exercise: SessionExercise, meta: Meta) {
+  return {
+    id: set.id,
+    ...meta,
+    sessionExerciseId: exercise.id,
+    position: set.position,
+    type: set.type,
+    amrap: set.amrap,
+    loadLb: set.load_lb,
+    reps: set.reps,
+    side: set.side,
+    durationS: set.duration_s,
+    distanceM: set.distance_m,
+    rpe: set.rpe,
+    completedAt: new Date(set.completed_at),
+    loggedVia: set.logged_via,
+    planned: set.planned,
+    editCount: set.edit_count,
+  };
+}
+
+/** Writes a session and everything in it inside a transaction: insert, or replace and restore. */
+export async function writeSession({ tx, caller, now }: Write, session: Session): Promise<void> {
+  const meta = writeMeta(caller, now);
+  const fields = sessionFields(session);
+  const exerciseRows = session.exercises.map((exercise) => exerciseColumns(exercise, session.id, meta));
+  const setRows = session.exercises.flatMap((exercise) => exercise.sets.map((set) => setColumns(set, exercise, meta)));
+  await tx
+    .insert(sessions)
+    .values({ ...fields, ...meta })
+    .onConflictDoUpdate({
+      target: [sessions.athleteId, sessions.id],
+      // Saving a deleted session brings it back: the latest write wins.
+      set: {
+        ...fields,
+        updatedAt: meta.updatedAt,
+        updatedBy: meta.updatedBy,
+        deletedAt: null,
+        rev: sql`${sessions.rev} + 1`,
+      },
+    });
+  await tx.execute(
+    sql`delete from ${sets} using ${sessionExercises}
+        where ${sets.athleteId} = ${caller.athleteId} and ${sessionExercises.athleteId} = ${caller.athleteId}
+        and ${sets.sessionExerciseId} = ${sessionExercises.id} and ${sessionExercises.sessionId} = ${session.id}`,
+  );
+  await tx
+    .delete(sessionExercises)
+    .where(and(eq(sessionExercises.athleteId, caller.athleteId), eq(sessionExercises.sessionId, session.id)));
+  if (exerciseRows.length > 0) {
+    await tx.insert(sessionExercises).values(exerciseRows);
+  }
+  if (setRows.length > 0) {
+    await tx.insert(sets).values(setRows);
+  }
+}
+
+/**
+ * Creates or replaces one of the caller's sessions with everything in it, and
+ * restores it if it was deleted. The payload's meta fields are ignored; the
+ * server owns them.
+ */
+export async function saveSession(deps: Deps, caller: Caller, session: Session): Promise<void> {
+  const now = deps.now();
+  await deps.db.transaction(async (tx) => writeSession({ tx, caller, now }, session));
+}
+
+/** Soft-deletes one of the caller's sessions. Returns false when the caller has no such session. */
+export async function deleteSession(deps: Deps, caller: Caller, id: SessionID): Promise<boolean> {
+  const deleted = await deps.db
+    .update(sessions)
+    .set({ deletedAt: new Date(), updatedAt: new Date(), updatedBy: caller.actor, rev: sql`${sessions.rev} + 1` })
+    .where(and(eq(sessions.athleteId, caller.athleteId), eq(sessions.id, id)))
+    .returning({ id: sessions.id });
+  return deleted.length > 0;
+}

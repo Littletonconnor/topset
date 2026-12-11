@@ -64,8 +64,12 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
   const gym = gymRows[0];
   const row = settingsRows[0];
   const defaulted: ("gym" | "settings")[] = [];
-  if (gym === undefined) defaulted.push("gym");
-  if (row === undefined) defaulted.push("settings");
+  if (gym === undefined) {
+    defaulted.push("gym");
+  }
+  if (row === undefined) {
+    defaulted.push("settings");
+  }
   return {
     gym:
       gym === undefined
@@ -94,8 +98,11 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
 
 export function setupCaveats(setup: Setup): string[] {
   const caveats: string[] = [];
-  if (setup.defaulted.includes("gym"))
+  if (setup.defaulted.includes("gym")) {
     caveats.push("No gym set up yet; equipment and plates are a standard commercial gym's.");
-  if (setup.defaulted.includes("settings")) caveats.push("Settings not synced yet; defaults shown.");
+  }
+  if (setup.defaulted.includes("settings")) {
+    caveats.push("Settings not synced yet; defaults shown.");
+  }
   return caveats;
 }
