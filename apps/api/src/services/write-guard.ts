@@ -3,10 +3,11 @@
 // (10 writes a minute, 20 proposals a day). The write itself runs inside the
 // guard's transaction, so a key is only kept for a write that landed.
 import { createHash } from "node:crypto";
-import { and, count, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte, sql } from "drizzle-orm";
 import type { ConnectionID } from "@topset/schema/ids.ts";
 import { idempotencyKeys } from "../db/idempotency.ts";
 import { proposals } from "../db/proposals.ts";
+import type { Transaction } from "../db/client.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { type Failure, failure, isFailure } from "./failures.ts";
 import type { Write } from "./writes.ts";
@@ -90,11 +91,17 @@ async function replay<S extends Result>(deps: Deps, request: WriteRequest<S>): P
   return { ...result, warnings: [...result.warnings, REUSED] };
 }
 
-async function rateLimited(deps: Deps, request: WriteRequest<Result>): Promise<Failure | null> {
+/**
+ * The per-connection limits, counted inside the write's transaction after a
+ * lock on the connection, so parallel calls queue here and each one counts
+ * the writes the others committed.
+ */
+async function rateLimited(tx: Transaction, request: WriteRequest<Result>, at: Date): Promise<Failure | null> {
   const { caller } = request;
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`${caller.athleteId}:${writer(caller)}`}))`);
   const connection = writer(caller);
-  const now = deps.now().getTime();
-  const [writes] = await deps.db
+  const now = at.getTime();
+  const [writes] = await tx
     .select({ n: count() })
     .from(idempotencyKeys)
     .where(
@@ -115,7 +122,7 @@ async function rateLimited(deps: Deps, request: WriteRequest<Result>): Promise<F
     );
   }
   if (request.proposal !== true) return null;
-  const [made] = await deps.db
+  const [made] = await tx
     .select({ n: count() })
     .from(proposals)
     .where(
@@ -149,11 +156,11 @@ export async function guardedWrite<S extends Result>(
   const { caller } = request;
   const earlier = await replay(deps, request);
   if (earlier !== null) return earlier;
-  const limited = await rateLimited(deps, request);
-  if (limited !== null) return limited;
   const now = deps.now();
   try {
     return await deps.db.transaction(async (tx) => {
+      const limited = await rateLimited(tx, request, now);
+      if (limited !== null) throw new Rollback(limited);
       const claimed = await tx
         .insert(idempotencyKeys)
         .values({

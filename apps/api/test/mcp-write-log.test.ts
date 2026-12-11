@@ -58,10 +58,13 @@ describe("add_note and revert_change", () => {
     expect(error.message).toBe("Claude made that change, not this connection.");
   });
 
-  it(`allows ${WRITES_PER_MINUTE} writes a minute, then asks the AI to wait`, async () => {
+  it(`allows ${WRITES_PER_MINUTE} writes a minute, even sent at once, then asks the AI to wait`, async () => {
     const mcp = as(await connect());
-    const calls = Array.from({ length: WRITES_PER_MINUTE }, async () => mcp.call("add_note", { ...NOTE, ...write() }));
-    for (const result of await Promise.all(calls)) okOf(result, log.AddNoteOutput);
+    const calls = Array.from({ length: WRITES_PER_MINUTE + 3 }, async () =>
+      mcp.call("add_note", { ...NOTE, ...write() }),
+    );
+    const results = await Promise.all(calls);
+    expect(results.filter((result) => result.isError !== true)).toHaveLength(WRITES_PER_MINUTE);
     const error = errorOf(await mcp.call("add_note", { ...NOTE, ...write() }), "rate_limited");
     expect(error.details).toHaveProperty("retry_after_s");
   });
