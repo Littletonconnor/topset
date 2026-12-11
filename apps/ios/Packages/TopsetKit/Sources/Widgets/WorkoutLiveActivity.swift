@@ -44,14 +44,10 @@ public struct WorkoutLiveActivity: Widget {
                 .foregroundStyle(Palette.accent)
                 .frame(maxWidth: 44)
         } minimal: {
-            if let rest = state.rest(at: .now) {
-                ProgressView(timerInterval: rest, countsDown: true) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
-                }
-                .progressViewStyle(.circular)
-                .tint(Palette.accent)
+            if state.rest(at: .now) != nil {
+                RestCountdown(state: state, font: .system(size: 11, weight: .heavy))
+                    .foregroundStyle(Palette.accent)
+                    .minimumScaleFactor(0.6)
             } else {
                 LiveIcon(exerciseID: nil, size: 22)
             }
@@ -76,9 +72,12 @@ struct WorkoutLockScreenView: View {
                     RestCountdown(state: state, font: .numberLarge).foregroundStyle(Palette.accent)
                 }
             }
-            ProgressView(value: Double(state.setsDone), total: Double(max(state.setsTotal, 1)))
-                .tint(Palette.accent)
-                .accessibilityLabel(Text(verbatim: state.progressText))
+            Gauge(value: Double(min(state.setsDone, state.setsTotal)), in: 0...Double(max(state.setsTotal, 1))) {
+                Text(verbatim: state.progressText)
+            }
+            .gaugeStyle(.linearCapacity)
+            .tint(Palette.accent)
+            .labelsHidden()
             LiveButtons(state: state)
         }
         .padding(Space.s4)

@@ -138,7 +138,7 @@ custom_rules:
     regex: "\\bProgressView\\b"
     match_kinds: [identifier]
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|Widgets)/"
     message: "Features show no spinners: the screen updates from the local write. Export, first sync and connecting an AI are the exceptions, each named in this rule."
     severity: error
   design_tokens_only:
