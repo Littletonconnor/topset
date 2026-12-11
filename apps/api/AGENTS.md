@@ -61,6 +61,11 @@ the AI's tools, so the two can never disagree.
   `writeTools.ts`, and one file per tool from `pnpm new:tool`), each bound to
   its contract with `bind` from `src/mcp/calls.ts`, which checks scope, parses
   input and shapes every result.
+- `src/mcp/instructions.ts` the voice rules sent at connect; `prompts.ts` the
+  five prompts and `resources.ts` the `topset://` resources, both named in
+  `@topset/schema/mcp/`. Read tools and the profile resource spend the
+  connection's 60 reads a minute (`src/services/readLimit.ts`); tests that
+  make many reads get room through `mcpAs` and `serveApp`.
 - A tool's service returns its output or a `Failure` (`src/services/failures.ts`):
   a code, a message and a fix the model can act on. The math comes from
   `@topset/training`; services load its inputs and add names and headlines.

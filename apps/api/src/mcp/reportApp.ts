@@ -6,7 +6,21 @@
 // Apps when it lists tools. It always declares the app: a client without MCP
 // Apps ignores the metadata and shows the text every tool returns.
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { REPORT_MIME, REPORT_RESOURCE_META, REPORT_URI, reportHtml } from "@topset/report-app/resource.ts";
+import {
+  REPORT_MIME,
+  REPORT_RESOURCE_META,
+  REPORT_TOOL_META,
+  REPORT_URI,
+  reportHtml,
+} from "@topset/report-app/resource.ts";
+
+/** The tools a chat draws with the report: their tools/list entry names the app in _meta. */
+const DRAWN_WITH_REPORT = new Set(["save_report"]);
+
+/** The _meta of a tool drawn with the report app; undefined for the rest. */
+export function toolMeta(name: string): typeof REPORT_TOOL_META | undefined {
+  return DRAWN_WITH_REPORT.has(name) ? REPORT_TOOL_META : undefined;
+}
 
 export function registerReportApp(server: McpServer): void {
   server.registerResource(

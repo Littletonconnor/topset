@@ -45,9 +45,12 @@ export function mcpOverHttp(url: string, token: string) {
   };
 }
 
+/** The clock stands still in tests, so reads never refill; suites that make many get room for them. */
+export const ROOMY_READS = 100_000;
+
 /** Straight to the MCP handler as the given caller. */
-export function mcpAs(deps: Deps, caller: Caller) {
-  const handle = mcpHandler(deps);
+export function mcpAs(deps: Deps, caller: Caller, options: { readonly readsPerMinute?: number } = {}) {
+  const handle = mcpHandler(deps, { readsPerMinute: options.readsPerMinute ?? ROOMY_READS });
   const rpc = async (method: string, params: unknown = {}) =>
     resultOf(
       await handle(
@@ -56,6 +59,7 @@ export function mcpAs(deps: Deps, caller: Caller) {
       ),
     );
   return {
+    rpc,
     listTools: async () => (await rpc("tools/list")).tools as { name: string }[],
     call: async (name: string, args: unknown = {}) =>
       (await rpc("tools/call", { name, arguments: args })) as unknown as ToolResult,

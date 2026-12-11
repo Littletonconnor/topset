@@ -1,0 +1,87 @@
+// The four resources: the glossary, the program's JSON Schema, the exercise
+// catalog and the lifter's profile. Each is also reachable through a tool, for
+// clients that never read resources. The profile counts as a read.
+import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ReadResourceResult } from "@modelcontextprotocol/sdk/types.js";
+import { programJsonSchema } from "@topset/schema/mcp/jsonSchema.ts";
+import {
+  ATHLETE_URI,
+  EXERCISES_URI,
+  GLOSSARY_URI,
+  PROGRAM_SCHEMA_URI,
+  RESOURCES,
+} from "@topset/schema/mcp/resources.ts";
+import type { ResourceContract } from "@topset/schema/mcp/resources.ts";
+import { hasScope } from "../services/caller.ts";
+import { searchCatalog } from "../services/catalog.ts";
+import { athleteProfile } from "../services/profile.ts";
+import { readLimited } from "../services/readLimit.ts";
+import type { CallContext } from "./calls.ts";
+import { GLOSSARY } from "./glossary.ts";
+
+type Read = (context: CallContext) => Promise<string> | string;
+
+/** Built once: neither changes while the server runs. */
+let programSchema: string | null = null;
+let exercises: string | null = null;
+
+function exerciseList(): string {
+  exercises ??= JSON.stringify({
+    exercises: searchCatalog({}).map((row) => ({
+      id: row.id,
+      name: row.name,
+      pattern: row.movement_pattern,
+      primary: row.primary_muscles,
+      secondary: row.secondary_muscles,
+      equipment: row.equipment,
+      tracking: row.tracking,
+    })),
+  });
+  return exercises;
+}
+
+async function athlete({ deps, caller, readsPerMinute }: CallContext): Promise<string> {
+  const limited = await readLimited(deps, caller, { perMinute: readsPerMinute });
+  if (limited !== null) {
+    throw new McpError(
+      ErrorCode.InvalidRequest,
+      `${limited.error.message} ${limited.error.fix}`,
+      limited.error.details,
+    );
+  }
+  return JSON.stringify(await athleteProfile(deps, caller));
+}
+
+const READERS: Readonly<Record<string, Read>> = {
+  [GLOSSARY_URI]: () => GLOSSARY,
+  [PROGRAM_SCHEMA_URI]: () => {
+    programSchema ??= JSON.stringify(programJsonSchema());
+    return programSchema;
+  },
+  [EXERCISES_URI]: exerciseList,
+  [ATHLETE_URI]: athlete,
+};
+
+function register(server: McpServer, context: CallContext, resource: ResourceContract): void {
+  const read = READERS[resource.uri];
+  if (read === undefined) {
+    throw new Error(`No reader for ${resource.uri}`);
+  }
+  const { uri, title, description, mimeType } = resource;
+  const annotations = { audience: ["assistant" as const], priority: uri === GLOSSARY_URI ? 0.8 : 0.5 };
+  server.registerResource(
+    resource.name,
+    uri,
+    { title, description, mimeType, annotations },
+    async (): Promise<ReadResourceResult> => ({ contents: [{ uri, mimeType, text: await read(context) }] }),
+  );
+}
+
+export function registerResources(server: McpServer, context: CallContext): void {
+  for (const resource of RESOURCES) {
+    if (resource.scope === null || hasScope(context.caller, resource.scope)) {
+      register(server, context, resource);
+    }
+  }
+}

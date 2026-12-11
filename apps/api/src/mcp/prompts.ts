@@ -1,0 +1,141 @@
+// The five prompts, as the lifter starts them from Claude's or ChatGPT's
+// prompt menu. Each is one user message that names the tools to read, in
+// order, and the shape of the answer. A prompt is listed only when the
+// connection has the scopes its tools need, and its words adapt to the
+// scopes that are optional (saving a report, reading recovery).
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
+import type { GetPromptResult } from "@modelcontextprotocol/sdk/types.js";
+import { BuildProgramArgs, PROMPTS, WhyStuckArgs } from "@topset/schema/mcp/prompts.ts";
+import type { PromptContract } from "@topset/schema/mcp/prompts.ts";
+import { hasScope } from "../services/caller.ts";
+import type { Caller } from "../services/caller.ts";
+import { exerciseById, searchCatalog } from "../services/catalog.ts";
+
+const SUGGESTIONS = 10;
+
+function message(text: string, description: string): GetPromptResult {
+  return { description, messages: [{ role: "user", content: { type: "text", text } }] };
+}
+
+function buildProgram(focus: string | undefined): string {
+  const aim = focus === undefined || focus.trim() === "" ? "" : ` for this: ${focus.trim()}`;
+  return `Build me a training program${aim}.
+
+1. Read get_athlete and respect every constraint, injury and piece of equipment it lists. If my goal or schedule isn't clear from it, ask me before drafting.
+2. Read get_program and get_training_summary for last_28_days, so the plan starts from where I am.
+3. Pick exercises with search_exercises and use their ids.
+4. Draft the program, check it with validate_program, and fix what it flags.
+5. Send it with propose_program and a reason I'll read on my phone.
+
+Then explain it in a few lines: the split, how each main lift progresses, and where hard sets per muscle group sit against their targets. Tell me to review it in the Topset app; nothing changes until I accept it.`;
+}
+
+function weeklyCheckIn(caller: Caller): string {
+  const save = hasScope(caller, "notes:write")
+    ? 'Then call save_report with kind "weekly" and period "last_week": a headline, 1–3 lifts that mattered, volume, recovery, and next. Attach a proposal you made with proposal_id.'
+    : "This connection can't save reports, so write the report in the chat only.";
+  const propose = hasScope(caller, "program:propose")
+    ? "Propose at most 2 changes, with propose_program_change or propose_session_adjustment."
+    : "Suggest at most 2 changes; this connection can't propose them, so I'll make them in the app.";
+  return `Check in on last week.
+
+Read get_athlete, then get_training_summary for last_week with series: true, then anything it flags. ${propose}
+
+${save}
+
+Your reply in the chat follows the same order: headline, lifts, volume, recovery, next. Lead with the numbers, quote them as the tools give them, and end with what happens next.`;
+}
+
+function debrief(caller: Caller): string {
+  const save = hasScope(caller, "notes:write")
+    ? ' Then ask whether to save it. If I say yes, save it with add_note, kind "debrief", on that session.'
+    : "";
+  return `Debrief my last session.
+
+Read get_sessions with limit 1 and detail "sets". If its main lift needs context, read get_exercise_progress for it.
+
+Write a short coach's note, 5 lines at most: what stood out, with the numbers the tools return, and what happens next time.${save}`;
+}
+
+function reviewBlock(caller: Caller): string {
+  const next = hasScope(caller, "program:propose")
+    ? " If a next block would help, draft it, check it with validate_program, and propose it with propose_program."
+    : "";
+  const save = hasScope(caller, "notes:write")
+    ? 'Then call save_report with kind "block" and period "last_block", with up to 6 lifts and at most 3 carry_forward lines. Attach the next-block proposal with proposal_id.'
+    : "This connection can't save reports, so write the review in the chat only.";
+  return `Review the block that just ended.
+
+Read get_athlete, get_training_summary for last_block with series: true, and list_reports for the check-ins written during it. Say what worked, what didn't, and at most 3 things to carry forward.${next}
+
+${save}
+
+Your reply in the chat follows the report's order: headline, lifts, volume, recovery, carry forward, next.`;
+}
+
+/** "Bench Press (barbell-bench-press)" for an id or a name the catalog knows; the words as typed otherwise. */
+function liftNamed(lift: string): string {
+  const row = exerciseById(lift.trim()) ?? searchCatalog({ query: lift })[0];
+  return row === undefined ? `"${lift.trim()}"` : `${row.name} (${row.id})`;
+}
+
+function whyStuck(caller: Caller, lift: string): string {
+  const recovery = hasScope(caller, "health:read") ? ", and get_readiness for the last 28 days" : "";
+  const change = hasScope(caller, "program:propose") ? " If I want it, propose it with propose_program_change." : "";
+  return `Why am I stuck on ${liftNamed(lift)}?
+
+If that isn't a catalog id, find the lift with search_exercises. Read get_exercise_progress for it over 12 weeks, get_training_summary for last_28_days with volume_by "muscle"${recovery}.
+
+Name the likely causes the data supports, most likely first, with the numbers behind each, and say which ones the data can't rule out. Fewer than 3 sessions is not a trend. Then suggest one change.${change}`;
+}
+
+function contractOf(name: string): PromptContract {
+  const found = PROMPTS.find((prompt) => prompt.name === name);
+  if (found === undefined) {
+    throw new Error(`No prompt named ${name} in @topset/schema`);
+  }
+  return found;
+}
+
+/** Lift names for the why_stuck argument, as the lifter types. */
+function completeLift(value: string | undefined): string[] {
+  return value === undefined || value.trim() === ""
+    ? []
+    : searchCatalog({ query: value })
+        .slice(0, SUGGESTIONS)
+        .map((row) => row.name);
+}
+
+/** Marked once: completable() tags the schema itself, and the server is built per request. */
+const WHY_STUCK_ARGS = { lift: completable(WhyStuckArgs.lift, completeLift) };
+
+/** In contract order, so prompts/list matches the menu on the canvas. */
+export function registerPrompts(server: McpServer, caller: Caller): void {
+  const listed = (name: string) => {
+    const contract = contractOf(name);
+    const shown = contract.scopes.every((scope) => hasScope(caller, scope));
+    return { shown, config: { title: contract.title, description: contract.description } };
+  };
+  const register = (name: string, text: () => string) => {
+    const { shown, config } = listed(name);
+    if (shown) {
+      server.registerPrompt(name, config, () => message(text(), config.description));
+    }
+  };
+  const build = listed("build_program");
+  if (build.shown) {
+    server.registerPrompt("build_program", { ...build.config, argsSchema: BuildProgramArgs }, ({ focus }) =>
+      message(buildProgram(focus), build.config.description),
+    );
+  }
+  register("weekly_check_in", () => weeklyCheckIn(caller));
+  register("debrief", () => debrief(caller));
+  register("review_block", () => reviewBlock(caller));
+  const stuck = listed("why_stuck");
+  if (stuck.shown) {
+    server.registerPrompt("why_stuck", { ...stuck.config, argsSchema: WHY_STUCK_ARGS }, ({ lift }) =>
+      message(whyStuck(caller, lift), stuck.config.description),
+    );
+  }
+}
