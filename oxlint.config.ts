@@ -309,6 +309,21 @@ export default defineConfig({
     ...apiLayer("db", ["http", "mcp", "services"]),
     ...apiLayer("config", ["http", "mcp", "services", "db"]),
     {
+      // Product code reads its environment once, through config/, and reaches the network only through a
+      // client module per external service (RFC 0004, part 2). Tests, scripts and config/ are not product code.
+      files: ["apps/api/src/*.ts", "apps/api/src/{http,mcp,services,db}/**/*.ts", "packages/*/src/**/*.ts"],
+      rules: {
+        "node/no-process-env": "error",
+        "no-restricted-globals": [
+          "error",
+          {
+            name: "fetch",
+            message: "Call the network from one client module per external service, named as an override here.",
+          },
+        ],
+      },
+    },
+    {
       // Tests read JSON fixtures and name their shape; the fixture runners check that shape.
       files: ["**/test/**/*.ts"],
       rules: { "typescript/consistent-type-assertions": "off", "typescript/no-unsafe-type-assertion": "off" },

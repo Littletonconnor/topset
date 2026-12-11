@@ -32,3 +32,8 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
   const lines = result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
   throw new Error(`Invalid environment. See apps/api/.env.example.\n${lines.join("\n")}`);
 }
+
+/** The process's own environment, parsed. The one place product code reads process.env. */
+export function readEnv(): Env {
+  return parseEnv(process.env);
+}
