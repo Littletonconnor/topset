@@ -1,0 +1,21 @@
+{
+  "id": "cx_01JD4A2B4C6D8E0F2G4H6J8K0R",
+  "name": "Belt Squat",
+  "aliases": [],
+  "movement_pattern": "squat",
+  "primary_muscles": [
+    "quads"
+  ],
+  "secondary_muscles": [
+    "glutes"
+  ],
+  "equipment": [
+    "machine"
+  ],
+  "loading_type": "machine",
+  "mechanic": "compound",
+  "laterality": "bilateral",
+  "tracking": "weight_reps",
+  "icon": "squat",
+  "equipment_badge": "machine"
+}

@@ -7,7 +7,6 @@ import type { ProgramDay } from "@topset/schema/program.ts";
 import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
-import type { ProposalID } from "@topset/schema/ids.ts";
 import { proposals } from "../db/proposals.ts";
 import type { Write } from "./writes.ts";
 import { SYSTEM_ACTOR } from "./caller.ts";
@@ -19,6 +18,8 @@ import type { Failure } from "./failures.ts";
 import { getActiveProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
 import { appLink, insertProposal } from "./proposals.ts";
+import type { ProposalRow } from "./proposals.ts";
+import { overrideFromAdjustment } from "./sessionOverrides.ts";
 import { readContext } from "./readContext.ts";
 import { adjustmentItems } from "./sessionAdjust.ts";
 import { getSetup } from "./setup.ts";
@@ -91,21 +92,23 @@ function titleFor(day: ProgramDay, date: string, items: { from: string | null; t
 }
 
 /** Auto-accept: Topset accepts the draft for the lifter, who can still undo it. */
-async function acceptAtOnce(write: Write, draft: { id: ProposalID; title: string; reason: string }) {
+/** Auto-accept: the draft is accepted as it lands, and becomes that week's override. */
+async function acceptAtOnce(write: Write, draft: { row: ProposalRow; title: string; reason: string }) {
   const { tx, caller, now } = write;
+  const overrideId = await overrideFromAdjustment(write, draft.row, undefined);
   await tx
     .update(proposals)
     .set({ status: "accepted", decidedAt: now, decidedBy: SYSTEM_ACTOR, updatedAt: now })
-    .where(and(eq(proposals.athleteId, caller.athleteId), eq(proposals.id, draft.id)));
+    .where(and(eq(proposals.athleteId, caller.athleteId), eq(proposals.id, draft.row.id)));
   await recordChange(
     { tx, caller: { ...caller, actor: SYSTEM_ACTOR }, now },
     {
       action: "proposal.decided",
-      entity: { type: "proposal", id: draft.id },
+      entity: { type: "proposal", id: draft.row.id },
       summary: `Auto-accepted: ${draft.title}`,
       reason: draft.reason,
       before: { status: "pending" },
-      after: { status: "accepted" },
+      after: { status: "accepted", override_id: overrideId },
       undoable: true,
     },
   );
@@ -167,7 +170,7 @@ export async function proposeSessionAdjustment(deps: Deps, caller: Caller, input
       };
       const { row, changeId, warnings } = await insertProposal(write, draft);
       if (autoAccept) {
-        await acceptAtOnce(write, { id: row.id, title, reason: input.reason });
+        await acceptAtOnce(write, { row, title, reason: input.reason });
       }
       const name = context.athlete.display_name;
       return {

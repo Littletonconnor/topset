@@ -17,7 +17,7 @@ the AI's tools, so the two can never disagree.
   tests pin "today" (`SEED_NOW` is the week3 seed's Tuesday).
 - Every service function takes `(deps, caller, input)` and reads or writes
   only `caller.athleteId`'s rows. The owner of a written row comes from the
-  caller, never from the payload. `test/isolation.test.ts` proves it; extend
+  caller, never from the payload. `test/isolation*.test.ts` prove it; extend
   it with every new service.
 - Every table lives in the `topset` schema, has `athlete_id` first in its
   primary key, and calls `.enableRLS()` with no policies. Children point at

@@ -47,12 +47,12 @@ describe("AI writes", () => {
       throw new Error(drafted.error.message);
     }
     const id = ProposalID.parse(drafted.proposal.id);
-    expect(await acceptProposal(database.deps, ben, id)).toMatchObject({ error: { code: "not_found" } });
+    expect(await acceptProposal(database.deps, ben, { id })).toMatchObject({ error: { code: "not_found" } });
     const withdraw = { proposal_id: id, reason: "Not mine to withdraw" };
     expect(await withdrawProposal(database.deps, benAi, withdraw)).toMatchObject({ error: { code: "not_found" } });
     expect((await listProposals(database.deps, ben, { status: "all" })).map((p) => p.id)).not.toContain(id);
     const change = drafted.change_id ?? "";
-    expect(await undoChange(database.deps, ben, ChangeID.parse(change))).toMatchObject({
+    expect(await undoChange(database.deps, ben, { id: ChangeID.parse(change) })).toMatchObject({
       error: { code: "not_found" },
     });
     const changes = await listChanges(database.deps, benAi, ListChangesInput.parse({}));

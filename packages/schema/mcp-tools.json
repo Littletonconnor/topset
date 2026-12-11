@@ -3521,6 +3521,8 @@
                   "enum": [
                     "program.created",
                     "version.created",
+                    "program.ended",
+                    "override.added",
                     "proposal.created",
                     "proposal.decided",
                     "session.logged",
