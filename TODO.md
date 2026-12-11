@@ -324,6 +324,12 @@ case (`pnpm new:tool` does it).
 
 - [ ] 🤖 Log sets from the Watch.
 
+### Mutation testing
+
+- [ ] 🤖 RFC naming the mutation-testing tool for `packages/training`
+      (RFC 0005, part 6; Stryker runs with Vitest 5 if it skips its tsconfig
+      step and runs in place), then `pnpm mutate`.
+
 ### Type coverage
 
 - [ ] 🤖 Add `type-coverage` (RFC 0003, part 6) once it runs on TypeScript 7,
@@ -356,7 +362,7 @@ runs on Linux (11 Dec).
 - [x] 🤖 0004: `process.env` only in `config/`, no bare `fetch`, no kg in the
       generated contracts.
 - [x] 🤖 0005: tests shuffled with no retries, test counts can only go up,
-      every training fixture run, released fixtures parsed, `pnpm mutate`.
+      every training fixture run, released fixtures parsed.
 - [x] 🤖 0006: the route and tool sweep; the pull request template, and a
       check that each description says what changed.
 - [x] 🤖 0008: `perf-budgets.json`, each budget tied to its test, raised only
