@@ -2,6 +2,7 @@
 // 300 ms) for a lifter with years of history. Every summary and progress read
 // walks the whole history once, because a PR is judged against all of it, so
 // this seeds two years: about 400 sessions and 9,600 sets on top of week3.
+import { sql } from "drizzle-orm";
 import { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import type { Rpe } from "@topset/schema/primitives.ts";
 import { addDays } from "@topset/training/weeks.ts";
@@ -52,6 +53,9 @@ beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, { id: athleteId, name: "Sam" });
   await seedTwoYears();
+  // A live database's autovacuum analyzes after bulk writes. Without it the
+  // planner still thinks the tables are empty and picks plans no user would get.
+  await database.deps.db.execute(sql`analyze`);
 }, 120_000);
 
 afterAll(async () => database.drop());
