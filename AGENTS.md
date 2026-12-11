@@ -70,7 +70,7 @@ anything else (RFC 0002).
   Many findings fix themselves: `pnpm exec oxlint -c oxlint.config.ts --fix <file>`.
 - TypeScript files are named in camelCase after what they export, never
   `utils` or `helpers`. Topset's own lint rules live in `scripts/src/lint/`,
-  one file and one test per rule (RFC 0013).
+  one file and one test per rule (RFC 0014).
 - Pounds only, `load × reps @ RPE`, in anything a user reads.
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.

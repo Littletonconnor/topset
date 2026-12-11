@@ -1,4 +1,4 @@
-# RFC 0013: Architecture lint
+# RFC 0014: Architecture lint
 
 Status: Proposed.
 

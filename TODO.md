@@ -353,7 +353,7 @@ case (`pnpm new:tool` does it).
 ### Architecture lint
 
 The rest of the strict and stylistic rules, import boundaries per library,
-and Topset's own lint rules (RFC 0013, 11 Dec).
+and Topset's own lint rules (RFC 0014, 11 Dec).
 
 - [x] 🤖 225 → 396 named rules, all errors, with the code fixed to pass.
 - [x] 🤖 Each library used from one API folder; `packages/training/src`
