@@ -9,7 +9,8 @@ struct WidgetSnapshotStoreTests {
 
     private var snapshot: WidgetSnapshot {
         let lift = WidgetSnapshot.Lift(
-            id: "bench-press", name: "Bench Press", shortName: "Bench", e1rmLb: 247, changeLb: 12, history: [235, 247])
+            id: "barbell-bench-press", name: "Bench Press", shortName: "Bench", e1rmLb: 247, changeLb: 12,
+            history: [235, 247])
         return WidgetSnapshot(
             writtenAt: Date(timeIntervalSince1970: 1_796_000_000), next: nil,
             week: .init(

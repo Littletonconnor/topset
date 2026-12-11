@@ -9,7 +9,7 @@ struct WorkoutActivityAttributesTests {
 
     private func state(restEndsAt: Date?) -> WorkoutActivityAttributes.ContentState {
         .init(
-            name: "Push A", setsDone: 4, setsTotal: 15, next: "Bench 185 × 8", nextExerciseID: "bench-press",
+            name: "Push A", setsDone: 4, setsTotal: 15, next: "Bench 185 × 8", nextExerciseID: "barbell-bench-press",
             restEndsAt: restEndsAt, restSeconds: 150)
     }
 

@@ -20,7 +20,7 @@ struct WorkoutActivityTests {
     @Test("shows the next set, the count and the rest timer")
     func state() throws {
         let workout = log.start(name: "Push A")
-        let bench = try #require(Catalog.exercise("bench-press"))
+        let bench = try #require(Catalog.exercise("barbell-bench-press"))
         let entry = log.add(bench, to: workout, for: nil)
         let first = try #require(entry.orderedSets.first)
         log.log(first, via: .dock, restSeconds: 150)
@@ -28,8 +28,8 @@ struct WorkoutActivityTests {
         #expect(state.name == "Push A")
         #expect(state.setsDone == 1)
         #expect(state.setsTotal == entry.orderedSets.count)
-        #expect(state.next?.hasPrefix("Bench Press ") == true)
-        #expect(state.nextExerciseID == "bench-press")
+        #expect(state.next?.hasPrefix("Barbell Bench Press ") == true)
+        #expect(state.nextExerciseID == "barbell-bench-press")
         #expect(state.restSeconds == 150)
         #expect(state.restEndsAt != nil)
     }
@@ -37,7 +37,7 @@ struct WorkoutActivityTests {
     @Test("has nothing next once every set is logged")
     func allDone() throws {
         let workout = log.start(name: "Push A")
-        let entry = log.add(try #require(Catalog.exercise("bench-press")), to: workout, for: nil)
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
         for set in entry.orderedSets { log.log(set, via: .row, restSeconds: 0) }
         #expect(WorkoutActivity.state(of: workout).next == nil)
     }
