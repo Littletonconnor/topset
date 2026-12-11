@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Training
 
 extension WorkoutLog {
     /// Works an exercise's figures out again from every finished workout on

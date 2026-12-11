@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Training
 
 extension AthleteProfileRecord {
     /// What PUT /v1/me sends for the lifter on this phone. The contract needs a

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Training
 
 /// A lifter three weeks into training, for `pnpm ios:run --seed week3` and
 /// screenshots: set up, with an upper/lower split twice a week, every lift

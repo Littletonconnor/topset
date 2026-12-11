@@ -32,7 +32,7 @@ struct ImportStepScreen: View {
                 PrimerRow("Any CSV", detail: "One row per set: date, exercise, weight, reps", systemImage: "tablecells")
             } footer: {
                 if unreadable {
-                    Text("That file couldn't be opened. Try exporting it again.").foregroundStyle(Palette.danger)
+                    Text("That file couldn't be opened. Try exporting it again.").foregroundStyle(Palette.alert)
                 }
             }
         }
