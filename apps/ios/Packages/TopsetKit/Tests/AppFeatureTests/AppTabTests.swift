@@ -1,6 +1,6 @@
-@testable import AppFeature
-import Home
 import Testing
+
+@testable import AppFeature
 
 @Suite("AppTab")
 struct AppTabTests {
@@ -9,8 +9,8 @@ struct AppTabTests {
         #expect(AppTab.allCases.map(\.title) == ["Home", "Programs", "History", "You"])
     }
 
-    @Test("Home's set-up route opens the Programs tab")
-    func homeRoute() {
-        #expect(AppTab(HomeRoute.programs) == .programs)
+    @Test("every tab has a symbol")
+    func symbols() {
+        #expect(AppTab.allCases.allSatisfy { !$0.symbol.isEmpty })
     }
 }
