@@ -2,7 +2,7 @@
 // fixtures/invalid/<name>/*.json hold {why, input} and must fail. <name> is a
 // schema in NAMED_SCHEMAS, or tools/<tool>.input / tools/<tool>.output.
 // fixtures/released/<app version>/<name>/*.json are the payloads a shipped app
-// sends and reads; they are frozen and must keep parsing (RFC 0009, part 4).
+// sends and reads; they are frozen and must keep parsing.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";

@@ -1,4 +1,4 @@
-// Supabase's data API must return nothing (RFC 0010, part 3 and goal 2). It
+// Supabase's data API must return nothing. It
 // queries as the roles `anon` and `authenticated`. Here those roles are made
 // locally and given every grant, as if the `topset` schema had been exposed by
 // mistake; row-level security with no policies must still hide every row.

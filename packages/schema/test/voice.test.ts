@@ -1,5 +1,5 @@
 // Words an AI reads: every description and string in the generated contracts
-// is pounds only (RFC 0004, part 4). The MCP tool list and the OpenAPI document
+// is pounds only. The MCP tool list and the OpenAPI document
 // are what AI clients and the app see, so the check reads those.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";

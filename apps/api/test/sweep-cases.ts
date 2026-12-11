@@ -1,4 +1,4 @@
-// What the route and tool sweep calls (RFC 0006, part 3). Every endpoint the
+// What the route and tool sweep calls. Every endpoint the
 // app serves and every tool the MCP server lists needs an entry here, or the
 // sweep fails naming it. A case builds one request; work it needs first, such
 // as storing a session to delete, happens in `make` and is not timed.

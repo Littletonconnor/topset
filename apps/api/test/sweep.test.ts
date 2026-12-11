@@ -1,7 +1,7 @@
-// The route and tool sweep (RFC 0006, part 3): every endpoint and every MCP
+// The route and tool sweep: every endpoint and every MCP
 // tool, called over real HTTP against seeded Postgres. Each must answer in its
 // contract's shape, log no errors, refuse a caller without a token, and stay
-// within its latency budget in perf-budgets.json at p95 (RFC 0008).
+// within its latency budget in perf-budgets.json at p95.
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";

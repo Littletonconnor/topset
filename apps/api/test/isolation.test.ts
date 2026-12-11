@@ -1,4 +1,4 @@
-// One athlete can never read or write another's data (RFC 0010, goal 3). Ana
+// One athlete can never read or write another's data. Ana
 // and Ben are seeded identically, so they even share row ids; every read and
 // write below is made as one of them against the other's rows.
 import { sql } from "drizzle-orm";

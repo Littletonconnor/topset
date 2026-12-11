@@ -1,4 +1,4 @@
-// Serves the whole app on a free port, so tests call it over real HTTP (RFC 0005).
+// Serves the whole app on a free port, so tests call it over real HTTP.
 import type { AddressInfo } from "node:net";
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "../src/http/app.ts";

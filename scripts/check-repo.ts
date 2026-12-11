@@ -12,6 +12,7 @@ import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets } fro
 import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
 import { checkSharedFixtures } from "./src/shared-fixtures.ts";
+import { checkTestRfcLinks } from "./src/test-links.ts";
 import { RATCHETS_FILE, checkLintOverrides, countLintOverrides, parseRatchets, tightened } from "./src/ratchets.ts";
 import { openRepo } from "./src/repo-files.ts";
 import { parsePackageSwift } from "./src/swift-package.ts";
@@ -40,6 +41,7 @@ process.exitCode = report("check:repo", [
   ...checkTypeScriptImports(repo.files, repo.read),
   ...checkDisableComments(repo.files, repo.read),
   ...checkSharedFixtures(repo.files, repo.read),
+  ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkBudgetsTighten(mainBudgets, budgets),

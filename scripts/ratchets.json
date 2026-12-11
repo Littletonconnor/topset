@@ -3,7 +3,7 @@
   "tests": {
     "@topset/api": 45,
     "@topset/schema": 65,
-    "@topset/scripts": 47,
+    "@topset/scripts": 49,
     "@topset/training": 136
   }
 }
