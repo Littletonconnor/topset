@@ -89,7 +89,10 @@ function blockBody(view: ReportView, locale: string): Html {
   </div>`;
 }
 
-function action(view: ReportView): Html | null {
+/** Shown in place of the button when the chat app would not open the link. */
+export const LINK_BLOCKED = "This chat can’t open Topset. Find the report in the app under Program › Reports.";
+
+function action(view: ReportView, linkBlocked: boolean): Html | null {
   const { proposal } = view.figures;
   if (proposal === null && view.app_link === null) return null;
   const text =
@@ -98,10 +101,12 @@ function action(view: ReportView): Html | null {
           <div class="action-title">See this report in the app</div>`
       : html`<div class="meta">${proposal.context}</div>
           <div class="action-title">${proposal.title}</div>`;
-  const button =
-    view.app_link === null
-      ? null
+  let button: Html | null = null;
+  if (view.app_link !== null) {
+    button = linkBlocked
+      ? html`<p class="meta link-blocked" role="status">${LINK_BLOCKED}</p>`
       : html`<button class="open" type="button" data-open="${view.app_link}">Open in Topset</button>`;
+  }
   return html`<div class="action">
     <div class="action-text">${text}</div>
     ${button}
@@ -117,12 +122,13 @@ function footer(view: ReportView): Html {
   </footer>`;
 }
 
-export function renderReport(view: ReportView, locale: string): Html {
+/** linkBlocked: the host refused to open app_link, so say where the report is instead. */
+export function renderReport(view: ReportView, locale: string, linkBlocked = false): Html {
   const body = view.report.kind === "block" ? blockBody(view, locale) : weeklyBody(view, locale);
   return html`<article class="report" aria-label="${`Topset ${KIND_WORDS[view.report.kind]}: ${view.report.title}`}">
     ${header(view, locale)}
     <div class="tiles">${view.figures.tiles.map((entry) => tile(entry))}</div>
-    ${body} ${action(view)} ${footer(view)}
+    ${body} ${action(view, linkBlocked)} ${footer(view)}
   </article>`;
 }
 

@@ -38,9 +38,13 @@ describe("Bridge", () => {
     });
     host.send({
       id: 1,
-      result: { protocolVersion: PROTOCOL_VERSION, hostContext: { theme: "dark", locale: "en-GB", platform: "web" } },
+      result: {
+        protocolVersion: PROTOCOL_VERSION,
+        hostCapabilities: { openLinks: {} },
+        hostContext: { theme: "dark", locale: "en-GB", platform: "web" },
+      },
     });
-    await expect(connected).resolves.toEqual({ theme: "dark", locale: "en-GB" });
+    await expect(connected).resolves.toEqual({ context: { theme: "dark", locale: "en-GB" }, canOpenLinks: true });
     expect(host.sent[1]).toEqual({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
   });
 
@@ -78,5 +82,14 @@ describe("Bridge", () => {
     const host = fakeHost();
     host.send({ jsonrpc: "1.0", method: "ui/notifications/tool-result", params: {} });
     expect(host.seen.results).toEqual([]);
+  });
+});
+
+describe("Bridge capabilities", () => {
+  it("reports a host that cannot open links", async () => {
+    const host = fakeHost();
+    const connected = host.bridge.connect();
+    host.send({ id: 1, result: { protocolVersion: PROTOCOL_VERSION, hostCapabilities: {}, hostContext: {} } });
+    await expect(connected).resolves.toEqual({ context: {}, canOpenLinks: false });
   });
 });

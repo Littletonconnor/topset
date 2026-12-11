@@ -661,3 +661,8 @@ p {
     transform: none;
   }
 }
+
+.link-blocked {
+  flex: 0 1 260px;
+  text-align: right;
+}

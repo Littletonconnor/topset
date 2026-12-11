@@ -52,15 +52,20 @@ export class Bridge {
     port.listen((data) => this.receive(data));
   }
 
-  /** The handshake: ui/initialize, then ui/notifications/initialized. Returns the host's context. */
-  async connect(): Promise<Partial<HostContext>> {
+  /** The handshake: ui/initialize, then ui/notifications/initialized. Returns what the host told us. */
+  async connect(): Promise<{ context: Partial<HostContext>; canOpenLinks: boolean }> {
     const result = await this.request("ui/initialize", {
       appInfo: APP_INFO,
       appCapabilities: { availableDisplayModes: ["inline"] },
       protocolVersion: PROTOCOL_VERSION,
     });
     this.notify("ui/notifications/initialized", {});
-    return isRecord(result) ? readHostContext(result["hostContext"]) : {};
+    if (!isRecord(result)) return { context: {}, canOpenLinks: false };
+    const capabilities = result["hostCapabilities"];
+    return {
+      context: readHostContext(result["hostContext"]),
+      canOpenLinks: isRecord(capabilities) && isRecord(capabilities["openLinks"]),
+    };
   }
 
   async openLink(url: string): Promise<void> {

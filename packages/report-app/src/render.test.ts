@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ReportView } from "./figures.ts";
-import { renderReport } from "./render.ts";
+import { LINK_BLOCKED, renderReport } from "./render.ts";
 
 function fixture(name: string): ReportView {
   return ReportView.parse(JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), "utf8")));
@@ -33,6 +33,12 @@ describe("renderReport, weekly", () => {
     expect(out.match(/<button/g)).toHaveLength(1);
     expect(out).toContain('data-open="topset://reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H"');
     expect(out).toContain("Proposed change · version 4 → 5 · waiting for Connor");
+  });
+
+  it("says where to find the report when the chat will not open the app", () => {
+    const blocked = renderReport(weekly, "en-US", true).value;
+    expect(blocked).not.toContain("<button");
+    expect(blocked).toContain(LINK_BLOCKED);
   });
 
   it("escapes text that came from outside", () => {

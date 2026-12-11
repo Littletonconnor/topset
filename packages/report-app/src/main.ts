@@ -13,6 +13,7 @@ config({ jitless: true });
 const root = document.getElementById("report") ?? document.body;
 const context: HostContext = { theme: null, locale: null };
 let markup: () => Html = renderPending;
+let linkBlocked = false;
 
 function locale(): string {
   return context.locale ?? navigator.language;
@@ -39,7 +40,7 @@ function showResult(result: Record<string, unknown>): void {
   } else {
     const parsed = ReportView.safeParse(result["structuredContent"]);
     markup = parsed.success
-      ? () => renderReport(parsed.data, locale())
+      ? () => renderReport(parsed.data, locale(), linkBlocked)
       : () => renderNotice("This report can’t be drawn here.", "The numbers are in the reply above.");
   }
   draw();
@@ -90,12 +91,19 @@ function reportSize(): void {
   }).observe(document.documentElement);
 }
 
+/** The host refused or cannot open links: replace the button with where to find the report. */
+function blockLinks(): void {
+  linkBlocked = true;
+  draw();
+}
+
 root.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target.closest("[data-open]") : null;
   const url = target?.getAttribute("data-open");
   if (url === null || url === undefined) return;
   bridge.openLink(url).catch((error: unknown) => {
     bridge.notify("notifications/message", { level: "warning", data: `Could not open ${url}: ${String(error)}` });
+    blockLinks();
   });
 });
 
@@ -104,7 +112,10 @@ draw();
 reportSize();
 bridge
   .connect()
-  .then(mergeContext)
+  .then(({ context: update, canOpenLinks }) => {
+    linkBlocked = !canOpenLinks;
+    return mergeContext(update);
+  })
   .catch((error: unknown) => {
     bridge.notify("notifications/message", { level: "error", data: `Handshake failed: ${String(error)}` });
   });
