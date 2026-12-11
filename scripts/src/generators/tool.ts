@@ -1,0 +1,74 @@
+// pnpm new:tool <name>: wires one MCP tool from @topset/schema's TOOLS into the
+// API (RFC 0002, part 6): a thin handler in mcp/, its service function, the
+// handler's entry in mcp/handlers.ts, and a case in the route and tool sweep.
+import { camel, kebab, pascal, type Plan } from "./scaffold.ts";
+
+const API = "apps/api/";
+export const SCHEMA_TOOLS = "packages/schema/src/mcp/tools.ts";
+export const HANDLERS = `${API}src/mcp/handlers.ts`;
+export const SWEEP_CASES = `${API}test/sweep-cases.ts`;
+
+/** The schema module that exports `<Pascal>Input`, as an import path from @topset/schema. */
+function schemaModule(name: string, sources: Readonly<Record<string, string>>): string {
+  const found = Object.entries(sources).find(([, text]) => text.includes(`export const ${pascal(name)}Input =`));
+  if (found === undefined) throw new Error(`No file in packages/schema/src/mcp/ exports ${pascal(name)}Input.`);
+  return `@topset/schema/mcp/${found[0].split("/").at(-1) ?? ""}`;
+}
+
+function handlerFile(name: string, module: string): string {
+  const [Name, fn] = [pascal(name), camel(name)];
+  return `// MCP tool ${name}. Thin: parse the input, call the service, return its output.
+import { ${Name}Input } from "${module}";
+import type { Caller, Deps } from "../services/caller.ts";
+import { ${fn} } from "../services/${kebab(name)}.ts";
+
+export async function ${fn}Tool(deps: Deps, caller: Caller, input: unknown) {
+  return ${fn}(deps, caller, ${Name}Input.parse(input));
+}
+`;
+}
+
+function serviceFile(name: string, module: string): string {
+  const [Name, fn] = [pascal(name), camel(name)];
+  return `// The service behind MCP tool ${name}. Reads or writes only caller.athleteId's rows.
+import type { ${Name}Input, ${Name}Output } from "${module}";
+import type { z } from "zod";
+import type { Caller, Deps } from "./caller.ts";
+
+export async function ${fn}(
+  _deps: Deps,
+  _caller: Caller,
+  _input: z.infer<typeof ${Name}Input>,
+): Promise<z.infer<typeof ${Name}Output>> {
+  throw new Error("${name} is not built yet: return the contract's output for the caller's own rows.");
+}
+`;
+}
+
+export function planTool(name: string, sources: Readonly<Record<string, string>>, toolsSource: string): Plan {
+  if (!toolsSource.includes(`name: "${name}"`)) {
+    throw new Error(`${name} is not in ${SCHEMA_TOOLS}. Add its contract to @topset/schema first.`);
+  }
+  const module = schemaModule(name, sources);
+  const fn = camel(name);
+  return {
+    files: [
+      { path: `${API}src/mcp/${kebab(name)}.ts`, content: handlerFile(name, module) },
+      { path: `${API}src/services/${kebab(name)}.ts`, content: serviceFile(name, module) },
+    ],
+    edits: [
+      { path: HANDLERS, afterImports: true, text: `import { ${fn}Tool } from "./${kebab(name)}.ts";` },
+      { path: HANDLERS, before: "// pnpm new:tool adds each tool above this line.", text: `  ${name}: ${fn}Tool,` },
+      {
+        path: SWEEP_CASES,
+        before: "// pnpm new:tool adds a case above this line.",
+        text: `  ${name}: { arguments: () => ({}) },`,
+      },
+    ],
+    next: [
+      `Build ${fn} in ${API}src/services/${kebab(name)}.ts; the sweep fails until it answers.`,
+      `Give the sweep case in ${SWEEP_CASES} arguments that exercise the tool.`,
+      `Add ${fn} to ${API}test/isolation.test.ts: one athlete never reads or writes another's rows.`,
+    ],
+  };
+}

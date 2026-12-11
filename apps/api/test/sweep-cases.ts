@@ -121,4 +121,6 @@ export interface ToolCase {
 }
 
 /** One entry per MCP tool, added with the tool. */
-export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {};
+export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
+  // pnpm new:tool adds a case above this line.
+};

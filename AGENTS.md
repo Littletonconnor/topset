@@ -13,13 +13,18 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 - `pnpm check <file>`: after each edit. Format, lint, types and the tests
   related to that file, in the package that owns it.
 - `pnpm verify`: before you finish. Format check, `pnpm check:repo`, then
-  every package's typecheck, lint, generated-file check and tests.
+  every package's typecheck, lint, generated-file check and tests, then
+  `pnpm check:tests`. Commit `scripts/ratchets.json` when verify changes it.
 - `pnpm gen`: after changing a Zod schema. Rewrites the generated files.
 - `pnpm format`: oxfmt over the whole repo (120 columns).
 - `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
   the API on port 8787. API tests need that Postgres running.
-- `pnpm check:repo`: file placement, layer imports, disable comments and these
-  instruction files. `pnpm check:agents` runs only the last.
+- `pnpm new:tool <name>`, `pnpm new:entity <Name> <prefix>`,
+  `pnpm new:migration <slug>`, `pnpm new:rfc <slug>`: start new code from
+  these, never by copying a file. Each prints what to do next.
+- `pnpm check:repo`: file placement, layer imports, disable comments, pinned
+  versions, shared fixtures, perf budgets, the lint-override ratchet and
+  these instruction files. `pnpm check:agents` runs only the last.
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
   print a skip line.
 
@@ -49,6 +54,10 @@ anything else (RFC 0002).
 
 ## Rules
 
+- Every pull request description opens with `## What this changes`: in plain
+  words, what can be done now that could not before, and what Connor has to
+  do. A check fails without it; `.github/pull_request_template.md` has the
+  rest.
 - When a test fails, fix the code. Change a test only when the intended
   behaviour changed, and say so in the commit, because a test edited to pass
   hides the bug it found.

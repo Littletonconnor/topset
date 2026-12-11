@@ -17,6 +17,8 @@ the AI's tools, so the two can never disagree.
   primary key, and calls `.enableRLS()` with no policies. Children point at
   their parent through `(athlete_id, id)`.
 - Parse every input with `@topset/schema` before it reaches a service.
+- Start an MCP tool with `pnpm new:tool <name>` and a stored entity with
+  `pnpm new:entity <Name> <prefix>`, from the repo root.
 - A new route or MCP tool gets a case in `test/sweep-cases.ts` in the same
   change. The sweep calls it over HTTP, parses the reply with its schema and
   holds it to its budget in `perf-budgets.json`; it fails on anything missing.
