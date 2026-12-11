@@ -11,7 +11,11 @@ import Training
 @MainActor
 @Observable
 final class PlanDraft {
-    var plan: ProgramSpec
+    /// Each edit recomputes the derived values below once, so screens read
+    /// stored values instead of diffing the plan on every render.
+    var plan: ProgramSpec {
+        didSet { refresh() }
+    }
     /// The plan as it was before editing; nil while building a new one.
     let original: ProgramSpec?
     /// The first week an edit applies to.
@@ -32,6 +36,9 @@ final class PlanDraft {
         self.fromWeek = fromWeek
         self.experience = experience
         self.startingLoad = startingLoad
+        let before = PlanVolume.weekly(original?.days ?? [], exercise: Self.input)
+        volumeBefore = Dictionary(before.map { ($0.group, $0.sets) }, uniquingKeysWith: { first, _ in first })
+        refresh()
     }
 
     /// An empty plan for the builder: four days, double progression, a deload in week 6.
@@ -49,9 +56,42 @@ final class PlanDraft {
     }
 
     /// What changed since editing began, as the review lists it.
-    var changes: [DiffItem] {
-        guard let original else { return [] }
-        return PlanDiff.items(from: original, to: plan, exerciseName: Catalog.name)
+    private(set) var changes: [DiffItem] = []
+    /// The same changes by where they happen, in the order they first appear.
+    private(set) var changeGroups: [ChangeGroup] = []
+    /// Hard sets per muscle per week in the plan as it stands.
+    private(set) var volume: [PlanVolume.Row] = []
+    /// Weekly sets per muscle before editing began; empty while building.
+    @ObservationIgnored let volumeBefore: [MuscleGroup: Double]
+
+    struct ChangeGroup: Equatable {
+        let location: String
+        var items: [DiffItem]
+    }
+
+    /// Only the muscles whose weekly sets moved since editing began.
+    private(set) var volumeChanges: [PlanVolume.Row] = []
+
+    private static func input(_ exerciseID: String) -> ExerciseInput? {
+        Catalog.exercise(exerciseID)?.input
+    }
+
+    private func refresh() {
+        volume = PlanVolume.weekly(plan.days, exercise: Self.input)
+        volumeChanges = volume.filter { volumeBefore[$0.group] != $0.sets }
+        guard let original else { return }
+        changes = PlanDiff.items(from: original, to: plan, exerciseName: Catalog.name)
+        var groups: [ChangeGroup] = []
+        for item in changes {
+            if groups.last?.location == item.location {
+                groups[groups.count - 1].items.append(item)
+            } else if let index = groups.firstIndex(where: { $0.location == item.location }) {
+                groups[index].items.append(item)
+            } else {
+                groups.append(ChangeGroup(location: item.location, items: [item]))
+            }
+        }
+        changeGroups = groups
     }
 
     /// Every day has an exercise and the program has a name: it can be saved.

@@ -67,6 +67,31 @@ struct PlanDraftTests {
         #expect(draft.changes.count == 1)
     }
 
+    @Test("each edit regroups the changes by place and moves only the muscles it touched")
+    func derived() throws {
+        let plan = ProgramSpec(
+            name: "Push", goal: "muscle", weeks: 8,
+            days: [
+                ProgramDay(
+                    dayKey: "push-a", name: "Push A", weekday: .wed,
+                    prescriptions: [
+                        Prescription(
+                            slotKey: "push-a.1", exerciseID: "barbell-bench-press", sets: 3,
+                            reps: WireRange(min: 6, max: 8), target: .load(lb: 185)),
+                    ])
+            ])
+        let draft = PlanDraft(plan: plan, original: plan, experience: .intermediate, startingLoad: { _ in nil })
+        #expect(draft.changeGroups.isEmpty)
+        #expect(draft.volumeChanges.isEmpty)
+        #expect(!draft.volume.isEmpty)
+        var bench = try #require(draft.plan.days.first?.prescriptions.first)
+        bench.sets = 5
+        draft.update(bench)
+        #expect(draft.changeGroups.map(\.location) == ["Push A"])
+        #expect(draft.volumeChanges.contains { $0.group == .chest && $0.sets == 5 })
+        #expect(draft.volumeBefore[.chest] == 3)
+    }
+
     @Test("a superset pairs an exercise with the next one, and splits again")
     func superset() throws {
         let draft = blank()

@@ -24,9 +24,9 @@ struct WeekPlanScreen: View {
             } footer: {
                 Text(verbatim: "\(dayCount). Tap one to choose its exercises.")
             }
-            if !volume.isEmpty {
+            if !draft.volume.isEmpty {
                 Section {
-                    VolumeBars(rows: volume)
+                    VolumeBars(rows: draft.volume)
                         .listRowBackground(Palette.surface1)
                 } header: {
                     Text("Sets per muscle, per week")
@@ -51,10 +51,6 @@ struct WeekPlanScreen: View {
     private var dayCount: String {
         let names = ["", "One day", "Two days", "Three days", "Four days", "Five days", "Six days", "Seven days"]
         return names[min(draft.plan.days.count, 7)]
-    }
-
-    private var volume: [PlanVolume.Row] {
-        PlanVolume.weekly(draft.plan.days) { Catalog.exercise($0)?.input }
     }
 }
 

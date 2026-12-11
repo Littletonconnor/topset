@@ -24,7 +24,7 @@ struct ReviewChangesScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
-            ForEach(groups, id: \.location) { group in
+            ForEach(draft.changeGroups, id: \.location) { group in
                 Section {
                     ForEach(Array(group.items.enumerated()), id: \.offset) { _, item in
                         DiffItemRow(item: item).listRowBackground(Palette.surface1)
@@ -33,9 +33,9 @@ struct ReviewChangesScreen: View {
                     Text(verbatim: group.location)
                 }
             }
-            if !volumeChanges.isEmpty {
+            if !draft.volumeChanges.isEmpty {
                 Section("Sets per muscle, per week") {
-                    VolumeBars(rows: volumeChanges, before: before).listRowBackground(Palette.surface1)
+                    VolumeBars(rows: draft.volumeChanges, before: draft.volumeBefore).listRowBackground(Palette.surface1)
                 }
             }
         }
@@ -49,31 +49,6 @@ struct ReviewChangesScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
-    }
-
-    /// Changes by where they happen, in the order they first appear.
-    private var groups: [(location: String, items: [DiffItem])] {
-        var groups: [(location: String, items: [DiffItem])] = []
-        for item in draft.changes {
-            if let index = groups.firstIndex(where: { $0.location == item.location }) {
-                groups[index].items.append(item)
-            } else {
-                groups.append((item.location, [item]))
-            }
-        }
-        return groups
-    }
-
-    private var before: [MuscleGroup: Double] {
-        let rows = PlanVolume.weekly(draft.original?.days ?? []) { Catalog.exercise($0)?.input }
-        return Dictionary(rows.map { ($0.group, $0.sets) }, uniquingKeysWith: { first, _ in first })
-    }
-
-    /// Only the groups whose weekly sets moved.
-    private var volumeChanges: [PlanVolume.Row] {
-        let earlier = before
-        return PlanVolume.weekly(draft.plan.days) { Catalog.exercise($0)?.input }
-            .filter { earlier[$0.group] != $0.sets }
     }
 }
 
