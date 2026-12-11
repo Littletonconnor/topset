@@ -353,7 +353,7 @@ case (`pnpm new:tool` does it).
 ### Architecture lint
 
 The rest of the strict and stylistic rules, import boundaries per library,
-and Topset's own lint rules (RFC 0014, 11 Dec).
+and Topset's own lint rules (RFC 0004, 11 Dec).
 
 - [x] 🤖 225 → 396 named rules, all errors, with the code fixed to pass.
 - [x] 🤖 Each library used from one API folder; `packages/training/src`
@@ -408,8 +408,8 @@ See [RFC 0012](rfc/0012-api-stack.md).
 
 ### RFCs 0001 to 0009
 
-- [x] 🤖 `rfc/AGENTS.md` with the patternbook process and template.
-- [x] 🤖 Port the seven patternbook RFCs, rewritten for Swift and TypeScript.
+- [x] 🤖 `rfc/AGENTS.md` with the RFC process and template.
+- [x] 🤖 Write RFCs 0001 to 0007 for Swift and TypeScript.
 - [x] 🤖 0008 Instant (budgets and rules) and 0009 Monorepo and codegen.
 - [x] 🙋 Agree RFCs 0001 to 0009 (all accepted, 11 Dec).
 
