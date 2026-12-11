@@ -7,6 +7,7 @@ public enum SetupStep: String, Codable, CaseIterable, Sendable {
     case health
     case notifications
     case connectAI = "connect_ai"
+    case importHistory = "import"
     case firstProgram = "first_program"
 
     public static let first = SetupStep.week

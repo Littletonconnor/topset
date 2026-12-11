@@ -109,6 +109,8 @@ public struct OnboardingFlow: View {
             NotificationsPrimerScreen(athlete: athlete, request: permissions.requestNotifications, onDone: next)
         case .connectAI:
             ConnectAIScreen(onChoose: { path.append(.connect($0)) }, onLater: next)
+        case .importHistory:
+            ImportStepScreen(secondary: "Not now", onDone: next)
         case .firstProgram:
             FirstProgramScreen { result in
                 onFinished(result)

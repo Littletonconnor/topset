@@ -153,31 +153,6 @@ public struct Profile {
         save()
     }
 
-    // MARK: AI connections
-
-    /// Connected AI apps, oldest first; disconnected ones are left out.
-    public func connections() -> [AIConnection] {
-        let descriptor = FetchDescriptor<AIConnection>(
-            predicate: #Predicate { $0.revokedAt == nil },
-            sortBy: [SortDescriptor(\.connectedAt)]
-        )
-        return (try? context.fetch(descriptor)) ?? []
-    }
-
-    /// Records the answer to the one-time auto-accept offer.
-    public func answerAutoAcceptOffer(_ accept: Bool, for connection: AIConnection) {
-        connection.autoAcceptSessionTweaks = accept
-        connection.offeredAutoAccept = true
-        save()
-    }
-
-    /// Disconnects an AI. What it did stays attributed to it.
-    public func disconnect(_ connection: AIConnection, at date: Date = .now) {
-        connection.revokedAt = date
-        connection.autoAcceptSessionTweaks = false
-        save()
-    }
-
     // MARK: Account
 
     /// Deletes everything on this phone: workouts, programs, connections and the
@@ -187,7 +162,8 @@ public struct Profile {
         for model in TopsetSchemaV1.models {
             deleteAll(model)
         }
-        save()
+        // Not through save(): deleting this phone's copy is not a change to send.
+        commit()
     }
 
     private func deleteAll<Model: PersistentModel>(_ type: Model.Type) {
@@ -195,7 +171,33 @@ public struct Profile {
         for row in rows { context.delete(row) }
     }
 
+    /// Saves, and queues what changed for the server: the profile, settings
+    /// and gyms whole, a connection's switches, and Disconnect.
     public func save() {
+        enqueueChanges()
+        commit()
+    }
+
+    func enqueueChanges() {
+        let written = context.insertedModelsArray + context.changedModelsArray
+        let deleted = context.deletedModelsArray
+        for model in written {
+            switch model {
+            case let athlete as Athlete: Outbox.enqueue(.putProfile, recordID: athlete.id, in: context)
+            case let preferences as Preferences: Outbox.enqueue(.putSettings, recordID: preferences.id, in: context)
+            case let gym as Gym: Outbox.enqueue(.putGym, recordID: gym.id, in: context)
+            case let connection as AIConnection:
+                let kind: OutboxEntry.Kind = connection.isActive ? .putConnection : .deleteConnection
+                Outbox.enqueue(kind, recordID: connection.id, in: context)
+            default: continue
+            }
+        }
+        for case let gym as Gym in deleted {
+            Outbox.enqueue(.deleteGym, recordID: gym.id, in: context)
+        }
+    }
+
+    private func commit() {
         do {
             try context.save()
         } catch {

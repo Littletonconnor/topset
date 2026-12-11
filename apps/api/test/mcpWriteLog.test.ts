@@ -6,7 +6,9 @@ import * as log from "@topset/schema/mcp/writeLog.ts";
 import { ProposeSessionAdjustmentOutput } from "@topset/schema/mcp/writeProgram.ts";
 import { ReportView } from "@topset/report-app/figures.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { userCaller } from "../src/services/caller.ts";
 import type { Caller } from "../src/services/caller.ts";
+import { savedReports } from "../src/services/savedReports.ts";
 import { WRITES_PER_MINUTE } from "../src/services/rateLimits.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
@@ -132,6 +134,13 @@ describe("save_report and list_reports", () => {
     expect(figures.weeks).toBeNull();
     const listed = okOf(await mcp.call("list_reports", {}), ListReportsOutput);
     expect(listed.reports.map((report) => report.id)).toContain(out.report.id);
+    // The phone reads the same report whole, under its note's id, and only what is newer next time.
+    const lifter = userCaller(athleteId);
+    const saved = (await savedReports(database.deps, lifter, null)).find((entry) => entry.report_id === out.report.id);
+    expect(saved).toMatchObject({ id: out.note_id, author: "Claude", kind: "weekly" });
+    expect(saved?.sections.headline).toBe(REPORT.headline);
+    const later = await savedReports(database.deps, lifter, new Date(saved?.created_at ?? 0));
+    expect(later.map((entry) => entry.report_id)).not.toContain(out.report.id);
   });
 
   it("only shows the report when the lifter turned off saving for this AI", async () => {

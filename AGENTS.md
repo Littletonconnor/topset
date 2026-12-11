@@ -25,13 +25,17 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 - `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
   the API on port 8787. API tests need that Postgres running.
 - `pnpm new:tool <name>`, `pnpm new:entity <Name> <prefix>`,
-  `pnpm new:migration <slug>`, `pnpm new:rfc <slug>`: start new code from
-  these, never by copying a file. Each prints what to do next.
+  `pnpm new:migration <slug>`, `pnpm new:rfc <slug>`, `pnpm new:feature <Name>`:
+  start new code from these, never by copying a file. Each prints what to do
+  next. `pnpm promote <path> <Target>` moves a Swift file and its test to the
+  target a second user needs it in.
 - `pnpm check:repo`: file placement, layer imports, disable comments, pinned
   versions, shared fixtures, perf budgets, the lint-override ratchet and
   these instruction files. `pnpm check:agents` runs only the last.
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
-  print a skip line.
+  print a skip line. `pnpm ios:run --seed week3` opens the app in the
+  Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.
+  `.mcp.json` gives agents MobileBuildMCP to drive the Simulator.
 
 ## Done
 

@@ -20,6 +20,7 @@ export interface ConnectOptions {
   readonly scopes?: readonly Scope[];
   readonly autoAccept?: "off" | "session_adjustments";
   readonly saveReports?: boolean;
+  readonly sharesHealth?: boolean;
 }
 
 export async function connectAi(deps: Deps, athleteId: AthleteID, options: ConnectOptions = {}): Promise<Caller> {
@@ -36,6 +37,7 @@ export async function connectAi(deps: Deps, athleteId: AthleteID, options: Conne
     scopes: [...(options.scopes ?? ALL_SCOPES)],
     autoAccept: options.autoAccept ?? "off",
     saveReports: options.saveReports ?? true,
+    sharesHealth: options.sharesHealth ?? true,
   });
   const caller = await connectionCaller(deps, lifter, id);
   if (caller === null) {

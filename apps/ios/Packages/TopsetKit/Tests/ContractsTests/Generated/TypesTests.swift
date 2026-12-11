@@ -12,14 +12,18 @@ struct TypesTests {
     /// entry here fails the coverage test below.
     static let types: [String: any (Decodable & Sendable).Type] = [
         "Athlete": Components.Schemas.Athlete.self,
+        "AthleteProfile": Components.Schemas.AthleteProfile.self,
+        "ConnectionPreferences": Components.Schemas.ConnectionPreferences.self,
         "CustomExerciseSpec": Components.Schemas.CustomExerciseSpec.self,
         "Gym": Components.Schemas.Gym.self,
+        "GymSpec": Components.Schemas.GymSpec.self,
         "ProgramUpload": Components.Schemas.ProgramUpload.self,
         "ProgramVersion": Components.Schemas.ProgramVersion.self,
         "Proposal": Components.Schemas.Proposal.self,
         "ProposalAcceptance": Components.Schemas.ProposalAcceptance.self,
         "Session": Components.Schemas.Session.self,
         "SessionOverride": Components.Schemas.SessionOverride.self,
+        "SettingsSpec": Components.Schemas.SettingsSpec.self,
     ]
 
     struct Fixture: CustomTestStringConvertible, Sendable {

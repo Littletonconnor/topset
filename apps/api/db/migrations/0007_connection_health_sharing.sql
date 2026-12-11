@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."ai_connections" ADD COLUMN "shares_health" boolean DEFAULT true NOT NULL;

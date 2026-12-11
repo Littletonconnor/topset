@@ -19,3 +19,8 @@ test("adds a line above an anchor, after the imports, or at the end", () => {
   expect(applyEdit("a\n\n", { path: "f.ts", atEnd: true, text: "b" })).toBe("a\nb\n");
   expect(() => applyEdit(source, { path: "f.ts", before: "// gone", text: "" })).toThrow('no line "// gone"');
 });
+
+test("replaces text that appears exactly once", () => {
+  expect(applyEdit("const A = [1];", { path: "f.ts", replace: "= [", text: "= [0, " })).toBe("const A = [0, 1];");
+  expect(() => applyEdit("a a", { path: "f.ts", replace: "a", text: "b" })).toThrow("exactly once");
+});

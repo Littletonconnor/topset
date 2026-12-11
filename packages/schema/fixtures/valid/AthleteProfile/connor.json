@@ -1,0 +1,21 @@
+{
+  "display_name": "Connor",
+  "tz": "America/Chicago",
+  "experience": "intermediate",
+  "goal": "muscle",
+  "goal_note": "Bench 275 and bigger shoulders by summer",
+  "schedule": {
+    "days": ["mon", "wed", "thu", "sat"],
+    "session_minutes": 60
+  },
+  "constraints": [
+    {
+      "area": "left shoulder",
+      "note": "No behind-the-neck work or heavy overhead barbell pressing",
+      "since": "2026-08-01"
+    }
+  ],
+  "bodyweight_lb": 182,
+  "birth_year": null,
+  "sex": null
+}

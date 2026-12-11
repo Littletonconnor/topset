@@ -22,6 +22,8 @@ export const aiConnections = topset
         .default("off"),
       /** "Save check-ins in Topset": off shows reports in the chat only. */
       saveReports: boolean("save_reports").notNull().default(true),
+      /** "Share health data": off hides readiness, sleep and HRV even when health:read was granted. */
+      sharesHealth: boolean("shares_health").notNull().default(true),
       lastUsedAt: instant("last_used_at"),
       /** The read limit's token bucket: reads left when it was last topped up, and when. null: never read, so full. */
       readTokens: doublePrecision("read_tokens").notNull().default(0),

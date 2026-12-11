@@ -6,6 +6,7 @@ const TOP_FOLDERS = new Set(["apps", "packages", "rfc", "scripts", ".github"]);
 const TOP_FILES = new Set([
   ".gitattributes",
   ".gitignore",
+  ".mcp.json",
   ".nvmrc",
   ".oxfmtrc.json",
   ".swift-format",

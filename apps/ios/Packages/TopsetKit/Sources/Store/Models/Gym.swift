@@ -3,31 +3,11 @@ import Foundation
 import SwiftData
 import Training
 
-/// Somewhere the lifter trains, and what it can load. Suggested weights snap
-/// to the default gym, and the plate hint uses its bar and plates. Mirrors
-/// `Gym` in packages/schema/src/athlete.ts.
-@Model
-public final class Gym {
-    /// "gym_" and a ULID.
-    @Attribute(.unique) public var id: String
-    public var athlete: Athlete?
-    public var name: String
-    /// Exactly one per athlete.
-    public var isDefault: Bool
-    public var barLb: Double
-    /// Plate sizes owned in pairs, largest first.
-    public var platesLb: [Double]
-    public var dumbbellMinLb: Double
-    public var dumbbellMaxLb: Double
-    public var dumbbellStepLb: Double
-    /// Smallest stack jump; also used for cables.
-    public var machineStepLb: Double
-    /// Equipment ids from the schema's vocabulary: "barbell", "squat_rack".
-    var equipmentRaw: [String]
-    public var createdAt: Date
-
-    public init(name: String, kind: GymType, isDefault: Bool, at date: Date = .now) {
-        id = GymID().rawValue
+/// The typed side of the generated `Gym`: what the screens and plate math read.
+extension Gym {
+    /// A new gym of one kind, with that kind's usual equipment.
+    public convenience init(name: String, kind: GymType, isDefault: Bool, at date: Date = .now) {
+        self.init(id: GymID().rawValue)
         self.name = name
         self.isDefault = isDefault
         barLb = 45

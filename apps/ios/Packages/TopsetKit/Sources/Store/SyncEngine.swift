@@ -53,6 +53,8 @@ public actor SyncEngine {
         }
         do {
             try await pullProposals(using: api)
+            try await pullConnections(using: api, now: now)
+            try await pullReports(using: api)
             try await pullLibrary(using: api, now: now)
         } catch APIError.unauthorized {
             save()
@@ -89,6 +91,8 @@ public actor SyncEngine {
             try await sendExercise(entry.recordID, using: api)
         case .putMetrics:
             try await sendMetrics(using: api)
+        case .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection:
+            try await sendProfile(entry, using: api)
         }
     }
 
@@ -99,9 +103,16 @@ public actor SyncEngine {
         let records = try await api.proposals(status: nil)
         let local = (try? modelContext.fetch(FetchDescriptor<Proposal>())) ?? []
         let byID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let notify = (try? modelContext.fetch(FetchDescriptor<Preferences>()))?.first?.notifyAIDrafts ?? true
         for record in records {
             guard let existing = byID[record.id.rawValue] else {
                 modelContext.insert(Proposal(record))
+                // A phone restoring gets every old draft at once; only a fresh, pending one is news.
+                if record.status == .pending, record.createdAt > Date.now.addingTimeInterval(-86_400) {
+                    let message = AppNotifications.draft(
+                        author: record.author.name, title: record.title, proposalID: record.id.rawValue)
+                    AppNotifications.draftArrived(message, id: record.id.rawValue, enabled: notify)
+                }
                 continue
             }
             guard existing.decidedAt == nil || record.status != .pending else { continue }

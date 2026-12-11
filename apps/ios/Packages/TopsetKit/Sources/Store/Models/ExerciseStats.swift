@@ -46,6 +46,21 @@ public final class ExerciseStats {
         return Bounds(min: nextRepsMin, max: nextRepsMax)
     }
 
+    /// Forgets everything worked out so far, before the history is read again
+    /// (after an import, or after undoing one).
+    func reset() {
+        nextLoadLb = nil
+        nextRepsMin = nil
+        nextRepsMax = nil
+        nextSets = StartingPlan.sets
+        because = ""
+        decision = .firstTime
+        bestE1RMLb = nil
+        bestSetText = nil
+        bestAt = nil
+        lastSets = []
+    }
+
     /// Records the result of the progression rule.
     func apply(_ target: NextTargetResult, sets: Int) {
         nextLoadLb = target.loadLb

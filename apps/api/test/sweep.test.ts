@@ -22,7 +22,10 @@ import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
 import { TOOL_CASES } from "./sweepCases.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
-import { ROUTE_CASES } from "./sweepRoutes.ts";
+import { PROFILE_ROUTE_CASES } from "./sweepProfileRoutes.ts";
+import { ROUTE_CASES as CORE_ROUTE_CASES } from "./sweepRoutes.ts";
+
+const ROUTE_CASES = { ...CORE_ROUTE_CASES, ...PROFILE_ROUTE_CASES };
 
 const CALLS = 20;
 const BUDGET_IDS: readonly BudgetId[] = ["mcp_read", "mcp_write", "sync_push"];

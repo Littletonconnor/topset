@@ -29,6 +29,7 @@ struct AppTabs: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(NotificationRouter.self) private var notifications: NotificationRouter?
     @State var selection: AppTab = .home
     @State var workout: Workout?
     @State var sheet: AppSheet?
@@ -49,34 +50,7 @@ struct AppTabs: View {
                 SettingsScreen(version: version, syncStatus: sync.status, permissions: permissions, onRoute: open)
             }
         }
-        .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case .review(let id):
-                ProposalReviewScreen(proposalID: id, onRoute: open)
-            case .editProposal(let id):
-                ProposalEditorScreen(proposalID: id)
-            case .connectAI:
-                ConnectAIFlow()
-            case .changeLog:
-                NavigationStack {
-                    ChangeLogScreen()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { self.sheet = nil }
-                            }
-                        }
-                }
-            case .exercise(let id):
-                NavigationStack {
-                    ExerciseScreen(exerciseID: id)
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button("Close", systemImage: "xmark") { self.sheet = nil }
-                            }
-                        }
-                }
-            }
-        }
+        .sheet(item: $sheet) { content(for: $0) }
         .fullScreenCover(item: $workout) { workout in
             WorkoutFlow(workout: workout, athlete: athlete) { close() }
         }
@@ -93,12 +67,18 @@ struct AppTabs: View {
             case .active: Task { await refreshHealth() }
             case .background:
                 writeWidgets()
+                WeeklySummary.schedule(in: context)
                 sync.schedule(after: .zero)
             default: break
             }
         }
         .onOpenURL { url in
             if let link = DeepLink(url: url) { open(link) }
+        }
+        .onChange(of: notifications?.link) {
+            guard let link = notifications?.link else { return }
+            notifications?.link = nil
+            open(link)
         }
     }
 
@@ -112,6 +92,8 @@ struct AppTabs: View {
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
         case .connectHealth: connectHealth()
+        case .connectAI: sheet = .connectAI
+        case .report(let id): sheet = .report(id)
         }
     }
 
@@ -133,6 +115,7 @@ struct AppTabs: View {
         switch route {
         case .connectAI: sheet = .connectAI
         case .changeLog: sheet = .changeLog
+        case .importHistory: sheet = .importHistory
         case .deleteAccount: onDeleteAccount()
         }
     }
@@ -158,15 +141,4 @@ struct AppTabs: View {
         sync.schedule()
         afterWorkout()
     }
-}
-
-/// Screens AppFeature opens over the tabs for any feature that asks.
-enum AppSheet: Identifiable, Hashable {
-    case review(String)
-    case editProposal(String)
-    case exercise(String)
-    case connectAI
-    case changeLog
-
-    var id: Self { self }
 }

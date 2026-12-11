@@ -38,6 +38,8 @@ extension AppTabs {
         switch link {
         case .workout: workout = WorkoutLog(context: context).activeWorkout()
         case .exercise(let id): sheet = .exercise(id)
+        case .proposal(let id): sheet = .review(id)
+        case .reports: sheet = .reports
         }
     }
 }

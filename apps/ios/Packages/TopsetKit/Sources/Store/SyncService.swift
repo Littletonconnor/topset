@@ -3,6 +3,7 @@ import Contracts
 import Foundation
 import Observation
 import SwiftData
+import os
 
 /// Where the app syncs to and as whom. Until Topset accounts exist (the
 /// Supabase auth spike, RFC 0010) there is none, and the outbox simply keeps
@@ -59,6 +60,27 @@ public final class SyncService {
             let api = TopsetAPI(baseURL: configuration.baseURL, token: configuration.token)
             let outcome = await engine.drain(using: api, athleteID: configuration.athleteID)
             self.record(outcome)
+        }
+    }
+
+    /// Reads the lifter's AI connections every few seconds for as long as the
+    /// calling task runs, so Connect your AI moves on soon after the lifter
+    /// approves the sign-in in their AI app. Run it from a screen's `.task`,
+    /// which ends it when the screen goes.
+    public func watchConnections(every interval: Duration = .seconds(3)) async {
+        while !Task.isCancelled {
+            if let configuration {
+                let api = TopsetAPI(baseURL: configuration.baseURL, token: configuration.token)
+                do {
+                    try await engine.pullConnections(using: api)
+                } catch APIError.unauthorized {
+                    status = .needsSignIn
+                    return
+                } catch {
+                    SyncEngine.log.error("Could not read connections: \(String(describing: error), privacy: .public)")
+                }
+            }
+            try? await Task.sleep(for: interval)
         }
     }
 

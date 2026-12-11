@@ -22,11 +22,7 @@ extension WorkoutLog {
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
         let athlete = Profile(context: context).current()
-        let loading = LoadingSettings(
-            rule: athlete?.preferences?.progressionRule ?? .double(),
-            gym: athlete?.defaultGym?.input ?? .standard,
-            steps: athlete?.preferences?.steps ?? .standard
-        )
+        let loading = LoadingSettings(athlete: athlete)
         for exercise in done {
             let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
@@ -37,6 +33,10 @@ extension WorkoutLog {
         let figures = WorkoutQuery.figures(of: workout)
         let previous = WorkoutQuery.previous(named: workout.name, before: workout.startedAt, in: context)
         commit(workout, at: date)
+        followStillRunning(from: nil)
+        AppNotifications.bests(
+            AppNotifications.newBests(bests.map { ($0.name, $0.best) }),
+            enabled: athlete?.preferences?.notifyNewBests ?? true)
         return WorkoutResult(
             workoutID: workout.id,
             name: workout.name,
@@ -56,6 +56,7 @@ extension WorkoutLog {
         Outbox.enqueue(.deleteSession, recordID: workout.id, in: context)
         context.delete(workout)
         save()
+        followStillRunning(from: nil)
     }
 
     /// Deletes a finished workout from History.
@@ -64,7 +65,7 @@ extension WorkoutLog {
     }
 
     /// Runs the progression rule for one exercise and updates its stats.
-    private func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
+    func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
         best: PersonalBest?, next: WorkoutResult.NextTime
     ) {
         let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
@@ -118,7 +119,7 @@ extension WorkoutLog {
     }
 
     /// Keeps the exercise's best e1RM current, including the very first one.
-    private func recordBest(_ sets: [SetInput], traits: ExerciseTraits, on stats: ExerciseStats, at date: Date) {
+    func recordBest(_ sets: [SetInput], traits: ExerciseTraits, on stats: ExerciseStats, at date: Date) {
         guard let top = E1RM.best(sets, tracking: traits.tracking, loadingType: traits.loadingType) else { return }
         guard top.e1rmLb > (stats.bestE1RMLb ?? 0) else { return }
         stats.bestE1RMLb = top.e1rmLb
@@ -133,4 +134,10 @@ struct LoadingSettings {
     var rule: ProgressionRule
     var gym: GymInput
     var steps: LoadSteps
+
+    init(athlete: Athlete?) {
+        rule = athlete?.preferences?.progressionRule ?? .double()
+        gym = athlete?.defaultGym?.input ?? .standard
+        steps = athlete?.preferences?.steps ?? .standard
+    }
 }

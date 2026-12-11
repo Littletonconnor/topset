@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Proposal, ProposalListQuery } from "./audit.ts";
 import { Session } from "./log.ts";
 import { DateWindow } from "./primitives.ts";
+import { PROFILE_ROUTES } from "./profileRoutes.ts";
 import { signedOut } from "./route.ts";
 import type { Route, RouteResponse } from "./route.ts";
 import { SYNC_ROUTES } from "./syncRoutes.ts";
@@ -70,6 +71,7 @@ export const ROUTES: readonly Route[] = [
     responses: {
       204: { description: "Stored." },
       400: { description: "Not a whole Session, or its id differs from the path.", body: "HttpError" },
+      409: { description: "An exercise or set id already belongs to another session.", body: "HttpError" },
       ...signedOut,
     },
   },
@@ -135,4 +137,5 @@ export const ROUTES: readonly Route[] = [
     },
   },
   ...SYNC_ROUTES,
+  ...PROFILE_ROUTES,
 ];

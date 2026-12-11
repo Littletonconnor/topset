@@ -5,6 +5,7 @@ import Logging
 import Store
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 /// The app's one window: opens the on-device database, starts sync and shows
 /// the root view. Kept here rather than in the app target so the entry point
@@ -14,6 +15,7 @@ public struct AppScene: Scene {
     private let version: String
     @State private var sync: SyncService
     @State private var health: HealthService
+    @State private var notifications: NotificationRouter
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
@@ -29,9 +31,19 @@ public struct AppScene: Scene {
         // configuration and the outbox keeps every change for later.
         _sync = State(initialValue: SyncService(container: container))
         _health = State(initialValue: HealthService(container: container))
+        // The notification center holds its delegate weakly; this scene keeps it alive.
+        let router = NotificationRouter()
+        UNUserNotificationCenter.current().delegate = router
+        _notifications = State(initialValue: router)
         // The Live Activity's buttons run in this process, even in the background.
         WorkoutActivity.install(container: container)
         Catalog.warm()
+        #if DEBUG
+            // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
+            if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
+                DemoSeed.apply(seed, to: container.mainContext)
+            }
+        #endif
         Self.registerCustomExercises(in: container)
     }
 
@@ -46,6 +58,9 @@ public struct AppScene: Scene {
     public var body: some Scene {
         WindowGroup {
             RootView(version: version, sync: sync, health: health)
+                // Screens that wait on the server, such as Connect your AI, ask sync to look sooner.
+                .environment(sync)
+                .environment(notifications)
         }
         .modelContainer(container)
     }

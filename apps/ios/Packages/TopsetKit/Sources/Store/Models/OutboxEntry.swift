@@ -18,6 +18,14 @@ public final class OutboxEntry {
         case undoChange = "undo_change"
         case putProgram = "put_program"
         case putExercise = "put_exercise"
+        /// The lifter's profile, settings and gyms: sent whole when they change.
+        case putProfile = "put_profile"
+        case putSettings = "put_settings"
+        case putGym = "put_gym"
+        case deleteGym = "delete_gym"
+        /// The switches on one AI connection, and Disconnect, which revokes it on the server.
+        case putConnection = "put_connection"
+        case deleteConnection = "delete_connection"
 
         /// Sends go in this order, oldest first within each: an exercise before
         /// the program naming it, and a decision before the program upload that
@@ -25,7 +33,7 @@ public final class OutboxEntry {
         /// phone's id instead of seeing a stranger.
         var order: Int {
             switch self {
-            case .putExercise: 0
+            case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection: 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram: 2
             }
@@ -57,4 +65,16 @@ public final class OutboxEntry {
     }
 
     public var kind: Kind { Kind(rawValue: kindRaw) ?? .putSession }
+}
+
+extension OutboxEntry.Kind {
+    /// The upload a delete makes pointless, when one is still waiting.
+    var supersedes: Self? {
+        switch self {
+        case .deleteSession: .putSession
+        case .deleteGym: .putGym
+        case .deleteConnection: .putConnection
+        default: nil
+        }
+    }
 }
