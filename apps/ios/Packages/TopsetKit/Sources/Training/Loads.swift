@@ -1,0 +1,117 @@
+import Synchronization
+
+/// Snapping loads to what a gym can load, ported from packages/training/src/loads.ts.
+public enum Loads {
+    public enum SnapMode: String, Codable, Sendable {
+        case nearest
+        case down
+        case up
+    }
+
+    private static let maxLb = 2000.0
+    private static let barbellCache = Mutex<[String: [Double]]>([:])
+
+    /// Every barbell total this gym can load: the bar plus matching plates on
+    /// each side, any number of each plate. Built once per plate set, then cached.
+    public static func barbellLoads(barLb: Double, platesLb: [Double]) -> [Double] {
+        let key = "\(barLb)|\(platesLb.sorted().map { "\($0)" }.joined(separator: ","))"
+        if let hit = barbellCache.withLock({ $0[key] }) { return hit }
+        // Quarter pounds per side, so 1.25 lb plates stay exact.
+        let plates = platesLb.map { Int(roundHalfUp($0 * 4)) }.filter { $0 > 0 }
+        let maxSide = Int((((maxLb - barLb) / 2) * 4).rounded(.down))
+        guard maxSide >= 0 else { return [barLb] }
+        var reachable = [Bool](repeating: false, count: maxSide + 1)
+        reachable[0] = true
+        for side in stride(from: 1, through: maxSide, by: 1) {
+            reachable[side] = plates.contains { $0 <= side && reachable[side - $0] }
+        }
+        let loads = reachable.indices.filter { reachable[$0] }.map { barLb + Double($0 * 2) / 4 }
+        barbellCache.withLock { $0[key] = loads }
+        return loads
+    }
+
+    /// Index of the first option at or above the target (binary search).
+    private static func firstAtOrAbove(_ options: [Double], _ target: Double) -> Int {
+        var low = 0
+        var high = options.count
+        while low < high {
+            let mid = (low + high) / 2
+            if options[mid] < target { low = mid + 1 } else { high = mid }
+        }
+        return low
+    }
+
+    private static func pick(_ options: [Double], _ target: Double, _ mode: SnapMode) -> Double {
+        let low = firstAtOrAbove(options, target)
+        let above = low < options.count ? options[low] : nil
+        let below = low > 0 ? options[low - 1] : nil
+        if above == target { return target }
+        guard let above else { return below ?? target }
+        guard let below else { return above }
+        switch mode {
+        case .down: return below
+        case .up: return above
+        // A tie goes down, the safer miss.
+        case .nearest: return target - below <= above - target ? below : above
+        }
+    }
+
+    /// Loads on a fixed grid: base + n × step, kept within min and max.
+    private static func stepped(
+        _ target: Double,
+        base: Double,
+        step: Double,
+        within limits: ClosedRange<Double>,
+        _ mode: SnapMode
+    ) -> Double {
+        let k = (target - base) / step
+        let rounded: Double
+        switch mode {
+        case .down: rounded = (k + 1e-9).rounded(.down)
+        case .up: rounded = (k - 1e-9).rounded(.up)
+        case .nearest: rounded = roundHalfUp(k - 1e-9)
+        }
+        return min(limits.upperBound, max(limits.lowerBound, base + rounded * step))
+    }
+
+    /// Snaps a load to something this gym can load. Barbell: bar plus plate
+    /// pairs. Dumbbell: the rack's steps, per hand. Machine and cable: the stack
+    /// step. Bodyweight: added load in the smallest plate.
+    public static func snap(
+        _ target: Double,
+        loadingType: LoadingType,
+        gym: GymInput = .standard,
+        mode: SnapMode = .nearest
+    ) -> Double {
+        switch loadingType {
+        case .barbell:
+            return pick(barbellLoads(barLb: gym.barLb, platesLb: gym.platesLb), max(target, gym.barLb), mode)
+        case .dumbbell:
+            let rack = gym.dumbbells
+            return stepped(target, base: rack.minLb, step: rack.stepLb, within: rack.minLb...rack.maxLb, mode)
+        case .machine, .cable:
+            return stepped(target, base: 0, step: gym.machineStepLb, within: 0...maxLb, mode)
+        case .bodyweight:
+            let smallest = min(gym.platesLb.filter { $0 > 0 }.min() ?? 5, 5)
+            return stepped(target, base: 0, step: smallest, within: 0...maxLb, mode)
+        case .time:
+            return target
+        }
+    }
+
+    /// "Next weight up": the prescription's own step, else the setting for the loading type.
+    public static func step(
+        for loadingType: LoadingType,
+        steps: LoadSteps = .standard,
+        prescriptionStepLb: Double? = nil
+    ) -> Double {
+        if let prescriptionStepLb, prescriptionStepLb > 0 { return prescriptionStepLb }
+        switch loadingType {
+        case .barbell, .bodyweight: return steps.barbell
+        case .dumbbell: return steps.dumbbell
+        case .machine: return steps.machine
+        case .cable: return steps.cable
+        case .time: return 0
+        }
+    }
+}
