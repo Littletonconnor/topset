@@ -20,6 +20,22 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The API's tests run against real Postgres 17, the same image as
+    # apps/api/compose.yaml (RFC 0012, part 4).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: topset
+          POSTGRES_PASSWORD: topset
+          POSTGRES_DB: topset
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U topset -d topset"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v6
 
@@ -44,5 +60,8 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-
 
       - run: pnpm install --frozen-lockfile
+
+      # Proves a fresh database migrates and seeds (RFC 0012, goal 3).
+      - run: pnpm db:reset --seed week3
 
       - run: pnpm verify
