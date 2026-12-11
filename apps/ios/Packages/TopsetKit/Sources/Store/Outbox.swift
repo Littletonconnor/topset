@@ -25,9 +25,14 @@ enum Outbox {
     }
 
     /// Drops a change that has not been sent yet, as when it is undone offline.
-    static func cancel(_ kind: OutboxEntry.Kind, recordID: String, in context: ModelContext) {
+    /// Returns false when there was nothing left to drop: it was already sent.
+    @discardableResult
+    static func cancel(_ kind: OutboxEntry.Kind, recordID: String, in context: ModelContext) -> Bool {
         let key = "\(kind.rawValue):\(recordID)"
-        try? context.delete(model: OutboxEntry.self, where: #Predicate { $0.key == key })
+        let predicate = #Predicate<OutboxEntry> { $0.key == key }
+        guard (try? context.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0 > 0 else { return false }
+        try? context.delete(model: OutboxEntry.self, where: predicate)
+        return true
     }
 
     /// How long to wait before retry number `attempts`: 5 s doubling, at most an hour.

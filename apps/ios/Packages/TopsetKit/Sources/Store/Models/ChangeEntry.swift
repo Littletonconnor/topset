@@ -37,6 +37,9 @@ public final class ChangeEntry {
     public var replacedProgramID: String?
     public var revertedAt: Date?
     public var revertOf: String?
+    /// When the server heard a rejection. Undo stays on the phone, so once
+    /// the server has it the rejection can no longer be undone here.
+    public var sentAt: Date?
 
     public init(
         action: Action,
@@ -67,7 +70,8 @@ public final class ChangeEntry {
     public var isUndoable: Bool {
         guard revertedAt == nil else { return false }
         switch action {
-        case .programCreated, .versionCreated, .proposalRejected: return true
+        case .programCreated, .versionCreated: return true
+        case .proposalRejected: return sentAt == nil
         case .adjustmentAccepted, .programEnded, .undone: return false
         }
     }

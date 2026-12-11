@@ -14,9 +14,17 @@ struct ProgramScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    @Query(WorkoutQuery.completed()) private var workouts: [Workout]
+    /// Only this program's weeks, so the screen's cost doesn't grow with history.
+    @Query private var workouts: [Workout]
     @State private var week = 1
     @State private var editing = false
+
+    init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void) {
+        self.program = program
+        self.onRoute = onRoute
+        let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
+        _workouts = Query(WorkoutQuery.completed(in: span))
+    }
 
     var body: some View {
         let plan = program.current?.plan
@@ -76,7 +84,7 @@ struct ProgramScreen: View {
     private var nextDay: ProgramDay? {
         guard let plan = program.current?.plan, let calendar = program.calendar else { return nil }
         let today = LocalDate.string(for: .now)
-        let doneToday = workouts.contains { $0.localDate == today }
+        let doneToday = workouts.first?.localDate == today
         let day = ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar)
         guard doneToday, day?.weekday == calendar.weekday(of: .now) else { return day }
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
@@ -99,12 +107,13 @@ struct ProgramScreen: View {
         let deload = plan.deload?.weeks.contains(week) == true ? plan.deload : nil
         return VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel(verbatim: deload == nil ? "Week \(week)" : "Week \(week) · deload")
+            let done = Set(workouts.map { "\($0.localDate) \($0.name)" })
             VStack(spacing: Space.s2) {
                 ForEach(plan.days) { day in
                     PlannedDayCard(
                         day: day,
                         date: day.weekday.map { calendar.date(week: week, weekday: $0) },
-                        done: isDone(day, week: week, calendar: calendar),
+                        done: isDone(day, week: week, calendar: calendar, done: done),
                         deload: deload,
                         onExercise: { onRoute(.exercise(id: $0)) }
                     )
@@ -113,10 +122,11 @@ struct ProgramScreen: View {
         }
     }
 
-    private func isDone(_ day: ProgramDay, week: Int, calendar: ProgramCalendar) -> Bool {
+    /// - Parameter done: "2026-12-07 Push A" for each finished workout.
+    private func isDone(_ day: ProgramDay, week: Int, calendar: ProgramCalendar, done: Set<String>) -> Bool {
         guard let weekday = day.weekday else { return false }
         let date = LocalDate.string(for: calendar.date(week: week, weekday: weekday))
-        return workouts.contains { $0.localDate == date && $0.name == day.name }
+        return done.contains("\(date) \(day.name)")
     }
 
     private var versions: some View {

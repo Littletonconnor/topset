@@ -28,6 +28,13 @@ struct ProgramCalendarTests {
         #expect(calendar.isDate(program.date(week: 3, weekday: .wed), inSameDayAs: date(2026, 12, 2)))
     }
 
+    @Test("the program's span runs from its first Monday through its last week")
+    func interval() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-11-16", weeks: 2, calendar: calendar))
+        #expect(program.interval.start == calendar.startOfDay(for: date(2026, 11, 16)))
+        #expect(program.interval.end == calendar.startOfDay(for: date(2026, 11, 30)))
+    }
+
     @Test("the next Monday is today on a Monday")
     func nextMonday() {
         let monday = ProgramCalendar.nextMonday(after: date(2026, 12, 7), calendar: calendar)

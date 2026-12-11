@@ -111,6 +111,28 @@ struct ProgramBookTests {
         #expect(throws: ProgramBookError.notPending) { try book.accept(draft) }
     }
 
+    @Test("an edited accept writes the AI's version as the server will, then the edits as the lifter's own")
+    func acceptEdited() throws {
+        let program = book.start(Self.plan, startOn: .now)
+        let swap = ChangeOp.swapExercise(slotKey: "push-a.2", exerciseID: "low-incline-barbell-bench-press", with: nil)
+        let draft = try proposal(
+            .programChange(ProgramChange(programID: program.id, baseVersion: 1, effectiveFromWeek: 2, changes: [swap])))
+        let (_, after) = book.preview(draft)
+        let edited = try #require(after).applying([
+            .updatePrescription(slotKey: "push-a.1", set: PrescriptionPatch(sets: 4))
+        ])
+        try book.accept(draft, editedPlan: edited)
+        let versions = program.versions.sorted { $0.number < $1.number }
+        #expect(versions.map(\.number) == [1, 2, 3])
+        #expect(versions[1].authorName == "Claude")
+        #expect(!versions[1].editedByUser)
+        #expect(versions[1].plan.prescription("push-a.1")?.sets == 3)
+        #expect(versions[2].editedByUser)
+        #expect(versions[2].plan.prescription("push-a.1")?.sets == 4)
+        let queued = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
+        #expect(queued.map(\.key) == ["accept_proposal:\(draft.id)"])
+    }
+
     @Test("accepting a new program starts it")
     func acceptNew() throws {
         let draft = try proposal(.newProgram(Self.plan))
@@ -134,6 +156,20 @@ struct ProgramBookTests {
         book.undo(rejection)
         #expect(draft.status == .pending)
         #expect(try container.mainContext.fetch(FetchDescriptor<OutboxEntry>()).isEmpty)
+    }
+
+    @Test("a rejection the server already has can't be undone on the phone")
+    func undoSentReject() throws {
+        let draft = try proposal(.newProgram(Self.plan))
+        book.reject(draft)
+        // The sync sent it: the outbox is empty and the entry is marked.
+        try container.mainContext.delete(model: OutboxEntry.self)
+        let rejection = try #require(try changes().first { $0.action == .proposalRejected })
+        rejection.sentAt = .now
+        #expect(!rejection.isUndoable)
+        book.undo(rejection)
+        #expect(draft.status == .rejected)
+        #expect(rejection.revertedAt == nil)
     }
 
     @Test("undoing a new program brings back the one it replaced")

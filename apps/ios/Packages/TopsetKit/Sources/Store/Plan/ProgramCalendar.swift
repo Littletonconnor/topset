@@ -31,6 +31,13 @@ public struct ProgramCalendar: Sendable {
         min(max(1, week(of: now)), weeks)
     }
 
+    /// From the Monday of week 1 to the end of the last week: the span to
+    /// fetch workouts for, so a screen never loads all history.
+    public var interval: DateInterval {
+        let end = calendar.date(byAdding: .day, value: weeks * 7, to: start) ?? start
+        return DateInterval(start: start, end: max(start, end))
+    }
+
     /// The date a weekday falls on in a program week.
     public func date(week: Int, weekday: Weekday) -> Date {
         calendar.date(byAdding: .day, value: (week - 1) * 7 + weekday.number - 1, to: start) ?? start

@@ -123,8 +123,10 @@ public struct ProgramBook {
         writeVersion(plan, to: program, fromWeek: fromWeek, author: Actor.you.name, at: date)
     }
 
-    /// Accepts an AI's draft, as it is or as the lifter edited it. The server
-    /// hears about it on the next sync.
+    /// Accepts an AI's draft, as it is or as the lifter edited it. The draft
+    /// becomes a version exactly as the server will write it when it hears the
+    /// accept; the lifter's edits are then saved as their own next version.
+    /// (Like every hand edit, that one stays on the phone until programs sync.)
     public func accept(_ proposal: Proposal, editedPlan: ProgramSpec? = nil, at date: Date = .now)
         throws(ProgramBookError)
     {
@@ -133,24 +135,27 @@ public struct ProgramBook {
         switch record.payload {
         case .newProgram(let spec):
             let startOn = spec.startOn.flatMap(Self.date(from:)) ?? ProgramCalendar.nextMonday(after: date)
-            start(
-                editedPlan ?? spec, startOn: startOn, origin: author, reason: record.reason, proposalID: proposal.id,
-                editedByUser: editedPlan != nil, at: date)
+            let program = start(
+                spec, startOn: startOn, origin: author, reason: record.reason, proposalID: proposal.id, at: date)
+            if let editedPlan {
+                writeVersion(editedPlan, to: program, fromWeek: 1, author: Actor.you.name, editedByUser: true, at: date)
+            }
         case .programChange(let change):
             guard let program = activeProgram(), let current = program.current else { throw .noProgram }
             let plan: ProgramSpec
-            if let editedPlan {
-                plan = editedPlan
-            } else {
-                do throws(PlanEditError) {
-                    plan = try current.plan.applying(change.changes)
-                } catch {
-                    throw .doesNotApply(error)
-                }
+            do throws(PlanEditError) {
+                plan = try current.plan.applying(change.changes)
+            } catch {
+                throw .doesNotApply(error)
             }
             writeVersion(
                 plan, to: program, fromWeek: change.effectiveFromWeek, author: author, reason: record.reason,
-                proposalID: proposal.id, editedByUser: editedPlan != nil, accepted: true, at: date)
+                proposalID: proposal.id, accepted: true, at: date)
+            if let editedPlan {
+                writeVersion(
+                    editedPlan, to: program, fromWeek: change.effectiveFromWeek, author: Actor.you.name,
+                    editedByUser: true, at: date)
+            }
         case .sessionAdjustment:
             context.insert(
                 ChangeEntry(
@@ -212,11 +217,13 @@ public struct ProgramBook {
                 replaced.updatedAt = date
             }
         case .proposalRejected:
-            guard let proposal = entry.proposalID.flatMap(findProposal) else { return }
+            // Only while the rejection is still on the phone: once the server
+            // has it, the next sync would close the draft again.
+            guard let proposal = entry.proposalID.flatMap(findProposal),
+                Outbox.cancel(.rejectProposal, recordID: proposal.id, in: context)
+            else { return }
             proposal.status = .pending
             proposal.decidedAt = nil
-            // Still on the phone: the server never heard, so there is nothing to tell it.
-            Outbox.cancel(.rejectProposal, recordID: proposal.id, in: context)
         case .adjustmentAccepted, .programEnded, .undone:
             return
         }

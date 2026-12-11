@@ -76,6 +76,18 @@ public actor SyncEngine {
         case .rejectProposal:
             guard let id = ProposalID(rawValue: entry.recordID) else { return }
             try await api.rejectProposal(id)
+            markRejectionSent(entry.recordID)
+        }
+    }
+
+    /// The server now holds the rejection, so the phone stops offering Undo on it.
+    private func markRejectionSent(_ proposalID: String) {
+        let action = ChangeEntry.Action.proposalRejected.rawValue
+        let entries = try? modelContext.fetch(
+            FetchDescriptor<ChangeEntry>(
+                predicate: #Predicate { $0.proposalID == proposalID && $0.actionRaw == action && $0.sentAt == nil }))
+        for entry in entries ?? [] {
+            entry.sentAt = .now
         }
     }
 
