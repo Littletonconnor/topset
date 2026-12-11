@@ -24,7 +24,6 @@ struct CodeScreen: View {
     @State private var pending: Task<Void, Never>?
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -94,17 +93,7 @@ struct CodeScreen: View {
         switch phase {
         case .typing:
             HStack {
-                Button {
-                    if let mail = URL(string: "message:") { openURL(mail) }
-                } label: {
-                    Label("Open Mail", systemImage: "envelope")
-                        .font(.topsetCallout)
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, Space.s4)
-                        .frame(minHeight: HitTarget.min)
-                        .background(Palette.fillControl, in: .capsule)
-                }
-                .buttonStyle(.plain)
+                OpenMailButton()
                 Spacer()
                 resend
             }
@@ -123,23 +112,8 @@ struct CodeScreen: View {
         }
     }
 
-    /// Counts down to the next allowed code, then becomes the button.
     private var resend: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let left = ResendClock.secondsLeft(sentAt: sentAt, now: context.date)
-            if left > 0 {
-                Text("New code in \(ResendClock.label(left))")
-                    .font(.topsetCallout)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .frame(minHeight: HitTarget.min)
-            } else {
-                Button("Send a new code") { Task { await sendAgain() } }
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.accentText)
-                    .frame(minHeight: HitTarget.min)
-            }
-        }
+        ResendCountdown(sentAt: sentAt) { Task { await sendAgain() } }
     }
 
     private var look: CodeBoxes.Look {

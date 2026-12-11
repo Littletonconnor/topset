@@ -4,25 +4,25 @@ import Testing
 
 @Suite("e1RM")
 struct E1RMTests {
-    struct Case: Decodable, Sendable, CustomTestStringConvertible {
-        struct Expected: Decodable, Sendable {
-            let e1rmLb: Double?
-            /// Absent when the set is skipped, so it reads as false there.
-            let rpeAssumed: Bool
-            let skipped: E1RM.Skip?
+    struct Expected: Decodable, Sendable {
+        let e1rmLb: Double?
+        /// Absent when the set is skipped, so it reads as false there.
+        let rpeAssumed: Bool
+        let skipped: E1RM.Skip?
 
-            init(from decoder: any Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                e1rmLb = try container.decodeIfPresent(Double.self, forKey: .e1rmLb)
-                rpeAssumed = try container.decodeIfPresent(Bool.self, forKey: .rpeAssumed) ?? false
-                skipped = try container.decodeIfPresent(E1RM.Skip.self, forKey: .skipped)
-            }
-
-            private enum CodingKeys: String, CodingKey {
-                case e1rmLb, rpeAssumed, skipped
-            }
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            e1rmLb = try container.decodeIfPresent(Double.self, forKey: .e1rmLb)
+            rpeAssumed = try container.decodeIfPresent(Bool.self, forKey: .rpeAssumed) ?? false
+            skipped = try container.decodeIfPresent(E1RM.Skip.self, forKey: .skipped)
         }
 
+        private enum CodingKeys: String, CodingKey {
+            case e1rmLb, rpeAssumed, skipped
+        }
+    }
+
+    struct Case: Decodable, Sendable, CustomTestStringConvertible {
         let name: String
         let tracking: Tracking
         let loadingType: LoadingType

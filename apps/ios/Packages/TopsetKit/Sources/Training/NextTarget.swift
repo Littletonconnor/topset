@@ -4,7 +4,7 @@
 /// was lifted, snapped to what the gym can load, with the deload on top when
 /// the coming week is a deload week.
 public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
-    let result = Progression.baseTarget(input)
+    let result = NextTarget.baseTarget(input)
     guard let deload = input.deloadNext else { return result }
     // Lighter means less load, or more assistance on an assisted lift.
     let factor = input.isAssisted ? 1 - deload.loadPct / 100 : 1 + deload.loadPct / 100
@@ -22,7 +22,7 @@ public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
     return deloaded
 }
 
-enum Progression {
+enum NextTarget {
     static func baseTarget(_ input: NextTargetInput) -> NextTargetResult {
         let applied = input.rule.kind
         if case .time(let seconds) = input.prescription.target {

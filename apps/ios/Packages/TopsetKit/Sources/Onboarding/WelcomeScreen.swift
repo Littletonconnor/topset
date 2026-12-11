@@ -37,7 +37,7 @@ struct WelcomeScreen: View {
             HStack(spacing: 10) {
                 StackMark(size: 30)
                 Text(verbatim: "topset")
-                    .font(.system(size: 24, weight: .heavy))
+                    .font(.topsetWordmark)
                     .tracking(-1.2)
                     .foregroundStyle(Palette.ink)
             }

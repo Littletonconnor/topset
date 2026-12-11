@@ -3,7 +3,7 @@ import Testing
 @testable import Training
 
 @Suite("Periods")
-struct PeriodsTests {
+struct PeriodTests {
     @Test("period names resolve to the fixture's spans")
     func periods() throws {
         let doc = try rawFixture("periods")

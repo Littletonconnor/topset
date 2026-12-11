@@ -4,7 +4,7 @@ import Testing
 @testable import Training
 
 @Suite("Training types")
-struct TrainingTypesTests {
+struct SetInputTests {
     @Test("halves round up, as JavaScript's Math.round does")
     func halvesRoundUp() {
         #expect(roundHalfUp(240.5) == 241)

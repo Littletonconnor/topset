@@ -1,0 +1,5 @@
+# Test files are named after the source file they test, not after a type
+# (SessionRecord+WorkoutTests.swift tests SessionRecord+Workout.swift), and
+# check:repo already fails a test file with no source to match.
+disabled_rules:
+  - file_name
