@@ -27,7 +27,10 @@ function row(lift: BlockLift, axis: { low: number; high: number; lastWeek: numbe
   const { start_lb: start, end_lb: end, change_lb: change } = lift.block;
   const note = span(lift, axis.lastWeek);
   const range = `${wholeLb(start, locale)} → ${wholeLb(end, locale)}${note === null ? "" : ` · ${note}`}`;
-  return html`<div class="st-row">
+  return html`<div
+    class="st-row"
+    data-tip="${`${lift.exercise.name}: ${wholeLb(start, locale)} → ${wholeLb(end, locale)} lb (${signed(change, locale)})`}"
+  >
     <span class="st-name"
       ><span class="lift-name">${lift.exercise.name}</span><span class="meta num">${range}</span></span
     >
@@ -49,11 +52,14 @@ export function strength(lifts: readonly Lift[], lastWeek: number, locale: strin
   if (withBlock.length === 0) return null;
   const changes = withBlock.map((lift) => lift.block.change_lb);
   const axis = { low: Math.min(0, ...changes), high: Math.max(0, ...changes), lastWeek };
-  return html`<section class="card">
-    <h2 class="label">e1RM change, week 1 → ${lastWeek}</h2>
+  return html`<section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">Strength</h2>
+      <span class="sec-meta">e1RM change, week 1 → ${lastWeek}</span>
+    </div>
     <div class="st" role="img" aria-label="${label(withBlock, locale)}">
       ${withBlock.map((lift) => row(lift, axis, locale))}
     </div>
-    <p class="caption">Best e1RM in week 1 → week ${lastWeek}, lb. Same scale for every lift.</p>
+    <p class="caption">Best e1RM in week 1 against week ${lastWeek}, in pounds, on one scale.</p>
   </section>`;
 }

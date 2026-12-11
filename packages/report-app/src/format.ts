@@ -50,3 +50,9 @@ export function longDay(date: string, locale: string): string {
   const format = new Intl.DateTimeFormat(locale, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
   return format.format(parseLocalDate(date));
 }
+
+/** Short date for tooltips: "Nov 23". */
+export function shortDay(date: string, locale: string): string {
+  const format = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+  return format.format(parseLocalDate(date));
+}

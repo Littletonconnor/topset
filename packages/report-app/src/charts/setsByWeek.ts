@@ -15,7 +15,7 @@ function percent(value: number, scale: number): string {
 
 function column(week: Week, scale: number): Html {
   const label = note(week);
-  return html`<span class="sw-col">
+  return html`<span class="sw-col" data-tip="${describe(week)}">
     <span class="sw-plot">
       <span class="sw-planned" style="height:${percent(week.sets_planned, scale)}"></span>
       <span class="sw-done" style="height:${percent(Math.min(week.sets_done, scale), scale)}"></span>
@@ -25,22 +25,26 @@ function column(week: Week, scale: number): Html {
   </span>`;
 }
 
+function describe(week: Week): string {
+  const extra = note(week);
+  return `Week ${week.week}: ${week.sets_done} of ${week.sets_planned} sets${extra === null ? "" : `, ${extra}`}`;
+}
+
 function summary(weeks: readonly Week[]): string {
-  const rows = weeks.map((week) => {
-    const extra = note(week);
-    return `Week ${week.week}: ${week.sets_done} of ${week.sets_planned} sets${extra === null ? "" : `, ${extra}`}`;
-  });
-  return `Sets by week, done against planned: ${rows.join("; ")}`;
+  return `Sets by week, done against planned: ${weeks.map((week) => describe(week)).join("; ")}`;
 }
 
 export function setsByWeek(weeks: readonly Week[]): Html {
-  const scale = Math.max(1, ...weeks.map((week) => Math.max(week.sets_planned, week.sets_done))) * 1.18;
-  return html`<section class="card">
-    <h2 class="label">Sets by week</h2>
+  const scale = Math.max(1, ...weeks.map((week) => Math.max(week.sets_planned, week.sets_done))) * 1.12;
+  return html`<section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">Sets by week</h2>
+      <span class="sec-meta">Done against planned</span>
+    </div>
     <div class="sw" role="img" aria-label="${summary(weeks)}">${weeks.map((week) => column(week, scale))}</div>
     <div class="keys" aria-hidden="true">
-      <span class="key"><span class="key-done"></span>Done</span
-      ><span class="key"><span class="key-planned"></span>Planned</span>
+      <span class="key"><span class="key-swatch key-done"></span>Done</span
+      ><span class="key"><span class="key-swatch key-planned"></span>Planned</span>
     </div>
   </section>`;
 }

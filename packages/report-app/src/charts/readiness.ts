@@ -22,7 +22,7 @@ function word(day: Day): string {
 function cell(day: Day, locale: string): Html {
   return html`<span
     class="rd-cell rd-${day.band ?? "none"}"
-    title="${`${longDay(day.date, locale)}: ${word(day)}`}"
+    data-tip="${`${longDay(day.date, locale)}: ${word(day)}`}"
   ></span>`;
 }
 
@@ -34,7 +34,7 @@ function legend(days: readonly Day[]): Html {
       .map(
         (entry) =>
           html`<span class="key"
-            ><span class="key-dot rd-${entry.band}"></span>${entry.count} ${BAND_WORDS[entry.band]}</span
+            ><span class="key-swatch rd-${entry.band}"></span>${entry.count} ${BAND_WORDS[entry.band]}</span
           >`,
       )}
   </div>`;
@@ -75,8 +75,12 @@ function grid(days: readonly Day[], locale: string): Html {
 export function readiness(recovery: Recovery, locale: string): Html {
   const days = recovery.days;
   const body = days.length > 7 ? grid(days, locale) : strip(days, locale);
-  return html`<section class="card">
-    <h2 class="label">Recovery</h2>
+  const span = days.length > 7 ? "Readiness · each day" : "Readiness · this week";
+  return html`<section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">Recovery</h2>
+      <span class="sec-meta">${span}</span>
+    </div>
     <div role="img" aria-label="${summary(days, locale)}">${body}</div>
     ${legend(days)}
   </section>`;

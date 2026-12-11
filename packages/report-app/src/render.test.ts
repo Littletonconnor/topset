@@ -13,8 +13,15 @@ describe("renderReport, weekly", () => {
   const weekly = fixture("weekly");
   const out = draw(weekly);
 
-  it("leads with the byline: title, dates, program", () => {
-    expect(out).toMatch(/Week 2 of 8 · Nov 23\s?–\s?29 · Upper\/Lower Hypertrophy/);
+  it("leads with the title, then dates and program, and says who wrote it", () => {
+    expect(out).toContain('<h1 class="title">Week 2 of 8</h1>');
+    expect(out).toMatch(/Nov 23\s?–\s?29 · Upper\/Lower Hypertrophy/);
+    expect(out).toContain('<span class="kind">Claude’s check-in</span>');
+  });
+
+  it("names each week's value on hover", () => {
+    expect(out).toContain('data-tip="Week of Nov 23: 382 lb"');
+    expect(out).toContain('data-tip="Wednesday, Nov 25: Take it steady"');
   });
 
   it("reads every chart's numbers in its accessible label", () => {
@@ -67,7 +74,7 @@ describe("renderReport, thin data", () => {
   it("draws dots without a line under 3 sessions, and says why", () => {
     expect(out).toContain("Not enough sessions for a trend");
     expect(out).not.toContain("spark-line");
-    expect(out).toContain("Lifts · e1RM, this week");
+    expect(out).toContain("Best e1RM · this week");
   });
 
   it("hides recovery and keeps the server's reason in the footer", () => {

@@ -14,8 +14,9 @@ ChatGPT draw inline when `save_report` returns. The MCP server serves it as
   sandbox would block it.
 - Build markup with `html` from `src/html.ts`, which escapes every value. Never
   write a server string into markup any other way.
-- Every chart has an accessible label that reads its values. A status colour
-  always has its word beside it.
+- Every chart has an accessible label that reads its values, and each mark a
+  `data-tip` that names its value on hover. A status colour always has its
+  word beside it.
 - Pounds only, `load × reps @ RPE`. Colours come from the tokens at the top of
   `src/styles.css`; the volt fill is for the one button.
 - Keep `src/bridge.ts` to the MCP Apps protocol version it names. A message it
@@ -34,7 +35,8 @@ ChatGPT draw inline when `save_report` returns. The MCP server serves it as
 
 - `src/figures.ts` the shape of `figures` (zod/mini, since it ships).
 - `src/render.ts` the report; `src/charts/` one file per chart.
-- `src/bridge.ts` the postMessage bridge; `src/main.ts` wires it to the page.
+- `src/bridge.ts` the postMessage bridge; `src/main.ts` wires it to the page;
+  `src/tooltip.ts` the hover layer.
 - `src/resource.ts` the address, MIME type and metadata the API serves.
 - `fixtures/` save_report results: weekly, block, and a thin first week.
 - `scripts/build.ts` the bundle; `scripts/preview.ts` the local host.

@@ -32,12 +32,18 @@ function groupLabel(group: VolumeGroup, volume: Volume, locale: string): string 
   return parts.join(", ");
 }
 
-function row(group: VolumeGroup, scale: number, locale: string): Html {
+interface Frame {
+  readonly volume: Volume;
+  readonly scale: number;
+  readonly locale: string;
+}
+
+function row(group: VolumeGroup, { volume, scale, locale }: Frame): Html {
   const band = `left:${percent(group.target_min, scale)};width:${percent(group.target_max - group.target_min, scale)}`;
   const tick =
     group.prior === null ? null : html`<span class="hs-tick" style="left:${percent(group.prior, scale)}"></span>`;
   const flag = group.flag === null ? null : html` <span class="flag-word">${FLAG_WORDS[group.flag]}</span>`;
-  return html`<div class="hs-row">
+  return html`<div class="hs-row" data-tip="${groupLabel(group, volume, locale)}">
     <span class="hs-name">${group.label}</span>
     <span class="hs-track"
       ><span class="hs-band" style="${band}"></span
@@ -54,13 +60,16 @@ export function hardSets(volume: Volume, locale: string): Html {
     volume.compare_label === null
       ? null
       : html`<span class="key"><span class="key-tick"></span>${volume.compare_label}</span>`;
-  return html`<section class="card">
-    <h2 class="label">${volume.per_week ? "Hard sets a week" : "Hard sets"}</h2>
+  return html`<section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">Hard sets</h2>
+      <span class="sec-meta">${volume.per_week ? "By muscle group · a week" : "By muscle group"}</span>
+    </div>
     <div class="hs" role="img" aria-label="${`Hard sets per muscle group: ${summary}`}">
-      ${volume.groups.map((group) => row(group, scale, locale))}
+      ${volume.groups.map((group) => row(group, { volume, scale, locale }))}
     </div>
     <div class="keys" aria-hidden="true">
-      <span class="key"><span class="key-band"></span>Target range</span>${tickKey}
+      <span class="key"><span class="key-swatch key-band"></span>Target range</span>${tickKey}
     </div>
   </section>`;
 }

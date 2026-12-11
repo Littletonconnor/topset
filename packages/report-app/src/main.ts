@@ -6,6 +6,7 @@ import { config } from "zod/mini";
 import { ReportView } from "./figures.ts";
 import type { Html } from "./html.ts";
 import { renderNotice, renderPending, renderReport } from "./render.ts";
+import { tooltips } from "./tooltip.ts";
 
 // The chat's sandbox forbids eval; tell Zod not to try compiling parsers.
 config({ jitless: true });
@@ -109,6 +110,7 @@ root.addEventListener("click", (event) => {
 
 readOpenAiGlobals();
 draw();
+tooltips(root);
 reportSize();
 bridge
   .connect()
