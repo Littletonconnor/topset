@@ -36,7 +36,9 @@ export async function connectAi(deps: Deps, athleteId: AthleteID, options: Conne
     autoAccept: options.autoAccept ?? "off",
     saveReports: options.saveReports ?? true,
   });
-  return connectionCaller(deps, lifter, id);
+  const caller = await connectionCaller(deps, lifter, id);
+  if (caller === null) throw new Error("The connection was just made");
+  return caller;
 }
 
 /** The structured result of a call that succeeded, checked against the tool's output schema. */

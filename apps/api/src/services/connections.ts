@@ -28,7 +28,7 @@ export function devConnectionId(caller: Caller): ConnectionID {
  * "Dev" connection with every scope, made on first use, so every tool can be
  * tried locally and writes are attributed like any AI's.
  */
-export async function devConnection(deps: Deps, caller: Caller): Promise<Caller> {
+export async function devConnection(deps: Deps, caller: Caller): Promise<Caller | null> {
   if (caller.connection !== null) return caller;
   const id = devConnectionId(caller);
   await deps.db
@@ -47,15 +47,15 @@ export async function devConnection(deps: Deps, caller: Caller): Promise<Caller>
   return connectionCaller(deps, caller, id);
 }
 
-/** The caller acting through one of their connections. Throws when it is revoked or not theirs. */
-export async function connectionCaller(deps: Deps, caller: Caller, id: ConnectionID): Promise<Caller> {
+/** The caller acting through one of their connections, or null when it is revoked or not theirs. */
+export async function connectionCaller(deps: Deps, caller: Caller, id: ConnectionID): Promise<Caller | null> {
   const [row] = await deps.db
     .select()
     .from(aiConnections)
     .where(
       and(eq(aiConnections.athleteId, caller.athleteId), eq(aiConnections.id, id), isNull(aiConnections.revokedAt)),
     );
-  if (row === undefined) throw new Error(`Connection ${id} is revoked or not the caller's`);
+  if (row === undefined) return null;
   return aiCaller(caller.athleteId, connectionOf(row));
 }
 
