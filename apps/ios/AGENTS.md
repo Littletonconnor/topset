@@ -50,7 +50,8 @@ package (or symlink `Sources/<Target>` and `Tests/<Target>Tests`) and run
 ## Rules
 
 - Every tap writes to the local store and the screen updates from that write.
-  No screen waits on the network, and features show no spinners.
+  No screen waits on the network, and features show no spinners. The
+  exceptions are named in RFC 0008 (signing in is one) and use `StackLoader`.
 - Use system components (`TabView`, `NavigationStack`, `Form`, sheets,
   `.glassProminent`) before drawing custom ones, because they bring Dynamic
   Type, VoiceOver, dark mode and Liquid Glass for free.

@@ -56,7 +56,7 @@ Feature targets do not list `APIClient` as a dependency, so a feature that tries
 
 ### 3. No spinners in features
 
-A lint rule bans `ProgressView`, SwiftUI's spinner and progress bar, in feature targets ([RFC 0004](0004-lint.md)). Screens read local data, so there is nothing to wait for. The named exceptions are operations that genuinely depend on the network or take long by nature: exporting data, the first sync on a new device, and connecting an AI client. Each is listed in the lint config with its reason.
+A lint rule bans `ProgressView`, SwiftUI's spinner and progress bar, in feature targets ([RFC 0004](0004-lint.md)). Screens read local data, so there is nothing to wait for. The named exceptions are operations that genuinely depend on the network or take long by nature: signing in, exporting data, the first sync on a new device, and connecting an AI client. Signing in is one because an account cannot be created or opened offline. Each is listed in the lint config with its reason. The exceptions share one progress mark from the design system, `StackLoader`, so the rule covers it as well as `ProgressView`.
 
 ### 4. Where work runs
 
