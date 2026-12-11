@@ -80,7 +80,7 @@ let package = Package(
         .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: uiSettings),
-        .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training"]),
+        .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
         .testTarget(name: "HomeTests", dependencies: ["Home"], swiftSettings: uiSettings),
         .testTarget(
             name: "LoggingTests",

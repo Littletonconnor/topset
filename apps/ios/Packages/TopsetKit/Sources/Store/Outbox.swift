@@ -13,6 +13,7 @@ enum Outbox {
             existing.attempts = 0
             existing.notBefore = date
             existing.lastError = nil
+            existing.revision += 1
         } else {
             context.insert(OutboxEntry(kind: kind, recordID: recordID, at: date))
         }

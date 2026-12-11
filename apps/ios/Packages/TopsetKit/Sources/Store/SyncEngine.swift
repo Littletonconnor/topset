@@ -23,9 +23,11 @@ public actor SyncEngine {
         let due = (try? modelContext.fetch(FetchDescriptor<OutboxEntry>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         var sent = 0
         for entry in due where entry.notBefore <= now {
+            let key = entry.key
+            let revision = entry.revision
             do {
                 try await send(entry, using: api, athleteID: athleteID)
-                modelContext.delete(entry)
+                acknowledge(key: key, revision: revision)
                 sent += 1
             } catch APIError.unauthorized {
                 save()
@@ -60,6 +62,23 @@ public actor SyncEngine {
         case .deleteSession:
             guard let id = SessionID(rawValue: entry.recordID) else { return }
             try await api.deleteSession(id)
+        }
+    }
+
+    /// Removes an entry the server has accepted, unless a newer change landed
+    /// on it while the request was out: then it stays, due now, so the newer
+    /// change is sent too. Reads through a fresh context, because this actor's
+    /// own context still holds the entry as it was before the request.
+    private func acknowledge(key: String, revision: Int) {
+        let fresh = ModelContext(modelContainer)
+        var descriptor = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.key == key })
+        descriptor.fetchLimit = 1
+        guard let current = try? fresh.fetch(descriptor).first, current.revision == revision else { return }
+        fresh.delete(current)
+        do {
+            try fresh.save()
+        } catch {
+            Self.log.error("Could not clear a sent change: \(error.localizedDescription, privacy: .public)")
         }
     }
 

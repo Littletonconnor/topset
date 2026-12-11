@@ -22,6 +22,9 @@ public final class OutboxEntry {
     public var notBefore: Date
     /// The last failure, for Settings › Sync.
     public var lastError: String?
+    /// Bumped each time a newer change lands on this entry, so sync can tell
+    /// whether the change it sent is still the latest.
+    public var revision: Int
 
     public init(kind: Kind, recordID: String, at date: Date = .now) {
         key = "\(kind.rawValue):\(recordID)"
@@ -30,6 +33,7 @@ public final class OutboxEntry {
         createdAt = date
         attempts = 0
         notBefore = date
+        revision = 0
     }
 
     public var kind: Kind { Kind(rawValue: kindRaw) ?? .putSession }
