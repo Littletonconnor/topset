@@ -1,6 +1,6 @@
 // Readiness across a period: one band a day for the report's strip or grid,
 // and the count of green, yellow and red days.
-import { BASELINE_WINDOW_DAYS, readiness, type MetricInput, type ReadinessResult } from "./readiness.ts";
+import { BASELINE_WINDOW_DAYS, mean, readiness, type MetricInput, type ReadinessResult } from "./readiness.ts";
 import { addDays } from "./weeks.ts";
 
 type Band = ReadinessResult["band"];
@@ -27,10 +27,25 @@ export interface Recovery {
   readonly days: readonly ReadinessDay[];
 }
 
-/** Readiness for each day from `from` to `to`. The metrics are narrowed once, then scored per day. */
+/**
+ * One value per metric per day: the mean of that day's samples, as readiness
+ * takes it. Scoring then reads a few hundred rows a day, not every HRV sample.
+ */
+function dailyMeans(metrics: readonly MetricInput[], from: string, to: string): MetricInput[] {
+  const samples = new Map<string, { type: string; local_date: string; values: number[] }>();
+  for (const m of metrics) {
+    if (m.local_date < from || m.local_date > to || !Number.isFinite(m.value)) continue;
+    const key = `${m.type} ${m.local_date}`;
+    const day = samples.get(key);
+    if (day === undefined) samples.set(key, { type: m.type, local_date: m.local_date, values: [m.value] });
+    else day.values.push(m.value);
+  }
+  return [...samples.values()].map((day) => ({ type: day.type, local_date: day.local_date, value: mean(day.values) }));
+}
+
+/** Readiness for each day from `from` to `to`. The metrics are averaged per day once, then scored per day. */
 export function readinessDays(metrics: readonly MetricInput[], from: string, to: string): ReadinessDay[] {
-  const earliest = addDays(from, -BASELINE_WINDOW_DAYS);
-  const relevant = metrics.filter((m) => m.local_date >= earliest && m.local_date <= to);
+  const relevant = dailyMeans(metrics, addDays(from, -BASELINE_WINDOW_DAYS), to);
   const days: ReadinessDay[] = [];
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const result = readiness(relevant, date);
