@@ -9,6 +9,8 @@ struct UnitsScreen: View {
     let athlete: Athlete
 
     @Environment(\.modelContext) private var context
+    /// The athlete's gyms, oldest first, ordered by the database rather than on each render.
+    @Query(sort: \Gym.createdAt) private var gyms: [Gym]
     @State private var naming = false
     @State private var newName = ""
 
@@ -80,9 +82,5 @@ struct UnitsScreen: View {
                 "Suggested weights and plate math use the default gym. Press and hold a gym to make it the default or remove it."
             )
         }
-    }
-
-    private var gyms: [Gym] {
-        athlete.gyms.sorted { ($0.isDefault ? 0 : 1, $0.createdAt) < ($1.isDefault ? 0 : 1, $1.createdAt) }
     }
 }
