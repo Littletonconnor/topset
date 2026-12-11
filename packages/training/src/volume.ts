@@ -78,7 +78,13 @@ function emptyWeek(weekOf: string): MutableWeek {
   };
 }
 
-function addEntry(week: MutableWeek, entry: SessionExerciseInput, exercise: ExerciseInput, bw: number | null): void {
+interface Logged {
+  readonly entry: SessionExerciseInput;
+  readonly exercise: ExerciseInput;
+  readonly bw: number | null;
+}
+
+function addEntry(week: MutableWeek, { entry, exercise, bw }: Logged): void {
   const credits = muscleCredits(exercise);
   let hardSets = 0;
   let tonnage = 0;
@@ -96,6 +102,10 @@ function addEntry(week: MutableWeek, entry: SessionExerciseInput, exercise: Exer
   row.hard_sets += hardSets;
   row.tonnage_lb += Math.round(tonnage);
   week.tonnage_lb += Math.round(tonnage);
+}
+
+function noteUnknown(week: MutableWeek, exerciseId: string): void {
+  if (!week.unknown_exercises.includes(exerciseId)) week.unknown_exercises.push(exerciseId);
 }
 
 /**
@@ -116,11 +126,8 @@ export function weeklyVolume(sessions: readonly SessionInput[], catalog: Catalog
     week.sessions += 1;
     for (const entry of session.exercises) {
       const exercise = catalog.get(entry.exercise_id);
-      if (exercise === undefined) {
-        if (!week.unknown_exercises.includes(entry.exercise_id)) week.unknown_exercises.push(entry.exercise_id);
-        continue;
-      }
-      addEntry(week, entry, exercise, session.bodyweight_lb ?? null);
+      if (exercise === undefined) noteUnknown(week, entry.exercise_id);
+      else addEntry(week, { entry, exercise, bw: session.bodyweight_lb ?? null });
     }
   }
   return [...weeks.values()].toSorted((a, b) => (a.week_of < b.week_of ? -1 : 1));

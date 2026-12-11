@@ -1,5 +1,7 @@
 # RFC NNNN: Title
 
+Status: Proposed.
+
 ## Summary
 
 Why this matters, then the decision and the evidence behind it, in one or two short paragraphs. Open with the objective, not with a tool or an external example. Someone who reads only this section should know what changes and why.

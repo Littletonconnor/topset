@@ -1,6 +1,6 @@
 // AI connections, the drafts they propose, and the change log every write lands in.
 import { z } from "zod";
-import { Actor, rowMeta } from "./common.ts";
+import { Actor, rowMeta } from "./attribution.ts";
 import { ChangeID, ConnectionID, ProgramID, ProposalID, VersionID } from "./ids.ts";
 import { IdempotencyKey, Instant, Reason, SlotKey } from "./primitives.ts";
 import { ProgramChange, SessionAdjustment } from "./changes.ts";

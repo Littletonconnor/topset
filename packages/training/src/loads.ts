@@ -34,8 +34,8 @@ export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">): reado
   return loads;
 }
 
-function pick(options: readonly number[], target: number, mode: SnapMode): number {
-  // First option at or above the target.
+/** Index of the first option at or above the target (binary search). */
+function firstAtOrAbove(options: readonly number[], target: number): number {
   let lo = 0;
   let hi = options.length;
   while (lo < hi) {
@@ -43,6 +43,11 @@ function pick(options: readonly number[], target: number, mode: SnapMode): numbe
     if ((options[mid] ?? Infinity) < target) lo = mid + 1;
     else hi = mid;
   }
+  return lo;
+}
+
+function pick(options: readonly number[], target: number, mode: SnapMode): number {
+  const lo = firstAtOrAbove(options, target);
   const above = options[lo];
   const below = options[lo - 1];
   if (above === target) return target;
@@ -54,7 +59,15 @@ function pick(options: readonly number[], target: number, mode: SnapMode): numbe
   return target - below <= above - target ? below : above;
 }
 
-function stepped(target: number, base: number, step: number, min: number, max: number, mode: SnapMode): number {
+/** Loads on a fixed grid: base + n × step, kept within min and max. */
+interface Grid {
+  readonly base: number;
+  readonly step: number;
+  readonly min: number;
+  readonly max: number;
+}
+
+function stepped(target: number, { base, step, min, max }: Grid, mode: SnapMode): number {
   const k = (target - base) / step;
   const rounded = mode === "down" ? Math.floor(k + 1e-9) : mode === "up" ? Math.ceil(k - 1e-9) : Math.round(k - 1e-9);
   return Math.min(max, Math.max(min, base + rounded * step));
@@ -65,20 +78,27 @@ function stepped(target: number, base: number, step: number, min: number, max: n
  * Barbell: bar + plate pairs. Dumbbell: the rack's steps (per hand).
  * Machine and cable: the stack step. Bodyweight: added load in the smallest plate.
  */
-export function snapLoad(target: number, loadingType: LoadingType, gym: GymInput, mode: SnapMode = "nearest"): number {
+export interface SnapTo {
+  readonly loadingType: LoadingType;
+  readonly gym: GymInput;
+  /** Defaults to nearest. */
+  readonly mode?: SnapMode;
+}
+
+export function snapLoad(target: number, { loadingType, gym, mode = "nearest" }: SnapTo): number {
   switch (loadingType) {
     case "barbell":
       return pick(barbellLoads(gym), Math.max(target, gym.bar_lb), mode);
     case "dumbbell": {
       const { min_lb, max_lb, step_lb } = gym.dumbbells;
-      return stepped(target, min_lb, step_lb, min_lb, max_lb, mode);
+      return stepped(target, { base: min_lb, step: step_lb, min: min_lb, max: max_lb }, mode);
     }
     case "machine":
     case "cable":
-      return stepped(target, 0, gym.machine_step_lb, 0, MAX_LB, mode);
+      return stepped(target, { base: 0, step: gym.machine_step_lb, min: 0, max: MAX_LB }, mode);
     case "bodyweight": {
       const smallest = Math.min(...gym.plates_lb.filter((p) => p > 0), 5);
-      return stepped(target, 0, smallest, 0, MAX_LB, mode);
+      return stepped(target, { base: 0, step: smallest, min: 0, max: MAX_LB }, mode);
     }
     case "time":
       return target;

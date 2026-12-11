@@ -1,5 +1,7 @@
 # RFC 0005: Tests
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 A test runs code on a chosen input and checks the result against what it should be. Types prove that values are used consistently, and lint proves that code follows the rules. Neither can say whether an e1RM is right, whether a set logged offline reaches the server once and only once, or whether the Swift app and the TypeScript server compute the same next target. Tests answer those questions, and for agents they are some of the most useful feedback available: shown test failures, models repair most of the incorrect programs they write [[1]](#sources).

@@ -1,14 +1,8 @@
 import { describe, expect, test } from "vitest";
-import {
-  GROUP_OF,
-  MUSCLES,
-  exerciseVolume,
-  indexCatalog,
-  muscleCredits,
-  weekStart,
-  weeklyVolume,
-  type ExerciseInput,
-} from "../src/index.ts";
+import { GROUP_OF, MUSCLES, muscleCredits } from "../src/muscles.ts";
+import { type ExerciseInput } from "../src/types.ts";
+import { exerciseVolume, indexCatalog, weeklyVolume } from "../src/volume.ts";
+import { weekStart } from "../src/weeks.ts";
 import { readFileSync } from "node:fs";
 
 const catalogDoc = JSON.parse(readFileSync(new URL("../../catalog/exercises.json", import.meta.url), "utf8")) as {

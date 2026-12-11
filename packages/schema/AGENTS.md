@@ -37,6 +37,7 @@ the spec; README.md says where this package departs from it.
 
 - `src/` one file per group on the canvas: `athlete`, `exercise`, `program`,
   `changes`, `log`, `notes`, `body`, `audit`; shared `primitives`, `ids`,
-  `common`.
-- `src/mcp/` tool inputs and outputs, and `tools.ts`, the list of all 18.
+  `attribution`. No index file: import from the file that defines a name.
+- `src/mcp/` tool inputs and outputs, `envelope.ts` for the shapes every tool
+  shares, and `tools.ts`, the list of all 18.
 - `scripts/gen.ts` the generator. `test/` fixture runner and contract tests.

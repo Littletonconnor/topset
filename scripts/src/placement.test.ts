@@ -1,0 +1,48 @@
+import { describe, expect, test } from "vitest";
+import { checkPlacement } from "./placement.ts";
+
+const messages = (files: string[]) => checkPlacement(files).map((problem) => `${problem.file}: ${problem.message}`);
+
+describe("checkPlacement", () => {
+  test("accepts files in their homes", () => {
+    expect(
+      messages([
+        "AGENTS.md",
+        "packages/training/src/e1rm.ts",
+        "packages/training/test/e1rm.test.ts",
+        "packages/schema/scripts/gen.ts",
+        "scripts/check.ts",
+        "scripts/src/placement.ts",
+        "scripts/src/placement.test.ts",
+        "apps/api/src/services/programs.ts",
+        "apps/api/src/services/programs.test.ts",
+        "apps/ios/Packages/TopsetKit/Sources/Store/TopsetStore.swift",
+        "apps/ios/Topset/TopsetApp.swift",
+        "rfc/0001-agent-first-repo.md",
+      ]),
+    ).toEqual([]);
+  });
+
+  test("rejects new top-level files and folders", () => {
+    expect(messages(["notes.md", "docs/plan.md", "apps/web/index.ts", "packages/ui/src/a.ts"])).toHaveLength(4);
+  });
+
+  test("rejects catch-all names in any segment", () => {
+    expect(messages(["packages/training/src/utils.ts", "packages/schema/src/common/ids.ts"])).toHaveLength(2);
+    expect(messages(["apps/ios/Packages/TopsetKit/Sources/Store/Helpers.swift"])).toHaveLength(1);
+  });
+
+  test("rejects TypeScript outside src, test and scripts", () => {
+    expect(messages(["packages/training/lib/a.ts", "scripts/lib/a.ts", "apps/api/src/routes/a.ts"])).toHaveLength(3);
+  });
+
+  test("a test beside its file needs that file", () => {
+    expect(messages(["scripts/src/gone.test.ts"])).toEqual([
+      "scripts/src/gone.test.ts: A test sits beside the file it tests; scripts/src/gone.ts does not exist. (RFC 0002)",
+    ]);
+  });
+
+  test("rejects Swift outside the package and the Xcode targets", () => {
+    expect(messages(["apps/ios/Shared/Thing.swift", "apps/ios/Packages/TopsetKit/Thing.swift"])).toHaveLength(2);
+  });
+});

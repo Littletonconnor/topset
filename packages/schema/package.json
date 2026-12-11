@@ -6,7 +6,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
+    "./*": "./src/*",
     "./openapi.json": "./openapi.json",
     "./mcp-tools.json": "./mcp-tools.json"
   },
@@ -14,7 +14,7 @@
     "gen": "node scripts/gen.ts",
     "gen:check": "node scripts/gen.ts --check",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src test scripts",
+    "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts",
     "test": "vitest run",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test"
   },

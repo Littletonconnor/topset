@@ -1,5 +1,7 @@
 # RFC 0002: Architecture
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 When an agent adds a file, it decides where the file goes by looking at what is already there and copying the nearest example. If the repository has no rules for where code lives and what may import what, every one of those decisions is a fresh guess, and the guesses drift further apart with each change. This repository has two languages and two build systems, so it has twice as many places for that drift to start.
@@ -150,7 +152,7 @@ Generators live in `scripts/`, are written in TypeScript, and their templates ar
 
 ### 7. Enforcement
 
-- **Swift layers** are enforced by the compiler through `Package.swift`. Because an agent can also edit `Package.swift`, the structure check reads the package's dependency graph (`swift package dump-package` prints it as JSON) and fails on any edge not in the table in part 1, naming the allowed targets.
+- **Swift layers** are enforced by the compiler through `Package.swift`. Because an agent can also edit `Package.swift`, the structure check (`pnpm check:repo`) reads every target and its dependencies from the manifest and fails on any edge not in the table in part 1, naming the allowed targets. It reads the manifest as text, so it runs on Linux without a Swift toolchain.
 - **API layers** use `no-restricted-imports` in one Oxlint override per folder ([RFC 0004](0004-lint.md)). Each message names where the import should come from.
 - **File placement, names and test placement** are checked by the structure script in `scripts/`, which runs inside `pnpm verify` on Linux.
 - **File and function size** use SwiftLint and Oxlint, as in part 3.

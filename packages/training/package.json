@@ -6,12 +6,12 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
+    "./*": "./src/*",
     "./fixtures/*": "./fixtures/*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src test",
+    "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test",
     "test": "vitest run",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test"
   },

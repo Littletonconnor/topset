@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import catalog from "@topset/catalog/exercises.json" with { type: "json" };
+import { CatalogExercise } from "../src/exercise.ts";
 import {
-  CatalogExercise,
   Equipment,
   EquipmentBadge,
   ExerciseIcon,
@@ -9,7 +9,9 @@ import {
   MovementPattern,
   Muscle,
   Tracking,
-} from "../src/index.ts";
+} from "../src/vocab.ts";
+
+const byName = (a: string, b: string): number => a.localeCompare(b);
 
 describe("the schema matches packages/catalog", () => {
   test.each([
@@ -21,7 +23,7 @@ describe("the schema matches packages/catalog", () => {
     ["icon", ExerciseIcon],
     ["equipment_badge", EquipmentBadge],
   ] as const)("vocabulary %s has the same values", (key, schema) => {
-    expect([...schema.options].sort()).toEqual([...catalog.meta.vocab[key]].sort());
+    expect(schema.options.toSorted(byName)).toEqual(catalog.meta.vocab[key].toSorted(byName));
   });
 
   test("every catalog exercise parses", () => {

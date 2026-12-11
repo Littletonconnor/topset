@@ -4,7 +4,7 @@ import { ExerciseID, ProgramID, SessionID } from "../ids.ts";
 import { LocalDate, Rpe } from "../primitives.ts";
 import { ReadinessBand, SetType } from "../log.ts";
 import { Muscle, MuscleGroup } from "../vocab.ts";
-import { CompareTo, DateSpan, E1rmChange, ExerciseRef, Period, PrKind, readEnvelope, SetLine } from "./common.ts";
+import { CompareTo, DateSpan, E1rmChange, ExerciseRef, Period, PrKind, readEnvelope, SetLine } from "./envelope.ts";
 
 export const GetTrainingSummaryInput = z.object({
   period: Period.default("this_week"),

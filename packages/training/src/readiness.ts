@@ -64,12 +64,43 @@ function dailyValues(metrics: readonly MetricInput[], from: string, to: string):
   for (const m of metrics) {
     if (m.local_date < from || m.local_date > to || !Number.isFinite(m.value)) continue;
     let days = byMetric.get(m.type);
-    if (days === undefined) byMetric.set(m.type, (days = new Map()));
+    if (days === undefined) byMetric.set(m.type, (days = new Map<string, number[]>()));
     const list = days.get(m.local_date);
     if (list === undefined) days.set(m.local_date, [m.value]);
     else list.push(m.value);
   }
   return byMetric;
+}
+
+interface Scored {
+  readonly baselineDays: readonly string[];
+  readonly z: number;
+  readonly result: ReadinessInputResult | null;
+}
+
+/** One input against its own baseline. No result without a value today and enough baseline days. */
+function scoreInput(
+  spec: (typeof READINESS_INPUTS)[number],
+  days: ReadonlyMap<string, number[]>,
+  localDate: string,
+): Scored {
+  const baselineDays = [...days.keys()].filter((day) => day !== localDate);
+  const history = baselineDays.map((day) => mean(days.get(day) ?? []));
+  const today = days.get(localDate);
+  if (today === undefined || history.length < MIN_BASELINE_DAYS) return { baselineDays, z: 0, result: null };
+  const value = mean(today);
+  const baseline = mean(history);
+  const z = Math.max(-MAX_SD, Math.min(MAX_SD, ((value - baseline) / spread(history, baseline)) * spec.direction));
+  const effect = z >= EFFECT_SD ? "up" : z <= -EFFECT_SD ? "down" : "neutral";
+  const deltaPct = baseline === 0 ? 0 : Math.round(((value - baseline) / baseline) * 100);
+  const result = {
+    metric: spec.metric,
+    value: Math.round(value * 10) / 10,
+    baseline: Math.round(baseline),
+    delta_pct: deltaPct,
+    effect,
+  } satisfies ReadinessInputResult;
+  return { baselineDays, z, result };
 }
 
 /**
@@ -84,31 +115,15 @@ export function readiness(metrics: readonly MetricInput[], localDate: string): R
   const inputs: ReadinessInputResult[] = [];
   let weighted = 0;
   let weights = 0;
-  for (const { metric, direction, weight } of READINESS_INPUTS) {
-    const days = byMetric.get(metric);
+  for (const spec of READINESS_INPUTS) {
+    const days = byMetric.get(spec.metric);
     if (days === undefined) continue;
-    const history: number[] = [];
-    for (const [day, values] of days) {
-      if (day === localDate) continue;
-      baselineDates.add(day);
-      history.push(mean(values));
-    }
-    const today = days.get(localDate);
-    if (today === undefined || history.length < MIN_BASELINE_DAYS) continue;
-    const value = mean(today);
-    const baseline = mean(history);
-    const z = Math.max(-MAX_SD, Math.min(MAX_SD, ((value - baseline) / spread(history, baseline)) * direction));
-    weighted += z * weight;
-    weights += weight;
-    const effect = z >= EFFECT_SD ? "up" : z <= -EFFECT_SD ? "down" : "neutral";
-    const deltaPct = baseline === 0 ? 0 : Math.round(((value - baseline) / baseline) * 100);
-    inputs.push({
-      metric,
-      value: Math.round(value * 10) / 10,
-      baseline: Math.round(baseline),
-      delta_pct: deltaPct,
-      effect,
-    });
+    const scored = scoreInput(spec, days, localDate);
+    for (const day of scored.baselineDays) baselineDates.add(day);
+    if (scored.result === null) continue;
+    weighted += scored.z * spec.weight;
+    weights += spec.weight;
+    inputs.push(scored.result);
   }
   const baselineDays = Math.min(baselineDates.size, BASELINE_WINDOW_DAYS);
   if (weights === 0 || baselineDays < MIN_BASELINE_DAYS) {

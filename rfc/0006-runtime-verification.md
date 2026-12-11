@@ -1,5 +1,7 @@
 # RFC 0006: Runtime verification
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 Runtime verification checks a program by running it and watching what it does. Types, lint and tests check the code; none of them launch the real app on a real (simulated) phone with real data, or call the real server the way an AI client does. A change can compile, pass lint and pass every test, and still show white text on white in dark mode, clip a label at the largest text size, hang when a screen opens, or return an MCP response that Claude cannot parse. Agents have been observed declaring features finished that did not work end to end, and giving them a way to drive the product fixed most of it [[1]](#sources).

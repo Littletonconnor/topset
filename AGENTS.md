@@ -2,47 +2,79 @@
 
 An iPhone strength-training log (SwiftUI) with a TypeScript API and MCP
 server, so people's own AIs can read their training and propose programs.
-One repo holds both halves.
+One repo holds both halves. The nearest `AGENTS.md` to the file you edit has
+the rules for that folder; this one has what every task needs.
+
+## Commands
+
+Run from the repo root. Node comes from `.nvmrc` and pnpm from
+`packageManager` (`corepack enable` once), then `pnpm install`.
+
+- `pnpm check <file>`: after each edit. Format, lint, types and the tests
+  related to that file, in the package that owns it.
+- `pnpm verify`: before you finish. Format check, `pnpm check:repo`, then
+  every package's typecheck, lint, generated-file check and tests.
+- `pnpm gen`: after changing a Zod schema. Rewrites the generated files.
+- `pnpm format`: oxfmt over the whole repo (120 columns).
+- `pnpm check:repo`: file placement, layer imports, disable comments and these
+  instruction files. `pnpm check:agents` runs only the last.
+- `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
+  print a skip line.
 
 ## Done
 
 A change is finished when `pnpm verify` passes from the repo root with no
-errors and no warnings. Turborepo runs `verify` in every package the change
-touches.
+errors and no warnings. A Swift change is proven only on a Mac or in macOS
+CI; say so when you could not run it.
+
+## Layout
+
+- `packages/training/`: the training math (e1RM, volume, readiness,
+  progression), with JSON fixtures the Swift port also runs.
+- `packages/schema/`: the Zod contract for every entity and MCP tool.
+- `packages/catalog/`: the 332-exercise seed catalog.
+- `apps/ios/`: the iPhone app. All code is in
+  `apps/ios/Packages/TopsetKit/`, one Swift target per layer and feature.
+- apps/api, not built yet: the Hono API and MCP server, with http and mcp
+  folders over services over db. Oxlint enforces that order.
+- `scripts/`: the repo checks behind `pnpm check`, `check:repo` and
+  `check:agents`.
+- `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap.
+
+`scripts/src/placement.ts` names the one home for each kind of file and
+`scripts/src/layers.ts` the imports each layer may make; `pnpm verify` fails on
+anything else (RFC 0002).
 
 ## Rules
 
 - When a test fails, fix the code. Change a test only when the intended
   behaviour changed, and say so in the commit, because a test edited to pass
   hides the bug it found.
-- Never hand-edit a generated file, because the next generate erases it.
+- Generated files are rewritten on the next generate, so edit their source:
   `packages/catalog/exercises.json` and `exercises.csv` come from
-  `packages/catalog/build.py`.
-  `packages/schema/openapi.json` and `mcp-tools.json` come from `pnpm gen`.
+  `packages/catalog/build.py`; `packages/schema/openapi.json` and
+  `mcp-tools.json` come from `pnpm gen`.
+- A lint finding is fixed in the code. Disable comments fail `check:repo`; a
+  real exception is a named override with its reason in `oxlint.config.ts`.
 - Pounds only, `load × reps @ RPE`, in anything a user reads.
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.
+- Import from the file that defines a name; packages have no index files.
 - Write an RFC in `rfc/` before adding a dependency, a folder, a Swift target
   or a step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says
   how.
 
-## Layout
+## Instant
 
-- `packages/training/`: the training math (e1RM, volume, readiness,
-  progression). Pure TypeScript, shared JSON fixtures. Read its `AGENTS.md`.
-- `packages/catalog/`: the 332-exercise seed catalog.
-- `packages/schema/`: the Zod contract for every entity and MCP tool;
-  `pnpm gen` writes `openapi.json` and `mcp-tools.json` from it. Read its
-  `AGENTS.md`.
-- `apps/ios/`: the iPhone app (SwiftUI, SwiftData). Read its `AGENTS.md`.
-- `apps/api/`: the API and MCP server go here; it does not exist yet.
+Every tap must feel immediate (RFC 0008). A tap writes to the phone's own
+database and the screen updates from that write; only the `Store` target
+reaches the network, and features show no spinners. Budgets:
 
-## Tooling
+- Tap to visible change: next frame, main-thread work at most 8 ms.
+- Log a set: at most 50 ms. Resume a workout: at most 150 ms.
+- Cold launch: first frame within 400 ms; usable Home within 600 ms.
+- Scrolling: hitch time at most 5 ms per second. No hangs of 250 ms or more.
+- Server: sync push p95 at most 150 ms, MCP reads 300 ms, MCP writes 500 ms.
 
-- Node from `.nvmrc`, pnpm from `packageManager` in `package.json` (run
-  `corepack enable` once).
-- `pnpm install`, then `pnpm verify` or `pnpm test`.
-- oxfmt formats the whole repo from the root (`.oxfmtrc.json`, 120 columns).
-  Run `pnpm format` before committing; `pnpm verify` starts with
-  `pnpm format:check` and fails on any unformatted file. Generated files and
-  the hand-aligned `packages/training/fixtures/*.json` are ignored.
+The training math keeps its own speed budgets in
+`packages/training/test/perf.test.ts`.

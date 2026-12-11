@@ -7,7 +7,7 @@ import * as athlete from "./athlete.ts";
 import * as audit from "./audit.ts";
 import * as body from "./body.ts";
 import * as changes from "./changes.ts";
-import * as common from "./common.ts";
+import * as attribution from "./attribution.ts";
 import * as exercise from "./exercise.ts";
 import * as ids from "./ids.ts";
 import * as log from "./log.ts";
@@ -15,7 +15,7 @@ import * as notes from "./notes.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
 import * as vocab from "./vocab.ts";
-import { ToolError } from "./mcp/common.ts";
+import { ToolError } from "./mcp/envelope.ts";
 
 export const NAMED_SCHEMAS = {
   ...ids,
@@ -27,8 +27,8 @@ export const NAMED_SCHEMAS = {
   DayKey: primitives.DayKey,
   SlotKey: primitives.SlotKey,
   ...vocab,
-  ActorKind: common.ActorKind,
-  Actor: common.Actor,
+  ActorKind: attribution.ActorKind,
+  Actor: attribution.Actor,
   CatalogExercise: exercise.CatalogExercise,
   Exercise: exercise.Exercise,
   Constraint: athlete.Constraint,

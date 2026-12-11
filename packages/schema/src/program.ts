@@ -1,6 +1,6 @@
 // The plan: rules, prescriptions, days, and the frozen versions they live in.
 import { z } from "zod";
-import { Actor, rowMeta } from "./common.ts";
+import { Actor, rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionID, VersionID } from "./ids.ts";
 import { DayKey, Goal, Lb, LocalDate, Range, Reason, SlotKey, Weekday } from "./primitives.ts";
 

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { addDays, readiness, type MetricInput } from "../src/index.ts";
+import { readiness, type MetricInput } from "../src/readiness.ts";
+import { addDays } from "../src/weeks.ts";
 
 const today = "2026-12-02";
 

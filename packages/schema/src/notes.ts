@@ -1,6 +1,6 @@
 // Notes, the lifter's or an AI's, and the progress reports save_report keeps on them.
 import { z } from "zod";
-import { rowMeta } from "./common.ts";
+import { rowMeta } from "./attribution.ts";
 import { ExerciseID, NoteID, ProposalID, ReportID } from "./ids.ts";
 import { LocalDate, NoteBody } from "./primitives.ts";
 

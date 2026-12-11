@@ -77,7 +77,7 @@ export const PRIMARY_CREDIT = 1;
 export const SECONDARY_CREDIT = 0.5;
 
 export function isMuscle(value: string): value is Muscle {
-  return (MUSCLES as readonly string[]).includes(value);
+  return MUSCLES.some((muscle) => muscle === value);
 }
 
 export interface MuscleCredits {

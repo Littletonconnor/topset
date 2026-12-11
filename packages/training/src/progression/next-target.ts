@@ -18,16 +18,19 @@ function plannedLoad(input: NextTargetInput): number | null {
 
 /** The load an e1RM-based target asks for: pct of e1RM, or the load that lands the low end of the reps at the top RPE. */
 function e1rmLoad(input: NextTargetInput): number | null {
-  const { target, reps, rpe } = input.prescription;
   const e1rm = input.e1rm_lb ?? null;
-  if (e1rm === null) return null;
-  let raw: number | null = null;
-  if (target.kind === "pct_e1rm") raw = (e1rm * target.pct) / 100;
-  if (target.kind === "rpe") {
-    const top = rpe?.max ?? 8;
-    raw = loadForReps(e1rm, reps?.min ?? 5, isRpe(top) ? rirFromRpe(top) : 2);
-  }
-  return raw === null ? null : snapLoad(raw, input.exercise.loading_type, input.gym ?? DEFAULT_GYM, "down");
+  const raw = e1rm === null ? null : rawE1rmLoad(input, e1rm);
+  return raw === null
+    ? null
+    : snapLoad(raw, { loadingType: input.exercise.loading_type, gym: input.gym ?? DEFAULT_GYM, mode: "down" });
+}
+
+function rawE1rmLoad(input: NextTargetInput, e1rm: number): number | null {
+  const { target, reps, rpe } = input.prescription;
+  if (target.kind === "pct_e1rm") return (e1rm * target.pct) / 100;
+  if (target.kind !== "rpe") return null;
+  const top = rpe?.max ?? 8;
+  return loadForReps(e1rm, reps?.min ?? 5, isRpe(top) ? rirFromRpe(top) : 2);
 }
 
 function firstTime(input: NextTargetInput, applied: Applied): NextTargetResult {
@@ -52,7 +55,13 @@ function fixed(input: NextTargetInput, lifted: number): NextTargetResult {
   };
 }
 
-function autoregulated(input: NextTargetInput, lifted: number, load: number, applied: Applied): NextTargetResult {
+/** What was lifted last time, and the load the e1RM now asks for. */
+interface Loads {
+  readonly lifted: number;
+  readonly load: number;
+}
+
+function autoregulated(input: NextTargetInput, { lifted, load }: Loads, applied: Applied): NextTargetResult {
   const decision = load > lifted ? "add_load" : load < lifted ? "drop" : "hold";
   const how =
     input.prescription.target.kind === "pct_e1rm"
@@ -94,6 +103,23 @@ function byRule(rule: ProgressionRule, input: NextTargetInput, lifted: number): 
   }
 }
 
+/** The week after a deload: back to the last load lifted before it. */
+function afterDeload(input: NextTargetInput, applied: Applied): NextTargetResult {
+  const assisted = input.exercise.tracking === "assisted_reps";
+  const scheme = input.prescription.scheme ?? "straight";
+  const before = input.history.find((e) => e.deload !== true && judgedSets(e, scheme).length > 0);
+  const load = before === undefined ? plannedLoad(input) : liftedLoad(judgedSets(before, scheme), assisted);
+  if (load === null) return firstTime(input, applied);
+  return {
+    load_lb: load,
+    reps: input.prescription.reps,
+    sets_delta: 0,
+    decision: "hold",
+    because: clip(`Deload done. Back to ${lb(load)}.`),
+    rule_applied: applied,
+  };
+}
+
 function baseTarget(input: NextTargetInput): NextTargetResult {
   const { target, reps } = input.prescription;
   const applied: Applied = input.rule.kind;
@@ -107,27 +133,15 @@ function baseTarget(input: NextTargetInput): NextTargetResult {
       rule_applied: applied,
     };
   }
+  const last = input.history[0];
+  if (last?.deload === true) return afterDeload(input, applied);
   const assisted = input.exercise.tracking === "assisted_reps";
   const scheme = input.prescription.scheme ?? "straight";
-  const last = input.history[0];
-  if (last?.deload === true) {
-    const before = input.history.find((e) => e.deload !== true && judgedSets(e, scheme).length > 0);
-    const load = before === undefined ? plannedLoad(input) : liftedLoad(judgedSets(before, scheme), assisted);
-    if (load === null) return firstTime(input, applied);
-    return {
-      load_lb: load,
-      reps,
-      sets_delta: 0,
-      decision: "hold",
-      because: clip(`Deload done. Back to ${lb(load)}.`),
-      rule_applied: applied,
-    };
-  }
   const judged = last === undefined ? [] : judgedSets(last, scheme);
   if (judged.length === 0) return firstTime(input, applied);
   const lifted = liftedLoad(judged, assisted);
   const fromE1rm = input.rule.kind === "fixed" ? null : e1rmLoad(input);
-  if (fromE1rm !== null) return autoregulated(input, lifted, fromE1rm, applied);
+  if (fromE1rm !== null) return autoregulated(input, { lifted, load: fromE1rm }, applied);
   return byRule(input.rule, input, lifted);
 }
 
@@ -146,12 +160,11 @@ export function nextTarget(input: NextTargetInput): NextTargetResult {
   const load =
     result.load_lb === null
       ? null
-      : snapLoad(
-          result.load_lb * factor,
-          input.exercise.loading_type,
-          input.gym ?? DEFAULT_GYM,
-          assisted ? "up" : "down",
-        );
+      : snapLoad(result.load_lb * factor, {
+          loadingType: input.exercise.loading_type,
+          gym: input.gym ?? DEFAULT_GYM,
+          mode: assisted ? "up" : "down",
+        });
   const fewer =
     deload.sets_delta === 0 ? "" : ` and ${-deload.sets_delta} ${deload.sets_delta === -1 ? "set" : "sets"} fewer`;
   const shown = load === null ? "lighter" : lb(load);

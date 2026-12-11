@@ -4,7 +4,7 @@ import type { Rpe } from "./types.ts";
 export const RPE_VALUES: readonly Rpe[] = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
 export function isRpe(value: number): value is Rpe {
-  return (RPE_VALUES as readonly number[]).includes(value);
+  return RPE_VALUES.some((rpe) => rpe === value);
 }
 
 /**

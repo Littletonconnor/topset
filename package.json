@@ -1,18 +1,24 @@
 {
   "name": "topset",
   "private": true,
+  "type": "module",
   "scripts": {
-    "verify": "pnpm run format:check && turbo run verify",
+    "verify": "pnpm run format:check && pnpm run check:repo && turbo run verify",
+    "check": "node scripts/check.ts",
+    "check:repo": "node scripts/check-repo.ts",
+    "check:agents": "node scripts/check-agents.ts",
     "test": "turbo run test",
-    "ios:build": "pnpm --filter @topset/ios build",
-    "ios:test": "pnpm --filter @topset/ios test",
     "gen": "turbo run gen",
     "gen:check": "turbo run gen:check",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "ios:build": "pnpm --filter @topset/ios build",
+    "ios:test": "pnpm --filter @topset/ios test"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "turbo": "2.11.13"
   },
   "engines": {

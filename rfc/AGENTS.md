@@ -6,7 +6,7 @@ An RFC is how a large decision gets made in this repo: research the question, wr
 
 - A new dependency, tool, or service.
 - A new top-level folder, a new Swift target or package, or a change to the placement rules.
-- A new lint rule group, hook, compiler setting, or change to `pnpm verify`.
+- A new lint rule group, compiler setting, or change to `pnpm verify`.
 - A choice between approaches that is hard to undo or touches many files, on either side of the repo.
 
 Not for a single screen, a bug fix, copy changes, or work that follows a pattern already agreed.
@@ -15,7 +15,7 @@ Not for a single screen, a bug fix, copy changes, or work that follows a pattern
 
 1. **Write.** Copy `TEMPLATE.md` to `NNNN-short-slug.md`. RFC 0001 is the overview, and 0002 to 0007 are the layers of its priority pyramid in order: architecture, types, lint, tests, runtime verification, prose. 0008 is Instant and 0009 is the monorepo and codegen. Any other RFC takes the next free number. Research first, then write the proposal. The change adds the RFC and its assets, nothing else.
 2. **Review.** Answer questions by editing the RFC, so the document stays the single record. Do not leave open questions: where there is a choice, recommend an option and give the evidence.
-3. **Decide.** The maintainer decides. Once agreed, update the RFC to match the decision, then turn it into `TODO.md` items that link back to it. The link runs one way: an RFC never points to `TODO.md`, because the RFC is the lasting record and the task list changes.
+3. **Decide.** The maintainer decides. Once agreed, set its status line to `Status: Accepted (date).`, update the RFC to match the decision, then turn it into `TODO.md` items that link back to it. The link runs one way: an RFC never points to `TODO.md`, because the RFC is the lasting record and the task list changes.
 
 To change a decision later, write a new RFC and link the two.
 

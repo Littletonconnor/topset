@@ -10,6 +10,8 @@ shared code lives in `packages/`.
 | ---------------------------------------- | -------------------------------------------------------------- |
 | [`packages/training`](packages/training) | Training math: e1RM, hard sets, volume, readiness, progression |
 | [`packages/catalog`](packages/catalog)   | The seed catalog of 332 exercises                              |
+| [`packages/schema`](packages/schema)     | The Zod contract for every entity and MCP tool                 |
+| [`scripts`](scripts)                     | Repository checks run by `pnpm verify` and `pnpm check <file>` |
 
 ## Getting started
 

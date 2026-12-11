@@ -1,0 +1,92 @@
+// Every file has one home (RFC 0002, parts 2, 4 and 5). Given a list of repo
+// paths, returns each one that sits outside its home, with where it belongs.
+import type { Problem } from "./problem.ts";
+
+const TOP_FOLDERS = new Set(["apps", "packages", "rfc", "scripts", ".github"]);
+const TOP_FILES = new Set([
+  ".gitattributes",
+  ".gitignore",
+  ".nvmrc",
+  ".oxfmtrc.json",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "README.md",
+  "TODO.md",
+  "oxlint.config.ts",
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+]);
+const APPS = new Set(["api", "ios"]);
+const PACKAGES = new Set(["catalog", "schema", "tokens", "training"]);
+const API_LAYERS = new Set(["config", "db", "http", "mcp", "services"]);
+const CATCH_ALL = /^(utils?|helpers?|common|misc|shared|core|extensions?)$/i;
+const SWIFT_HOMES = [
+  "apps/ios/Topset/",
+  "apps/ios/TopsetWidgets/",
+  "apps/ios/TopsetUITests/",
+  "apps/ios/Packages/TopsetKit/Sources/",
+  "apps/ios/Packages/TopsetKit/Tests/",
+];
+
+function topLevel(file: string): string | null {
+  const [first = "", ...rest] = file.split("/");
+  if (rest.length === 0) return TOP_FILES.has(first) ? null : "Top-level files are fixed; put this in a package.";
+  if (!TOP_FOLDERS.has(first)) return `Top-level folders are ${[...TOP_FOLDERS].join(", ")}. Move it into one.`;
+  const [second = ""] = rest;
+  if (first === "apps" && !APPS.has(second)) return "apps/ holds ios/ and api/ only.";
+  if (first === "packages" && !PACKAGES.has(second)) return "packages/ holds schema, training, catalog and tokens.";
+  return null;
+}
+
+function catchAllName(file: string): string | null {
+  const segments = file.split("/").map((segment) => segment.replace(/(\.test)?\.[a-z]+$/i, ""));
+  const bad = segments.find((segment) => CATCH_ALL.test(segment));
+  return bad === undefined ? null : `"${bad}" is a catch-all name. Name it after what it does.`;
+}
+
+function apiHome(parts: readonly string[]): string | null {
+  const [src, layer = "", file] = parts;
+  if (src !== "src") return "API code lives in apps/api/src/.";
+  if (file === undefined || API_LAYERS.has(layer)) return null;
+  return `apps/api/src/ has the layers ${[...API_LAYERS].join(", ")}. Move it into one.`;
+}
+
+function typeScriptHome(file: string): string | null {
+  const parts = file.split("/");
+  if (parts.length === 1) return null;
+  if (parts[0] === "scripts") return parts.length === 2 || parts[1] === "src" ? null : "Put it in scripts/src/.";
+  if (parts[0] === "apps" && parts[1] === "api") return apiHome(parts.slice(2));
+  if (parts[0] === "packages" && ["src", "test", "scripts"].includes(parts[2] ?? "")) return null;
+  return "TypeScript lives in a package's src/, test/ or scripts/ folder.";
+}
+
+function testHome(file: string, all: ReadonlySet<string>): string | null {
+  if (!file.endsWith(".test.ts")) return null;
+  if (/^packages\/[^/]+\/test\//.test(file)) return null;
+  const subject = file.replace(/\.test\.ts$/, ".ts");
+  return all.has(subject) ? null : `A test sits beside the file it tests; ${subject} does not exist.`;
+}
+
+function swiftHome(file: string): string | null {
+  if (file === "apps/ios/Packages/TopsetKit/Package.swift") return null;
+  if (SWIFT_HOMES.some((home) => file.startsWith(home))) return null;
+  return "Swift lives in TopsetKit's Sources/ or Tests/, or in an Xcode target folder.";
+}
+
+function homeFor(file: string, all: ReadonlySet<string>): string | null {
+  const top = topLevel(file) ?? catchAllName(file);
+  if (top !== null) return top;
+  if (file.endsWith(".ts")) return typeScriptHome(file) ?? testHome(file, all);
+  if (file.endsWith(".swift")) return swiftHome(file);
+  return null;
+}
+
+export function checkPlacement(files: readonly string[]): Problem[] {
+  const all = new Set(files);
+  return files.flatMap((file) => {
+    const message = homeFor(file, all);
+    return message === null ? [] : [{ file, message: `${message} (RFC 0002)` }];
+  });
+}

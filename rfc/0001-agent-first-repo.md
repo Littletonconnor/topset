@@ -1,5 +1,7 @@
 # RFC 0001: Agent-first repository
 
+Status: Accepted (11 Dec 2026).
+
 ## Summary
 
 Topset is built mostly by coding agents and reviewed by one maintainer who reads TypeScript but not Swift. An agent-first repository is one where the cheapest way for an agent to make a change is also the correct way, and where a wrong change fails before anyone reviews it. In this repository that matters more than usual: on the Swift side, a reviewer cannot catch a mistake by reading the diff, so whatever the checks do not catch reaches the phone.
