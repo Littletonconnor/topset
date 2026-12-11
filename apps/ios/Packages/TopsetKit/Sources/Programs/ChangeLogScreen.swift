@@ -15,6 +15,8 @@ struct ChangeLogScreen: View {
     @Query(WorkoutQuery.completed()) private var workouts: [Workout]
     @State private var undoing: ChangeEntry?
     @State private var undone = 0
+    /// The log by day, built when the queries change rather than on each render.
+    @State private var days: [LogDay]?
 
     var body: some View {
         List {
@@ -23,7 +25,7 @@ struct ChangeLogScreen: View {
             } footer: {
                 Text("Who changed what, and when. Undo restores the version before.")
             }
-            ForEach(days, id: \.date) { day in
+            ForEach(days ?? [], id: \.date) { day in
                 Section {
                     ForEach(day.lines) { line in
                         LogRow(line: line) { undoing = line.entry }
@@ -39,7 +41,7 @@ struct ChangeLogScreen: View {
         .background(Palette.bg)
         .navigationTitle("Change log")
         .overlay {
-            if days.isEmpty {
+            if days?.isEmpty == true {
                 ContentUnavailableView(
                     "No changes yet", systemImage: "clock.arrow.circlepath",
                     description: Text("Programs you build and changes your AI proposes show up here."))
@@ -57,6 +59,21 @@ struct ChangeLogScreen: View {
             Text(verbatim: undoMessage(entry))
         }
         .sensoryFeedback(.success, trigger: undone)
+        .onChange(of: sources, initial: true) {
+            days = LogDay.group(
+                changes.map(LogLine.init(entry:))
+                    + proposals.filter { $0.isPending(now: .now) }.map(LogLine.init(proposal:))
+                    + workouts.prefix(60).map(LogLine.init(workout:)),
+                calendar: .current)
+        }
+    }
+
+    /// What the log is built from: it rebuilds only when one of these moves.
+    private var sources: [String] {
+        [
+            "\(changes.count)", changes.first?.id ?? "", "\(undone)",
+            proposals.map(\.id).joined(separator: ","), "\(workouts.count)", workouts.first?.id ?? "",
+        ]
     }
 
     private var undoingShown: Binding<Bool> {
@@ -72,30 +89,30 @@ struct ChangeLogScreen: View {
         }
     }
 
-    /// Changes, waiting drafts and workouts, newest first, by day.
-    private var days: [(date: Date, lines: [LogLine])] {
-        let now = Date.now
-        var lines: [LogLine] = changes.map(LogLine.init(entry:))
-        lines += proposals.filter { $0.isPending(now: now) }.map(LogLine.init(proposal:))
-        lines += workouts.prefix(60).map(LogLine.init(workout:))
-        lines.sort { $0.at > $1.at }
-        let calendar = Calendar.current
-        var days: [(date: Date, lines: [LogLine])] = []
-        for line in lines {
-            let day = calendar.startOfDay(for: line.at)
-            if let index = days.firstIndex(where: { $0.date == day }) {
-                days[index].lines.append(line)
-            } else {
-                days.append((day, [line]))
-            }
-        }
-        return days
-    }
-
     private func header(_ date: Date) -> String {
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return date.formatted(.dateTime.day().month(.abbreviated))
+    }
+}
+
+/// One day of the log: its lines, newest first.
+struct LogDay {
+    let date: Date
+    var lines: [LogLine]
+
+    /// Lines from every source, newest first, by calendar day.
+    static func group(_ lines: [LogLine], calendar: Calendar) -> [LogDay] {
+        var days: [LogDay] = []
+        for line in lines.sorted(by: { $0.at > $1.at }) {
+            let day = calendar.startOfDay(for: line.at)
+            if days.last?.date == day {
+                days[days.count - 1].lines.append(line)
+            } else {
+                days.append(LogDay(date: day, lines: [line]))
+            }
+        }
+        return days
     }
 }
 
@@ -114,6 +131,15 @@ struct LogLine: Identifiable {
     let detail: String
     let state: Kind
     let entry: ChangeEntry?
+
+    init(id: String, at: Date, title: String, detail: String, state: Kind, entry: ChangeEntry? = nil) {
+        self.id = id
+        self.at = at
+        self.title = title
+        self.detail = detail
+        self.state = state
+        self.entry = entry
+    }
 
     init(entry: ChangeEntry) {
         id = entry.id
