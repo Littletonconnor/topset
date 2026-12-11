@@ -31,7 +31,9 @@ let package = Package(
     name: "TopsetKit",
     platforms: [.iOS(.v26)],
     products: [
-        .library(name: "AppFeature", targets: ["AppFeature"])
+        .library(name: "AppFeature", targets: ["AppFeature"]),
+        // The widget extension's views; it links nothing that opens the database.
+        .library(name: "Widgets", targets: ["Widgets"]),
     ],
     // The runtime the generated API types and client in Contracts/Generated and
     // APIClient/Generated are written against. Pinned exactly, like every
@@ -71,10 +73,24 @@ let package = Package(
             resources: [.copy("Catalog/exercises.json")]
         ),
 
+        // The Live Activity's data and buttons, the widgets' snapshot and the
+        // deep links, shared by the app and its widget extension.
+        .target(name: "Activities", swiftSettings: uiSettings),
+
+        // Apple Health: the only target that imports HealthKit. Reads recent
+        // days into Store and writes finished workouts back.
+        .target(name: "Health", dependencies: ["Store", "Contracts"], swiftSettings: uiSettings),
+
+        // The widgets and the Live Activity's views, for the widget extension.
+        .target(name: "Widgets", dependencies: ["Activities", "DesignSystem"], swiftSettings: uiSettings),
+
         // Features: one target each, and they never import each other.
         .target(
-            name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts"], swiftSettings: uiSettings),
-        .target(name: "Logging", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
+            name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities"],
+            swiftSettings: uiSettings),
+        .target(
+            name: "Logging", dependencies: ["DesignSystem", "Store", "Training", "Activities"],
+            swiftSettings: uiSettings),
         .target(
             name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
@@ -94,9 +110,8 @@ let package = Package(
         .target(
             name: "AppFeature",
             dependencies: [
-                "DesignSystem", "Store", "Contracts", "Home", "Logging", "Onboarding", "Programs", "Proposals",
-                "History",
-                "Settings",
+                "DesignSystem", "Store", "Contracts", "Activities", "Health", "Home", "Logging", "Onboarding",
+                "Programs", "Proposals", "History", "Settings",
             ],
             swiftSettings: uiSettings
         ),
@@ -106,10 +121,14 @@ let package = Package(
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: uiSettings),
         .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
-        .testTarget(name: "HomeTests", dependencies: ["Home"], swiftSettings: uiSettings),
+        .testTarget(name: "ActivitiesTests", dependencies: ["Activities"], swiftSettings: uiSettings),
+        .testTarget(name: "HealthTests", dependencies: ["Health", "Store"], swiftSettings: uiSettings),
+        .testTarget(name: "WidgetsTests", dependencies: ["Widgets", "Activities"], swiftSettings: uiSettings),
+        .testTarget(
+            name: "HomeTests", dependencies: ["Home", "Store", "Training", "Activities"], swiftSettings: uiSettings),
         .testTarget(
             name: "LoggingTests",
-            dependencies: ["Logging", "Store", "Training"],
+            dependencies: ["Logging", "Store", "Training", "Activities"],
             swiftSettings: uiSettings
         ),
         .testTarget(

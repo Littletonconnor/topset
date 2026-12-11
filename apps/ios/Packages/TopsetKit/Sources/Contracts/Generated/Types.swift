@@ -28,6 +28,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/sessions/{id}`.
     /// - Remark: Generated from `#/paths//v1/sessions/{id}/delete(deleteSession)`.
     func deleteSession(_ input: Operations.DeleteSession.Input) async throws -> Operations.DeleteSession.Output
+    /// Adds or replaces body metrics from one source, matched by external id. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/metrics`.
+    /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)`.
+    func saveMetrics(_ input: Operations.SaveMetrics.Input) async throws -> Operations.SaveMetrics.Output
     /// AI drafts for the lifter to review, pending ones by default.
     ///
     /// - Remark: HTTP `GET /v1/proposals`.
@@ -131,6 +136,19 @@ extension APIProtocol {
         try await deleteSession(Operations.DeleteSession.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Adds or replaces body metrics from one source, matched by external id. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/metrics`.
+    /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)`.
+    package func saveMetrics(
+        headers: Operations.SaveMetrics.Input.Headers = .init(),
+        body: Operations.SaveMetrics.Input.Body
+    ) async throws -> Operations.SaveMetrics.Output {
+        try await saveMetrics(Operations.SaveMetrics.Input(
+            headers: headers,
+            body: body
         ))
     }
     /// AI drafts for the lifter to review, pending ones by default.
@@ -1342,6 +1360,213 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Adds or replaces body metrics from one source, matched by external id. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/metrics`.
+    /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)`.
+    package enum SaveMetrics {
+        package static let id: Swift.String = "saveMetrics"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/metrics/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveMetrics.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveMetrics.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.SaveMetrics.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/metrics/POST/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/metrics/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.MetricBatch)
+            }
+            package var body: Operations.SaveMetrics.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            package init(
+                headers: Operations.SaveMetrics.Input.Headers = .init(),
+                body: Operations.SaveMetrics.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.SaveMetrics.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.SaveMetrics.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/metrics/POST/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/metrics/POST/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.SaveMetrics.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.SaveMetrics.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a MetricBatch.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.SaveMetrics.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.SaveMetrics.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/metrics/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/metrics/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.SaveMetrics.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.SaveMetrics.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/post(saveMetrics)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.SaveMetrics.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.SaveMetrics.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
                             response: self
                         )
                     }
@@ -11449,6 +11674,14 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/DataSourceProvider`.
+        @frozen package enum DataSourceProvider: String, Codable, Hashable, Sendable, CaseIterable {
+            case appleHealth = "apple_health"
+            case whoop = "whoop"
+            case oura = "oura"
+            case garmin = "garmin"
+            case manual = "manual"
+        }
         /// - Remark: Generated from `#/components/schemas/DataSource`.
         package struct DataSource: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/DataSource/id`.
@@ -11468,15 +11701,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/DataSource/deleted_at`.
             package var deletedAt: Foundation.Date?
             /// - Remark: Generated from `#/components/schemas/DataSource/provider`.
-            @frozen package enum ProviderPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case appleHealth = "apple_health"
-                case whoop = "whoop"
-                case oura = "oura"
-                case garmin = "garmin"
-                case manual = "manual"
-            }
-            /// - Remark: Generated from `#/components/schemas/DataSource/provider`.
-            package var provider: Components.Schemas.DataSource.ProviderPayload
+            package var provider: Components.Schemas.DataSourceProvider
             /// - Remark: Generated from `#/components/schemas/DataSource/status`.
             @frozen package enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case connected = "connected"
@@ -11510,7 +11735,7 @@ extension Components {
                 updatedBy: Components.Schemas.Actor,
                 rev: Swift.Int,
                 deletedAt: Foundation.Date? = nil,
-                provider: Components.Schemas.DataSource.ProviderPayload,
+                provider: Components.Schemas.DataSourceProvider,
                 status: Components.Schemas.DataSource.StatusPayload,
                 lastSyncAt: Foundation.Date? = nil
             ) {
@@ -11574,7 +11799,7 @@ extension Components {
                     forKey: .deletedAt
                 )
                 self.provider = try container.decode(
-                    Components.Schemas.DataSource.ProviderPayload.self,
+                    Components.Schemas.DataSourceProvider.self,
                     forKey: .provider
                 )
                 self.status = try container.decode(
@@ -11597,6 +11822,119 @@ extension Components {
                     "provider",
                     "status",
                     "last_sync_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MetricUpload`.
+        package struct MetricUpload: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MetricUpload/type`.
+            package var _type: Components.Schemas.MetricType
+            /// - Remark: Generated from `#/components/schemas/MetricUpload/value`.
+            package var value: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/MetricUpload/measured_at`.
+            package var measuredAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/MetricUpload/local_date`.
+            package var localDate: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MetricUpload/external_id`.
+            package var externalId: Swift.String
+            /// Creates a new `MetricUpload`.
+            ///
+            /// - Parameters:
+            ///   - _type:
+            ///   - value:
+            ///   - measuredAt:
+            ///   - localDate:
+            ///   - externalId:
+            package init(
+                _type: Components.Schemas.MetricType,
+                value: Swift.Double,
+                measuredAt: Foundation.Date,
+                localDate: Swift.String,
+                externalId: Swift.String
+            ) {
+                self._type = _type
+                self.value = value
+                self.measuredAt = measuredAt
+                self.localDate = localDate
+                self.externalId = externalId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case _type = "type"
+                case value
+                case measuredAt = "measured_at"
+                case localDate = "local_date"
+                case externalId = "external_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self._type = try container.decode(
+                    Components.Schemas.MetricType.self,
+                    forKey: ._type
+                )
+                self.value = try container.decode(
+                    Swift.Double.self,
+                    forKey: .value
+                )
+                self.measuredAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .measuredAt
+                )
+                self.localDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                self.externalId = try container.decode(
+                    Swift.String.self,
+                    forKey: .externalId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "type",
+                    "value",
+                    "measured_at",
+                    "local_date",
+                    "external_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MetricBatch`.
+        package struct MetricBatch: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MetricBatch/provider`.
+            @frozen package enum ProviderPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case appleHealth = "apple_health"
+            }
+            /// - Remark: Generated from `#/components/schemas/MetricBatch/provider`.
+            package var provider: Components.Schemas.MetricBatch.ProviderPayload
+            /// - Remark: Generated from `#/components/schemas/MetricBatch/metrics`.
+            package var metrics: [Components.Schemas.MetricUpload]
+            /// Creates a new `MetricBatch`.
+            ///
+            /// - Parameters:
+            ///   - provider:
+            ///   - metrics:
+            package init(
+                provider: Components.Schemas.MetricBatch.ProviderPayload,
+                metrics: [Components.Schemas.MetricUpload]
+            ) {
+                self.provider = provider
+                self.metrics = metrics
+            }
+            package enum CodingKeys: String, CodingKey {
+                case provider
+                case metrics
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.provider = try container.decode(
+                    Components.Schemas.MetricBatch.ProviderPayload.self,
+                    forKey: .provider
+                )
+                self.metrics = try container.decode(
+                    [Components.Schemas.MetricUpload].self,
+                    forKey: .metrics
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "provider",
+                    "metrics"
                 ])
             }
         }

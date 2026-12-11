@@ -4,6 +4,9 @@ import SwiftData
 /// Records that a workout changed and must reach the server. Called inside the
 /// same save as the change, so the two can't come apart.
 enum Outbox {
+    /// The record id of the one entry that sends Health days.
+    static let healthMetrics = "apple_health"
+
     static func enqueue(_ kind: OutboxEntry.Kind, recordID: String, in context: ModelContext, at date: Date = .now) {
         let key = "\(kind.rawValue):\(recordID)"
         var descriptor = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.key == key })

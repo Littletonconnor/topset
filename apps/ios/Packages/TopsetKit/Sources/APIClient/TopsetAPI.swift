@@ -35,6 +35,15 @@ public struct TopsetAPI: Sendable {
         try await send(request(path: "v1/sessions/\(id.rawValue)", method: "DELETE"), accepting: [204, 404])
     }
 
+    /// Adds or replaces days of Apple Health metrics. Idempotent: each day is
+    /// matched by its external id, so a resend replaces instead of adding.
+    public func saveMetrics(_ batch: MetricBatchRecord) async throws {
+        var request = request(path: "v1/metrics", method: "POST")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try WireFormat.encoder().encode(batch)
+        try await send(request, accepting: [204])
+    }
+
     /// The lifter's AI drafts, pending ones by default.
     public func proposals(status: ProposalRecord.Status? = .pending) async throws -> [ProposalRecord] {
         var request = request(path: "v1/proposals", method: "GET")

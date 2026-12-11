@@ -52,6 +52,7 @@ extension LiveWorkoutScreen {
     func finish() {
         RestNotification.cancel()
         if let result = log.finish(workout) {
+            WorkoutActivity.end(workoutID: workout.id)
             onFinished(result)
         } else {
             confirmingDiscard = true
@@ -59,6 +60,7 @@ extension LiveWorkoutScreen {
     }
 
     func discard() {
+        WorkoutActivity.end(workoutID: workout.id)
         RestNotification.cancel()
         log.discard(workout)
         onDiscarded()

@@ -1,4 +1,7 @@
+import Activities
 import DesignSystem
+import Health
+import Logging
 import Onboarding
 import Store
 import SwiftData
@@ -11,7 +14,8 @@ import UserNotifications
 public struct RootView: View {
     private let version: String
     private let sync: SyncService
-    private let permissions = SystemPermissions.live
+    private let health: HealthService
+    private let permissions: SystemPermissions
 
     @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
@@ -25,9 +29,12 @@ public struct RootView: View {
     /// - Parameters:
     ///   - version: shown in Settings, such as "1.0 (1)".
     ///   - sync: started by `AppScene`; screens only read its status.
-    public init(version: String, sync: SyncService) {
+    ///   - health: Apple Health, made by `AppScene`.
+    public init(version: String, sync: SyncService, health: HealthService) {
         self.version = version
         self.sync = sync
+        self.health = health
+        permissions = .live(health: health)
     }
 
     public var body: some View {
@@ -39,6 +46,7 @@ public struct RootView: View {
                     athlete: athlete,
                     version: version,
                     sync: sync,
+                    health: health,
                     permissions: permissions,
                     handoff: $handoff,
                     onDeleteAccount: { deleteAccount() }
@@ -59,7 +67,8 @@ public struct RootView: View {
     }
 
     /// Closes the tabs without animation, then deletes everything, scheduled
-    /// reminders and rest alerts included; Welcome opens.
+    /// reminders, rest alerts, the Live Activity and the widgets' data
+    /// included; Welcome opens.
     private func deleteAccount() {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
@@ -67,6 +76,8 @@ public struct RootView: View {
         let notifications = UNUserNotificationCenter.current()
         notifications.removeAllPendingNotificationRequests()
         notifications.removeAllDeliveredNotifications()
+        WorkoutActivity.end()
+        WidgetSnapshotStore.write(.empty)
         Task {
             await Task.yield()
             Profile(context: context).deleteEverything()
@@ -88,8 +99,10 @@ extension Preferences.Appearance {
 
 #Preview("Dark") {
     if let container = try? TopsetStore.makeContainer(inMemory: true) {
-        RootView(version: "1.0 (1)", sync: SyncService(container: container))
-            .modelContainer(container)
-            .preferredColorScheme(.dark)
+        RootView(
+            version: "1.0 (1)", sync: SyncService(container: container), health: HealthService(container: container)
+        )
+        .modelContainer(container)
+        .preferredColorScheme(.dark)
     }
 }

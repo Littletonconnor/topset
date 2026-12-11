@@ -86,6 +86,18 @@ export const ROUTES: readonly Route[] = [
     },
   },
   {
+    operationId: "saveMetrics",
+    method: "post",
+    path: "/v1/metrics",
+    summary: "Adds or replaces body metrics from one source, matched by external id. Idempotent.",
+    body: "MetricBatch",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not a MetricBatch.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
     operationId: "listProposals",
     method: "get",
     path: "/v1/proposals",

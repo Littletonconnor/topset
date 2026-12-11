@@ -1,5 +1,7 @@
 import DesignSystem
 import Foundation
+import Health
+import Logging
 import Store
 import SwiftData
 import SwiftUI
@@ -11,6 +13,7 @@ public struct AppScene: Scene {
     private let container: ModelContainer
     private let version: String
     @State private var sync: SyncService
+    @State private var health: HealthService
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
@@ -25,6 +28,9 @@ public struct AppScene: Scene {
         // Accounts arrive with the auth work; until then sync has no
         // configuration and the outbox keeps every change for later.
         _sync = State(initialValue: SyncService(container: container))
+        _health = State(initialValue: HealthService(container: container))
+        // The Live Activity's buttons run in this process, even in the background.
+        WorkoutActivity.install(container: container)
         Catalog.warm()
         Self.registerCustomExercises(in: container)
     }
@@ -39,7 +45,7 @@ public struct AppScene: Scene {
 
     public var body: some Scene {
         WindowGroup {
-            RootView(version: version, sync: sync)
+            RootView(version: version, sync: sync, health: health)
         }
         .modelContainer(container)
     }

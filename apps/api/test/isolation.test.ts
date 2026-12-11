@@ -12,6 +12,7 @@ import { searchExercises } from "../src/services/exerciseSearch.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { newId } from "../src/services/ids.ts";
 import { deleteSession, saveSession } from "../src/services/logSession.ts";
+import { saveMetrics } from "../src/services/metrics.ts";
 import { addNote, listNotes } from "../src/services/notes.ts";
 import { programView } from "../src/services/programView.ts";
 import { getActiveProgram } from "../src/services/programs.ts";
@@ -124,6 +125,16 @@ describe("MCP reads", () => {
 });
 
 describe("writes", () => {
+  it("stores metrics under the caller only: Ana's HRV never moves Ben's readiness", async () => {
+    const before = await readinessReport(database.deps, ben, { days: 1 });
+    const metric = { type: "hrv_ms", value: 5, measured_at: "2026-12-15T07:00:00Z", local_date: "2026-12-15" } as const;
+    await saveMetrics(database.deps, ana, {
+      provider: "apple_health",
+      metrics: [{ ...metric, external_id: "hrv_ms:2026-12-15" }],
+    });
+    expect((await readinessReport(database.deps, ben, { days: 1 })).today).toEqual(before.today);
+  });
+
   it("cannot delete another athlete's session", async () => {
     const session = await freshAnaSession();
     expect(await deleteSession(database.deps, ben, session.id)).toBe(false);
@@ -183,6 +194,6 @@ describe("the database itself", () => {
       from information_schema.tables t where t.table_schema = 'topset' order by t.table_name`);
     const keyed = [...rows].map((row) => [row.table_name, row.first === "athlete_id" || row.table_name === "athletes"]);
     expect(keyed.filter(([, ok]) => ok !== true)).toEqual([]);
-    expect(keyed).toHaveLength(16);
+    expect(keyed).toHaveLength(17);
   });
 });

@@ -55,6 +55,9 @@ struct LiveWorkoutScreen: View {
         .sensoryFeedback(.success, trigger: logTick)
         .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
         .task(id: workout.restEndsAt) { await waitForRestToEnd() }
+        .onChange(of: activityKey, initial: true) {
+            WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
+        }
         .onChange(of: workout.restEndsAt, initial: true) { _, ends in
             RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
         }
@@ -124,6 +127,11 @@ struct LiveWorkoutScreen: View {
                 .fontWeight(.bold)
                 .foregroundStyle(Palette.accentText)
         }
+    }
+
+    /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
+    private var activityKey: [Double] {
+        [Double(workout.rev), workout.restEndsAt?.timeIntervalSinceReferenceDate ?? 0]
     }
 
     func label(of set: WorkoutSet) -> String {

@@ -70,6 +70,7 @@ extension SessionRecord {
         source = try container.decode(Source.self, forKey: .source)
         bodyweightLb = try container.decodeIfPresent(Double.self, forKey: .bodyweightLb)
         note = try container.decodeIfPresent(String.self, forKey: .note)
+        healthWorkoutId = try container.decodeIfPresent(String.self, forKey: .healthWorkoutId)
         exercises = try container.decode([SessionExerciseRecord].self, forKey: .exercises)
     }
 
@@ -93,7 +94,7 @@ extension SessionRecord {
         try container.encodeNil(forKey: .readiness)
         try container.encode(bodyweightLb, forKey: .bodyweightLb)
         try container.encode(note, forKey: .note)
-        try container.encodeNil(forKey: .healthWorkoutId)
+        try container.encode(healthWorkoutId, forKey: .healthWorkoutId)
         try container.encode(exercises, forKey: .exercises)
     }
 }

@@ -20,8 +20,10 @@ export const SWIFT_LAYERS: Readonly<Record<string, readonly string[]>> = {
   APIClient: ["Contracts"],
   Store: ["Contracts", "Training", "APIClient"],
   Activities: ["Contracts"],
+  Health: ["Store", "Training", "Contracts"],
+  Widgets: ["Activities", "DesignSystem", "Contracts"],
   ...Object.fromEntries(FEATURES.map((feature) => [feature, BELOW_FEATURES])),
-  AppFeature: [...FEATURES, ...BELOW_FEATURES],
+  AppFeature: [...FEATURES, ...BELOW_FEATURES, "Health"],
 };
 
 function allowedFor(target: SwiftTarget): readonly string[] | undefined {

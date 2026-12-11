@@ -8,7 +8,7 @@ import os
 /// the main thread never waits on a request or a fetch (RFC 0008, part 4).
 @ModelActor
 public actor SyncEngine {
-    private static let log = Logger(subsystem: "app.topset.Topset", category: "sync")
+    static let log = Logger(subsystem: "app.topset.Topset", category: "sync")
 
     /// What one pass managed.
     public enum Outcome: Sendable, Equatable {
@@ -87,6 +87,8 @@ public actor SyncEngine {
             try await sendProgram(entry.recordID, using: api)
         case .putExercise:
             try await sendExercise(entry.recordID, using: api)
+        case .putMetrics:
+            try await sendMetrics(using: api)
         }
     }
 

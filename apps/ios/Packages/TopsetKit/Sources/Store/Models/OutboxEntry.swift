@@ -12,6 +12,8 @@ public final class OutboxEntry {
         case deleteSession = "delete_session"
         case acceptProposal = "accept_proposal"
         case rejectProposal = "reject_proposal"
+        /// Every Health day not yet sent; one entry, whatever the number of days.
+        case putMetrics = "put_metrics"
         /// Undo of a change only the server can reverse, such as a sent rejection. The record is the undone change.
         case undoChange = "undo_change"
         case putProgram = "put_program"
@@ -24,7 +26,7 @@ public final class OutboxEntry {
         var order: Int {
             switch self {
             case .putExercise: 0
-            case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange: 1
+            case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram: 2
             }
         }
