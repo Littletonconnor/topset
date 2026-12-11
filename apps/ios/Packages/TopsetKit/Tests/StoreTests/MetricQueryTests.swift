@@ -42,6 +42,26 @@ struct MetricQueryTests {
         #expect(MetricQuery.readiness(from: [], on: .now, calendar: try calendar()) == nil)
     }
 
+    @Test("readiness from a full window takes well under a frame")
+    func readinessIsFast() throws {
+        let calendar = try calendar()
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 8)))
+        for offset in 0...30 {
+            let day = LocalDate.string(for: now.addingTimeInterval(-Double(offset) * 86_400), calendar: calendar)
+            insert(.hrvMs, 55 + Double(offset % 7), on: day)
+            insert(.restingHrBpm, 52 + Double(offset % 3), on: day)
+            insert(.sleepMin, 400 + Double(offset % 5) * 10, on: day)
+        }
+        let days = try container.mainContext.fetch(MetricQuery.readinessDays(endingOn: now, calendar: calendar))
+        #expect(days.count == 93)
+        let runs = 50
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<runs { _ = MetricQuery.readiness(from: days, on: now, calendar: calendar) }
+        }
+        // Home's main-thread budget per change is 8 ms; this keeps a wide margin.
+        #expect(elapsed / runs < .milliseconds(4))
+    }
+
     @Test("unsent days come oldest first")
     func unsentOldestFirst() throws {
         insert(.hrvMs, 60, on: "2026-12-11")

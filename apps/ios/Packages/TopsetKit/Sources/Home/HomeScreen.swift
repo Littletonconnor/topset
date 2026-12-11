@@ -36,6 +36,8 @@ public struct HomeScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query private var healthDays: [BodyMetric]
+    /// Worked out when the stored days change, never in `body`.
+    @State private var readiness: ReadinessResult?
 
     /// - Parameter offersHealth: true while Apple Health has not been asked
     ///   for, so the readiness card offers to connect it.
@@ -56,7 +58,7 @@ public struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: Space.s6) {
                     header
                     WeekStrip(days: week.days)
-                    if let readiness = MetricQuery.readiness(from: healthDays, on: now) {
+                    if let readiness {
                         ReadinessCard(result: readiness)
                     } else if offersHealth {
                         HealthPromptCard { onRoute(.connectHealth) }
@@ -77,6 +79,9 @@ public struct HomeScreen: View {
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
             .safeAreaBar(edge: .bottom) { dock }
+            .onChange(of: healthDays.map(\.updatedAt), initial: true) {
+                readiness = MetricQuery.readiness(from: healthDays, on: now)
+            }
         }
     }
 
