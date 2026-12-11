@@ -2,52 +2,122 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// First run: Welcome, sign-in (Apple, or email and a 6-digit code), then the
-/// two required questions. Everything else (Health, notifications, connecting
-/// an AI) is optional and lives in Settings until those features ship. Saving the profile ends onboarding;
-/// `AppFeature` watches for it.
+/// First run: Welcome, sign-in (Apple, or email and a 6-digit code), the two
+/// required questions, then the skippable setup steps: your week, your gym,
+/// how weights go up, the Health and notification primers, Connect your AI
+/// and the first program. Every answer saves as Continue is tapped, and the
+/// athlete keeps the step to reopen on, so quitting mid-way resumes there.
+/// Finishing the last step ends onboarding; `AppFeature` watches for it.
 public struct OnboardingFlow: View {
-    enum Step: Hashable {
+    enum Route: Hashable {
         case email
         case code(email: String)
         case aboutYou(SignInIdentity)
+        case setup(SetupStep)
+        case connect(AIClient)
+        case connected(connectionID: String)
     }
 
     private let signIn: any SignInService
-    private let onFinished: (Athlete) -> Void
-    @Environment(\.modelContext) private var context
-    @State private var path: [Step] = []
+    private let permissions: SystemPermissions
+    private let onFinished: (OnboardingResult) -> Void
+    /// The step setup reopened on, or nil to start at Welcome. Kept from the
+    /// first render, so creating the athlete mid-flow doesn't swap the root.
+    @State private var resumeStep: SetupStep?
 
-    /// - Parameter signIn: the account service. `OnDeviceSignIn` until Supabase
-    ///   Auth is connected.
-    public init(signIn: any SignInService, onFinished: @escaping (Athlete) -> Void) {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
+    @State private var path: [Route] = []
+
+    /// - Parameters:
+    ///   - resumeStep: the athlete's unfinished setup step, to reopen on it.
+    ///   - signIn: the account service. `OnDeviceSignIn` until Supabase Auth is connected.
+    ///   - permissions: the system prompts the primers lead to.
+    ///   - onFinished: called once, as setup ends, with where to go next.
+    public init(
+        resumeStep: SetupStep?,
+        signIn: any SignInService,
+        permissions: SystemPermissions,
+        onFinished: @escaping (OnboardingResult) -> Void
+    ) {
+        _resumeStep = State(initialValue: resumeStep)
         self.signIn = signIn
+        self.permissions = permissions
         self.onFinished = onFinished
     }
 
     public var body: some View {
         NavigationStack(path: $path) {
+            root
+                .navigationDestination(for: Route.self, destination: destination)
+        }
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        if let resumeStep, let athlete = athletes.first {
+            screen(for: resumeStep, athlete: athlete)
+        } else {
             WelcomeScreen(
                 signIn: signIn,
                 onSignedIn: { path.append(.aboutYou($0)) },
                 onEmail: { path.append(.email) }
             )
-            .navigationDestination(for: Step.self) { step in
-                switch step {
-                case .email:
-                    EmailSignInScreen(signIn: signIn) { path.append(.code(email: $0)) }
-                case .code(let email):
-                    CodeScreen(email: email, signIn: signIn) {
-                        path.append(.aboutYou(SignInIdentity(name: "", email: email)))
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ route: Route) -> some View {
+        switch route {
+        case .email:
+            EmailSignInScreen(signIn: signIn) { path.append(.code(email: $0)) }
+        case .code(let email):
+            CodeScreen(email: email, signIn: signIn) {
+                path.append(.aboutYou(SignInIdentity(name: "", email: email)))
+            }
+        case .aboutYou(let identity):
+            AboutYouScreen(name: identity.name) { form in aboutYouDone(identity, form) }
+        case .setup(let step):
+            if let athlete = athletes.first {
+                screen(for: step, athlete: athlete)
+            }
+        case .connect(let client):
+            ConnectStepsScreen(client: client) { path.append(.connected(connectionID: $0.id)) }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Skip") { advance(past: .connectAI) }
                     }
-                case .aboutYou(let identity):
-                    AboutYouScreen(name: identity.name) { form in finish(identity, form) }
                 }
+        case .connected(let id):
+            ConnectedScreen(
+                connectionID: id,
+                onContinue: { advance(past: .connectAI) },
+                onConnectAnother: { popToAppChooser() }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func screen(for step: SetupStep, athlete: Athlete) -> some View {
+        let next = { advance(past: step) }
+        switch step {
+        case .week: YourWeekScreen(athlete: athlete, onDone: next)
+        case .gym: YourGymScreen(athlete: athlete, onDone: next)
+        case .progression: ProgressionScreen(athlete: athlete, onDone: next)
+        case .health: HealthPrimerScreen(athlete: athlete, request: permissions.requestHealth, onDone: next)
+        case .notifications:
+            NotificationsPrimerScreen(athlete: athlete, request: permissions.requestNotifications, onDone: next)
+        case .connectAI:
+            ConnectAIScreen(onChoose: { path.append(.connect($0)) }, onLater: next)
+        case .firstProgram:
+            FirstProgramScreen { result in
+                onFinished(result)
+                Profile(context: context).finish(.firstProgram, for: athlete)
             }
         }
     }
 
-    private func finish(_ identity: SignInIdentity, _ form: AboutYouForm) {
+    private func aboutYouDone(_ identity: SignInIdentity, _ form: AboutYouForm) {
         guard let goal = form.goal, let experience = form.experience else { return }
         let athlete = Profile(context: context).create(
             name: form.savedName,
@@ -55,11 +125,25 @@ public struct OnboardingFlow: View {
             goal: goal,
             experience: experience
         )
-        onFinished(athlete)
+        if let step = athlete.setupStep { path.append(.setup(step)) }
+    }
+
+    /// Back to Choose your app, to connect a second one.
+    private func popToAppChooser() {
+        while let last = path.last, last != .setup(.connectAI) {
+            path.removeLast()
+        }
+    }
+
+    /// Saves that the step is done and opens the next one.
+    private func advance(past step: SetupStep) {
+        guard let athlete = athletes.first else { return }
+        Profile(context: context).finish(step, for: athlete)
+        if let next = step.next { path.append(.setup(next)) }
     }
 }
 
 #Preview {
-    OnboardingFlow(signIn: OnDeviceSignIn()) { _ in }
+    OnboardingFlow(resumeStep: nil, signIn: OnDeviceSignIn(), permissions: .none) { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
 }

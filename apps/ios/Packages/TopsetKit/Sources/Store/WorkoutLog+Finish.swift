@@ -21,8 +21,14 @@ extension WorkoutLog {
         workout.restEndsAt = nil
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
+        let athlete = Profile(context: context).current()
+        let loading = LoadingSettings(
+            rule: athlete?.preferences?.progressionRule ?? .double(),
+            gym: athlete?.defaultGym?.input ?? .standard,
+            steps: athlete?.preferences?.steps ?? .standard
+        )
         for exercise in done {
-            let outcome = progress(exercise, in: workout)
+            let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
                 bests.append(.init(exerciseID: exercise.exerciseID, name: exercise.name, best: best))
             }
@@ -58,7 +64,7 @@ extension WorkoutLog {
     }
 
     /// Runs the progression rule for one exercise and updates its stats.
-    private func progress(_ exercise: WorkoutExercise, in workout: Workout) -> (
+    private func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
         best: PersonalBest?, next: WorkoutResult.NextTime
     ) {
         let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
@@ -80,7 +86,7 @@ extension WorkoutLog {
                 Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
             }
         let input = NextTargetInput(
-            rule: .double(),
+            rule: loading.rule,
             prescription: PrescriptionInput(
                 sets: exercise.plannedSets,
                 reps: exercise.repRange,
@@ -90,7 +96,9 @@ extension WorkoutLog {
             loadingType: traits.loadingType,
             tracking: traits.tracking,
             history: history,
-            currentLoadLb: exercise.targetLoadLb
+            currentLoadLb: exercise.targetLoadLb,
+            gym: loading.gym,
+            steps: loading.steps
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
@@ -117,4 +125,12 @@ extension WorkoutLog {
         stats.bestSetText = PersonalBest.setText(sets[top.setIndex])
         stats.bestAt = date
     }
+}
+
+/// The lifter's settings the progression math runs with: their rule for
+/// workouts outside a program, their default gym and their weight steps.
+struct LoadingSettings {
+    var rule: ProgressionRule
+    var gym: GymInput
+    var steps: LoadSteps
 }

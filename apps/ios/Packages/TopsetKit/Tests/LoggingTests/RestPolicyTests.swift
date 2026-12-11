@@ -32,10 +32,31 @@ struct RestPolicyTests {
             goal: .strength,
             experience: .intermediate
         )
-        athlete.restCompoundSeconds = 180
-        athlete.restIsolationSeconds = 60
+        let preferences = Preferences()
+        preferences.restCompoundSeconds = 180
+        preferences.restAccessorySeconds = 60
+        athlete.preferences = preferences
         #expect(RestPolicy.seconds(after: try firstSet(of: "barbell-bench-press"), athlete: athlete) == 180)
         #expect(RestPolicy.seconds(after: try firstSet(of: "dumbbell-lateral-raise"), athlete: athlete) == 60)
+        preferences.restAutostart = false
+        #expect(RestPolicy.seconds(after: try firstSet(of: "barbell-bench-press"), athlete: athlete) == 0)
+    }
+
+    @Test("RPE is asked on working sets, on drop sets only when asked every set, and never when off")
+    func rpePrompt() throws {
+        let athlete = Athlete(
+            displayName: "", email: nil, appleUserID: nil, signIn: .email, goal: .strength, experience: .new)
+        let preferences = Preferences()
+        athlete.preferences = preferences
+        let set = try firstSet(of: "barbell-bench-press")
+        #expect(RestPolicy.asksForRPE(after: set, athlete: athlete))
+        log.setType(set, .drop)
+        #expect(!RestPolicy.asksForRPE(after: set, athlete: athlete))
+        preferences.rpePrompt = .every
+        #expect(RestPolicy.asksForRPE(after: set, athlete: athlete))
+        preferences.rpePrompt = .never
+        log.setType(set, .working)
+        #expect(!RestPolicy.asksForRPE(after: set, athlete: athlete))
     }
 
     @Test("warm-ups rest a minute and never ask for RPE")
