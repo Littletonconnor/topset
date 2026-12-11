@@ -1,81 +1,96 @@
 import AuthenticationServices
 import DesignSystem
+import Store
 import SwiftUI
 
-/// The first screen: what Topset is, in three lines, and the two ways in.
-/// Sign in with Apple is the main path; email is the fallback for people
-/// without an Apple Account they want to use.
+/// The first screen: a stack of logged sets shaped like the icon, the
+/// tagline, and the two ways in. Sign in with Apple is the main path; email
+/// with a 6-digit code is the fallback. Both create an account or open one, so
+/// there is no separate sign-up.
 struct WelcomeScreen: View {
+    let signIn: any SignInService
     let onSignedIn: (SignInIdentity) -> Void
     let onEmail: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var problem: String?
+    @State private var signingIn = false
+    @State private var problem: SignInError?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s8) {
-            Spacer(minLength: Space.s8)
-            VStack(alignment: .leading, spacing: Space.s3) {
-                Text(verbatim: "topset")
-                    .font(.system(size: 44, weight: .heavy))
-                    .tracking(-1.2)
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("The fastest way to log a lift. The cleanest record for your AI.")
-                    .font(.topsetTitle2)
-                    .foregroundStyle(Palette.ink)
-            }
-            VStack(alignment: .leading, spacing: Space.s5) {
-                feature("One tap per set", "Last time is pre-filled. Works offline.", symbol: "checkmark")
-                feature(
-                    "Your AI, connected",
-                    "Claude, ChatGPT or any MCP app reads your training and drafts programs.",
-                    symbol: "sparkles"
-                )
-                feature("Nothing changes without you", "Every AI change is a draft you approve.", symbol: "hand.raised")
-            }
-            Spacer()
-            signIn
+        VStack(alignment: .leading, spacing: 0) {
+            WelcomeHero()
+                .padding(.bottom, Space.s6)
+            brand
+                .padding(.horizontal, Space.s6)
+            Spacer(minLength: Space.s6)
+            buttons
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
         }
-        .padding(.horizontal, Space.s6)
-        .padding(.bottom, Space.s4)
         .background(Palette.bg)
         .toolbarVisibility(.hidden, for: .navigationBar)
+        .sensoryFeedback(.error, trigger: problem)
     }
 
-    private func feature(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, symbol: String) -> some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            Image(systemName: symbol)
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.accentText)
-                .frame(width: 28)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(detail).font(.topsetCallout).foregroundStyle(Palette.ink2)
+    private var brand: some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            HStack(spacing: 10) {
+                StackMark(size: 30)
+                Text(verbatim: "topset")
+                    .font(.system(size: 24, weight: .heavy))
+                    .tracking(-1.2)
+                    .foregroundStyle(Palette.ink)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "Topset"))
+            .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Log the set.").foregroundStyle(Palette.ink)
+                Text("Your AI does the rest.").foregroundStyle(Palette.ink2)
+            }
+            .font(.system(.largeTitle, weight: .heavy))
+            .tracking(-0.8)
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
     }
 
-    private var signIn: some View {
-        VStack(spacing: Space.s3) {
+    private var buttons: some View {
+        VStack(spacing: 10) {
             if let problem {
-                Text(problem)
+                Label(problem.title, systemImage: problem.symbol)
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            SignInWithAppleButton(.signIn, onRequest: request, onCompletion: complete)
-                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                .frame(height: HitTarget.primary)
-                .clipShape(.rect(cornerRadius: Radius.xl))
+            ZStack {
+                SignInWithAppleButton(.signIn, onRequest: request, onCompletion: complete)
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .opacity(signingIn ? 0 : 1)
+                if signingIn { signingInLabel }
+            }
+            .frame(height: HitTarget.gym)
+            .clipShape(.rect(cornerRadius: 18))
             SecondaryButton("Continue with email", systemImage: "envelope", action: onEmail)
+                .opacity(signingIn ? 0.4 : 1)
+                .disabled(signingIn)
             Text("By continuing you agree to the Terms and Privacy Policy.")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink3)
+                .font(.caption)
+                .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
+                .padding(.top, Space.s1)
         }
+    }
+
+    /// Shown in place of Apple's button while Topset opens the account.
+    private var signingInLabel: some View {
+        let ink: Color = colorScheme == .dark ? .black : .white
+        return HStack(spacing: 10) {
+            StackLoader(tint: ink)
+            Text("Signing in…").font(.topsetHeadline).foregroundStyle(ink)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(colorScheme == .dark ? Color.white : Color.black)
+        .accessibilityElement(children: .combine)
     }
 
     private func request(_ request: ASAuthorizationAppleIDRequest) {
@@ -86,7 +101,21 @@ struct WelcomeScreen: View {
         switch result {
         case .success(let authorization):
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
+            Task { await finish(credential) }
+        case .failure(let error as ASAuthorizationError) where error.code == .canceled:
+            // Cancelling is a choice, not an error: Welcome stays as it was.
             problem = nil
+        case .failure:
+            problem = .failed
+        }
+    }
+
+    private func finish(_ credential: ASAuthorizationAppleIDCredential) async {
+        problem = nil
+        signingIn = true
+        defer { signingIn = false }
+        do {
+            try await signIn.signInWithApple(identityToken: credential.identityToken)
             onSignedIn(
                 SignInIdentity(
                     name: SignInIdentity.name(from: credential.fullName),
@@ -94,16 +123,22 @@ struct WelcomeScreen: View {
                     appleUserID: credential.user
                 )
             )
-        case .failure(let error as ASAuthorizationError) where error.code == .canceled:
-            problem = nil
-        case .failure:
-            problem = String(localized: "Sign in with Apple didn't work this time. Continue with email instead.")
+        } catch {
+            problem = error
         }
     }
 }
 
-#Preview {
+#Preview("Dark") {
     NavigationStack {
-        WelcomeScreen(onSignedIn: { _ in }, onEmail: {})
+        WelcomeScreen(signIn: OnDeviceSignIn(), onSignedIn: { _ in }, onEmail: {})
     }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Light") {
+    NavigationStack {
+        WelcomeScreen(signIn: OnDeviceSignIn(), onSignedIn: { _ in }, onEmail: {})
+    }
+    .preferredColorScheme(.light)
 }
