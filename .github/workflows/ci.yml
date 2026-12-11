@@ -67,4 +67,8 @@ jobs:
       # check:repo compares perf-budgets.json with main's, so a budget only rises with a new reason (RFC 0008).
       - run: git fetch --depth=1 origin main:refs/remotes/origin/main
 
+      # One package at a time, so the speed budgets in the tests measure the code, not the other packages'
+      # tests running beside them on the same runner.
       - run: pnpm verify
+        env:
+          TURBO_CONCURRENCY: "1"
