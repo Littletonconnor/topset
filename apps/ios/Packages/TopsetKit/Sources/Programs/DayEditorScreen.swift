@@ -13,10 +13,13 @@ struct DayEditorScreen: View {
     let dayKey: String
     /// nil inside a sheet, where another screen can't open on top.
     let onRoute: ((ProgramsRoute) -> Void)?
+    /// The running program, when this day can also change for this week only.
+    var thisWeek: Program?
 
     @State private var editing: Prescription?
     @State private var options: Prescription?
     @State private var swapping: Prescription?
+    @State private var adjusting: Prescription?
     @State private var adding = false
     @State private var reordering = false
     @State private var held = 0
@@ -34,6 +37,12 @@ struct DayEditorScreen: View {
         List {
             nameSection(day)
             exercisesSection(day)
+            if let changes = weekChanges, !changes.isEmpty {
+                Section("This week only") {
+                    ForEach(changes, id: \.self) { Text(verbatim: $0).font(.topsetFootnote) }
+                        .listRowBackground(Palette.surface1)
+                }
+            }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -61,8 +70,14 @@ struct DayEditorScreen: View {
                 canShowHistory: onRoute != nil,
                 fromWeek: draft.fromWeek,
                 weeks: draft.plan.weeks,
+                week: week(containing: prescription),
                 onAction: { pending = ($0, prescription) }
             )
+        }
+        .sheet(item: $adjusting) { prescription in
+            WeekAdjustSheet(prescription: prescription, week: week(containing: prescription) ?? 1) { changes in
+                changeThisWeek(changes)
+            }
         }
         .sheet(item: $swapping) { prescription in
             ExerciseChooser(
@@ -134,6 +149,8 @@ struct DayEditorScreen: View {
         case .superset: withAnimation { draft.toggleSuperset(prescription.slotKey) }
         case .history: onRoute?(.exercise(id: prescription.exerciseID))
         case .delete: withAnimation { draft.remove(prescription.slotKey) }
+        case .adjustThisWeek: adjusting = prescription
+        case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: prescription.slotKey)])
         }
     }
 
@@ -151,38 +168,5 @@ struct DayEditorScreen: View {
 
     private var weekday: Binding<Weekday?> {
         Binding(get: { draft.day(dayKey)?.weekday }, set: { draft.setWeekday(dayKey, $0) })
-    }
-}
-
-/// An exercise in a plan: its drawing, name and prescription.
-struct SlotRow: View {
-    let prescription: Prescription
-    var pairedWith: String?
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            ExerciseIcon(prescription.exerciseID, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Catalog.name(prescription.exerciseID))
-                    .font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                if let pairedWith {
-                    Text(verbatim: "Superset with \(pairedWith)")
-                        .font(.topsetFootnote).foregroundStyle(Palette.accentText)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, Space.s1)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// "3 × 6–8 · start 185 lb · rest 2:30".
-    private var detail: String {
-        var parts = [PlanText.setsAndReps(prescription)]
-        if let load = PlanText.load(prescription) { parts.append("start \(load)") }
-        let rest = prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID)
-        parts.append("rest \(PlanText.rest(rest))")
-        return parts.joined(separator: " · ")
     }
 }

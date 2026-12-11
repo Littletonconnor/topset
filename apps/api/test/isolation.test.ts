@@ -183,6 +183,6 @@ describe("the database itself", () => {
       from information_schema.tables t where t.table_schema = 'topset' order by t.table_name`);
     const keyed = [...rows].map((row) => [row.table_name, row.first === "athlete_id" || row.table_name === "athletes"]);
     expect(keyed.filter(([, ok]) => ok !== true)).toEqual([]);
-    expect(keyed).toHaveLength(14);
+    expect(keyed).toHaveLength(16);
   });
 });

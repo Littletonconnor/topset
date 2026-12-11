@@ -27,4 +27,17 @@ struct WorkoutLogProgramTests {
         #expect(bench.repRange == Bounds(min: 6, max: 8))
         #expect(bench.orderedSets.first?.loadLb == 185)
     }
+
+    @Test("this week's changes to the day apply when it starts")
+    func appliesThisWeek() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let book = ProgramBook(context: container.mainContext)
+        let program = book.start(ProgramBookTests.plan, startOn: ProgramBookTests.thisMonday)
+        let day = try #require(program.current?.plan.days.first)
+        book.changeThisWeek(
+            [.skipExercise(slotKey: "push-a.2"), .changeSets(slotKey: "push-a.1", delta: -1)], day: day, in: program)
+        let workout = WorkoutLog(context: container.mainContext).start(day, for: nil)
+        #expect(workout.orderedExercises.map(\.exerciseID) == ["barbell-bench-press"])
+        #expect(workout.orderedExercises.first?.orderedSets.count == 2)
+    }
 }

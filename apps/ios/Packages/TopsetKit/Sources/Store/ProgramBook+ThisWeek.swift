@@ -1,0 +1,59 @@
+import Contracts
+import Foundation
+import SwiftData
+
+/// "This week only": one planned session changed for one week, without a new
+/// version. The session applies it when it starts; Undo takes it away.
+extension ProgramBook {
+    /// Changes one day of the program for the current week. Returns nil when
+    /// there are no changes or the program has not started.
+    @discardableResult
+    public func changeThisWeek(
+        _ changes: [AdjustOp], day: ProgramDay, in program: Program, at date: Date = .now
+    ) -> SessionOverride? {
+        guard !changes.isEmpty, let calendar = program.calendar else { return nil }
+        let week = calendar.week(of: date)
+        guard (1...calendar.weeks).contains(week) else { return nil }
+        let override = SessionOverride(week: week, dayKey: day.dayKey, changes: changes, at: date)
+        override.program = program
+        context.insert(override)
+        let entry = ChangeEntry(
+            action: .overrideAdded, actorName: Actor.you.name, title: "You: \(day.name), week \(week) only",
+            detail: Self.summary(of: changes, in: day), programID: program.id, at: date)
+        entry.overrideID = override.id
+        context.insert(entry)
+        upload(program, at: date)
+        save()
+        return override
+    }
+
+    /// The day as it runs this week, with its overrides applied.
+    public func thisWeek(_ day: ProgramDay, in program: Program, at date: Date = .now) -> SessionPlan {
+        guard let week = program.calendar?.week(of: date) else { return SessionPlan(day: day, changes: []) }
+        return SessionPlan(day: day, changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
+    }
+
+    /// "Skipped Lateral Raise", "Back Squat: 2 sets fewer", joined.
+    public static func summary(of changes: [AdjustOp], in day: ProgramDay) -> String {
+        let names = Dictionary(day.prescriptions.map { ($0.slotKey, Catalog.name($0.exerciseID)) }) { first, _ in first
+        }
+        return changes.map { describe($0, names: names) }.joined(separator: "; ")
+    }
+
+    private static func describe(_ change: AdjustOp, names: [String: String]) -> String {
+        let name = change.slotKey.flatMap { names[$0] } ?? "Every exercise"
+        switch change {
+        case .scaleLoad(_, let pct):
+            return "\(name): load \(pct > 0 ? "+" : "−")\(abs(pct))%"
+        case .changeSets(_, let delta):
+            let count = abs(delta)
+            return "\(name): \(count) \(count == 1 ? "set" : "sets") \(delta > 0 ? "more" : "fewer")"
+        case .setLoad(_, let loadLb):
+            return "\(name): \(loadLb.formatted(.number.precision(.fractionLength(0...1)))) lb"
+        case .swapExercise(_, let exerciseID):
+            return "\(name) → \(Catalog.name(exerciseID))"
+        case .skipExercise:
+            return "Skipped \(name)"
+        }
+    }
+}

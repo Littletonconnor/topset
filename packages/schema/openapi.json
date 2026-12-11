@@ -348,7 +348,7 @@
     "/v1/proposals/{id}/accept": {
       "post": {
         "operationId": "acceptProposal",
-        "summary": "Accepts a pending draft, which applies its changes.",
+        "summary": "Accepts a pending draft, which applies its changes, under the ids the phone already gave them.",
         "parameters": [
           {
             "name": "id",
@@ -359,6 +359,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalAcceptance"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The proposal, now accepted.",
@@ -520,6 +530,317 @@
           }
         ]
       }
+    },
+    "/v1/programs": {
+      "get": {
+        "operationId": "listPrograms",
+        "summary": "Every program with its versions and overrides, drafts left out.",
+        "responses": {
+          "200": {
+            "description": "The programs, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/programs/{id}": {
+      "put": {
+        "operationId": "putProgram",
+        "summary": "Creates or updates a program from the phone. Idempotent, so the outbox can resend.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProgramID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a valid upload, or it names an exercise the lifter doesn't have.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The server holds a different version under that number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/exercises": {
+      "get": {
+        "operationId": "listExercises",
+        "summary": "The lifter's custom exercises. The catalog ships with the app.",
+        "responses": {
+          "200": {
+            "description": "The exercises, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomExerciseList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/exercises/{id}": {
+      "put": {
+        "operationId": "putExercise",
+        "summary": "Creates or replaces a custom exercise. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CustomExerciseID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomExerciseSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole custom exercise, or its id differs from the path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/changes/{id}/undo": {
+      "post": {
+        "operationId": "undoChange",
+        "summary": "Undoes a change from the change log, as a new change that points at it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChangeID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Undone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such change for this lifter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already undone, or it can't be.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -583,6 +904,10 @@
       "SessionID": {
         "type": "string",
         "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "SessionOverrideID": {
+        "type": "string",
+        "pattern": "^ovr_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "SetID": {
         "type": "string",
@@ -1071,6 +1396,212 @@
           "equipment_badge",
           "hidden",
           "catalog_version"
+        ],
+        "additionalProperties": false
+      },
+      "CustomExerciseSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CustomExerciseID"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "movement_pattern": {
+            "$ref": "#/components/schemas/MovementPattern"
+          },
+          "primary_muscles": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
+          "secondary_muscles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
+          "equipment": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Equipment"
+            }
+          },
+          "loading_type": {
+            "$ref": "#/components/schemas/LoadingType"
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ]
+          },
+          "laterality": {
+            "type": "string",
+            "enum": [
+              "bilateral",
+              "unilateral"
+            ]
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/ExerciseIcon"
+          },
+          "equipment_badge": {
+            "$ref": "#/components/schemas/EquipmentBadge"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aliases",
+          "movement_pattern",
+          "primary_muscles",
+          "secondary_muscles",
+          "equipment",
+          "loading_type",
+          "mechanic",
+          "laterality",
+          "tracking",
+          "icon",
+          "equipment_badge"
+        ],
+        "additionalProperties": false
+      },
+      "CustomExercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CustomExerciseID"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "movement_pattern": {
+            "$ref": "#/components/schemas/MovementPattern"
+          },
+          "primary_muscles": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
+          "secondary_muscles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
+          "equipment": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Equipment"
+            }
+          },
+          "loading_type": {
+            "$ref": "#/components/schemas/LoadingType"
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ]
+          },
+          "laterality": {
+            "type": "string",
+            "enum": [
+              "bilateral",
+              "unilateral"
+            ]
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/ExerciseIcon"
+          },
+          "equipment_badge": {
+            "$ref": "#/components/schemas/EquipmentBadge"
+          },
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aliases",
+          "movement_pattern",
+          "primary_muscles",
+          "secondary_muscles",
+          "equipment",
+          "loading_type",
+          "mechanic",
+          "laterality",
+          "tracking",
+          "icon",
+          "equipment_badge",
+          "athlete_id",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "rev",
+          "deleted_at"
         ],
         "additionalProperties": false
       },
@@ -2349,6 +2880,350 @@
           "decision",
           "because",
           "set_by"
+        ],
+        "additionalProperties": false
+      },
+      "SessionOverride": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SessionOverrideID"
+          },
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "program_id": {
+            "$ref": "#/components/schemas/ProgramID"
+          },
+          "week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "day_key": {
+            "$ref": "#/components/schemas/DayKey"
+          },
+          "changes": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdjustOp"
+            }
+          },
+          "proposal_id": {
+            "$ref": "#/components/schemas/ProposalID"
+          }
+        },
+        "required": [
+          "id",
+          "athlete_id",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "rev",
+          "deleted_at",
+          "program_id",
+          "week",
+          "day_key",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "SessionOverrideUpload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SessionOverrideID"
+          },
+          "week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "day_key": {
+            "$ref": "#/components/schemas/DayKey"
+          },
+          "changes": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdjustOp"
+            }
+          },
+          "proposal_id": {
+            "$ref": "#/components/schemas/ProposalID"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "week",
+          "day_key",
+          "changes",
+          "created_at",
+          "deleted_at"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramVersionUpload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/VersionID"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "parent_version_id": {
+            "$ref": "#/components/schemas/VersionID"
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "deload": {
+            "$ref": "#/components/schemas/Deload"
+          },
+          "progression": {
+            "$ref": "#/components/schemas/ProgressionRule"
+          },
+          "effective_from_week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 8,
+            "maxLength": 140
+          },
+          "proposal_id": {
+            "$ref": "#/components/schemas/ProposalID"
+          },
+          "edited_by_user": {
+            "type": "boolean"
+          },
+          "days": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramDay"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "weeks",
+          "progression",
+          "effective_from_week",
+          "reason",
+          "edited_by_user",
+          "days",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramChangeAction": {
+        "type": "string",
+        "enum": [
+          "program.created",
+          "version.created",
+          "program.ended",
+          "override.added",
+          "change.reverted"
+        ]
+      },
+      "ProgramChangeRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ChangeID"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ProgramChangeAction"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "before_version_id": {
+            "$ref": "#/components/schemas/VersionID"
+          },
+          "after_version_id": {
+            "$ref": "#/components/schemas/VersionID"
+          },
+          "override_id": {
+            "$ref": "#/components/schemas/SessionOverrideID"
+          },
+          "revert_of": {
+            "$ref": "#/components/schemas/ChangeID"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "action",
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramUpload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ProgramID"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "ended"
+            ]
+          },
+          "started_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "ended_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "built",
+              "ai",
+              "import"
+            ]
+          },
+          "versions": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramVersionUpload"
+            }
+          },
+          "overrides": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionOverrideUpload"
+            }
+          },
+          "changes": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramChangeRecord"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "goal",
+          "status",
+          "started_on",
+          "ended_on",
+          "origin",
+          "versions",
+          "overrides",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramRecord": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "$ref": "#/components/schemas/Program"
+          },
+          "versions": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramVersion"
+            }
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionOverride"
+            }
+          }
+        },
+        "required": [
+          "program",
+          "versions",
+          "overrides"
         ],
         "additionalProperties": false
       },
@@ -4152,11 +5027,38 @@
             ],
             "minLength": 1,
             "maxLength": 280
+          },
+          "change_id": {
+            "$ref": "#/components/schemas/ChangeID"
           }
         },
         "required": [
           "note"
         ],
+        "additionalProperties": false
+      },
+      "ProposalAcceptance": {
+        "type": "object",
+        "properties": {
+          "change_id": {
+            "$ref": "#/components/schemas/ChangeID"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/VersionID"
+          },
+          "override_id": {
+            "$ref": "#/components/schemas/SessionOverrideID"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UndoRequest": {
+        "type": "object",
+        "properties": {
+          "change_id": {
+            "$ref": "#/components/schemas/ChangeID"
+          }
+        },
         "additionalProperties": false
       },
       "NewProgramProposal": {
@@ -4533,6 +5435,8 @@
         "enum": [
           "program.created",
           "version.created",
+          "program.ended",
+          "override.added",
           "proposal.created",
           "proposal.decided",
           "session.logged",
@@ -4752,6 +5656,77 @@
         },
         "required": [
           "proposals"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramList": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramRecord"
+            }
+          }
+        },
+        "required": [
+          "programs"
+        ],
+        "additionalProperties": false
+      },
+      "CustomExerciseList": {
+        "type": "object",
+        "properties": {
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomExercise"
+            }
+          }
+        },
+        "required": [
+          "exercises"
+        ],
+        "additionalProperties": false
+      },
+      "UndoResult": {
+        "type": "object",
+        "properties": {
+          "change_id": {
+            "$ref": "#/components/schemas/ChangeID"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "display": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "display"
+            ],
+            "additionalProperties": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "change_id",
+          "result",
+          "warnings"
         ],
         "additionalProperties": false
       }

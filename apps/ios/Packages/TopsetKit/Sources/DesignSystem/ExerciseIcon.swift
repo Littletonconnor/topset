@@ -27,6 +27,12 @@ public struct ExerciseIcon: View {
         self.style = style
     }
 
+    /// Draws an exercise the catalog lacks, such as one the lifter made, with
+    /// one of the existing drawings ("back-squat").
+    public static func register(drawing: String, for exerciseID: String) {
+        ExerciseIconMap.registered[exerciseID] = drawing
+    }
+
     public var body: some View {
         switch style {
         case .plain:
@@ -53,9 +59,11 @@ public struct ExerciseIcon: View {
 enum ExerciseIconMap {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "design-system")
     private static let drawings: [String: String] = load()
+    /// The lifter's own exercises, registered at launch and as they are made.
+    static var registered: [String: String] = [:]
 
     static func drawing(for exerciseID: String) -> String {
-        drawings[exerciseID] ?? "other"
+        drawings[exerciseID] ?? registered[exerciseID] ?? "other"
     }
 
     private static func load() -> [String: String] {

@@ -12,6 +12,22 @@ public final class OutboxEntry {
         case deleteSession = "delete_session"
         case acceptProposal = "accept_proposal"
         case rejectProposal = "reject_proposal"
+        /// Undo of a change only the server can reverse, such as a sent rejection. The record is the undone change.
+        case undoChange = "undo_change"
+        case putProgram = "put_program"
+        case putExercise = "put_exercise"
+
+        /// Sends go in this order, oldest first within each: an exercise before
+        /// the program naming it, and a decision before the program upload that
+        /// carries the version it wrote, so the server writes it under the
+        /// phone's id instead of seeing a stranger.
+        var order: Int {
+            switch self {
+            case .putExercise: 0
+            case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange: 1
+            case .putProgram: 2
+            }
+        }
     }
 
     /// "<kind>:<record id>", so a record has at most one entry.

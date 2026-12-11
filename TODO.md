@@ -189,18 +189,14 @@ case (`pnpm new:tool` does it).
       account; sign-in to the API comes with Supabase Auth).
 - [ ] 🤖 Lint rule: no spinners in features.
 
-### Programs on the server
+### Programs follow-ups
 
-The phone builds, edits and undoes programs on its own; only Accept and
-Reject reach the server so far.
-
-- [ ] 🤖 `GET`/`PUT /v1/programs` so programs built or edited on the phone
-      reach the API (and the AI), and the phone pulls versions the AI made.
-- [ ] 🤖 Change log ids shared with the server, so Undo on the phone reverts
-      the server's change too.
-- [ ] 🤖 "This week only" for deletes and session adjustments (per-week
-      overrides).
-- [ ] 🤖 Custom exercises in the exercise chooser.
+- [ ] 🤖 MCP tools and the `topset://exercises` resource name the lifter's
+      custom exercises; today an AI sees their ids.
+- [ ] 🤖 "Swap this week only" on the day editor. Overrides already carry
+      swaps; the screen offers sets, weight and skip.
+- [ ] 🤖 A phone restoring from the server names the AI behind each version
+      it pulls (they show as "AI").
 
 ### Screen sweep
 
@@ -338,6 +334,16 @@ Setup and Settings save on the phone only so far, like programs did.
 ---
 
 ## Done
+
+### Programs on the server
+
+- [x] 🤖 `GET`/`PUT /v1/programs` so programs built or edited on the phone
+      reach the API (and the AI), and the phone pulls versions the AI made.
+- [x] 🤖 Change log ids shared with the server, so Undo on the phone reverts
+      the server's change too.
+- [x] 🤖 "This week only" for deletes and session adjustments (per-week
+      overrides).
+- [x] 🤖 Custom exercises in the exercise chooser.
 
 ### Rest of onboarding
 

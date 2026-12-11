@@ -6,23 +6,29 @@ import Training
 extension WorkoutLog {
     /// Starts a program day: each exercise with the day's sets, reps and
     /// target effort, pre-filled with the progression rule's next load when
-    /// there is one, else the program's starting load. Returns the workout
-    /// already running instead, if there is one.
+    /// there is one, else the program's starting load. This week's changes to
+    /// the day ("This week only", an accepted session adjustment) apply first.
+    /// Returns the workout already running instead, if there is one.
     public func start(_ day: ProgramDay, for athlete: Athlete?, at date: Date = .now) -> Workout {
         if let running = activeWorkout() { return running }
         let workout = Workout(name: day.name, startedAt: date)
         context.insert(workout)
-        for (index, prescription) in day.prescriptions.enumerated() {
-            guard let exercise = Catalog.exercise(prescription.exerciseID) else { continue }
-            add(exercise, to: workout, prescription: prescription, position: index + 1)
+        let book = ProgramBook(context: context)
+        let plan =
+            book.activeProgram().map { book.thisWeek(day, in: $0, at: date) } ?? SessionPlan(day: day, changes: [])
+        for (index, slot) in plan.slots.enumerated() {
+            guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
+            add(exercise, to: workout, slot: slot, position: index + 1)
         }
         commit(workout, at: date)
         return workout
     }
 
-    private func add(_ exercise: CatalogExercise, to workout: Workout, prescription: Prescription, position: Int) {
+    private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int) {
+        let prescription = slot.prescription
         let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
-        let load = stats?.nextLoadLb ?? prescription.target.loadLb
+        let planned = slot.load(from: stats?.nextLoadLb ?? prescription.target.loadLb)
+        let load = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
         let reps = prescription.reps.map { Bounds(min: $0.min, max: $0.max) }
         let plan = PrescriptionInput(
             sets: prescription.sets,

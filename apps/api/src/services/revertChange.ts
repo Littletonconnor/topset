@@ -91,7 +91,7 @@ async function pendingChangeTitles(tx: Transaction, caller: Caller): Promise<Map
 /** Undoes one change inside a transaction and logs the undo. */
 export async function revertInTransaction(
   write: Write,
-  input: { id: ChangeID; reason: string | null; today: string },
+  input: { id: ChangeID; reason: string | null; today: string; undoId?: ChangeID | undefined },
 ): Promise<Reverted | Failure> {
   const { tx, caller, now } = write;
   const [event] = await tx
@@ -99,6 +99,10 @@ export async function revertInTransaction(
     .from(changeEvents)
     .where(and(eq(changeEvents.athleteId, caller.athleteId), eq(changeEvents.id, input.id)))
     .for("update");
+  if (input.undoId !== undefined && event?.revertedBy === input.undoId) {
+    // The phone resent an undo whose answer it never heard.
+    return { changeId: input.undoId, undone: { version: null, display: "Already undone." }, staled: [] };
+  }
   const refused = refusal(event, caller, input.id);
   if (refused !== null || event === undefined) {
     return refused ?? failure("not_found", { message: "No change.", fix: "Use list_changes." });
@@ -116,6 +120,7 @@ export async function revertInTransaction(
   const changeId = await recordChange(
     { tx, caller, now },
     {
+      id: input.undoId,
       action: "change.reverted",
       entity: { type: "change", id: event.id },
       summary: `Undid: ${event.summary}`,
@@ -138,12 +143,16 @@ async function today(deps: Deps, caller: Caller): Promise<string> {
   return localDate(deps.now(), athlete?.tz ?? "UTC");
 }
 
-/** The lifter's Undo in the app. */
-export async function undoChange(deps: Deps, caller: Caller, id: ChangeID): Promise<Reverted | Failure> {
+/** The lifter's Undo in the app. `undoId` is the id the phone gave the undo in its own log. */
+export async function undoChange(
+  deps: Deps,
+  caller: Caller,
+  input: { id: ChangeID; undoId?: ChangeID | undefined },
+): Promise<Reverted | Failure> {
   const local = await today(deps, caller);
   const now = deps.now();
   return deps.db.transaction(async (tx) =>
-    revertInTransaction({ tx, caller, now }, { id, reason: null, today: local }),
+    revertInTransaction({ tx, caller, now }, { id: input.id, reason: null, today: local, undoId: input.undoId }),
   );
 }
 

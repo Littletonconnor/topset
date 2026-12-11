@@ -1,0 +1,156 @@
+{
+  "id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+  "name": "Upper / Lower",
+  "goal": "muscle",
+  "status": "active",
+  "started_on": "2026-11-30",
+  "ended_on": null,
+  "origin": "built",
+  "versions": [
+    {
+      "id": "ver_01JD4A2B4C6D8E0F2G4H6J8K0M",
+      "number": 5,
+      "parent_version_id": "ver_01JD3M8R5T7V9X1Z3B5D7F9H1K",
+      "weeks": 8,
+      "deload": {
+        "weeks": [6],
+        "sets_delta": -1,
+        "load_pct": 0
+      },
+      "progression": {
+        "kind": "double",
+        "miss_limit": 2,
+        "miss_action": "hold"
+      },
+      "effective_from_week": 3,
+      "reason": null,
+      "proposal_id": null,
+      "edited_by_user": false,
+      "days": [
+        {
+          "day_key": "push-a",
+          "name": "Push A",
+          "weekday": "wed",
+          "prescriptions": [
+            {
+              "slot_key": "push-a.1",
+              "exercise_id": "barbell-bench-press",
+              "superset": null,
+              "sets": 3,
+              "reps": {
+                "min": 6,
+                "max": 8
+              },
+              "amrap_last": false,
+              "target": {
+                "kind": "load",
+                "load_lb": 185
+              },
+              "rpe": {
+                "min": 8,
+                "max": 8
+              },
+              "scheme": "straight",
+              "backoff_pct": null,
+              "rest_s": 150,
+              "step_lb": null,
+              "progression": null,
+              "warmups": "auto",
+              "note": "Pause 1 s on the chest"
+            },
+            {
+              "slot_key": "push-a.2",
+              "exercise_id": "incline-dumbbell-bench-press",
+              "superset": null,
+              "sets": 3,
+              "reps": {
+                "min": 8,
+                "max": 10
+              },
+              "amrap_last": false,
+              "target": {
+                "kind": "load",
+                "load_lb": 65
+              },
+              "rpe": {
+                "min": 8,
+                "max": 8
+              },
+              "scheme": "straight",
+              "backoff_pct": null,
+              "rest_s": 120,
+              "step_lb": null,
+              "progression": null,
+              "warmups": "none",
+              "note": null
+            },
+            {
+              "slot_key": "push-a.3",
+              "exercise_id": "dumbbell-lateral-raise",
+              "superset": null,
+              "sets": 3,
+              "reps": {
+                "min": 12,
+                "max": 15
+              },
+              "amrap_last": false,
+              "target": {
+                "kind": "rpe"
+              },
+              "rpe": {
+                "min": 8,
+                "max": 8
+              },
+              "scheme": "straight",
+              "backoff_pct": null,
+              "rest_s": 60,
+              "step_lb": null,
+              "progression": null,
+              "warmups": "none",
+              "note": null
+            }
+          ]
+        }
+      ],
+      "created_at": "2026-12-14T18:05:00Z"
+    }
+  ],
+  "overrides": [
+    {
+      "id": "ovr_01JD4A2B4C6D8E0F2G4H6J8K0N",
+      "week": 3,
+      "day_key": "push-a",
+      "changes": [
+        {
+          "op": "skip_exercise",
+          "slot_key": "push-a.3"
+        }
+      ],
+      "proposal_id": null,
+      "created_at": "2026-12-14T18:06:00Z",
+      "deleted_at": null
+    }
+  ],
+  "changes": [
+    {
+      "id": "chg_01JD4A2B4C6D8E0F2G4H6J8K0P",
+      "at": "2026-12-14T18:05:00Z",
+      "action": "version.created",
+      "summary": "Added lateral raises to Push A",
+      "before_version_id": "ver_01JD3M8R5T7V9X1Z3B5D7F9H1K",
+      "after_version_id": "ver_01JD4A2B4C6D8E0F2G4H6J8K0M",
+      "override_id": null,
+      "revert_of": null
+    },
+    {
+      "id": "chg_01JD4A2B4C6D8E0F2G4H6J8K0Q",
+      "at": "2026-12-14T18:06:00Z",
+      "action": "override.added",
+      "summary": "Skipping Cable Fly in Push A, week 3 only",
+      "before_version_id": null,
+      "after_version_id": null,
+      "override_id": "ovr_01JD4A2B4C6D8E0F2G4H6J8K0N",
+      "revert_of": null
+    }
+  ]
+}

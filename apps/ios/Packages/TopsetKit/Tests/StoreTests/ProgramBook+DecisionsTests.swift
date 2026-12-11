@@ -45,7 +45,7 @@ extension ProgramBookTests {
         #expect(versions[2].editedByUser)
         #expect(versions[2].plan.prescription("push-a.1")?.sets == 4)
         let queued = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
-        #expect(queued.map(\.key) == ["accept_proposal:\(draft.id)"])
+        #expect(Set(queued.map(\.key)) == ["accept_proposal:\(draft.id)", "put_program:\(program.id)"])
     }
 
     @Test("accepting a new program starts it")
@@ -54,6 +54,31 @@ extension ProgramBookTests {
         try book.accept(draft)
         #expect(book.activeProgram()?.origin == "Claude")
         #expect(book.activeProgram()?.originText == "Built by Claude")
+    }
+
+    @Test("an accepted new program keeps the id the server gave it")
+    func acceptNewKeepsID() throws {
+        let id = ProgramID()
+        let draft = try proposal(.newProgram(Self.plan), programID: id.rawValue)
+        try book.accept(draft)
+        #expect(book.activeProgram()?.id == id.rawValue)
+    }
+
+    @Test("an accepted session adjustment becomes that week's override, and Undo takes it away")
+    func acceptAdjustment() throws {
+        let program = book.start(Self.plan, startOn: Self.thisMonday)
+        let adjustment = SessionAdjustment(
+            date: LocalDate.string(for: .now), dayKey: "push-a", changes: [.scaleLoad(slotKey: nil, pct: -10)])
+        let draft = try proposal(.sessionAdjustment(adjustment), programID: program.id)
+        try book.accept(draft)
+        let override = try #require(program.overrides.first)
+        #expect(override.proposalID == draft.id)
+        #expect(override.changes == adjustment.changes)
+        let entry = try #require(try changes().first { $0.action == .adjustmentAccepted })
+        #expect(entry.overrideID == override.id)
+        book.undo(entry)
+        #expect(!override.isActive)
+        #expect(override.sentAt == nil)
     }
 
     @Test("an expired draft can't be accepted")

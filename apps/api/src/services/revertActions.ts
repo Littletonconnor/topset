@@ -19,6 +19,7 @@ import { loadVersion, writeVersion } from "./programVersions.ts";
 import { loadProgram } from "./programs.ts";
 import { dropDrafts } from "./proposals.ts";
 import { blockOf } from "./periods.ts";
+import { dropAdjustmentOverrides } from "./sessionOverrides.ts";
 
 export type ChangeRow = typeof changeEvents.$inferSelect;
 
@@ -29,7 +30,7 @@ export interface Undone {
 
 const notAllowed = (message: string, fix: string): Failure => failure("not_allowed", { message, fix });
 
-interface UndoContext {
+export interface UndoContext {
   readonly tx: Transaction;
   readonly caller: Caller;
   readonly event: ChangeRow;
@@ -121,6 +122,9 @@ async function reopen(context: UndoContext, id: ProposalID): Promise<Undone | Fa
     return notAllowed(`"${row.title}" has expired.`, "Ask the AI to propose it again.");
   }
   await setStatus(context, row, { status: "pending", decidedAt: null, decidedBy: null, decisionNote: null });
+  if (row.kind === "session_adjustment") {
+    await dropAdjustmentOverrides(context, row.id);
+  }
   if (row.kind === "new_program" && row.programId !== null) {
     await context.tx
       .update(programs)
@@ -193,5 +197,3 @@ export async function undoRow(context: UndoContext): Promise<Undone> {
     display: event.action === "report.saved" ? "The report is deleted." : "The note is deleted.",
   };
 }
-
-export type { UndoContext };

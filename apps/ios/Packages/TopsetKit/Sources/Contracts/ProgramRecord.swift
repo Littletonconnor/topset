@@ -1,0 +1,55 @@
+import Foundation
+
+/// GET /v1/programs: one program with all its versions and overrides, for a
+/// phone restoring or catching up. `ProgramRecord` in packages/schema.
+public struct ProgramRecord: Decodable, Hashable, Sendable {
+    /// The program's own row. Drafts never arrive here.
+    public struct Header: Decodable, Hashable, Sendable {
+        public var id: ProgramID
+        public var name: String
+        public var goal: String
+        public var status: ProgramUpload.Status
+        public var startedOn: String?
+        public var endedOn: String?
+        public var origin: ProgramUpload.Origin
+        public var createdAt: Date
+
+        public init(
+            id: ProgramID, name: String, goal: String, status: ProgramUpload.Status, startedOn: String?,
+            endedOn: String?, origin: ProgramUpload.Origin, createdAt: Date
+        ) {
+            self.id = id
+            self.name = name
+            self.goal = goal
+            self.status = status
+            self.startedOn = startedOn
+            self.endedOn = endedOn
+            self.origin = origin
+            self.createdAt = createdAt
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case id, name, goal, status, origin
+            case startedOn = "started_on"
+            case endedOn = "ended_on"
+            case createdAt = "created_at"
+        }
+    }
+
+    public var program: Header
+    /// Oldest first.
+    public var versions: [ProgramVersionRecord]
+    /// Deleted ones included, so the phone learns of an undo.
+    public var overrides: [SessionOverrideRecord]
+
+    public init(program: Header, versions: [ProgramVersionRecord], overrides: [SessionOverrideRecord]) {
+        self.program = program
+        self.versions = versions
+        self.overrides = overrides
+    }
+}
+
+/// GET /v1/programs.
+public struct ProgramList: Decodable, Sendable {
+    public var programs: [ProgramRecord]
+}

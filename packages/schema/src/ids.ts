@@ -31,6 +31,7 @@ export const ProposalID = prefixedId("prp", "ProposalID");
 export const ChangeID = prefixedId("chg", "ChangeID");
 
 /** A catalog slug that never changes ("barbell-bench-press"); renames add an alias instead. */
+export const SessionOverrideID = prefixedId("ovr", "SessionOverrideID");
 export const CatalogExerciseID = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Expected a catalog slug such as back-squat")
@@ -59,3 +60,4 @@ export type ProposalID = z.infer<typeof ProposalID>;
 export type ChangeID = z.infer<typeof ChangeID>;
 export type CatalogExerciseID = z.infer<typeof CatalogExerciseID>;
 export type ExerciseID = z.infer<typeof ExerciseID>;
+export type SessionOverrideID = z.infer<typeof SessionOverrideID>;

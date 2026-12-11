@@ -18,9 +18,17 @@ public actor SyncEngine {
         case needsSignIn
     }
 
-    /// Sends every entry that is due. Stops at the first sign-in problem.
+    /// When programs and custom exercises were last read from the server.
+    var pulledLibraryAt: Date?
+
+    /// Sends every entry that is due, in kind order and oldest first within a
+    /// kind, then reads what changed on the server. Stops at the first
+    /// sign-in problem.
     public func drain(using api: TopsetAPI, athleteID: AthleteID, now: Date = .now) async -> Outcome {
-        let due = (try? modelContext.fetch(FetchDescriptor<OutboxEntry>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+        let queued =
+            (try? modelContext.fetch(FetchDescriptor<OutboxEntry>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+        let due = queued.enumerated().sorted { ($0.element.kind.order, $0.offset) < ($1.element.kind.order, $1.offset) }
+            .map(\.element)
         var sent = 0
         for entry in due where entry.notBefore <= now {
             let key = entry.key
@@ -45,6 +53,7 @@ public actor SyncEngine {
         }
         do {
             try await pullProposals(using: api)
+            try await pullLibrary(using: api, now: now)
         } catch APIError.unauthorized {
             save()
             return .needsSignIn
@@ -70,24 +79,14 @@ public actor SyncEngine {
         case .deleteSession:
             guard let id = SessionID(rawValue: entry.recordID) else { return }
             try await api.deleteSession(id)
-        case .acceptProposal:
-            guard let id = ProposalID(rawValue: entry.recordID) else { return }
-            try await api.acceptProposal(id)
-        case .rejectProposal:
-            guard let id = ProposalID(rawValue: entry.recordID) else { return }
-            try await api.rejectProposal(id)
-            markRejectionSent(entry.recordID)
-        }
-    }
-
-    /// The server now holds the rejection, so the phone stops offering Undo on it.
-    private func markRejectionSent(_ proposalID: String) {
-        let action = ChangeEntry.Action.proposalRejected.rawValue
-        let entries = try? modelContext.fetch(
-            FetchDescriptor<ChangeEntry>(
-                predicate: #Predicate { $0.proposalID == proposalID && $0.actionRaw == action && $0.sentAt == nil }))
-        for entry in entries ?? [] {
-            entry.sentAt = .now
+        case .acceptProposal, .rejectProposal:
+            try await sendDecision(entry, using: api)
+        case .undoChange:
+            try await sendUndo(of: entry.recordID, using: api)
+        case .putProgram:
+            try await sendProgram(entry.recordID, using: api)
+        case .putExercise:
+            try await sendExercise(entry.recordID, using: api)
         }
     }
 
@@ -125,7 +124,7 @@ public actor SyncEngine {
         }
     }
 
-    private func save() {
+    func save() {
         do {
             try modelContext.save()
         } catch {
