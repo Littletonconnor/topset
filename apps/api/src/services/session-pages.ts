@@ -3,7 +3,7 @@
 // new sessions arrive. Cursors are opaque to callers.
 import { and, count, desc, eq, exists, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { type ExerciseID, SessionID } from "@topset/schema/ids.ts";
-import type { Session } from "@topset/schema/log.ts";
+import type { Session, SessionExercise } from "@topset/schema/log.ts";
 import { z } from "zod";
 import { sessionExercises, sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -34,6 +34,16 @@ export interface PageQuery {
   readonly limit: number;
 }
 
+/** An exercise entry without its deleted sets. */
+function liveEntry(entry: SessionExercise): SessionExercise {
+  return { ...entry, sets: entry.sets.filter((set) => set.deleted_at === null) };
+}
+
+/** A session as the lifter sees it: deleted exercise entries and sets left out. */
+function live(session: Session): Session {
+  return { ...session, exercises: session.exercises.filter((entry) => entry.deleted_at === null).map(liveEntry) };
+}
+
 export async function sessionPage(deps: Deps, caller: Caller, query: PageQuery) {
   const owner = caller.athleteId;
   const holds =
@@ -47,6 +57,7 @@ export async function sessionPage(deps: Deps, caller: Caller, query: PageQuery) 
               and(
                 eq(sessionExercises.athleteId, owner),
                 eq(sessionExercises.sessionId, sessions.id),
+                isNull(sessionExercises.deletedAt),
                 inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
               ),
             ),
@@ -76,7 +87,7 @@ export async function sessionPage(deps: Deps, caller: Caller, query: PageQuery) 
   const page = await withChildren(deps, caller, rows.slice(0, query.limit));
   const last = page.at(-1);
   return {
-    sessions: page,
+    sessions: page.map(live),
     total: total?.n ?? 0,
     nextCursor: rows.length > query.limit && last !== undefined ? encodeCursor(last) : null,
   };

@@ -62,6 +62,7 @@ async function rowsFor(deps: Deps, caller: Caller, query: { exerciseIds: readonl
         eq(sets.athleteId, caller.athleteId),
         eq(sessions.status, "completed"),
         isNull(sessions.deletedAt),
+        isNull(sessionExercises.deletedAt),
         isNull(sets.deletedAt),
         lte(sessions.localDate, query.to),
         query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),

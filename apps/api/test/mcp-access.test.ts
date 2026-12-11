@@ -1,11 +1,15 @@
 // What a connection may see and what a bad call gets back. Scopes decide which
 // tools are listed and callable; every mistake is a tool error with a code and
 // a fix the model can act on, never a protocol error.
+import { and, eq } from "drizzle-orm";
+import { ExerciseID } from "@topset/schema/ids.ts";
+import { GetExerciseProgressOutput } from "@topset/schema/mcp/read-training.ts";
 import { ToolError } from "@topset/schema/mcp/envelope.ts";
 import { GetAthleteOutput } from "@topset/schema/mcp/read-plan.ts";
 import { GetTrainingSummaryOutput } from "@topset/schema/mcp/read-summary.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { sessionExercises } from "../src/db/sessions.ts";
 import type { Caller } from "../src/services/caller.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
@@ -33,7 +37,7 @@ afterAll(async () => database.drop());
 
 const Issues = z.object({ issues: z.array(z.object({ path: z.string(), message: z.string() })) });
 const Suggestions = z.object({ suggestions: z.array(z.object({ id: z.string() })) });
-const summary = (result: ToolResult) => GetTrainingSummaryOutput.parse(result.structuredContent);
+const summaryOf = (result: ToolResult) => GetTrainingSummaryOutput.parse(result.structuredContent);
 const asHealth = () => mcpAs(database.deps, withHealth);
 
 /** The error a failed call returns, checked to carry the code and a fix. */
@@ -54,8 +58,8 @@ describe("scopes", () => {
 
   it("leaves recovery out of the summary without health:read, and says why when asked for it", async () => {
     const mcp = mcpAs(database.deps, trainingOnly);
-    expect(summary(await mcp.call("get_training_summary")).recovery).toBeNull();
-    const asked = summary(await mcp.call("get_training_summary", { include_recovery: true }));
+    expect(summaryOf(await mcp.call("get_training_summary")).recovery).toBeNull();
+    const asked = summaryOf(await mcp.call("get_training_summary", { include_recovery: true }));
     expect(asked.recovery).toBeNull();
     expect(asked.caveats).toContain("Recovery is left out: this connection wasn't granted health:read.");
   });
@@ -63,8 +67,8 @@ describe("scopes", () => {
   it("includes recovery by default with health:read, and leaves it out on request", async () => {
     const mcp = mcpAs(database.deps, withHealth);
     expect((await mcp.listTools()).map((tool) => tool.name)).toContain("get_readiness");
-    expect(summary(await mcp.call("get_training_summary")).recovery).not.toBeNull();
-    expect(summary(await mcp.call("get_training_summary", { include_recovery: false })).recovery).toBeNull();
+    expect(summaryOf(await mcp.call("get_training_summary")).recovery).not.toBeNull();
+    expect(summaryOf(await mcp.call("get_training_summary", { include_recovery: false })).recovery).toBeNull();
   });
 
   it("says which connection is asking in get_athlete", async () => {
@@ -108,5 +112,22 @@ describe("mistakes come back as tool errors", () => {
     const result = await asHealth().call("get_everything");
     expect(result.isError).toBe(true);
     expect(result.content[0]?.text).toMatch(/tools\/list/);
+  });
+});
+
+describe("deleted rows", () => {
+  it("leave a soft-deleted exercise entry out of progress and session reads", async () => {
+    await database.deps.db
+      .update(sessionExercises)
+      .set({ deletedAt: new Date() })
+      .where(
+        and(eq(sessionExercises.athleteId, athleteId), eq(sessionExercises.exerciseId, ExerciseID.parse("leg-press"))),
+      );
+    const progress = await asHealth().call("get_exercise_progress", { exercise_id: "leg-press" });
+    expect(GetExerciseProgressOutput.parse(progress.structuredContent).sessions_total).toBe(0);
+    const sessions = await asHealth().call("get_sessions", { exercise_id: "leg-press" });
+    expect(sessions.structuredContent?.["sessions"]).toEqual([]);
+    const summary = summaryOf(await asHealth().call("get_training_summary", { period: "last_28_days" }));
+    expect(summary.lifts.map((lift) => lift.exercise.id)).not.toContain("leg-press");
   });
 });
