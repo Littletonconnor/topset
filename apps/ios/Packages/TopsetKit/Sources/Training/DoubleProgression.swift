@@ -132,7 +132,7 @@ enum DoubleProgression {
     private static func missStreak(_ judged: Judged) -> Int {
         let input = judged.input
         var streak = 0
-        for exposure in input.history where exposure.deload != true {
+        for exposure in input.history where !exposure.deload {
             let sets = judgedSets(exposure, scheme: input.prescription.scheme)
             guard !sets.isEmpty, liftedLoad(sets, assisted: input.isAssisted) == judged.load else { break }
             guard outcome(sets, input) == .miss else { break }

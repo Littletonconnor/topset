@@ -6,6 +6,9 @@
   "scripts": {
     "build": "scripts/xcode.sh build",
     "test": "scripts/xcode.sh test",
-    "verify": "scripts/xcode.sh test && scripts/xcode.sh build"
+    "lint": "node ../../scripts/swift.ts lint",
+    "swift:test": "scripts/linux.sh",
+    "screenshots": "scripts/xcode.sh screenshots",
+    "verify": "pnpm run lint && scripts/linux.sh && scripts/xcode.sh test && scripts/xcode.sh build"
   }
 }

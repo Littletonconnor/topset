@@ -87,30 +87,30 @@ public struct LiftHistory: Sendable {
     }
 
     private static func measure(_ sets: [SetInput], _ exercise: ExerciseInput, bodyweightLb: Double?) -> LiftExposure {
-        var m = LiftExposure(
+        var exposure = LiftExposure(
             exerciseId: "", localDate: "", weekOf: "", e1rmLb: nil, e1rmSet: nil, topSet: nil,
             tonnageLb: 0, hardSets: 0, sets: [], unratedSets: 0, prs: [])
         var tonnage = 0.0
         for set in sets {
-            m.hardSets += SetMath.hardSetCredit(set)
+            exposure.hardSets += SetMath.hardSetCredit(set)
             tonnage += SetMath.tonnage(set, exercise.traits, bodyweightLb: bodyweightLb)
             guard set.type != .warmup, let reps = set.reps, reps > 0,
                 case .success(let load) = E1RM.effectiveLoad(
                     set, tracking: exercise.tracking, loadingType: exercise.loadingType, bodyweightLb: bodyweightLb)
             else { continue }
             let work = WorkSet(loadLb: load, reps: reps, rpe: set.rpe)
-            m.sets.append(work)
-            if set.rpe == nil { m.unratedSets += 1 }
-            if work.isHeavier(than: m.topSet) { m.topSet = work }
+            exposure.sets.append(work)
+            if set.rpe == nil { exposure.unratedSets += 1 }
+            if work.isHeavier(than: exposure.topSet) { exposure.topSet = work }
             let estimate = E1RM.estimate(
                 set, tracking: exercise.tracking, loadingType: exercise.loadingType, bodyweightLb: bodyweightLb)
-            if case .success(let e) = estimate, m.e1rmLb.map({ e.e1rmLb > $0 }) ?? true {
-                m.e1rmLb = e.e1rmLb
-                m.e1rmSet = work
+            if case .success(let best) = estimate, exposure.e1rmLb.map({ best.e1rmLb > $0 }) ?? true {
+                exposure.e1rmLb = best.e1rmLb
+                exposure.e1rmSet = work
             }
         }
-        m.tonnageLb = roundHalfUp(tonnage)
-        return m
+        exposure.tonnageLb = roundHalfUp(tonnage)
+        return exposure
     }
 }
 

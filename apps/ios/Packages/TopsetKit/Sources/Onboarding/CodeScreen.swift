@@ -76,7 +76,7 @@ struct CodeScreen: View {
     /// The real input, under the boxes. Nearly transparent rather than hidden,
     /// so it keeps focus, the keyboard and the Mail suggestion.
     private var field: some View {
-        TextField("Code", text: Binding(get: { entry.digits }, set: type))
+        TextField("Code", text: Binding(get: { entry.digits }, set: { type($0) }))
             .keyboardType(.numberPad)
             .textContentType(.oneTimeCode)
             .focused($focused)

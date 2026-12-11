@@ -33,7 +33,7 @@ public struct Trend: Codable, Hashable, Sendable {
     public static func of(_ points: [WeekPoint], exposures: Int) -> Trend? {
         guard let first = points.first, exposures >= minExposures else { return nil }
         // e1RMs are whole pounds, so the sums are exact integers.
-        var n = 0
+        var count = 0
         var sx = 0
         var sy = 0
         var sxx = 0
@@ -42,16 +42,16 @@ public struct Trend: Codable, Hashable, Sendable {
         for point in points {
             let x = LocalDay.daysBetween(first.weekOf, point.weekOf) / 7
             let y = Int(point.e1rmLb)
-            n += 1
+            count += 1
             sx += x
             sy += y
             sxx += x * x
             sxy += x * y
             lastX = max(lastX, x)
         }
-        let den = n * sxx - sx * sx
+        let den = count * sxx - sx * sx
         guard den != 0 else { return nil }
-        let slope = tenths(n * sxy - sx * sy, den)
+        let slope = tenths(count * sxy - sx * sy, den)
         let label: Label = abs(slope) < flatTenths ? .flat : slope > 0 ? .up : .down
         return Trend(
             slopeLbPerWeek: Double(slope) / 10, label: label, weeks: lastX,

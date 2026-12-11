@@ -13,9 +13,19 @@ import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
 import { checkSharedFixtures } from "./src/sharedFixtures.ts";
 import { checkTestRfcLinks } from "./src/testLinks.ts";
-import { RATCHETS_FILE, checkLintOverrides, countLintOverrides, parseRatchets, tightened } from "./src/ratchets.ts";
+import {
+  RATCHETS_FILE,
+  checkLintOverrides,
+  checkSwiftLintOverrides,
+  countLintOverrides,
+  countSwiftLintOverrides,
+  parseRatchets,
+  tightened,
+} from "./src/ratchets.ts";
 import { openRepo } from "./src/repoFiles.ts";
 import { parsePackageSwift } from "./src/swiftPackage.ts";
+import { checkSwiftSettings } from "./src/swiftSettings.ts";
+import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const repo = openRepo(root);
@@ -23,10 +33,16 @@ const targets = repo.exists(PACKAGE_SWIFT) ? parsePackageSwift(repo.read(PACKAGE
 
 const ratchetsPath = `${root}${RATCHETS_FILE}`;
 const ratchets = parseRatchets(readFileSync(ratchetsPath, "utf8"));
-const overrides = countLintOverrides(lintConfig.overrides);
-if (overrides < ratchets.lintOverrides) {
+const overrides = {
+  lintOverrides: countLintOverrides(lintConfig.overrides),
+  swiftLintOverrides: countSwiftLintOverrides(
+    repo.files.filter((file) => file.endsWith(".swiftlint.yml")).map((file) => repo.read(file)),
+  ),
+};
+if (overrides.lintOverrides < ratchets.lintOverrides || overrides.swiftLintOverrides < ratchets.swiftLintOverrides) {
   writeFileSync(ratchetsPath, `${JSON.stringify(tightened(ratchets, overrides, {}), null, 2)}\n`);
 }
+const pinned = (file: string): string | null => (repo.exists(file) ? repo.read(file).trim() : null);
 
 const budgets = parseBudgets(repo.read(BUDGETS_FILE));
 // main's budgets, when this checkout has them (CI fetches main first). Without them only the tests are checked.
@@ -34,7 +50,10 @@ const onMain = spawnSync("git", ["show", `origin/main:${BUDGETS_FILE}`], { cwd: 
 const mainBudgets = onMain.status === 0 ? parseBudgets(onMain.stdout) : [];
 
 process.exitCode = report("check:repo", [
-  ...checkLintOverrides(ratchets.lintOverrides, overrides),
+  ...checkLintOverrides(ratchets.lintOverrides, overrides.lintOverrides),
+  ...checkSwiftLintOverrides(ratchets.swiftLintOverrides, overrides.swiftLintOverrides),
+  ...checkSwiftPins(pinned(XCODE_VERSION_FILE), pinned(SWIFT_VERSION_FILE)),
+  ...(repo.exists(PACKAGE_SWIFT) ? checkSwiftSettings(repo.read(PACKAGE_SWIFT)) : []),
   ...checkPlacement(repo.files),
   ...checkSwiftLayers(targets),
   ...checkSwiftFiles(repo.files, targets),

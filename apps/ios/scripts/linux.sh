@@ -8,8 +8,9 @@
 # TopsetKit's own manifest is iOS-only and its other targets import SwiftUI
 # and SwiftData, so this writes a scratch package in build/linux that links
 # the three targets' folders and declares them with the same compiler
-# settings. Uses `swift` when it is installed (CI installs the version in the
-# repo's .swift-version), else the matching `swift` Docker image, else skips.
+# settings. Uses `swift` when the installed one is the version in the repo's
+# .swift-version, else that version's official `swift` Docker image, else
+# skips (and fails in CI, which must run it).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -58,10 +59,13 @@ for target in package.targets {
 EOF
 
 run=(swift test --package-path "$scratch" -Xswiftc -warnings-as-errors)
-if command -v swift >/dev/null 2>&1; then
+if command -v swift >/dev/null 2>&1 && swift --version 2>/dev/null | grep -q "Swift version $version "; then
   "${run[@]}"
 elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-  docker run --rm -v "$repo:$repo" -w "$repo" "swift:$version" "${run[@]}"
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$repo:$repo" -w "$repo" "swift:$version" "${run[@]}"
+elif [[ -n "${CI:-}" ]]; then
+  echo "swift:test: needs swift $version or Docker, and CI must run it." >&2
+  exit 1
 else
   echo "swift:test: skipped, neither swift $version nor Docker is installed."
 fi

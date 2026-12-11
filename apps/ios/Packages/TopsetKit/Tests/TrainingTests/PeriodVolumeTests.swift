@@ -10,10 +10,11 @@ struct PeriodVolumeTests {
         let targets = Dictionary(uniqueKeysWithValues: PeriodVolume.groupTargets.map { ($0.key.rawValue, $0.value) })
         try expectMatch(targets, doc["groups"], "groups")
         #expect(!doc["cases"].items.isEmpty)
-        for c in doc["cases"].items {
-            let hardSets: Double = try c["hard_sets"].decode()
-            let range: Bounds = try c["range"].decode()
-            try expectMatch(BandStatus(hardSets: hardSets, range: range), c["expected"], "\(hardSets) in \(range)")
+        for testCase in doc["cases"].items {
+            let hardSets: Double = try testCase["hard_sets"].decode()
+            let range: Bounds = try testCase["range"].decode()
+            try expectMatch(
+                BandStatus(hardSets: hardSets, range: range), testCase["expected"], "\(hardSets) in \(range)")
         }
     }
 

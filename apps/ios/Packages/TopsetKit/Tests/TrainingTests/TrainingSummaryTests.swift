@@ -12,20 +12,20 @@ struct TrainingSummaryTests {
         let planned: [PlannedSessionInput] = try doc["planned"].decode()
         let block: BlockInput = try doc["block"].decode()
         #expect(!doc["cases"].items.isEmpty)
-        for c in doc["cases"].items {
+        for testCase in doc["cases"].items {
             let input = TrainingSummary.Input(
-                today: c["today"].text,
-                period: try c["period"].decode(),
-                compare: c["compare"] == .null ? nil : try c["compare"].decode(),
+                today: testCase["today"].text,
+                period: try testCase["period"].decode(),
+                compare: testCase["compare"] == .null ? nil : try testCase["compare"].decode(),
                 sessions: sessions,
                 catalog: catalog,
                 planned: planned,
                 block: block,
                 metrics: nil,
-                volumeBy: try c["volume_by"].decode(),
-                series: c["series"] == .bool(true)
+                volumeBy: try testCase["volume_by"].decode(),
+                series: testCase["series"] == .bool(true)
             )
-            try expectMatch(TrainingSummary(input), c["expected"], c["name"].text)
+            try expectMatch(TrainingSummary(input), testCase["expected"], testCase["name"].text)
         }
     }
 }

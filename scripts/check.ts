@@ -41,6 +41,21 @@ function checkTypeScript(file: string, pkg: string): boolean[] {
   ];
 }
 
+const LINUX_TARGETS = /apps\/ios\/Packages\/TopsetKit\/(Sources|Tests)\/(Training|Contracts|APIClient)(Tests)?\//;
+
+function checkSwift(file: string): boolean[] {
+  const results = [
+    run("format", "node", { argv: ["scripts/swift.ts", "format:check", file], cwd: root }),
+    run("lint", "node", { argv: ["scripts/swift.ts", "lint", file], cwd: root }),
+  ];
+  if (LINUX_TARGETS.test(file)) {
+    results.push(run("Linux Swift tests", "apps/ios/scripts/linux.sh", { argv: [], cwd: root }));
+  } else {
+    process.stdout.write("check: this target imports Apple frameworks; pnpm ios:test builds it on a Mac.\n");
+  }
+  return results;
+}
+
 function checkFile(file: string): boolean {
   const results: boolean[] = [];
   if (FORMATTED.test(file)) {
@@ -53,7 +68,7 @@ function checkFile(file: string): boolean {
     results.push(run("instruction files", "node", { argv: ["scripts/checkAgents.ts"], cwd: root }));
   }
   if (file.endsWith(".swift")) {
-    process.stdout.write("check: Swift is built and tested by pnpm ios:test on a Mac.\n");
+    results.push(...checkSwift(file));
   }
   return results.every(Boolean);
 }

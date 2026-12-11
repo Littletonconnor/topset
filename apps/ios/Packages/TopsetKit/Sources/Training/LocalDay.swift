@@ -21,9 +21,9 @@ public enum LocalDay {
 
     /// "2026-12-02" for a day number.
     static func string(_ number: Int) -> String {
-        let z = number + 719_468
-        let era = (z >= 0 ? z : z - 146_096) / 146_097
-        let dayOfEra = z - era * 146_097
+        let shifted = number + 719_468
+        let era = (shifted >= 0 ? shifted : shifted - 146_096) / 146_097
+        let dayOfEra = shifted - era * 146_097
         let yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
         let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
         let mp = (5 * dayOfYear + 2) / 153
@@ -47,8 +47,8 @@ public enum LocalDay {
     }
 
     /// Whole days from a to b (b − a).
-    public static func daysBetween(_ a: String, _ b: String) -> Int {
-        (number(b) ?? 0) - (number(a) ?? 0)
+    public static func daysBetween(_ first: String, _ second: String) -> Int {
+        (number(second) ?? 0) - (number(first) ?? 0)
     }
 
     public static func adding(_ days: Int, to localDate: String) -> String {

@@ -11,7 +11,7 @@ export interface SwiftTarget {
 }
 
 /** The text from an opening parenthesis to its matching close. */
-function callBody(text: string, open: number): string {
+export function callBody(text: string, open: number): string {
   let depth = 0;
   for (let i = open; i < text.length; i += 1) {
     if (text[i] === "(") {

@@ -19,7 +19,9 @@ struct WelcomeHero: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .background { backdrop }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("An example log: a back squat top set of 315 by 5 at RPE 8, and your AI suggesting 5 pounds more next week.")
+        .accessibilityLabel(
+            "An example log: a back squat top set of 315 by 5 at RPE 8, and your AI suggesting 5 pounds more next week."
+        )
     }
 
     private var aiNote: some View {
@@ -75,7 +77,9 @@ struct WelcomeHero: View {
             Canvas { context, size in
                 var grid = Path()
                 let step: CGFloat = 26
-                for x in stride(from: size.width.truncatingRemainder(dividingBy: step) / 2, through: size.width, by: step) {
+                for x in stride(
+                    from: size.width.truncatingRemainder(dividingBy: step) / 2, through: size.width, by: step)
+                {
                     grid.move(to: CGPoint(x: x, y: 0))
                     grid.addLine(to: CGPoint(x: x, y: size.height))
                 }

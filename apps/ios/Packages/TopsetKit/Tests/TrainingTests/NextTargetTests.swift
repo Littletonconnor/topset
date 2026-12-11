@@ -13,10 +13,10 @@ struct NextTargetTests {
     }
 
     @Test("matches progression.json", arguments: cases)
-    func matchesFixture(_ c: Case) throws {
-        let input = try c.input.model()
+    func matchesFixture(_ testCase: Case) throws {
+        let input = try testCase.input.model()
         let result = nextTarget(input)
-        #expect(result == c.expected.model(reps: input.prescription.reps))
+        #expect(result == testCase.expected.model(reps: input.prescription.reps))
         #expect(result.because.count <= 80)
     }
 

@@ -20,15 +20,20 @@ public struct Profile {
         return try? context.fetch(descriptor).first
     }
 
+    /// How the lifter signed in: the email they typed, or their Apple account.
+    public struct Account: Hashable, Sendable {
+        public var email: String?
+        public var appleUserID: String?
+
+        public init(email: String?, appleUserID: String?) {
+            self.email = email
+            self.appleUserID = appleUserID
+        }
+    }
+
     /// Makes the lifter's record from sign-in and the two required answers.
     @discardableResult
-    public func create(
-        name: String,
-        email: String?,
-        appleUserID: String?,
-        goal: Goal,
-        experience: Experience
-    ) -> Athlete {
+    public func create(name: String, account: Account, goal: Goal, experience: Experience) -> Athlete {
         if let existing = current() {
             existing.goal = goal
             existing.experience = experience
@@ -38,9 +43,9 @@ public struct Profile {
         }
         let athlete = Athlete(
             displayName: String(name.trimmingCharacters(in: .whitespaces).prefix(40)),
-            email: email,
-            appleUserID: appleUserID,
-            signIn: appleUserID == nil ? .email : .apple,
+            email: account.email,
+            appleUserID: account.appleUserID,
+            signIn: account.appleUserID == nil ? .email : .apple,
             goal: goal,
             experience: experience
         )

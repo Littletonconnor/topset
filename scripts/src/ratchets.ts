@@ -9,6 +9,8 @@ export const RATCHETS_FILE = "scripts/ratchets.json";
 export interface Ratchets {
   /** Rules switched off for a path in oxlint.config.ts. Only goes down. */
   readonly lintOverrides: number;
+  /** Paths excused from a SwiftLint rule, in .swiftlint.yml files. Only goes down. */
+  readonly swiftLintOverrides: number;
   /** Tests Vitest collects in each package. Only goes up. */
   readonly tests: Readonly<Record<string, number>>;
 }
@@ -20,13 +22,24 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 /** Reads scripts/ratchets.json, refusing any shape but the one above. */
 export function parseRatchets(text: string): Ratchets {
   const value: unknown = JSON.parse(text);
-  if (!isRecord(value) || typeof value.lintOverrides !== "number" || !isRecord(value.tests)) {
-    throw new Error(`${RATCHETS_FILE} must be {"lintOverrides": number, "tests": {package: number}}.`);
+  if (
+    !isRecord(value) ||
+    typeof value.lintOverrides !== "number" ||
+    typeof value.swiftLintOverrides !== "number" ||
+    !isRecord(value.tests)
+  ) {
+    throw new Error(
+      `${RATCHETS_FILE} must be {"lintOverrides": number, "swiftLintOverrides": number, "tests": {package: number}}.`,
+    );
   }
   const tests = Object.entries(value.tests).flatMap(([pkg, count]) =>
     typeof count === "number" ? [[pkg, count] as const] : [],
   );
-  return { lintOverrides: value.lintOverrides, tests: Object.fromEntries(tests) };
+  return {
+    lintOverrides: value.lintOverrides,
+    swiftLintOverrides: value.swiftLintOverrides,
+    tests: Object.fromEntries(tests),
+  };
 }
 
 interface Override {
@@ -53,6 +66,45 @@ export function checkLintOverrides(recorded: number, current: number): Problem[]
   return [{ file: "oxlint.config.ts", message }];
 }
 
+export function checkSwiftLintOverrides(recorded: number, current: number): Problem[] {
+  if (current <= recorded) {
+    return [];
+  }
+  const message =
+    `${current} paths are excused from SwiftLint rules; the bar is ${recorded}. Fix the code instead of excusing it. ` +
+    `A real exception removes another first, or raises swiftLintOverrides in ${RATCHETS_FILE} with the reason in the commit.`;
+  return [{ file: ".swiftlint.yml", message }];
+}
+
+/**
+ * Paths a SwiftLint config excuses: each entry of an `excluded:` list inside
+ * `custom_rules`, and each rule a nested config lists under `disabled_rules`.
+ */
+export function countSwiftLintOverrides(configs: readonly string[]): number {
+  return configs.reduce((total, text) => {
+    let section = "";
+    let list = "";
+    let count = 0;
+    for (const line of text.split("\n")) {
+      const top = /^([a-z_]+):/.exec(line);
+      if (top !== null) {
+        section = top[1] ?? "";
+      }
+      const key = /^\s*([a-z_]+):\s*$/.exec(line);
+      if (key !== null) {
+        list = key[1] ?? "";
+        continue;
+      }
+      const item = /^\s*- /.test(line);
+      const excused = (section === "custom_rules" && list === "excluded") || section === "disabled_rules";
+      if (item && excused) {
+        count += 1;
+      }
+    }
+    return total + count;
+  }, 0);
+}
+
 /** Packages whose test count fell below the bar. */
 export function checkTestCounts(recorded: Ratchets["tests"], current: Ratchets["tests"]): Problem[] {
   return Object.entries(recorded).flatMap(([pkg, bar]) => {
@@ -67,11 +119,17 @@ export function checkTestCounts(recorded: Ratchets["tests"], current: Ratchets["
   });
 }
 
+export type Overrides = Pick<Ratchets, "lintOverrides" | "swiftLintOverrides">;
+
 /** The ratchets after a passing run: lint overrides at their new low, test counts at their new high. */
-export function tightened(recorded: Ratchets, overrides: number, tests: Ratchets["tests"]): Ratchets {
+export function tightened(recorded: Ratchets, overrides: Overrides, tests: Ratchets["tests"]): Ratchets {
   const packages = new Set([...Object.keys(recorded.tests), ...Object.keys(tests)]);
   const merged = Object.fromEntries(
     [...packages].toSorted().map((pkg) => [pkg, Math.max(recorded.tests[pkg] ?? 0, tests[pkg] ?? 0)]),
   );
-  return { lintOverrides: Math.min(recorded.lintOverrides, overrides), tests: merged };
+  return {
+    lintOverrides: Math.min(recorded.lintOverrides, overrides.lintOverrides),
+    swiftLintOverrides: Math.min(recorded.swiftLintOverrides, overrides.swiftLintOverrides),
+    tests: merged,
+  };
 }

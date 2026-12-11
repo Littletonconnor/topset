@@ -84,13 +84,21 @@ public struct Deload: Codable, Hashable, Sendable {
 public struct Exposure: Codable, Hashable, Sendable {
     public var localDate: String
     public var sets: [SetInput]
-    /// A session in a deload week is ignored for progression.
-    public var deload: Bool?
+    /// A session in a deload week is ignored for progression. Absent in JSON
+    /// means not a deload.
+    public var deload: Bool
 
-    public init(localDate: String, sets: [SetInput], deload: Bool? = nil) {
+    public init(localDate: String, sets: [SetInput], deload: Bool = false) {
         self.localDate = localDate
         self.sets = sets
         self.deload = deload
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        localDate = try container.decode(String.self, forKey: .localDate)
+        sets = try container.decode([SetInput].self, forKey: .sets)
+        deload = try container.decodeIfPresent(Bool.self, forKey: .deload) ?? false
     }
 }
 

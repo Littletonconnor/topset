@@ -24,9 +24,11 @@ struct LoadsTests {
     static let document = try? loaded.get()
 
     @Test("matches loads.json", arguments: document?.cases ?? [])
-    func matchesFixture(_ c: Case) throws {
-        let gym = try #require(c.gym.map { Self.document?.gyms[$0] } ?? GymInput.standard)
-        #expect(Loads.snap(c.target, loadingType: c.loadingType, gym: gym, mode: c.mode) == c.expected)
+    func matchesFixture(_ testCase: Case) throws {
+        let gym = try #require(testCase.gym.map { Self.document?.gyms[$0] } ?? GymInput.standard)
+        #expect(
+            Loads.snap(testCase.target, loadingType: testCase.loadingType, gym: gym, mode: testCase.mode)
+                == testCase.expected)
     }
 
     @Test("the shared fixture file has cases")

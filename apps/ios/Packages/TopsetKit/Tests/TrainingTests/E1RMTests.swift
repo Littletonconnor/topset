@@ -7,8 +7,20 @@ struct E1RMTests {
     struct Case: Decodable, Sendable, CustomTestStringConvertible {
         struct Expected: Decodable, Sendable {
             let e1rmLb: Double?
-            let rpeAssumed: Bool?
+            /// Absent when the set is skipped, so it reads as false there.
+            let rpeAssumed: Bool
             let skipped: E1RM.Skip?
+
+            init(from decoder: any Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                e1rmLb = try container.decodeIfPresent(Double.self, forKey: .e1rmLb)
+                rpeAssumed = try container.decodeIfPresent(Bool.self, forKey: .rpeAssumed) ?? false
+                skipped = try container.decodeIfPresent(E1RM.Skip.self, forKey: .skipped)
+            }
+
+            private enum CodingKeys: String, CodingKey {
+                case e1rmLb, rpeAssumed, skipped
+            }
         }
 
         let name: String
@@ -30,15 +42,16 @@ struct E1RMTests {
     }
 
     @Test("matches e1rm.json", arguments: cases)
-    func matchesFixture(_ c: Case) {
+    func matchesFixture(_ testCase: Case) {
         let result = E1RM.estimate(
-            c.set, tracking: c.tracking, loadingType: c.loadingType, bodyweightLb: c.bodyweightLb)
+            testCase.set, tracking: testCase.tracking, loadingType: testCase.loadingType,
+            bodyweightLb: testCase.bodyweightLb)
         switch result {
         case .success(let estimate):
-            #expect(estimate.e1rmLb == c.expected.e1rmLb)
-            #expect(estimate.rpeAssumed == c.expected.rpeAssumed)
+            #expect(estimate.e1rmLb == testCase.expected.e1rmLb)
+            #expect(estimate.rpeAssumed == testCase.expected.rpeAssumed)
         case .failure(let skip):
-            #expect(skip == c.expected.skipped)
+            #expect(skip == testCase.expected.skipped)
         }
     }
 
