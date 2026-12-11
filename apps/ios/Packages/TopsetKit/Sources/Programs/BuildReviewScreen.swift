@@ -1,6 +1,6 @@
-import Foundation
 import Contracts
 import DesignSystem
+import Foundation
 import Store
 import SwiftData
 import SwiftUI

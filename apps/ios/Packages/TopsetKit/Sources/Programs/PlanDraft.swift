@@ -1,8 +1,8 @@
 import Contracts
 import Foundation
-import SwiftUI
 import Observation
 import Store
+import SwiftUI
 import Training
 
 /// A plan being built or edited. Nothing touches the database until Save:

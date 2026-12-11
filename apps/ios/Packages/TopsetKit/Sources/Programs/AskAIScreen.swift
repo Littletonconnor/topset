@@ -1,5 +1,5 @@
-import Foundation
 import DesignSystem
+import Foundation
 import Store
 import SwiftUI
 import Training

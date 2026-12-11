@@ -1,5 +1,5 @@
-import Foundation
 import Contracts
+import Foundation
 
 /// Where Programs asks to go. Features never import each other, so Programs
 /// names a destination and `AppFeature` decides what opens.

@@ -1,6 +1,6 @@
-import Foundation
 import Contracts
 import DesignSystem
+import Foundation
 import SwiftUI
 
 /// The program's weeks as a row of small buttons: done, now, deload, or
