@@ -14,6 +14,7 @@ public struct SettingsScreen: View {
     private let permissions: SystemPermissions
     private let onRoute: (SettingsRoute) -> Void
 
+    @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
@@ -98,15 +99,22 @@ public struct SettingsScreen: View {
         switch page {
         case .profile: ProfileScreen(athlete: athlete)
         case .units: UnitsScreen(athlete: athlete)
-        case .training: TrainingScreen(athlete: athlete)
+        case .training: TrainingScreen(preferences: preferences(of: athlete))
         case .connections: ConnectionsScreen { onRoute(.connectAI) }
         case .health: HealthScreen(permissions: permissions)
-        case .notifications: NotificationsScreen(athlete: athlete, permissions: permissions)
-        case .appearance: AppearanceScreen(athlete: athlete)
+        case .notifications:
+            NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
+        case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data: DataScreen(syncStatus: syncStatus) { onRoute(.changeLog) }
         case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
         case .about: AboutScreen(athlete: athlete, version: version)
         }
+    }
+
+    /// The athlete's saved preferences, made and attached if an older record has none,
+    /// so a switch never edits a copy that is thrown away.
+    private func preferences(of athlete: Athlete) -> Preferences {
+        Profile(context: context).preferences(of: athlete)
     }
 
     private func notificationsSummary(_ preferences: Preferences?) -> String {

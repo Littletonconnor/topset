@@ -12,10 +12,6 @@ struct TrainingScreen: View {
 
     @Environment(\.modelContext) private var context
 
-    init(athlete: Athlete) {
-        preferences = athlete.preferences ?? Preferences()
-    }
-
     var body: some View {
         Form {
             Section {

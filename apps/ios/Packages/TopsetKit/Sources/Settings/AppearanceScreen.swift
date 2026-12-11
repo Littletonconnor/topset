@@ -5,12 +5,8 @@ import SwiftUI
 
 /// You › Appearance: dark, light, or following iOS.
 struct AppearanceScreen: View {
-    @Bindable private var preferences: Preferences
+    @Bindable var preferences: Preferences
     @Environment(\.modelContext) private var context
-
-    init(athlete: Athlete) {
-        preferences = athlete.preferences ?? Preferences()
-    }
 
     var body: some View {
         Form {

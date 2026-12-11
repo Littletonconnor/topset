@@ -9,19 +9,13 @@ import UIKit
 /// so and leads to the fix.
 struct NotificationsScreen: View {
     let athlete: Athlete
+    @Bindable var preferences: Preferences
     let permissions: SystemPermissions
 
-    @Bindable private var preferences: Preferences
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @State private var allowed = true
-
-    init(athlete: Athlete, permissions: SystemPermissions) {
-        self.athlete = athlete
-        self.permissions = permissions
-        preferences = athlete.preferences ?? Preferences()
-    }
 
     var body: some View {
         Form {
