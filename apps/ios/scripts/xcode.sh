@@ -77,11 +77,19 @@ print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
     # Xcode builds remote packages with warnings suppressed, a flag the Swift
     # driver refuses next to warnings-as-errors; turning suppression off
     # lets both apply, so Apple's runtime packages must build warning-free too.
-    xcodebuild test -quiet \
+    # -quiet hides why a test failed or the runner crashed, so on failure
+    # the result bundle's summary prints each failure's message.
+    results="$derived_data/../TestResults.xcresult"
+    rm -rf "$results"
+    if ! xcodebuild test -quiet \
       -scheme "$scheme" \
       -destination "$destination" -derivedDataPath "$derived_data" \
+      -resultBundlePath "$results" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
-      SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
+      SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO; then
+      xcrun xcresulttool get test-results summary --path "$results" --compact || true
+      exit 65
+    fi
     ;;
   screenshots)
     app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"

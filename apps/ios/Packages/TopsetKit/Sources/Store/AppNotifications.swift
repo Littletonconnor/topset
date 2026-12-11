@@ -72,7 +72,7 @@ public enum AppNotifications {
     /// Reminds the lifter of a workout still open hours after it started;
     /// moved on with each set, and taken back when it ends.
     public static func followWorkout(lastActivity: Date?, enabled: Bool, now: Date = .now) {
-        center.removePendingNotificationRequests(withIdentifiers: [stillRunning])
+        center?.removePendingNotificationRequests(withIdentifiers: [stillRunning])
         guard enabled, let lastActivity else { return }
         let fireIn = lastActivity.addingTimeInterval(stillRunningAfter).timeIntervalSince(now)
         let message = Message(
@@ -83,16 +83,20 @@ public enum AppNotifications {
 
     /// Schedules (or takes back) Sunday 6 PM's summary with this week's numbers.
     public static func scheduleWeekly(_ message: Message, enabled: Bool) {
-        center.removePendingNotificationRequests(withIdentifiers: [weeklySummary])
+        center?.removePendingNotificationRequests(withIdentifiers: [weeklySummary])
         guard enabled else { return }
         let content = content(of: message)
         // Sunday is weekday 1 in the Gregorian calendar.
         let when = DateComponents(hour: 18, minute: 0, weekday: 1)
         let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
-        center.add(UNNotificationRequest(identifier: weeklySummary, content: content, trigger: trigger))
+        center?.add(UNNotificationRequest(identifier: weeklySummary, content: content, trigger: trigger))
     }
 
-    private static var center: UNUserNotificationCenter { .current() }
+    /// The notification center, only inside the app: elsewhere, such as the
+    /// test runner, `current()` raises an exception and ends the process.
+    private static var center: UNUserNotificationCenter? {
+        Bundle.main.bundleURL.pathExtension == "app" ? .current() : nil
+    }
 
     private static func content(of message: Message) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
@@ -105,6 +109,6 @@ public enum AppNotifications {
 
     private static func post(_ message: Message, id: String, after seconds: TimeInterval?) {
         let trigger = seconds.map { UNTimeIntervalNotificationTrigger(timeInterval: max(1, $0), repeats: false) }
-        center.add(UNNotificationRequest(identifier: id, content: content(of: message), trigger: trigger))
+        center?.add(UNNotificationRequest(identifier: id, content: content(of: message), trigger: trigger))
     }
 }
