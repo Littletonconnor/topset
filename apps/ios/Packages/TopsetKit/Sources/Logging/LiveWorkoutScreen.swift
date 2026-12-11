@@ -21,6 +21,8 @@ struct LiveWorkoutScreen: View {
     @State var confirmingDiscard = false
     @State var logTick = 0
     @State var restOverTick = 0
+    /// The exercise whose set started the rest, for the Rest done notification.
+    @State var restExercise: String?
 
     var body: some View {
         let progress = WorkoutProgress(workout)
@@ -53,7 +55,10 @@ struct LiveWorkoutScreen: View {
         .sensoryFeedback(.success, trigger: logTick)
         .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
         .task(id: workout.restEndsAt) { await waitForRestToEnd() }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onChange(of: workout.restEndsAt, initial: true) { _, ends in
+            RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
+        }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
@@ -61,6 +66,7 @@ struct LiveWorkoutScreen: View {
         ExerciseSection(
             entry: entry,
             current: progress.current,
+            showsLastTime: athlete?.preferences?.showLastTime ?? true,
             onCheck: { toggle($0, via: .row) },
             onEdit: { sheet = .edit($0) },
             onSetOptions: { sheet = .setOptions($0) },

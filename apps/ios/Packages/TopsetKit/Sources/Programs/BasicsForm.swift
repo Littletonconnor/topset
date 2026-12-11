@@ -40,9 +40,12 @@ struct BasicsForm: View {
                 Text("A deload is a lighter week to recover: one set fewer, 10% less weight.")
             }
             Section {
-                WeekdayToggles(selected: draft.weekdays) { draft.setWeekdays($0) }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                ToggleStrip(
+                    items: Weekday.allCases, selected: draft.weekdays, minimum: 1,
+                    letter: { String($0.short.prefix(1)) }, name: { $0.name }
+                ) { draft.setWeekdays($0) }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             } header: {
                 Text(verbatim: "Training days · \(draft.plan.days.count) a week")
             }
@@ -86,34 +89,6 @@ struct StepHeader: View {
     }
 }
 
-/// Seven day buttons, Monday first. At least one stays on.
-struct WeekdayToggles: View {
-    let selected: [Weekday]
-    let onChange: ([Weekday]) -> Void
-
-    var body: some View {
-        HStack(spacing: Space.s1) {
-            ForEach(Weekday.allCases, id: \.self) { day in
-                let on = selected.contains(day)
-                Button {
-                    let next = on ? selected.filter { $0 != day } : selected + [day]
-                    if !next.isEmpty { onChange(next) }
-                } label: {
-                    Text(verbatim: String(day.short.prefix(1)))
-                        .font(.topsetHeadline)
-                        .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                        .background(on ? Palette.accent : Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: day.name))
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .sensoryFeedback(.selection, trigger: selected)
-    }
-}
-
 /// None, or one deload week inside the program.
 struct DeloadPicker: View {
     @Binding var plan: ProgramSpec
@@ -145,8 +120,8 @@ struct ProgressionPicker: View {
         Picker("How weights go up", selection: kind) {
             ForEach(PlanProgression.Kind.allCases, id: \.self) { kind in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title(kind)).font(.topsetHeadline)
-                    Text(detail(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: kind.title).font(.topsetHeadline)
+                    Text(verbatim: kind.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .tag(kind)
             }
@@ -157,21 +132,5 @@ struct ProgressionPicker: View {
 
     private var kind: Binding<PlanProgression.Kind> {
         Binding(get: { progression.kind }, set: { progression = PlanProgression(kind: $0) })
-    }
-
-    private func title(_ kind: PlanProgression.Kind) -> LocalizedStringKey {
-        switch kind {
-        case .double: "Double progression"
-        case .fixed: "Fixed"
-        case .ai: "Let my AI adjust"
-        }
-    }
-
-    private func detail(_ kind: PlanProgression.Kind) -> LocalizedStringKey {
-        switch kind {
-        case .double: "When every set hits the top of the range, add weight next time. Otherwise add reps."
-        case .fixed: "Same weights all block. You change them yourself."
-        case .ai: "Claude or ChatGPT proposes changes as drafts each week."
-        }
     }
 }

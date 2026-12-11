@@ -12,9 +12,12 @@ public struct ProgramsScreen: View {
 
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    @State private var newProgram: NewProgramSheet.Start?
+    @Binding private var newProgram: ProgramStart?
 
-    public init(onRoute: @escaping (ProgramsRoute) -> Void) {
+    /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
+    ///   owns it so onboarding's last step can open the builder or Ask your AI.
+    public init(newProgram: Binding<ProgramStart?>, onRoute: @escaping (ProgramsRoute) -> Void) {
+        _newProgram = newProgram
         self.onRoute = onRoute
     }
 
@@ -99,7 +102,7 @@ public struct ProgramsScreen: View {
     }
 
     private func startRow(
-        _ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String, start: NewProgramSheet.Start
+        _ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String, start: ProgramStart
     ) -> some View {
         Button {
             newProgram = start
@@ -202,6 +205,6 @@ private struct PastProgramRow: View {
 }
 
 #Preview {
-    ProgramsScreen { _ in }
+    ProgramsScreen(newProgram: .constant(nil)) { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
 }

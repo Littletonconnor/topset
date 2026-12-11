@@ -47,6 +47,9 @@ public enum ProgramKind: IDKind { public static let prefix = "prg" }
 public enum VersionKind: IDKind { public static let prefix = "ver" }
 public enum ProposalKind: IDKind { public static let prefix = "prp" }
 public enum ChangeKind: IDKind { public static let prefix = "chg" }
+public enum SettingsKind: IDKind { public static let prefix = "stg" }
+public enum GymKind: IDKind { public static let prefix = "gym" }
+public enum ConnectionKind: IDKind { public static let prefix = "con" }
 
 public typealias AthleteID = TypedID<AthleteKind>
 public typealias SessionID = TypedID<SessionKind>
@@ -56,3 +59,6 @@ public typealias ProgramID = TypedID<ProgramKind>
 public typealias VersionID = TypedID<VersionKind>
 public typealias ProposalID = TypedID<ProposalKind>
 public typealias ChangeID = TypedID<ChangeKind>
+public typealias SettingsID = TypedID<SettingsKind>
+public typealias GymID = TypedID<GymKind>
+public typealias ConnectionID = TypedID<ConnectionKind>
