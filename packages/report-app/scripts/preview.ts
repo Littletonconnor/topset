@@ -59,7 +59,7 @@ body { margin: 0; padding: 32px; font: 14px system-ui; background: #ffffff; colo
 </style></head>
 <body><div id="chat"><iframe id="app" sandbox="allow-scripts" title="Topset report"></iframe><pre id="log"></pre></div>
 <script>const FIXTURES = ${JSON.stringify(fixtures)};
-const REPORT = ${JSON.stringify(report).replaceAll("</", "<\\/")};
+const REPORT = ${JSON.stringify(report).replaceAll("</", String.raw`<\/`)};
 ${host}</script></body></html>`;
 
 const dir = join(tmpdir(), "topset-report-preview");

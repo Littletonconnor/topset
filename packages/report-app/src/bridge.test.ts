@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Bridge, PROTOCOL_VERSION, type BridgeHandlers, type Port } from "./bridge.ts";
+import { Bridge, PROTOCOL_VERSION } from "./bridge.ts";
+import type { BridgeHandlers, Port } from "./bridge.ts";
 
 type Message = Record<string, unknown>;
 
@@ -7,7 +8,9 @@ function fakeHost() {
   const sent: Message[] = [];
   let deliver: ((data: unknown) => void) | null = null;
   const port: Port = {
-    post: (message) => sent.push(message),
+    post: (message) => {
+      sent.push(message);
+    },
     listen: (handler) => {
       deliver = handler;
     },
@@ -18,9 +21,15 @@ function fakeHost() {
     contexts: [],
   };
   const handlers: BridgeHandlers = {
-    toolResult: (result) => seen.results.push(result),
-    toolCancelled: (reason) => seen.cancelled.push(reason),
-    hostContext: (context) => seen.contexts.push(context),
+    toolResult: (result) => {
+      seen.results.push(result);
+    },
+    toolCancelled: (reason) => {
+      seen.cancelled.push(reason);
+    },
+    hostContext: (context) => {
+      seen.contexts.push(context);
+    },
   };
   const bridge = new Bridge(port, handlers);
   return { bridge, sent, seen, send: (message: Message) => deliver?.({ jsonrpc: "2.0", ...message }) };
@@ -66,7 +75,7 @@ describe("Bridge", () => {
     expect(host.sent).toEqual([
       { jsonrpc: "2.0", id: "t1", result: {} },
       { jsonrpc: "2.0", id: 7, result: {} },
-      { jsonrpc: "2.0", id: 8, error: { code: -32601, message: "Method not found: tools/list" } },
+      { jsonrpc: "2.0", id: 8, error: { code: -32_601, message: "Method not found: tools/list" } },
     ]);
   });
 
@@ -74,7 +83,7 @@ describe("Bridge", () => {
     const host = fakeHost();
     const opening = host.bridge.openLink("topset://reports/rpt_1");
     expect(host.sent[0]).toMatchObject({ method: "ui/open-link", params: { url: "topset://reports/rpt_1" } });
-    host.send({ id: 1, error: { code: -32000, message: "Link opening denied by user" } });
+    host.send({ id: 1, error: { code: -32_000, message: "Link opening denied by user" } });
     await expect(opening).rejects.toThrow("Link opening denied by user");
   });
 

@@ -27,7 +27,7 @@ export function tooltips(root: HTMLElement): void {
   root.addEventListener("pointerover", (event) => {
     const target = event.target instanceof Element ? event.target.closest("[data-tip]") : null;
     const text = target?.getAttribute("data-tip") ?? null;
-    if (target === null || target === undefined || text === null) {
+    if (target === null || text === null) {
       hide();
       return;
     }

@@ -1,9 +1,9 @@
 // The fixtures are save_report results: they must satisfy the contract in
 // packages/schema and the shape this app draws. The built file must fit its
-// budget and load nothing from another origin (RFC 0013).
+// budget and load nothing from another origin.
 import { readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { SaveReportOutput } from "@topset/schema/mcp/write-log.ts";
+import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
 import { describe, expect, it } from "vitest";
 import { ReportView } from "../src/figures.ts";
 

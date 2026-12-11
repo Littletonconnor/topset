@@ -1,6 +1,6 @@
 // The limits a model must repeat when it quotes a summary, in the house voice.
 import type { LiftHistory } from "./exposures.ts";
-import type { PeriodVolume } from "./period-volume.ts";
+import type { PeriodVolume } from "./periodVolume.ts";
 import type { MetricInput } from "./readiness.ts";
 import type { Span } from "./periods.ts";
 import type { Recovery } from "./recovery.ts";
@@ -26,25 +26,36 @@ function unratedCaveat(history: LiftHistory, period: Span): string | null {
   let unrated = 0;
   for (const exposures of history.values()) {
     for (const e of exposures) {
-      if (e.local_date < period.from || e.local_date > period.to) continue;
+      if (e.local_date < period.from || e.local_date > period.to) {
+        continue;
+      }
       sets += e.sets.length;
       unrated += e.unrated_sets;
     }
   }
-  if (unrated === 0) return null;
+  if (unrated === 0) {
+    return null;
+  }
   return `${unrated} of ${plural(sets, "set has", "sets have")} no RPE; their e1RMs assume a set to failure.`;
 }
 
 export function summaryCaveats({ input, history, volume, recovery }: CaveatInput): string[] {
   const caveats: string[] = [];
   const unrated = unratedCaveat(history, input.period);
-  if (unrated !== null) caveats.push(unrated);
-  if (input.volume_by === "group" && volume.rows.length > 0) caveats.push(TARGETS_CAVEAT);
+  if (unrated !== null) {
+    caveats.push(unrated);
+  }
+  if (input.volume_by === "group" && volume.rows.length > 0) {
+    caveats.push(TARGETS_CAVEAT);
+  }
   const unknown = volume.unknown_exercises.length;
-  if (unknown > 0)
+  if (unknown > 0) {
     caveats.push(
       `${plural(unknown, "logged exercise isn't", "logged exercises aren't")} in the catalog, so not counted.`,
     );
-  if (input.metrics !== null && recovery === null) caveats.push(READINESS_CAVEAT);
+  }
+  if (input.metrics !== null && recovery === null) {
+    caveats.push(READINESS_CAVEAT);
+  }
   return caveats;
 }

@@ -18,18 +18,24 @@ export interface LogSinks {
 
 function errorFields(fields: Fields): Fields {
   const { err } = fields;
-  if (!(err instanceof Error)) return fields;
+  if (!(err instanceof Error)) {
+    return fields;
+  }
   return { ...fields, err: { name: err.name, message: err.message, stack: err.stack } };
 }
 
 export function createLogger(sinks: LogSinks): Logger {
   const now = sinks.now ?? (() => new Date());
-  if (sinks.file !== undefined) mkdirSync(dirname(sinks.file), { recursive: true });
+  if (sinks.file !== undefined) {
+    mkdirSync(dirname(sinks.file), { recursive: true });
+  }
   return {
     log(level, msg, fields = {}) {
       const line = `${JSON.stringify({ time: now().toISOString(), level, msg, ...errorFields(fields) })}\n`;
       sinks.write(line);
-      if (sinks.file !== undefined) appendFileSync(sinks.file, line);
+      if (sinks.file !== undefined) {
+        appendFileSync(sinks.file, line);
+      }
     },
   };
 }

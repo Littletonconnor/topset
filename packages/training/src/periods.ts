@@ -32,7 +32,9 @@ export function blockEnd(block: BlockInput): string {
 
 /** Week 1, 2 … of the block a date falls in, or null outside it. */
 export function blockWeek(block: BlockInput | null, localDate: string): number | null {
-  if (block === null) return null;
+  if (block === null) {
+    return null;
+  }
   const days = daysBetween(weekStart(block.start), localDate);
   const week = Math.floor(days / 7) + 1;
   return days < 0 || week > block.weeks ? null : week;
@@ -61,22 +63,29 @@ export interface ResolveInput {
 /** The span a Period means today. null when it names a block that doesn't exist. */
 export function resolvePeriod({ period, today, block, previous_block }: ResolveInput): Span | null {
   const monday = weekStart(today);
-  if (typeof period !== "string") return { label: `${formatDay(period.from)} – ${formatDay(period.to)}`, ...period };
+  if (typeof period !== "string") {
+    return { label: `${formatDay(period.from)} – ${formatDay(period.to)}`, ...period };
+  }
   switch (period) {
-    case "this_week":
+    case "this_week": {
       return { label: weekLabel(monday, block, "This week"), from: monday, to: addDays(monday, 6) };
+    }
     case "last_week": {
       const from = addDays(monday, -7);
       return { label: weekLabel(from, block, "Last week"), from, to: addDays(from, 6) };
     }
-    case "last_7_days":
+    case "last_7_days": {
       return { label: "Last 7 days", from: addDays(today, -6), to: today };
-    case "last_28_days":
+    }
+    case "last_28_days": {
       return { label: "Last 28 days", from: addDays(today, -27), to: today };
-    case "this_block":
+    }
+    case "this_block": {
       return blockSpan(block, "This block");
-    case "last_block":
+    }
+    case "last_block": {
       return blockSpan(previous_block, "Last block");
+    }
   }
 }
 
@@ -86,16 +95,22 @@ function isCalendarWeek(span: Span): boolean {
 
 /** The span a period is compared with. null for "none" and "plan" (adherence is the plan comparison). */
 export function compareSpan(span: Span, compareTo: CompareTo, block: BlockInput | null): CompareSpan | null {
-  if (compareTo === "none" || compareTo === "plan") return null;
+  if (compareTo === "none" || compareTo === "plan") {
+    return null;
+  }
   if (compareTo === "block_start") {
-    if (block === null) return null;
+    if (block === null) {
+      return null;
+    }
     const from = weekStart(block.start);
     return { label: "Week 1", from, to: addDays(from, 6), vs: "block start" };
   }
   const length = daysBetween(span.from, span.to) + 1;
   const from = addDays(span.from, -length);
   const to = addDays(span.from, -1);
-  if (isCalendarWeek(span)) return { label: weekLabel(from, block, "Prior week"), from, to, vs: "prior week" };
+  if (isCalendarWeek(span)) {
+    return { label: weekLabel(from, block, "Prior week"), from, to, vs: "prior week" };
+  }
   const label = length === 7 || length === 28 ? `Prior ${length} days` : `${formatDay(from)} – ${formatDay(to)}`;
   return { label, from, to, vs: "prior period" };
 }

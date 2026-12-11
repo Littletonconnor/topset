@@ -3,7 +3,8 @@
 // colour is never the only signal.
 import type { ReadinessBand, Recovery } from "../figures.ts";
 import { longDay, weekdayInitial } from "../format.ts";
-import { html, type Html } from "../html.ts";
+import { html } from "../html.ts";
+import type { Html } from "../html.ts";
 
 type Day = Recovery["days"][number];
 
@@ -46,7 +47,9 @@ function summary(days: readonly Day[], locale: string): string {
 
 function chunk(days: readonly Day[]): Day[][] {
   const weeks: Day[][] = [];
-  for (let start = 0; start < days.length; start += 7) weeks.push(days.slice(start, start + 7));
+  for (let start = 0; start < days.length; start += 7) {
+    weeks.push(days.slice(start, start + 7));
+  }
   return weeks;
 }
 

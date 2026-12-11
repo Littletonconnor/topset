@@ -2,10 +2,13 @@
 // outline for sets planned. Deload weeks and missed sessions are labelled on
 // the bar, in words.
 import type { Week } from "../figures.ts";
-import { html, type Html } from "../html.ts";
+import { html } from "../html.ts";
+import type { Html } from "../html.ts";
 
 function note(week: Week): string | null {
-  if (week.missed.length > 0) return `${week.missed.length} missed`;
+  if (week.missed.length > 0) {
+    return `${week.missed.length} missed`;
+  }
   return week.deload ? "Deload" : null;
 }
 

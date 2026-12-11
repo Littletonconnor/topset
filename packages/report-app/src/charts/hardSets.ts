@@ -3,7 +3,8 @@
 // rows compare by length. A flag is always a word, never colour alone.
 import type { Volume, VolumeGroup } from "../figures.ts";
 import { sets } from "../format.ts";
-import { html, type Html } from "../html.ts";
+import { html } from "../html.ts";
+import type { Html } from "../html.ts";
 
 const FLAG_WORDS: Readonly<Record<NonNullable<VolumeGroup["flag"]>, string>> = {
   under: "Under",
@@ -28,7 +29,9 @@ function groupLabel(group: VolumeGroup, volume: Volume, locale: string): string 
   if (group.prior !== null && volume.compare_label !== null) {
     parts.push(`${volume.compare_label} ${sets(group.prior, locale)}`);
   }
-  if (group.flag !== null) parts.push(FLAG_WORDS[group.flag]);
+  if (group.flag !== null) {
+    parts.push(FLAG_WORDS[group.flag]);
+  }
   return parts.join(", ");
 }
 

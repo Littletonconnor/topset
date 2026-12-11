@@ -1,13 +1,15 @@
-// The report MCP App over real HTTP (RFC 0005): listed as a resource, and
-// read back as one self-contained MCP Apps document (RFC 0013).
+// The report MCP App over real HTTP: listed as a resource, and read back as
+// one self-contained MCP Apps document.
 import { REPORT_MIME, REPORT_URI } from "@topset/report-app/resource.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { devToken } from "../src/services/auth.ts";
-import { createTestDatabase, type TestDatabase } from "./database.ts";
-import { type Served, serveApp } from "./serve.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
+import { serveApp } from "./serve.ts";
+import type { Served } from "./serve.ts";
 
 let database: TestDatabase;
 let served: Served;

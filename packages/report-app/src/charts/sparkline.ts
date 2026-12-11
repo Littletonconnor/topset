@@ -5,7 +5,8 @@
 // that is not there.
 import type { Lift } from "../figures.ts";
 import { shortDay, wholeLb } from "../format.ts";
-import { coord, html, type Html } from "../html.ts";
+import { coord, html } from "../html.ts";
+import type { Html } from "../html.ts";
 
 const WIDTH = 190;
 const HEIGHT = 40;
@@ -29,7 +30,9 @@ function points(weeks: Lift["e1rm_by_week"]): Point[] {
   const span = high - low;
   const step = weeks.length > 1 ? (RIGHT - LEFT) / (weeks.length - 1) : 0;
   return weeks.flatMap((week, index) => {
-    if (week.e1rm_lb === null) return [];
+    if (week.e1rm_lb === null) {
+      return [];
+    }
     const y = span === 0 ? (TOP + BOTTOM) / 2 : BOTTOM - ((week.e1rm_lb - low) / span) * (BOTTOM - TOP);
     return [{ x: weeks.length > 1 ? LEFT + step * index : RIGHT, y, lb: week.e1rm_lb, week: week.week_of }];
   });
@@ -85,7 +88,9 @@ export function sparkline(lift: Lift, locale: string): Html {
   const lastIsReported = lift.e1rm_by_week.at(-1)?.e1rm_lb !== null;
   const dots = all.map((point, index) => {
     const now = lastIsReported && index === all.length - 1;
-    if (trend && !now) return null;
+    if (trend && !now) {
+      return null;
+    }
     return html`<circle
       class="${now ? "spark-dot-now" : "spark-dot"}"
       cx="${coord(point.x)}"

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { checkAgents } from "./src/agents.ts";
 import { commandChecker } from "./src/commands.ts";
 import { report } from "./src/problem.ts";
-import { openRepo } from "./src/repo-files.ts";
+import { openRepo } from "./src/repoFiles.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const repo = openRepo(root);

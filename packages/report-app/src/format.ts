@@ -11,7 +11,9 @@ export function wholeLb(value: number, locale: string): string {
 /** "+6", "−9", or "=" for no change. */
 export function signed(value: number, locale: string): string {
   const rounded = Math.round(value);
-  if (rounded === 0) return "=";
+  if (rounded === 0) {
+    return "=";
+  }
   const digits = wholeLb(Math.abs(rounded), locale);
   return rounded > 0 ? `+${digits}` : `${MINUS}${digits}`;
 }

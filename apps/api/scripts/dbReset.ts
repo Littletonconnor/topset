@@ -11,7 +11,7 @@ import { seededAthleteId } from "./seeds/build.ts";
 import { SCENARIOS } from "./seeds/scenarios.ts";
 
 const DEFAULT_URL = "postgres://topset:topset@localhost:5432/topset_dev";
-const url = new URL(process.env["DATABASE_URL"] ?? DEFAULT_URL);
+const url = new URL(process.env.DATABASE_URL ?? DEFAULT_URL);
 const { values } = parseArgs({ options: { seed: { type: "string", default: "week3" } } });
 const scenario = SCENARIOS[values.seed];
 

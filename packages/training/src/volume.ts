@@ -1,5 +1,6 @@
 import { bestE1rm } from "./e1rm.ts";
-import { muscleCredits, type Muscle, type MuscleGroup } from "./muscles.ts";
+import { muscleCredits } from "./muscles.ts";
+import type { Muscle, MuscleGroup } from "./muscles.ts";
 import { hardSetCredit, setTonnage, topSet } from "./sets.ts";
 import type { ExerciseInput, SessionExerciseInput, SessionInput } from "./types.ts";
 import { weekStart } from "./weeks.ts";
@@ -30,7 +31,9 @@ export function exerciseVolume(
   let tonnage = 0;
   for (const set of entry.sets) {
     hardSets += hardSetCredit(set);
-    if (set.type !== "warmup") workingSets += 1;
+    if (set.type !== "warmup") {
+      workingSets += 1;
+    }
     tonnage += setTonnage(set, exercise, bodyweightLb);
   }
   const top = topSet(entry.sets, exercise, bodyweightLb);
@@ -93,19 +96,24 @@ function addEntry(week: MutableWeek, { entry, exercise, bw }: Logged): void {
     tonnage += setTonnage(set, exercise, bw);
   }
   if (hardSets > 0) {
-    for (const [muscle, credit] of credits.muscles)
+    for (const [muscle, credit] of credits.muscles) {
       week.by_muscle[muscle] = (week.by_muscle[muscle] ?? 0) + hardSets * credit;
-    for (const [group, credit] of credits.groups)
+    }
+    for (const [group, credit] of credits.groups) {
       week.by_group[group] = (week.by_group[group] ?? 0) + hardSets * credit;
+    }
   }
-  const row = (week.by_exercise[entry.exercise_id] ??= { hard_sets: 0, tonnage_lb: 0 });
+  const row = week.by_exercise[entry.exercise_id] ?? { hard_sets: 0, tonnage_lb: 0 };
+  week.by_exercise[entry.exercise_id] = row;
   row.hard_sets += hardSets;
   row.tonnage_lb += Math.round(tonnage);
   week.tonnage_lb += Math.round(tonnage);
 }
 
 function noteUnknown(week: MutableWeek, exerciseId: string): void {
-  if (!week.unknown_exercises.includes(exerciseId)) week.unknown_exercises.push(exerciseId);
+  if (!week.unknown_exercises.includes(exerciseId)) {
+    week.unknown_exercises.push(exerciseId);
+  }
 }
 
 /**
@@ -116,7 +124,9 @@ function noteUnknown(week: MutableWeek, exerciseId: string): void {
 export function weeklyVolume(sessions: readonly SessionInput[], catalog: Catalog): WeekVolume[] {
   const weeks = new Map<string, MutableWeek>();
   for (const session of sessions) {
-    if (session.status !== undefined && session.status !== "completed") continue;
+    if (session.status !== undefined && session.status !== "completed") {
+      continue;
+    }
     const weekOf = weekStart(session.local_date);
     let week = weeks.get(weekOf);
     if (week === undefined) {
@@ -126,8 +136,11 @@ export function weeklyVolume(sessions: readonly SessionInput[], catalog: Catalog
     week.sessions += 1;
     for (const entry of session.exercises) {
       const exercise = catalog.get(entry.exercise_id);
-      if (exercise === undefined) noteUnknown(week, entry.exercise_id);
-      else addEntry(week, { entry, exercise, bw: session.bodyweight_lb ?? null });
+      if (exercise === undefined) {
+        noteUnknown(week, entry.exercise_id);
+      } else {
+        addEntry(week, { entry, exercise, bw: session.bodyweight_lb ?? null });
+      }
     }
   }
   return [...weeks.values()].toSorted((a, b) => (a.week_of < b.week_of ? -1 : 1));

@@ -1,7 +1,7 @@
 // Builds report.html: the one self-contained file the MCP server serves as
 // ui://topset/report. Script and styles are inlined because the chat app's
-// sandbox allows no other origin (RFC 0013, part 1). With --check, fails when
-// the committed file is out of date or over the size budget.
+// sandbox allows no other origin. With --check, fails when the committed file
+// is out of date or over the size budget.
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { build, transform } from "esbuild";
@@ -22,8 +22,10 @@ async function script(): Promise<string> {
     legalComments: "none",
   });
   const [file] = result.outputFiles;
-  if (file === undefined) throw new Error("esbuild wrote no output");
-  return file.text.replaceAll("</script", "<\\/script");
+  if (file === undefined) {
+    throw new Error("esbuild wrote no output");
+  }
+  return file.text.replaceAll("</script", String.raw`<\/script`);
 }
 
 async function styles(): Promise<string> {
@@ -61,19 +63,23 @@ if (gzipped > BUDGET_GZIP_BYTES) {
   problems.push(`report.html is ${gzipped} bytes gzipped; the budget is ${BUDGET_GZIP_BYTES}.`);
 }
 if (check) {
-  let current = "";
+  let current: string | null = null;
   try {
     current = readFileSync(OUTPUT, "utf8");
   } catch {
-    current = "";
+    // No committed file yet: it is out of date.
   }
-  if (current !== html) problems.push("report.html is out of date. Run `pnpm gen` and commit it.");
+  if (current !== html) {
+    problems.push("report.html is out of date. Run `pnpm gen` and commit it.");
+  }
 } else {
   writeFileSync(OUTPUT, html);
   console.log(`report.html: ${html.length} bytes, ${gzipped} gzipped (budget ${BUDGET_GZIP_BYTES}).`);
 }
 
 if (problems.length > 0) {
-  for (const problem of problems) console.error(problem);
+  for (const problem of problems) {
+    console.error(problem);
+  }
   process.exit(1);
 }

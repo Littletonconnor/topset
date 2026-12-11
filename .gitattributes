@@ -1,2 +1,5 @@
 packages/schema/openapi.json linguist-generated=true
 packages/schema/mcp-tools.json linguist-generated=true
+packages/catalog/exercises.json linguist-generated=true
+packages/catalog/exercises.csv linguist-generated=true
+apps/api/db/migrations/meta/** linguist-generated=true

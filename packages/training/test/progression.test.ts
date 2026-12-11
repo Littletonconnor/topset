@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { barbellLoads, snapLoad } from "../src/loads.ts";
-import { nextTarget } from "../src/progression/next-target.ts";
-import { type NextTargetInput } from "../src/progression/types.ts";
-import { DEFAULT_GYM, type SetInput } from "../src/types.ts";
+import { nextTarget } from "../src/progression/nextTarget.ts";
+import type { NextTargetInput } from "../src/progression/types.ts";
+import { DEFAULT_GYM } from "../src/types.ts";
+import type { SetInput } from "../src/types.ts";
 
 const work = (load: number, reps: number, rpe: number | null = null): SetInput => ({
   type: "working",
@@ -30,9 +31,13 @@ describe("double progression invariants", () => {
   const repsOptions = [4, 5, 6, 7, 8, 9];
   const rpeOptions = [null, 7, 8, 9, 10];
   const all: SetInput[][] = [];
-  for (const a of repsOptions)
-    for (const b of repsOptions)
-      for (const rpe of rpeOptions) all.push([work(185, a, rpe), work(185, b, rpe), work(185, b, rpe)]);
+  for (const a of repsOptions) {
+    for (const b of repsOptions) {
+      for (const rpe of rpeOptions) {
+        all.push([work(185, a, rpe), work(185, b, rpe), work(185, b, rpe)]);
+      }
+    }
+  }
 
   test("load only goes up when every set reached the top of the range at target effort", () => {
     for (const sets of all) {
@@ -74,8 +79,9 @@ describe("snapLoad never suggests something the gym can't load", () => {
   test("barbell, every quarter pound from 45 to 600", () => {
     const loadable = new Set(barbellLoads(DEFAULT_GYM));
     for (let q = 180; q <= 2400; q += 1) {
-      for (const mode of ["nearest", "down", "up"] as const)
+      for (const mode of ["nearest", "down", "up"] as const) {
         expect(loadable.has(snapLoad(q / 4, { loadingType: "barbell", gym: DEFAULT_GYM, mode }))).toBe(true);
+      }
     }
   });
 

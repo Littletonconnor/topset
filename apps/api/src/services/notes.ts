@@ -41,7 +41,9 @@ export async function addNote(deps: Deps, caller: Caller, note: NewNote): Promis
       pinned: note.pinned ?? false,
     })
     .returning();
-  if (row === undefined) throw new Error("Inserting a note returned no row");
+  if (row === undefined) {
+    throw new Error("Inserting a note returned no row");
+  }
   return toNote(row);
 }
 

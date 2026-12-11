@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@topset/schema": "workspace:*",
-    "@types/node": "^22.10.0",
+    "@types/node": "24.19.5",
     "esbuild": "0.28.2",
     "oxlint": "1.96.0",
     "typescript": "7.0.2",

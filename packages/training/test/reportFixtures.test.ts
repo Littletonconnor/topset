@@ -1,26 +1,23 @@
 // The progress-report fixtures. Same JSON the Swift port runs.
 import { describe, expect, test } from "vitest";
-import { adherence, type Adherence, type PlannedSessionInput } from "../src/adherence.ts";
+import { adherence } from "../src/adherence.ts";
+import type { Adherence, PlannedSessionInput } from "../src/adherence.ts";
 import { liftHistory } from "../src/exposures.ts";
 import { liftFlags } from "../src/flags.ts";
-import {
-  compareSpan,
-  resolvePeriod,
-  type BlockInput,
-  type CompareSpan,
-  type CompareTo,
-  type PeriodInput,
-  type Span,
-} from "../src/periods.ts";
-import { bandStatus, GROUP_TARGETS } from "../src/period-volume.ts";
+import { compareSpan, resolvePeriod } from "../src/periods.ts";
+import type { BlockInput, CompareSpan, CompareTo, PeriodInput, Span } from "../src/periods.ts";
+import { bandStatus, GROUP_TARGETS } from "../src/periodVolume.ts";
 import { periodRecovery } from "../src/recovery.ts";
-import { periodPrs, type PrHit } from "../src/prs.ts";
-import { trainingSummary, type TrainingSummary } from "../src/summary.ts";
-import { e1rmTrend, type Trend, type WeekPoint } from "../src/trend.ts";
+import { periodPrs } from "../src/prs.ts";
+import type { PrHit } from "../src/prs.ts";
+import { trainingSummary } from "../src/summary.ts";
+import type { TrainingSummary } from "../src/summary.ts";
+import { e1rmTrend } from "../src/trend.ts";
+import type { Trend, WeekPoint } from "../src/trend.ts";
 import type { ExerciseInput, SessionInput } from "../src/types.ts";
 import { indexCatalog } from "../src/volume.ts";
 import { addDays } from "../src/weeks.ts";
-import { fixture } from "./load-fixture.ts";
+import { fixture } from "./loadFixture.ts";
 
 interface Cases<C> {
   readonly cases: readonly C[];
@@ -43,14 +40,24 @@ describe("prs.json", () => {
 });
 
 describe("trend.json", () => {
-  type C = { name: string; points: WeekPoint[]; exposures: number; expected: Trend | null };
+  interface C {
+    name: string;
+    points: WeekPoint[];
+    exposures: number;
+    expected: Trend | null;
+  }
   test.each((fixture("trend") as Cases<C>).cases)("$name", (c) => {
     expect(e1rmTrend(c.points, c.exposures)).toEqual(c.expected);
   });
 });
 
 describe("flags.json", () => {
-  type C = { name: string; as_of: string; sessions: SessionInput[]; expected: object };
+  interface C {
+    name: string;
+    as_of: string;
+    sessions: SessionInput[];
+    expected: object;
+  }
   const doc = fixture("flags") as Cases<C> & { exercise: ExerciseInput };
   test.each(doc.cases)("$name", (c) => {
     const exposures = liftHistory(c.sessions, indexCatalog([doc.exercise])).get(doc.exercise.id) ?? [];
@@ -59,7 +66,7 @@ describe("flags.json", () => {
 });
 
 describe("adherence.json", () => {
-  type C = {
+  interface C {
     name: string;
     planned: PlannedSessionInput[];
     sessions: SessionInput[];
@@ -67,15 +74,24 @@ describe("adherence.json", () => {
     to: string;
     as_of: string;
     expected: Adherence;
-  };
+  }
   test.each((fixture("adherence") as Cases<C>).cases)("$name", (c) => {
     expect(adherence(c)).toEqual(c.expected);
   });
 });
 
 describe("periods.json", () => {
-  type P = { period: PeriodInput; no_block?: boolean; expected: Span | null };
-  type C = { span: Span; compare_to: CompareTo; no_block?: boolean; expected: CompareSpan | null };
+  interface P {
+    period: PeriodInput;
+    no_block?: boolean;
+    expected: Span | null;
+  }
+  interface C {
+    span: Span;
+    compare_to: CompareTo;
+    no_block?: boolean;
+    expected: CompareSpan | null;
+  }
   const doc = fixture("periods") as {
     today: string;
     block: BlockInput;
@@ -94,7 +110,7 @@ describe("periods.json", () => {
 });
 
 describe("summary.json", () => {
-  type C = {
+  interface C {
     name: string;
     today: string;
     period: Span;
@@ -102,7 +118,7 @@ describe("summary.json", () => {
     volume_by: "group" | "muscle";
     series: boolean;
     expected: TrainingSummary;
-  };
+  }
   const doc = fixture("summary") as Cases<C> & {
     exercises: ExerciseInput[];
     sessions: SessionInput[];
@@ -118,8 +134,19 @@ describe("summary.json", () => {
 });
 
 describe("recovery.json", () => {
-  type Series = { type: string; from_date: string; values: number[] };
-  type C = { name: string; series: Series[]; from: string; to: string; as_of: string; expected: object | null };
+  interface Series {
+    type: string;
+    from_date: string;
+    values: number[];
+  }
+  interface C {
+    name: string;
+    series: Series[];
+    from: string;
+    to: string;
+    as_of: string;
+    expected: object | null;
+  }
   test.each((fixture("recovery") as Cases<C>).cases)("$name", (c) => {
     const metrics = c.series.flatMap((s) =>
       s.values.map((value, i) => ({ type: s.type, value, local_date: addDays(s.from_date, i) })),
@@ -129,7 +156,11 @@ describe("recovery.json", () => {
 });
 
 describe("bands.json", () => {
-  type C = { hard_sets: number; range: { min: number; max: number }; expected: string };
+  interface C {
+    hard_sets: number;
+    range: { min: number; max: number };
+    expected: string;
+  }
   const doc = fixture("bands") as Cases<C> & { groups: object };
   test("the group bands are the ones the summary uses", () => {
     expect(GROUP_TARGETS).toEqual(doc.groups);

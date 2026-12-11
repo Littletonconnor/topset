@@ -81,8 +81,8 @@ export function isMuscle(value: string): value is Muscle {
 }
 
 export interface MuscleCredits {
-  readonly muscles: ReadonlyArray<readonly [Muscle, number]>;
-  readonly groups: ReadonlyArray<readonly [MuscleGroup, number]>;
+  readonly muscles: readonly (readonly [Muscle, number])[];
+  readonly groups: readonly (readonly [MuscleGroup, number])[];
 }
 
 const cache = new WeakMap<object, MuscleCredits>();
@@ -94,11 +94,15 @@ const cache = new WeakMap<object, MuscleCredits>();
  */
 export function muscleCredits(exercise: Pick<ExerciseInput, "primary_muscles" | "secondary_muscles">): MuscleCredits {
   const hit = cache.get(exercise);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined) {
+    return hit;
+  }
   const muscles = new Map<Muscle, number>();
   const add = (names: readonly string[], credit: number): void => {
     for (const name of names) {
-      if (isMuscle(name)) muscles.set(name, Math.max(muscles.get(name) ?? 0, credit));
+      if (isMuscle(name)) {
+        muscles.set(name, Math.max(muscles.get(name) ?? 0, credit));
+      }
     }
   };
   add(exercise.secondary_muscles, SECONDARY_CREDIT);
@@ -106,7 +110,9 @@ export function muscleCredits(exercise: Pick<ExerciseInput, "primary_muscles" | 
   const groups = new Map<MuscleGroup, number>();
   for (const [muscle, credit] of muscles) {
     const group = GROUP_OF[muscle];
-    if (group !== null) groups.set(group, Math.max(groups.get(group) ?? 0, credit));
+    if (group !== null) {
+      groups.set(group, Math.max(groups.get(group) ?? 0, credit));
+    }
   }
   const result: MuscleCredits = { muscles: [...muscles], groups: [...groups] };
   cache.set(exercise, result);

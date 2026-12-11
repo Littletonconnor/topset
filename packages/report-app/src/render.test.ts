@@ -51,7 +51,9 @@ describe("renderReport, weekly", () => {
   it("escapes text that came from outside", () => {
     const hostile = structuredClone(weekly);
     const [first] = hostile.figures.lifts;
-    if (first !== undefined) first.exercise.name = "<script>alert(1)</script>";
+    if (first !== undefined) {
+      first.exercise.name = "<script>alert(1)</script>";
+    }
     expect(draw(hostile)).not.toContain("<script>");
   });
 

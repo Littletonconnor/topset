@@ -2,9 +2,11 @@
 // period and a typical target band. Longer periods report the weekly average,
 // so a block or 28 days reads against the same weekly bands.
 import { formatSets } from "./display.ts";
-import { MUSCLE_GROUPS, MUSCLES, type Muscle, type MuscleGroup } from "./muscles.ts";
+import { MUSCLE_GROUPS, MUSCLES } from "./muscles.ts";
+import type { Muscle, MuscleGroup } from "./muscles.ts";
 import type { Range, SessionInput } from "./types.ts";
-import { weeklyVolume, type Catalog } from "./volume.ts";
+import { weeklyVolume } from "./volume.ts";
+import type { Catalog } from "./volume.ts";
 import { daysBetween } from "./weeks.ts";
 
 /**
@@ -32,10 +34,18 @@ export type BandStatus = "low" | "low_edge" | "ok" | "high_edge" | "high";
 
 /** Where weekly hard sets sit against a band. */
 export function bandStatus(hardSets: number, range: Range): BandStatus {
-  if (hardSets < range.min) return "low";
-  if (hardSets > range.max) return "high";
-  if (hardSets < range.min + BAND_EDGE_SETS) return "low_edge";
-  if (hardSets > range.max - BAND_EDGE_SETS) return "high_edge";
+  if (hardSets < range.min) {
+    return "low";
+  }
+  if (hardSets > range.max) {
+    return "high";
+  }
+  if (hardSets < range.min + BAND_EDGE_SETS) {
+    return "low_edge";
+  }
+  if (hardSets > range.max - BAND_EDGE_SETS) {
+    return "high_edge";
+  }
   return "ok";
 }
 
@@ -78,9 +88,13 @@ function totals(input: Pick<PeriodVolumeInput, "sessions" | "catalog" | "by">, w
   const out: Totals = { sets: new Map(), tonnage: 0, unknown: new Set() };
   for (const week of weeklyVolume(inWindow, catalog)) {
     const counts: Partial<Record<string, number>> = by === "group" ? week.by_group : week.by_muscle;
-    for (const [key, sets] of Object.entries(counts)) out.sets.set(key, (out.sets.get(key) ?? 0) + (sets ?? 0));
+    for (const [key, sets] of Object.entries(counts)) {
+      out.sets.set(key, (out.sets.get(key) ?? 0) + (sets ?? 0));
+    }
     out.tonnage += week.tonnage_lb;
-    for (const id of week.unknown_exercises) out.unknown.add(id);
+    for (const id of week.unknown_exercises) {
+      out.unknown.add(id);
+    }
   }
   return out;
 }
@@ -94,7 +108,9 @@ const toHalf = (value: number): number => Math.round(value * 2) / 2;
 
 function band(key: string, hardSets: number, by: VolumeBy): Pick<VolumeRow, "target" | "status"> {
   const group = by === "group" ? MUSCLE_GROUPS.find((g) => g === key) : undefined;
-  if (group === undefined) return { target: null, status: null };
+  if (group === undefined) {
+    return { target: null, status: null };
+  }
   const range = GROUP_TARGETS[group];
   return { target: formatRange(range), status: bandStatus(hardSets, range) };
 }
@@ -116,7 +132,9 @@ export function periodVolume(input: PeriodVolumeInput): PeriodVolume {
   const rows = keys.flatMap((key): VolumeRow[] => {
     const current = now.sets.get(key) ?? 0;
     const prior = before?.sets.get(key) ?? 0;
-    if (current === 0 && prior === 0) return [];
+    if (current === 0 && prior === 0) {
+      return [];
+    }
     const hardSets = toHalf(current / weeksIn(period));
     const priorSets = before === null || compare === null ? null : toHalf(prior / weeksIn(compare));
     return [{ key, hard_sets: hardSets, prior: priorSets, ...band(key, hardSets, by) }];

@@ -23,21 +23,27 @@ const ENTITIES: Readonly<Record<string, string>> = {
 };
 
 export function escapeText(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => ENTITIES[char] ?? char);
+  return text.replaceAll(/[&<>"']/g, (char) => ENTITIES[char] ?? char);
 }
 
 function render(part: Part): string {
-  if (part instanceof Html) return part.value;
-  if (Array.isArray(part)) return part.map((item: Part) => render(item)).join("");
-  if (part === null || part === undefined || part === false) return "";
+  if (part instanceof Html) {
+    return part.value;
+  }
+  if (Array.isArray(part)) {
+    return part.map((item: Part) => render(item)).join("");
+  }
+  if (part === null || part === undefined || part === false) {
+    return "";
+  }
   return escapeText(String(part));
 }
 
 export function html(strings: TemplateStringsArray, ...parts: readonly Part[]): Html {
   let out = strings[0] ?? "";
-  parts.forEach((part, index) => {
+  for (const [index, part] of parts.entries()) {
     out += render(part) + (strings[index + 1] ?? "");
-  });
+  }
   return new Html(out);
 }
 

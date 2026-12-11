@@ -5,7 +5,9 @@ const DAY_MS = 86_400_000;
 
 function toDayNumber(localDate: string): number {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate);
-  if (match === null) throw new RangeError(`Not a YYYY-MM-DD date: ${localDate}`);
+  if (match === null) {
+    throw new RangeError(`Not a YYYY-MM-DD date: ${localDate}`);
+  }
   const [, y, m, d] = match;
   return Date.UTC(Number(y), Number(m) - 1, Number(d)) / DAY_MS;
 }

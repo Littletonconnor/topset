@@ -8,7 +8,8 @@ import { setsByWeek } from "./charts/setsByWeek.ts";
 import { strength } from "./charts/strength.ts";
 import type { ReportView, Tile } from "./figures.ts";
 import { dateRange } from "./format.ts";
-import { html, type Html } from "./html.ts";
+import { html } from "./html.ts";
+import type { Html } from "./html.ts";
 
 const LOGO = html`<svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
   <rect x="3" y="4" width="18" height="4.2" rx="2.1" class="logo-top" />
@@ -45,7 +46,10 @@ function stat(entry: Tile): Html {
 
 function columns(left: readonly (Html | null)[], right: readonly (Html | null)[], even: boolean): Html {
   const sides = [left, right].filter((side) => side.some((part) => part !== null));
-  const kind = sides.length < 2 ? " cols-one" : even ? " cols-even" : "";
+  let kind = even ? " cols-even" : "";
+  if (sides.length < 2) {
+    kind = " cols-one";
+  }
   return html`<div class="cols${kind}">${sides.map((side) => html`<div class="col">${side}</div>`)}</div>`;
 }
 
@@ -75,7 +79,9 @@ export const LINK_BLOCKED = "This chat can’t open Topset. Find the report in t
 
 function action(view: ReportView, linkBlocked: boolean): Html | null {
   const { proposal } = view.figures;
-  if (proposal === null && view.app_link === null) return null;
+  if (proposal === null && view.app_link === null) {
+    return null;
+  }
   const text =
     proposal === null
       ? html`<div class="meta">Saved in Topset</div>

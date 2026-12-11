@@ -1,4 +1,4 @@
-// Serves the progress report MCP App (RFC 0013) as the resource
+// Serves the progress report MCP App as the resource
 // ui://topset/report. save_report names it in its tool definition through
 // REPORT_TOOL_META, and Claude or ChatGPT draws that tool's result with it.
 //

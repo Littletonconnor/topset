@@ -64,4 +64,7 @@ jobs:
       # Proves a fresh database migrates and seeds (RFC 0012, goal 3).
       - run: pnpm db:reset --seed week3
 
+      # check:repo compares perf-budgets.json with main's, so a budget only rises with a new reason (RFC 0008).
+      - run: git fetch --depth=1 origin main:refs/remotes/origin/main
+
       - run: pnpm verify

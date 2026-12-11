@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parsePackageSwift } from "./swift-package.ts";
+import { parsePackageSwift } from "./swiftPackage.ts";
 
 test("reads targets, test targets and their dependencies, across lines", () => {
   const manifest = `

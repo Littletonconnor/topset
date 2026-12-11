@@ -3,21 +3,28 @@
 // that lost strength draws left of zero; no change draws a hairline and "=".
 import type { Lift } from "../figures.ts";
 import { signed, wholeLb } from "../format.ts";
-import { html, type Html } from "../html.ts";
+import { html } from "../html.ts";
+import type { Html } from "../html.ts";
 
 type BlockLift = Lift & { block: NonNullable<Lift["block"]> };
 
 function span(lift: BlockLift, lastWeek: number): string | null {
   const { from_week: from, to_week: to } = lift.block;
-  if (from > 1 && to >= lastWeek) return `from wk ${from}`;
-  if (to < lastWeek) return `wks ${from}–${to}`;
+  if (from > 1 && to >= lastWeek) {
+    return `from wk ${from}`;
+  }
+  if (to < lastWeek) {
+    return `wks ${from}–${to}`;
+  }
   return null;
 }
 
 function bar(change: number, low: number, high: number): Html {
   const range = high - low || 1;
   const zero = ((0 - low) / range) * 100;
-  if (Math.round(change) === 0) return html`<span class="st-zero" style="left:${zero}%"></span>`;
+  if (Math.round(change) === 0) {
+    return html`<span class="st-zero" style="left:${zero}%"></span>`;
+  }
   const width = (Math.abs(change) / range) * 100;
   const left = change > 0 ? zero : zero - width;
   return html`<span class="st-bar${change < 0 ? " st-down" : ""}" style="left:${left}%;width:${width}%"></span>`;
@@ -49,7 +56,9 @@ function label(lifts: readonly BlockLift[], locale: string): string {
 
 export function strength(lifts: readonly Lift[], lastWeek: number, locale: string): Html | null {
   const withBlock = lifts.flatMap((lift) => (lift.block === null ? [] : [{ ...lift, block: lift.block }]));
-  if (withBlock.length === 0) return null;
+  if (withBlock.length === 0) {
+    return null;
+  }
   const changes = withBlock.map((lift) => lift.block.change_lb);
   const axis = { low: Math.min(0, ...changes), high: Math.max(0, ...changes), lastWeek };
   return html`<section class="sec">

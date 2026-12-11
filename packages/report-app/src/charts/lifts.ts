@@ -3,11 +3,14 @@
 // change stays neutral, because a dip in one week is not a warning.
 import type { Lift } from "../figures.ts";
 import { signed, wholeLb } from "../format.ts";
-import { html, type Html } from "../html.ts";
+import { html } from "../html.ts";
+import type { Html } from "../html.ts";
 import { hasTrend, sparkline } from "./sparkline.ts";
 
 function chip(lift: Lift): Html | null {
-  if (lift.flag === null) return null;
+  if (lift.flag === null) {
+    return null;
+  }
   return html`<span class="chip chip-${lift.flag}">${lift.flag === "pr" ? "PR" : "Stall"}</span>`;
 }
 
@@ -35,7 +38,9 @@ function row(lift: Lift, locale: string): Html {
 }
 
 export function lifts(rows: readonly Lift[], locale: string): Html | null {
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    return null;
+  }
   const weeks = rows[0]?.e1rm_by_week.length ?? 0;
   const span = weeks > 1 ? `Best e1RM · last ${weeks} weeks` : "Best e1RM · this week";
   return html`<section class="sec">
