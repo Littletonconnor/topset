@@ -6,7 +6,13 @@ import lintConfig from "../oxlint.config.ts";
 import { checkAgents } from "./src/agents.ts";
 import { commandChecker } from "./src/commands.ts";
 import { checkDisableComments } from "./src/disableComments.ts";
-import { PACKAGE_SWIFT, checkSwiftFiles, checkSwiftLayers, checkTypeScriptImports } from "./src/layers.ts";
+import {
+  PACKAGE_SWIFT,
+  checkSwiftFileNames,
+  checkSwiftFiles,
+  checkSwiftLayers,
+  checkTypeScriptImports,
+} from "./src/layers.ts";
 import { checkPlacement } from "./src/placement.ts";
 import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./src/perfBudgets.ts";
 import { checkPins } from "./src/pins.ts";
@@ -57,6 +63,7 @@ process.exitCode = report("check:repo", [
   ...checkPlacement(repo.files),
   ...checkSwiftLayers(targets),
   ...checkSwiftFiles(repo.files, targets),
+  ...checkSwiftFileNames(repo.files),
   ...checkTypeScriptImports(repo.files, repo.read),
   ...checkDisableComments(repo.files, repo.read),
   ...checkSharedFixtures(repo.files, repo.read),

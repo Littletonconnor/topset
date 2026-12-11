@@ -44,8 +44,10 @@ const outputs: Record<string, string> = {
   "packages/schema/mcp-tools.json": `${JSON.stringify(mcpTools(), null, 2)}\n`,
 };
 outputs[SWIFT_ROUTES_FILE] = swiftRoutes();
+// "+Stored": Xcode refuses two files with one name in a target, and
+// Models/<Class>.swift holds the hand-written extension.
 for (const spec of SWIFT_MODELS) {
-  outputs[`${SWIFT_MODELS_DIR}/${spec.className}.swift`] = swiftModel(spec);
+  outputs[`${SWIFT_MODELS_DIR}/${spec.className}+Stored.swift`] = swiftModel(spec);
 }
 const check = process.argv.includes("--check");
 const stale: string[] = [];

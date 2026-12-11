@@ -78,6 +78,25 @@ export function checkSwiftFiles(files: readonly string[], targets: readonly Swif
     });
 }
 
+/**
+ * Xcode refuses a target with two Swift files of one name, even in different
+ * folders, and the Linux build does not notice. One file name per target.
+ */
+export function checkSwiftFileNames(files: readonly string[]): Problem[] {
+  const seen = new Map<string, string>();
+  return files
+    .filter((file) => file.startsWith(KIT) && file.endsWith(".swift"))
+    .flatMap((file) => {
+      const [kind = "", target = ""] = file.slice(KIT.length).split("/");
+      const key = `${kind}/${target}/${file.slice(file.lastIndexOf("/") + 1)}`;
+      const first = seen.get(key);
+      seen.set(key, first ?? file);
+      return first === undefined
+        ? []
+        : [{ file, message: `${target} already has a file with this name, ${first}. Xcode refuses both. (RFC 0002)` }];
+    });
+}
+
 /** The folder a TypeScript file belongs to: its package, scripts/, or the API. */
 function ownerOf(file: string): string {
   const parts = file.split("/");
