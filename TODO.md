@@ -21,11 +21,11 @@ so more people can join later without a rewrite.
 
 ### Push the repo to GitHub
 
-The GitHub repo `Littletonconnor/topset` exists but only has the first
-commit. Local `main` is several commits ahead.
+`main` is on GitHub at `Littletonconnor/topset`, but the repo is public.
 
-- [ ] 🙋 Push `main` (`git push -u origin main`), or tell a thread to.
-- [ ] 🙋 Confirm the repo is private.
+- [x] 🙋 Push `main` (`git push -u origin main`), or tell a thread to.
+- [ ] 🙋 Make the repo private (GitHub › Settings › General › Danger Zone ›
+      Change visibility).
 
 ### CI on Linux
 
@@ -64,7 +64,7 @@ commit. Local `main` is several commits ahead.
 ### Lint and strict types
 
 - [ ] 🤖 Oxlint with every rule named at error, inside `verify`.
-- [ ] 🤖 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` in every
+- [x] 🤖 `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` in every
       package.
 
 ### Structure check
