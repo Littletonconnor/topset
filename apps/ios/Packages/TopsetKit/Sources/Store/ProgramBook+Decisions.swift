@@ -16,7 +16,7 @@ extension ProgramBook {
         let drafter = Authorship(name: author, reason: record.reason, proposalID: proposal.id)
         switch record.payload {
         case .newProgram(let spec):
-            let startOn = spec.startOn.flatMap(Self.date(from:)) ?? ProgramCalendar.nextMonday(after: date)
+            let startOn = spec.startOn.flatMap { Self.date(from: $0) } ?? ProgramCalendar.nextMonday(after: date)
             let program = start(spec, startOn: startOn, by: drafter, at: date)
             if let editedPlan {
                 writeVersion(VersionDraft(plan: editedPlan, fromWeek: 1), to: program, by: .youEditing, at: date)

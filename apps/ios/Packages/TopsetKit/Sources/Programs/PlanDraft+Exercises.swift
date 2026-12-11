@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import SwiftUI
 import Training
 
 /// Adding, changing, moving and pairing the exercises in a draft's days.
