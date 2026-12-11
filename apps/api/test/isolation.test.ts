@@ -1,4 +1,4 @@
-// One athlete can never read or write another's data (RFC 0010, goal 3). Ana
+// One athlete can never read or write another's data. Ana
 // and Ben are seeded identically, so they even share row ids; every read and
 // write below is made as one of them against the other's rows.
 import { sql } from "drizzle-orm";
@@ -9,13 +9,14 @@ import { sets } from "../src/db/sessions.ts";
 import { getAthlete } from "../src/services/athletes.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { newId } from "../src/services/ids.ts";
-import { deleteSession, saveSession } from "../src/services/log-session.ts";
+import { deleteSession, saveSession } from "../src/services/logSession.ts";
 import { addNote, listNotes } from "../src/services/notes.ts";
 import { getActiveProgram } from "../src/services/programs.ts";
 import { getSession, listSessions } from "../src/services/sessions.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { createTestDatabase, type TestDatabase } from "./database.ts";
+import { createTestDatabase } from "./database.ts";
+import type { TestDatabase } from "./database.ts";
 
 let database: TestDatabase;
 const ana = userCaller(seededAthleteId(1));
@@ -28,12 +29,21 @@ beforeAll(async () => {
   await seedWeek3(database.deps, { id: ana.athleteId, name: "Ana" });
   await seedWeek3(database.deps, { id: ben.athleteId, name: "Ben" });
   const [template] = await listSessions(database.deps, ana, ALL);
-  if (template === undefined) throw new Error("week3 seeds sessions");
+  if (template === undefined) {
+    throw new Error("week3 seeds sessions");
+  }
   anaOnly = { ...template, id: newId("ses", SessionID), local_date: "2026-12-15", exercises: [] };
   await saveSession(database.deps, ana, anaOnly);
 });
 
 afterAll(async () => database.drop());
+
+/** A session only Ana has, made fresh so a test never depends on what another test wrote. */
+async function freshAnaSession(): Promise<Session> {
+  const session = { ...anaOnly, id: newId("ses", SessionID) };
+  await saveSession(database.deps, ana, session);
+  return session;
+}
 
 describe("reads", () => {
   it("returns only the caller's athlete, sessions and program", async () => {
@@ -57,32 +67,36 @@ describe("reads", () => {
 
 describe("writes", () => {
   it("cannot delete another athlete's session", async () => {
-    expect(await deleteSession(database.deps, ben, anaOnly.id)).toBe(false);
-    expect((await getSession(database.deps, ana, anaOnly.id))?.deleted_at).toBeNull();
+    const session = await freshAnaSession();
+    expect(await deleteSession(database.deps, ben, session.id)).toBe(false);
+    expect((await getSession(database.deps, ana, session.id))?.deleted_at).toBeNull();
   });
 
   it("stores a session sent with another athlete's ids and owner as the caller's own", async () => {
-    const stolen = { ...anaOnly, note: "Ben was here" };
-    await saveSession(database.deps, ben, stolen);
-    expect((await getSession(database.deps, ana, anaOnly.id))?.note).toBeNull();
-    expect((await getSession(database.deps, ben, anaOnly.id))?.athlete_id).toBe(ben.athleteId);
+    const session = await freshAnaSession();
+    await saveSession(database.deps, ben, { ...session, note: "Ben was here" });
+    expect((await getSession(database.deps, ana, session.id))?.note).toBeNull();
+    expect((await getSession(database.deps, ben, session.id))?.athlete_id).toBe(ben.athleteId);
   });
 
   it("deleting a shared id touches only the caller's row", async () => {
-    const [anaSession] = await listSessions(database.deps, ana, ALL);
-    if (anaSession === undefined) throw new Error("Ana has sessions");
-    expect(await deleteSession(database.deps, ana, anaSession.id)).toBe(true);
-    expect(await getSession(database.deps, ben, anaSession.id)).not.toBeNull();
+    const bens = new Set((await listSessions(database.deps, ben, ALL)).map((session) => session.id));
+    const shared = (await listSessions(database.deps, ana, ALL)).find((session) => bens.has(session.id));
+    if (shared === undefined) {
+      throw new Error("week3 seeds Ana and Ben with the same session ids");
+    }
+    expect(await deleteSession(database.deps, ana, shared.id)).toBe(true);
+    expect(await getSession(database.deps, ben, shared.id)).not.toBeNull();
   });
 });
 
 describe("the database itself", () => {
   it("refuses a set that points at another athlete's exercise", async () => {
-    const [template] =
-      anaOnly.exercises.length > 0
-        ? anaOnly.exercises
-        : ((await listSessions(database.deps, ana, ALL))[0]?.exercises ?? []);
-    if (template === undefined) throw new Error("week3 seeds exercises");
+    const seeded = (await listSessions(database.deps, ana, ALL)).find((session) => session.exercises.length > 0);
+    const [template] = seeded?.exercises ?? [];
+    if (template === undefined) {
+      throw new Error("week3 seeds exercises");
+    }
     const exercise = { ...template, id: newId("sex", SessionExerciseID), sets: [] };
     await saveSession(database.deps, ana, { ...anaOnly, id: newId("ses", SessionID), exercises: [exercise] });
     const insert = database.deps.db.insert(sets).values({

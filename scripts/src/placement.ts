@@ -15,7 +15,9 @@ const TOP_FILES = new Set([
   "oxlint.config.ts",
   "package.json",
   "pnpm-lock.yaml",
+  "perf-budgets.json",
   "pnpm-workspace.yaml",
+  "tsconfig.base.json",
   "turbo.json",
 ]);
 const APPS = new Set(["api", "ios"]);
@@ -32,11 +34,19 @@ const SWIFT_HOMES = [
 
 function topLevel(file: string): string | null {
   const [first = "", ...rest] = file.split("/");
-  if (rest.length === 0) return TOP_FILES.has(first) ? null : "Top-level files are fixed; put this in a package.";
-  if (!TOP_FOLDERS.has(first)) return `Top-level folders are ${[...TOP_FOLDERS].join(", ")}. Move it into one.`;
+  if (rest.length === 0) {
+    return TOP_FILES.has(first) ? null : "Top-level files are fixed; put this in a package.";
+  }
+  if (!TOP_FOLDERS.has(first)) {
+    return `Top-level folders are ${[...TOP_FOLDERS].join(", ")}. Move it into one.`;
+  }
   const [second = ""] = rest;
-  if (first === "apps" && !APPS.has(second)) return "apps/ holds ios/ and api/ only.";
-  if (first === "packages" && !PACKAGES.has(second)) return "packages/ holds schema, training, catalog and tokens.";
+  if (first === "apps" && !APPS.has(second)) {
+    return "apps/ holds ios/ and api/ only.";
+  }
+  if (first === "packages" && !PACKAGES.has(second)) {
+    return "packages/ holds schema, training, catalog and tokens.";
+  }
   return null;
 }
 
@@ -49,40 +59,70 @@ function catchAllName(file: string): string | null {
 /** apps/api/: src/ by layer, plus scripts/, test/ and Drizzle Kit's config (RFC 0012, part 5). */
 function apiHome(parts: readonly string[]): string | null {
   const [src, layer = "", file] = parts;
-  if (parts.length === 1 && src === "drizzle.config.ts") return null;
-  if (src === "scripts" || src === "test") return null;
-  if (src !== "src") return "API code lives in apps/api/src/, scripts/ or test/.";
-  if (file === undefined || API_LAYERS.has(layer)) return null;
+  if (parts.length === 1 && src === "drizzle.config.ts") {
+    return null;
+  }
+  if (src === "scripts" || src === "test") {
+    return null;
+  }
+  if (src !== "src") {
+    return "API code lives in apps/api/src/, scripts/ or test/.";
+  }
+  if (file === undefined || API_LAYERS.has(layer)) {
+    return null;
+  }
   return `apps/api/src/ has the layers ${[...API_LAYERS].join(", ")}. Move it into one.`;
 }
 
 function typeScriptHome(file: string): string | null {
   const parts = file.split("/");
-  if (parts.length === 1) return null;
-  if (parts[0] === "scripts") return parts.length === 2 || parts[1] === "src" ? null : "Put it in scripts/src/.";
-  if (parts[0] === "apps" && parts[1] === "api") return apiHome(parts.slice(2));
-  if (parts[0] === "packages" && ["src", "test", "scripts"].includes(parts[2] ?? "")) return null;
+  if (parts.length === 1) {
+    return null;
+  }
+  if (parts[0] === "scripts") {
+    return parts.length === 2 || parts[1] === "src" ? null : "Put it in scripts/src/.";
+  }
+  if (parts[0] === "apps" && parts[1] === "api") {
+    return apiHome(parts.slice(2));
+  }
+  if (parts[0] === "packages" && ["src", "test", "scripts"].includes(parts[2] ?? "")) {
+    return null;
+  }
   return "TypeScript lives in a package's src/, test/ or scripts/ folder.";
 }
 
 function testHome(file: string, all: ReadonlySet<string>): string | null {
-  if (!file.endsWith(".test.ts")) return null;
-  if (/^(packages\/[^/]+|apps\/api)\/test\//.test(file)) return null;
+  if (!file.endsWith(".test.ts")) {
+    return null;
+  }
+  if (/^(packages\/[^/]+|apps\/api)\/test\//.test(file)) {
+    return null;
+  }
   const subject = file.replace(/\.test\.ts$/, ".ts");
   return all.has(subject) ? null : `A test sits beside the file it tests; ${subject} does not exist.`;
 }
 
 function swiftHome(file: string): string | null {
-  if (file === "apps/ios/Packages/TopsetKit/Package.swift") return null;
-  if (SWIFT_HOMES.some((home) => file.startsWith(home))) return null;
+  if (file === "apps/ios/Packages/TopsetKit/Package.swift") {
+    return null;
+  }
+  if (SWIFT_HOMES.some((home) => file.startsWith(home))) {
+    return null;
+  }
   return "Swift lives in TopsetKit's Sources/ or Tests/, or in an Xcode target folder.";
 }
 
 function homeFor(file: string, all: ReadonlySet<string>): string | null {
   const top = topLevel(file) ?? catchAllName(file);
-  if (top !== null) return top;
-  if (file.endsWith(".ts")) return typeScriptHome(file) ?? testHome(file, all);
-  if (file.endsWith(".swift")) return swiftHome(file);
+  if (top !== null) {
+    return top;
+  }
+  if (file.endsWith(".ts")) {
+    return typeScriptHome(file) ?? testHome(file, all);
+  }
+  if (file.endsWith(".swift")) {
+    return swiftHome(file);
+  }
   return null;
 }
 

@@ -2,16 +2,22 @@
 // pass over the history: adherence, tonnage, lifts, hard sets, PRs, recovery,
 // and with series the weekly data the report charts draw. The server shapes
 // these into the MCP contract; an AI only ever quotes them.
-import { adherence, type Adherence, type PlannedSessionInput } from "./adherence.ts";
-import { blockWeeks, type BlockWeek } from "./block.ts";
+import { adherence } from "./adherence.ts";
+import type { Adherence, PlannedSessionInput } from "./adherence.ts";
+import { blockWeeks } from "./block.ts";
+import type { BlockWeek } from "./block.ts";
 import { liftHistory } from "./exposures.ts";
-import { liftFigures, SPARKLINE_WEEKS, type LiftFigures } from "./lift-summary.ts";
-import { periodVolume, type VolumeBy, type VolumeRow } from "./period-volume.ts";
-import { blockEnd, type BlockInput, type CompareSpan, type Span } from "./periods.ts";
+import { liftFigures, SPARKLINE_WEEKS } from "./liftSummary.ts";
+import type { LiftFigures } from "./liftSummary.ts";
+import { periodVolume } from "./periodVolume.ts";
+import type { VolumeBy, VolumeRow } from "./periodVolume.ts";
+import { blockEnd } from "./periods.ts";
+import type { BlockInput, CompareSpan, Span } from "./periods.ts";
 import type { PrHit } from "./prs.ts";
 import type { MetricInput } from "./readiness.ts";
-import { periodRecovery, type Recovery } from "./recovery.ts";
-import { summaryCaveats } from "./summary-caveats.ts";
+import { periodRecovery } from "./recovery.ts";
+import type { Recovery } from "./recovery.ts";
+import { summaryCaveats } from "./summaryCaveats.ts";
 import type { SessionInput } from "./types.ts";
 import type { Catalog } from "./volume.ts";
 import { addDays, weekStart } from "./weeks.ts";
@@ -42,7 +48,7 @@ export interface TrainingSummary {
   /** Lifts trained in the period, most notable first: PRs, then flags, then hard sets. */
   readonly lifts: readonly LiftFigures[];
   readonly volume: readonly VolumeRow[];
-  readonly prs: ReadonlyArray<PrHit & { readonly exercise_id: string }>;
+  readonly prs: readonly (PrHit & { readonly exercise_id: string })[];
   readonly recovery: Recovery | null;
   /** Block periods with series only. */
   readonly weeks?: readonly BlockWeek[];
@@ -57,7 +63,7 @@ function byNotability(a: LiftFigures, b: LiftFigures): number {
   return (
     notability(b) - notability(a) ||
     b.hard_sets - a.hard_sets ||
-    (a.exercise_id < b.exercise_id ? -1 : a.exercise_id > b.exercise_id ? 1 : 0)
+    Number(a.exercise_id > b.exercise_id) - Number(a.exercise_id < b.exercise_id)
   );
 }
 
@@ -69,8 +75,12 @@ function isBlockPeriod(input: SummaryInput): input is SummaryInput & { readonly 
 
 /** A block's series starts at its first week; any other period shows the last 6 weeks. */
 function seriesFrom(input: SummaryInput): string | null {
-  if (!input.series) return null;
-  if (isBlockPeriod(input)) return input.period.from;
+  if (!input.series) {
+    return null;
+  }
+  if (isBlockPeriod(input)) {
+    return input.period.from;
+  }
   return addDays(weekStart(input.period.to), -7 * (SPARKLINE_WEEKS - 1));
 }
 
@@ -90,7 +100,9 @@ export function trainingSummary(input: SummaryInput): TrainingSummary {
       series_from: seriesFrom(input),
       block: blockPeriod ? input.block : null,
     });
-    if (figures !== null) lifts.push(figures);
+    if (figures !== null) {
+      lifts.push(figures);
+    }
   }
   lifts.sort(byNotability);
   const volume = periodVolume({ sessions, catalog, period, compare, by: input.volume_by });
@@ -110,6 +122,8 @@ export function trainingSummary(input: SummaryInput): TrainingSummary {
     recovery,
     caveats: summaryCaveats({ input, history, volume, recovery }),
   };
-  if (!input.series || !blockPeriod) return summary;
+  if (!input.series || !blockPeriod) {
+    return summary;
+  }
   return { ...summary, weeks: blockWeeks({ block: input.block, planned: input.planned, sessions, as_of: today }) };
 }

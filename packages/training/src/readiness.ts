@@ -18,7 +18,7 @@ export interface MetricInput {
  * resting heart rate is bad. HRV gets the most weight because it reacts to
  * training stress the most.
  */
-export const READINESS_INPUTS: ReadonlyArray<{ metric: ReadinessMetric; direction: 1 | -1; weight: number }> = [
+export const READINESS_INPUTS: readonly { metric: ReadinessMetric; direction: 1 | -1; weight: number }[] = [
   { metric: "hrv_ms", direction: 1, weight: 0.5 },
   { metric: "resting_hr_bpm", direction: -1, weight: 0.25 },
   { metric: "sleep_min", direction: 1, weight: 0.25 },
@@ -62,12 +62,19 @@ function spread(xs: readonly number[], avg: number): number {
 function dailyValues(metrics: readonly MetricInput[], from: string, to: string): Map<string, Map<string, number[]>> {
   const byMetric = new Map<string, Map<string, number[]>>();
   for (const m of metrics) {
-    if (m.local_date < from || m.local_date > to || !Number.isFinite(m.value)) continue;
+    if (m.local_date < from || m.local_date > to || !Number.isFinite(m.value)) {
+      continue;
+    }
     let days = byMetric.get(m.type);
-    if (days === undefined) byMetric.set(m.type, (days = new Map<string, number[]>()));
+    if (days === undefined) {
+      byMetric.set(m.type, (days = new Map<string, number[]>()));
+    }
     const list = days.get(m.local_date);
-    if (list === undefined) days.set(m.local_date, [m.value]);
-    else list.push(m.value);
+    if (list === undefined) {
+      days.set(m.local_date, [m.value]);
+    } else {
+      list.push(m.value);
+    }
   }
   return byMetric;
 }
@@ -87,11 +94,18 @@ function scoreInput(
   const baselineDays = [...days.keys()].filter((day) => day !== localDate);
   const history = baselineDays.map((day) => mean(days.get(day) ?? []));
   const today = days.get(localDate);
-  if (today === undefined || history.length < MIN_BASELINE_DAYS) return { baselineDays, z: 0, result: null };
+  if (today === undefined || history.length < MIN_BASELINE_DAYS) {
+    return { baselineDays, z: 0, result: null };
+  }
   const value = mean(today);
   const baseline = mean(history);
   const z = Math.max(-MAX_SD, Math.min(MAX_SD, ((value - baseline) / spread(history, baseline)) * spec.direction));
-  const effect = z >= EFFECT_SD ? "up" : z <= -EFFECT_SD ? "down" : "neutral";
+  let effect: "up" | "down" | "neutral" = "neutral";
+  if (z >= EFFECT_SD) {
+    effect = "up";
+  } else if (z <= -EFFECT_SD) {
+    effect = "down";
+  }
   const deltaPct = baseline === 0 ? 0 : Math.round(((value - baseline) / baseline) * 100);
   const result = {
     metric: spec.metric,
@@ -117,10 +131,16 @@ export function readiness(metrics: readonly MetricInput[], localDate: string): R
   let weights = 0;
   for (const spec of READINESS_INPUTS) {
     const days = byMetric.get(spec.metric);
-    if (days === undefined) continue;
+    if (days === undefined) {
+      continue;
+    }
     const scored = scoreInput(spec, days, localDate);
-    for (const day of scored.baselineDays) baselineDates.add(day);
-    if (scored.result === null) continue;
+    for (const day of scored.baselineDays) {
+      baselineDates.add(day);
+    }
+    if (scored.result === null) {
+      continue;
+    }
     weighted += scored.z * spec.weight;
     weights += spec.weight;
     inputs.push(scored.result);
@@ -137,6 +157,11 @@ export function readiness(metrics: readonly MetricInput[], localDate: string): R
     };
   }
   const score = Math.round(Math.max(0, Math.min(100, NEUTRAL_SCORE + POINTS_PER_SD * (weighted / weights))));
-  const band = score >= GREEN_MIN ? "green" : score >= YELLOW_MIN ? "yellow" : "red";
+  let band: "green" | "yellow" | "red" = "red";
+  if (score >= GREEN_MIN) {
+    band = "green";
+  } else if (score >= YELLOW_MIN) {
+    band = "yellow";
+  }
   return { local_date: localDate, band, score, inputs, baseline_days: baselineDays, algorithm: READINESS_ALGORITHM };
 }

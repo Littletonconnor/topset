@@ -2,7 +2,8 @@
 // with that day's best e1RM, top set, tonnage, hard sets and PRs. Built once
 // per read and shared by every progress figure, so the history is walked once.
 import { effectiveLoad, setE1rm } from "./e1rm.ts";
-import { detectPrs, emptyBests, type PrHit, type RunningBests } from "./prs.ts";
+import { detectPrs, emptyBests } from "./prs.ts";
+import type { PrHit, RunningBests } from "./prs.ts";
 import { hardSetCredit, setTonnage } from "./sets.ts";
 import type { ExerciseInput, SessionInput, SetInput } from "./types.ts";
 import type { Catalog } from "./volume.ts";
@@ -36,9 +37,13 @@ export interface Exposure {
 export type LiftHistory = ReadonlyMap<string, readonly Exposure[]>;
 
 function workSet(set: SetInput, exercise: ExerciseInput, bodyweightLb: number | null): WorkSet | null {
-  if (set.type === "warmup" || set.reps === null || set.reps <= 0) return null;
+  if (set.type === "warmup" || set.reps === null || set.reps <= 0) {
+    return null;
+  }
   const load = effectiveLoad(set, exercise, bodyweightLb);
-  if ("skipped" in load) return null;
+  if ("skipped" in load) {
+    return null;
+  }
   return { load_lb: load.load_lb, reps: set.reps, rpe: set.rpe };
 }
 
@@ -70,10 +75,16 @@ function measure(sets: readonly SetInput[], exercise: ExerciseInput, bodyweightL
     m.hard_sets += hardSetCredit(set);
     m.tonnage += setTonnage(set, exercise, bodyweightLb);
     const work = workSet(set, exercise, bodyweightLb);
-    if (work === null) continue;
+    if (work === null) {
+      continue;
+    }
     m.sets.push(work);
-    if (work.rpe === null) m.unrated_sets += 1;
-    if (isHeavier(work, m.top_set)) m.top_set = work;
+    if (work.rpe === null) {
+      m.unrated_sets += 1;
+    }
+    if (isHeavier(work, m.top_set)) {
+      m.top_set = work;
+    }
     const e1rm = setE1rm(set, exercise, bodyweightLb).e1rm_lb;
     if (e1rm !== null && (m.e1rm_lb === null || e1rm > m.e1rm_lb)) {
       m.e1rm_lb = e1rm;
@@ -88,8 +99,11 @@ function setsByExercise(session: SessionInput): Map<string, SetInput[]> {
   const byExercise = new Map<string, SetInput[]>();
   for (const entry of session.exercises) {
     const list = byExercise.get(entry.exercise_id);
-    if (list === undefined) byExercise.set(entry.exercise_id, [...entry.sets]);
-    else list.push(...entry.sets);
+    if (list === undefined) {
+      byExercise.set(entry.exercise_id, [...entry.sets]);
+    } else {
+      list.push(...entry.sets);
+    }
   }
   return byExercise;
 }
@@ -106,14 +120,16 @@ function isCounted(session: SessionInput): boolean {
 export function liftHistory(sessions: readonly SessionInput[], catalog: Catalog): LiftHistory {
   const ordered = sessions
     .filter(isCounted)
-    .toSorted((a, b) => (a.local_date < b.local_date ? -1 : a.local_date > b.local_date ? 1 : 0));
+    .toSorted((a, b) => Number(a.local_date > b.local_date) - Number(a.local_date < b.local_date));
   const history = new Map<string, Exposure[]>();
   const bests = new Map<string, RunningBests>();
   for (const session of ordered) {
     const weekOf = weekStart(session.local_date);
     for (const [exerciseId, sets] of setsByExercise(session)) {
       const exercise = catalog.get(exerciseId);
-      if (exercise === undefined) continue;
+      if (exercise === undefined) {
+        continue;
+      }
       const m = measure(sets, exercise, session.bodyweight_lb ?? null);
       const running = bests.get(exerciseId) ?? emptyBests();
       const tonnage = Math.round(m.tonnage);
@@ -133,8 +149,11 @@ export function liftHistory(sessions: readonly SessionInput[], catalog: Catalog)
         prs,
       };
       const list = history.get(exerciseId);
-      if (list === undefined) history.set(exerciseId, [exposure]);
-      else list.push(exposure);
+      if (list === undefined) {
+        history.set(exerciseId, [exposure]);
+      } else {
+        list.push(exposure);
+      }
     }
   }
   return history;

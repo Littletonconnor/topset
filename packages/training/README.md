@@ -6,26 +6,26 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 
 ## What's in it
 
-| File                   | Does                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `src/e1rm.ts`          | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
-| `src/sets.ts`          | Hard sets, tonnage, top set                                                                   |
-| `src/volume.ts`        | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
-| `src/muscles.ts`       | The catalog's 25 muscles and the 9 groups they roll up into                                   |
-| `src/loads.ts`         | Snap a suggested load to what the gym can load; the "next weight up" step                     |
-| `src/readiness.ts`     | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
-| `src/progression/`     | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
-| `src/weeks.ts`         | Monday-start calendar weeks on local dates                                                    |
-| `src/summary.ts`       | Everything a progress report or `get_training_summary` needs for a period, in one call        |
-| `src/exposures.ts`     | One pass over the history: each lift's sessions with best e1RM, top set, tonnage and PRs      |
-| `src/prs.ts`           | e1RM, load, rep and volume PRs                                                                |
-| `src/trend.ts`         | e1RM trend: lb a week, up, flat or down                                                       |
-| `src/flags.ts`         | Stall and RPE drift                                                                           |
-| `src/adherence.ts`     | Sessions and sets done against the plan                                                       |
-| `src/periods.ts`       | "last_week", "this_block" and the rest as dates, and what each is compared with               |
-| `src/period-volume.ts` | Hard sets a week per group against typical target bands                                       |
-| `src/recovery.ts`      | Readiness for each day of a period                                                            |
-| `src/block.ts`         | A block review's sets by week                                                                 |
+| File                  | Does                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `src/e1rm.ts`         | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
+| `src/sets.ts`         | Hard sets, tonnage, top set                                                                   |
+| `src/volume.ts`       | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
+| `src/muscles.ts`      | The catalog's 25 muscles and the 9 groups they roll up into                                   |
+| `src/loads.ts`        | Snap a suggested load to what the gym can load; the "next weight up" step                     |
+| `src/readiness.ts`    | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
+| `src/progression/`    | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
+| `src/weeks.ts`        | Monday-start calendar weeks on local dates                                                    |
+| `src/summary.ts`      | Everything a progress report or `get_training_summary` needs for a period, in one call        |
+| `src/exposures.ts`    | One pass over the history: each lift's sessions with best e1RM, top set, tonnage and PRs      |
+| `src/prs.ts`          | e1RM, load, rep and volume PRs                                                                |
+| `src/trend.ts`        | e1RM trend: lb a week, up, flat or down                                                       |
+| `src/flags.ts`        | Stall and RPE drift                                                                           |
+| `src/adherence.ts`    | Sessions and sets done against the plan                                                       |
+| `src/periods.ts`      | "last_week", "this_block" and the rest as dates, and what each is compared with               |
+| `src/periodVolume.ts` | Hard sets a week per group against typical target bands                                       |
+| `src/recovery.ts`     | Readiness for each day of a period                                                            |
+| `src/block.ts`        | A block review's sets by week                                                                 |
 
 ## The formulas, in plain words
 

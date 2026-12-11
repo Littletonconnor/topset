@@ -10,7 +10,9 @@ export async function getAthlete(deps: Deps, caller: Caller): Promise<Athlete | 
     .select()
     .from(athletes)
     .where(and(eq(athletes.id, caller.athleteId), isNull(athletes.deletedAt)));
-  if (row === undefined) return null;
+  if (row === undefined) {
+    return null;
+  }
   return {
     id: row.id,
     ...metaOf(row),

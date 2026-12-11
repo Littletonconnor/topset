@@ -30,3 +30,16 @@ struct SetMathTests {
         #expect(top?.loadLb == 185)
     }
 }
+
+@Suite("Hard sets")
+struct HardSetTests {
+    @Test("each row's hard-set credit matches the TypeScript fixture")
+    func fixtureCases() throws {
+        let doc = try rawFixture("hard-sets")
+        #expect(!doc["cases"].items.isEmpty)
+        for c in doc["cases"].items {
+            let set: SetInput = try c["set"].decode()
+            try expectMatch(SetMath.hardSetCredit(set), c["expected"], c["name"].text)
+        }
+    }
+}

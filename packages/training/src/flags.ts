@@ -24,7 +24,9 @@ export function flagWindow(exposures: readonly Exposure[], asOf: string): Exposu
 /** Stall: at least 3 sessions with an e1RM in the window and no e1RM PR among them. */
 export function isStalled(window: readonly Exposure[]): boolean {
   const rated = window.filter((e) => e.e1rm_lb !== null);
-  if (rated.length < FLAG_MIN_EXPOSURES) return false;
+  if (rated.length < FLAG_MIN_EXPOSURES) {
+    return false;
+  }
   return !rated.some((e) => e.prs.some((pr) => pr.kind === "e1rm"));
 }
 
@@ -32,7 +34,9 @@ export function isStalled(window: readonly Exposure[]): boolean {
 function easiestRpeByLoadReps(exposure: Exposure): Map<string, number> {
   const byKey = new Map<string, number>();
   for (const set of exposure.sets) {
-    if (set.rpe === null) continue;
+    if (set.rpe === null) {
+      continue;
+    }
     const key = `${set.load_lb}x${set.reps}`;
     byKey.set(key, Math.min(byKey.get(key) ?? set.rpe, set.rpe));
   }
@@ -43,8 +47,14 @@ function easiestRpeByLoadReps(exposure: Exposure): Map<string, number> {
 function drifts(ratings: readonly number[]): boolean {
   const first = ratings[0];
   const last = ratings.at(-1);
-  if (first === undefined || last === undefined || ratings.length < FLAG_MIN_EXPOSURES) return false;
-  for (let i = 1; i < ratings.length; i += 1) if ((ratings[i] ?? 0) < (ratings[i - 1] ?? 0)) return false;
+  if (first === undefined || last === undefined || ratings.length < FLAG_MIN_EXPOSURES) {
+    return false;
+  }
+  for (let i = 1; i < ratings.length; i += 1) {
+    if ((ratings[i] ?? 0) < (ratings[i - 1] ?? 0)) {
+      return false;
+    }
+  }
   return last - first >= DRIFT_RPE;
 }
 
@@ -54,8 +64,11 @@ export function hasRpeDrift(window: readonly Exposure[]): boolean {
   for (const exposure of window) {
     for (const [key, rpe] of easiestRpeByLoadReps(exposure)) {
       const list = series.get(key);
-      if (list === undefined) series.set(key, [rpe]);
-      else list.push(rpe);
+      if (list === undefined) {
+        series.set(key, [rpe]);
+      } else {
+        list.push(rpe);
+      }
     }
   }
   return [...series.values()].some(drifts);

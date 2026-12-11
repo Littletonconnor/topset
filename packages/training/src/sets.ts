@@ -6,7 +6,9 @@ export const HARD_SET_MIN_RPE = 7;
 
 /** A set with reps, or a timed set with time on it. 0-rep attempts did no work. */
 export function didWork(set: Pick<SetInput, "reps" | "duration_s">): boolean {
-  if (set.reps !== null) return set.reps > 0;
+  if (set.reps !== null) {
+    return set.reps > 0;
+  }
   return (set.duration_s ?? 0) > 0;
 }
 
@@ -15,8 +17,12 @@ export function didWork(set: Pick<SetInput, "reps" | "duration_s">): boolean {
  * (an unrated work set is assumed hard rather than dropped from volume).
  */
 export function isHardSet(set: SetInput): boolean {
-  if (set.type === "warmup") return false;
-  if (!didWork(set)) return false;
+  if (set.type === "warmup") {
+    return false;
+  }
+  if (!didWork(set)) {
+    return false;
+  }
   return set.rpe === null || set.rpe >= HARD_SET_MIN_RPE;
 }
 
@@ -25,7 +31,9 @@ export function isHardSet(set: SetInput): boolean {
  * as separate rows, each row is half a set, so one set per side counts once.
  */
 export function hardSetCredit(set: SetInput): number {
-  if (!isHardSet(set)) return 0;
+  if (!isHardSet(set)) {
+    return 0;
+  }
   return set.side === "left" || set.side === "right" ? 0.5 : 1;
 }
 
@@ -38,11 +46,28 @@ export function setTonnage(
   exercise: Pick<ExerciseInput, "tracking" | "loading_type" | "laterality">,
   bodyweightLb: number | null = null,
 ): number {
-  if (set.type === "warmup" || set.reps === null || set.reps <= 0) return 0;
+  if (set.type === "warmup" || set.reps === null || set.reps <= 0) {
+    return 0;
+  }
   const load = effectiveLoad(set, exercise, bodyweightLb);
-  if ("skipped" in load) return 0;
+  if ("skipped" in load) {
+    return 0;
+  }
   const bothSides = exercise.laterality === "unilateral" && (set.side ?? null) === null;
   return load.load_lb * set.reps * (bothSides ? 2 : 1);
+}
+
+/** A working set's load and reps, or null for a warm-up, a set with no reps, or a load that cannot be counted. */
+function scoredLoad(
+  set: SetInput,
+  exercise: Pick<ExerciseInput, "tracking" | "loading_type">,
+  bodyweightLb: number | null,
+): { readonly load_lb: number; readonly reps: number } | null {
+  if (set.type === "warmup" || set.reps === null || set.reps <= 0) {
+    return null;
+  }
+  const load = effectiveLoad(set, exercise, bodyweightLb);
+  return "skipped" in load ? null : { load_lb: load.load_lb, reps: set.reps };
 }
 
 /** Heaviest non-warm-up set; ties go to more reps, then the earlier set. */
@@ -52,13 +77,14 @@ export function topSet(
   bodyweightLb: number | null = null,
 ): { readonly set_index: number; readonly load_lb: number; readonly reps: number } | null {
   let best: { set_index: number; load_lb: number; reps: number } | null = null;
-  sets.forEach((set, index) => {
-    if (set.type === "warmup" || set.reps === null || set.reps <= 0) return;
-    const load = effectiveLoad(set, exercise, bodyweightLb);
-    if ("skipped" in load) return;
+  for (const [index, set] of sets.entries()) {
+    const scored = scoredLoad(set, exercise, bodyweightLb);
     const better =
-      best === null || load.load_lb > best.load_lb || (load.load_lb === best.load_lb && set.reps > best.reps);
-    if (better) best = { set_index: index, load_lb: load.load_lb, reps: set.reps };
-  });
+      scored !== null &&
+      (best === null || scored.load_lb > best.load_lb || (scored.load_lb === best.load_lb && scored.reps > best.reps));
+    if (better) {
+      best = { set_index: index, ...scored };
+    }
+  }
   return best;
 }

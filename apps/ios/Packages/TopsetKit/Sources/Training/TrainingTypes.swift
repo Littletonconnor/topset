@@ -31,6 +31,12 @@ public enum LoadingType: String, Codable, Sendable {
     case time
 }
 
+/// Which side a row logged, when left and right are logged as separate sets.
+public enum Side: String, Codable, Sendable {
+    case left
+    case right
+}
+
 /// The parts of a logged set the math reads.
 public struct SetInput: Codable, Hashable, Sendable {
     public var type: SetType
@@ -39,12 +45,24 @@ public struct SetInput: Codable, Hashable, Sendable {
     /// Per side when unilateral.
     public var reps: Int?
     public var rpe: Double?
+    /// Set when left and right are logged as separate rows.
+    public var side: Side?
+    public var durationS: Double?
 
-    public init(type: SetType, loadLb: Double?, reps: Int?, rpe: Double?) {
+    public init(
+        type: SetType,
+        loadLb: Double?,
+        reps: Int?,
+        rpe: Double?,
+        side: Side? = nil,
+        durationS: Double? = nil
+    ) {
         self.type = type
         self.loadLb = loadLb
         self.reps = reps
         self.rpe = rpe
+        self.side = side
+        self.durationS = durationS
     }
 }
 
