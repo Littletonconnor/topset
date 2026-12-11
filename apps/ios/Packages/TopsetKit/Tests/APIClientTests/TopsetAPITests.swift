@@ -1,0 +1,103 @@
+import Contracts
+import Foundation
+import Synchronization
+import Testing
+
+@testable import APIClient
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+@Suite("Topset API")
+struct TopsetAPITests {
+    /// Answers every request with one status and remembers what it was sent.
+    final class StubTransport: HTTPTransport {
+        let status: Int
+        let body: Data
+        let sent = Mutex<[URLRequest]>([])
+
+        init(status: Int, body: String = "") {
+            self.status = status
+            self.body = Data(body.utf8)
+        }
+
+        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+            sent.withLock { $0.append(request) }
+            let url = request.url ?? URL(filePath: "/")
+            let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+            guard let response else { throw APIError.notHTTP }
+            return (body, response)
+        }
+    }
+
+    struct Offline: HTTPTransport {
+        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+            throw URLError(.notConnectedToInternet)
+        }
+    }
+
+    static let base = URL(string: "https://api.example.test")
+
+    func session() throws -> SessionRecord {
+        let athlete = try #require(AthleteID(rawValue: "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ"))
+        let now = Date(timeIntervalSince1970: 1_796_000_000)
+        return SessionRecord(
+            id: SessionID(),
+            meta: RowMeta(athleteId: athlete, createdAt: now, updatedAt: now, rev: 1),
+            name: "Workout",
+            status: .completed,
+            localDate: "2026-12-11",
+            tz: "America/Chicago",
+            startedAt: now,
+            endedAt: now,
+            note: nil,
+            exercises: []
+        )
+    }
+
+    @Test("PUT sends the whole session with the bearer token")
+    func put() async throws {
+        let stub = StubTransport(status: 204)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "dev_token", transport: stub)
+        let record = try session()
+        try await api.putSession(record)
+        let request = try #require(stub.sent.withLock { $0.first })
+        #expect(request.httpMethod == "PUT")
+        #expect(request.url?.path() == "/v1/sessions/\(record.id.rawValue)")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer dev_token")
+        #expect(request.httpBody.map { $0.isEmpty } == false)
+    }
+
+    @Test("401 asks for sign-in and is not retried")
+    func unauthorized() async throws {
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 401))
+        await #expect(throws: APIError.unauthorized) { try await api.putSession(try session()) }
+    }
+
+    @Test("400 is a permanent refusal with the server's message")
+    func rejected() async throws {
+        let body = #"{"error":"invalid_input","message":"Send a whole Session."}"#
+        let api = TopsetAPI(
+            baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 400, body: body))
+        await #expect(throws: APIError.rejected(status: 400, message: "Send a whole Session.")) {
+            try await api.putSession(try session())
+        }
+    }
+
+    @Test("5xx and no network are worth retrying")
+    func retryable() async throws {
+        let base = try #require(Self.base)
+        let busy = TopsetAPI(baseURL: base, token: "x", transport: StubTransport(status: 503))
+        await #expect(throws: APIError.unavailable(status: 503)) { try await busy.putSession(try session()) }
+        let offline = TopsetAPI(baseURL: base, token: "x", transport: Offline())
+        await #expect(throws: APIError.unavailable(status: nil)) { try await offline.putSession(try session()) }
+        #expect(APIError.unavailable(status: nil).isRetryable)
+    }
+
+    @Test("deleting a session the server never saw still counts")
+    func deleteMissing() async throws {
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
+        try await api.deleteSession(SessionID())
+    }
+}
