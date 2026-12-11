@@ -17,6 +17,7 @@ import { devConnection } from "../services/connections.ts";
 import { mayUse } from "./calls.ts";
 import type { BoundTool, CallContext } from "./calls.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
+import { registerReportApp } from "./reportApp.ts";
 
 export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
 
@@ -57,7 +58,8 @@ function unknownTool(name: string): CallToolResult {
  * serves the committed definitions and a hidden tool answers scope_missing.
  */
 function buildServer(context: CallContext): McpServer {
-  const mcp = new McpServer(SERVER_INFO, { capabilities: { tools: { listChanged: false } } });
+  const mcp = new McpServer(SERVER_INFO, { capabilities: { tools: { listChanged: false }, resources: {} } });
+  registerReportApp(mcp);
   const { server } = mcp;
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {

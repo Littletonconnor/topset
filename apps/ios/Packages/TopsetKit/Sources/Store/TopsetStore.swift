@@ -1,19 +1,32 @@
 import SwiftData
 
 /// The on-device database. Every tap writes here first and the screen updates
-/// from that write, so nothing a lifter does waits on the network. Sync will
-/// push these writes to the API later, from this target only.
+/// from that write, so nothing a lifter does waits on the network. Sync pushes
+/// these writes to the API afterwards, from this target only.
 public enum TopsetStore {
-    /// Every SwiftData model the app stores. Empty until the models are
-    /// generated from `packages/schema`.
-    static let schema = Schema([])
-
     /// Opens the database.
     ///
     /// - Parameter inMemory: `true` for tests and previews, which must never
     ///   touch the database on disk.
     public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
+        let schema = Schema(versionedSchema: TopsetSchemaV1.self)
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
-        return try ModelContainer(for: schema, configurations: configuration)
+        return try ModelContainer(for: schema, migrationPlan: TopsetMigrationPlan.self, configurations: configuration)
     }
+}
+
+/// The first shipped shape of the database. When a model changes, add V2
+/// beside it and a migration stage below, so data on testers' phones carries
+/// over instead of the app failing to open its store.
+public enum TopsetSchemaV1: VersionedSchema {
+    public static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
+
+    public static var models: [any PersistentModel.Type] {
+        [Athlete.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, ExerciseStats.self, OutboxEntry.self]
+    }
+}
+
+public enum TopsetMigrationPlan: SchemaMigrationPlan {
+    public static var schemas: [any VersionedSchema.Type] { [TopsetSchemaV1.self] }
+    public static var stages: [MigrationStage] { [] }
 }

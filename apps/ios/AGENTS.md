@@ -24,16 +24,28 @@ proven only by macOS CI.
 
 Targets, bottom up. Imports only point down.
 
+- `Training`, `Contracts`, `APIClient`: plain Swift with no Apple-only
+  frameworks, so they build and test on Linux too. `Training` is the math from
+  `packages/training` and runs its JSON fixtures; `Contracts` is the wire
+  format from `packages/schema`; `APIClient` makes the HTTP calls.
 - `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number
-  styles) and shared components (`Card`, `PrimaryButton`). Imports nothing in
-  the package.
-- `Store`: the SwiftData container. Later the outbox and sync, and the only
-  target that may reach the network.
-- `Home`, `Programs`, `History`, `Settings`: one target per feature. Features
-  never import each other. To open another feature's screen, a feature calls
-  its route closure (see `HomeRoute`) and `AppFeature` decides what opens.
-- `AppFeature`: the tab bar, navigation, and `AppScene`, which opens the
-  database. The app target imports only this.
+  styles), shared components (`Card`, `PrimaryButton`, `StatTile`) and the
+  exercise drawings. Imports nothing in the package.
+- `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a
+  screen makes), the outbox and sync. The only target that may import
+  `APIClient`. It is nonisolated by default so the sync actor can use the
+  models; types that screens call are marked `@MainActor`.
+- `Home`, `Logging`, `Onboarding`, `Programs`, `History`, `Settings`: one
+  target per feature. Features never import each other. To open another
+  feature's screen, a feature calls its route closure (see `HomeRoute`) and
+  `AppFeature` decides what opens.
+- `AppFeature`: onboarding gate, tab bar, the live workout cover, and
+  `AppScene`, which opens the database and starts sync. The app target imports
+  only this.
+
+To run the Linux-safe targets' tests without a Mac, copy them into a scratch
+package (or symlink `Sources/<Target>` and `Tests/<Target>Tests`) and run
+`swift test` in the `swift:6.2` Docker image.
 
 ## Rules
 

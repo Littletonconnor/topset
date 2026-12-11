@@ -1,0 +1,137 @@
+// Input shapes for the training math, ported from packages/training/src/types.ts.
+// Field names match packages/schema, so the shared JSON fixtures decode as is.
+// All weights are pounds. All dates are local "YYYY-MM-DD" strings.
+
+/// What kind of set it was. Warm-ups never count toward progression or bests.
+public enum SetType: String, Codable, Sendable, CaseIterable {
+    case warmup
+    case working
+    case drop
+    case failure
+}
+
+/// What a set records, from the catalog's `tracking` field.
+public enum Tracking: String, Codable, Sendable {
+    case weightReps = "weight_reps"
+    case reps
+    case assistedReps = "assisted_reps"
+    case time
+    case weightTime = "weight_time"
+    case weightDistance = "weight_distance"
+    case distanceTime = "distance_time"
+}
+
+/// How load is added, from the catalog's `loading_type` field.
+public enum LoadingType: String, Codable, Sendable {
+    case barbell
+    case dumbbell
+    case machine
+    case cable
+    case bodyweight
+    case time
+}
+
+/// Which side a row logged, when left and right are logged as separate sets.
+public enum Side: String, Codable, Sendable {
+    case left
+    case right
+}
+
+/// The parts of a logged set the math reads.
+public struct SetInput: Codable, Hashable, Sendable {
+    public var type: SetType
+    /// External load. Added load for BW+ sets; assistance for assisted sets.
+    public var loadLb: Double?
+    /// Per side when unilateral.
+    public var reps: Int?
+    public var rpe: Double?
+    /// Set when left and right are logged as separate rows.
+    public var side: Side?
+    public var durationS: Double?
+
+    public init(
+        type: SetType,
+        loadLb: Double?,
+        reps: Int?,
+        rpe: Double?,
+        side: Side? = nil,
+        durationS: Double? = nil
+    ) {
+        self.type = type
+        self.loadLb = loadLb
+        self.reps = reps
+        self.rpe = rpe
+        self.side = side
+        self.durationS = durationS
+    }
+}
+
+/// An inclusive range, such as reps 6–8 or RPE 7–8.
+public struct Bounds: Codable, Hashable, Sendable {
+    public var min: Double
+    public var max: Double
+
+    public init(min: Double, max: Double) {
+        self.min = min
+        self.max = max
+    }
+}
+
+/// Gym equipment, as on the Gym entity.
+public struct GymInput: Codable, Hashable, Sendable {
+    public struct Dumbbells: Codable, Hashable, Sendable {
+        public var minLb: Double
+        public var maxLb: Double
+        public var stepLb: Double
+
+        public init(minLb: Double, maxLb: Double, stepLb: Double) {
+            self.minLb = minLb
+            self.maxLb = maxLb
+            self.stepLb = stepLb
+        }
+    }
+
+    public var barLb: Double
+    /// Plate sizes owned in pairs. Each size is assumed available as often as needed.
+    public var platesLb: [Double]
+    public var dumbbells: Dumbbells
+    public var machineStepLb: Double
+
+    public init(barLb: Double, platesLb: [Double], dumbbells: Dumbbells, machineStepLb: Double) {
+        self.barLb = barLb
+        self.platesLb = platesLb
+        self.dumbbells = dumbbells
+        self.machineStepLb = machineStepLb
+    }
+
+    /// A commercial gym: 45 lb bar; plates 45, 35, 25, 10, 5, 2.5; dumbbells 5–100 by 5.
+    public static let standard = GymInput(
+        barLb: 45,
+        platesLb: [45, 35, 25, 10, 5, 2.5],
+        dumbbells: Dumbbells(minLb: 5, maxLb: 100, stepLb: 5),
+        machineStepLb: 5
+    )
+}
+
+/// Settings.steps_lb: the default "next weight up" per loading type.
+public struct LoadSteps: Codable, Hashable, Sendable {
+    public var barbell: Double
+    public var dumbbell: Double
+    public var machine: Double
+    public var cable: Double
+
+    public init(barbell: Double, dumbbell: Double, machine: Double, cable: Double) {
+        self.barbell = barbell
+        self.dumbbell = dumbbell
+        self.machine = machine
+        self.cable = cable
+    }
+
+    public static let standard = LoadSteps(barbell: 5, dumbbell: 5, machine: 5, cable: 5)
+}
+
+/// JavaScript's `Math.round`: halves go up, toward positive infinity. The
+/// TypeScript math rounds this way, so the port must too.
+func roundHalfUp(_ value: Double) -> Double {
+    (value + 0.5).rounded(.down)
+}

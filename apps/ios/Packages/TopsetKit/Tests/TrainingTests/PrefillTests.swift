@@ -1,0 +1,53 @@
+import Testing
+
+@testable import Training
+
+@Suite("Prefill")
+struct PrefillTests {
+    let range = Bounds(min: 6, max: 8)
+
+    @Test("at last time's load, each set starts from what it hit")
+    func sameLoad() {
+        let last = [
+            SetInput(type: .warmup, loadLb: 135, reps: 5, rpe: nil),
+            SetInput(type: .working, loadLb: 185, reps: 8, rpe: 8),
+            SetInput(type: .working, loadLb: 185, reps: 7, rpe: 9),
+        ]
+        let rows = Prefill.workingSets(sets: 3, reps: range, loadLb: 185, last: last)
+        #expect(rows.map(\.reps) == [8, 7, 7])
+        #expect(rows.allSatisfy { $0.loadLb == 185 && $0.type == .working })
+    }
+
+    @Test("at a new load, every set starts at the bottom of the range")
+    func newLoad() {
+        let last = [SetInput(type: .working, loadLb: 185, reps: 8, rpe: 8)]
+        let rows = Prefill.workingSets(sets: 3, reps: range, loadLb: 190, last: last)
+        #expect(rows.map(\.reps) == [6, 6, 6])
+    }
+
+    @Test("the first time, the weight is left for the lifter to pick")
+    func firstTime() {
+        let rows = Prefill.workingSets(sets: 3, reps: range, loadLb: nil, last: [])
+        #expect(rows.count == 3)
+        #expect(rows.allSatisfy { $0.loadLb == nil && $0.reps == 6 })
+    }
+
+    @Test("Add set copies the last row")
+    func nextRow() {
+        let row = Prefill.nextRow(after: [Prefill.Row(type: .working, loadLb: 185, reps: 8)])
+        #expect(row == Prefill.Row(type: .working, loadLb: 185, reps: 8))
+        #expect(Prefill.nextRow(after: []).loadLb == nil)
+    }
+
+    @Test("last time reads 185 × 8, 8, 7 @ 8.5")
+    func lastTime() {
+        let sets = [
+            SetInput(type: .warmup, loadLb: 135, reps: 5, rpe: nil),
+            SetInput(type: .working, loadLb: 185, reps: 8, rpe: 8),
+            SetInput(type: .working, loadLb: 185, reps: 8, rpe: 8),
+            SetInput(type: .working, loadLb: 185, reps: 7, rpe: 8.5),
+        ]
+        #expect(Prefill.lastTimeText(sets) == "185 × 8, 8, 7 @ 8.5")
+        #expect(Prefill.lastTimeText([]) == nil)
+    }
+}

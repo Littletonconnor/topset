@@ -40,6 +40,8 @@ CI; say so when you could not run it.
   progression), with JSON fixtures the Swift port also runs.
 - `packages/schema/`: the Zod contract for every entity and MCP tool.
 - `packages/catalog/`: the 332-exercise seed catalog.
+- `packages/report-app/`: the progress report Claude and ChatGPT draw inline
+  (an MCP App), built into one `report.html`.
 - `apps/ios/`: the iPhone app. All code is in
   `apps/ios/Packages/TopsetKit/`, one Swift target per layer and feature.
 - `apps/api/`: the Hono API and MCP server, with http and mcp folders over
@@ -64,7 +66,8 @@ anything else (RFC 0002).
 - Generated files are rewritten on the next generate, so edit their source:
   `packages/catalog/exercises.json` and `exercises.csv` come from
   `packages/catalog/build.py`; `packages/schema/openapi.json` and
-  `mcp-tools.json` come from `pnpm gen`.
+  `mcp-tools.json` come from `pnpm gen`, and so does
+  `packages/report-app/report.html`.
 - A lint finding is fixed in the code. Disable comments fail `check:repo`; a
   real exception is a named override with its reason in `oxlint.config.ts`.
   Many findings fix themselves: `pnpm exec oxlint -c oxlint.config.ts --fix <file>`.

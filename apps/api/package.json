@@ -20,6 +20,7 @@
     "@hono/node-server": "2.1.11",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@topset/catalog": "workspace:*",
+    "@topset/report-app": "workspace:*",
     "@topset/schema": "workspace:*",
     "@topset/training": "workspace:*",
     "drizzle-orm": "0.45.4",

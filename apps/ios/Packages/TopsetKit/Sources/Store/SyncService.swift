@@ -1,0 +1,75 @@
+import APIClient
+import Contracts
+import Foundation
+import Observation
+import SwiftData
+
+/// Where the app syncs to and as whom. Until Topset accounts exist (the
+/// Supabase auth spike, RFC 0010) there is none, and the outbox simply keeps
+/// every change on the phone, ready to send.
+public struct SyncConfiguration: Sendable, Equatable {
+    public var baseURL: URL
+    public var token: String
+    public var athleteID: AthleteID
+
+    public init(baseURL: URL, token: String, athleteID: AthleteID) {
+        self.baseURL = baseURL
+        self.token = token
+        self.athleteID = athleteID
+    }
+}
+
+/// Runs sync in the background after changes, and says how it is going.
+/// Screens never wait on it: it only reads the outbox the store already wrote.
+@MainActor
+@Observable
+public final class SyncService {
+    public enum Status: Equatable, Sendable {
+        /// No Topset account on this phone yet; changes stay queued.
+        case waitingForAccount
+        case upToDate
+        case pending(Int)
+        case needsSignIn
+    }
+
+    public private(set) var status: Status = .waitingForAccount
+    public var configuration: SyncConfiguration? {
+        didSet { schedule() }
+    }
+
+    private let engine: SyncEngine
+    private var pass: Task<Void, Never>?
+
+    public init(container: ModelContainer, configuration: SyncConfiguration? = nil) {
+        engine = SyncEngine(modelContainer: container)
+        self.configuration = configuration
+    }
+
+    /// Asks for a sync pass soon. Calls in quick succession share one pass, so
+    /// a burst of logged sets becomes one request.
+    public func schedule(after delay: Duration = .seconds(2)) {
+        guard let configuration else {
+            status = .waitingForAccount
+            return
+        }
+        pass?.cancel()
+        pass = Task { [engine] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            let api = TopsetAPI(baseURL: configuration.baseURL, token: configuration.token)
+            let outcome = await engine.drain(using: api, athleteID: configuration.athleteID)
+            self.record(outcome)
+        }
+    }
+
+    private func record(_ outcome: SyncEngine.Outcome) {
+        switch outcome {
+        case .needsSignIn:
+            status = .needsSignIn
+        case .sent(_, let remaining):
+            status = remaining == 0 ? .upToDate : .pending(remaining)
+            // Entries that failed wait for their backoff; look again then.
+            if remaining > 0 { schedule(after: .seconds(60)) }
+        }
+    }
+}

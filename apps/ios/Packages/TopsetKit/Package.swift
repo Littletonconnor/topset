@@ -21,7 +21,7 @@ let strictSettings: [SwiftSetting] = [
 
 // UI targets default to the main actor (SE-0466): SwiftUI views and their
 // state live there anyway, and background work then has to opt out by name.
-// Pure targets such as Training and Contracts will stay nonisolated.
+// Pure targets (Training, Contracts, APIClient) and Store stay nonisolated.
 let uiSettings: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
 let package = Package(
@@ -31,28 +31,65 @@ let package = Package(
         .library(name: "AppFeature", targets: ["AppFeature"])
     ],
     targets: [
-        // Tokens and shared components. Imports nothing else in the package.
-        .target(name: "DesignSystem", swiftSettings: uiSettings),
+        // The training math, ported from packages/training. Plain Swift with no
+        // Apple-only frameworks, so it builds and tests on Linux too.
+        .target(name: "Training"),
 
-        // The on-device database. Screens read and write here first; sync
-        // comes later and will be the only code that reaches the network.
-        .target(name: "Store", swiftSettings: uiSettings),
+        // The wire types shared with the API: ids and session records, encoded
+        // exactly as packages/schema describes them. Plain Swift, like Training.
+        .target(name: "Contracts"),
+
+        // HTTP calls to the Topset API. Only Store may import it, so no screen
+        // can wait on the network (RFC 0008).
+        .target(name: "APIClient", dependencies: ["Contracts"]),
+
+        // Tokens, shared components and the exercise drawings.
+        .target(
+            name: "DesignSystem",
+            resources: [.process("ExerciseIcons.xcassets"), .copy("ExerciseIconMap.json")],
+            swiftSettings: uiSettings
+        ),
+
+        // The on-device database, the bundled catalog and sync. Nonisolated by
+        // default so its models can be used by the sync actor; the types that
+        // drive screens are marked @MainActor one by one.
+        .target(
+            name: "Store",
+            dependencies: ["Contracts", "Training", "APIClient"],
+            resources: [.copy("Catalog/exercises.json")]
+        ),
 
         // Features: one target each, and they never import each other.
-        .target(name: "Home", dependencies: ["DesignSystem", "Store"], swiftSettings: uiSettings),
+        .target(name: "Home", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
+        .target(name: "Logging", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
+        .target(name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
         .target(name: "Programs", dependencies: ["DesignSystem", "Store"], swiftSettings: uiSettings),
-        .target(name: "History", dependencies: ["DesignSystem", "Store"], swiftSettings: uiSettings),
-        .target(name: "Settings", dependencies: ["DesignSystem", "Store"], swiftSettings: uiSettings),
+        .target(name: "History", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
+        .target(name: "Settings", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
 
         // Tabs and navigation. The only target that knows every feature.
         .target(
             name: "AppFeature",
-            dependencies: ["DesignSystem", "Store", "Home", "Programs", "History", "Settings"],
+            dependencies: [
+                "DesignSystem", "Store", "Home", "Logging", "Onboarding", "Programs", "History", "Settings",
+            ],
             swiftSettings: uiSettings
         ),
 
+        .testTarget(name: "TrainingTests", dependencies: ["Training"]),
+        .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
+        .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: uiSettings),
-        .testTarget(name: "StoreTests", dependencies: ["Store"], swiftSettings: uiSettings),
+        .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
+        .testTarget(name: "HomeTests", dependencies: ["Home"], swiftSettings: uiSettings),
+        .testTarget(
+            name: "LoggingTests",
+            dependencies: ["Logging", "Store", "Training"],
+            swiftSettings: uiSettings
+        ),
+        .testTarget(name: "OnboardingTests", dependencies: ["Onboarding", "Training"], swiftSettings: uiSettings),
+        .testTarget(name: "HistoryTests", dependencies: ["History"], swiftSettings: uiSettings),
+        .testTarget(name: "SettingsTests", dependencies: ["Settings", "Store"], swiftSettings: uiSettings),
         .testTarget(name: "AppFeatureTests", dependencies: ["AppFeature"], swiftSettings: uiSettings),
     ]
 )

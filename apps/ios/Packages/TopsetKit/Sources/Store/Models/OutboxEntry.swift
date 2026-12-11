@@ -1,0 +1,40 @@
+import Foundation
+import SwiftData
+
+/// A change waiting to reach the server. Writes land here in the same save as
+/// the change itself, so nothing is lost if the app dies before sync runs.
+/// One entry per record: a newer change to the same workout replaces the
+/// older entry, and sync sends the record as it stands then.
+@Model
+public final class OutboxEntry {
+    public enum Kind: String, Codable, Sendable {
+        case putSession = "put_session"
+        case deleteSession = "delete_session"
+    }
+
+    /// "<kind>:<record id>", so a record has at most one entry.
+    @Attribute(.unique) public var key: String
+    var kindRaw: String
+    public var recordID: String
+    public var createdAt: Date
+    public var attempts: Int
+    /// Not before this time: backs off after failures.
+    public var notBefore: Date
+    /// The last failure, for Settings › Sync.
+    public var lastError: String?
+    /// Bumped each time a newer change lands on this entry, so sync can tell
+    /// whether the change it sent is still the latest.
+    public var revision: Int
+
+    public init(kind: Kind, recordID: String, at date: Date = .now) {
+        key = "\(kind.rawValue):\(recordID)"
+        kindRaw = kind.rawValue
+        self.recordID = recordID
+        createdAt = date
+        attempts = 0
+        notBefore = date
+        revision = 0
+    }
+
+    public var kind: Kind { Kind(rawValue: kindRaw) ?? .putSession }
+}

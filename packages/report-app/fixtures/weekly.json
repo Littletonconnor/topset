@@ -1,0 +1,257 @@
+{
+  "status": "saved",
+  "change_id": "chg_01JEBA7K3M9Q2X5V8C4N6R1T0J",
+  "app_link": "topset://reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H",
+  "message": "Saved to Topset. Connor sees it on Home.",
+  "warnings": [],
+  "report": {
+    "id": "rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H",
+    "kind": "weekly",
+    "title": "Week 2 of 8",
+    "period": {
+      "from": "2026-11-23",
+      "to": "2026-11-29"
+    }
+  },
+  "figures": {
+    "program": "Upper/Lower Hypertrophy",
+    "author": "Claude",
+    "tiles": [
+      {
+        "label": "Sessions",
+        "value": "4",
+        "suffix": "of 4",
+        "detail": "as planned"
+      },
+      {
+        "label": "Sets",
+        "value": "57",
+        "suffix": "of 58",
+        "detail": "98%"
+      },
+      {
+        "label": "Tonnage",
+        "value": "84.2k",
+        "suffix": "lb",
+        "detail": "+3% vs wk 1"
+      },
+      {
+        "label": "Bests",
+        "value": "1",
+        "suffix": null,
+        "detail": "Squat e1RM"
+      }
+    ],
+    "lifts": [
+      {
+        "exercise": {
+          "id": "back-squat",
+          "name": "Back Squat"
+        },
+        "flag": "pr",
+        "top_set": "310 × 5 @ 8",
+        "e1rm_lb": 382,
+        "change_lb": 6,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-10-19",
+            "e1rm_lb": 360
+          },
+          {
+            "week_of": "2026-10-26",
+            "e1rm_lb": 366
+          },
+          {
+            "week_of": "2026-11-02",
+            "e1rm_lb": 370
+          },
+          {
+            "week_of": "2026-11-09",
+            "e1rm_lb": 372
+          },
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 376
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 382
+          }
+        ],
+        "exposures": 6,
+        "block": null
+      },
+      {
+        "exercise": {
+          "id": "barbell-bench-press",
+          "name": "Bench Press"
+        },
+        "flag": null,
+        "top_set": "185 × 7 @ 8.5",
+        "e1rm_lb": 237,
+        "change_lb": -9,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-10-19",
+            "e1rm_lb": 236
+          },
+          {
+            "week_of": "2026-10-26",
+            "e1rm_lb": 238
+          },
+          {
+            "week_of": "2026-11-02",
+            "e1rm_lb": 240
+          },
+          {
+            "week_of": "2026-11-09",
+            "e1rm_lb": 242
+          },
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 246
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 237
+          }
+        ],
+        "exposures": 6,
+        "block": null
+      },
+      {
+        "exercise": {
+          "id": "incline-dumbbell-bench-press",
+          "name": "Incline DB Press"
+        },
+        "flag": "stall",
+        "top_set": "65 × 10 @ 9.5",
+        "e1rm_lb": 88,
+        "change_lb": 0,
+        "e1rm_by_week": [
+          {
+            "week_of": "2026-10-19",
+            "e1rm_lb": 84
+          },
+          {
+            "week_of": "2026-10-26",
+            "e1rm_lb": 86
+          },
+          {
+            "week_of": "2026-11-02",
+            "e1rm_lb": 88
+          },
+          {
+            "week_of": "2026-11-09",
+            "e1rm_lb": 88
+          },
+          {
+            "week_of": "2026-11-16",
+            "e1rm_lb": 88
+          },
+          {
+            "week_of": "2026-11-23",
+            "e1rm_lb": 88
+          }
+        ],
+        "exposures": 6,
+        "block": null
+      }
+    ],
+    "volume": {
+      "compare_label": "week 1",
+      "per_week": false,
+      "groups": [
+        {
+          "label": "Chest",
+          "sets": 12,
+          "target_min": 10,
+          "target_max": 14,
+          "prior": 12,
+          "flag": null
+        },
+        {
+          "label": "Back",
+          "sets": 14,
+          "target_min": 10,
+          "target_max": 16,
+          "prior": 14,
+          "flag": null
+        },
+        {
+          "label": "Shoulders",
+          "sets": 9,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": 6,
+          "flag": null
+        },
+        {
+          "label": "Quads",
+          "sets": 9,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": 9,
+          "flag": null
+        },
+        {
+          "label": "Hamstrings",
+          "sets": 6,
+          "target_min": 6,
+          "target_max": 12,
+          "prior": 6,
+          "flag": "low"
+        },
+        {
+          "label": "Arms",
+          "sets": 10,
+          "target_min": 8,
+          "target_max": 14,
+          "prior": 10,
+          "flag": null
+        }
+      ]
+    },
+    "recovery": {
+      "days": [
+        {
+          "date": "2026-11-23",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-24",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-25",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-11-26",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-27",
+          "band": "yellow"
+        },
+        {
+          "date": "2026-11-28",
+          "band": "green"
+        },
+        {
+          "date": "2026-11-29",
+          "band": "yellow"
+        }
+      ]
+    },
+    "weeks": null,
+    "proposal": {
+      "id": "prp_01JEB6H3S8D0N5X2C7V9A4K1QM",
+      "title": "Swap incline dumbbells for low-incline barbell, deload week 6",
+      "context": "Proposed change · version 4 → 5 · waiting for Connor",
+      "status": "pending"
+    },
+    "caveats": ["Hard set targets are typical ranges, not rules."]
+  },
+  "note_id": "not_01JEBA7K3M9Q2X5V8C4N6R1T0K"
+}
