@@ -1,7 +1,7 @@
 {
   "as_of": "2026-12-15T20:00:00.000Z",
   "tz": "America/Chicago",
-  "headline": "This block: 9 of 10 sessions, 54 of 60 sets (90%). Barbell Bench Press PR, Barbell Row PR, Back Squat PR.",
+  "headline": "This block: 9 of 9 sessions, 54 of 54 sets (100%). Barbell Bench Press PR, Barbell Row PR, Back Squat PR.",
   "caveats": [
     "This block runs to 21 Feb; figures count only what's logged so far.",
     "Targets are typical hypertrophy ranges, not the lifter's own."
@@ -25,11 +25,11 @@
   },
   "adherence": {
     "sessions_done": 9,
-    "sessions_planned": 10,
+    "sessions_planned": 9,
     "sets_done": 54,
-    "sets_planned": 60,
-    "pct": 90,
-    "display": "54 of 60 sets (90%)"
+    "sets_planned": 54,
+    "pct": 100,
+    "display": "54 of 54 sets (100%)"
   },
   "lifts": [
     {
@@ -580,11 +580,11 @@
       "week": 3,
       "from": "2026-12-14",
       "sessions_done": 1,
-      "sessions_planned": 2,
+      "sessions_planned": 1,
       "sets_done": 6,
-      "sets_planned": 12,
+      "sets_planned": 6,
       "deload": false,
-      "missed": ["Lower A"]
+      "missed": []
     }
   ]
 }
