@@ -10,6 +10,8 @@ public struct RootView: View {
     private let sync: SyncService
 
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
+    /// Stands in for Supabase Auth until the app is connected to it.
+    @State private var signIn = OnDeviceSignIn()
 
     /// - Parameters:
     ///   - version: shown in Settings, such as "1.0 (1)".
@@ -25,7 +27,7 @@ public struct RootView: View {
                 AppTabs(athlete: athlete, version: version, sync: sync)
                     .transition(.opacity)
             } else {
-                OnboardingFlow { _ in }
+                OnboardingFlow(signIn: signIn) { _ in }
                     .transition(.opacity)
             }
         }
