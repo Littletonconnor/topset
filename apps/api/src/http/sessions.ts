@@ -6,6 +6,7 @@ import { DateWindow } from "@topset/schema/primitives.ts";
 import { deleteSession, saveSession } from "../services/logSession.ts";
 import { getSession, listSessions } from "../services/sessions.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
+import { failureStatus } from "./failureStatus.ts";
 
 export function sessionRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
@@ -28,7 +29,10 @@ export function sessionRoutes(options: Pick<HttpOptions, "deps">) {
       if (!session.success || session.data.id !== c.req.param("id")) {
         return c.json({ error: "invalid_input", message: "Send a whole Session whose id matches the path." }, 400);
       }
-      await saveSession(deps, c.get("caller"), session.data);
+      const refused = await saveSession(deps, c.get("caller"), session.data);
+      if (refused !== null) {
+        return c.json({ error: refused.error.code, message: refused.error.message }, failureStatus(refused));
+      }
       return c.body(null, 204);
     })
     .delete("/:id", async (c) => {

@@ -13,7 +13,8 @@ export function connectionOf(row: ConnectionRow): Connection {
   return {
     connectionId: row.id,
     name: row.displayName,
-    scopes: row.scopes,
+    // Turning health sharing off in the app withholds health:read without forgetting it was granted.
+    scopes: row.sharesHealth ? row.scopes : row.scopes.filter((scope) => scope !== "health:read"),
     autoAccept: row.autoAccept,
     saveReports: row.saveReports,
   };

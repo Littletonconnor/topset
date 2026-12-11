@@ -1,10 +1,10 @@
 // The HTTP app: request logs, the health check, and everything under /v1
 // behind sign-in. The MCP endpoint is /v1 itself (mcp.topset.app/v1).
 import { Hono } from "hono";
-import { getAthlete } from "../services/athletes.ts";
 import { databaseIsUp } from "../services/health.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { metricRoutes } from "./metrics.ts";
+import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
 import { exerciseRoutes, programRoutes } from "./programs.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionRoutes } from "./sessions.ts";
@@ -33,10 +33,10 @@ export function createHttpApp(options: HttpOptions) {
   app.use("/v1", signIn(options));
   app.use("/v1/*", signIn(options));
   app.all("/v1", async (c) => options.mcp(c.req.raw, c.get("caller")));
-  app.get("/v1/me", async (c) => {
-    const athlete = await getAthlete(deps, c.get("caller"));
-    return athlete === null ? c.json({ error: "not_found" }, 404) : c.json(athlete);
-  });
+  app.route("/v1/me", meRoutes(options));
+  app.route("/v1/settings", settingsRoutes(options));
+  app.route("/v1/gyms", gymRoutes(options));
+  app.route("/v1/connections", connectionRoutes(options));
   app.route("/v1/sessions", sessionRoutes(options));
   app.route("/v1/metrics", metricRoutes(options));
   app.route("/v1/proposals", proposalRoutes(options));

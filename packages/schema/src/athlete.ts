@@ -89,7 +89,30 @@ export const Gym = z.object({
   equipment: z.array(Equipment),
 });
 
+/** The server owns these on every row; a phone's upload leaves them out. */
+const META_KEYS = {
+  athlete_id: true,
+  created_at: true,
+  created_by: true,
+  updated_at: true,
+  updated_by: true,
+  rev: true,
+  deleted_at: true,
+} as const;
+
+/** What the phone sends for the lifter: everything but the id, which comes from sign-in. */
+export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS });
+
+/** The lifter's settings as the phone sends them, whole. */
+export const SettingsSpec = Settings.omit(META_KEYS);
+
+/** One gym as the phone sends it, whole, under the id the phone made. */
+export const GymSpec = Gym.omit(META_KEYS);
+
 export type Constraint = z.infer<typeof Constraint>;
 export type Athlete = z.infer<typeof Athlete>;
 export type Settings = z.infer<typeof Settings>;
 export type Gym = z.infer<typeof Gym>;
+export type AthleteProfile = z.infer<typeof AthleteProfile>;
+export type SettingsSpec = z.infer<typeof SettingsSpec>;
+export type GymSpec = z.infer<typeof GymSpec>;

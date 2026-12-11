@@ -14,6 +14,7 @@ import * as log from "./log.ts";
 import * as notes from "./notes.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
+import * as profileRoutes from "./profileRoutes.ts";
 import * as programSync from "./programSync.ts";
 import * as routes from "./routes.ts";
 import * as sessionOverride from "./sessionOverride.ts";
@@ -43,6 +44,9 @@ export const NAMED_SCHEMAS = {
   Notify: athlete.Notify,
   Settings: athlete.Settings,
   Gym: athlete.Gym,
+  AthleteProfile: athlete.AthleteProfile,
+  SettingsSpec: athlete.SettingsSpec,
+  GymSpec: athlete.GymSpec,
   ProgressionDouble: program.ProgressionDouble,
   ProgressionFixed: program.ProgressionFixed,
   ProgressionAi: program.ProgressionAi,
@@ -115,6 +119,7 @@ export const NAMED_SCHEMAS = {
   MetricBatch: body.MetricBatch,
   Scope: audit.Scope,
   AiConnection: audit.AiConnection,
+  ConnectionPreferences: audit.ConnectionPreferences,
   DiffItem: audit.DiffItem,
   Diff: audit.Diff,
   ProposalStatus: audit.ProposalStatus,
@@ -134,6 +139,8 @@ export const NAMED_SCHEMAS = {
   ProgramList: syncRoutes.ProgramList,
   CustomExerciseList: syncRoutes.CustomExerciseList,
   UndoResult: syncRoutes.UndoResult,
+  GymList: profileRoutes.GymList,
+  ConnectionList: profileRoutes.ConnectionList,
 } satisfies Record<string, z.ZodType>;
 
 export type SchemaName = keyof typeof NAMED_SCHEMAS;

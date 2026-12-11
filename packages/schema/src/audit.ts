@@ -19,10 +19,17 @@ export const AiConnection = z.object({
   scopes: z.array(Scope),
   /** Programs always need the lifter; auto-accept covers session tweaks only. */
   auto_accept: z.enum(["off", "session_adjustments"]),
+  /** "Save check-ins in Topset": off leaves reports in the chat only. */
+  save_reports: z.boolean(),
+  /** Off hides readiness, sleep and HRV from this AI even when it was granted health:read. */
+  shares_health: z.boolean(),
   last_used_at: Instant.nullable(),
   /** Disconnected. Its history stays attributed. */
   revoked_at: Instant.nullable(),
 });
+
+/** The switches the lifter sets on one connection, in Settings › AI connections. Sent whole. */
+export const ConnectionPreferences = AiConnection.pick({ auto_accept: true, save_reports: true, shares_health: true });
 
 /** What a review card draws. Server-computed from a proposal's payload. */
 export const DiffItem = z.object({
@@ -180,6 +187,7 @@ export const ChangeEvent = z.object({
 
 export type Scope = z.infer<typeof Scope>;
 export type AiConnection = z.infer<typeof AiConnection>;
+export type ConnectionPreferences = z.infer<typeof ConnectionPreferences>;
 export type Diff = z.infer<typeof Diff>;
 export type ProposalStatus = z.infer<typeof ProposalStatus>;
 export type Proposal = z.infer<typeof Proposal>;

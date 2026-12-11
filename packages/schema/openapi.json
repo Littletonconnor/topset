@@ -53,6 +53,60 @@
             "bearer": []
           }
         ]
+      },
+      "put": {
+        "operationId": "putMe",
+        "summary": "Creates or replaces the signed-in lifter's profile. Idempotent, so the outbox can resend.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteProfile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole AthleteProfile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/v1/sessions": {
@@ -211,6 +265,16 @@
           },
           "401": {
             "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An exercise or set id already belongs to another session.",
             "content": {
               "application/json": {
                 "schema": {
@@ -876,6 +940,458 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "operationId": "getSettings",
+        "summary": "The lifter's settings.",
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The phone hasn't sent settings yet; AIs see the defaults.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putSettings",
+        "summary": "Creates or replaces the lifter's settings. Idempotent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole SettingsSpec.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/gyms": {
+      "get": {
+        "operationId": "listGyms",
+        "summary": "The lifter's gyms, the default first.",
+        "responses": {
+          "200": {
+            "description": "The gyms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/gyms/{id}": {
+      "put": {
+        "operationId": "putGym",
+        "summary": "Creates or replaces a gym. Making it the default makes every other gym not. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/GymID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole GymSpec, or its id differs from the path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteGym",
+        "summary": "Deletes a gym.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/GymID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such gym; the app counts it as deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/connections": {
+      "get": {
+        "operationId": "listConnections",
+        "summary": "The AIs the lifter has connected and not disconnected, oldest first.",
+        "responses": {
+          "200": {
+            "description": "The connections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/connections/{id}/preferences": {
+      "put": {
+        "operationId": "putConnectionPreferences",
+        "summary": "Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ConnectionID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionPreferences"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The connection as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConnection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a whole ConnectionPreferences.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such connection, or it was disconnected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/connections/{id}": {
+      "delete": {
+        "operationId": "deleteConnection",
+        "summary": "Disconnects an AI: its tokens stop working at once, and its history stays attributed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ConnectionID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such connection; the app counts it as disconnected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
                 }
               }
             }
@@ -2093,6 +2609,254 @@
           "updated_by",
           "rev",
           "deleted_at",
+          "name",
+          "is_default",
+          "bar_lb",
+          "plates_lb",
+          "dumbbells",
+          "machine_step_lb",
+          "equipment"
+        ],
+        "additionalProperties": false
+      },
+      "AthleteProfile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "experience": {
+            "type": "string",
+            "enum": [
+              "new",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "goal_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Weekday"
+                }
+              },
+              "session_minutes": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 240
+              }
+            },
+            "required": [
+              "days",
+              "session_minutes"
+            ],
+            "additionalProperties": false
+          },
+          "constraints": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Constraint"
+            }
+          },
+          "bodyweight_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "birth_year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "female",
+              "male",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "display_name",
+          "tz",
+          "experience",
+          "goal",
+          "goal_note",
+          "schedule",
+          "constraints",
+          "birth_year",
+          "sex"
+        ],
+        "additionalProperties": false
+      },
+      "SettingsSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SettingsID"
+          },
+          "rest_compound_s": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 600
+          },
+          "rest_accessory_s": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 600
+          },
+          "rest_autostart": {
+            "type": "boolean"
+          },
+          "rpe_prompt": {
+            "type": "string",
+            "enum": [
+              "never",
+              "working",
+              "every"
+            ]
+          },
+          "default_progression": {
+            "$ref": "#/components/schemas/ProgressionRule"
+          },
+          "steps_lb": {
+            "$ref": "#/components/schemas/StepsLb"
+          },
+          "suggest_warmups": {
+            "type": "boolean"
+          },
+          "show_last_time": {
+            "type": "boolean"
+          },
+          "keep_awake": {
+            "type": "boolean"
+          },
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
+          "haptics": {
+            "type": "string",
+            "enum": [
+              "full",
+              "minimal",
+              "off"
+            ]
+          },
+          "notify": {
+            "$ref": "#/components/schemas/Notify"
+          },
+          "live_activity": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "rest_compound_s",
+          "rest_accessory_s",
+          "rest_autostart",
+          "rpe_prompt",
+          "default_progression",
+          "steps_lb",
+          "suggest_warmups",
+          "show_last_time",
+          "keep_awake",
+          "appearance",
+          "haptics",
+          "notify",
+          "live_activity"
+        ],
+        "additionalProperties": false
+      },
+      "GymSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/GymID"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "bar_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "plates_lb": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "exclusiveMinimum": 0,
+              "$ref": "#/components/schemas/Lb"
+            }
+          },
+          "dumbbells": {
+            "type": "object",
+            "properties": {
+              "min_lb": {
+                "$ref": "#/components/schemas/Lb"
+              },
+              "max_lb": {
+                "$ref": "#/components/schemas/Lb"
+              },
+              "step_lb": {
+                "exclusiveMinimum": 0,
+                "$ref": "#/components/schemas/Lb"
+              }
+            },
+            "required": [
+              "min_lb",
+              "max_lb",
+              "step_lb"
+            ],
+            "additionalProperties": false
+          },
+          "machine_step_lb": {
+            "exclusiveMinimum": 0,
+            "$ref": "#/components/schemas/Lb"
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Equipment"
+            }
+          }
+        },
+        "required": [
+          "id",
           "name",
           "is_default",
           "bar_lb",
@@ -4971,6 +5735,12 @@
               "session_adjustments"
             ]
           },
+          "save_reports": {
+            "type": "boolean"
+          },
+          "shares_health": {
+            "type": "boolean"
+          },
           "last_used_at": {
             "type": [
               "string",
@@ -5000,8 +5770,34 @@
           "oauth_client_id",
           "scopes",
           "auto_accept",
+          "save_reports",
+          "shares_health",
           "last_used_at",
           "revoked_at"
+        ],
+        "additionalProperties": false
+      },
+      "ConnectionPreferences": {
+        "type": "object",
+        "properties": {
+          "auto_accept": {
+            "type": "string",
+            "enum": [
+              "off",
+              "session_adjustments"
+            ]
+          },
+          "save_reports": {
+            "type": "boolean"
+          },
+          "shares_health": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "auto_accept",
+          "save_reports",
+          "shares_health"
         ],
         "additionalProperties": false
       },
@@ -5831,6 +6627,36 @@
           "change_id",
           "result",
           "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "GymList": {
+        "type": "object",
+        "properties": {
+          "gyms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Gym"
+            }
+          }
+        },
+        "required": [
+          "gyms"
+        ],
+        "additionalProperties": false
+      },
+      "ConnectionList": {
+        "type": "object",
+        "properties": {
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiConnection"
+            }
+          }
+        },
+        "required": [
+          "connections"
         ],
         "additionalProperties": false
       }

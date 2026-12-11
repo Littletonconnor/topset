@@ -1,0 +1,6 @@
+{
+  "why": "Preferences are sent whole, so a missing switch can't reset to a default.",
+  "input": {
+    "auto_accept": "off"
+  }
+}

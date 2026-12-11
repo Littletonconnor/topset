@@ -1,0 +1,120 @@
+// The routes that keep the lifter's profile, settings, gyms and AI connections
+// in step between the phone and the API, so an AI reads the week, limits, gym
+// and progression rule the lifter set in the app. Part of the ROUTES table in
+// routes.ts.
+import { z } from "zod";
+import { Gym } from "./athlete.ts";
+import { AiConnection } from "./audit.ts";
+import { signedOut } from "./route.ts";
+import type { Route, RouteResponse } from "./route.ts";
+
+export const GymList = z.object({ gyms: z.array(Gym) });
+export const ConnectionList = z.object({ connections: z.array(AiConnection) });
+
+const lifterOnly: Record<number, RouteResponse> = {
+  403: { description: "Only the lifter can do this, in the app.", body: "HttpError" },
+  ...signedOut,
+};
+
+export const PROFILE_ROUTES: readonly Route[] = [
+  {
+    operationId: "putMe",
+    method: "put",
+    path: "/v1/me",
+    summary: "Creates or replaces the signed-in lifter's profile. Idempotent, so the outbox can resend.",
+    body: "AthleteProfile",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not a whole AthleteProfile.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "getSettings",
+    method: "get",
+    path: "/v1/settings",
+    summary: "The lifter's settings.",
+    responses: {
+      200: { description: "The settings.", body: "Settings" },
+      404: { description: "The phone hasn't sent settings yet; AIs see the defaults.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "putSettings",
+    method: "put",
+    path: "/v1/settings",
+    summary: "Creates or replaces the lifter's settings. Idempotent.",
+    body: "SettingsSpec",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not a whole SettingsSpec.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "listGyms",
+    method: "get",
+    path: "/v1/gyms",
+    summary: "The lifter's gyms, the default first.",
+    responses: { 200: { description: "The gyms.", body: "GymList" }, ...lifterOnly },
+  },
+  {
+    operationId: "putGym",
+    method: "put",
+    path: "/v1/gyms/{id}",
+    summary: "Creates or replaces a gym. Making it the default makes every other gym not. Idempotent.",
+    pathParams: { id: "GymID" },
+    body: "GymSpec",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not a whole GymSpec, or its id differs from the path.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "deleteGym",
+    method: "delete",
+    path: "/v1/gyms/{id}",
+    summary: "Deletes a gym.",
+    pathParams: { id: "GymID" },
+    responses: {
+      204: { description: "Deleted." },
+      404: { description: "No such gym; the app counts it as deleted.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "listConnections",
+    method: "get",
+    path: "/v1/connections",
+    summary: "The AIs the lifter has connected and not disconnected, oldest first.",
+    responses: { 200: { description: "The connections.", body: "ConnectionList" }, ...lifterOnly },
+  },
+  {
+    operationId: "putConnectionPreferences",
+    method: "put",
+    path: "/v1/connections/{id}/preferences",
+    summary: "Sets auto-accept, saved check-ins and health sharing for one connection. Idempotent.",
+    pathParams: { id: "ConnectionID" },
+    body: "ConnectionPreferences",
+    responses: {
+      200: { description: "The connection as it is now.", body: "AiConnection" },
+      400: { description: "Not a whole ConnectionPreferences.", body: "HttpError" },
+      404: { description: "No such connection, or it was disconnected.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "deleteConnection",
+    method: "delete",
+    path: "/v1/connections/{id}",
+    summary: "Disconnects an AI: its tokens stop working at once, and its history stays attributed.",
+    pathParams: { id: "ConnectionID" },
+    responses: {
+      204: { description: "Disconnected." },
+      404: { description: "No such connection; the app counts it as disconnected.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+];
