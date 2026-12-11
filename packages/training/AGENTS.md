@@ -16,6 +16,8 @@ Pure training math for Topset. Read README.md for what each formula does and why
 
 - `pnpm verify`: typecheck, lint, tests. Must pass with zero warnings.
 - `pnpm vitest run test/<file>`: one test file.
+- `pnpm mutate`: mutation testing, on demand, not in verify. Run it after changing the math; a
+  surviving mutant is a case the fixtures miss. `--mutate src/<file>.ts` for one file.
 
 ## Where things live
 

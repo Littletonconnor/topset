@@ -5,3 +5,6 @@ artifacts/
 .DS_Store
 __pycache__/
 .env
+.test-results.json
+.stryker-tmp/
+reports/

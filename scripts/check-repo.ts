@@ -8,6 +8,7 @@ import { checkDisableComments } from "./src/disable-comments.ts";
 import { PACKAGE_SWIFT, checkSwiftFiles, checkSwiftLayers, checkTypeScriptImports } from "./src/layers.ts";
 import { checkPlacement } from "./src/placement.ts";
 import { report } from "./src/problem.ts";
+import { checkSharedFixtures } from "./src/shared-fixtures.ts";
 import { RATCHETS_FILE, checkLintOverrides, countLintOverrides, parseRatchets, tightened } from "./src/ratchets.ts";
 import { openRepo } from "./src/repo-files.ts";
 import { parsePackageSwift } from "./src/swift-package.ts";
@@ -30,5 +31,6 @@ process.exitCode = report("check:repo", [
   ...checkSwiftFiles(repo.files, targets),
   ...checkTypeScriptImports(repo.files, repo.read),
   ...checkDisableComments(repo.files, repo.read),
+  ...checkSharedFixtures(repo.files, repo.read),
   ...checkAgents({ ...repo, knownCommand: commandChecker(root) }),
 ]);

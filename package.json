@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "verify": "pnpm run format:check && pnpm run check:repo && turbo run verify",
+    "verify": "pnpm run format:check && pnpm run check:repo && turbo run verify && pnpm run check:tests",
     "check": "node scripts/check.ts",
     "check:repo": "node scripts/check-repo.ts",
     "check:agents": "node scripts/check-agents.ts",
+    "check:tests": "node scripts/check-tests.ts",
     "test": "turbo run test",
     "gen": "turbo run gen",
     "gen:check": "turbo run gen:check",
