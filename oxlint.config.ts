@@ -316,7 +316,7 @@ export default defineConfig({
     },
     {
       // Command-line scripts print their result.
-      files: ["scripts/**/*.ts", "packages/*/scripts/**/*.ts"],
+      files: ["scripts/**/*.ts", "packages/*/scripts/**/*.ts", "apps/api/scripts/**/*.ts"],
       rules: { "no-console": "off" },
     },
   ],

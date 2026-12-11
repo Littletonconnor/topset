@@ -1,0 +1,40 @@
+// The HTTP app: request logs, the health check, and everything under /v1
+// behind sign-in. The MCP endpoint is /v1 itself (mcp.topset.app/v1).
+import { Hono } from "hono";
+import { getAthlete } from "../services/athletes.ts";
+import { databaseIsUp } from "../services/health.ts";
+import type { HttpEnv, HttpOptions } from "./context.ts";
+import { sessionRoutes } from "./sessions.ts";
+import { signIn } from "./sign-in.ts";
+
+export function createHttpApp(options: HttpOptions) {
+  const { deps, logger } = options;
+  const app = new Hono<HttpEnv>();
+
+  app.use(async (c, next) => {
+    const started = performance.now();
+    await next();
+    const ms = Math.round((performance.now() - started) * 10) / 10;
+    logger.log("info", "request", { method: c.req.method, path: c.req.path, status: c.res.status, ms });
+  });
+
+  app.onError((err, c) => {
+    logger.log("error", "unhandled", { method: c.req.method, path: c.req.path, err });
+    return c.json({ error: "internal", message: "Something went wrong on Topset's side." }, 500);
+  });
+
+  app.get("/healthz", async (c) =>
+    (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),
+  );
+
+  app.use("/v1", signIn(options));
+  app.use("/v1/*", signIn(options));
+  app.all("/v1", async (c) => options.mcp(c.req.raw, c.get("caller")));
+  app.get("/v1/me", async (c) => {
+    const athlete = await getAthlete(deps, c.get("caller"));
+    return athlete === null ? c.json({ error: "not_found" }, 404) : c.json(athlete);
+  });
+  app.route("/v1/sessions", sessionRoutes(options));
+
+  return app;
+}

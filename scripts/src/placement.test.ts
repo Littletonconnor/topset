@@ -16,6 +16,10 @@ describe("checkPlacement", () => {
         "scripts/src/placement.test.ts",
         "apps/api/src/services/programs.ts",
         "apps/api/src/services/programs.test.ts",
+        "apps/api/src/main.ts",
+        "apps/api/scripts/seeds/week3.ts",
+        "apps/api/test/isolation.test.ts",
+        "apps/api/drizzle.config.ts",
         "apps/ios/Packages/TopsetKit/Sources/Store/TopsetStore.swift",
         "apps/ios/Topset/TopsetApp.swift",
         "rfc/0001-agent-first-repo.md",
@@ -34,6 +38,7 @@ describe("checkPlacement", () => {
 
   test("rejects TypeScript outside src, test and scripts", () => {
     expect(messages(["packages/training/lib/a.ts", "scripts/lib/a.ts", "apps/api/src/routes/a.ts"])).toHaveLength(3);
+    expect(messages(["apps/api/vitest.config.ts", "apps/api/db/seed.ts"])).toHaveLength(2);
   });
 
   test("a test beside its file needs that file", () => {

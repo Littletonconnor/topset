@@ -1,0 +1,95 @@
+import { Athlete } from "@topset/schema/athlete.ts";
+import { Session } from "@topset/schema/log.ts";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import { devToken } from "../src/services/auth.ts";
+import { seededAthleteId } from "../scripts/seeds/build.ts";
+import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { createTestDatabase, type TestDatabase } from "./database.ts";
+import { type Served, serveApp } from "./serve.ts";
+
+let database: TestDatabase;
+let served: Served;
+const athlete = { id: seededAthleteId(1), name: "Sam" };
+const Listed = z.object({ sessions: z.array(Session) });
+const auth = { authorization: `Bearer ${devToken(athlete.id)}` };
+
+beforeAll(async () => {
+  database = await createTestDatabase();
+  await seedWeek3(database.deps, athlete);
+  served = await serveApp(database.deps);
+});
+
+afterAll(async () => {
+  await served.close();
+  await database.drop();
+});
+
+describe("sign-in and health", () => {
+  it("answers the health check when the database is up", async () => {
+    const response = await fetch(`${served.url}/healthz`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+  });
+
+  it("refuses /v1 without a token, with a Bearer challenge", async () => {
+    const response = await fetch(`${served.url}/v1/me`);
+    expect(response.status).toBe(401);
+    expect(response.headers.get("www-authenticate")).toBe('Bearer realm="topset"');
+  });
+
+  it("refuses a dev token for an athlete that does not exist", async () => {
+    const stranger = devToken(seededAthleteId(99));
+    const response = await fetch(`${served.url}/v1/me`, { headers: { authorization: `Bearer ${stranger}` } });
+    expect(response.status).toBe(401);
+  });
+});
+
+describe("routes under /v1", () => {
+  it("returns the signed-in athlete in the contract's shape", async () => {
+    const response = await fetch(`${served.url}/v1/me`, { headers: auth });
+    const body = Athlete.parse(await response.json());
+    expect(body.id).toBe(athlete.id);
+    expect(body.display_name).toBe("Sam");
+  });
+
+  it("lists week 3's sessions, each a valid Session", async () => {
+    const response = await fetch(`${served.url}/v1/sessions?from=2026-12-14&to=2026-12-20`, { headers: auth });
+    const { sessions } = Listed.parse(await response.json());
+    expect(sessions.map((session) => [session.local_date, session.name])).toEqual([["2026-12-14", "Upper A"]]);
+    expect(sessions[0]?.exercises.map((exercise) => exercise.sets.length)).toEqual([3, 3]);
+  });
+
+  it("stores a session sent with PUT and deletes it with DELETE", async () => {
+    const listed = await fetch(`${served.url}/v1/sessions?from=2026-12-14&to=2026-12-14`, { headers: auth });
+    const [first] = Listed.parse(await listed.json()).sessions;
+    if (first === undefined) throw new Error("week3 seeds a session on 14 Dec");
+    const edited = { ...first, note: "Felt quick." };
+    const url = `${served.url}/v1/sessions/${first.id}`;
+    const put = await fetch(url, {
+      method: "PUT",
+      headers: { ...auth, "content-type": "application/json" },
+      body: JSON.stringify(edited),
+    });
+    expect(put.status).toBe(204);
+    const read = Session.parse(await (await fetch(url, { headers: auth })).json());
+    expect([read.note, read.rev]).toEqual(["Felt quick.", 1]);
+    expect((await fetch(url, { method: "DELETE", headers: auth })).status).toBe(204);
+    expect((await fetch(url, { headers: auth })).status).toBe(404);
+  });
+
+  it("answers an MCP initialize at /v1", async () => {
+    const response = await fetch(`${served.url}/v1`, {
+      method: "POST",
+      headers: { ...auth, "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } },
+      }),
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ result: { serverInfo: { name: "topset" } } });
+  });
+});

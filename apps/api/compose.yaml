@@ -1,0 +1,23 @@
+# Local Postgres for development and tests (RFC 0012, part 4). The same major
+# version as the Supabase project. `pnpm db:reset` starts it when it is down.
+name: topset
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: topset
+      POSTGRES_PASSWORD: topset
+      POSTGRES_DB: topset
+    ports:
+      - "5432:5432"
+    volumes:
+      - topset-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U topset -d topset"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  topset-postgres:

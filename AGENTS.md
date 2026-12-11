@@ -16,6 +16,8 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   every package's typecheck, lint, generated-file check and tests.
 - `pnpm gen`: after changing a Zod schema. Rewrites the generated files.
 - `pnpm format`: oxfmt over the whole repo (120 columns).
+- `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
+  the API on port 8787. API tests need that Postgres running.
 - `pnpm check:repo`: file placement, layer imports, disable comments and these
   instruction files. `pnpm check:agents` runs only the last.
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
@@ -35,8 +37,8 @@ CI; say so when you could not run it.
 - `packages/catalog/`: the 332-exercise seed catalog.
 - `apps/ios/`: the iPhone app. All code is in
   `apps/ios/Packages/TopsetKit/`, one Swift target per layer and feature.
-- apps/api, not built yet: the Hono API and MCP server, with http and mcp
-  folders over services over db. Oxlint enforces that order.
+- `apps/api/`: the Hono API and MCP server, with http and mcp folders over
+  services over db. Oxlint enforces that order. Needs Docker for Postgres.
 - `scripts/`: the repo checks behind `pnpm check`, `check:repo` and
   `check:agents`.
 - `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap.
