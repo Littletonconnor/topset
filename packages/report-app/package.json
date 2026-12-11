@@ -15,7 +15,7 @@
     "preview": "node scripts/preview.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts",
-    "test": "vitest run",
+    "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test"
   },
   "dependencies": {
