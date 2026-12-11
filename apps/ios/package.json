@@ -10,5 +10,11 @@
     "swift:test": "scripts/linux.sh",
     "screenshots": "scripts/xcode.sh screenshots",
     "verify": "pnpm run lint && scripts/linux.sh && scripts/xcode.sh test && scripts/xcode.sh build"
+  },
+  "devDependencies": {
+    "@topset/catalog": "workspace:*",
+    "@topset/schema": "workspace:*",
+    "@topset/tokens": "workspace:*",
+    "@topset/training": "workspace:*"
   }
 }

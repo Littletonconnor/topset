@@ -19,38 +19,6 @@ extension Font {
     public static let topsetWordmark = Font.system(size: 24, weight: .heavy)
 }
 
-/// Numbers are the identity: heavy, tightly tracked and tabular, so weights and
-/// timers do not jitter as digits change.
-public enum NumberStyle {
-    /// Live Activity rest countdown.
-    case hero
-    /// The value inside the stepper sheet.
-    case xl
-    /// The rest timer in the action dock.
-    case lg
-    /// Weight and reps in set rows.
-    case md
-    /// Stat tiles, RPE pills, readiness metrics.
-    case sm
-
-    var size: CGFloat {
-        switch self {
-        case .hero: 56
-        case .xl: 48
-        case .lg: 36
-        case .md: 28
-        case .sm: 20
-        }
-    }
-
-    var weight: Font.Weight {
-        switch self {
-        case .hero, .xl, .lg: .heavy
-        case .md, .sm: .bold
-        }
-    }
-}
-
 extension View {
     /// Sets a number in one of the five number styles. Sizes scale with
     /// Dynamic Type relative to `.title`.
