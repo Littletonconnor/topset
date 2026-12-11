@@ -21,6 +21,7 @@ struct CodeScreen: View {
     @State private var phase = Phase.typing
     @State private var sentAt = Date.now
     @State private var shakes = 0
+    @State private var pending: Task<Void, Never>?
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -49,6 +50,9 @@ struct CodeScreen: View {
         .sensoryFeedback(.error, trigger: shakes)
         .sensoryFeedback(.success, trigger: phase == .verified)
         .onAppear { focused = true }
+        // Leaving the screen mid-check must not finish sign-in for an
+        // address the person went back to change.
+        .onDisappear { pending?.cancel() }
     }
 
     private var intro: some View {
@@ -57,6 +61,7 @@ struct CodeScreen: View {
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink2)
             Button("Change email") { dismiss() }
+                .disabled(phase == .checking || phase == .verified)
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.accentText)
                 .frame(minHeight: HitTarget.min)
@@ -148,7 +153,10 @@ struct CodeScreen: View {
     private func type(_ text: String) {
         entry.update(text)
         if case .failed = phase { phase = .typing }
-        if entry.isComplete { Task { await check() } }
+        if entry.isComplete {
+            pending?.cancel()
+            pending = Task { await check() }
+        }
     }
 
     private func check() async {
@@ -156,10 +164,13 @@ struct CodeScreen: View {
         phase = .checking
         do {
             try await signIn.verify(code: entry.digits, email: email)
+            guard !Task.isCancelled else { return }
             withAnimation(.snappy) { phase = .verified }
             try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
             onVerified()
         } catch {
+            guard !Task.isCancelled else { return }
             withAnimation(.snappy) { phase = .failed(error) }
             shakes += 1
         }
