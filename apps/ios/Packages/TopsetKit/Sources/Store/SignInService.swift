@@ -21,6 +21,10 @@ public enum SignInError: Error, Equatable, Sendable {
 ///
 /// This is the one place a screen waits on the network, because an account
 /// cannot be made offline. Every other screen writes locally.
+///
+/// Every call returns or throws within 15 seconds: an implementation that
+/// reaches the network gives up then and throws `.offline`, so a sign-in
+/// screen never waits longer than that.
 @MainActor
 public protocol SignInService: AnyObject {
     /// False while no email is really sent, so the code screen can say so.
