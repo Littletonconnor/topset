@@ -7,9 +7,11 @@ import Store
 struct WorkoutExport {
     let store: HKHealthStore
 
-    /// The new Health workout's id, or nil when Health refused it (no write
-    /// access, or the store is locked).
+    /// The Health workout's id, or nil when Health refused it (no write
+    /// access, or the store is locked). A workout Topset already wrote, such
+    /// as one saved just before the app was closed, is found, not written again.
     func write(name: String, id: String, start: Date, end: Date) async -> UUID? {
+        if let existing = await written(id: id) { return existing }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .traditionalStrengthTraining
         configuration.locationType = .indoor
@@ -23,5 +25,14 @@ struct WorkoutExport {
             builder.discardWorkout()
             return nil
         }
+    }
+
+    /// A workout this app wrote earlier for the Topset workout `id`. HealthKit
+    /// always lets an app read the samples it saved itself.
+    private func written(id: String) async -> UUID? {
+        let tagged = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [id])
+        let query = HKSampleQueryDescriptor(
+            predicates: [.workout(tagged)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
+        return try? await query.result(for: store).first?.uuid
     }
 }

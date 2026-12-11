@@ -9,7 +9,11 @@ import os
 /// Apple Health for the rest of the app: asks for access when the lifter taps
 /// a button that says why, reads recent days into the phone's database on
 /// launch and on return to the app, and writes finished workouts back.
-/// Screens never call HealthKit; they read the stored days.
+/// Screens never call HealthKit; they read the stored days. On the main
+/// actor (the target's default, stated here): HealthKit's queries suspend
+/// off it, days are written by the `MetricLog` actor, and only the week's
+/// handful of finished workouts is read here.
+@MainActor
 @Observable
 public final class HealthService {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "health")
