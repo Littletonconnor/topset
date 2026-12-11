@@ -57,6 +57,7 @@ case "${1:-}" in
     xcodebuild build -quiet \
       -project Topset.xcodeproj -scheme Topset \
       -destination "$destination" -derivedDataPath "$derived_data" \
+      -IDEBuildingContinueBuildingAfterErrors=YES \
       CODE_SIGNING_ALLOWED=NO
     ;;
   test)
@@ -71,6 +72,7 @@ print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
     xcodebuild test -quiet \
       -scheme "$scheme" \
       -destination "$destination" -derivedDataPath "$derived_data" \
+      -IDEBuildingContinueBuildingAfterErrors=YES \
       SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
     ;;
   screenshots)

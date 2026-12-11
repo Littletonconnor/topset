@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import os
 import Training
 
 /// The lifter's own record: made once at the end of onboarding's required
