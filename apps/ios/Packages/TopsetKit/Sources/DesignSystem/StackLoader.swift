@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The only progress mark in Topset: the icon's three bars light up from the
-/// bottom, then the volt top bar. Reserved for the few waits that are truly on
-/// the network, such as signing in; features never show one (RFC 0008).
+/// bottom, then the volt top bar. Reserved for the few named waits that are
+/// truly on the network, such as signing in; other screens never show one.
 /// Under Reduce Motion the bars stay lit and still.
 public struct StackLoader: View {
     private let tint: Color

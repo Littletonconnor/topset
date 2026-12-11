@@ -16,11 +16,11 @@ public enum SignInError: Error, Equatable, Sendable {
 }
 
 /// The account side of signing in: one door for new and returning lifters.
-/// Supabase Auth runs it once the app is connected (RFC 0010). Until then
+/// Supabase Auth runs it once the app is connected. Until then
 /// `OnDeviceSignIn` stands in, so onboarding works without a server.
 ///
 /// This is the one place a screen waits on the network, because an account
-/// cannot be made offline. Every other screen writes locally (RFC 0008).
+/// cannot be made offline. Every other screen writes locally.
 @MainActor
 public protocol SignInService: AnyObject {
     /// False while no email is really sent, so the code screen can say so.
