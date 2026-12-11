@@ -80,6 +80,7 @@ function importProblem(file: string, specifier: string): string | null {
   if (specifier.startsWith(".")) {
     const target = normalize(join(dirname(file), specifier));
     if (owner === "" || target.startsWith(`${owner}/`)) return null;
+    if (owner === "scripts" && !target.includes("/")) return null; // the root configs the checks read
     return `"${specifier}" reaches outside ${owner}. Import the other package by name (@topset/...).`;
   }
   if (owner.startsWith("packages/") && /^@topset\/(api|ios)\b/.test(specifier)) {

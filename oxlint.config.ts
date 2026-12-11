@@ -253,12 +253,11 @@ const errors = (names: readonly string[]) => Object.fromEntries(names.map((name)
 function apiLayer(layer: string, banned: readonly string[]) {
   const message = `apps/api/src/${layer}/ may not import ${banned.join(", ")}. Routes and tools call services/; only services/ touches db/.`;
   const group = banned.map((name) => `**/${name}/**`);
-  return [
-    {
-      files: [`apps/api/src/${layer}/**/*.ts`],
-      rules: { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] },
-    },
+  const rule: ["error", { patterns: { group: string[]; message: string }[] }] = [
+    "error",
+    { patterns: [{ group, message }] },
   ];
+  return [{ files: [`apps/api/src/${layer}/**/*.ts`], rules: { "no-restricted-imports": rule } }];
 }
 
 export default defineConfig({

@@ -16,6 +16,7 @@ const TOP_FILES = new Set([
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
+  "tsconfig.base.json",
   "turbo.json",
 ]);
 const APPS = new Set(["api", "ios"]);
