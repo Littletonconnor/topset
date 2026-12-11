@@ -12,6 +12,8 @@ public final class WorkoutSet {
         case row
         /// The Log set button in the dock.
         case dock
+        /// Log set on the Lock Screen or in the Dynamic Island.
+        case liveActivity = "live_activity"
     }
 
     /// "set_" and a ULID.

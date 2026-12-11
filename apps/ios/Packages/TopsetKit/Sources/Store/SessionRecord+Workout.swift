@@ -24,6 +24,7 @@ extension SessionRecord {
             note: workout.note,
             exercises: exercises
         )
+        healthWorkoutId = workout.healthWorkoutID
     }
 }
 
@@ -80,7 +81,7 @@ extension LoggedSetRecord {
             reps: set.reps,
             rpe: set.rpe,
             completedAt: completedAt,
-            loggedVia: set.via == .dock ? .dock : .row,
+            loggedVia: LoggedSetRecord.LoggedVia(rawValue: set.via.rawValue) ?? .row,
             planned: planned.loadLb == nil && planned.reps == nil ? nil : planned,
             editCount: set.editCount
         )

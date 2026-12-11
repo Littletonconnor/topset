@@ -228,21 +228,14 @@ Reject reach the server so far.
 
 **Done when readiness shows on Home from your Watch's HRV and sleep.**
 
-### Apple Health
+### Health and widget capabilities
 
-- [ ] 🤖 Read HRV, resting heart rate, sleep and bodyweight, and send them to
-      the API.
-- [ ] 🤖 Write strength sessions back to Health.
-- [ ] 🤖 Readiness on Home.
-
-### Live Activity
-
-- [ ] 🤖 Rest timer on the Lock Screen and in the Dynamic Island.
-
-### Widgets
-
-- [ ] 🤖 Home Screen widgets.
-- [ ] 🤖 Lock Screen and StandBy widgets.
+- [ ] 🙋 In developer.apple.com › Identifiers, turn on HealthKit and App
+      Groups for `app.topset.Topset`, register the App Group
+      `group.app.topset.Topset`, and register `app.topset.Topset.Widgets`
+      with the same App Group (RFC 0014). Signed builds need all three.
+- [ ] 🤖 Point the Health primer and Settings › Apple Health at
+      `HealthService.requestAccess()`, whichever of the two lands second.
 
 ### Rest of onboarding
 
@@ -332,6 +325,23 @@ Reject reach the server so far.
 ---
 
 ## Done
+
+### Apple Health
+
+- [x] 🤖 Read HRV, resting heart rate, sleep and bodyweight, and send them to
+      the API (`POST /v1/metrics`, RFC 0014).
+- [x] 🤖 Write strength sessions back to Health.
+- [x] 🤖 Readiness on Home.
+
+### Live Activity
+
+- [x] 🤖 Rest timer on the Lock Screen and in the Dynamic Island, with Log
+      set and +15 s buttons.
+
+### Widgets
+
+- [x] 🤖 Home Screen widgets: Today, This week, One lift.
+- [x] 🤖 Lock Screen and StandBy widgets.
 
 ### Swift formatting and lint
 

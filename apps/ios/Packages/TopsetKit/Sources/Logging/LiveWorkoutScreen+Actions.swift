@@ -50,6 +50,7 @@ extension LiveWorkoutScreen {
 
     func finish() {
         if let result = log.finish(workout) {
+            WorkoutActivity.end(workoutID: workout.id)
             onFinished(result)
         } else {
             confirmingDiscard = true
@@ -57,6 +58,7 @@ extension LiveWorkoutScreen {
     }
 
     func discard() {
+        WorkoutActivity.end(workoutID: workout.id)
         log.discard(workout)
         onDiscarded()
     }

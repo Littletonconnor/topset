@@ -1,0 +1,84 @@
+import Contracts
+import Foundation
+import HealthKit
+import Store
+
+/// Reads one value per metric per day from Apple Health: the day's average
+/// HRV and resting heart rate, the latest bodyweight, and each night's sleep.
+/// A metric the lifter declined to share reads as empty, because HealthKit
+/// never says which types were refused.
+struct HealthReader {
+    let store: HKHealthStore
+    let calendar: Calendar
+
+    /// Every metric for the `days` days up to and including `now`'s day.
+    func read(days: Int, now: Date = .now) async -> [MetricRecord] {
+        let start = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -(days - 1), to: now) ?? now)
+        let span = DateInterval(start: start, end: max(now, start))
+        async let hrv = averages(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), as: .hrvMs, in: span)
+        async let resting = averages(
+            .restingHeartRate, unit: .count().unitDivided(by: .minute()), as: .restingHrBpm, in: span)
+        async let weight = latest(.bodyMass, unit: .pound(), as: .bodyweightLb, in: span)
+        async let sleep = sleep(from: start.addingTimeInterval(-12 * 3600), to: now)
+        return await hrv + resting + weight + sleep
+    }
+
+    private func averages(
+        _ identifier: HKQuantityTypeIdentifier, unit: HKUnit, as kind: MetricKind, in span: DateInterval
+    ) async -> [MetricRecord] {
+        await daily(identifier, options: .discreteAverage, in: span) { statistics in
+            statistics.averageQuantity().map { (kind, $0.doubleValue(for: unit), statistics.endDate) }
+        }
+    }
+
+    private func latest(
+        _ identifier: HKQuantityTypeIdentifier, unit: HKUnit, as kind: MetricKind, in span: DateInterval
+    ) async -> [MetricRecord] {
+        await daily(identifier, options: .mostRecent, in: span) { statistics in
+            guard let quantity = statistics.mostRecentQuantity() else { return nil }
+            let measured = statistics.mostRecentQuantityDateInterval()?.end ?? statistics.endDate
+            return (kind, (quantity.doubleValue(for: unit) * 10).rounded() / 10, measured)
+        }
+    }
+
+    /// One statistics bucket per calendar day, each turned into a record.
+    private func daily(
+        _ identifier: HKQuantityTypeIdentifier,
+        options: HKStatisticsOptions,
+        in span: DateInterval,
+        value: (HKStatistics) -> (MetricKind, Double, Date)?
+    ) async -> [MetricRecord] {
+        let samples = HKSamplePredicate.quantitySample(
+            type: HKQuantityType(identifier),
+            predicate: HKQuery.predicateForSamples(withStart: span.start, end: span.end))
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
+        guard let collection = try? await query.result(for: store) else { return [] }
+        return collection.statistics().compactMap { statistics in
+            guard let (kind, number, measured) = value(statistics) else { return nil }
+            let day = LocalDate.string(for: statistics.startDate, calendar: calendar)
+            return MetricRecord(type: kind, value: number, measuredAt: measured, localDate: day)
+        }
+    }
+
+    private func sleep(from start: Date, to end: Date) async -> [MetricRecord] {
+        let query = HKSampleQueryDescriptor(
+            predicates: [
+                .categorySample(
+                    type: HKCategoryType(.sleepAnalysis),
+                    predicate: HKQuery.predicateForSamples(withStart: start, end: end))
+            ],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        guard let samples = try? await query.result(for: store) else { return [] }
+        let asleep = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
+        let intervals = samples.filter { asleep.contains($0.value) }.map {
+            DateInterval(start: $0.startDate, end: $0.endDate)
+        }
+        let wakeTimes = Dictionary(grouping: intervals) { SleepNights.wakeDay(of: $0, calendar: calendar) }
+        return SleepNights.minutes(asleep: intervals, calendar: calendar).map { day, minutes in
+            let woke = wakeTimes[day]?.map(\.end).max() ?? end
+            return MetricRecord(type: .sleepMin, value: minutes, measuredAt: woke, localDate: day)
+        }
+    }
+}

@@ -48,22 +48,32 @@ xcodebuild archive -quiet \
   CURRENT_PROJECT_VERSION="$build_number" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
-# Export reads the app's identity from its existing signature. An ad hoc
-# signature with the App ID and team gives it one without any certificate;
-# export then replaces it with the real distribution signature.
+# Export reads each bundle's identity from its existing signature. An ad hoc
+# signature with the App ID, team and capabilities gives it one without any
+# certificate; export then replaces it with the real distribution signature
+# and a profile carrying the same capabilities. The widget extension is
+# signed first, because the app's signature covers it.
 app="$archive/Products/Applications/Topset.app"
-cat >"$out/adhoc.entitlements" <<EOF
+group="group.$bundle_id"
+adhoc_sign() { # <bundle> <bundle id> <extra entitlements>
+  cat >"$out/adhoc.entitlements" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>application-identifier</key><string>$APPLE_TEAM_ID.$bundle_id</string>
+  <key>application-identifier</key><string>$APPLE_TEAM_ID.$2</string>
   <key>com.apple.developer.team-identifier</key><string>$APPLE_TEAM_ID</string>
   <key>get-task-allow</key><false/>
+  <key>com.apple.security.application-groups</key><array><string>$group</string></array>
+  $3
 </dict>
 </plist>
 EOF
-codesign --force --sign - --entitlements "$out/adhoc.entitlements" --generate-entitlement-der "$app"
+  codesign --force --sign - --entitlements "$out/adhoc.entitlements" --generate-entitlement-der "$1"
+}
+adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" ""
+adhoc_sign "$app" "$bundle_id" \
+  "<key>com.apple.developer.healthkit</key><true/><key>com.apple.developer.healthkit.access</key><array/>"
 
 # destination=upload sends the signed build straight to App Store Connect,
 # where it appears in TestFlight once Apple finishes processing it.

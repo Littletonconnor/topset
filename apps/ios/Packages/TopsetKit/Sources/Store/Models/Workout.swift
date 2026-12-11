@@ -31,6 +31,9 @@ public final class Workout {
     public var rev: Int
     public var createdAt: Date
     public var updatedAt: Date
+    /// The workout's id in Apple Health once it has been written there, so it
+    /// is written once.
+    public var healthWorkoutID: String?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout)
     public var exercises: [WorkoutExercise] = []
 

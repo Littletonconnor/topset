@@ -1,5 +1,7 @@
+import Activities
 import Contracts
 import DesignSystem
+import Health
 import History
 import Home
 import Logging
@@ -18,17 +20,18 @@ struct AppTabs: View {
     let athlete: Athlete
     let version: String
     let sync: SyncService
+    let health: HealthService
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selection: AppTab = .home
-    @State private var workout: Workout?
-    @State private var sheet: AppSheet?
+    @State var selection: AppTab = .home
+    @State var workout: Workout?
+    @State var sheet: AppSheet?
 
     var body: some View {
         TabView(selection: $selection) {
             Tab(AppTab.home.title, systemImage: AppTab.home.symbol, value: .home) {
-                HomeScreen(onRoute: open)
+                HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: open)
             }
             Tab(AppTab.programs.title, systemImage: AppTab.programs.symbol, value: .programs) {
                 ProgramsScreen(onRoute: open)
@@ -63,10 +66,21 @@ struct AppTabs: View {
         .onAppear {
             // A workout left running when the app was closed opens again.
             workout = WorkoutLog(context: context).activeWorkout()
+            if workout == nil { WorkoutActivity.end() }
             sync.schedule()
+            writeWidgets()
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { sync.schedule(after: .zero) }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            switch phase {
+            case .active: Task { await refreshHealth() }
+            case .background:
+                writeWidgets()
+                sync.schedule(after: .zero)
+            default: break
+            }
+        }
+        .onOpenURL { url in
+            if let link = DeepLink(url: url) { open(link) }
         }
     }
 
@@ -79,6 +93,7 @@ struct AppTabs: View {
         case .startDay(let day): workout = log.start(day, for: athlete)
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
+        case .connectHealth: connectHealth()
         }
     }
 
@@ -99,6 +114,7 @@ struct AppTabs: View {
     private func close() {
         workout = nil
         sync.schedule()
+        afterWorkout()
     }
 }
 

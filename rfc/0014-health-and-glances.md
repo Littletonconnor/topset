@@ -1,6 +1,6 @@
 # RFC 0014: Apple Health, the Live Activity and widgets
 
-Status: Proposed.
+Status: Accepted (11 Dec 2026).
 
 ## Summary
 

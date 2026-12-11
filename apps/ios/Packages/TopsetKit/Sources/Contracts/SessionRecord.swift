@@ -56,6 +56,8 @@ public struct SessionRecord: Codable, Hashable, Sendable {
     public var source: Source
     public var bodyweightLb: Double?
     public var note: String?
+    /// The workout's id in Apple Health, once Topset has written it there.
+    public var healthWorkoutId: String?
     public var exercises: [SessionExerciseRecord]
 
     public init(

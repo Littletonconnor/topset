@@ -137,4 +137,16 @@ struct TopsetAPITests {
             try await api.acceptProposal(ProposalID())
         }
     }
+
+    @Test("sends Health metrics as one batch")
+    func savesMetrics() async throws {
+        let transport = StubTransport(status: 204)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let metric = MetricRecord(type: .hrvMs, value: 48, measuredAt: .now, localDate: "2026-12-11")
+        try await api.saveMetrics(MetricBatchRecord(metrics: [metric]))
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path() == "/v1/metrics")
+        #expect(request.httpBody.map { String(decoding: $0, as: UTF8.self).contains("hrv_ms:2026-12-11") } == true)
+    }
 }

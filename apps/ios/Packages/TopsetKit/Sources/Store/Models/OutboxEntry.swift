@@ -12,6 +12,8 @@ public final class OutboxEntry {
         case deleteSession = "delete_session"
         case acceptProposal = "accept_proposal"
         case rejectProposal = "reject_proposal"
+        /// Every Health day not yet sent; one entry, whatever the number of days.
+        case putMetrics = "put_metrics"
     }
 
     /// "<kind>:<record id>", so a record has at most one entry.

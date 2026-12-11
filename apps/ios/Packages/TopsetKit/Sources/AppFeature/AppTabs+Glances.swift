@@ -1,0 +1,42 @@
+import Activities
+import Foundation
+import Home
+import Store
+
+/// Everything outside the app's own screens: Apple Health, the widgets'
+/// snapshot and links from widgets and the Live Activity.
+extension AppTabs {
+    /// Reads recent days from Apple Health, then sends any that changed.
+    func refreshHealth() async {
+        if await health.refresh() > 0 { sync.schedule() }
+    }
+
+    /// Shows Health's permission sheet from the readiness card, then reads.
+    func connectHealth() {
+        Task {
+            if await health.requestAccess() > 0 { sync.schedule() }
+        }
+    }
+
+    /// After a workout closes: save it to Health and redraw the widgets, a
+    /// frame later so closing the workout is never held up.
+    func afterWorkout() {
+        Task {
+            await Task.yield()
+            writeWidgets()
+            await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
+        }
+    }
+
+    /// Writes what the widgets show; skipped when nothing changed.
+    func writeWidgets() {
+        WidgetSnapshotStore.write(WidgetSnapshotBuilder.snapshot(in: context))
+    }
+
+    func open(_ link: DeepLink) {
+        switch link {
+        case .workout: workout = WorkoutLog(context: context).activeWorkout()
+        case .exercise(let id): sheet = .exercise(id)
+        }
+    }
+}

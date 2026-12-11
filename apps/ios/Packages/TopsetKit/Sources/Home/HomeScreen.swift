@@ -18,6 +18,8 @@ public enum HomeRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
+    /// Apple Health's permission sheet, for readiness.
+    case connectHealth
 }
 
 /// The Home tab: this week at a glance, the workout to resume or start, and
@@ -25,6 +27,7 @@ public enum HomeRoute: Equatable, Sendable {
 public struct HomeScreen: View {
     private let onRoute: (HomeRoute) -> Void
     private let now: Date
+    private let offersHealth: Bool
 
     @Query private var athletes: [Athlete]
     @Query private var running: [Workout]
@@ -32,13 +35,18 @@ public struct HomeScreen: View {
     @Query(ExerciseStatsQuery.recent(limit: 6)) private var lifts: [ExerciseStats]
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    @Query private var healthDays: [BodyMetric]
 
-    public init(now: Date = .now, onRoute: @escaping (HomeRoute) -> Void) {
+    /// - Parameter offersHealth: true while Apple Health has not been asked
+    ///   for, so the readiness card offers to connect it.
+    public init(now: Date = .now, offersHealth: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
+        self.offersHealth = offersHealth
         self.onRoute = onRoute
         _athletes = Query(FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)]))
         _running = Query(WorkoutQuery.inProgress())
         _thisWeek = Query(WorkoutQuery.completed(in: WeekDays(containing: now).interval))
+        _healthDays = Query(MetricQuery.readinessDays(endingOn: now))
     }
 
     public var body: some View {
@@ -48,6 +56,11 @@ public struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: Space.s6) {
                     header
                     WeekStrip(days: week.days)
+                    if let readiness = MetricQuery.readiness(from: healthDays, on: now) {
+                        ReadinessCard(result: readiness)
+                    } else if offersHealth {
+                        HealthPromptCard { onRoute(.connectHealth) }
+                    }
                     if let workout = running.first {
                         ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
                     } else if let today {

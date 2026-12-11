@@ -66,7 +66,8 @@ From the bottom up:
 - **`Store`**: the on-device database (SwiftData models, generated), the queries screens read, the outbox of changes waiting to be sent, and sync. The only target that imports `APIClient`. Imports `Contracts`, `Training` and `APIClient`.
 - **`Activities`**: the Live Activity's data, shared between the app and its widget extension, which are separate programs on the phone. Imports `Contracts`.
 - **Feature targets** (`Home`, `Logging`, `Programs`, `History`, `Proposals`, `Settings`, `Onboarding`): screens and their state. May import `Store`, `DesignSystem`, `Training`, `Contracts` and `Activities`. Never another feature. A feature that needs to open another feature's screen emits a navigation value, and `AppFeature` decides what it opens.
-- **`AppFeature`**: tabs, navigation, deep links and the list of every screen. Imports the features.
+- **`Health`** and **`Widgets`** ([RFC 0014](0014-health-and-glances.md)): Apple Health reads and writes, imported only by `AppFeature`; and the widget and Live Activity views, imported only by the widget extension. `Health` imports `Store`, `Training` and `Contracts`; `Widgets` imports `Activities`, `DesignSystem` and `Contracts`.
+- **`AppFeature`**: tabs, navigation, deep links and the list of every screen. Imports the features and `Health`.
 - **Entry points**: the app target and the widget extension in the Xcode project. They contain only the `@main` type and assets, and import `AppFeature` or the targets a widget needs.
 
 `Contracts` and `Training` are kept free of Apple-only frameworks on purpose: they are the targets a cloud agent on Linux can build and test, so the more logic lives there, the more of a Swift change is proven without a Mac.
