@@ -1,6 +1,6 @@
 # RFC 0013: The progress report as an MCP App
 
-Status: Proposed.
+Status: Accepted (11 Dec 2026).
 
 ## Summary
 
