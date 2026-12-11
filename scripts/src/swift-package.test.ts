@@ -19,6 +19,14 @@ test("reads targets, test targets and their dependencies, across lines", () => {
   ]);
 });
 
+test("keeps target dependencies and skips products from other packages", () => {
+  const manifest = `.target(name: "Store", dependencies: ["Contracts", .target(name: "APIClient"),
+    .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")])`;
+  expect(parsePackageSwift(manifest)).toEqual([
+    { name: "Store", dependencies: ["Contracts", "APIClient"], test: false },
+  ]);
+});
+
 test("reads every kind of target, so none escapes the layer check", () => {
   const manifest = `
     .executableTarget(name: "Tool", dependencies: ["APIClient"]),
