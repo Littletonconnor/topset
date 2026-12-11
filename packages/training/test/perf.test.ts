@@ -5,6 +5,8 @@ import { setE1rm } from "../src/e1rm.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import { readiness } from "../src/readiness.ts";
 import type { MetricInput } from "../src/readiness.ts";
+import { trainingSummary } from "../src/summary.ts";
+import type { SummaryInput } from "../src/summary.ts";
 import type { ExerciseInput, SessionInput } from "../src/types.ts";
 import { indexCatalog, weeklyVolume } from "../src/volume.ts";
 import { addDays } from "../src/weeks.ts";
@@ -27,6 +29,54 @@ const exercises = (
   }
 ).exercises;
 const catalog = indexCatalog(exercises);
+
+function yearOfSessions(): SessionInput[] {
+  const ids = exercises.filter((e) => e.tracking === "weight_reps").map((e) => e.id);
+  return Array.from({ length: 208 }, (_, i) => ({
+    local_date: addDays("2026-01-05", Math.floor(i * 1.75)),
+    status: "completed",
+    day_key: `day-${i % 4}`,
+    exercises: Array.from({ length: 6 }, (_unused, j) => ({
+      exercise_id: ids[(i * 6 + j) % 40] ?? "barbell-bench-press",
+      sets: Array.from(
+        { length: 3 },
+        (_s, k) => ({ type: "working", load_lb: 135 + (i % 9) * 5, reps: 10 - k, rpe: 8 }) as const,
+      ),
+    })),
+  }));
+}
+
+function hourlyHrv(from = "2026-01-01"): MetricInput[] {
+  const metrics: MetricInput[] = [];
+  for (let d = 0; d < 365; d += 1) {
+    for (let h = 0; h < 24; h += 1) {
+      metrics.push({ type: "hrv_ms", value: 50 + ((d * 7 + h) % 13), local_date: addDays(from, d) });
+    }
+  }
+  return metrics;
+}
+
+/** A period of the generated year, with four planned days a week and, for a block, its health data. */
+function reportInput(period: { from: string; to: string }, block: SummaryInput["block"]): SummaryInput {
+  const planned = Array.from({ length: 52 * 4 }, (_, i) => ({
+    local_date: addDays("2026-01-05", 7 * Math.floor(i / 4) + ([0, 2, 3, 5][i % 4] ?? 0)),
+    day_key: `day-${i % 4}`,
+    name: `Day ${(i % 4) + 1}`,
+    sets_planned: 18,
+  }));
+  return {
+    today: "2026-12-28",
+    period: { label: "Period", ...period },
+    compare: { label: "Prior", from: addDays(period.from, -7), to: addDays(period.from, -1), vs: "prior week" },
+    sessions: yearOfSessions(),
+    catalog,
+    planned,
+    block,
+    metrics: block === null ? null : hourlyHrv(),
+    volume_by: "group",
+    series: true,
+  };
+}
 
 describe("budgets", () => {
   test("log a set: e1RM for one set ≤ 0.05 ms (the whole log-set path is budgeted 1 ms)", () => {
@@ -68,13 +118,19 @@ describe("budgets", () => {
     expect(medianMs(() => weeklyVolume(sessions, catalog), 20)).toBeLessThan(10);
   });
 
+  test("a weekly check-in with series over a year of history (208 sessions) ≤ 10 ms", () => {
+    const input = reportInput({ from: "2026-12-21", to: "2026-12-27" }, null);
+    expect(medianMs(() => trainingSummary(input), 20)).toBeLessThan(10);
+  });
+
+  test("a 12-week block review with series and a year of hourly HRV ≤ 25 ms", () => {
+    const block = { start: "2026-10-05", weeks: 12, deload_weeks: [6, 12] };
+    const input = reportInput({ from: "2026-10-05", to: "2026-12-27" }, block);
+    expect(medianMs(() => trainingSummary(input), 10)).toBeLessThan(25);
+  });
+
   test("readiness from a year of hourly HRV samples ≤ 5 ms", () => {
-    const metrics: MetricInput[] = [];
-    for (let d = 0; d < 365; d += 1) {
-      for (let h = 0; h < 24; h += 1) {
-        metrics.push({ type: "hrv_ms", value: 50 + ((d * 7 + h) % 13), local_date: addDays("2025-12-02", d) });
-      }
-    }
+    const metrics = hourlyHrv("2025-12-02");
     expect(medianMs(() => readiness(metrics, "2026-12-01"), 20)).toBeLessThan(5);
   });
 });

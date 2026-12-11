@@ -6,16 +6,26 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 
 ## What's in it
 
-| File               | Does                                                                                          |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `src/e1rm.ts`      | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
-| `src/sets.ts`      | Hard sets, tonnage, top set                                                                   |
-| `src/volume.ts`    | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
-| `src/muscles.ts`   | The catalog's 25 muscles and the 9 groups they roll up into                                   |
-| `src/loads.ts`     | Snap a suggested load to what the gym can load; the "next weight up" step                     |
-| `src/readiness.ts` | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
-| `src/progression/` | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
-| `src/weeks.ts`     | Monday-start calendar weeks on local dates                                                    |
+| File                  | Does                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `src/e1rm.ts`         | Estimated 1RM for a set, the best set in a session, and the inverse (load for reps at an RPE) |
+| `src/sets.ts`         | Hard sets, tonnage, top set                                                                   |
+| `src/volume.ts`       | Per-exercise and per-week volume: hard sets per muscle, per muscle group, per exercise        |
+| `src/muscles.ts`      | The catalog's 25 muscles and the 9 groups they roll up into                                   |
+| `src/loads.ts`        | Snap a suggested load to what the gym can load; the "next weight up" step                     |
+| `src/readiness.ts`    | Daily readiness (green, yellow, red) from HRV, resting HR and sleep                           |
+| `src/progression/`    | `nextTarget`: double progression, fixed, and "AI adjusts" with its fallback                   |
+| `src/weeks.ts`        | Monday-start calendar weeks on local dates                                                    |
+| `src/summary.ts`      | Everything a progress report or `get_training_summary` needs for a period, in one call        |
+| `src/exposures.ts`    | One pass over the history: each lift's sessions with best e1RM, top set, tonnage and PRs      |
+| `src/prs.ts`          | e1RM, load, rep and volume PRs                                                                |
+| `src/trend.ts`        | e1RM trend: lb a week, up, flat or down                                                       |
+| `src/flags.ts`        | Stall and RPE drift                                                                           |
+| `src/adherence.ts`    | Sessions and sets done against the plan                                                       |
+| `src/periods.ts`      | "last_week", "this_block" and the rest as dates, and what each is compared with               |
+| `src/periodVolume.ts` | Hard sets a week per group against typical target bands                                       |
+| `src/recovery.ts`     | Readiness for each day of a period                                                            |
+| `src/block.ts`        | A block review's sets by week                                                                 |
 
 ## The formulas, in plain words
 
@@ -79,6 +89,19 @@ Runs when a workout finishes and answers "what do I lift next time?" for each ex
 **Percent-of-e1RM and RPE targets** follow your latest e1RM instead. First-time slots start at the planned load, or from your e1RM, or ask you to pick a weight for the top of the range at the target RPE.
 
 Every result has a `because` line in the house voice, 80 characters max: "Hit 8, 8, 8. Adding 5 lb."
+
+### Progress reports (trainingSummary)
+
+The server computes every number in a weekly check-in or block review; the AI only writes the words. `trainingSummary` takes the whole history (PRs are judged against all of it), the period, what it's compared with, the plan and the block, and returns adherence, tonnage, lifts, hard sets, PRs, readiness and, with `series`, the weekly data the charts draw.
+
+- **Periods** are calendar weeks, Monday to Sunday. "Last week" inside a program reads "Week 2". Longer periods (a block, 28 days) report hard sets as a **weekly average**, so they read against the same weekly bands.
+- **PRs.** The first session of a lift sets its bests and is never a PR, and a tie is never a PR. e1RM PR: a higher e1RM than ever. Load PR: a heavier top set than ever. Rep PR: more reps than ever at that load or heavier. Volume PR: the most tonnage in a session, shown only when nothing else was a PR. Always in that order.
+- **Trend** is the least-squares slope of weekly best e1RM, worked as an exact fraction and rounded to a tenth half away from zero, so TypeScript and Swift agree. Under 1.0 lb a week either way is flat. No trend under 3 sessions.
+- **Stall** looks at the last 3 calendar weeks: 3+ sessions with an e1RM and no e1RM PR among them. **RPE drift**: the same load × reps in 3+ of those sessions, rated never easier and at least 1 RPE harder by the end. Each session counts its easiest rating of that load × reps, since later sets tire.
+- **Adherence.** A logged workout fulfils the planned day with the same `day_key` in the same calendar week, so moving Monday to Tuesday still counts. Sets count only in workouts that fulfilled a planned day, so an extra workout can't hide a missed one. A planned day is due once it has passed or once it's logged, so today's workout is never called missed. Percent rounds half up and stops at 100. With nothing planned, everything logged counts and there's no percent.
+- **Hard sets against targets.** Typical weekly ranges for building muscle (chest 10–14, back 10–16, shoulders, quads and arms 8–14, the rest 6–12), not the lifter's own; the caveats say so. Status uses validate_program's words: low, low_edge (within 1 set of the bottom), ok, high_edge, high.
+- **Block change** is e1RM from the first week a lift has one to the last, leaving deload weeks out so a block that ends on a deload isn't read as a loss. A lift added later says which week it starts.
+- **Lifts** come ranked: PRs first, then stalls and drift, then most hard sets. The caller shows the first few.
 
 ## Commands
 

@@ -19,6 +19,6 @@ Pure training math for Topset. Read README.md for what each formula does and why
 
 ## Where things live
 
-- `src/` one file per measure; `src/progression/` for nextTarget.
-- `fixtures/` shared JSON cases (e1rm, hard-sets, volume, loads, progression, readiness).
+- `src/` one file per measure; `src/progression/` for nextTarget; `src/summary.ts` composes the progress-report figures.
+- `fixtures/` shared JSON cases (e1rm, hard-sets, volume, loads, progression, readiness, prs, trend, flags, adherence, periods, recovery, summary).
 - `test/` fixture runner, invariant tests, perf budgets. Tests read `../catalog/exercises.json`.

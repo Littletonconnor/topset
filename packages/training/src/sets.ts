@@ -4,7 +4,8 @@ import type { ExerciseInput, SetInput } from "./types.ts";
 /** RPE 7 is about three reps from failure, the usual line for a set that builds muscle. */
 export const HARD_SET_MIN_RPE = 7;
 
-function didWork(set: SetInput): boolean {
+/** A set with reps, or a timed set with time on it. 0-rep attempts did no work. */
+export function didWork(set: Pick<SetInput, "reps" | "duration_s">): boolean {
   if (set.reps !== null) {
     return set.reps > 0;
   }
