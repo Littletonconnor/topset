@@ -1,0 +1,74 @@
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+import Training
+
+/// Setup's gym step: where they train, what it has, and what it can load, so
+/// exercises, plate math and suggested weights match the room they are in.
+struct YourGymScreen: View {
+    let athlete: Athlete
+    let onDone: () -> Void
+
+    @Environment(\.modelContext) private var context
+    @State private var form: YourGymForm
+
+    init(athlete: Athlete, onDone: @escaping () -> Void) {
+        self.athlete = athlete
+        self.onDone = onDone
+        _form = State(initialValue: YourGymForm(gym: athlete.defaultGym))
+    }
+
+    var body: some View {
+        SetupScaffold(
+            title: "Your gym",
+            subtitle: "So exercises, plate math and suggested weights match what you can load.",
+            primary: "Continue",
+            footnote: "Everything in Topset is in pounds. Suggested weights round to what you can actually load.",
+            onSkip: onDone,
+            onPrimary: save
+        ) {
+            Section("Where do you train?") {
+                Picker("Where do you train?", selection: $form.place) {
+                    ForEach(YourGymForm.Place.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            Section("What you have") {
+                ForEach(GymEquipment.allCases, id: \.self) { item in
+                    Toggle(item.title, isOn: form.binding(for: item, in: $form))
+                }
+            }
+            Section {
+                Picker("Bar", selection: $form.barLb) {
+                    ForEach(YourGymForm.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+                }
+                ToggleStrip(
+                    items: YourGymForm.plates, selected: form.plates,
+                    letter: { poundsText($0) }, name: { "\(poundsText($0)) pound plates" }
+                ) { form.plates = $0 }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                Stepper(value: $form.dumbbellMaxLb, in: 10...200, step: 5) {
+                    LabeledContent("Heaviest dumbbell", value: "\(poundsText(form.dumbbellMaxLb)) lb")
+                }
+            } header: {
+                Text("Weights")
+            } footer: {
+                Text("Plates are the pairs you own. Leave everything as it is for a typical commercial gym.")
+            }
+        }
+        .onChange(of: form.place) { _, place in form.apply(place) }
+    }
+
+    private func save() {
+        let profile = Profile(context: context)
+        profile.setGyms(commercial: form.place != .home, home: form.place != .commercial, for: athlete)
+        form.write(to: profile.defaultGym(of: athlete))
+        profile.save()
+        onDone()
+    }
+}

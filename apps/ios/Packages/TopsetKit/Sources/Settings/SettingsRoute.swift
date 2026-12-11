@@ -1,0 +1,11 @@
+/// What Settings asks `AppFeature` to do: open a screen another feature owns,
+/// or delete the account.
+public enum SettingsRoute: Hashable, Sendable {
+    /// Connect your AI: choose an app, steps, connected.
+    case connectAI
+    /// Every change from you or your AI, with Undo.
+    case changeLog
+    /// Delete the account and everything on this phone, once confirmed. The
+    /// tabs close first so no screen reads a deleted row.
+    case deleteAccount
+}

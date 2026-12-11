@@ -53,7 +53,7 @@ struct LiveWorkoutScreen: View {
         .sensoryFeedback(.success, trigger: logTick)
         .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
         .task(id: workout.restEndsAt) { await waitForRestToEnd() }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
@@ -61,6 +61,7 @@ struct LiveWorkoutScreen: View {
         ExerciseSection(
             entry: entry,
             current: progress.current,
+            showsLastTime: athlete?.preferences?.showLastTime ?? true,
             onCheck: { toggle($0, via: .row) },
             onEdit: { sheet = .edit($0) },
             onSetOptions: { sheet = .setOptions($0) },
