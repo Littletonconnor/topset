@@ -126,7 +126,8 @@ public struct WorkoutLog {
         if warmup {
             let first = sets.first { $0.type != .warmup }
             let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
-            let load = first?.loadLb.map { Loads.snap($0 * 0.6, loadingType: loading, mode: .down) }
+            let gym = Profile(context: context).current()?.defaultGym?.input ?? .standard
+            let load = first?.loadLb.map { Loads.snap($0 * 0.6, loadingType: loading, gym: gym, mode: .down) }
             for set in sets where set.type != .warmup { set.position += 1 }
             let position = (sets.filter { $0.type == .warmup }.map(\.position).max() ?? 0) + 1
             insertSet(WorkoutSet(position: position, row: .init(type: .warmup, loadLb: load, reps: 5)), into: exercise)

@@ -9,12 +9,6 @@ import Training
 /// New program: build it yourself in three steps (basics, your week, review),
 /// or ask your AI. Nothing is saved until the last step.
 struct NewProgramSheet: View {
-    enum Start: String, Identifiable {
-        case build
-        case ask
-        var id: String { rawValue }
-    }
-
     /// The builder's steps after Basics.
     enum Step: Hashable {
         case week
@@ -22,7 +16,7 @@ struct NewProgramSheet: View {
         case review
     }
 
-    let start: Start
+    let start: ProgramStart
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -66,11 +60,15 @@ struct NewProgramSheet: View {
         .onAppear {
             guard draft == nil else { return }
             let athlete = athletes.first
-            draft = PlanDraft.blank(
+            let blank = PlanDraft.blank(
                 goal: athlete?.goal ?? .general,
                 experience: athlete?.experience ?? .intermediate,
                 startingLoad: { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
             )
+            // Start from the lifter's own week and rule, when setup or Settings has them.
+            if let days = athlete?.trainingDays, !days.isEmpty { blank.setWeekdays(days) }
+            if let preferences = athlete?.preferences { blank.plan.progression = preferences.planProgression }
+            draft = blank
         }
         .interactiveDismissDisabled(start == .build)
     }

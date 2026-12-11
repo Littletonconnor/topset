@@ -2,22 +2,29 @@ import Store
 import Training
 
 /// How long to rest after a set: the lifter's setting for compound or
-/// isolation work. Warm-ups get a short breather instead.
+/// accessory work. Warm-ups get a short breather instead, and no timer starts
+/// when the lifter turned that off.
 enum RestPolicy {
     static let warmupSeconds = 60
 
     static func seconds(after set: WorkoutSet, athlete: Athlete?) -> Int {
+        let preferences = athlete?.preferences
+        guard preferences?.restAutostart ?? true else { return 0 }
         if set.type == .warmup { return warmupSeconds }
         let mechanic = set.exercise.flatMap { Catalog.exercise($0.exerciseID)?.mechanic }
         switch mechanic {
-        case .isolation: return athlete?.restIsolationSeconds ?? 90
-        case .compound, nil: return athlete?.restCompoundSeconds ?? 150
+        case .isolation: return preferences?.restAccessorySeconds ?? 90
+        case .compound, nil: return preferences?.restCompoundSeconds ?? 150
         }
     }
 
-    /// True when the RPE strip should ask about this set: working sets only,
-    /// and only when the lifter wants to be asked.
+    /// True when the RPE strip should ask about this set. Never on warm-ups;
+    /// working sets by default; drop and failure sets too when asked every set.
     static func asksForRPE(after set: WorkoutSet, athlete: Athlete?) -> Bool {
-        set.type != .warmup && (athlete?.rpePrompt ?? .working) == .working
+        switch athlete?.preferences?.rpePrompt ?? .working {
+        case .never: false
+        case .working: set.type == .working
+        case .every: set.type != .warmup
+        }
     }
 }

@@ -29,9 +29,10 @@ public enum WorkoutActivity {
     }
 
     /// Starts the activity for a running workout, or brings it up to date.
-    /// Ends any activity left over from another workout.
-    public static func sync(_ workout: Workout) {
-        guard workout.status == .inProgress else {
+    /// Ends any activity left over from another workout, and this one when
+    /// the lifter turned Live Activities off in Settings.
+    public static func sync(_ workout: Workout, enabled: Bool = true) {
+        guard enabled, workout.status == .inProgress else {
             end(workoutID: workout.id)
             return
         }
@@ -74,12 +75,15 @@ public enum WorkoutActivity {
             guard let workout = workoutLog.activeWorkout(), let set = WorkoutProgress(workout).current else { return }
             let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
             workoutLog.log(set, via: .liveActivity, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
+            RestNotification.follow(restEndsAt: workout.restEndsAt, exercise: set.exercise?.name, athlete: athlete)
             sync(workout)
         }
         actions.addRest = { seconds in
             let workoutLog = WorkoutLog(context: container.mainContext)
             guard let workout = workoutLog.activeWorkout() else { return }
             workoutLog.adjustRest(of: workout, by: seconds)
+            let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
+            RestNotification.follow(restEndsAt: workout.restEndsAt, exercise: nil, athlete: athlete)
             sync(workout)
         }
     }

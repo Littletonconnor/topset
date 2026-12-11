@@ -8,7 +8,7 @@ import Training
 /// Who changed what, and when: versions from you and your AI, decisions on
 /// drafts, drafts still waiting, and logged workouts. Undo restores the
 /// version before by writing a new one.
-struct ChangeLogScreen: View {
+public struct ChangeLogScreen: View {
     @Environment(\.modelContext) private var context
     @Query(ProgramQuery.changes()) private var changes: [ChangeEntry]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
@@ -18,7 +18,9 @@ struct ChangeLogScreen: View {
     /// The log by day, built when the queries change rather than on each render.
     @State private var days: [LogDay]?
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         List {
             Section {
                 EmptyView()

@@ -8,6 +8,9 @@ import Training
 struct SetEditorSheet: View {
     let set: WorkoutSet
     let label: String
+    /// The gym the plate hint and steps use.
+    let gym: GymInput
+    let steps: LoadSteps
     let onDone: (Double?, Int?) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -16,9 +19,17 @@ struct SetEditorSheet: View {
     private let loading: LoadingType
     private let loadsWeight: Bool
 
-    init(set: WorkoutSet, label: String, onDone: @escaping (Double?, Int?) -> Void) {
+    init(
+        set: WorkoutSet,
+        label: String,
+        gym: GymInput = .standard,
+        steps: LoadSteps = .standard,
+        onDone: @escaping (Double?, Int?) -> Void
+    ) {
         self.set = set
         self.label = label
+        self.gym = gym
+        self.steps = steps
         self.onDone = onDone
         let exercise = set.exercise.flatMap { Catalog.exercise($0.exerciseID) }
         loading = exercise?.loadingType ?? .barbell
@@ -34,10 +45,10 @@ struct SetEditorSheet: View {
                     ValueStepper(
                         label: loading == .bodyweight ? "Added weight" : "Weight",
                         value: $load,
-                        step: Loads.step(for: loading),
+                        step: Loads.step(for: loading, steps: steps),
                         range: 0...2000,
                         unit: "lb",
-                        hint: loading == .barbell ? PlateMath.hint(loadLb: load) : nil,
+                        hint: loading == .barbell ? PlateMath.hint(loadLb: load, gym: gym) : nil,
                         format: poundsText
                     )
                 }

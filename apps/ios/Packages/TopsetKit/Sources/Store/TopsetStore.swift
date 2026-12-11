@@ -25,7 +25,8 @@ public enum TopsetSchemaV1: VersionedSchema {
     public static var models: [any PersistentModel.Type] {
         [
             Athlete.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, ExerciseStats.self, OutboxEntry.self,
-            Program.self, ProgramVersion.self, Proposal.self, ChangeEntry.self, BodyMetric.self,
+            Program.self, ProgramVersion.self, Proposal.self, ChangeEntry.self, Preferences.self, Gym.self,
+            AIConnection.self, BodyMetric.self,
         ]
     }
 }

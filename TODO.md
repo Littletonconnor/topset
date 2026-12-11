@@ -234,22 +234,23 @@ Reject reach the server so far.
       Groups for `app.topset.Topset`, register the App Group
       `group.app.topset.Topset`, and register `app.topset.Topset.Widgets`
       with the same App Group (RFC 0014). Signed builds need all three.
-- [ ] 🤖 Point the Health primer and Settings › Apple Health at
-      `HealthService.requestAccess()`, whichever of the two lands second.
 
-### Rest of onboarding
+### Profile and AI connections on the server
 
-- [ ] 🤖 Schedule, gym and progression steps.
-- [ ] 🤖 Health and notification primers.
-- [ ] 🤖 Connect your AI (steps, sign-in, done); ChatGPT, Cursor and Gemini
-      reuse Claude's three screens.
-- [ ] 🤖 After connecting, offer "Accept small tweaks automatically" once, off
-      by default.
-- [ ] 🤖 First program.
+Setup and Settings save on the phone only so far, like programs did.
 
-### Settings
-
-- [ ] 🤖 The settings screens from the canvas.
+- [ ] 🤖 Athlete, settings and gyms through the API, so your week, limits,
+      gym and progression rule reach your AI.
+- [ ] 🤖 `GET /v1/connections` and a push when an AI is approved, so Connect
+      your AI moves on by itself; per-connection auto-accept and health
+      sharing go to the server.
+- [ ] 🤖 Disconnect revokes on the server: `DELETE /v1/connections/{id}` sets
+      `revoked_at`, sent through the outbox after the local write. Ship it with
+      `GET /v1/connections`, because the phone only gets connection rows from
+      the server, so Disconnect can't be reached before then.
+- [ ] 🤖 A Home card offering "Connect your AI" when setup skipped it.
+- [ ] 🤖 AI draft, workout still running, new best and weekly summary
+      notifications, each with its switch in Settings › Notifications.
 
 ### Milestone 4 check
 
@@ -270,11 +271,14 @@ Reject reach the server so far.
 
 - [ ] 🤖 Import from Strong, Hevy and CSV.
 - [ ] 🤖 Undo an import.
+- [ ] 🤖 The Import step in setup, after Connect your AI, and Settings ›
+      Import history.
 
 ### Export
 
 - [ ] 🤖 Export everything as JSON.
 - [ ] 🤖 Export sets as CSV.
+- [ ] 🤖 Export in Settings › Your data.
 
 ### TestFlight
 
@@ -342,6 +346,20 @@ Reject reach the server so far.
 
 - [x] 🤖 Home Screen widgets: Today, This week, One lift.
 - [x] 🤖 Lock Screen and StandBy widgets.
+
+### Rest of onboarding
+
+- [x] 🤖 Schedule, gym and progression steps.
+- [x] 🤖 Health and notification primers.
+- [x] 🤖 Connect your AI (steps, sign-in, done); ChatGPT, Cursor and Gemini
+      reuse Claude's three screens.
+- [x] 🤖 After connecting, offer "Accept small tweaks automatically" once, off
+      by default.
+- [x] 🤖 First program.
+
+### Settings
+
+- [x] 🤖 The settings screens from the canvas.
 
 ### Swift formatting and lint
 

@@ -38,6 +38,7 @@ extension LiveWorkoutScreen {
             if rpeSet?.id == set.id { rpeSet = nil }
             return
         }
+        restExercise = set.exercise?.name
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
@@ -49,6 +50,7 @@ extension LiveWorkoutScreen {
     }
 
     func finish() {
+        RestNotification.cancel()
         if let result = log.finish(workout) {
             WorkoutActivity.end(workoutID: workout.id)
             onFinished(result)
@@ -59,6 +61,7 @@ extension LiveWorkoutScreen {
 
     func discard() {
         WorkoutActivity.end(workoutID: workout.id)
+        RestNotification.cancel()
         log.discard(workout)
         onDiscarded()
     }
@@ -77,7 +80,12 @@ extension LiveWorkoutScreen {
     func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
         case .edit(let set):
-            SetEditorSheet(set: set, label: label(of: set)) { load, reps in
+            SetEditorSheet(
+                set: set,
+                label: label(of: set),
+                gym: athlete?.defaultGym?.input ?? .standard,
+                steps: athlete?.preferences?.steps ?? .standard
+            ) { load, reps in
                 log.update(set, loadLb: load, reps: reps)
             }
         case .setOptions(let set):

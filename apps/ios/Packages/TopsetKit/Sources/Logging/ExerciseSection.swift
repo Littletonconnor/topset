@@ -7,6 +7,8 @@ import SwiftUI
 struct ExerciseSection: View {
     let entry: WorkoutProgress.Entry
     let current: WorkoutSet?
+    /// Show last time's sets under the name; a setting, on by default.
+    let showsLastTime: Bool
     let onCheck: (WorkoutSet) -> Void
     let onEdit: (WorkoutSet) -> Void
     let onSetOptions: (WorkoutSet) -> Void
@@ -56,7 +58,7 @@ struct ExerciseSection: View {
 
     private var subtitle: String {
         let plan = entry.exercise.planText
-        guard let last = entry.exercise.lastTime else { return plan }
+        guard showsLastTime, let last = entry.exercise.lastTime else { return plan }
         return "\(plan) · last \(last)"
     }
 

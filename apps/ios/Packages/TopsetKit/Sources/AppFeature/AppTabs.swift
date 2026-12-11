@@ -5,6 +5,7 @@ import Health
 import History
 import Home
 import Logging
+import Onboarding
 import Programs
 import Proposals
 import Settings
@@ -21,12 +22,17 @@ struct AppTabs: View {
     let version: String
     let sync: SyncService
     let health: HealthService
+    let permissions: SystemPermissions
+    /// Where onboarding's last step asked to go; opened once, then cleared.
+    @Binding var handoff: OnboardingResult?
+    let onDeleteAccount: () -> Void
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
     @State var selection: AppTab = .home
     @State var workout: Workout?
     @State var sheet: AppSheet?
+    @State private var programStart: ProgramStart?
 
     var body: some View {
         TabView(selection: $selection) {
@@ -34,13 +40,13 @@ struct AppTabs: View {
                 HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: open)
             }
             Tab(AppTab.programs.title, systemImage: AppTab.programs.symbol, value: .programs) {
-                ProgramsScreen(onRoute: open)
+                ProgramsScreen(newProgram: $programStart, onRoute: open)
             }
             Tab(AppTab.history.title, systemImage: AppTab.history.symbol, value: .history) {
                 HistoryScreen()
             }
             Tab(AppTab.you.title, systemImage: AppTab.you.symbol, value: .you) {
-                SettingsScreen(version: version, syncStatus: sync.status)
+                SettingsScreen(version: version, syncStatus: sync.status, permissions: permissions, onRoute: open)
             }
         }
         .sheet(item: $sheet) { sheet in
@@ -49,6 +55,17 @@ struct AppTabs: View {
                 ProposalReviewScreen(proposalID: id, onRoute: open)
             case .editProposal(let id):
                 ProposalEditorScreen(proposalID: id)
+            case .connectAI:
+                ConnectAIFlow()
+            case .changeLog:
+                NavigationStack {
+                    ChangeLogScreen()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { self.sheet = nil }
+                            }
+                        }
+                }
             case .exercise(let id):
                 NavigationStack {
                     ExerciseScreen(exerciseID: id)
@@ -68,6 +85,7 @@ struct AppTabs: View {
             workout = WorkoutLog(context: context).activeWorkout()
             if workout == nil { WorkoutActivity.end() }
             sync.schedule()
+            openHandoff()
             writeWidgets()
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -111,6 +129,30 @@ struct AppTabs: View {
         }
     }
 
+    func open(_ route: SettingsRoute) {
+        switch route {
+        case .connectAI: sheet = .connectAI
+        case .changeLog: sheet = .changeLog
+        case .deleteAccount: onDeleteAccount()
+        }
+    }
+
+    /// Opens what onboarding's last step picked: the builder or Ask your AI.
+    private func openHandoff() {
+        guard let handoff else { return }
+        self.handoff = nil
+        switch handoff {
+        case .buildProgram:
+            selection = .programs
+            programStart = .build
+        case .askAI:
+            selection = .programs
+            programStart = .ask
+        case .home:
+            break
+        }
+    }
+
     private func close() {
         workout = nil
         sync.schedule()
@@ -123,6 +165,8 @@ enum AppSheet: Identifiable, Hashable {
     case review(String)
     case editProposal(String)
     case exercise(String)
+    case connectAI
+    case changeLog
 
     var id: Self { self }
 }
