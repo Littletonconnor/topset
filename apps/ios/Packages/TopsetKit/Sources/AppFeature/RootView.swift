@@ -3,6 +3,7 @@ import Onboarding
 import Store
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 /// The app's root: onboarding until setup is finished, then the tabs. Setup
 /// reopens on its unfinished step after a quit, and from About › Show the
@@ -57,11 +58,15 @@ public struct RootView: View {
         .tint(Palette.accentText)
     }
 
-    /// Closes the tabs without animation, then deletes everything; Welcome opens.
+    /// Closes the tabs without animation, then deletes everything, scheduled
+    /// reminders and rest alerts included; Welcome opens.
     private func deleteAccount() {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) { deleting = true }
+        let notifications = UNUserNotificationCenter.current()
+        notifications.removeAllPendingNotificationRequests()
+        notifications.removeAllDeliveredNotifications()
         Task {
             await Task.yield()
             Profile(context: context).deleteEverything()
