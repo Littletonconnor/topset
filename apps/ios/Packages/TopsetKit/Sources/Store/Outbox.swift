@@ -24,6 +24,12 @@ enum Outbox {
         }
     }
 
+    /// Drops a change that has not been sent yet, as when it is undone offline.
+    static func cancel(_ kind: OutboxEntry.Kind, recordID: String, in context: ModelContext) {
+        let key = "\(kind.rawValue):\(recordID)"
+        try? context.delete(model: OutboxEntry.self, where: #Predicate { $0.key == key })
+    }
+
     /// How long to wait before retry number `attempts`: 5 s doubling, at most an hour.
     static func backoff(attempts: Int) -> TimeInterval {
         min(3600, 5 * pow(2, Double(max(0, attempts - 1))))

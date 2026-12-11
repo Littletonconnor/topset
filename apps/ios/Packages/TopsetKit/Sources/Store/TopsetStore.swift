@@ -15,14 +15,18 @@ public enum TopsetStore {
     }
 }
 
-/// The first shipped shape of the database. When a model changes, add V2
-/// beside it and a migration stage below, so data on testers' phones carries
-/// over instead of the app failing to open its store.
+/// The first shipped shape of the database. Nothing has reached a tester's
+/// phone yet, so models are still added here. Once a build ships, a change
+/// adds V2 beside it and a migration stage below, so data on testers' phones
+/// carries over instead of the app failing to open its store.
 public enum TopsetSchemaV1: VersionedSchema {
     public static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
     public static var models: [any PersistentModel.Type] {
-        [Athlete.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, ExerciseStats.self, OutboxEntry.self]
+        [
+            Athlete.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, ExerciseStats.self, OutboxEntry.self,
+            Program.self, ProgramVersion.self, Proposal.self, ChangeEntry.self,
+        ]
     }
 }
 

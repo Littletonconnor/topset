@@ -21,6 +21,25 @@ public enum Catalog {
         byID[id]
     }
 
+    /// The name to show for an exercise id, even one the catalog lacks.
+    public static func name(_ id: String) -> String {
+        exercise(id)?.name ?? id
+    }
+
+    /// Default rest in seconds for an exercise, from its mechanic.
+    public static func defaultRest(_ id: String, compound: Int = 150, isolation: Int = 90) -> Int {
+        exercise(id)?.mechanic == .isolation ? isolation : compound
+    }
+
+    /// Exercises that work the same main muscle, for Swap: same equipment first.
+    public static func alternatives(to id: String, limit: Int = 12) -> [CatalogExercise] {
+        guard let original = exercise(id), let muscle = original.primaryMuscles.first else { return [] }
+        let matches = all.filter { $0.id != id && $0.primaryMuscles.first == muscle }
+        let same = matches.filter { $0.loadingType == original.loadingType }
+        let other = matches.filter { $0.loadingType != original.loadingType }
+        return Array((same + other).prefix(limit))
+    }
+
     /// Reads the catalog now, on a background task, so the first search is instant.
     public static func warm() {
         Task.detached(priority: .utility) { _ = all.count }
