@@ -1,3 +1,4 @@
+import Contracts
 import Store
 import Testing
 import Training

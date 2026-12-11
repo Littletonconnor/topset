@@ -1,7 +1,9 @@
+import Contracts
 import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @MainActor
 @Suite("Profile")
