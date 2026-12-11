@@ -1,0 +1,180 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "Week 3: 1 of 2 sessions, 6 of 12 sets (50%). Barbell Bench Press PR, Barbell Row PR.",
+  "caveats": [
+    "Week 3 runs to 20 Dec; figures count only what's logged so far.",
+    "Targets are typical hypertrophy ranges, not the lifter's own."
+  ],
+  "next_cursor": null,
+  "period": {
+    "label": "Week 3",
+    "from": "2026-12-14",
+    "to": "2026-12-20"
+  },
+  "compare": {
+    "label": "Week 2",
+    "from": "2026-12-07",
+    "to": "2026-12-13"
+  },
+  "program": {
+    "id": "prg_01M8QEDC000000000000000001",
+    "name": "Upper/Lower Strength",
+    "week": 3,
+    "of": 12
+  },
+  "adherence": {
+    "sessions_done": 1,
+    "sessions_planned": 2,
+    "sets_done": 6,
+    "sets_planned": 12,
+    "pct": 50,
+    "display": "6 of 12 sets (50%)"
+  },
+  "lifts": [
+    {
+      "exercise": {
+        "id": "barbell-bench-press",
+        "name": "Barbell Bench Press"
+      },
+      "top_set": {
+        "load_lb": 215,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "215 × 8 @ 7.5",
+        "date": "2026-12-14",
+        "days_ago": 1
+      },
+      "e1rm": {
+        "value_lb": 290,
+        "change_lb": 6,
+        "vs": "prior week",
+        "display": "e1RM 290 (+6)"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      }
+    },
+    {
+      "exercise": {
+        "id": "barbell-row",
+        "name": "Barbell Row"
+      },
+      "top_set": {
+        "load_lb": 175,
+        "reps": 8,
+        "rpe": 7.5,
+        "display": "175 × 8 @ 7.5",
+        "date": "2026-12-14",
+        "days_ago": 1
+      },
+      "e1rm": {
+        "value_lb": 236,
+        "change_lb": 6,
+        "vs": "prior week",
+        "display": "e1RM 236 (+6)"
+      },
+      "flags": {
+        "pr": ["e1rm", "load"],
+        "stall": false,
+        "rpe_drift": false
+      }
+    }
+  ],
+  "more_lifts": 0,
+  "volume": [
+    {
+      "hard_sets": 3,
+      "prior": 3,
+      "target": "10–14",
+      "status": "low",
+      "group": "chest"
+    },
+    {
+      "hard_sets": 3,
+      "prior": 13.5,
+      "target": "10–16",
+      "status": "low",
+      "group": "back"
+    },
+    {
+      "hard_sets": 3,
+      "prior": 7.5,
+      "target": "8–14",
+      "status": "low",
+      "group": "shoulders"
+    },
+    {
+      "hard_sets": 0,
+      "prior": 7.5,
+      "target": "8–14",
+      "status": "low",
+      "group": "quads"
+    },
+    {
+      "hard_sets": 0,
+      "prior": 9,
+      "target": "6–12",
+      "status": "low",
+      "group": "hamstrings"
+    },
+    {
+      "hard_sets": 0,
+      "prior": 12,
+      "target": "6–12",
+      "status": "low",
+      "group": "glutes"
+    },
+    {
+      "hard_sets": 3,
+      "prior": 9,
+      "target": "8–14",
+      "status": "low",
+      "group": "arms"
+    }
+  ],
+  "prs": [
+    {
+      "exercise": {
+        "id": "barbell-bench-press",
+        "name": "Barbell Bench Press"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 290 (+6)"
+    },
+    {
+      "exercise": {
+        "id": "barbell-bench-press",
+        "name": "Barbell Bench Press"
+      },
+      "kind": "load",
+      "display": "Load PR: 215"
+    },
+    {
+      "exercise": {
+        "id": "barbell-row",
+        "name": "Barbell Row"
+      },
+      "kind": "e1rm",
+      "display": "e1RM 236 (+6)"
+    },
+    {
+      "exercise": {
+        "id": "barbell-row",
+        "name": "Barbell Row"
+      },
+      "kind": "load",
+      "display": "Load PR: 175"
+    }
+  ],
+  "recovery": {
+    "readiness_days": {
+      "green": 1,
+      "yellow": 1,
+      "red": 0
+    },
+    "display": "1 green, 1 yellow"
+  }
+}

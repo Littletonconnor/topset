@@ -1,0 +1,72 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "Yellow today (52): HRV 12% under baseline, resting HR 4% over baseline, sleep 9% under baseline.",
+  "caveats": [],
+  "next_cursor": null,
+  "today": {
+    "date": "2026-12-15",
+    "band": "yellow",
+    "score": 52,
+    "inputs": [
+      {
+        "metric": "hrv_ms",
+        "value": 51,
+        "baseline": 58,
+        "delta_pct": -12,
+        "effect": "down",
+        "display": "HRV 51 ms (baseline 58)"
+      },
+      {
+        "metric": "resting_hr_bpm",
+        "value": 54,
+        "baseline": 52,
+        "delta_pct": 4,
+        "effect": "down",
+        "display": "Resting HR 54 bpm (baseline 52)"
+      },
+      {
+        "metric": "sleep_min",
+        "value": 405,
+        "baseline": 445,
+        "delta_pct": -9,
+        "effect": "down",
+        "display": "Sleep 6:45 (baseline 7:25)"
+      }
+    ],
+    "source": null
+  },
+  "days": [
+    {
+      "date": "2026-12-14",
+      "band": "green",
+      "score": 79
+    },
+    {
+      "date": "2026-12-13",
+      "band": "yellow",
+      "score": 67
+    },
+    {
+      "date": "2026-12-12",
+      "band": "green",
+      "score": 86
+    },
+    {
+      "date": "2026-12-11",
+      "band": "green",
+      "score": 71
+    },
+    {
+      "date": "2026-12-10",
+      "band": "green",
+      "score": 82
+    },
+    {
+      "date": "2026-12-09",
+      "band": "green",
+      "score": 75
+    }
+  ],
+  "baseline_days": 30
+}

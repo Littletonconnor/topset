@@ -1,0 +1,95 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "9 sessions in Last 28 days (18 Nov – 15 Dec); latest Upper A, yesterday.",
+  "caveats": [],
+  "next_cursor": "eyJkIjoiMjAyNi0xMi0xMSIsImkiOiJzZXNfMDFNOFFFREMwMDAwMDAwMDAwMDAwMDAwNjkifQ",
+  "sessions": [
+    {
+      "id": "ses_01M8QEDC00000000000000006J",
+      "name": "Upper A",
+      "date": "2026-12-14",
+      "days_ago": 1,
+      "program": {
+        "name": "Upper/Lower Strength",
+        "week": 3,
+        "version": 1
+      },
+      "duration_min": 23,
+      "tonnage_lb": 8970,
+      "readiness": null,
+      "display": "Upper A · 23 min · 6 sets · Tonnage 8,970 lb",
+      "adherence": {
+        "sets_done": 6,
+        "sets_planned": 6
+      },
+      "exercises": [
+        {
+          "exercise": {
+            "id": "barbell-bench-press",
+            "name": "Barbell Bench Press"
+          },
+          "prescribed": "3 × 6–8 @ 7–8 · 2:30",
+          "display": "215 × 8, 8, 7 @ 7.5–8.5",
+          "prs": ["e1rm", "load"],
+          "note": null
+        },
+        {
+          "exercise": {
+            "id": "barbell-row",
+            "name": "Barbell Row"
+          },
+          "prescribed": "3 × 6–8 @ 7–8 · 2:30",
+          "display": "175 × 8, 8, 7 @ 7.5–8.5",
+          "prs": ["e1rm", "load"],
+          "note": null
+        }
+      ],
+      "more_exercises": 0,
+      "note": null
+    },
+    {
+      "id": "ses_01M8QEDC000000000000000069",
+      "name": "Lower B",
+      "date": "2026-12-11",
+      "days_ago": 4,
+      "program": {
+        "name": "Upper/Lower Strength",
+        "week": 2,
+        "version": 1
+      },
+      "duration_min": 23,
+      "tonnage_lb": 16215,
+      "readiness": null,
+      "display": "Lower B · 23 min · 6 sets · Tonnage 16,215 lb",
+      "adherence": {
+        "sets_done": 6,
+        "sets_planned": 6
+      },
+      "exercises": [
+        {
+          "exercise": {
+            "id": "deadlift",
+            "name": "Deadlift"
+          },
+          "prescribed": "3 × 6–8 @ 7–8 · 2:30",
+          "display": "325 × 8, 8, 7 @ 7.5–8.5",
+          "prs": ["e1rm", "load"],
+          "note": null
+        },
+        {
+          "exercise": {
+            "id": "leg-press",
+            "name": "Leg Press"
+          },
+          "prescribed": "3 × 6–8 @ 7–8 · 2:30",
+          "display": "380 × 8, 8, 7 @ 7.5–8.5",
+          "prs": ["e1rm", "load"],
+          "note": null
+        }
+      ],
+      "more_exercises": 0,
+      "note": null
+    }
+  ]
+}

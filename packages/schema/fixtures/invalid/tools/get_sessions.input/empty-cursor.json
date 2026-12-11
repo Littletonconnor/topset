@@ -1,0 +1,6 @@
+{
+  "why": "A cursor is next_cursor as returned, never empty.",
+  "input": {
+    "cursor": ""
+  }
+}

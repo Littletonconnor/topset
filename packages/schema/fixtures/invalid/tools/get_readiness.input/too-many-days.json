@@ -1,0 +1,6 @@
+{
+  "why": "At most 30 days of history.",
+  "input": {
+    "days": 99
+  }
+}

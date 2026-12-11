@@ -1,0 +1,6 @@
+{
+  "why": "At most 50 sessions a page.",
+  "input": {
+    "limit": 200
+  }
+}

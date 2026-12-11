@@ -85,13 +85,15 @@
       "group": "chest",
       "hard_sets": 12,
       "prior": 12,
-      "target": "10–14"
+      "target": "10–14",
+      "status": "ok"
     },
     {
       "group": "shoulders",
       "hard_sets": 9,
       "prior": 6,
-      "target": "8–14"
+      "target": "8–14",
+      "status": "ok"
     }
   ],
   "prs": [

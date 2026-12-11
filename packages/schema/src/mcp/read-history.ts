@@ -4,15 +4,15 @@ import { ChangeAction, ProposalStatus } from "../audit.ts";
 import { ChangeID, ProgramID, ProposalID, ReportID } from "../ids.ts";
 import { ReportKind, ReportSections } from "../notes.ts";
 import { Instant, LocalDate } from "../primitives.ts";
-import { DateSpan, readEnvelope } from "./envelope.ts";
+import { Cursor, DateSpan, readEnvelope } from "./envelope.ts";
 
-export const ListChangesInput = z.object({
+export const ListChangesInput = z.strictObject({
   /** Defaults to 30 days ago. */
   since: LocalDate.optional(),
   /** me: this connection's own changes. */
   author: z.enum(["me", "lifter", "all"]).default("all"),
   limit: z.number().int().min(1).max(50).default(20),
-  cursor: z.string().optional(),
+  cursor: Cursor.optional(),
 });
 
 export const ListChangesOutput = z.object({
@@ -35,13 +35,13 @@ export const ListChangesOutput = z.object({
   ),
 });
 
-export const ListReportsInput = z.object({
+export const ListReportsInput = z.strictObject({
   program_id: ProgramID.optional(),
   kind: ReportKind.optional(),
   /** One report, with its sections. */
   report_id: ReportID.optional(),
   limit: z.number().int().min(1).max(20).default(8),
-  cursor: z.string().optional(),
+  cursor: Cursor.optional(),
 });
 
 export const ListReportsOutput = z.object({

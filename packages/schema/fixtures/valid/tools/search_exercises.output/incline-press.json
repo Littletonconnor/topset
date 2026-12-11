@@ -1,0 +1,40 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "8 exercises match \"incline press\"; showing 3.",
+  "caveats": [],
+  "next_cursor": null,
+  "results": [
+    {
+      "id": "incline-barbell-bench-press",
+      "name": "Incline Barbell Bench Press",
+      "pattern": "incline_push",
+      "primary": ["upper_chest"],
+      "equipment": ["barbell", "incline_bench"],
+      "tracking": "weight_reps",
+      "last_done": null,
+      "e1rm_lb": null
+    },
+    {
+      "id": "incline-dumbbell-bench-press",
+      "name": "Incline Dumbbell Bench Press",
+      "pattern": "incline_push",
+      "primary": ["upper_chest"],
+      "equipment": ["dumbbell", "incline_bench"],
+      "tracking": "weight_reps",
+      "last_done": null,
+      "e1rm_lb": null
+    },
+    {
+      "id": "incline-machine-chest-press",
+      "name": "Incline Machine Chest Press",
+      "pattern": "incline_push",
+      "primary": ["upper_chest"],
+      "equipment": ["machine"],
+      "tracking": "weight_reps",
+      "last_done": null,
+      "e1rm_lb": null
+    }
+  ],
+  "more": 5
+}

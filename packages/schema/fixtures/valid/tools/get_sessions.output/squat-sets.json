@@ -1,0 +1,71 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "2 sessions in Last 28 days (18 Nov – 15 Dec); latest Lower A, 7 days ago.",
+  "caveats": [],
+  "next_cursor": "eyJkIjoiMjAyNi0xMi0wOCIsImkiOiJzZXNfMDFNOFFFREMwMDAwMDAwMDAwMDAwMDAwNVEifQ",
+  "sessions": [
+    {
+      "id": "ses_01M8QEDC00000000000000005Q",
+      "name": "Lower A",
+      "date": "2026-12-08",
+      "days_ago": 7,
+      "program": {
+        "name": "Upper/Lower Strength",
+        "week": 2,
+        "version": 1
+      },
+      "duration_min": 23,
+      "tonnage_lb": 11040,
+      "readiness": null,
+      "display": "Lower A · 23 min · 6 sets · Tonnage 11,040 lb",
+      "adherence": {
+        "sets_done": 6,
+        "sets_planned": 6
+      },
+      "exercises": [
+        {
+          "exercise": {
+            "id": "back-squat",
+            "name": "Back Squat"
+          },
+          "prescribed": "3 × 6–8 @ 7–8 · 2:30",
+          "sets": [
+            {
+              "type": "working",
+              "load_lb": 265,
+              "reps": 8,
+              "rpe": 7.5,
+              "duration_s": null,
+              "distance_m": null,
+              "e1rm_lb": 358
+            },
+            {
+              "type": "working",
+              "load_lb": 265,
+              "reps": 8,
+              "rpe": 8,
+              "duration_s": null,
+              "distance_m": null,
+              "e1rm_lb": 353
+            },
+            {
+              "type": "working",
+              "load_lb": 265,
+              "reps": 7,
+              "rpe": 8.5,
+              "duration_s": null,
+              "distance_m": null,
+              "e1rm_lb": 340
+            }
+          ],
+          "display": "265 × 8, 8, 7 @ 7.5–8.5",
+          "prs": ["e1rm", "load"],
+          "note": null
+        }
+      ],
+      "more_exercises": 0,
+      "note": null
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "why": "exercise_id is required.",
+  "input": {
+    "weeks": 12
+  }
+}
