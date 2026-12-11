@@ -69,11 +69,14 @@ import json, sys
 schemes = json.load(sys.stdin)["workspace"]["schemes"]
 print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
 ')
+    # Xcode builds remote packages with warnings suppressed, a flag the Swift
+    # driver refuses next to warnings-as-errors; turning suppression off
+    # lets both apply, so Apple's runtime packages must build warning-free too.
     xcodebuild test -quiet \
       -scheme "$scheme" \
       -destination "$destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
-      SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+      SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
     ;;
   screenshots)
     app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"
