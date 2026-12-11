@@ -18,3 +18,11 @@ test("reads targets, test targets and their dependencies, across lines", () => {
     { name: "AppFeatureTests", dependencies: ["AppFeature"], test: true },
   ]);
 });
+
+test("reads every kind of target, so none escapes the layer check", () => {
+  const manifest = `
+    .executableTarget(name: "Tool", dependencies: ["APIClient"]),
+    .macro(name: "Macros", dependencies: []),
+    .plugin(name: "Lint", capability: .buildTool()),`;
+  expect(parsePackageSwift(manifest).map((target) => target.name)).toEqual(["Tool", "Macros", "Lint"]);
+});

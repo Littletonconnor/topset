@@ -1,7 +1,8 @@
 // Reads the targets out of TopsetKit's Package.swift. The repository's
 // manifests declare each target as `.target(name: "X", dependencies: [...])`,
 // so a text read is enough and works on Linux, where `swift package
-// dump-package` is not installed.
+// dump-package` is not installed. Every kind of target is read, so a target
+// declared another way still meets the layer check.
 
 export interface SwiftTarget {
   readonly name: string;
@@ -27,7 +28,9 @@ function dependencyNames(body: string): string[] {
 
 export function parsePackageSwift(text: string): SwiftTarget[] {
   const targets: SwiftTarget[] = [];
-  for (const match of text.matchAll(/\.(target|testTarget)\(/g)) {
+  for (const match of text.matchAll(
+    /\.(target|testTarget|executableTarget|macro|plugin|binaryTarget|systemLibrary)\(/g,
+  )) {
     const body = callBody(text, match.index + match[0].length - 1);
     const name = /name:\s*"([^"]+)"/.exec(body)?.[1];
     if (name !== undefined)
