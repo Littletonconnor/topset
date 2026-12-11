@@ -16,15 +16,19 @@ test("a missing pin file is named", () => {
   expect(checkSwiftPins("26.6", null).map((problem) => problem.file)).toEqual([".swift-version"]);
 });
 
-test("the formatter and linter skip build output and generated code", () => {
+test("the formatter and linter skip build output and generated code, but not the tests of generated code", () => {
   const files = [
     "apps/ios/Packages/TopsetKit/Sources/Store/WorkoutLog.swift",
+    "apps/ios/Packages/TopsetKit/Tests/ContractsTests/Generated/TypesTests.swift",
     "apps/ios/Packages/TopsetKit/Sources/Contracts/Generated/Types.swift",
     "apps/ios/build/linux/Package.swift",
     "apps/ios/Packages/TopsetKit/.build/checkouts/x.swift",
     "README.md",
   ];
-  expect(ownedSwiftFiles(files)).toEqual(["apps/ios/Packages/TopsetKit/Sources/Store/WorkoutLog.swift"]);
+  expect(ownedSwiftFiles(files)).toEqual([
+    "apps/ios/Packages/TopsetKit/Sources/Store/WorkoutLog.swift",
+    "apps/ios/Packages/TopsetKit/Tests/ContractsTests/Generated/TypesTests.swift",
+  ]);
 });
 
 test("picks SwiftLint's build for the machine", () => {

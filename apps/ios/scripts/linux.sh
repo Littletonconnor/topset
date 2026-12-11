@@ -32,8 +32,11 @@ for target in Training Contracts APIClient; do
   ln -s "$kit/Tests/${target}Tests" "$scratch/Tests/${target}Tests"
 done
 
-# The settings come from TopsetKit's manifest, so the two cannot drift.
+# The settings and dependencies come from TopsetKit's manifest, so the two
+# cannot drift.
 settings=$(sed -n '/^let strictSettings/,/^]/p' "$kit/Package.swift")
+products=$(grep '^let [A-Za-z]*: Target.Dependency' "$kit/Package.swift")
+dependencies=$(sed -n '/^    dependencies: \[/,/^    \],/p' "$kit/Package.swift")
 cat >"$scratch/Package.swift" <<EOF
 // swift-tools-version: 6.2
 // Written by apps/ios/scripts/linux.sh. Do not edit.
@@ -41,12 +44,15 @@ import PackageDescription
 
 $settings
 
+$products
+
 let package = Package(
     name: "TopsetKitLinux",
+$dependencies
     targets: [
         .target(name: "Training"),
-        .target(name: "Contracts"),
-        .target(name: "APIClient", dependencies: ["Contracts"]),
+        .target(name: "Contracts", dependencies: [openAPIRuntime]),
+        .target(name: "APIClient", dependencies: ["Contracts", openAPIRuntime, httpTypes]),
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
@@ -62,7 +68,17 @@ run=(swift test --package-path "$scratch" -Xswiftc -warnings-as-errors)
 if command -v swift >/dev/null 2>&1 && swift --version 2>/dev/null | grep -q "Swift version $version "; then
   "${run[@]}"
 elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$repo:$repo" -w "$repo" "swift:$version" "${run[@]}"
+  # Behind an HTTPS proxy, as in a cloud sandbox, the container shares the
+  # host's network and proxy settings to fetch the package's dependencies.
+  proxy=()
+  for name in HTTPS_PROXY HTTP_PROXY NO_PROXY SSL_CERT_FILE GIT_SSL_CAINFO; do
+    if [[ -n "${!name:-}" ]]; then
+      proxy+=(-e "$name")
+      [[ "$name" == *CERT* || "$name" == *CAINFO ]] && proxy+=(-v "$(dirname "${!name}"):$(dirname "${!name}"):ro")
+    fi
+  done
+  [[ ${#proxy[@]} -gt 0 ]] && proxy+=(--network host)
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp "${proxy[@]}" -v "$repo:$repo" -w "$repo" "swift:$version" "${run[@]}"
 elif [[ -n "${CI:-}" ]]; then
   echo "swift:test: needs swift $version or Docker, and CI must run it." >&2
   exit 1

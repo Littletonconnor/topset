@@ -1,0 +1,153 @@
+// The app's REST routes under /v1, as data: the OpenAPI document's paths are
+// generated from this table, and so the Swift client's operations. The API's
+// route sweep fails when a route here is not served. Bodies and responses name
+// schemas in contract.ts, so each becomes a named Swift type.
+import { z } from "zod";
+import { Proposal, ProposalListQuery } from "./audit.ts";
+import { Session } from "./log.ts";
+import { DateWindow } from "./primitives.ts";
+
+/** Every non-2xx answer from a route: a stable code and, usually, a sentence for the lifter. */
+export const HttpError = z.object({ error: z.string(), message: z.string().optional() });
+export const SessionList = z.object({ sessions: z.array(Session) });
+export const ProposalList = z.object({ proposals: z.array(Proposal) });
+
+export type Method = "get" | "put" | "post" | "delete";
+
+export interface RouteResponse {
+  readonly description: string;
+  /** A schema name from contract.ts; omitted for an empty reply. */
+  readonly body?: string;
+}
+
+export interface Route {
+  /** The Swift client's method name. */
+  readonly operationId: string;
+  readonly method: Method;
+  /** OpenAPI form: "/v1/sessions/{id}". */
+  readonly path: string;
+  readonly summary: string;
+  /** Each `{name}` in the path and the schema name of its value. */
+  readonly pathParams?: Readonly<Record<string, string>>;
+  /** Each key is one query parameter. */
+  readonly query?: z.ZodObject;
+  readonly body?: string;
+  readonly responses: Readonly<Record<number, RouteResponse>>;
+}
+
+const signedOut: Record<number, RouteResponse> = {
+  401: { description: "No valid bearer token. Sign in again.", body: "HttpError" },
+};
+
+/** Accepting or rejecting fails the way a tool call does, with a ToolError saying what to do next. */
+const decided: Record<number, RouteResponse> = {
+  400: { description: "The request or the draft's changes are invalid.", body: "ToolError" },
+  403: { description: "Only the lifter decides drafts, in the app.", body: "HttpError" },
+  404: { description: "No such proposal for this lifter.", body: "ToolError" },
+  409: { description: "The draft is no longer pending, or its program changed since.", body: "ToolError" },
+  ...signedOut,
+};
+
+export const ROUTES: readonly Route[] = [
+  {
+    operationId: "getMe",
+    method: "get",
+    path: "/v1/me",
+    summary: "The signed-in lifter.",
+    responses: {
+      200: { description: "The lifter.", body: "Athlete" },
+      404: { description: "No lifter record yet.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
+    operationId: "listSessions",
+    method: "get",
+    path: "/v1/sessions",
+    summary: "Sessions between two local dates, inclusive.",
+    query: DateWindow,
+    responses: {
+      200: { description: "The sessions, oldest first.", body: "SessionList" },
+      400: { description: "from and to are not local dates.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
+    operationId: "getSession",
+    method: "get",
+    path: "/v1/sessions/{id}",
+    summary: "One session.",
+    pathParams: { id: "SessionID" },
+    responses: {
+      200: { description: "The session.", body: "Session" },
+      404: { description: "No such session for this lifter.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
+    operationId: "putSession",
+    method: "put",
+    path: "/v1/sessions/{id}",
+    summary: "Creates or replaces a whole session. Idempotent, so the outbox can resend.",
+    pathParams: { id: "SessionID" },
+    body: "Session",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not a whole Session, or its id differs from the path.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
+    operationId: "deleteSession",
+    method: "delete",
+    path: "/v1/sessions/{id}",
+    summary: "Deletes a session.",
+    pathParams: { id: "SessionID" },
+    responses: {
+      204: { description: "Deleted." },
+      404: { description: "No such session; the app counts it as deleted.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
+    operationId: "listProposals",
+    method: "get",
+    path: "/v1/proposals",
+    summary: "AI drafts for the lifter to review, pending ones by default.",
+    query: ProposalListQuery,
+    responses: {
+      200: { description: "The proposals, newest first.", body: "ProposalList" },
+      400: { description: "status is not a proposal status or all.", body: "HttpError" },
+      403: { description: "Only the lifter reviews drafts, in the app.", body: "HttpError" },
+      ...signedOut,
+    },
+  },
+  {
+    operationId: "acceptProposal",
+    method: "post",
+    path: "/v1/proposals/{id}/accept",
+    summary: "Accepts a pending draft, which applies its changes.",
+    pathParams: { id: "ProposalID" },
+    responses: {
+      200: { description: "The proposal, now accepted.", body: "Proposal" },
+      ...decided,
+    },
+  },
+  {
+    operationId: "rejectProposal",
+    method: "post",
+    path: "/v1/proposals/{id}/reject",
+    summary: "Rejects a pending draft, with an optional note the AI reads.",
+    pathParams: { id: "ProposalID" },
+    body: "ProposalRejection",
+    responses: {
+      200: { description: "The proposal, now rejected.", body: "Proposal" },
+      ...decided,
+    },
+  },
+];
+
+/** "GET /v1/sessions/:id", as Hono and the route sweep name a route. */
+export function routeKey(route: Route): string {
+  return `${route.method.toUpperCase()} ${route.path.replaceAll(/\{(\w+)\}/g, ":$1")}`;
+}

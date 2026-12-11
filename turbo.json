@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": ["HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "SSL_CERT_FILE", "GIT_SSL_CAINFO"],
   "tasks": {
     "verify": {
       "dependsOn": ["^verify"],
@@ -10,8 +11,11 @@
       "outputs": [".test-results.json"]
     },
     "gen": {
+      "dependsOn": ["^gen"],
       "cache": false
     },
-    "gen:check": {}
+    "gen:check": {
+      "dependsOn": ["^gen:check"]
+    }
   }
 }

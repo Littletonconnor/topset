@@ -22,6 +22,7 @@ describe("checkPlacement", () => {
         "apps/api/drizzle.config.ts",
         "apps/ios/Packages/TopsetKit/Sources/Store/TopsetStore.swift",
         "apps/ios/Topset/TopsetApp.swift",
+        "scripts/openapi/Package.swift",
         "rfc/0001-agent-first-repo.md",
       ]),
     ).toEqual([]);

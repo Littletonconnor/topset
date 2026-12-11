@@ -12,7 +12,7 @@ included:
 excluded:
   - apps/ios/build
   - apps/ios/Packages/TopsetKit/.build
-  - "**/Generated"
+  - "apps/ios/Packages/TopsetKit/Sources/*/Generated"
 
 only_rules:
   # Escape hatches the compiler accepts.

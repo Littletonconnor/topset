@@ -7,9 +7,11 @@
     "build": "scripts/xcode.sh build",
     "test": "scripts/xcode.sh test",
     "lint": "node ../../scripts/swift.ts lint",
+    "gen": "node ../../scripts/swift.ts openapi",
+    "gen:check": "node ../../scripts/swift.ts openapi:check",
     "swift:test": "scripts/linux.sh",
     "screenshots": "scripts/xcode.sh screenshots",
-    "verify": "pnpm run lint && scripts/linux.sh && scripts/xcode.sh test && scripts/xcode.sh build"
+    "verify": "pnpm run lint && pnpm run gen:check && scripts/linux.sh && scripts/xcode.sh test && scripts/xcode.sh build"
   },
   "devDependencies": {
     "@topset/catalog": "workspace:*",

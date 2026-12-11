@@ -107,13 +107,13 @@ function testHome(file: string, all: ReadonlySet<string>): string | null {
 }
 
 function swiftHome(file: string): string | null {
-  if (file === "apps/ios/Packages/TopsetKit/Package.swift") {
+  if (file === "apps/ios/Packages/TopsetKit/Package.swift" || file === "scripts/openapi/Package.swift") {
     return null;
   }
   if (SWIFT_HOMES.some((home) => file.startsWith(home))) {
     return null;
   }
-  return "Swift lives in TopsetKit's Sources/ or Tests/, or in an Xcode target folder.";
+  return "Swift lives in TopsetKit's Sources/ or Tests/, or in an Xcode target folder. scripts/openapi/Package.swift pins the API generator.";
 }
 
 function homeFor(file: string, all: ReadonlySet<string>): string | null {

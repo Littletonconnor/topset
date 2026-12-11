@@ -51,7 +51,7 @@ export function checkSwiftPins(xcode: string | null, swift: string | null): Prob
   ];
 }
 
-const SKIPPED = [/(^|\/)build\//, /(^|\/)\.build\//, /(^|\/)Generated\//];
+const SKIPPED = [/(^|\/)build\//, /(^|\/)\.build\//, /\/Sources\/[^/]+\/Generated\//];
 
 /** The Swift files the formatter and linter own: every tracked one except build output and generated code. */
 export function ownedSwiftFiles(files: readonly string[]): string[] {
