@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
-import os
 import Training
+import os
 
 /// The lifter's own record: made once at the end of onboarding's required
 /// questions, then edited from Settings.

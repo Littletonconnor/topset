@@ -38,7 +38,10 @@ private struct RGBA {
 
 private func rgba(_ color: Color, _ style: UIUserInterfaceStyle) -> RGBA {
     let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
-    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+    var r: CGFloat = 0
+    var g: CGFloat = 0
+    var b: CGFloat = 0
+    var a: CGFloat = 0
     resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
     return RGBA(r: r, g: g, b: b, a: a)
 }

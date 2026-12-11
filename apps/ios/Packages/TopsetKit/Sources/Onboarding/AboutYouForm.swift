@@ -1,3 +1,4 @@
+import Foundation
 import Training
 
 /// The two required answers and the optional name. Nothing is preselected:
