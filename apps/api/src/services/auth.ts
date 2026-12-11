@@ -5,7 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { AthleteID } from "@topset/schema/ids.ts";
 import type { AuthMode } from "../config/env.ts";
 import { athletes } from "../db/athletes.ts";
-import { type Caller, type Deps, userCaller } from "./caller.ts";
+import { ALL_SCOPES, type Caller, type Deps, userCaller } from "./caller.ts";
 
 const DEV_PREFIX = "dev_";
 
@@ -20,7 +20,9 @@ async function devCaller(deps: Deps, token: string): Promise<Caller | null> {
     .select({ id: athletes.id })
     .from(athletes)
     .where(and(eq(athletes.id, parsed.data), isNull(athletes.deletedAt)));
-  return found.length === 1 ? userCaller(parsed.data) : null;
+  if (found.length !== 1) return null;
+  // A dev token stands in for an AI connection with every scope, so every tool can be tried locally.
+  return { ...userCaller(parsed.data), connection: { name: "Dev", scopes: ALL_SCOPES, autoAccept: "off" } };
 }
 
 /** The caller a token signs in as, or null for no one. */

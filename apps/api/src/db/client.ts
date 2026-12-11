@@ -8,8 +8,20 @@ import { metrics } from "./metrics.ts";
 import { notes } from "./notes.ts";
 import { programs, programVersions } from "./programs.ts";
 import { sessionExercises, sessions, sets } from "./sessions.ts";
+import { gyms, settings } from "./settings.ts";
 
-export const tables = { athletes, programs, programVersions, sessions, sessionExercises, sets, notes, metrics };
+export const tables = {
+  athletes,
+  settings,
+  gyms,
+  programs,
+  programVersions,
+  sessions,
+  sessionExercises,
+  sets,
+  notes,
+  metrics,
+};
 
 export interface DatabaseOptions {
   readonly url: string;

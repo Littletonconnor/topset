@@ -33,7 +33,10 @@ async function admin<T>(run: (sql: postgres.Sql) => Promise<T>): Promise<T> {
   }
 }
 
-export async function createTestDatabase(): Promise<TestDatabase> {
+/** Tuesday 15 Dec 2026, 2 pm in Chicago: "today" in the week3 seed. */
+export const SEED_NOW = new Date("2026-12-15T20:00:00Z");
+
+export async function createTestDatabase(options: { now?: Date } = {}): Promise<TestDatabase> {
   const name = `topset_test_${randomBytes(6).toString("hex")}`;
   await admin(async (sql) => sql`create database ${sql(name)}`);
   const url = urlFor(name);
@@ -41,7 +44,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const database = openDatabase({ url, poolMax: 4 });
   return {
     url,
-    deps: { db: database.db },
+    deps: { db: database.db, now: () => options.now ?? SEED_NOW },
     drop: async () => {
       await database.close();
       await admin(async (sql) => sql`drop database if exists ${sql(name)} with (force)`);

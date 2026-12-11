@@ -8,6 +8,13 @@
       "when": 1796965985507,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796967543473,
+      "tag": "0001_gyms_and_settings",
+      "breakpoints": true
     }
   ]
 }

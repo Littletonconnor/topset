@@ -45,7 +45,7 @@ describe("the topset schema", () => {
       select relname as name, relrowsecurity as rls from pg_class
       where relnamespace = 'topset'::regnamespace and relkind = 'r' order by 1`;
     expect(rows.filter((row) => !row.rls)).toEqual([]);
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(10);
     expect(await sql`select policyname from pg_policies where schemaname = 'topset'`).toHaveLength(0);
   });
 

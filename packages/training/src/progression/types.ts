@@ -11,7 +11,7 @@ export type Target =
   | { readonly kind: "load"; readonly load_lb: number }
   | { readonly kind: "pct_e1rm"; readonly pct: number }
   | { readonly kind: "rpe" }
-  | { readonly kind: "bodyweight"; readonly added_lb?: number }
+  | { readonly kind: "bodyweight"; readonly added_lb?: number | null }
   | { readonly kind: "time"; readonly seconds: number };
 
 export interface PrescriptionInput {
