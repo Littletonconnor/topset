@@ -31,14 +31,21 @@ struct ProgramBookTests {
                 ])
         ])
 
+    /// The Monday of this week, so the program is in its first week today.
+    static var thisMonday: Date {
+        ProgramCalendar.nextMonday(after: Calendar.current.date(byAdding: .day, value: -6, to: .now) ?? .now)
+    }
+
     func changes() throws -> [ChangeEntry] {
         try container.mainContext.fetch(ProgramQuery.changes())
     }
 
-    func proposal(_ payload: ProposalRecord.Payload, expires: Date = .distantFuture) throws -> Proposal {
+    func proposal(
+        _ payload: ProposalRecord.Payload, programID: String? = nil, expires: Date = .distantFuture
+    ) throws -> Proposal {
         let record = ProposalRecord(
             id: ProposalID(), createdAt: .now, author: Actor(kind: .ai, connectionId: "con_x", name: "Claude"),
-            programID: nil, title: "Swap incline for low-incline barbell",
+            programID: programID, title: "Swap incline for low-incline barbell",
             reason: "Incline DB stuck at 65 × 10 for three sessions.",
             diff: ProposalDiff(fromVersion: 1, toVersion: 2, effectiveFromWeek: 2, items: [], unchanged: nil),
             status: .pending, expiresAt: expires, payload: payload)
@@ -101,7 +108,7 @@ struct ProgramBookTests {
         #expect(try container.mainContext.fetch(FetchDescriptor<OutboxEntry>()).isEmpty)
     }
 
-    @Test("a rejection the server already has can't be undone on the phone")
+    @Test("undoing a rejection the server already has reopens the draft and asks the server to")
     func undoSentReject() throws {
         let draft = try proposal(.newProgram(Self.plan))
         book.reject(draft)
@@ -109,10 +116,13 @@ struct ProgramBookTests {
         try container.mainContext.delete(model: OutboxEntry.self)
         let rejection = try #require(try changes().first { $0.action == .proposalRejected })
         rejection.sentAt = .now
-        #expect(!rejection.isUndoable)
+        #expect(rejection.isUndoable)
         book.undo(rejection)
-        #expect(draft.status == .rejected)
-        #expect(rejection.revertedAt == nil)
+        #expect(draft.status == .pending)
+        let undo = try #require(try changes().first { $0.action == .undone })
+        #expect(undo.revertOf == rejection.id)
+        let queued = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
+        #expect(queued.map(\.key) == ["undo_change:\(rejection.id)"])
     }
 
     @Test("undoing a new program brings back the one it replaced")

@@ -38,7 +38,7 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/proposals`.
     /// - Remark: Generated from `#/paths//v1/proposals/get(listProposals)`.
     func listProposals(_ input: Operations.ListProposals.Input) async throws -> Operations.ListProposals.Output
-    /// Accepts a pending draft, which applies its changes.
+    /// Accepts a pending draft, which applies its changes, under the ids the phone already gave them.
     ///
     /// - Remark: HTTP `POST /v1/proposals/{id}/accept`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/accept/post(acceptProposal)`.
@@ -48,6 +48,31 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/proposals/{id}/reject`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/reject/post(rejectProposal)`.
     func rejectProposal(_ input: Operations.RejectProposal.Input) async throws -> Operations.RejectProposal.Output
+    /// Every program with its versions and overrides, drafts left out.
+    ///
+    /// - Remark: HTTP `GET /v1/programs`.
+    /// - Remark: Generated from `#/paths//v1/programs/get(listPrograms)`.
+    func listPrograms(_ input: Operations.ListPrograms.Input) async throws -> Operations.ListPrograms.Output
+    /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
+    ///
+    /// - Remark: HTTP `PUT /v1/programs/{id}`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)`.
+    func putProgram(_ input: Operations.PutProgram.Input) async throws -> Operations.PutProgram.Output
+    /// The lifter's custom exercises. The catalog ships with the app.
+    ///
+    /// - Remark: HTTP `GET /v1/exercises`.
+    /// - Remark: Generated from `#/paths//v1/exercises/get(listExercises)`.
+    func listExercises(_ input: Operations.ListExercises.Input) async throws -> Operations.ListExercises.Output
+    /// Creates or replaces a custom exercise. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/exercises/{id}`.
+    /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)`.
+    func putExercise(_ input: Operations.PutExercise.Input) async throws -> Operations.PutExercise.Output
+    /// Undoes a change from the change log, as a new change that points at it.
+    ///
+    /// - Remark: HTTP `POST /v1/changes/{id}/undo`.
+    /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)`.
+    func undoChange(_ input: Operations.UndoChange.Input) async throws -> Operations.UndoChange.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -139,17 +164,19 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Accepts a pending draft, which applies its changes.
+    /// Accepts a pending draft, which applies its changes, under the ids the phone already gave them.
     ///
     /// - Remark: HTTP `POST /v1/proposals/{id}/accept`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/accept/post(acceptProposal)`.
     package func acceptProposal(
         path: Operations.AcceptProposal.Input.Path,
-        headers: Operations.AcceptProposal.Input.Headers = .init()
+        headers: Operations.AcceptProposal.Input.Headers = .init(),
+        body: Operations.AcceptProposal.Input.Body
     ) async throws -> Operations.AcceptProposal.Output {
         try await acceptProposal(Operations.AcceptProposal.Input(
             path: path,
-            headers: headers
+            headers: headers,
+            body: body
         ))
     }
     /// Rejects a pending draft, with an optional note the AI reads.
@@ -162,6 +189,65 @@ extension APIProtocol {
         body: Operations.RejectProposal.Input.Body
     ) async throws -> Operations.RejectProposal.Output {
         try await rejectProposal(Operations.RejectProposal.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Every program with its versions and overrides, drafts left out.
+    ///
+    /// - Remark: HTTP `GET /v1/programs`.
+    /// - Remark: Generated from `#/paths//v1/programs/get(listPrograms)`.
+    package func listPrograms(headers: Operations.ListPrograms.Input.Headers = .init()) async throws -> Operations.ListPrograms.Output {
+        try await listPrograms(Operations.ListPrograms.Input(headers: headers))
+    }
+    /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
+    ///
+    /// - Remark: HTTP `PUT /v1/programs/{id}`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)`.
+    package func putProgram(
+        path: Operations.PutProgram.Input.Path,
+        headers: Operations.PutProgram.Input.Headers = .init(),
+        body: Operations.PutProgram.Input.Body
+    ) async throws -> Operations.PutProgram.Output {
+        try await putProgram(Operations.PutProgram.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// The lifter's custom exercises. The catalog ships with the app.
+    ///
+    /// - Remark: HTTP `GET /v1/exercises`.
+    /// - Remark: Generated from `#/paths//v1/exercises/get(listExercises)`.
+    package func listExercises(headers: Operations.ListExercises.Input.Headers = .init()) async throws -> Operations.ListExercises.Output {
+        try await listExercises(Operations.ListExercises.Input(headers: headers))
+    }
+    /// Creates or replaces a custom exercise. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/exercises/{id}`.
+    /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)`.
+    package func putExercise(
+        path: Operations.PutExercise.Input.Path,
+        headers: Operations.PutExercise.Input.Headers = .init(),
+        body: Operations.PutExercise.Input.Body
+    ) async throws -> Operations.PutExercise.Output {
+        try await putExercise(Operations.PutExercise.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Undoes a change from the change log, as a new change that points at it.
+    ///
+    /// - Remark: HTTP `POST /v1/changes/{id}/undo`.
+    /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)`.
+    package func undoChange(
+        path: Operations.UndoChange.Input.Path,
+        headers: Operations.UndoChange.Input.Headers = .init(),
+        body: Operations.UndoChange.Input.Body
+    ) async throws -> Operations.UndoChange.Output {
+        try await undoChange(Operations.UndoChange.Input(
             path: path,
             headers: headers,
             body: body
@@ -1809,7 +1895,7 @@ package enum Operations {
             }
         }
     }
-    /// Accepts a pending draft, which applies its changes.
+    /// Accepts a pending draft, which applies its changes, under the ids the phone already gave them.
     ///
     /// - Remark: HTTP `POST /v1/proposals/{id}/accept`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/accept/post(acceptProposal)`.
@@ -1841,17 +1927,26 @@ package enum Operations {
                 }
             }
             package var headers: Operations.AcceptProposal.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/proposals/{id}/accept/POST/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/proposals/{id}/accept/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.ProposalAcceptance)
+            }
+            package var body: Operations.AcceptProposal.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
+            ///   - body:
             package init(
                 path: Operations.AcceptProposal.Input.Path,
-                headers: Operations.AcceptProposal.Input.Headers = .init()
+                headers: Operations.AcceptProposal.Input.Headers = .init(),
+                body: Operations.AcceptProposal.Input.Body
             ) {
                 self.path = path
                 self.headers = headers
+                self.body = body
             }
         }
         @frozen package enum Output: Sendable, Hashable {
@@ -2584,6 +2679,1370 @@ package enum Operations {
             }
         }
     }
+    /// Every program with its versions and overrides, drafts left out.
+    ///
+    /// - Remark: HTTP `GET /v1/programs`.
+    /// - Remark: Generated from `#/paths//v1/programs/get(listPrograms)`.
+    package enum ListPrograms {
+        package static let id: Swift.String = "listPrograms"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/programs/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListPrograms.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListPrograms.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListPrograms.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.ListPrograms.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ProgramList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.ProgramList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListPrograms.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListPrograms.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The programs, oldest first.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/get(listPrograms)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListPrograms.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListPrograms.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListPrograms.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListPrograms.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/get(listPrograms)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListPrograms.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListPrograms.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListPrograms.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListPrograms.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/get(listPrograms)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListPrograms.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ListPrograms.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
+    ///
+    /// - Remark: HTTP `PUT /v1/programs/{id}`.
+    /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)`.
+    package enum PutProgram {
+        package static let id: Swift.String = "putProgram"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/path/id`.
+                package var id: Components.Schemas.ProgramID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.ProgramID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.PutProgram.Input.Path
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutProgram.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutProgram.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutProgram.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.ProgramUpload)
+            }
+            package var body: Operations.PutProgram.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutProgram.Input.Path,
+                headers: Operations.PutProgram.Input.Headers = .init(),
+                body: Operations.PutProgram.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutProgram.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutProgram.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgram.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgram.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a valid upload, or it names an exercise the lifter doesn't have.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutProgram.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutProgram.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgram.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgram.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutProgram.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutProgram.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgram.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgram.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutProgram.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutProgram.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/programs/{id}/PUT/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutProgram.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutProgram.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// The server holds a different version under that number.
+            ///
+            /// - Remark: Generated from `#/paths//v1/programs/{id}/put(putProgram)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.PutProgram.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.PutProgram.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The lifter's custom exercises. The catalog ships with the app.
+    ///
+    /// - Remark: HTTP `GET /v1/exercises`.
+    /// - Remark: Generated from `#/paths//v1/exercises/get(listExercises)`.
+    package enum ListExercises {
+        package static let id: Swift.String = "listExercises"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/exercises/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListExercises.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListExercises.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListExercises.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.ListExercises.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/exercises/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.CustomExerciseList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.CustomExerciseList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListExercises.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListExercises.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The exercises, oldest first.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/get(listExercises)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListExercises.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListExercises.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/exercises/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListExercises.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListExercises.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/get(listExercises)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListExercises.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListExercises.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/exercises/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListExercises.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListExercises.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/get(listExercises)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListExercises.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ListExercises.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Creates or replaces a custom exercise. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/exercises/{id}`.
+    /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)`.
+    package enum PutExercise {
+        package static let id: Swift.String = "putExercise"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/path/id`.
+                package var id: Components.Schemas.CustomExerciseID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.CustomExerciseID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.PutExercise.Input.Path
+            /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutExercise.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutExercise.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutExercise.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.CustomExerciseSpec)
+            }
+            package var body: Operations.PutExercise.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutExercise.Input.Path,
+                headers: Operations.PutExercise.Input.Headers = .init(),
+                body: Operations.PutExercise.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutExercise.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutExercise.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutExercise.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutExercise.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a whole custom exercise, or its id differs from the path.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutExercise.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutExercise.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutExercise.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutExercise.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutExercise.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutExercise.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/exercises/{id}/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutExercise.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutExercise.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/exercises/{id}/put(putExercise)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutExercise.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutExercise.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Undoes a change from the change log, as a new change that points at it.
+    ///
+    /// - Remark: HTTP `POST /v1/changes/{id}/undo`.
+    /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)`.
+    package enum UndoChange {
+        package static let id: Swift.String = "undoChange"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/path/id`.
+                package var id: Components.Schemas.ChangeID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.ChangeID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.UndoChange.Input.Path
+            /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UndoChange.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UndoChange.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.UndoChange.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.UndoRequest)
+            }
+            package var body: Operations.UndoChange.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.UndoChange.Input.Path,
+                headers: Operations.UndoChange.Input.Headers = .init(),
+                body: Operations.UndoChange.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.UndoResult)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.UndoResult {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UndoChange.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UndoChange.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Undone.
+            ///
+            /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.UndoChange.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.UndoChange.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UndoChange.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UndoChange.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.UndoChange.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.UndoChange.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UndoChange.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UndoChange.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.UndoChange.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.UndoChange.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ToolError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.ToolError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UndoChange.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UndoChange.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such change for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.UndoChange.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.UndoChange.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/changes/{id}/undo/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas.ToolError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.ToolError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UndoChange.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UndoChange.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Already undone, or it can't be.
+            ///
+            /// - Remark: Generated from `#/paths//v1/changes/{id}/undo/post(undoChange)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.UndoChange.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.UndoChange.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }
 extension Components {
     /// Types generated from the `#/components/headers` section of the OpenAPI document.
@@ -2634,6 +4093,8 @@ extension Components {
         package typealias SessionExerciseID = Swift.String
         /// - Remark: Generated from `#/components/schemas/SessionID`.
         package typealias SessionID = Swift.String
+        /// - Remark: Generated from `#/components/schemas/SessionOverrideID`.
+        package typealias SessionOverrideID = Swift.String
         /// - Remark: Generated from `#/components/schemas/SetID`.
         package typealias SetID = Swift.String
         /// - Remark: Generated from `#/components/schemas/SettingsID`.
@@ -3329,6 +4790,421 @@ extension Components {
                     "variant_of",
                     "hidden",
                     "catalog_version"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec`.
+        package struct CustomExerciseSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/id`.
+            package var id: Components.Schemas.CustomExerciseID
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/aliases`.
+            package var aliases: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/movement_pattern`.
+            package var movementPattern: Components.Schemas.MovementPattern
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/primary_muscles`.
+            package var primaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/secondary_muscles`.
+            package var secondaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/equipment`.
+            package var equipment: [Components.Schemas.Equipment]
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/loading_type`.
+            package var loadingType: Components.Schemas.LoadingType
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/mechanic`.
+            @frozen package enum MechanicPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case compound = "compound"
+                case isolation = "isolation"
+            }
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/mechanic`.
+            package var mechanic: Components.Schemas.CustomExerciseSpec.MechanicPayload
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/laterality`.
+            @frozen package enum LateralityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case bilateral = "bilateral"
+                case unilateral = "unilateral"
+            }
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/laterality`.
+            package var laterality: Components.Schemas.CustomExerciseSpec.LateralityPayload
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/tracking`.
+            package var tracking: Components.Schemas.Tracking
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/icon`.
+            package var icon: Components.Schemas.ExerciseIcon
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/equipment_badge`.
+            package var equipmentBadge: Components.Schemas.EquipmentBadge
+            /// Creates a new `CustomExerciseSpec`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - aliases:
+            ///   - movementPattern:
+            ///   - primaryMuscles:
+            ///   - secondaryMuscles:
+            ///   - equipment:
+            ///   - loadingType:
+            ///   - mechanic:
+            ///   - laterality:
+            ///   - tracking:
+            ///   - icon:
+            ///   - equipmentBadge:
+            package init(
+                id: Components.Schemas.CustomExerciseID,
+                name: Swift.String,
+                aliases: [Swift.String],
+                movementPattern: Components.Schemas.MovementPattern,
+                primaryMuscles: [Components.Schemas.Muscle],
+                secondaryMuscles: [Components.Schemas.Muscle],
+                equipment: [Components.Schemas.Equipment],
+                loadingType: Components.Schemas.LoadingType,
+                mechanic: Components.Schemas.CustomExerciseSpec.MechanicPayload,
+                laterality: Components.Schemas.CustomExerciseSpec.LateralityPayload,
+                tracking: Components.Schemas.Tracking,
+                icon: Components.Schemas.ExerciseIcon,
+                equipmentBadge: Components.Schemas.EquipmentBadge
+            ) {
+                self.id = id
+                self.name = name
+                self.aliases = aliases
+                self.movementPattern = movementPattern
+                self.primaryMuscles = primaryMuscles
+                self.secondaryMuscles = secondaryMuscles
+                self.equipment = equipment
+                self.loadingType = loadingType
+                self.mechanic = mechanic
+                self.laterality = laterality
+                self.tracking = tracking
+                self.icon = icon
+                self.equipmentBadge = equipmentBadge
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case aliases
+                case movementPattern = "movement_pattern"
+                case primaryMuscles = "primary_muscles"
+                case secondaryMuscles = "secondary_muscles"
+                case equipment
+                case loadingType = "loading_type"
+                case mechanic
+                case laterality
+                case tracking
+                case icon
+                case equipmentBadge = "equipment_badge"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.CustomExerciseID.self,
+                    forKey: .id
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.aliases = try container.decode(
+                    [Swift.String].self,
+                    forKey: .aliases
+                )
+                self.movementPattern = try container.decode(
+                    Components.Schemas.MovementPattern.self,
+                    forKey: .movementPattern
+                )
+                self.primaryMuscles = try container.decode(
+                    [Components.Schemas.Muscle].self,
+                    forKey: .primaryMuscles
+                )
+                self.secondaryMuscles = try container.decode(
+                    [Components.Schemas.Muscle].self,
+                    forKey: .secondaryMuscles
+                )
+                self.equipment = try container.decode(
+                    [Components.Schemas.Equipment].self,
+                    forKey: .equipment
+                )
+                self.loadingType = try container.decode(
+                    Components.Schemas.LoadingType.self,
+                    forKey: .loadingType
+                )
+                self.mechanic = try container.decode(
+                    Components.Schemas.CustomExerciseSpec.MechanicPayload.self,
+                    forKey: .mechanic
+                )
+                self.laterality = try container.decode(
+                    Components.Schemas.CustomExerciseSpec.LateralityPayload.self,
+                    forKey: .laterality
+                )
+                self.tracking = try container.decode(
+                    Components.Schemas.Tracking.self,
+                    forKey: .tracking
+                )
+                self.icon = try container.decode(
+                    Components.Schemas.ExerciseIcon.self,
+                    forKey: .icon
+                )
+                self.equipmentBadge = try container.decode(
+                    Components.Schemas.EquipmentBadge.self,
+                    forKey: .equipmentBadge
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "name",
+                    "aliases",
+                    "movement_pattern",
+                    "primary_muscles",
+                    "secondary_muscles",
+                    "equipment",
+                    "loading_type",
+                    "mechanic",
+                    "laterality",
+                    "tracking",
+                    "icon",
+                    "equipment_badge"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CustomExercise`.
+        package struct CustomExercise: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/id`.
+            package var id: Components.Schemas.CustomExerciseID
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/aliases`.
+            package var aliases: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/movement_pattern`.
+            package var movementPattern: Components.Schemas.MovementPattern
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/primary_muscles`.
+            package var primaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/secondary_muscles`.
+            package var secondaryMuscles: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/equipment`.
+            package var equipment: [Components.Schemas.Equipment]
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/loading_type`.
+            package var loadingType: Components.Schemas.LoadingType
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/mechanic`.
+            @frozen package enum MechanicPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case compound = "compound"
+                case isolation = "isolation"
+            }
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/mechanic`.
+            package var mechanic: Components.Schemas.CustomExercise.MechanicPayload
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/laterality`.
+            @frozen package enum LateralityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case bilateral = "bilateral"
+                case unilateral = "unilateral"
+            }
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/laterality`.
+            package var laterality: Components.Schemas.CustomExercise.LateralityPayload
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/tracking`.
+            package var tracking: Components.Schemas.Tracking
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/icon`.
+            package var icon: Components.Schemas.ExerciseIcon
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/equipment_badge`.
+            package var equipmentBadge: Components.Schemas.EquipmentBadge
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/created_at`.
+            package var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/created_by`.
+            package var createdBy: Components.Schemas.Actor
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/updated_at`.
+            package var updatedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/updated_by`.
+            package var updatedBy: Components.Schemas.Actor
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/rev`.
+            package var rev: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/deleted_at`.
+            package var deletedAt: Foundation.Date?
+            /// Creates a new `CustomExercise`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - aliases:
+            ///   - movementPattern:
+            ///   - primaryMuscles:
+            ///   - secondaryMuscles:
+            ///   - equipment:
+            ///   - loadingType:
+            ///   - mechanic:
+            ///   - laterality:
+            ///   - tracking:
+            ///   - icon:
+            ///   - equipmentBadge:
+            ///   - athleteId:
+            ///   - createdAt:
+            ///   - createdBy:
+            ///   - updatedAt:
+            ///   - updatedBy:
+            ///   - rev:
+            ///   - deletedAt:
+            package init(
+                id: Components.Schemas.CustomExerciseID,
+                name: Swift.String,
+                aliases: [Swift.String],
+                movementPattern: Components.Schemas.MovementPattern,
+                primaryMuscles: [Components.Schemas.Muscle],
+                secondaryMuscles: [Components.Schemas.Muscle],
+                equipment: [Components.Schemas.Equipment],
+                loadingType: Components.Schemas.LoadingType,
+                mechanic: Components.Schemas.CustomExercise.MechanicPayload,
+                laterality: Components.Schemas.CustomExercise.LateralityPayload,
+                tracking: Components.Schemas.Tracking,
+                icon: Components.Schemas.ExerciseIcon,
+                equipmentBadge: Components.Schemas.EquipmentBadge,
+                athleteId: Components.Schemas.AthleteID,
+                createdAt: Foundation.Date,
+                createdBy: Components.Schemas.Actor,
+                updatedAt: Foundation.Date,
+                updatedBy: Components.Schemas.Actor,
+                rev: Swift.Int,
+                deletedAt: Foundation.Date? = nil
+            ) {
+                self.id = id
+                self.name = name
+                self.aliases = aliases
+                self.movementPattern = movementPattern
+                self.primaryMuscles = primaryMuscles
+                self.secondaryMuscles = secondaryMuscles
+                self.equipment = equipment
+                self.loadingType = loadingType
+                self.mechanic = mechanic
+                self.laterality = laterality
+                self.tracking = tracking
+                self.icon = icon
+                self.equipmentBadge = equipmentBadge
+                self.athleteId = athleteId
+                self.createdAt = createdAt
+                self.createdBy = createdBy
+                self.updatedAt = updatedAt
+                self.updatedBy = updatedBy
+                self.rev = rev
+                self.deletedAt = deletedAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case aliases
+                case movementPattern = "movement_pattern"
+                case primaryMuscles = "primary_muscles"
+                case secondaryMuscles = "secondary_muscles"
+                case equipment
+                case loadingType = "loading_type"
+                case mechanic
+                case laterality
+                case tracking
+                case icon
+                case equipmentBadge = "equipment_badge"
+                case athleteId = "athlete_id"
+                case createdAt = "created_at"
+                case createdBy = "created_by"
+                case updatedAt = "updated_at"
+                case updatedBy = "updated_by"
+                case rev
+                case deletedAt = "deleted_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.CustomExerciseID.self,
+                    forKey: .id
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.aliases = try container.decode(
+                    [Swift.String].self,
+                    forKey: .aliases
+                )
+                self.movementPattern = try container.decode(
+                    Components.Schemas.MovementPattern.self,
+                    forKey: .movementPattern
+                )
+                self.primaryMuscles = try container.decode(
+                    [Components.Schemas.Muscle].self,
+                    forKey: .primaryMuscles
+                )
+                self.secondaryMuscles = try container.decode(
+                    [Components.Schemas.Muscle].self,
+                    forKey: .secondaryMuscles
+                )
+                self.equipment = try container.decode(
+                    [Components.Schemas.Equipment].self,
+                    forKey: .equipment
+                )
+                self.loadingType = try container.decode(
+                    Components.Schemas.LoadingType.self,
+                    forKey: .loadingType
+                )
+                self.mechanic = try container.decode(
+                    Components.Schemas.CustomExercise.MechanicPayload.self,
+                    forKey: .mechanic
+                )
+                self.laterality = try container.decode(
+                    Components.Schemas.CustomExercise.LateralityPayload.self,
+                    forKey: .laterality
+                )
+                self.tracking = try container.decode(
+                    Components.Schemas.Tracking.self,
+                    forKey: .tracking
+                )
+                self.icon = try container.decode(
+                    Components.Schemas.ExerciseIcon.self,
+                    forKey: .icon
+                )
+                self.equipmentBadge = try container.decode(
+                    Components.Schemas.EquipmentBadge.self,
+                    forKey: .equipmentBadge
+                )
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.createdAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                self.createdBy = try container.decode(
+                    Components.Schemas.Actor.self,
+                    forKey: .createdBy
+                )
+                self.updatedAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .updatedAt
+                )
+                self.updatedBy = try container.decode(
+                    Components.Schemas.Actor.self,
+                    forKey: .updatedBy
+                )
+                self.rev = try container.decode(
+                    Swift.Int.self,
+                    forKey: .rev
+                )
+                self.deletedAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .deletedAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "name",
+                    "aliases",
+                    "movement_pattern",
+                    "primary_muscles",
+                    "secondary_muscles",
+                    "equipment",
+                    "loading_type",
+                    "mechanic",
+                    "laterality",
+                    "tracking",
+                    "icon",
+                    "equipment_badge",
+                    "athlete_id",
+                    "created_at",
+                    "created_by",
+                    "updated_at",
+                    "updated_by",
+                    "rev",
+                    "deleted_at"
                 ])
             }
         }
@@ -5975,6 +7851,705 @@ extension Components {
                     "because",
                     "set_by",
                     "from_session_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SessionOverride`.
+        package struct SessionOverride: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/id`.
+            package var id: Components.Schemas.SessionOverrideID
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/created_at`.
+            package var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/created_by`.
+            package var createdBy: Components.Schemas.Actor
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/updated_at`.
+            package var updatedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/updated_by`.
+            package var updatedBy: Components.Schemas.Actor
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/rev`.
+            package var rev: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/deleted_at`.
+            package var deletedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/program_id`.
+            package var programId: Components.Schemas.ProgramID
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/week`.
+            package var week: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/day_key`.
+            package var dayKey: Components.Schemas.DayKey
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/changes`.
+            package var changes: [Components.Schemas.AdjustOp]
+            /// - Remark: Generated from `#/components/schemas/SessionOverride/proposal_id`.
+            package var proposalId: Components.Schemas.ProposalID?
+            /// Creates a new `SessionOverride`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - athleteId:
+            ///   - createdAt:
+            ///   - createdBy:
+            ///   - updatedAt:
+            ///   - updatedBy:
+            ///   - rev:
+            ///   - deletedAt:
+            ///   - programId:
+            ///   - week:
+            ///   - dayKey:
+            ///   - changes:
+            ///   - proposalId:
+            package init(
+                id: Components.Schemas.SessionOverrideID,
+                athleteId: Components.Schemas.AthleteID,
+                createdAt: Foundation.Date,
+                createdBy: Components.Schemas.Actor,
+                updatedAt: Foundation.Date,
+                updatedBy: Components.Schemas.Actor,
+                rev: Swift.Int,
+                deletedAt: Foundation.Date? = nil,
+                programId: Components.Schemas.ProgramID,
+                week: Swift.Int,
+                dayKey: Components.Schemas.DayKey,
+                changes: [Components.Schemas.AdjustOp],
+                proposalId: Components.Schemas.ProposalID? = nil
+            ) {
+                self.id = id
+                self.athleteId = athleteId
+                self.createdAt = createdAt
+                self.createdBy = createdBy
+                self.updatedAt = updatedAt
+                self.updatedBy = updatedBy
+                self.rev = rev
+                self.deletedAt = deletedAt
+                self.programId = programId
+                self.week = week
+                self.dayKey = dayKey
+                self.changes = changes
+                self.proposalId = proposalId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case athleteId = "athlete_id"
+                case createdAt = "created_at"
+                case createdBy = "created_by"
+                case updatedAt = "updated_at"
+                case updatedBy = "updated_by"
+                case rev
+                case deletedAt = "deleted_at"
+                case programId = "program_id"
+                case week
+                case dayKey = "day_key"
+                case changes
+                case proposalId = "proposal_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.SessionOverrideID.self,
+                    forKey: .id
+                )
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.createdAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                self.createdBy = try container.decode(
+                    Components.Schemas.Actor.self,
+                    forKey: .createdBy
+                )
+                self.updatedAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .updatedAt
+                )
+                self.updatedBy = try container.decode(
+                    Components.Schemas.Actor.self,
+                    forKey: .updatedBy
+                )
+                self.rev = try container.decode(
+                    Swift.Int.self,
+                    forKey: .rev
+                )
+                self.deletedAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .deletedAt
+                )
+                self.programId = try container.decode(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .programId
+                )
+                self.week = try container.decode(
+                    Swift.Int.self,
+                    forKey: .week
+                )
+                self.dayKey = try container.decode(
+                    Components.Schemas.DayKey.self,
+                    forKey: .dayKey
+                )
+                self.changes = try container.decode(
+                    [Components.Schemas.AdjustOp].self,
+                    forKey: .changes
+                )
+                self.proposalId = try container.decodeIfPresent(
+                    Components.Schemas.ProposalID.self,
+                    forKey: .proposalId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "athlete_id",
+                    "created_at",
+                    "created_by",
+                    "updated_at",
+                    "updated_by",
+                    "rev",
+                    "deleted_at",
+                    "program_id",
+                    "week",
+                    "day_key",
+                    "changes",
+                    "proposal_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload`.
+        package struct SessionOverrideUpload: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/id`.
+            package var id: Components.Schemas.SessionOverrideID
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/week`.
+            package var week: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/day_key`.
+            package var dayKey: Components.Schemas.DayKey
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/changes`.
+            package var changes: [Components.Schemas.AdjustOp]
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/proposal_id`.
+            package var proposalId: Components.Schemas.ProposalID?
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/created_at`.
+            package var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/SessionOverrideUpload/deleted_at`.
+            package var deletedAt: Foundation.Date?
+            /// Creates a new `SessionOverrideUpload`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - week:
+            ///   - dayKey:
+            ///   - changes:
+            ///   - proposalId:
+            ///   - createdAt:
+            ///   - deletedAt:
+            package init(
+                id: Components.Schemas.SessionOverrideID,
+                week: Swift.Int,
+                dayKey: Components.Schemas.DayKey,
+                changes: [Components.Schemas.AdjustOp],
+                proposalId: Components.Schemas.ProposalID? = nil,
+                createdAt: Foundation.Date,
+                deletedAt: Foundation.Date? = nil
+            ) {
+                self.id = id
+                self.week = week
+                self.dayKey = dayKey
+                self.changes = changes
+                self.proposalId = proposalId
+                self.createdAt = createdAt
+                self.deletedAt = deletedAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case week
+                case dayKey = "day_key"
+                case changes
+                case proposalId = "proposal_id"
+                case createdAt = "created_at"
+                case deletedAt = "deleted_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.SessionOverrideID.self,
+                    forKey: .id
+                )
+                self.week = try container.decode(
+                    Swift.Int.self,
+                    forKey: .week
+                )
+                self.dayKey = try container.decode(
+                    Components.Schemas.DayKey.self,
+                    forKey: .dayKey
+                )
+                self.changes = try container.decode(
+                    [Components.Schemas.AdjustOp].self,
+                    forKey: .changes
+                )
+                self.proposalId = try container.decodeIfPresent(
+                    Components.Schemas.ProposalID.self,
+                    forKey: .proposalId
+                )
+                self.createdAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                self.deletedAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .deletedAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "week",
+                    "day_key",
+                    "changes",
+                    "proposal_id",
+                    "created_at",
+                    "deleted_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload`.
+        package struct ProgramVersionUpload: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/id`.
+            package var id: Components.Schemas.VersionID
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/number`.
+            package var number: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/parent_version_id`.
+            package var parentVersionId: Components.Schemas.VersionID?
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/weeks`.
+            package var weeks: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/deload`.
+            package var deload: Components.Schemas.Deload?
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/progression`.
+            package var progression: Components.Schemas.ProgressionRule
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/effective_from_week`.
+            package var effectiveFromWeek: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/reason`.
+            package var reason: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/proposal_id`.
+            package var proposalId: Components.Schemas.ProposalID?
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/edited_by_user`.
+            package var editedByUser: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/days`.
+            package var days: [Components.Schemas.ProgramDay]
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/created_at`.
+            package var createdAt: Foundation.Date
+            /// Creates a new `ProgramVersionUpload`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - number:
+            ///   - parentVersionId:
+            ///   - weeks:
+            ///   - deload:
+            ///   - progression:
+            ///   - effectiveFromWeek:
+            ///   - reason:
+            ///   - proposalId:
+            ///   - editedByUser:
+            ///   - days:
+            ///   - createdAt:
+            package init(
+                id: Components.Schemas.VersionID,
+                number: Swift.Int,
+                parentVersionId: Components.Schemas.VersionID? = nil,
+                weeks: Swift.Int,
+                deload: Components.Schemas.Deload? = nil,
+                progression: Components.Schemas.ProgressionRule,
+                effectiveFromWeek: Swift.Int,
+                reason: Swift.String? = nil,
+                proposalId: Components.Schemas.ProposalID? = nil,
+                editedByUser: Swift.Bool,
+                days: [Components.Schemas.ProgramDay],
+                createdAt: Foundation.Date
+            ) {
+                self.id = id
+                self.number = number
+                self.parentVersionId = parentVersionId
+                self.weeks = weeks
+                self.deload = deload
+                self.progression = progression
+                self.effectiveFromWeek = effectiveFromWeek
+                self.reason = reason
+                self.proposalId = proposalId
+                self.editedByUser = editedByUser
+                self.days = days
+                self.createdAt = createdAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case number
+                case parentVersionId = "parent_version_id"
+                case weeks
+                case deload
+                case progression
+                case effectiveFromWeek = "effective_from_week"
+                case reason
+                case proposalId = "proposal_id"
+                case editedByUser = "edited_by_user"
+                case days
+                case createdAt = "created_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.VersionID.self,
+                    forKey: .id
+                )
+                self.number = try container.decode(
+                    Swift.Int.self,
+                    forKey: .number
+                )
+                self.parentVersionId = try container.decodeIfPresent(
+                    Components.Schemas.VersionID.self,
+                    forKey: .parentVersionId
+                )
+                self.weeks = try container.decode(
+                    Swift.Int.self,
+                    forKey: .weeks
+                )
+                self.deload = try container.decodeIfPresent(
+                    Components.Schemas.Deload.self,
+                    forKey: .deload
+                )
+                self.progression = try container.decode(
+                    Components.Schemas.ProgressionRule.self,
+                    forKey: .progression
+                )
+                self.effectiveFromWeek = try container.decode(
+                    Swift.Int.self,
+                    forKey: .effectiveFromWeek
+                )
+                self.reason = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .reason
+                )
+                self.proposalId = try container.decodeIfPresent(
+                    Components.Schemas.ProposalID.self,
+                    forKey: .proposalId
+                )
+                self.editedByUser = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .editedByUser
+                )
+                self.days = try container.decode(
+                    [Components.Schemas.ProgramDay].self,
+                    forKey: .days
+                )
+                self.createdAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "number",
+                    "parent_version_id",
+                    "weeks",
+                    "deload",
+                    "progression",
+                    "effective_from_week",
+                    "reason",
+                    "proposal_id",
+                    "edited_by_user",
+                    "days",
+                    "created_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramChangeAction`.
+        @frozen package enum ProgramChangeAction: String, Codable, Hashable, Sendable, CaseIterable {
+            case program_created = "program.created"
+            case version_created = "version.created"
+            case program_ended = "program.ended"
+            case override_added = "override.added"
+            case change_reverted = "change.reverted"
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord`.
+        package struct ProgramChangeRecord: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/id`.
+            package var id: Components.Schemas.ChangeID
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/at`.
+            package var at: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/action`.
+            package var action: Components.Schemas.ProgramChangeAction
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/summary`.
+            package var summary: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/before_version_id`.
+            package var beforeVersionId: Components.Schemas.VersionID?
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/after_version_id`.
+            package var afterVersionId: Components.Schemas.VersionID?
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/override_id`.
+            package var overrideId: Components.Schemas.SessionOverrideID?
+            /// - Remark: Generated from `#/components/schemas/ProgramChangeRecord/revert_of`.
+            package var revertOf: Components.Schemas.ChangeID?
+            /// Creates a new `ProgramChangeRecord`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - at:
+            ///   - action:
+            ///   - summary:
+            ///   - beforeVersionId:
+            ///   - afterVersionId:
+            ///   - overrideId:
+            ///   - revertOf:
+            package init(
+                id: Components.Schemas.ChangeID,
+                at: Foundation.Date,
+                action: Components.Schemas.ProgramChangeAction,
+                summary: Swift.String,
+                beforeVersionId: Components.Schemas.VersionID? = nil,
+                afterVersionId: Components.Schemas.VersionID? = nil,
+                overrideId: Components.Schemas.SessionOverrideID? = nil,
+                revertOf: Components.Schemas.ChangeID? = nil
+            ) {
+                self.id = id
+                self.at = at
+                self.action = action
+                self.summary = summary
+                self.beforeVersionId = beforeVersionId
+                self.afterVersionId = afterVersionId
+                self.overrideId = overrideId
+                self.revertOf = revertOf
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case at
+                case action
+                case summary
+                case beforeVersionId = "before_version_id"
+                case afterVersionId = "after_version_id"
+                case overrideId = "override_id"
+                case revertOf = "revert_of"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.ChangeID.self,
+                    forKey: .id
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                self.action = try container.decode(
+                    Components.Schemas.ProgramChangeAction.self,
+                    forKey: .action
+                )
+                self.summary = try container.decode(
+                    Swift.String.self,
+                    forKey: .summary
+                )
+                self.beforeVersionId = try container.decodeIfPresent(
+                    Components.Schemas.VersionID.self,
+                    forKey: .beforeVersionId
+                )
+                self.afterVersionId = try container.decodeIfPresent(
+                    Components.Schemas.VersionID.self,
+                    forKey: .afterVersionId
+                )
+                self.overrideId = try container.decodeIfPresent(
+                    Components.Schemas.SessionOverrideID.self,
+                    forKey: .overrideId
+                )
+                self.revertOf = try container.decodeIfPresent(
+                    Components.Schemas.ChangeID.self,
+                    forKey: .revertOf
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "at",
+                    "action",
+                    "summary",
+                    "before_version_id",
+                    "after_version_id",
+                    "override_id",
+                    "revert_of"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramUpload`.
+        package struct ProgramUpload: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/id`.
+            package var id: Components.Schemas.ProgramID
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/goal`.
+            package var goal: Components.Schemas.Goal
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/status`.
+            @frozen package enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case active = "active"
+                case inactive = "inactive"
+                case ended = "ended"
+            }
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/status`.
+            package var status: Components.Schemas.ProgramUpload.StatusPayload
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/started_on`.
+            package var startedOn: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/ended_on`.
+            package var endedOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/origin`.
+            @frozen package enum OriginPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case built = "built"
+                case ai = "ai"
+                case _import = "import"
+            }
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/origin`.
+            package var origin: Components.Schemas.ProgramUpload.OriginPayload
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/versions`.
+            package var versions: [Components.Schemas.ProgramVersionUpload]
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/overrides`.
+            package var overrides: [Components.Schemas.SessionOverrideUpload]
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/changes`.
+            package var changes: [Components.Schemas.ProgramChangeRecord]
+            /// Creates a new `ProgramUpload`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - goal:
+            ///   - status:
+            ///   - startedOn:
+            ///   - endedOn:
+            ///   - origin:
+            ///   - versions:
+            ///   - overrides:
+            ///   - changes:
+            package init(
+                id: Components.Schemas.ProgramID,
+                name: Swift.String,
+                goal: Components.Schemas.Goal,
+                status: Components.Schemas.ProgramUpload.StatusPayload,
+                startedOn: Swift.String,
+                endedOn: Swift.String? = nil,
+                origin: Components.Schemas.ProgramUpload.OriginPayload,
+                versions: [Components.Schemas.ProgramVersionUpload],
+                overrides: [Components.Schemas.SessionOverrideUpload],
+                changes: [Components.Schemas.ProgramChangeRecord]
+            ) {
+                self.id = id
+                self.name = name
+                self.goal = goal
+                self.status = status
+                self.startedOn = startedOn
+                self.endedOn = endedOn
+                self.origin = origin
+                self.versions = versions
+                self.overrides = overrides
+                self.changes = changes
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case goal
+                case status
+                case startedOn = "started_on"
+                case endedOn = "ended_on"
+                case origin
+                case versions
+                case overrides
+                case changes
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .id
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.goal = try container.decode(
+                    Components.Schemas.Goal.self,
+                    forKey: .goal
+                )
+                self.status = try container.decode(
+                    Components.Schemas.ProgramUpload.StatusPayload.self,
+                    forKey: .status
+                )
+                self.startedOn = try container.decode(
+                    Swift.String.self,
+                    forKey: .startedOn
+                )
+                self.endedOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .endedOn
+                )
+                self.origin = try container.decode(
+                    Components.Schemas.ProgramUpload.OriginPayload.self,
+                    forKey: .origin
+                )
+                self.versions = try container.decode(
+                    [Components.Schemas.ProgramVersionUpload].self,
+                    forKey: .versions
+                )
+                self.overrides = try container.decode(
+                    [Components.Schemas.SessionOverrideUpload].self,
+                    forKey: .overrides
+                )
+                self.changes = try container.decode(
+                    [Components.Schemas.ProgramChangeRecord].self,
+                    forKey: .changes
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "name",
+                    "goal",
+                    "status",
+                    "started_on",
+                    "ended_on",
+                    "origin",
+                    "versions",
+                    "overrides",
+                    "changes"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramRecord`.
+        package struct ProgramRecord: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramRecord/program`.
+            package var program: Components.Schemas.Program
+            /// - Remark: Generated from `#/components/schemas/ProgramRecord/versions`.
+            package var versions: [Components.Schemas.ProgramVersion]
+            /// - Remark: Generated from `#/components/schemas/ProgramRecord/overrides`.
+            package var overrides: [Components.Schemas.SessionOverride]
+            /// Creates a new `ProgramRecord`.
+            ///
+            /// - Parameters:
+            ///   - program:
+            ///   - versions:
+            ///   - overrides:
+            package init(
+                program: Components.Schemas.Program,
+                versions: [Components.Schemas.ProgramVersion],
+                overrides: [Components.Schemas.SessionOverride]
+            ) {
+                self.program = program
+                self.versions = versions
+                self.overrides = overrides
+            }
+            package enum CodingKeys: String, CodingKey {
+                case program
+                case versions
+                case overrides
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.program = try container.decode(
+                    Components.Schemas.Program.self,
+                    forKey: .program
+                )
+                self.versions = try container.decode(
+                    [Components.Schemas.ProgramVersion].self,
+                    forKey: .versions
+                )
+                self.overrides = try container.decode(
+                    [Components.Schemas.SessionOverride].self,
+                    forKey: .overrides
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "program",
+                    "versions",
+                    "overrides"
                 ])
             }
         }
@@ -9738,15 +12313,23 @@ extension Components {
         package struct ProposalRejection: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ProposalRejection/note`.
             package var note: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ProposalRejection/change_id`.
+            package var changeId: Components.Schemas.ChangeID?
             /// Creates a new `ProposalRejection`.
             ///
             /// - Parameters:
             ///   - note:
-            package init(note: Swift.String? = nil) {
+            ///   - changeId:
+            package init(
+                note: Swift.String? = nil,
+                changeId: Components.Schemas.ChangeID? = nil
+            ) {
                 self.note = note
+                self.changeId = changeId
             }
             package enum CodingKeys: String, CodingKey {
                 case note
+                case changeId = "change_id"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -9754,8 +12337,87 @@ extension Components {
                     Swift.String.self,
                     forKey: .note
                 )
+                self.changeId = try container.decodeIfPresent(
+                    Components.Schemas.ChangeID.self,
+                    forKey: .changeId
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "note"
+                    "note",
+                    "change_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProposalAcceptance`.
+        package struct ProposalAcceptance: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProposalAcceptance/change_id`.
+            package var changeId: Components.Schemas.ChangeID?
+            /// - Remark: Generated from `#/components/schemas/ProposalAcceptance/version_id`.
+            package var versionId: Components.Schemas.VersionID?
+            /// - Remark: Generated from `#/components/schemas/ProposalAcceptance/override_id`.
+            package var overrideId: Components.Schemas.SessionOverrideID?
+            /// Creates a new `ProposalAcceptance`.
+            ///
+            /// - Parameters:
+            ///   - changeId:
+            ///   - versionId:
+            ///   - overrideId:
+            package init(
+                changeId: Components.Schemas.ChangeID? = nil,
+                versionId: Components.Schemas.VersionID? = nil,
+                overrideId: Components.Schemas.SessionOverrideID? = nil
+            ) {
+                self.changeId = changeId
+                self.versionId = versionId
+                self.overrideId = overrideId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case changeId = "change_id"
+                case versionId = "version_id"
+                case overrideId = "override_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.changeId = try container.decodeIfPresent(
+                    Components.Schemas.ChangeID.self,
+                    forKey: .changeId
+                )
+                self.versionId = try container.decodeIfPresent(
+                    Components.Schemas.VersionID.self,
+                    forKey: .versionId
+                )
+                self.overrideId = try container.decodeIfPresent(
+                    Components.Schemas.SessionOverrideID.self,
+                    forKey: .overrideId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "change_id",
+                    "version_id",
+                    "override_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/UndoRequest`.
+        package struct UndoRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UndoRequest/change_id`.
+            package var changeId: Components.Schemas.ChangeID?
+            /// Creates a new `UndoRequest`.
+            ///
+            /// - Parameters:
+            ///   - changeId:
+            package init(changeId: Components.Schemas.ChangeID? = nil) {
+                self.changeId = changeId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case changeId = "change_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.changeId = try container.decodeIfPresent(
+                    Components.Schemas.ChangeID.self,
+                    forKey: .changeId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "change_id"
                 ])
             }
         }
@@ -10625,6 +13287,8 @@ extension Components {
         @frozen package enum ChangeAction: String, Codable, Hashable, Sendable, CaseIterable {
             case program_created = "program.created"
             case version_created = "version.created"
+            case program_ended = "program.ended"
+            case override_added = "override.added"
             case proposal_created = "proposal.created"
             case proposal_decided = "proposal.decided"
             case session_logged = "session.logged"
@@ -11100,6 +13764,143 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "proposals"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramList`.
+        package struct ProgramList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramList/programs`.
+            package var programs: [Components.Schemas.ProgramRecord]
+            /// Creates a new `ProgramList`.
+            ///
+            /// - Parameters:
+            ///   - programs:
+            package init(programs: [Components.Schemas.ProgramRecord]) {
+                self.programs = programs
+            }
+            package enum CodingKeys: String, CodingKey {
+                case programs
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.programs = try container.decode(
+                    [Components.Schemas.ProgramRecord].self,
+                    forKey: .programs
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "programs"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CustomExerciseList`.
+        package struct CustomExerciseList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseList/exercises`.
+            package var exercises: [Components.Schemas.CustomExercise]
+            /// Creates a new `CustomExerciseList`.
+            ///
+            /// - Parameters:
+            ///   - exercises:
+            package init(exercises: [Components.Schemas.CustomExercise]) {
+                self.exercises = exercises
+            }
+            package enum CodingKeys: String, CodingKey {
+                case exercises
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.exercises = try container.decode(
+                    [Components.Schemas.CustomExercise].self,
+                    forKey: .exercises
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "exercises"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/UndoResult`.
+        package struct UndoResult: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UndoResult/change_id`.
+            package var changeId: Components.Schemas.ChangeID
+            /// - Remark: Generated from `#/components/schemas/UndoResult/result`.
+            package struct ResultPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/UndoResult/result/version`.
+                package var version: Swift.Int?
+                /// - Remark: Generated from `#/components/schemas/UndoResult/result/display`.
+                package var display: Swift.String
+                /// Creates a new `ResultPayload`.
+                ///
+                /// - Parameters:
+                ///   - version:
+                ///   - display:
+                package init(
+                    version: Swift.Int? = nil,
+                    display: Swift.String
+                ) {
+                    self.version = version
+                    self.display = display
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case version
+                    case display
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.version = try container.decodeIfPresent(
+                        Swift.Int.self,
+                        forKey: .version
+                    )
+                    self.display = try container.decode(
+                        Swift.String.self,
+                        forKey: .display
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "version",
+                        "display"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/UndoResult/result`.
+            package var result: Components.Schemas.UndoResult.ResultPayload
+            /// - Remark: Generated from `#/components/schemas/UndoResult/warnings`.
+            package var warnings: [Swift.String]
+            /// Creates a new `UndoResult`.
+            ///
+            /// - Parameters:
+            ///   - changeId:
+            ///   - result:
+            ///   - warnings:
+            package init(
+                changeId: Components.Schemas.ChangeID,
+                result: Components.Schemas.UndoResult.ResultPayload,
+                warnings: [Swift.String]
+            ) {
+                self.changeId = changeId
+                self.result = result
+                self.warnings = warnings
+            }
+            package enum CodingKeys: String, CodingKey {
+                case changeId = "change_id"
+                case result
+                case warnings
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.changeId = try container.decode(
+                    Components.Schemas.ChangeID.self,
+                    forKey: .changeId
+                )
+                self.result = try container.decode(
+                    Components.Schemas.UndoResult.ResultPayload.self,
+                    forKey: .result
+                )
+                self.warnings = try container.decode(
+                    [Swift.String].self,
+                    forKey: .warnings
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "change_id",
+                    "result",
+                    "warnings"
                 ])
             }
         }

@@ -1,7 +1,7 @@
 // AI connections, the drafts they propose, and the change log every write lands in.
 import { z } from "zod";
 import { Actor, rowMeta } from "./attribution.ts";
-import { ChangeID, ConnectionID, ProgramID, ProposalID, VersionID } from "./ids.ts";
+import { ChangeID, ConnectionID, ProgramID, ProposalID, SessionOverrideID, VersionID } from "./ids.ts";
 import { IdempotencyKey, Instant, Reason, SlotKey } from "./primitives.ts";
 import { ProgramChange, SessionAdjustment } from "./changes.ts";
 import { ProgramSpec } from "./program.ts";
@@ -120,11 +120,34 @@ export const ProposalListQuery = z.object({
 });
 
 /** POST /v1/proposals/:id/reject: the lifter's optional note, shown to the AI that drafted it. */
-export const ProposalRejection = z.object({ note: z.string().min(1).max(280).nullable().default(null) });
+export const ProposalRejection = z.object({
+  note: z.string().min(1).max(280).nullable().default(null),
+  /** The id the phone gave the rejection in its own change log, so Undo there names the same change. */
+  change_id: ChangeID.optional(),
+});
+
+/**
+ * POST /v1/proposals/:id/accept: the ids the phone already gave what accepting
+ * writes, so the phone and the server name the same version, override and
+ * change-log entry. Each is optional; the server makes any left out.
+ */
+export const ProposalAcceptance = z.object({
+  /** The change-log entry for the decision. */
+  change_id: ChangeID.optional(),
+  /** The version a program change becomes, or the new program's version 1. */
+  version_id: VersionID.optional(),
+  /** The override an accepted session adjustment becomes. */
+  override_id: SessionOverrideID.optional(),
+});
+
+/** POST /v1/changes/:id/undo: the id the phone gave the undo in its own change log. */
+export const UndoRequest = z.object({ change_id: ChangeID.optional() });
 
 export const ChangeAction = z.enum([
   "program.created",
   "version.created",
+  "program.ended",
+  "override.added",
   "proposal.created",
   "proposal.decided",
   "session.logged",

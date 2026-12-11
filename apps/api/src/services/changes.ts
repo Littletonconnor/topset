@@ -8,6 +8,8 @@ import { newId } from "./ids.ts";
 import { writeMeta } from "./rows.ts";
 
 export interface NewChange {
+  /** The id the phone already gave this change in its own log; made here when absent. */
+  readonly id?: ChangeID | undefined;
   readonly action: ChangeAction;
   readonly entity: { readonly type: string; readonly id: string };
   /** "Added lateral raises to Push A · you accepted". At most 120 characters. */
@@ -27,7 +29,7 @@ function clip(text: string): string {
 }
 
 export async function recordChange({ tx, caller, now }: Write, change: NewChange): Promise<ChangeID> {
-  const id = newId("chg", ChangeID);
+  const id = change.id ?? newId("chg", ChangeID);
   await tx.insert(changeEvents).values({
     id,
     ...writeMeta(caller, now),

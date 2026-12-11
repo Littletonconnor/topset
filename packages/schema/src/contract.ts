@@ -14,7 +14,10 @@ import * as log from "./log.ts";
 import * as notes from "./notes.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
+import * as programSync from "./programSync.ts";
 import * as routes from "./routes.ts";
+import * as sessionOverride from "./sessionOverride.ts";
+import * as syncRoutes from "./syncRoutes.ts";
 import * as vocab from "./vocab.ts";
 import { ToolError } from "./mcp/envelope.ts";
 
@@ -32,6 +35,8 @@ export const NAMED_SCHEMAS = {
   Actor: attribution.Actor,
   CatalogExercise: exercise.CatalogExercise,
   Exercise: exercise.Exercise,
+  CustomExerciseSpec: exercise.CustomExerciseSpec,
+  CustomExercise: exercise.CustomExercise,
   Constraint: athlete.Constraint,
   Athlete: athlete.Athlete,
   StepsLb: athlete.StepsLb,
@@ -57,6 +62,13 @@ export const NAMED_SCHEMAS = {
   Program: program.Program,
   ProgramVersion: program.ProgramVersion,
   NextTarget: program.NextTarget,
+  SessionOverride: sessionOverride.SessionOverride,
+  SessionOverrideUpload: sessionOverride.SessionOverrideUpload,
+  ProgramVersionUpload: programSync.ProgramVersionUpload,
+  ProgramChangeAction: programSync.ProgramChangeAction,
+  ProgramChangeRecord: programSync.ProgramChangeRecord,
+  ProgramUpload: programSync.ProgramUpload,
+  ProgramRecord: programSync.ProgramRecord,
   SwapExerciseOp: changes.SwapExerciseOp,
   UpdatePrescriptionOp: changes.UpdatePrescriptionOp,
   AddExerciseOp: changes.AddExerciseOp,
@@ -107,6 +119,8 @@ export const NAMED_SCHEMAS = {
   Diff: audit.Diff,
   ProposalStatus: audit.ProposalStatus,
   ProposalRejection: audit.ProposalRejection,
+  ProposalAcceptance: audit.ProposalAcceptance,
+  UndoRequest: audit.UndoRequest,
   NewProgramProposal: audit.NewProgramProposal,
   ProgramChangeProposal: audit.ProgramChangeProposal,
   SessionAdjustmentProposal: audit.SessionAdjustmentProposal,
@@ -117,6 +131,9 @@ export const NAMED_SCHEMAS = {
   HttpError: routes.HttpError,
   SessionList: routes.SessionList,
   ProposalList: routes.ProposalList,
+  ProgramList: syncRoutes.ProgramList,
+  CustomExerciseList: syncRoutes.CustomExerciseList,
+  UndoResult: syncRoutes.UndoResult,
 } satisfies Record<string, z.ZodType>;
 
 export type SchemaName = keyof typeof NAMED_SCHEMAS;

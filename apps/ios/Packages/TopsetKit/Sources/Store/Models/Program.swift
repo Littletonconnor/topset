@@ -29,9 +29,19 @@ public final class Program {
     public var updatedAt: Date
     @Relationship(deleteRule: .cascade, inverse: \ProgramVersion.program)
     public var versions: [ProgramVersion] = []
+    /// "This week only" changes and accepted session adjustments, undone ones included.
+    @Relationship(deleteRule: .cascade, inverse: \SessionOverride.program)
+    public var overrides: [SessionOverride] = []
 
-    public init(name: String, goal: Goal, origin: String, startedOn: String, at date: Date = .now) {
-        id = ProgramID().rawValue
+    public init(
+        id: String = ProgramID().rawValue,
+        name: String,
+        goal: Goal,
+        origin: String,
+        startedOn: String,
+        at date: Date = .now
+    ) {
+        self.id = id
         self.name = name
         goalRaw = goal.rawValue
         statusRaw = Status.active.rawValue
@@ -59,6 +69,13 @@ public final class Program {
     /// Versions newest first, for the Versions list.
     public var history: [ProgramVersion] {
         versions.sorted { $0.number > $1.number }
+    }
+
+    /// The overrides that apply to one day in one week, oldest first.
+    public func overrides(week: Int, dayKey: String) -> [SessionOverride] {
+        overrides.filter { $0.isActive && $0.week == week && $0.dayKey == dayKey }.sorted {
+            $0.createdAt < $1.createdAt
+        }
     }
 
     /// Weeks from the first Monday, or nil if the date can't be read.

@@ -13,6 +13,8 @@ import { newId } from "./ids.ts";
 import type { PlanState } from "./programApply.ts";
 
 export interface NewVersion {
+  /** The id the phone already gave this version; made here when absent. */
+  readonly id?: VersionID | undefined;
   readonly programId: ProgramID;
   readonly parent: Pick<ProgramVersion, "id" | "number">;
   readonly plan: PlanState;
@@ -26,7 +28,7 @@ export interface NewVersion {
 
 /** Writes the next version and makes it the program's current one. */
 export async function writeVersion({ tx, caller, now }: Write, version: NewVersion) {
-  const id = newId("ver", VersionID);
+  const id = version.id ?? newId("ver", VersionID);
   const number = version.parent.number + 1;
   await tx.insert(programVersions).values({
     id,

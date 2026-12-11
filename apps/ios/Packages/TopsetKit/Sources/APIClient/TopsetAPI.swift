@@ -54,20 +54,27 @@ public struct TopsetAPI: Sendable {
         return try WireFormat.decoder().decode(ProposalList.self, from: data).proposals
     }
 
-    /// Accepts a draft. The server writes the next program version.
-    public func acceptProposal(_ id: ProposalID) async throws {
-        try await send(request(path: "v1/proposals/\(id.rawValue)/accept", method: "POST"), accepting: [200])
+    /// Accepts a draft under the ids the phone already gave what it writes.
+    /// Resending the same ids after a lost answer succeeds again.
+    public func acceptProposal(_ id: ProposalID, ids: DecisionIDs = DecisionIDs()) async throws {
+        try await send(post("v1/proposals/\(id.rawValue)/accept", body: ids), accepting: [200])
     }
 
-    /// Rejects a draft, with an optional note the AI that drafted it can read.
-    public func rejectProposal(_ id: ProposalID, note: String? = nil) async throws {
-        var request = request(path: "v1/proposals/\(id.rawValue)/reject", method: "POST")
+    /// Rejects a draft, with an optional note the AI that drafted it can read,
+    /// logged under the phone's change id.
+    public func rejectProposal(_ id: ProposalID, note: String? = nil, changeID: ChangeID? = nil) async throws {
+        let body = RejectBody(note: note, changeID: changeID)
+        try await send(post("v1/proposals/\(id.rawValue)/reject", body: body), accepting: [200])
+    }
+
+    func post(_ path: String, body: some Encodable) throws -> URLRequest {
+        var request = request(path: path, method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try WireFormat.encoder().encode(RejectBody(note: note))
-        try await send(request, accepting: [200])
+        request.httpBody = try WireFormat.encoder().encode(body)
+        return request
     }
 
-    private func request(path: String, method: String) -> URLRequest {
+    func request(path: String, method: String) -> URLRequest {
         var request = URLRequest(url: baseURL.appending(path: path))
         request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -76,7 +83,7 @@ public struct TopsetAPI: Sendable {
     }
 
     @discardableResult
-    private func send(_ request: URLRequest, accepting statuses: Set<Int>) async throws -> Data {
+    func send(_ request: URLRequest, accepting statuses: Set<Int>) async throws -> Data {
         let data: Data
         let response: HTTPURLResponse
         do {
@@ -92,13 +99,21 @@ public struct TopsetAPI: Sendable {
     }
 }
 
-/// POST /v1/proposals/:id/reject. The note is written as null when absent.
+/// POST /v1/proposals/:id/reject. The note is written as null when absent;
+/// the change id is left out when the phone has none.
 private struct RejectBody: Encodable {
     let note: String?
+    let changeID: ChangeID?
+
+    enum CodingKeys: String, CodingKey {
+        case note
+        case changeID = "change_id"
+    }
 
     func encode(to encoder: any Encoder) throws {
-        var container = encoder.singleValueContainer()
-        try container.encode(["note": note])
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(note, forKey: .note)
+        try container.encodeIfPresent(changeID, forKey: .changeID)
     }
 }
 

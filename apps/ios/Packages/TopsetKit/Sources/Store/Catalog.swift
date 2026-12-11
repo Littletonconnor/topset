@@ -1,8 +1,10 @@
 import Foundation
+import Synchronization
 import Training
 import os
 
-/// The 332-exercise seed catalog, read once from the package's resources.
+/// The 332-exercise seed catalog, read once from the package's resources,
+/// and the lifter's own exercises, registered as they load or are made.
 ///
 /// The first read decodes about 190 KB of JSON, a few milliseconds, so the app
 /// warms it off the main thread at launch (`Catalog.warm()`); after that every
@@ -18,8 +20,23 @@ public enum Catalog {
         uniquingKeysWith: { first, _ in first }
     )
 
+    /// The lifter's exercises by id. Written on the main actor, read anywhere.
+    private static let custom = Mutex<[String: CatalogExercise]>([:])
+
     public static func exercise(_ id: String) -> CatalogExercise? {
-        byID[id]
+        byID[id] ?? custom.withLock { $0[id] }
+    }
+
+    /// The lifter's own exercises, by name.
+    public static var customExercises: [CatalogExercise] {
+        custom.withLock { Array($0.values) }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Makes custom exercises findable by id everywhere the catalog is read.
+    public static func register(_ exercises: [CatalogExercise]) {
+        custom.withLock { known in
+            for exercise in exercises { known[exercise.id] = exercise }
+        }
     }
 
     /// The name to show for an exercise id, even one the catalog lacks.
@@ -35,7 +52,7 @@ public enum Catalog {
     /// Exercises that work the same main muscle, for Swap: same equipment first.
     public static func alternatives(to id: String, limit: Int = 12) -> [CatalogExercise] {
         guard let original = exercise(id), let muscle = original.primaryMuscles.first else { return [] }
-        let matches = all.filter { $0.id != id && $0.primaryMuscles.first == muscle }
+        let matches = (all + customExercises).filter { $0.id != id && $0.primaryMuscles.first == muscle }
         let same = matches.filter { $0.loadingType == original.loadingType }
         let other = matches.filter { $0.loadingType != original.loadingType }
         return Array((same + other).prefix(limit))

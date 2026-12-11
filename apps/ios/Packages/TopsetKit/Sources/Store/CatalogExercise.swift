@@ -1,8 +1,9 @@
 import Training
 
-/// One exercise from the seed catalog (packages/catalog/exercises.json).
+/// One exercise from the seed catalog (packages/catalog/exercises.json), or
+/// one the lifter made, which carries the same fields.
 public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
-    /// A slug that never changes: "barbell-bench-press".
+    /// A slug that never changes, "barbell-bench-press", or "cx_" and a ULID for a custom one.
     public let id: String
     public let name: String
     public let aliases: [String]
@@ -14,6 +15,8 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     public let laterality: Laterality
     public let tracking: Tracking
     public let equipmentBadge: String?
+    /// The schema's drawing family: "squat", "horizontal-press".
+    public let icon: String?
 
     public init(
         id: String,
@@ -26,7 +29,8 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         mechanic: Mechanic,
         laterality: Laterality,
         tracking: Tracking,
-        equipmentBadge: String? = nil
+        equipmentBadge: String? = nil,
+        icon: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -39,6 +43,7 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         self.laterality = laterality
         self.tracking = tracking
         self.equipmentBadge = equipmentBadge
+        self.icon = icon
     }
 
     public var traits: ExerciseTraits {

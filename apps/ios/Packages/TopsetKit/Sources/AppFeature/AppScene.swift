@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Health
 import Logging
@@ -31,6 +32,15 @@ public struct AppScene: Scene {
         // The Live Activity's buttons run in this process, even in the background.
         WorkoutActivity.install(container: container)
         Catalog.warm()
+        Self.registerCustomExercises(in: container)
+    }
+
+    /// Makes the lifter's own exercises findable and drawn everywhere.
+    private static func registerCustomExercises(in container: ModelContainer) {
+        ExerciseBook(context: container.mainContext).registerAll()
+        for exercise in Catalog.customExercises {
+            ExerciseIcon.register(drawing: ExerciseMovement.drawing(forIcon: exercise.icon), for: exercise.id)
+        }
     }
 
     public var body: some Scene {

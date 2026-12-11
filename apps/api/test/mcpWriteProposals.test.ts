@@ -120,7 +120,7 @@ describe("propose_program_change", () => {
       program.ProposeProgramChangeOutput,
     );
     expect(out.diff.items[0]).toMatchObject({ kind: "swapped", slot_key: "upper-a.1" });
-    const accepted = await acceptProposal(database.deps, lifter, out.proposal.id);
+    const accepted = await acceptProposal(database.deps, lifter, { id: out.proposal.id });
     if (isFailure(accepted)) {
       throw new Error(accepted.error.message);
     }
@@ -134,7 +134,7 @@ describe("propose_program_change", () => {
     if (decision === undefined) {
       throw new Error("Accepting logs a decision");
     }
-    const undone = await undoChange(database.deps, lifter, decision.id);
+    const undone = await undoChange(database.deps, lifter, { id: decision.id });
     if (isFailure(undone)) {
       throw new Error(undone.error.message);
     }

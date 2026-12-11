@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { NAMED_SCHEMAS } from "../src/contract.ts";
 import { ROUTES } from "../src/routes.ts";
-import type { Route, RouteResponse } from "../src/routes.ts";
+import type { Route, RouteResponse } from "../src/route.ts";
 
 const ref = (name: string): { $ref: string } => {
   if (!(name in NAMED_SCHEMAS)) {

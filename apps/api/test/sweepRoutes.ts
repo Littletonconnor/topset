@@ -5,9 +5,12 @@ import { Athlete } from "@topset/schema/athlete.ts";
 import { Proposal } from "@topset/schema/audit.ts";
 import { SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
+import { CustomExerciseList, ProgramList, UndoResult } from "@topset/schema/syncRoutes.ts";
+import { userCaller } from "../src/services/caller.ts";
 import { z } from "zod";
 import { newId } from "../src/services/ids.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
+import { customExercise, newProgramUpload, seededDays } from "./programUploads.ts";
 import { aiNoteChange, pendingAdjustment } from "./sweepSetup.ts";
 
 export interface RouteCase {
@@ -153,11 +156,45 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   "POST /v1/changes/:id/undo": {
     budget: "mcp_write",
     status: 200,
-    output: z.object({ change_id: z.string(), warnings: z.array(z.string()) }),
+    output: UndoResult,
     signedIn: true,
     make: async (ctx) => {
       const id = await aiNoteChange(ctx);
       return new Request(`${ctx.url}/v1/changes/${id}/undo`, { method: "POST", headers: ctx.headers });
+    },
+  },
+  "GET /v1/programs": {
+    budget: "mcp_read",
+    status: 200,
+    output: ProgramList.extend({ programs: ProgramList.shape.programs.min(1) }),
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/programs`, { headers: ctx.headers }),
+  },
+  "PUT /v1/programs/:id": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: async (ctx) => {
+      const upload = newProgramUpload(await seededDays(ctx.deps, userCaller(ctx.athleteId)));
+      const body = JSON.stringify(upload);
+      return new Request(`${ctx.url}/v1/programs/${upload.id}`, { method: "PUT", headers: json(ctx), body });
+    },
+  },
+  "GET /v1/exercises": {
+    budget: "mcp_read",
+    status: 200,
+    output: CustomExerciseList,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/exercises`, { headers: ctx.headers }),
+  },
+  "PUT /v1/exercises/:id": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: (ctx) => {
+      const exercise = customExercise();
+      const body = JSON.stringify(exercise);
+      return new Request(`${ctx.url}/v1/exercises/${exercise.id}`, { method: "PUT", headers: json(ctx), body });
     },
   },
 };

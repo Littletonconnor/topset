@@ -149,4 +149,17 @@ struct TopsetAPITests {
         #expect(request.url?.path() == "/v1/metrics")
         #expect(request.httpBody.map { String(decoding: $0, as: UTF8.self).contains("hrv_ms:2026-12-11") } == true)
     }
+
+    @Test("accepting and rejecting send the phone's ids")
+    func decisionIDs() async throws {
+        let transport = StubTransport(status: 200, body: "{}")
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let change = ChangeID()
+        let version = VersionID()
+        try await api.acceptProposal(ProposalID(), ids: DecisionIDs(changeID: change, versionID: version))
+        try await api.rejectProposal(ProposalID(), changeID: change)
+        let bodies = transport.sent.withLock { $0.map { $0.httpBody.map { String(decoding: $0, as: UTF8.self) } } }
+        #expect(bodies.first == #"{"change_id":"\#(change.rawValue)","version_id":"\#(version.rawValue)"}"#)
+        #expect(bodies.last == #"{"change_id":"\#(change.rawValue)","note":null}"#)
+    }
 }

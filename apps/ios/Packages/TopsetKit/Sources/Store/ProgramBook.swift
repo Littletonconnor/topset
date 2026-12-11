@@ -15,9 +15,10 @@ public enum ProgramBookError: Error, Equatable, Sendable {
 }
 
 /// Every change to programs: building, editing, accepting or rejecting an AI's
-/// draft, and undo. Each method writes to the phone's database on the main
-/// actor and returns at once; the screen updates from that write. A change
-/// always writes a new version and a change-log entry, so it can be undone.
+/// draft, "This week only", and undo. Each method writes to the phone's
+/// database on the main actor and returns at once; the screen updates from
+/// that write, and the program is queued to reach the server. A change to the
+/// plan always writes a new version and a change-log entry, so it can be undone.
 @MainActor
 public struct ProgramBook {
     static let log = Logger(subsystem: "app.topset.Topset", category: "program-book")
@@ -87,9 +88,11 @@ public struct ProgramBook {
             previous.status = .inactive
             previous.endedAt = date
             previous.updatedAt = date
+            upload(previous, at: date)
         }
         let program = Program(
-            name: plan.name, goal: Goal(rawValue: plan.goal) ?? .general, origin: author.name,
+            id: author.programID ?? ProgramID().rawValue, name: plan.name, goal: Goal(rawValue: plan.goal) ?? .general,
+            origin: author.name,
             startedOn: plan.startOn ?? LocalDate.string(for: startOn), at: date)
         context.insert(program)
         let version = ProgramVersion(
@@ -104,6 +107,7 @@ public struct ProgramBook {
             afterVersion: 1, at: date)
         entry.replacedProgramID = previous?.id
         context.insert(entry)
+        upload(program, at: date)
         save()
         return program
     }
@@ -148,8 +152,14 @@ public struct ProgramBook {
                 action: .versionCreated, actorName: author.name, title: "\(author.name): version \(number)",
                 detail: line + author.decision(accepted: author.accepted), programID: program.id,
                 proposalID: author.proposalID, beforeVersion: current.number, afterVersion: number, at: date))
+        upload(program, at: date)
         save()
         return version
+    }
+
+    /// Queues the program to reach the server, in the same save as the change.
+    func upload(_ program: Program, at date: Date) {
+        Outbox.enqueue(.putProgram, recordID: program.id, in: context, at: date)
     }
 
     /// "2026-12-14" → that day at midnight here.

@@ -1,0 +1,104 @@
+// The lifter's own exercises. The phone makes them in the exercise chooser
+// and sends each one whole; programs may name them next to catalog slugs.
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import type { CustomExercise, CustomExerciseSpec } from "@topset/schema/exercise.ts";
+import { CustomExerciseID } from "@topset/schema/ids.ts";
+import type { Database, Transaction } from "../db/client.ts";
+import { customExercises } from "../db/customExercises.ts";
+import type { Caller, Deps } from "./caller.ts";
+import { exerciseById } from "./catalog.ts";
+import { metaOf, writeMeta } from "./rows.ts";
+
+type Row = typeof customExercises.$inferSelect;
+
+function fields(spec: CustomExerciseSpec) {
+  return {
+    name: spec.name,
+    aliases: spec.aliases,
+    movementPattern: spec.movement_pattern,
+    primaryMuscles: spec.primary_muscles,
+    secondaryMuscles: spec.secondary_muscles,
+    equipment: spec.equipment,
+    loadingType: spec.loading_type,
+    mechanic: spec.mechanic,
+    laterality: spec.laterality,
+    tracking: spec.tracking,
+    icon: spec.icon,
+    equipmentBadge: spec.equipment_badge,
+  };
+}
+
+function toCustomExercise(row: Row): CustomExercise {
+  return {
+    id: row.id,
+    ...metaOf(row),
+    name: row.name,
+    aliases: row.aliases,
+    movement_pattern: row.movementPattern,
+    primary_muscles: row.primaryMuscles,
+    secondary_muscles: row.secondaryMuscles,
+    equipment: row.equipment,
+    loading_type: row.loadingType,
+    mechanic: row.mechanic,
+    laterality: row.laterality,
+    tracking: row.tracking,
+    icon: row.icon,
+    equipment_badge: row.equipmentBadge,
+  };
+}
+
+/** Creates or replaces one of the caller's custom exercises; saving a deleted one restores it. */
+export async function saveCustomExercise(deps: Deps, caller: Caller, spec: CustomExerciseSpec): Promise<void> {
+  const meta = writeMeta(caller, deps.now());
+  await deps.db
+    .insert(customExercises)
+    .values({ id: spec.id, ...meta, ...fields(spec) })
+    .onConflictDoUpdate({
+      target: [customExercises.athleteId, customExercises.id],
+      set: {
+        ...fields(spec),
+        updatedAt: meta.updatedAt,
+        updatedBy: meta.updatedBy,
+        deletedAt: null,
+        rev: sql`${customExercises.rev} + 1`,
+      },
+    });
+}
+
+/** The caller's custom exercises, oldest first. */
+export async function listCustomExercises(deps: Deps, caller: Caller): Promise<CustomExercise[]> {
+  const rows = await deps.db
+    .select()
+    .from(customExercises)
+    .where(and(eq(customExercises.athleteId, caller.athleteId), isNull(customExercises.deletedAt)))
+    .orderBy(asc(customExercises.createdAt), asc(customExercises.id));
+  return rows.map(toCustomExercise);
+}
+
+/** The ids that are neither catalog slugs nor the caller's own exercises, in one query. */
+export async function unknownExercises(
+  db: Database | Transaction,
+  caller: Caller,
+  ids: Iterable<string>,
+): Promise<string[]> {
+  const notCatalog = [...new Set(ids)].filter((id) => exerciseById(id) === undefined);
+  const custom = notCatalog.flatMap((id) => {
+    const parsed = CustomExerciseID.safeParse(id);
+    return parsed.success ? [parsed.data] : [];
+  });
+  if (custom.length === 0) {
+    return notCatalog;
+  }
+  const found = await db
+    .select({ id: customExercises.id })
+    .from(customExercises)
+    .where(
+      and(
+        eq(customExercises.athleteId, caller.athleteId),
+        inArray(customExercises.id, custom),
+        isNull(customExercises.deletedAt),
+      ),
+    );
+  const known = new Set<string>(found.map((row) => row.id));
+  return notCatalog.filter((id) => !known.has(id));
+}

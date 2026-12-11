@@ -12,9 +12,11 @@ public final class ChangeEntry {
         /// A new version: your edit, or an AI's accepted change.
         case versionCreated = "version.created"
         case proposalRejected = "proposal.rejected"
-        /// A session adjustment accepted; the server applies it.
+        /// A session adjustment accepted: that week's override.
         case adjustmentAccepted = "adjustment.accepted"
         case programEnded = "program.ended"
+        /// "This week only": one session changed for one week.
+        case overrideAdded = "override.added"
         case undone = "change.reverted"
     }
 
@@ -35,10 +37,12 @@ public final class ChangeEntry {
     public var afterVersion: Int?
     /// The program this one replaced as active, so undoing a new program brings it back.
     public var replacedProgramID: String?
+    /// The override this change added, for "This week only" and accepted session adjustments.
+    public var overrideID: String?
     public var revertedAt: Date?
     public var revertOf: String?
-    /// When the server heard a rejection. Undo stays on the phone, so once
-    /// the server has it the rejection can no longer be undone here.
+    /// When the server stored this entry under its id, so a later upload
+    /// leaves it out and an undo there names the same change.
     public var sentAt: Date?
 
     public init(
@@ -70,9 +74,9 @@ public final class ChangeEntry {
     public var isUndoable: Bool {
         guard revertedAt == nil else { return false }
         switch action {
-        case .programCreated, .versionCreated: return true
-        case .proposalRejected: return sentAt == nil
-        case .adjustmentAccepted, .programEnded, .undone: return false
+        case .programCreated, .versionCreated, .proposalRejected, .overrideAdded: return true
+        case .adjustmentAccepted: return overrideID != nil
+        case .programEnded, .undone: return false
         }
     }
 }

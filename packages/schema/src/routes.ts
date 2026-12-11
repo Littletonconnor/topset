@@ -6,38 +6,14 @@ import { z } from "zod";
 import { Proposal, ProposalListQuery } from "./audit.ts";
 import { Session } from "./log.ts";
 import { DateWindow } from "./primitives.ts";
+import { signedOut } from "./route.ts";
+import type { Route, RouteResponse } from "./route.ts";
+import { SYNC_ROUTES } from "./syncRoutes.ts";
 
 /** Every non-2xx answer from a route: a stable code and, usually, a sentence for the lifter. */
 export const HttpError = z.object({ error: z.string(), message: z.string().optional() });
 export const SessionList = z.object({ sessions: z.array(Session) });
 export const ProposalList = z.object({ proposals: z.array(Proposal) });
-
-export type Method = "get" | "put" | "post" | "delete";
-
-export interface RouteResponse {
-  readonly description: string;
-  /** A schema name from contract.ts; omitted for an empty reply. */
-  readonly body?: string;
-}
-
-export interface Route {
-  /** The Swift client's method name. */
-  readonly operationId: string;
-  readonly method: Method;
-  /** OpenAPI form: "/v1/sessions/{id}". */
-  readonly path: string;
-  readonly summary: string;
-  /** Each `{name}` in the path and the schema name of its value. */
-  readonly pathParams?: Readonly<Record<string, string>>;
-  /** Each key is one query parameter. */
-  readonly query?: z.ZodObject;
-  readonly body?: string;
-  readonly responses: Readonly<Record<number, RouteResponse>>;
-}
-
-const signedOut: Record<number, RouteResponse> = {
-  401: { description: "No valid bearer token. Sign in again.", body: "HttpError" },
-};
 
 /** Accepting or rejecting fails the way a tool call does, with a ToolError saying what to do next. */
 const decided: Record<number, RouteResponse> = {
@@ -138,8 +114,9 @@ export const ROUTES: readonly Route[] = [
     operationId: "acceptProposal",
     method: "post",
     path: "/v1/proposals/{id}/accept",
-    summary: "Accepts a pending draft, which applies its changes.",
+    summary: "Accepts a pending draft, which applies its changes, under the ids the phone already gave them.",
     pathParams: { id: "ProposalID" },
+    body: "ProposalAcceptance",
     responses: {
       200: { description: "The proposal, now accepted.", body: "Proposal" },
       ...decided,
@@ -157,9 +134,5 @@ export const ROUTES: readonly Route[] = [
       ...decided,
     },
   },
+  ...SYNC_ROUTES,
 ];
-
-/** "GET /v1/sessions/:id", as Hono and the route sweep name a route. */
-export function routeKey(route: Route): string {
-  return `${route.method.toUpperCase()} ${route.path.replaceAll(/\{(\w+)\}/g, ":$1")}`;
-}

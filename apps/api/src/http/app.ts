@@ -5,6 +5,7 @@ import { getAthlete } from "../services/athletes.ts";
 import { databaseIsUp } from "../services/health.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { metricRoutes } from "./metrics.ts";
+import { exerciseRoutes, programRoutes } from "./programs.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
@@ -40,6 +41,8 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/metrics", metricRoutes(options));
   app.route("/v1/proposals", proposalRoutes(options));
   app.route("/v1/changes", changeRoutes(options));
+  app.route("/v1/programs", programRoutes(options));
+  app.route("/v1/exercises", exerciseRoutes(options));
 
   return app;
 }

@@ -1,6 +1,7 @@
 // The exercise library: the catalog's fields, unchanged, plus ownership.
 import { z } from "zod";
-import { AthleteID, CatalogExerciseID, ExerciseID } from "./ids.ts";
+import { rowMeta } from "./attribution.ts";
+import { AthleteID, CatalogExerciseID, CustomExerciseID, ExerciseID } from "./ids.ts";
 import { Equipment, EquipmentBadge, ExerciseIcon, LoadingType, MovementPattern, Muscle, Tracking } from "./vocab.ts";
 
 const exerciseFields = {
@@ -40,5 +41,16 @@ export const Exercise = z.object({
   catalog_version: z.string().regex(/^\d+\.\d+\.\d+$/),
 });
 
+/**
+ * An exercise the lifter made, as the phone sends it: the catalog's fields, so
+ * volume, progression and the drawings treat it like any catalog row.
+ */
+export const CustomExerciseSpec = z.object({ id: CustomExerciseID, ...exerciseFields });
+
+/** A stored custom exercise. It belongs to one athlete; nobody else sees it. */
+export const CustomExercise = z.object({ ...CustomExerciseSpec.shape, ...rowMeta });
+
 export type CatalogExercise = z.infer<typeof CatalogExercise>;
 export type Exercise = z.infer<typeof Exercise>;
+export type CustomExerciseSpec = z.infer<typeof CustomExerciseSpec>;
+export type CustomExercise = z.infer<typeof CustomExercise>;

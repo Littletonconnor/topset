@@ -1,0 +1,18 @@
+{
+  "why": "A custom exercise's id is cx_ plus a ULID; slugs belong to the catalog.",
+  "input": {
+    "id": "belt-squat",
+    "name": "Belt Squat",
+    "aliases": [],
+    "movement_pattern": "squat",
+    "primary_muscles": ["quads"],
+    "secondary_muscles": ["glutes"],
+    "equipment": ["machine"],
+    "loading_type": "machine",
+    "mechanic": "compound",
+    "laterality": "bilateral",
+    "tracking": "weight_reps",
+    "icon": "squat",
+    "equipment_badge": "machine"
+  }
+}

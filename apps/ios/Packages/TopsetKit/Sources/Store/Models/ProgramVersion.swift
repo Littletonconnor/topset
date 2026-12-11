@@ -25,11 +25,14 @@ public final class ProgramVersion {
     /// The lifter changed an AI's draft before accepting it.
     public var editedByUser: Bool
     public var proposalID: String?
+    /// When the server stored this version, so later uploads leave it out.
+    public var sentAt: Date?
     /// The plan as JSON, in the schema's shape. Read through `plan`.
     var planData: Data
     public var program: Program?
 
     public init(
+        id: String = VersionID().rawValue,
         number: Int,
         plan: ProgramSpec,
         authorName: String,
@@ -40,7 +43,7 @@ public final class ProgramVersion {
         proposalID: String? = nil,
         at date: Date = .now
     ) {
-        id = VersionID().rawValue
+        self.id = id
         self.number = number
         createdAt = date
         self.authorName = authorName
