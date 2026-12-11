@@ -38,9 +38,8 @@ extension LiveWorkoutScreen {
             if rpeSet?.id == set.id { rpeSet = nil }
             return
         }
-        let rest = RestPolicy.seconds(after: set, athlete: athlete)
-        log.log(set, via: via, restSeconds: rest)
-        RestNotification.schedule(after: rest, exercise: set.exercise?.name, athlete: athlete)
+        restExercise = set.exercise?.name
+        log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
     }
