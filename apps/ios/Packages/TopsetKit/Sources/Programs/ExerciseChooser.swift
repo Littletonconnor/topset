@@ -23,6 +23,9 @@ struct ExerciseChooser: View {
     @Query(ExerciseStatsQuery.recent(limit: 200)) private var stats: [ExerciseStats]
     @State private var query = ""
     @State private var picked: [CatalogExercise] = []
+    @State private var creating = false
+    /// The lifter's own exercises, re-read when one is made here.
+    @State private var custom = Catalog.customExercises
 
     /// Logging is weight and reps for now, so timed and distance work waits.
     private static let plannable: [CatalogExercise] = {
@@ -60,6 +63,12 @@ struct ExerciseChooser: View {
                     }
                 }
                 .sensoryFeedback(.selection, trigger: picked.count)
+                .sheet(isPresented: $creating) {
+                    CustomExerciseSheet(name: query) { exercise in
+                        custom = Catalog.customExercises
+                        pick(exercise)
+                    }
+                }
         }
     }
 
@@ -76,14 +85,29 @@ struct ExerciseChooser: View {
             if query.isEmpty, !recent.isEmpty {
                 Section("Recent") { ForEach(recent) { row($0) } }
             }
+            if query.isEmpty, !custom.isEmpty {
+                Section("Your exercises") { ForEach(custom) { row($0) } }
+            }
             Section(query.isEmpty ? "All exercises" : "Results") {
-                ForEach(Catalog.search(query, in: Self.plannable)) { row($0) }
+                ForEach(Catalog.search(query, in: query.isEmpty ? Self.plannable : custom + Self.plannable)) { row($0) }
             }
             Section {
-                EmptyView()
+                Button("New exercise", systemImage: "plus") { creating = true }
+                    .listRowBackground(Palette.surface1)
             } footer: {
-                Text("Custom exercises are coming. For now, pick the closest one.")
+                Text("Can't find it? Make your own. It works like any other exercise.")
             }
+        }
+    }
+
+    /// Picks an exercise made in the New exercise sheet: added to the
+    /// selection, or swapped in at once.
+    private func pick(_ exercise: CatalogExercise) {
+        if isAdding {
+            picked.append(exercise)
+        } else {
+            onPick([exercise])
+            dismiss()
         }
     }
 

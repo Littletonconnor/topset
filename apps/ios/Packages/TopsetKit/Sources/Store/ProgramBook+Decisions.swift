@@ -17,7 +17,9 @@ extension ProgramBook {
         switch record.payload {
         case .newProgram(let spec):
             let startOn = spec.startOn.flatMap { Self.date(from: $0) } ?? ProgramCalendar.nextMonday(after: date)
-            let program = start(spec, startOn: startOn, by: drafter, at: date)
+            var starter = drafter
+            starter.programID = record.programID.flatMap { ProgramID(rawValue: $0)?.rawValue }
+            let program = start(spec, startOn: startOn, by: starter, at: date)
             if let editedPlan {
                 writeVersion(VersionDraft(plan: editedPlan, fromWeek: 1), to: program, by: .youEditing, at: date)
             }
@@ -37,16 +39,39 @@ extension ProgramBook {
                 let edited = VersionDraft(plan: editedPlan, fromWeek: change.effectiveFromWeek)
                 writeVersion(edited, to: program, by: .youEditing, at: date)
             }
-        case .sessionAdjustment:
-            context.insert(
-                ChangeEntry(
-                    action: .adjustmentAccepted, actorName: author, title: "\(author): today's workout",
-                    detail: "\(record.title) · you accepted", proposalID: proposal.id, at: date))
+        case .sessionAdjustment(let adjustment):
+            let entry = ChangeEntry(
+                action: .adjustmentAccepted, actorName: author, title: "\(author): today's workout",
+                detail: "\(record.title) · you accepted", proposalID: proposal.id, at: date)
+            let program = record.programID.flatMap(findProgram)
+            if let program, let override = override(for: adjustment, on: program, proposalID: proposal.id, at: date) {
+                entry.programID = override.program?.id
+                entry.overrideID = override.id
+            }
+            context.insert(entry)
         }
         proposal.status = .accepted
         proposal.decidedAt = date
         Outbox.enqueue(.acceptProposal, recordID: proposal.id, in: context, at: date)
         save()
+    }
+
+    /// The week's override an accepted session adjustment makes, as the server
+    /// makes it: on the program it names, in the week of its date, on its day.
+    /// Nil when it names no day or the date falls outside the program.
+    private func override(
+        for adjustment: SessionAdjustment, on program: Program, proposalID: String, at date: Date
+    ) -> SessionOverride? {
+        guard !adjustment.changes.isEmpty, let dayKey = adjustment.dayKey, let calendar = program.calendar,
+            let day = Self.date(from: adjustment.date)
+        else { return nil }
+        let week = calendar.week(of: day)
+        guard (1...calendar.weeks).contains(week) else { return nil }
+        let override = SessionOverride(
+            week: week, dayKey: dayKey, changes: adjustment.changes, proposalID: proposalID, at: date)
+        override.program = program
+        context.insert(override)
+        return override
     }
 
     /// Rejects an AI's draft. Nothing in the plan changes.

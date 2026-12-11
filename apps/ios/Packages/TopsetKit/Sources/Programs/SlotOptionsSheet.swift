@@ -10,6 +10,9 @@ struct SlotOptionsSheet: View {
     enum Action {
         case edit, swap, reorder, superset, history, delete
         case move(toDay: String)
+        /// Sets or weight for this week's session only.
+        case adjustThisWeek
+        case skipThisWeek
     }
 
     let prescription: Prescription
@@ -19,6 +22,8 @@ struct SlotOptionsSheet: View {
     let canShowHistory: Bool
     let fromWeek: Int
     let weeks: Int
+    /// This week's number, when the exercise can also change for this week only.
+    let week: Int?
     let onAction: (Action) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -62,6 +67,11 @@ struct SlotOptionsSheet: View {
             if canShowHistory {
                 option("View history", detail: nil, "chart.xyaxis.line", .history)
             }
+            if let week {
+                option(
+                    "Change this week only", detail: "Sets or weight, week \(week)", "calendar.badge.clock",
+                    .adjustThisWeek)
+            }
         }
     }
 
@@ -93,6 +103,9 @@ struct SlotOptionsSheet: View {
                 } icon: {
                     Image(systemName: "trash")
                 }
+            }
+            if let week {
+                option("Skip this week only", detail: "Week \(week); the plan stays as it is", "forward", .skipThisWeek)
             }
             Button("Cancel") { withAnimation(.snappy) { confirming = false } }
                 .foregroundStyle(Palette.ink)

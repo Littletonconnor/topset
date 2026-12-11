@@ -110,20 +110,29 @@ public struct ProgramChange: Hashable, Sendable, Codable {
     }
 }
 
-/// A one-off tweak to one planned session. The phone shows its diff; the
-/// server applies it.
+/// A one-off tweak to one planned session. Accepting it makes that week's
+/// override, which the session applies when it starts.
 public struct SessionAdjustment: Hashable, Sendable, Codable {
     /// "2026-12-11".
     public var date: String
     public var dayKey: String?
+    public var changes: [AdjustOp]
 
-    public init(date: String, dayKey: String?) {
+    public init(date: String, dayKey: String?, changes: [AdjustOp] = []) {
         self.date = date
         self.dayKey = dayKey
+        self.changes = changes
     }
 
     enum CodingKeys: String, CodingKey {
-        case date
+        case date, changes
         case dayKey = "day_key"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        date = try container.decode(String.self, forKey: .date)
+        dayKey = try container.decodeIfPresent(String.self, forKey: .dayKey)
+        changes = try container.decodeIfPresent([AdjustOp].self, forKey: .changes) ?? []
     }
 }

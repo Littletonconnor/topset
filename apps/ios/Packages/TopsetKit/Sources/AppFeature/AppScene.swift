@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Store
 import SwiftData
@@ -25,6 +26,15 @@ public struct AppScene: Scene {
         // configuration and the outbox keeps every change for later.
         _sync = State(initialValue: SyncService(container: container))
         Catalog.warm()
+        Self.registerCustomExercises(in: container)
+    }
+
+    /// Makes the lifter's own exercises findable and drawn everywhere.
+    private static func registerCustomExercises(in container: ModelContainer) {
+        ExerciseBook(context: container.mainContext).registerAll()
+        for exercise in Catalog.customExercises {
+            ExerciseIcon.register(drawing: ExerciseMovement.drawing(forIcon: exercise.icon), for: exercise.id)
+        }
     }
 
     public var body: some Scene {

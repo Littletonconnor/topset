@@ -1,0 +1,88 @@
+import APIClient
+import Contracts
+import Foundation
+import SwiftData
+
+/// Reading programs and custom exercises back from the server: a phone
+/// restoring, or an override an AI's auto-accepted adjustment made. The phone
+/// stays the source of truth for what it already holds.
+extension SyncEngine {
+    /// How often programs and exercises are read: they change on the phone,
+    /// so the server rarely has news.
+    static let libraryInterval: TimeInterval = 15 * 60
+
+    func pullLibrary(using api: TopsetAPI, now: Date) async throws {
+        if let pulledLibraryAt, now.timeIntervalSince(pulledLibraryAt) < Self.libraryInterval { return }
+        let exercises = try await api.customExercises()
+        let programs = try await api.programs()
+        mergeExercises(exercises)
+        mergePrograms(programs, at: now)
+        pulledLibraryAt = now
+    }
+
+    private func mergeExercises(_ records: [CustomExerciseRecord]) {
+        let local = Set(((try? modelContext.fetch(FetchDescriptor<CustomExercise>())) ?? []).map(\.id))
+        let added = records.filter { !local.contains($0.id.rawValue) }.compactMap { CustomExercise($0) }
+        for exercise in added {
+            modelContext.insert(exercise)
+        }
+        Catalog.register(added.map(\.exercise))
+    }
+
+    private func mergePrograms(_ records: [ProgramRecord], at date: Date) {
+        let local = (try? modelContext.fetch(FetchDescriptor<Program>())) ?? []
+        let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
+        var hasActive = local.contains { $0.status == .active }
+        for record in records {
+            let program = byID[record.program.id.rawValue] ?? insertProgram(record.program, canBeActive: !hasActive)
+            hasActive = hasActive || program.status == .active
+            merge(record, into: program, at: date)
+        }
+    }
+
+    /// A program this phone has never held. It is active only when the phone has none active.
+    private func insertProgram(_ header: ProgramRecord.Header, canBeActive: Bool) -> Program {
+        let program = Program(
+            id: header.id.rawValue, name: header.name, goal: Goal(rawValue: header.goal) ?? .general,
+            origin: header.origin == .ai ? "AI" : Actor.you.name,
+            startedOn: header.startedOn ?? LocalDate.string(for: header.createdAt), at: header.createdAt)
+        switch header.status {
+        case .active: program.status = canBeActive ? .active : .inactive
+        case .inactive: program.status = .inactive
+        case .ended: program.status = .ended
+        }
+        modelContext.insert(program)
+        return program
+    }
+
+    private func merge(_ record: ProgramRecord, into program: Program, at date: Date) {
+        let versionIDs = Set(program.versions.map(\.id))
+        for version in record.versions where !versionIDs.contains(version.id.rawValue) {
+            let plan = version.plan(name: record.program.name, goal: record.program.goal, startOn: program.startedOn)
+            let copy = ProgramVersion(
+                id: version.id.rawValue, number: version.number, plan: plan,
+                authorName: version.proposalID == nil ? Actor.you.name : "AI",
+                summary: "Version \(version.number)", reason: version.reason,
+                effectiveFromWeek: version.effectiveFromWeek, editedByUser: version.editedByUser,
+                proposalID: version.proposalID?.rawValue, at: version.createdAt)
+            copy.sentAt = date
+            copy.program = program
+            modelContext.insert(copy)
+        }
+        let overrides = Dictionary(program.overrides.map { ($0.id, $0) }) { first, _ in first }
+        for stored in record.overrides {
+            if let existing = overrides[stored.id.rawValue] {
+                // A change still waiting to reach the server wins over what it holds.
+                if existing.sentAt != nil, existing.deletedAt == nil { existing.deletedAt = stored.deletedAt }
+                continue
+            }
+            let copy = SessionOverride(
+                id: stored.id.rawValue, week: stored.week, dayKey: stored.dayKey, changes: stored.changes,
+                proposalID: stored.proposalID?.rawValue, at: stored.createdAt)
+            copy.deletedAt = stored.deletedAt
+            copy.sentAt = date
+            copy.program = program
+            modelContext.insert(copy)
+        }
+    }
+}

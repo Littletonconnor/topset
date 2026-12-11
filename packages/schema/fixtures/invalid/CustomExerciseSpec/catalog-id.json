@@ -5,15 +5,9 @@
     "name": "Belt Squat",
     "aliases": [],
     "movement_pattern": "squat",
-    "primary_muscles": [
-      "quads"
-    ],
-    "secondary_muscles": [
-      "glutes"
-    ],
-    "equipment": [
-      "machine"
-    ],
+    "primary_muscles": ["quads"],
+    "secondary_muscles": ["glutes"],
+    "equipment": ["machine"],
     "loading_type": "machine",
     "mechanic": "compound",
     "laterality": "bilateral",

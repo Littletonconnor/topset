@@ -14,22 +14,42 @@ extension ProgramBook {
             ChangeEntry(
                 action: .programEnded, actorName: Actor.you.name, title: "You: ended \(program.name)",
                 detail: "Moved to Your programs", programID: program.id, at: date))
+        upload(program, at: date)
         save()
     }
 
-    /// Undoes a change. Undo never rewinds history: it writes a new version
-    /// with the older content, so version numbers only go up.
+    /// Undoes a change. Undo never rewinds history: a plan change writes a new
+    /// version with the older content, so version numbers only go up. The undo
+    /// reaches the server under its own id, pointing at the change it undid.
     public func undo(_ entry: ChangeEntry, at date: Date = .now) {
-        guard entry.isUndoable else { return }
+        guard entry.isUndoable, perform(undoOf: entry, at: date) else { return }
+        entry.revertedAt = date
+        let undo = ChangeEntry(
+            action: .undone, actorName: Actor.you.name, title: "You: undo", detail: "Undid “\(entry.detail)”",
+            programID: entry.programID, proposalID: entry.proposalID, at: date)
+        undo.revertOf = entry.id
+        context.insert(undo)
+        if entry.action == .proposalRejected, entry.sentAt != nil {
+            // Only the server can reopen a draft it has closed.
+            Outbox.enqueue(.undoChange, recordID: entry.id, in: context, at: date)
+        }
+        if let program = entry.programID.flatMap(findProgram) {
+            upload(program, at: date)
+        }
+        save()
+    }
+
+    /// What undoing each kind of change does on the phone. False when there is nothing left to undo.
+    private func perform(undoOf entry: ChangeEntry, at date: Date) -> Bool {
         switch entry.action {
         case .versionCreated:
             guard let program = entry.programID.flatMap(findProgram),
                 let older = program.versions.first(where: { $0.number == entry.beforeVersion })
-            else { return }
+            else { return false }
             let draft = VersionDraft(plan: older.plan, fromWeek: nil, summary: "Back to version \(older.number)")
             writeVersion(draft, to: program, by: .you, at: date)
         case .programCreated:
-            guard let created = entry.programID.flatMap(findProgram) else { return }
+            guard let created = entry.programID.flatMap(findProgram) else { return false }
             created.status = .inactive
             created.endedAt = date
             created.updatedAt = date
@@ -37,24 +57,29 @@ extension ProgramBook {
                 replaced.status = .active
                 replaced.endedAt = nil
                 replaced.updatedAt = date
+                upload(replaced, at: date)
             }
         case .proposalRejected:
-            // Only while the rejection is still on the phone: once the server
-            // has it, the next sync would close the draft again.
-            guard let proposal = entry.proposalID.flatMap(findProposal),
-                Outbox.cancel(.rejectProposal, recordID: proposal.id, in: context)
-            else { return }
+            guard let proposal = entry.proposalID.flatMap(findProposal) else { return false }
+            if Outbox.cancel(.rejectProposal, recordID: proposal.id, in: context) {
+                // Never sent: the server still has it pending, so nothing reaches it.
+                entry.sentAt = nil
+            }
             proposal.status = .pending
             proposal.decidedAt = nil
-        case .adjustmentAccepted, .programEnded, .undone:
-            return
+        case .adjustmentAccepted, .overrideAdded:
+            guard let override = entry.overrideID.flatMap(findOverride), override.isActive else { return false }
+            override.deletedAt = date
+            override.sentAt = nil
+        case .programEnded, .undone:
+            return false
         }
-        entry.revertedAt = date
-        let undo = ChangeEntry(
-            action: .undone, actorName: Actor.you.name, title: "You: undo", detail: "Undid “\(entry.detail)”",
-            programID: entry.programID, proposalID: entry.proposalID, at: date)
-        undo.revertOf = entry.id
-        context.insert(undo)
-        save()
+        return true
+    }
+
+    func findOverride(_ id: String) -> SessionOverride? {
+        var descriptor = FetchDescriptor<SessionOverride>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
     }
 }

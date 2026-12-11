@@ -6,6 +6,8 @@ struct Authorship: Sendable {
     var name: String
     var reason: String?
     var proposalID: String?
+    /// The id the server gave an AI's new program, so both name the same one.
+    var programID: String?
     var editedByUser = false
     /// The version is an AI's draft the lifter accepted.
     var accepted = false
