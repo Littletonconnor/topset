@@ -4,7 +4,7 @@
 // randomness, so every reset writes the same rows.
 import { DataSourceID, GymID, MetricID, SettingsID } from "@topset/schema/ids.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { metrics } from "../../src/db/metrics.ts";
+import { dataSources, metrics } from "../../src/db/metrics.ts";
 import { gyms, settings } from "../../src/db/settings.ts";
 import type { Deps } from "../../src/services/caller.ts";
 import { SEED_ACTOR } from "./build.ts";
@@ -105,6 +105,13 @@ export async function insertWearableData(
   id: IdMaker,
 ): Promise<void> {
   const source = id("src", DataSourceID);
+  await deps.db.insert(dataSources).values({
+    id: source,
+    ...metaFor(athlete.id),
+    provider: "apple_health",
+    status: "connected",
+    lastSyncAt: atNoonUtc(athlete.today),
+  });
   const rows: MetricRow[] = [];
   for (let n = 0; n < DAYS; n += 1) {
     const date = new Date(Date.parse(`${athlete.today}T00:00:00Z`) - (DAYS - 1 - n) * 86_400_000)

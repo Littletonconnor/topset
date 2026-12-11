@@ -53,11 +53,34 @@ export const Readiness = z.object({
   algorithm: z.string().min(1).max(32),
 });
 
+/** Where metrics come from. Apple Health is read on the phone; the others link on the server. */
+export const DataSourceProvider = z.enum(["apple_health", "whoop", "oura", "garmin", "manual"]);
+
+/**
+ * One metric as the phone sends it: one value per type per day, already
+ * averaged or summed on the phone. The external id names the day and type, so
+ * sending the same day again replaces its value instead of adding a second.
+ */
+export const MetricUpload = z.object({
+  type: MetricType,
+  value: z.number().min(0),
+  measured_at: Instant,
+  /** Sleep counts toward the day you wake up. */
+  local_date: LocalDate,
+  external_id: z.string().min(1).max(128),
+});
+
+/** POST /v1/metrics: a batch from one source. Idempotent, so the outbox can resend. */
+export const MetricBatch = z.object({
+  provider: z.literal("apple_health"),
+  metrics: z.array(MetricUpload).min(1).max(500),
+});
+
 /** A wearable link. Its OAuth tokens are server-only and never part of this contract. */
 export const DataSource = z.object({
   id: DataSourceID,
   ...rowMeta,
-  provider: z.enum(["apple_health", "whoop", "oura", "garmin", "manual"]),
+  provider: DataSourceProvider,
   status: z.enum(["connected", "needs_reauth", "revoked"]),
   last_sync_at: Instant.nullable(),
 });
@@ -65,3 +88,5 @@ export const DataSource = z.object({
 export type Metric = z.infer<typeof Metric>;
 export type Readiness = z.infer<typeof Readiness>;
 export type DataSource = z.infer<typeof DataSource>;
+export type MetricUpload = z.infer<typeof MetricUpload>;
+export type MetricBatch = z.infer<typeof MetricBatch>;

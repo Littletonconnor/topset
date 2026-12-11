@@ -7,7 +7,7 @@ import { athletes } from "./athletes.ts";
 import { changeEvents } from "./changes.ts";
 import { aiConnections } from "./connections.ts";
 import { idempotencyKeys } from "./idempotency.ts";
-import { metrics } from "./metrics.ts";
+import { dataSources, metrics } from "./metrics.ts";
 import { notes } from "./notes.ts";
 import { programs, programVersions } from "./programs.ts";
 import { proposals } from "./proposals.ts";
@@ -25,6 +25,7 @@ export const tables = {
   sets,
   notes,
   metrics,
+  dataSources,
   aiConnections,
   proposals,
   changeEvents,

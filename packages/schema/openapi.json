@@ -271,6 +271,52 @@
         ]
       }
     },
+    "/v1/metrics": {
+      "post": {
+        "operationId": "saveMetrics",
+        "summary": "Adds or replaces body metrics from one source, matched by external id. Idempotent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetricBatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a MetricBatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/proposals": {
       "get": {
         "operationId": "listProposals",
@@ -3838,6 +3884,16 @@
         ],
         "additionalProperties": false
       },
+      "DataSourceProvider": {
+        "type": "string",
+        "enum": [
+          "apple_health",
+          "whoop",
+          "oura",
+          "garmin",
+          "manual"
+        ]
+      },
       "DataSource": {
         "type": "object",
         "properties": {
@@ -3874,14 +3930,7 @@
             "format": "date-time"
           },
           "provider": {
-            "type": "string",
-            "enum": [
-              "apple_health",
-              "whoop",
-              "oura",
-              "garmin",
-              "manual"
-            ]
+            "$ref": "#/components/schemas/DataSourceProvider"
           },
           "status": {
             "type": "string",
@@ -3911,6 +3960,61 @@
           "provider",
           "status",
           "last_sync_at"
+        ],
+        "additionalProperties": false
+      },
+      "MetricUpload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/MetricType"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "measured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "external_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "type",
+          "value",
+          "measured_at",
+          "local_date",
+          "external_id"
+        ],
+        "additionalProperties": false
+      },
+      "MetricBatch": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "apple_health"
+          },
+          "metrics": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricUpload"
+            }
+          }
+        },
+        "required": [
+          "provider",
+          "metrics"
         ],
         "additionalProperties": false
       },

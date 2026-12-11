@@ -107,6 +107,20 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
       return new Request(`${ctx.url}/v1/sessions/${copy.id}`, { method: "DELETE", headers: ctx.headers });
     },
   },
+  "POST /v1/metrics": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: (ctx) => {
+      const metrics = [
+        { type: "hrv_ms", value: 52, measured_at: "2026-12-08T07:00:00Z", local_date: "2026-12-08" },
+        { type: "sleep_min", value: 431, measured_at: "2026-12-08T07:00:00Z", local_date: "2026-12-08" },
+        { type: "bodyweight_lb", value: 184.6, measured_at: "2026-12-08T07:05:00Z", local_date: "2026-12-08" },
+      ].map((metric) => ({ ...metric, external_id: `${metric.type}:${metric.local_date}` }));
+      const body = JSON.stringify({ provider: "apple_health", metrics });
+      return new Request(`${ctx.url}/v1/metrics`, { method: "POST", headers: json(ctx), body });
+    },
+  },
   "GET /v1/proposals": {
     budget: "mcp_read",
     status: 200,

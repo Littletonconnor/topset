@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { getAthlete } from "../services/athletes.ts";
 import { databaseIsUp } from "../services/health.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
+import { metricRoutes } from "./metrics.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
@@ -36,6 +37,7 @@ export function createHttpApp(options: HttpOptions) {
     return athlete === null ? c.json({ error: "not_found" }, 404) : c.json(athlete);
   });
   app.route("/v1/sessions", sessionRoutes(options));
+  app.route("/v1/metrics", metricRoutes(options));
   app.route("/v1/proposals", proposalRoutes(options));
   app.route("/v1/changes", changeRoutes(options));
 
