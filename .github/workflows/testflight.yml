@@ -1,0 +1,220 @@
+name: TestFlight
+
+# Uploads a pull request's iPhone build to TestFlight once both CI and the
+# Claude review have passed on its latest commit. When Apple has processed the
+# build, it sets the build's TestFlight "What to Test" note to the pull
+# request's title and comments on the pull request with the build number.
+# Each of CI and the review triggers this workflow when it finishes; whichever
+# finishes second finds both green and builds.
+#
+# Only pull requests from branches in this repository build: a fork's code
+# would run with the App Store Connect key. Draft pull requests never build,
+# because the Claude review skips drafts. Pull requests that touch neither
+# apps/ios nor packages/ skip the macOS job, to save macOS minutes.
+#
+# Secrets (Settings › Secrets and variables › Actions): APPLE_TEAM_ID,
+# ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY. See apps/ios/scripts/testflight.sh.
+#
+# workflow_run only fires for workflows on the default branch, so this file
+# takes effect for pull requests opened or updated after it merges.
+
+on:
+  workflow_run:
+    workflows: [CI, Claude Code Review]
+    types: [completed]
+  # Run by hand to upload any branch, with no pull request comment.
+  workflow_dispatch:
+
+concurrency:
+  group: testflight-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+
+jobs:
+  gate:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+      sha: ${{ steps.check.outputs.sha }}
+      pr: ${{ steps.check.outputs.pr }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+        run: |
+          set -euo pipefail
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ -z "$PR" ]]; then
+            PR=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.state == "open")][0].number // empty')
+          fi
+          if [[ -z "$PR" ]]; then
+            echo "No open pull request for $SHA; nothing to do."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+
+          # The newest run of each workflow on this commit must have passed.
+          runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=100")
+          for workflow in "CI" "Claude Code Review"; do
+            conclusion=$(jq -r --arg w "$workflow" \
+              '[.workflow_runs[] | select(.name == $w)] | sort_by(.run_number) | last | .conclusion // "missing"' <<<"$runs")
+            echo "$workflow: $conclusion"
+            if [[ "$conclusion" != "success" ]]; then
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+
+          # Skip pull requests that cannot change the app.
+          files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          if ! grep -qE '^(apps/ios/|packages/|\.github/workflows/testflight\.yml$)' <<<"$files"; then
+            echo "No iOS or shared package changes; skipping."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # The other workflow may already have triggered an upload of this commit.
+          marker="<!-- testflight:$SHA -->"
+          if gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[].body' | grep -qF "$marker"; then
+            echo "Already uploaded $SHA."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+  upload:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.upload.outputs.version }}
+      build: ${{ steps.upload.outputs.build }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Archive and upload
+        id: upload
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          # Unique and rising for every run, re-runs included: "42.1", "42.2".
+          BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          export ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH"
+          chmod 600 "$ASC_KEY_PATH"
+          apps/ios/scripts/testflight.sh "$BUILD_NUMBER"
+          version=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' apps/ios/Topset.xcodeproj/project.pbxproj | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on failure
+        if: failure() && needs.gate.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.gate.outputs.pr }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/issues/$PR/comments" \
+            -f body="**TestFlight upload failed** for ${SHA:0:7}. [See the run]($RUN_URL)."
+
+  # Waiting for Apple to process the build takes 5 to 15 minutes, so it runs
+  # on Linux rather than holding the macOS runner.
+  ready:
+    needs: [gate, upload]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          sparse-checkout: apps/ios/scripts
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Wait for processing and set What to Test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.gate.outputs.pr }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          REF: ${{ github.ref_name }}
+          VERSION: ${{ needs.upload.outputs.version }}
+          BUILD: ${{ needs.upload.outputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$PR" ]]; then
+            title=$(gh api "repos/$REPO/pulls/$PR" --jq .title)
+            notes="PR #$PR: $title
+          https://github.com/$REPO/pull/$PR
+          Commit ${SHA:0:7}"
+          else
+            notes="Branch $REF
+          Commit ${SHA:0:7}"
+          fi
+          node apps/ios/scripts/testflight-notes.mjs "$VERSION" "$BUILD" "$notes"
+
+      - name: Comment on the pull request
+        if: success() && needs.gate.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.gate.outputs.pr }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          VERSION: ${{ needs.upload.outputs.version }}
+          BUILD: ${{ needs.upload.outputs.build }}
+        run: |
+          body="<!-- testflight:$SHA -->
+          **Topset $VERSION ($BUILD) is ready in TestFlight**, built from ${SHA:0:7}.
+
+          Open the TestFlight app and install build $BUILD. Its What to Test note names this pull request."
+          gh api "repos/$REPO/issues/$PR/comments" -f body="$body"
+
+      - name: Comment on failure
+        if: failure() && needs.gate.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.gate.outputs.pr }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          BUILD: ${{ needs.upload.outputs.build }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/issues/$PR/comments" \
+            -f body="**Build $BUILD uploaded but did not become ready in TestFlight** for ${SHA:0:7}. [See the run]($RUN_URL)."
