@@ -27,6 +27,7 @@ public enum TopsetSchemaV1: VersionedSchema {
             Athlete.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, ExerciseStats.self, OutboxEntry.self,
             Program.self, ProgramVersion.self, Proposal.self, ChangeEntry.self, SessionOverride.self,
             CustomExercise.self, Preferences.self, Gym.self, AIConnection.self, BodyMetric.self, SavedReport.self,
+            ImportBatch.self,
         ]
     }
 }

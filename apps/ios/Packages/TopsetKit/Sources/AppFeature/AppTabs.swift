@@ -50,52 +50,7 @@ struct AppTabs: View {
                 SettingsScreen(version: version, syncStatus: sync.status, permissions: permissions, onRoute: open)
             }
         }
-        .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case .review(let id):
-                ProposalReviewScreen(proposalID: id, onRoute: open)
-            case .editProposal(let id):
-                ProposalEditorScreen(proposalID: id)
-            case .connectAI:
-                ConnectAIFlow()
-            case .reports:
-                NavigationStack {
-                    ReportsScreen()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { self.sheet = nil }
-                            }
-                        }
-                }
-            case .report(let id):
-                NavigationStack {
-                    ReportLookupScreen(id: id)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { self.sheet = nil }
-                            }
-                        }
-                }
-            case .changeLog:
-                NavigationStack {
-                    ChangeLogScreen()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { self.sheet = nil }
-                            }
-                        }
-                }
-            case .exercise(let id):
-                NavigationStack {
-                    ExerciseScreen(exerciseID: id)
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button("Close", systemImage: "xmark") { self.sheet = nil }
-                            }
-                        }
-                }
-            }
-        }
+        .sheet(item: $sheet) { content(for: $0) }
         .fullScreenCover(item: $workout) { workout in
             WorkoutFlow(workout: workout, athlete: athlete) { close() }
         }
@@ -160,6 +115,7 @@ struct AppTabs: View {
         switch route {
         case .connectAI: sheet = .connectAI
         case .changeLog: sheet = .changeLog
+        case .importHistory: sheet = .importHistory
         case .deleteAccount: onDeleteAccount()
         }
     }
@@ -185,17 +141,4 @@ struct AppTabs: View {
         sync.schedule()
         afterWorkout()
     }
-}
-
-/// Screens AppFeature opens over the tabs for any feature that asks.
-enum AppSheet: Identifiable, Hashable {
-    case review(String)
-    case editProposal(String)
-    case exercise(String)
-    case connectAI
-    case changeLog
-    case reports
-    case report(String)
-
-    var id: Self { self }
 }

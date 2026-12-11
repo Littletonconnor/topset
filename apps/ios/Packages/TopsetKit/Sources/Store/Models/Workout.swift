@@ -34,6 +34,8 @@ public final class Workout {
     /// The workout's id in Apple Health once it has been written there, so it
     /// is written once.
     public var healthWorkoutID: String?
+    /// The `ImportBatch` this workout came in with; nil for workouts logged here.
+    public var importID: String?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout)
     public var exercises: [WorkoutExercise] = []
 

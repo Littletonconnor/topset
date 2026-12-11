@@ -105,7 +105,12 @@ public struct SettingsScreen: View {
         case .notifications:
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
-        case .data: DataScreen(syncStatus: syncStatus) { onRoute(.changeLog) }
+        case .data:
+            DataScreen(syncStatus: syncStatus) {
+                onRoute(.changeLog)
+            } onImport: {
+                onRoute(.importHistory)
+            }
         case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
         case .about: AboutScreen(athlete: athlete, version: version)
         }

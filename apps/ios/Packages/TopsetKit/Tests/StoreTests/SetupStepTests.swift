@@ -11,6 +11,7 @@ struct SetupStepTests {
             steps.append(current)
             step = current.next
         }
-        #expect(steps == [.week, .gym, .progression, .health, .notifications, .connectAI, .firstProgram])
+        #expect(
+            steps == [.week, .gym, .progression, .health, .notifications, .connectAI, .importHistory, .firstProgram])
     }
 }
