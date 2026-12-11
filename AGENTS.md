@@ -15,8 +15,13 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 - `pnpm verify`: before you finish. Format check, `pnpm check:repo`, then
   every package's typecheck, lint, generated-file check and tests, then
   `pnpm check:tests`. Commit `scripts/ratchets.json` when verify changes it.
-- `pnpm gen`: after changing a Zod schema. Rewrites the generated files.
-- `pnpm format`: oxfmt over the whole repo (120 columns).
+- `pnpm gen`: after changing a Zod schema, a route in
+  `packages/schema/src/routes.ts` or `packages/tokens/tokens.json`. Rewrites
+  the generated files, the Swift API types, client and tokens included.
+- `pnpm format`: oxfmt and swift-format over the whole repo (120 columns).
+- `pnpm lint:swift` and `pnpm swift:test`: SwiftLint, and the tests of the
+  Swift targets that build on Linux. On Linux both run in the `swift` Docker
+  image named by `.swift-version`; `verify` runs them.
 - `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
   the API on port 8787. API tests need that Postgres running.
 - `pnpm new:tool <name>`, `pnpm new:entity <Name> <prefix>`,
@@ -78,6 +83,8 @@ anything else (RFC 0002).
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.
 - Import from the file that defines a name; packages have no index files.
+- A language in the repo has its formatter and linter in `verify`, every
+  rule an error. A new language brings both in the same change.
 - Write an RFC in `rfc/` before adding a dependency, a folder, a Swift target
   or a step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says
   how.

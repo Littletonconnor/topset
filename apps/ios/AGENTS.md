@@ -7,13 +7,19 @@ cards, glass only on floating controls). Layout and import rules come from
 
 ## Done
 
-`pnpm verify` from the repo root runs this package's `verify`: every TopsetKit
-test on an iPhone simulator with warnings as errors, then a build of the app.
-Without Xcode it prints a skip line and passes, so a Linux change to Swift is
-proven only by macOS CI.
+`pnpm verify` from the repo root runs this package's `verify`: SwiftLint, the
+generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
+on a Mac every TopsetKit test on an iPhone simulator with warnings as errors
+and a build of the app. Without Xcode the last two print a skip line, so a
+change to a UI target is proven only by the iOS workflow in macOS CI, which
+also posts first-run screenshots on the pull request.
 
 - `pnpm --filter @topset/ios test`: TopsetKit tests only (Swift Testing).
 - `pnpm --filter @topset/ios build`: the app.
+- `pnpm swift:test`: Training, Contracts and APIClient tests on Linux, in the
+  `swift` Docker image named by `.swift-version`.
+- `pnpm check <file.swift>`: swift-format and SwiftLint on one file, plus the
+  Linux tests when it is in a Linux-safe target.
 
 ## Layout
 
@@ -43,9 +49,10 @@ Targets, bottom up. Imports only point down.
   `AppScene`, which opens the database and starts sync. The app target imports
   only this.
 
-To run the Linux-safe targets' tests without a Mac, copy them into a scratch
-package (or symlink `Sources/<Target>` and `Tests/<Target>Tests`) and run
-`swift test` in the `swift:6.2` Docker image.
+The `Generated` folders hold code `pnpm gen` writes: the API types in
+`Contracts`, the client in `APIClient` (both from
+`packages/schema/openapi.json`) and `Tokens.swift` in `DesignSystem` (from
+`packages/tokens/tokens.json`). Edit the source and run `pnpm gen`.
 
 ## Rules
 
@@ -55,7 +62,8 @@ package (or symlink `Sources/<Target>` and `Tests/<Target>Tests`) and run
 - Use system components (`TabView`, `NavigationStack`, `Form`, sheets,
   `.glassProminent`) before drawing custom ones, because they bring Dynamic
   Type, VoiceOver, dark mode and Liquid Glass for free.
-- Colours come from `Palette` only. Volt (`accent`) is a fill, always with
+- Colours, spacing, radii and hit targets come from the generated tokens
+  (`Palette`, `Space`, `Radius`, `HitTarget`) only. Volt (`accent`) is a fill, always with
   `onAccent` ink; volt as text or a line is `accentText`. One volt action per
   screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
@@ -63,11 +71,17 @@ package (or symlink `Sources/<Target>` and `Tests/<Target>Tests`) and run
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
 - No force unwraps, `try!`, `as!` or `@unchecked Sendable`. A failure the app
   cannot recover from is a `fatalError` with the cause, at the top level only.
-- Tests mirror sources: `Packages/TopsetKit/Sources/Store/TopsetStore.swift`
-  is tested by `Packages/TopsetKit/Tests/StoreTests/TopsetStoreTests.swift`;
+- Files are named after the type they define (`Goal+Text.swift` for an
+  extension). Tests mirror sources:
+  `Packages/TopsetKit/Sources/Store/TopsetStore.swift` is tested by
+  `Packages/TopsetKit/Tests/StoreTests/TopsetStoreTests.swift`;
   `pnpm check:repo` fails on a test file with no source. Test behaviour, not
   view trees.
-- `Palette.swift` mirrors the design system's `tokens.json` by hand until
-  a tokens package generates it; keep names and values identical.
+- Lint findings are fixed in the code. `.swiftlint.yml` names every rule; an
+  exception is a named `excluded` path there, counted in
+  `scripts/ratchets.json`.
+- Pass a closure, not a method reference, where SwiftUI wants a `@Sendable`
+  function such as a `Binding` setter: Swift 6.3.3 crashes compiling the
+  method reference.
 - A new target gets an entry in `Package.swift` and a matching test target;
   the manifest's loop applies the shared compiler settings to it.

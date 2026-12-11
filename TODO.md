@@ -163,38 +163,16 @@ case (`pnpm new:tool` does it).
 - [ ] 🙋 Turn on Developer Mode on your iPhone and sign in to Xcode with your
       Apple ID (free is enough for your own phone; re-sign weekly).
 
-### Swift formatting and lint
-
-- [x] 🤖 RFC choosing swift-format or SwiftFormat (RFC 0004: swift-format).
-- [ ] 🤖 The formatter inside `pnpm verify` and `pnpm check`.
-- [ ] 🤖 SwiftLint with opt-in rules named one by one, all errors, counted
-      in `scripts/ratchets.json` like Oxlint's overrides.
-- [ ] 🤖 Rule in `AGENTS.md`: any new language gets its formatter in `verify`.
-- [ ] 🤖 A check that every Swift target carries RFC 0003's settings.
-- [ ] 🤖 `.xcode-version` and `.swift-version`, and a check that they name the
-      same Swift release.
-
 ### Swift codegen
 
-- [ ] 🤖 `pnpm gen` writes the Swift API client (swift-openapi-generator).
-- [ ] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas.
-- [ ] 🤖 `packages/tokens` and the generated `Tokens.swift`.
-
-### Swift training math
-
-- [x] 🤖 Port e1RM, tonnage and progression to the Training target, tested
-      against the TypeScript JSON fixtures.
-- [ ] 🤖 Port muscle-group volume and readiness.
-- [ ] 🤖 `pnpm swift:test`: the Linux-safe targets (Training, Contracts,
-      APIClient) tested on Linux inside `verify`. `check:repo` already fails
-      on any fixture `Tests/TrainingTests` skips.
-- [ ] 🤖 Contract tests: the generated Swift types decode every schema
-      fixture, including `fixtures/released/`.
-
-### CI on macOS
-
-- [ ] 🤖 A macOS job that runs when iOS, schema, tokens or training change.
-- [ ] 🤖 Build, Swift tests, and screenshots attached to the pull request.
+- [x] 🤖 `pnpm gen` writes the Swift API client (swift-openapi-generator).
+- [x] 🤖 `packages/tokens` and the generated `Tokens.swift`.
+- [ ] 🤖 `pnpm gen` writes the SwiftData models from the Zod schemas. Wait
+      for the Programs and proposals work to merge, since it changes the
+      models in `Store`.
+- [ ] 🤖 Move `TopsetAPI` and the outbox onto the generated client, and add
+      the program routes to `packages/schema/src/routes.ts` as the API gains
+      them.
 
 ### Sign in and first run
 
@@ -362,6 +340,33 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### Swift formatting and lint
+
+- [x] 🤖 RFC choosing swift-format or SwiftFormat (RFC 0004: swift-format).
+- [x] 🤖 The formatter inside `pnpm verify` and `pnpm check`.
+- [x] 🤖 SwiftLint with opt-in rules named one by one, all errors, counted
+      in `scripts/ratchets.json` like Oxlint's overrides.
+- [x] 🤖 Rule in `AGENTS.md`: any new language gets its formatter in `verify`.
+- [x] 🤖 A check that every Swift target carries RFC 0003's settings.
+- [x] 🤖 `.xcode-version` and `.swift-version`, and a check that they name the
+      same Swift release.
+
+### Swift training math
+
+- [x] 🤖 Port e1RM, tonnage and progression to the Training target, tested
+      against the TypeScript JSON fixtures.
+- [x] 🤖 Port muscle-group volume and readiness.
+- [x] 🤖 `pnpm swift:test`: the Linux-safe targets (Training, Contracts,
+      APIClient) tested on Linux inside `verify`. `check:repo` already fails
+      on any fixture `Tests/TrainingTests` skips.
+- [x] 🤖 Contract tests: the generated Swift types decode every schema
+      fixture, including `fixtures/released/`.
+
+### CI on macOS
+
+- [x] 🤖 A macOS job that runs when iOS, schema, tokens or training change.
+- [x] 🤖 Build, Swift tests, and screenshots attached to the pull request.
 
 ### MCP read tools
 
