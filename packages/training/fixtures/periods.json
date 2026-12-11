@@ -1,0 +1,207 @@
+{
+ "about": "resolvePeriod and compareSpan. Today is Wednesday 2 December 2026, week 3 of a block that started Monday 16 November. Weeks run Monday to Sunday.",
+ "today": "2026-12-02",
+ "block": {
+  "start": "2026-11-16",
+  "weeks": 8,
+  "deload_weeks": [
+   6
+  ]
+ },
+ "previous_block": {
+  "start": "2026-09-21",
+  "weeks": 8,
+  "deload_weeks": [
+   6
+  ]
+ },
+ "periods": [
+  {
+   "period": "this_week",
+   "expected": {
+    "label": "Week 3",
+    "from": "2026-11-30",
+    "to": "2026-12-06"
+   }
+  },
+  {
+   "period": "last_week",
+   "expected": {
+    "label": "Week 2",
+    "from": "2026-11-23",
+    "to": "2026-11-29"
+   }
+  },
+  {
+   "period": "last_week",
+   "no_block": true,
+   "expected": {
+    "label": "Last week",
+    "from": "2026-11-23",
+    "to": "2026-11-29"
+   }
+  },
+  {
+   "period": "last_7_days",
+   "expected": {
+    "label": "Last 7 days",
+    "from": "2026-11-26",
+    "to": "2026-12-02"
+   }
+  },
+  {
+   "period": "last_28_days",
+   "expected": {
+    "label": "Last 28 days",
+    "from": "2026-11-05",
+    "to": "2026-12-02"
+   }
+  },
+  {
+   "period": "this_block",
+   "expected": {
+    "label": "This block",
+    "from": "2026-11-16",
+    "to": "2027-01-10"
+   }
+  },
+  {
+   "period": "last_block",
+   "expected": {
+    "label": "Last block",
+    "from": "2026-09-21",
+    "to": "2026-11-15"
+   }
+  },
+  {
+   "period": "this_block",
+   "no_block": true,
+   "expected": null
+  },
+  {
+   "period": {
+    "from": "2026-11-01",
+    "to": "2026-11-14"
+   },
+   "expected": {
+    "label": "1 Nov – 14 Nov",
+    "from": "2026-11-01",
+    "to": "2026-11-14"
+   }
+  }
+ ],
+ "compares": [
+  {
+   "span": {
+    "label": "Week 2",
+    "from": "2026-11-23",
+    "to": "2026-11-29"
+   },
+   "compare_to": "prior_period",
+   "expected": {
+    "label": "Week 1",
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "vs": "prior week"
+   }
+  },
+  {
+   "span": {
+    "label": "Week 1",
+    "from": "2026-11-16",
+    "to": "2026-11-22"
+   },
+   "compare_to": "prior_period",
+   "expected": {
+    "label": "Prior week",
+    "from": "2026-11-09",
+    "to": "2026-11-15",
+    "vs": "prior week"
+   }
+  },
+  {
+   "span": {
+    "label": "Last 28 days",
+    "from": "2026-11-05",
+    "to": "2026-12-02"
+   },
+   "compare_to": "prior_period",
+   "expected": {
+    "label": "Prior 28 days",
+    "from": "2026-10-08",
+    "to": "2026-11-04",
+    "vs": "prior period"
+   }
+  },
+  {
+   "span": {
+    "label": "Last 7 days",
+    "from": "2026-11-26",
+    "to": "2026-12-02"
+   },
+   "compare_to": "prior_period",
+   "expected": {
+    "label": "Prior 7 days",
+    "from": "2026-11-19",
+    "to": "2026-11-25",
+    "vs": "prior period"
+   }
+  },
+  {
+   "span": {
+    "label": "1 Nov – 14 Nov",
+    "from": "2026-11-01",
+    "to": "2026-11-14"
+   },
+   "compare_to": "prior_period",
+   "expected": {
+    "label": "18 Oct – 31 Oct",
+    "from": "2026-10-18",
+    "to": "2026-10-31",
+    "vs": "prior period"
+   }
+  },
+  {
+   "span": {
+    "label": "Week 3",
+    "from": "2026-11-30",
+    "to": "2026-12-06"
+   },
+   "compare_to": "block_start",
+   "expected": {
+    "label": "Week 1",
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "vs": "block start"
+   }
+  },
+  {
+   "span": {
+    "label": "Week 3",
+    "from": "2026-11-30",
+    "to": "2026-12-06"
+   },
+   "compare_to": "block_start",
+   "no_block": true,
+   "expected": null
+  },
+  {
+   "span": {
+    "label": "Week 3",
+    "from": "2026-11-30",
+    "to": "2026-12-06"
+   },
+   "compare_to": "plan",
+   "expected": null
+  },
+  {
+   "span": {
+    "label": "Week 3",
+    "from": "2026-11-30",
+    "to": "2026-12-06"
+   },
+   "compare_to": "none",
+   "expected": null
+  }
+ ]
+}

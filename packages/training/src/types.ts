@@ -54,6 +54,8 @@ export interface SessionInput {
   readonly local_date: string;
   readonly status?: "in_progress" | "completed" | "discarded";
   readonly bodyweight_lb?: number | null;
+  /** The program day it fulfilled; null for an ad-hoc workout. Adherence matches on it. */
+  readonly day_key?: string | null;
   readonly exercises: readonly SessionExerciseInput[];
 }
 
