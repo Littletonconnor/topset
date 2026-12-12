@@ -88,6 +88,12 @@ anything else (RFC 0002).
   `utils` or `helpers`. Topset's own lint rules live in `scripts/src/lint/`,
   one file and one test per rule (RFC 0004).
 - Pounds only, `load × reps @ RPE`, in anything a user reads.
+- New code ships with its logs and error reports, never backfilled: the API
+  logs through `apps/api/src/log.ts`, the app through `Diagnostics`, and both reach
+  Sentry. Messages are fixed phrases; fields are counts, durations, statuses
+  and code-defined names, never ids, emails, tokens, names, loads, reps or
+  RPE. Lint and `check:repo` fail on a swallowed error or a field that names
+  the lifter's data (RFC 0015, parts 4 and 7).
 - Start new code inside the package that uses it. Move it to a shared
   package only when a second package needs it.
 - Import from the file that defines a name; packages have no index files.

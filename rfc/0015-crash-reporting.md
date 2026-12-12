@@ -1,12 +1,14 @@
 # RFC 0015: Crash reporting with Sentry
 
-Status: Accepted (12 Dec 2026).
+Status: Accepted (12 Dec 2026). Extended to the API and to log guardrails (parts 7 and 8), 12 Dec 2026.
 
 ## Summary
 
 A crash on a tester's phone is only fixable once someone can see where in the code it happened. Today that knowledge reaches the repository as a description typed by the person who saw the crash, which loses the stack trace, the build and the device, and which an agent cannot act on without asking follow-up questions.
 
 This RFC adds Sentry's Apple SDK to the iPhone app, started first at launch in release builds, so every crash, app hang and out-of-memory termination is sent to one Sentry project with its stack trace, build number and device. Failures the app survives, such as a save that did not stick or a change the server refused, are sent as they happen, launches and screens are traced, so slow starts and dropped frames show up too, and the app logs what the lifter did in a fixed, searchable shape, so every report arrives with the steps before it. The TestFlight workflow uploads the build's debug symbols to the same project, so the stack trace shows function names, files and lines instead of memory addresses. Reports carry nothing that identifies the lifter and no training data. The free Developer plan covers the expected volume.
+
+The API and MCP server report to a second Sentry project under the same rules (part 7), and lint and repository checks make every new catch report its error and every new log line keep the shape below (part 8), so logs ship with the code instead of being added after a failure nobody could see.
 
 ## Problem
 
@@ -32,6 +34,14 @@ Topset's budgets forbid main-thread hangs of 250 ms or more ([RFC 0008](0008-ins
 
 The app catches most of its failures: a database save, a sync request the server refuses, a stored record that no longer decodes. Each is written to the phone's system log and the app carries on, so the lifter sees stale data or a change that never syncs, and nobody else sees anything. The log stays on the phone. What changes: each such failure is sent as it happens, with where it happened and what kind of error it was.
 
+### The server's failures stay in a log nobody reads
+
+The API answers the app and every connected AI. An unhandled error in a route is written to Railway's log and answered with a 500; an error thrown inside an MCP tool is turned into an error reply by the MCP library and never reaches the route's error handler at all. Railway keeps the log, but nothing groups, counts or announces it, so a tool that fails for every AI looks, from the repository, like a tool that works. What changes: the API sends its errors and logs to Sentry with the same privacy rules as the app.
+
+### Logs written after the fact miss the failure that needed them
+
+A study of logging in four large open-source projects found that developers change a large share of log statements after first writing them, as afterthoughts, often to add the variable a failure needed [[16]](#sources). An industrial study found that catch blocks are among the places developers log most, because that is where a failure is known [[17]](#sources). A study of catastrophic failures in distributed systems found that almost all (92%) came from wrong handling of errors the code had already caught, many of them in handlers that were empty or only logged [[18]](#sources). What changes: a catch that swallows an error, and a log line that would leak the lifter's data, fail the build.
+
 ### A stack trace says where, not what the lifter was doing
 
 A trace shows the code that failed but not the steps that led there: whether a workout was open, whether sync had just run, which screen was up. Without them, a bug that depends on order cannot be reproduced. Free-text logs written ad hoc do not fix this, because each one phrases its event differently and none can be counted or searched by value. What changes: the app records its main steps as structured logs that follow one set of rules.
@@ -44,8 +54,10 @@ A trace shows the code that failed but not the steps that led there: whether a w
 4. **Survived failures are reported as they happen.** Every caught failure in the store, sync and export reaches Sentry once per launch, titled by its kind and where it happened, and normal conditions (no network, an expired sign-in) do not. Checked by `DiagnosticsTests`.
 5. **Launches and screens are timed.** App start, slow and frozen frames arrive as performance data. Checked in Sentry's performance view.
 6. **Every report arrives with what the lifter was doing.** App, navigation, workout and sync steps arrive as searchable logs and as breadcrumbs on each event. Checked in Sentry's logs view, and by the types that keep messages literal.
-7. **Nothing identifies the lifter.** Reports carry no account, IP address, screenshot, view hierarchy, request URL or training data. Checked by `CrashReportingTests`, which pins every one of these settings.
-8. **Free.** Volume stays inside the Developer plan's 5,000 errors, 5 million spans and 5 GB of logs a month [[8]](#sources). Checked in Sentry's usage page.
+7. **The API's failures reach Sentry.** An unhandled route error and an error thrown in an MCP tool each arrive as a Sentry issue, and every API log line arrives as a Sentry log, once `SENTRY_DSN` is set. Checked by `crashReporting.test.ts` and `log.test.ts`, and in Sentry after a deploy.
+8. **New code cannot skip its log.** A catch that drops an error, or a log field that names the lifter's data, fails `pnpm verify`. Checked by the tests of `log-shape`, `caught-errors` and `checkSwiftDiagnostics`.
+9. **Nothing identifies the lifter.** Reports carry no account, IP address, screenshot, view hierarchy, request URL or training data. Checked by `CrashReportingTests`, which pins every one of these settings.
+10. **Free.** Volume stays inside the Developer plan's 5,000 errors, 5 million spans and 5 GB of logs a month [[8]](#sources). Checked in Sentry's usage page.
 
 ## Proposal
 
@@ -100,6 +112,26 @@ What a report does carry: the stack traces of every thread, the device model, iO
 
 Sentry publishes an MCP server that lists issues and reads their events, stack traces included. Connected to the AI client a maintainer or agent uses, it lets an agent find a crash by build or frequency and open a pull request that fixes it, without a person retyping the crash.
 
+### 7. The API and MCP server
+
+The API depends on `@sentry/node`, pinned like every other dependency, and imports it in one file, `apps/api/src/crashReporting.ts`; lint bans it everywhere else, as it bans each library outside the folder that owns it. `main.ts` starts it before anything else when `SENTRY_DSN` is set, with the environment Railway names (`production`) and the commit Railway serves as the release. Without a DSN it starts nothing: local work, tests and CI send nothing and need no setting. The DSN, like the app's, can only send.
+
+The API already writes every log line as one JSON object to stdout through `src/log.ts` [[15]](#sources). That logger gains a forward: each line also goes to Sentry as a log, its scalar fields as searchable attributes, and an `error` line that carries an error (`err`) also becomes a Sentry issue, tagged with the line's fields. Two places make sure an unexpected error reaches that line: the HTTP app's error handler, as before, and `bind`, the one path every MCP tool call takes, which logs `tool failed` with the tool's name before the MCP library turns the error into a reply. Uncaught exceptions and unhandled promise rejections are reported by the SDK itself. On shutdown the process waits up to two seconds for what is queued.
+
+The server's privacy rules match the app's. The SDK's data collection is switched off item by item, through a type that fails the build when an SDK update adds an item, so each new kind of data is a decision [[19]](#sources): no user, cookies, headers, request or response bodies, query strings, database query values, MCP tool arguments or results, or local variables. Each event's request is dropped, because a path carries record ids, and request logs name the route as registered (`/v1/sessions/:id`), never the path. Database errors end with the values the query was given; those are cut from every exception's message before it is sent. Tracing stays off: request durations are already a field of every request log.
+
+The progress report the AI apps draw (the MCP App in `packages/report-app`) gets no SDK. It runs inside Claude's or ChatGPT's sandboxed frame, which allows network calls only to hosts the server declares, and every figure it draws is computed by the API, whose failures this part reports. The other packages run inside the API or the app and report through them.
+
+### 8. Logs that ship with the code
+
+The rules in part 4 apply to both halves, and the build enforces what can be checked mechanically:
+
+1. **Every API log line has one shape.** The lint rule `log-shape` checks each `logger.log(level, message, fields)`: the level is a literal, the message a fixed lowercase phrase, and the fields an object literal whose keys are snake_case. A spread or computed key fails, because a key that cannot be read cannot be checked.
+2. **No field names the lifter's data.** One list, `scripts/src/logKeys.ts`, names the words a key may not contain: ids, emails, tokens, paths, names, loads, reps, RPE, health readings and the like. The API's lint rule and the check on the app's `Diagnostics.note` keys both use it. A plural key is a count: `exercises` is allowed, `exercise` is not.
+3. **No caught error disappears.** In the API, the lint rule `caught-errors` requires a catch that binds its error to throw or log it; a failure that is part of normal use, such as a cursor that does not parse, is caught without binding the error. In the app, `pnpm check:repo` requires each catch-all `catch` in `Store` and the targets that import it to call `Diagnostics.report`, throw, hand the error on, or show it to the lifter; an expected case is caught by its pattern or with `try?`. Targets below `Store` cannot reach `Diagnostics` and throw instead.
+
+Every rule fails the build rather than warning, so an agent writing new code meets it in the same change.
+
 ## Research
 
 ### Sources
@@ -119,6 +151,12 @@ Sentry publishes an MCP server that lists issues and reads their events, stack t
 13. [OpenTelemetry, Logs best practices (.NET)](https://opentelemetry.io/docs/languages/dotnet/logs/best-practices/). Official specification project guidance: structured logs with message templates are more efficient to filter, redact, store and index than unstructured text. Read in part; the page is longer than could be fetched.
 14. [Shkuro, Renard and Singh, Positional Paper: Schema-First Application Telemetry](https://arxiv.org/pdf/2206.11380). Preprint from an engineering team running telemetry at scale: naming conventions without enforcement drift; typed, declared attributes with privacy rules hold.
 
+15. [Sentry, Set up logs (Node.js)](https://docs.sentry.io/platforms/javascript/guides/node/logs/). Official docs. `Sentry.logger`, attributes, sending without a flag in current SDKs.
+16. [Yuan, Park and Zhou 2012, Characterizing Logging Practices in Open-Source Software](https://www.cse.cuhk.edu.hk/lyu/_media/conference/icse2012_characterizing_logging_practices.pdf). Peer-reviewed, ICSE 2012. Log statements in four large C/C++ projects are changed often after they are written, many as afterthoughts.
+17. [Fu et al. 2014, Where Do Developers Log? An Empirical Study on Logging Practices in Industry](https://www.microsoft.com/en-us/research/publication/where-do-developers-log-an-empirical-study-on-logging-practices-in-industry/). Peer-reviewed, ICSE SEIP 2014. Exception handling is one of the main places code logs.
+18. [Yuan et al. 2014, Simple Testing Can Prevent Most Critical Failures](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan). Peer-reviewed, OSDI 2014. 92% of catastrophic failures studied came from wrong handling of errors the code had signalled, many in empty or log-only handlers.
+19. [@sentry/core 11.27.0, `DataCollection`](https://github.com/getsentry/sentry-javascript/blob/11.27.0/packages/core/src/types/datacollection.ts). Official source code. Every category of data the JavaScript SDKs collect, its default, and `ExhaustiveDataCollection`.
+
 Claims about the SDK's options were checked against [[11]](#sources), with Xcode 26.6 and iOS 26. Plan quotas are as published in December 2026.
 
 ### What we learned
@@ -129,6 +167,7 @@ Claims about the SDK's options were checked against [[11]](#sources), with Xcode
 4. Hangs and memory kills are invisible without an in-process detector; Sentry's SDK covers both with defaults on [[6]](#sources) [[7]](#sources).
 5. The free plan's quota is far above what one tester produces [[8]](#sources).
 6. Logs help only when they are structured: a fixed message with typed, named attributes can be searched, counted and redacted, and conventions hold when types enforce them rather than prose [[12]](#sources) [[13]](#sources) [[14]](#sources). This RFC goes further than its sources in banning interpolated messages outright, which a literal-only parameter type makes possible in Swift.
+7. Logging is often added after the failure that needed it, catch blocks are where failures are known, and dropped or log-only error handling causes most catastrophic failures; a check at the catch site moves the log into the change that writes the code [[16]](#sources) [[17]](#sources) [[18]](#sources).
 
 ## Alternatives considered
 
@@ -139,6 +178,10 @@ Claims about the SDK's options were checked against [[11]](#sources), with Xcode
 **MetricKit alone.** Apple's framework delivers crash and hang diagnostics to the app once a day, with no dependency. It loses because the app would then need its own endpoint, storage, grouping and symbolication, which is the product this RFC adopts.
 
 **Doing nothing.** Crashes keep arriving as descriptions, and each fix starts with questions.
+
+**Railway's log alone for the API.** It already holds every JSON line, for free, with search. It loses because it neither groups errors into issues nor alerts on a new one, and it holds the server's lines apart from the app's, so a failure that crosses both is read in two places.
+
+**Sentry's browser SDK in the report MCP App.** It would catch a chart that fails to draw inside Claude or ChatGPT. It loses for now because the host's frame blocks undeclared hosts, the SDK would grow a page that ships inline with every report, and the report's figures come from the API, which part 7 covers.
 
 ## Tradeoffs and risks
 

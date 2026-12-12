@@ -7,6 +7,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import type { ToolContract } from "@topset/schema/mcp/tools.ts";
 import type { z } from "zod";
+import type { Logger } from "../log.ts";
 import { hasScope } from "../services/caller.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { failure, isFailure } from "../services/failures.ts";
@@ -23,6 +24,8 @@ export interface CallContext {
   readonly caller: Caller;
   /** The connection's read limit; reads past it answer rate_limited. */
   readonly readsPerMinute: number;
+  /** A tool that throws is logged here, so it reaches crash reporting before MCP turns it into an error reply. */
+  readonly logger: Logger;
 }
 
 function asResult(value: Record<string, unknown>): CallToolResult {
@@ -68,6 +71,16 @@ function contractFor(name: string): ToolContract {
   return contract;
 }
 
+/** Runs a handler; a throw is a server bug, logged with the tool's name and thrown on. */
+async function runLogged<T>(context: CallContext, contract: ToolContract, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    context.logger.log("error", "tool failed", { tool: contract.name, err: error });
+    throw error;
+  }
+}
+
 /**
  * Binds a handler to its contract. The schemas are passed again so the handler
  * is typed by them, and must be the contract's own objects.
@@ -96,7 +109,7 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
       if (limited !== null) {
         return asError(limited);
       }
-      const output = await run(context, parsed.data);
+      const output = await runLogged(context, contract, () => run(context, parsed.data));
       if (isFailure(output)) {
         return asError(output);
       }

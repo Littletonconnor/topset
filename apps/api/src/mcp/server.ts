@@ -13,6 +13,8 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
+import { silentLogger } from "../log.ts";
+import type { Logger } from "../log.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { devConnection } from "../services/connections.ts";
 import { READS_PER_MINUTE } from "../services/readLimit.ts";
@@ -86,6 +88,8 @@ export interface McpOptions {
   readonly devSignIn?: boolean;
   /** Reads a connection may make a minute. Tests that time hundreds of reads raise it. */
   readonly readsPerMinute?: number;
+  /** Where a tool that throws is logged. Tests that do not read logs leave it out. */
+  readonly logger?: Logger;
 }
 
 /** MCP is for AI connections: the lifter's own sign-in can't call tools, except in dev. */
@@ -105,7 +109,12 @@ export function mcpHandler(deps: Deps, options: McpOptions = {}) {
         { status: 403 },
       );
     }
-    const server = buildServer({ deps, caller, readsPerMinute: options.readsPerMinute ?? READS_PER_MINUTE });
+    const server = buildServer({
+      deps,
+      caller,
+      readsPerMinute: options.readsPerMinute ?? READS_PER_MINUTE,
+      logger: options.logger ?? silentLogger,
+    });
     // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);

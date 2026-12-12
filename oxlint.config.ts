@@ -431,7 +431,9 @@ const oneWay = [
 
 // Topset's own rules, in scripts/src/lint/. Each enforces a decision the generic rules cannot see.
 const topsetRules = [
+  "topset/caught-errors",
   "topset/contract-in-schema",
+  "topset/log-shape",
   "topset/no-ambient-time",
   "topset/no-catch-all-names",
   "topset/pounds-only",
@@ -461,6 +463,8 @@ const LIBRARIES = {
   hono: ["hono", "@hono/node-server"],
   mcp: ["@modelcontextprotocol/sdk"],
   database: ["drizzle-orm", "postgres"],
+  // Crash reporting's SDK lives in src/crashReporting.ts alone; everything else logs through src/log.ts.
+  sentry: ["@sentry/node"],
 } as const;
 
 /** One override per API folder that bans the layers above or beside it, and the libraries other folders own. */
@@ -531,11 +535,11 @@ export default defineConfig({
   },
   overrides: [
     // API layers (RFC 0002, part 1): http/ and mcp/ call services/, only services/ touches db/, config/ imports nothing.
-    ...apiLayer("http", ["mcp", "db"], ["mcp", "database"]),
-    ...apiLayer("mcp", ["http", "db"], ["hono", "database"]),
-    ...apiLayer("services", ["http", "mcp"], ["hono", "mcp"]),
-    ...apiLayer("db", ["http", "mcp", "services"], ["hono", "mcp"]),
-    ...apiLayer("config", ["http", "mcp", "services", "db"], ["hono", "mcp", "database"]),
+    ...apiLayer("http", ["mcp", "db"], ["mcp", "database", "sentry"]),
+    ...apiLayer("mcp", ["http", "db"], ["hono", "database", "sentry"]),
+    ...apiLayer("services", ["http", "mcp"], ["hono", "mcp", "sentry"]),
+    ...apiLayer("db", ["http", "mcp", "services"], ["hono", "mcp", "sentry"]),
+    ...apiLayer("config", ["http", "mcp", "services", "db"], ["hono", "mcp", "database", "sentry"]),
     {
       // The training math is pure and portable: the Swift port runs the same fixtures, so it uses no package and
       // no Node API, only its own files.

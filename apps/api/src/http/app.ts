@@ -3,6 +3,8 @@
 // Supabase sign-in, also the OAuth metadata and consent page AI apps use.
 // App links (/open/*) and the file that lets the iPhone app claim them.
 import { Hono } from "hono";
+import type { Context } from "hono";
+import { routePath } from "hono/route";
 import { databaseIsUp } from "../services/health.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -15,6 +17,14 @@ import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
 
+/**
+ * The route that answered, as registered (/v1/sessions/:id): never the path
+ * itself, which carries record ids.
+ */
+function routeOf(c: Context<HttpEnv>): string {
+  return routePath(c, -1);
+}
+
 export function createHttpApp(options: HttpOptions) {
   const { deps, logger } = options;
   const app = new Hono<HttpEnv>();
@@ -23,11 +33,11 @@ export function createHttpApp(options: HttpOptions) {
     const started = performance.now();
     await next();
     const ms = Math.round((performance.now() - started) * 10) / 10;
-    logger.log("info", "request", { method: c.req.method, path: c.req.path, status: c.res.status, ms });
+    logger.log("info", "request", { method: c.req.method, route: routeOf(c), status: c.res.status, ms });
   });
 
   app.onError((err, c) => {
-    logger.log("error", "unhandled", { method: c.req.method, path: c.req.path, err });
+    logger.log("error", "unhandled", { method: c.req.method, route: routeOf(c), err });
     return c.json({ error: "internal", message: "Something went wrong on Topset's side." }, 500);
   });
 

@@ -42,7 +42,7 @@ export function createServer(env: ServerEnv, logger: Logger) {
     deps,
     ...signInOf(env),
     logger,
-    mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev" }),
+    mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev", logger }),
   });
   return { app, deps, close: database.close };
 }
