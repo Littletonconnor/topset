@@ -9,11 +9,7 @@
     "ends_on": "2026-12-20"
   },
   "headline": "How did your left shoulder feel on bench this week?",
-  "answers": [
-    "Better",
-    "Same",
-    "Worse"
-  ],
+  "answers": ["Better", "Same", "Worse"],
   "reason": "Shoulder check after the bench change",
   "idempotency_key": "home-q-1"
 }

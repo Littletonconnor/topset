@@ -3,7 +3,7 @@
 // pin and unpin, a dismissal that blocks the topic for 28 days, show less
 // that blocks the template for that kind of topic for 90 days, removing a
 // series until the lifter adds it back, and a Question's answer. The server,
-// not the AI, enforces these on every connection (RFC 0016, part 4).
+// not the AI, enforces these on every connection.
 import { and, eq } from "drizzle-orm";
 import { SuppressionID } from "@topset/schema/ids.ts";
 import type { InsightID } from "@topset/schema/ids.ts";
@@ -35,7 +35,11 @@ const CHANGES: Partial<Record<InsightEventSpec["kind"], (row: InsightRow, event:
 type Rule = Pick<typeof suppressions.$inferInsert, "rule" | "topic" | "template" | "topicKind" | "series" | "until">;
 
 const RULES: Partial<Record<InsightEventSpec["kind"], (row: InsightRow, now: Date) => Rule | null>> = {
-  dismissed: (row, now) => ({ rule: "topic", topic: row.topic, until: new Date(now.getTime() + DISMISS_DAYS * DAY_MS) }),
+  dismissed: (row, now) => ({
+    rule: "topic",
+    topic: row.topic,
+    until: new Date(now.getTime() + DISMISS_DAYS * DAY_MS),
+  }),
   show_less: (row, now) => ({
     rule: "template_topic_kind",
     template: row.template,

@@ -1,6 +1,6 @@
 // The lifter's Home layout and goals. Only the lifter writes them, from the
 // phone's outbox; AIs read them through get_home_context and never move a
-// widget (RFC 0016, goal 3).
+// widget.
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { DEFAULT_CADENCES } from "@topset/schema/home.ts";
 import type { HomeLayout, HomeLayoutSpec } from "@topset/schema/home.ts";

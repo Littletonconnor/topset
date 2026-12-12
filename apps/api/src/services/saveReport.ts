@@ -169,7 +169,11 @@ export async function saveReport(deps: Deps, caller: Caller, input: Input): Prom
       const stored = await storeReport(write, report);
       const onHome = card !== null && stored.note_id !== null;
       if (onHome) {
-        await updateCheckIn(write, { reportId: ReportID.parse(stored.report.id), headline: input.headline, figures: card });
+        await updateCheckIn(write, {
+          reportId: ReportID.parse(stored.report.id),
+          headline: input.headline,
+          figures: card,
+        });
       }
       return { ...stored, home_updated: onHome };
     },

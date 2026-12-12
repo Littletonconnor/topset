@@ -1,5 +1,5 @@
 // Saving a weekly report also updates the author's weekly check-in on Home
-// (RFC 0016, part 4), so the existing weekly prompt needs no new call. It
+//, so the existing weekly prompt needs no new call. It
 // follows publish_insight's rules: only with home:write and an unblocked
 // series, and a skipped update never fails the report.
 import { and, eq } from "drizzle-orm";
@@ -27,7 +27,11 @@ export function cardHeadline(text: string): string {
 }
 
 /** The figures for the check-in card, or null when Home shouldn't be updated. */
-export async function checkInFigures(deps: Deps, caller: Caller, kind: "weekly" | "block"): Promise<InsightFigure[] | null> {
+export async function checkInFigures(
+  deps: Deps,
+  caller: Caller,
+  kind: "weekly" | "block",
+): Promise<InsightFigure[] | null> {
   if (kind !== "weekly" || !hasScope(caller, "home:write")) {
     return null;
   }
@@ -79,7 +83,15 @@ export async function updateCheckIn(
     headline: cardHeadline(card.headline),
     body: null,
     figures: card.figures,
-    action: { kind: "read_report", label: "Read check-in", aside: null, proposal_id: null, exercise_id: null, report_id: card.reportId, goal: null },
+    action: {
+      kind: "read_report",
+      label: "Read check-in",
+      aside: null,
+      proposal_id: null,
+      exercise_id: null,
+      report_id: card.reportId,
+      goal: null,
+    },
     question: null,
     status: "active",
   });

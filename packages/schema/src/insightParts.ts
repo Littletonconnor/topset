@@ -62,7 +62,9 @@ export const InsightActionKind = z.enum([
 /** What the AI asks for. Recommendation needs review_proposal with its own pending proposal. */
 export const InsightActionInput = z.strictObject({
   kind: InsightActionKind,
-  proposal_id: ProposalID.optional().describe("review_proposal: your pending proposal, or the accepted one to keep or undo."),
+  proposal_id: ProposalID.optional().describe(
+    "review_proposal: your pending proposal, or the accepted one to keep or undo.",
+  ),
   exercise_id: ExerciseID.optional().describe("open_exercise: the lift to open."),
   report_id: ReportID.optional().describe("read_report: a report you saved."),
   goal: GoalTarget.optional().describe("track_goal: the target the lifter can tap to track."),

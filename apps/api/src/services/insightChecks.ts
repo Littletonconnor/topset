@@ -1,4 +1,4 @@
-// The number check on an insight's words (RFC 0016, part 4). Every quantity
+// The number check on an insight's words. Every quantity
 // the headline or body states must be one of the frozen figures' numbers, or
 // a count of the figures' days or weeks; the call fails with
 // unsupported_number and names the number, so the AI can drop it or add the
@@ -50,7 +50,9 @@ export function unsupportedNumbers(
 ): Unsupported[] {
   const known = numbersIn(figures, periodCounts(figures));
   const found = Object.entries(fields).flatMap(([field, text]) =>
-    PATTERNS.flatMap((pattern) => [...(text ?? "").matchAll(pattern)].map((match) => ({ field, text: match[1] ?? "" }))),
+    PATTERNS.flatMap((pattern) =>
+      [...(text ?? "").matchAll(pattern)].map((match) => ({ field, text: match[1] ?? "" })),
+    ),
   );
   const missing = found.filter((item) => !known.has(Math.round(Math.abs(Number(item.text.replaceAll(",", ""))))));
   return missing.filter((item, index) => missing.findIndex((other) => other.text === item.text) === index);
@@ -76,6 +78,9 @@ export function checkInsightText(
       message: `"${first.text}" in the ${first.field} isn't in the figures Topset resolved.`,
       fix: "Add a figure that holds the number, or write the sentence without it.",
     },
-    { numbers: missing.map((item) => item.text), figures: figures.map((figure) => ({ label: figure.label, display: figure.display })) },
+    {
+      numbers: missing.map((item) => item.text),
+      figures: figures.map((figure) => ({ label: figure.label, display: figure.display })),
+    },
   );
 }

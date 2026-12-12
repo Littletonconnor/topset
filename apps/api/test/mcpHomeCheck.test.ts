@@ -1,5 +1,5 @@
 // The home_check prompt the lifter's AI app schedules, and the
-// topset://insight-templates resource it reads (RFC 0016, parts 5 and 6).
+// topset://insight-templates resource it reads.
 import type { Scope } from "@topset/schema/audit.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -31,7 +31,9 @@ describe("home_check", () => {
   it("ends at once when nothing is due, and says so without home:write", async () => {
     const full = Prompt.parse(await (await as()).rpc("prompts/get", { name: "home_check", arguments: {} }));
     expect(full.messages[0]?.content.text).toContain("If due is empty, stop");
-    const reader = Prompt.parse(await (await as(["training:read"])).rpc("prompts/get", { name: "home_check", arguments: {} }));
+    const reader = Prompt.parse(
+      await (await as(["training:read"])).rpc("prompts/get", { name: "home_check", arguments: {} }),
+    );
     expect(reader.messages[0]?.content.text).toContain("can't post to Home");
   });
 

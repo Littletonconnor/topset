@@ -76,7 +76,16 @@ export const writeInput = {
   idempotency_key: IdempotencyKey,
 };
 
-export const WriteStatus = z.enum(["pending", "accepted", "logged", "saved", "shown", "withdrawn", "reverted", "resolved"]);
+export const WriteStatus = z.enum([
+  "pending",
+  "accepted",
+  "logged",
+  "saved",
+  "shown",
+  "withdrawn",
+  "reverted",
+  "resolved",
+]);
 
 export const ProposalRef = z.object({
   id: ProposalID,

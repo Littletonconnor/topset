@@ -261,16 +261,17 @@ publishes from Claude shows in the AI stack with numbers Topset checked.**
 - [ ] 🙋 Schedule the daily `home_check` prompt in your AI's app once the
       tools ship (RFC 0016 part 6), or run it in a chat where it can't be
       scheduled.
-- [ ] 🤖 Schema and API: `HomeLayout`, `HomeItem`, `Goal`, `Insight`,
+- [x] 🤖 Schema and API: `HomeLayout`, `HomeItem`, `Goal`, `Insight`,
       events and suppressions, with their tables, migrations and routes.
-- [ ] 🤖 MCP: `get_home_context`, `publish_insight`, `update_insight`,
+- [x] 🤖 MCP: `get_home_context`, `publish_insight`, `update_insight`,
       `resolve_insight`, the `topset://insight-templates` resource, the
       `home:write` scope and the number check; `save_report` updates the
       weekly check-in series.
-- [ ] 🤖 iPhone: Home layout with the pinned Today card, the nine built-in
-      widgets, edit mode (drag, resize, stack, remove), the widget gallery and
+- [ ] 🤖 iPhone: Home layout with the pinned Today card, the ten built-in
+      widgets (Calendar included) with starting widgets by stage, edit mode (drag, resize, stack, remove), the widget gallery and
       auto-add until the first edit.
-- [ ] 🤖 iPhone: the AI stack, insight detail, pin, dismiss and "show less",
+- [ ] 🤖 iPhone: the AI stack with insight kinds and one action row,
+      insight detail, pin, dismiss and "show less",
       and the "Your AI on Home" settings with the cadences.
 - [ ] 🤖 Budgets and tests: usable Home within 600 ms with 20 items, 8 ms
       per frame while dragging or resizing, `publish_insight` within 500 ms,

@@ -1,5 +1,5 @@
 // /v1/home/layout, /v1/goals, /v1/insights and /v1/suppressions: Home in step
-// between the phone and the API (RFC 0016). The lifter's layout, goals and
+// between the phone and the API. The lifter's layout, goals and
 // actions on insights come up through the outbox; insights come down. Thin:
 // parse, call a service.
 import { Hono } from "hono";
@@ -41,7 +41,10 @@ export function goalRoutes(options: Pick<HttpOptions, "deps">) {
     .put("/:id", async (c) => {
       const spec = LifterGoalSpec.safeParse(await body(c));
       if (!spec.success || spec.data.id !== c.req.param("id")) {
-        return c.json({ error: "invalid_input", message: "Send a whole LifterGoalSpec whose id matches the path." }, 400);
+        return c.json(
+          { error: "invalid_input", message: "Send a whole LifterGoalSpec whose id matches the path." },
+          400,
+        );
       }
       await putGoal(deps, c.get("caller"), spec.data);
       return c.body(null, 204);

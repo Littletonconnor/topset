@@ -32,11 +32,7 @@
   "figures": [],
   "action": null,
   "question": {
-    "answers": [
-      "Better",
-      "Same",
-      "Worse"
-    ],
+    "answers": ["Better", "Same", "Worse"],
     "answer": null,
     "answered_at": null
   },

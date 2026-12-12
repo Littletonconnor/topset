@@ -1,4 +1,4 @@
-// Home's four MCP tools, bound to their contracts (RFC 0016, part 5). Each is
+// Home's four MCP tools, bound to their contracts. Each is
 // one service call; the checks live in services/.
 import * as home from "@topset/schema/mcp/writeHome.ts";
 import { getHomeContext } from "../services/homeContext.ts";

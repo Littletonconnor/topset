@@ -22,7 +22,13 @@ const LAYOUT = {
 };
 
 const GOAL_ID = LifterGoalID.parse("gol_01JQ0000000000000000000001");
-const GOAL = { id: GOAL_ID, target: { kind: "e1rm", exercise_id: "deadlift", load_lb: 315 }, by: null, status: "active", reached_at: null };
+const GOAL = {
+  id: GOAL_ID,
+  target: { kind: "e1rm", exercise_id: "deadlift", load_lb: 315 },
+  by: null,
+  status: "active",
+  reached_at: null,
+};
 
 /** An insight from a fresh connection, written straight to the table: the route under test is the lifter's. */
 async function seededInsight(ctx: SweepContext): Promise<string> {
@@ -58,7 +64,8 @@ export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     budget: "sync_push",
     status: 204,
     signedIn: true,
-    make: (ctx) => new Request(`${ctx.url}/v1/home/layout`, { method: "PUT", headers: json(ctx), body: JSON.stringify(LAYOUT) }),
+    make: (ctx) =>
+      new Request(`${ctx.url}/v1/home/layout`, { method: "PUT", headers: json(ctx), body: JSON.stringify(LAYOUT) }),
   },
   "GET /v1/home/layout": {
     budget: "mcp_read",
@@ -74,7 +81,8 @@ export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     budget: "sync_push",
     status: 204,
     signedIn: true,
-    make: (ctx) => new Request(`${ctx.url}/v1/goals/${GOAL_ID}`, { method: "PUT", headers: json(ctx), body: JSON.stringify(GOAL) }),
+    make: (ctx) =>
+      new Request(`${ctx.url}/v1/goals/${GOAL_ID}`, { method: "PUT", headers: json(ctx), body: JSON.stringify(GOAL) }),
   },
   "GET /v1/goals": {
     budget: "mcp_read",
@@ -96,7 +104,12 @@ export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     signedIn: true,
     make: async (ctx) => {
       const id = await seededInsight(ctx);
-      const body = JSON.stringify({ id: "sweep-event-1", kind: "answered", answer: "Better", at: ctx.deps.now().toISOString() });
+      const body = JSON.stringify({
+        id: "sweep-event-1",
+        kind: "answered",
+        answer: "Better",
+        at: ctx.deps.now().toISOString(),
+      });
       return new Request(`${ctx.url}/v1/insights/${id}/events`, { method: "POST", headers: json(ctx), body });
     },
   },
@@ -104,6 +117,10 @@ export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     budget: "sync_push",
     status: 204,
     signedIn: true,
-    make: (ctx) => new Request(`${ctx.url}/v1/suppressions/${newId("sup", SuppressionID)}`, { method: "DELETE", headers: ctx.headers }),
+    make: (ctx) =>
+      new Request(`${ctx.url}/v1/suppressions/${newId("sup", SuppressionID)}`, {
+        method: "DELETE",
+        headers: ctx.headers,
+      }),
   },
 };

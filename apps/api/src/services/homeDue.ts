@@ -1,5 +1,5 @@
 // What is due for one connection on Home, worked out with plain rules from the
-// lifter's cadences and log, never a model (RFC 0016, part 6). One daily run
+// lifter's cadences and log, never a model. One daily run
 // in the AI's own app asks; an empty list ends the run.
 import type { Cadence, LifterStage } from "@topset/schema/home.ts";
 import type { InsightSeries } from "@topset/schema/insight.ts";
@@ -34,7 +34,7 @@ export const weekdayOf = (day: string): string => WEEKDAYS[new Date(`${day}T12:0
 /** The local date this connection last updated a series, or null. */
 function lastUpdate(facts: DueFacts, series: InsightSeries): string | null {
   const dates = facts.mine.filter((row) => row.series === series).map((row) => facts.localDateOf(row.updatedAt));
-  return dates.length === 0 ? null : dates.toSorted().at(-1) ?? null;
+  return dates.length === 0 ? null : (dates.toSorted().at(-1) ?? null);
 }
 
 const since = (facts: DueFacts, series: InsightSeries, day: string) => (lastUpdate(facts, series) ?? "") >= day;
@@ -47,7 +47,9 @@ type Check = (facts: DueFacts) => Due | null;
 
 const CHECKS: Readonly<Record<Cadence, Check>> = {
   before_training: (facts) =>
-    facts.plannedDays.includes(weekdayOf(facts.today)) && !facts.startedToday && !since(facts, "before_training", facts.today)
+    facts.plannedDays.includes(weekdayOf(facts.today)) &&
+    !facts.startedToday &&
+    !since(facts, "before_training", facts.today)
       ? { cadence: "before_training", series: "before_training", why: "A session is planned today and hasn't started." }
       : null,
   after_training: (facts) =>
@@ -58,7 +60,11 @@ const CHECKS: Readonly<Record<Cadence, Check>> = {
     const monday = weekStart(facts.today);
     return since(facts, "weekly_check_in", monday)
       ? null
-      : { cadence: "weekly", series: "weekly_check_in", why: `Last week ended ${addDays(monday, -1)} and has no check-in.` };
+      : {
+          cadence: "weekly",
+          series: "weekly_check_in",
+          why: `Last week ended ${addDays(monday, -1)} and has no check-in.`,
+        };
   },
   monthly: (facts) => {
     const first = `${facts.today.slice(0, 8)}01`;

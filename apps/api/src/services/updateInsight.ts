@@ -23,7 +23,10 @@ type UpdateInput = z.infer<typeof UpdateInsightInput>;
 type Output = z.input<typeof InsightWriteOutput>;
 type ResolveInput = z.infer<typeof ResolveInsightInput>;
 
-const NOT_YOURS = { message: "No active insight of yours with that id.", fix: "Use an id from get_home_context where mine is true." };
+const NOT_YOURS = {
+  message: "No active insight of yours with that id.",
+  fix: "Use an id from get_home_context where mine is true.",
+};
 
 interface Target {
   readonly insight_id?: InsightID | undefined;
@@ -31,7 +34,11 @@ interface Target {
   readonly statuses?: readonly InsightRow["status"][];
 }
 
-async function target(deps: Deps, caller: Caller, { insight_id, series, statuses = ["active"] }: Target): Promise<InsightRow | null> {
+async function target(
+  deps: Deps,
+  caller: Caller,
+  { insight_id, series, statuses = ["active"] }: Target,
+): Promise<InsightRow | null> {
   const mine = writer(caller);
   if (insight_id !== undefined) {
     const [row] = await insightsById(deps, caller, [insight_id]);
@@ -44,11 +51,20 @@ async function target(deps: Deps, caller: Caller, { insight_id, series, statuses
 export async function updateInsight(deps: Deps, caller: Caller, input: UpdateInput): Promise<Output | Failure> {
   const row = await target(deps, caller, input);
   if (row === null) {
-    return input.series === undefined ? failure("not_found", NOT_YOURS) : startSeries(deps, caller, { ...input, series: input.series });
+    return input.series === undefined
+      ? failure("not_found", NOT_YOURS)
+      : startSeries(deps, caller, { ...input, series: input.series });
   }
-  const blocked = blockedBy(await activeSuppressions(deps, caller), { template: row.template, topic: row.topic, series: row.series });
+  const blocked = blockedBy(await activeSuppressions(deps, caller), {
+    template: row.template,
+    topic: row.topic,
+    series: row.series,
+  });
   if (blocked !== null) {
-    return failure("suppressed", { message: "The lifter dismissed this; it can't be updated.", fix: "resolve_insight it instead." });
+    return failure("suppressed", {
+      message: "The lifter dismissed this; it can't be updated.",
+      fix: "resolve_insight it instead.",
+    });
   }
   const content = await checkedContent(deps, caller, { ...input, template: row.template, kept: row.action });
   if (isFailure(content)) {
@@ -86,10 +102,17 @@ async function startSeries(
 ): Promise<Output | Failure> {
   const { insight_id: _, series, ...rest } = input;
   const lifecycle = { kind: "recurring" as const, series };
-  return publishAs(deps, caller, { input: { ...rest, template: "check_in", topic: { kind: "week", id: series }, lifecycle }, tool: "update_insight" });
+  return publishAs(deps, caller, {
+    input: { ...rest, template: "check_in", topic: { kind: "week", id: series }, lifecycle },
+    tool: "update_insight",
+  });
 }
 
-export async function resolveInsight(deps: Deps, caller: Caller, input: ResolveInput): Promise<z.input<typeof ResolveInsightOutput> | Failure> {
+export async function resolveInsight(
+  deps: Deps,
+  caller: Caller,
+  input: ResolveInput,
+): Promise<z.input<typeof ResolveInsightOutput> | Failure> {
   // A resolved one too, so a retried call replays instead of failing.
   const row = await target(deps, caller, { insight_id: input.insight_id, statuses: ["active", "resolved"] });
   if (row === null) {
@@ -105,7 +128,14 @@ export async function resolveInsight(deps: Deps, caller: Caller, input: ResolveI
         .update(insights)
         .set({ status: "resolved", outcome: input.reason, rev: row.rev + 1, updatedAt: now, updatedBy: caller.actor })
         .where(and(eq(insights.athleteId, caller.athleteId), eq(insights.id, row.id)));
-      return { status: "resolved" as const, change_id: null, app_link: null, message: "It left the lifter's Home.", warnings: [], insight_id: row.id };
+      return {
+        status: "resolved" as const,
+        change_id: null,
+        app_link: null,
+        message: "It left the lifter's Home.",
+        warnings: [],
+        insight_id: row.id,
+      };
     },
   });
 }

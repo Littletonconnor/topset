@@ -1,4 +1,4 @@
-// Home's four tools, spread into TOOLS in tools.ts (RFC 0016, part 5).
+// Home's four tools, spread into TOOLS in tools.ts.
 import * as home from "./writeHome.ts";
 import { read, write } from "./toolContract.ts";
 import type { ToolContract } from "./toolContract.ts";

@@ -1,4 +1,4 @@
-// Home (RFC 0016): the lifter's layout, their goals, the AI's insights, what
+// Home: the lifter's layout, their goals, the AI's insights, what
 // the lifter did to each insight, and the suppressions dismissals leave
 // behind. Every table is the lifter's; only insights are written by an AI.
 import { boolean, foreignKey, index, jsonb, primaryKey, text } from "drizzle-orm/pg-core";

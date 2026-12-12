@@ -40,16 +40,35 @@ export const GetHomeContextOutput = z.object({
   /** What the lifter keeps on Home, in order. */
   widgets: z.array(z.object({ type: WidgetType, size: WidgetSize, exercise: ExerciseRef.nullable() })),
   goals: z.array(
-    z.object({ id: LifterGoalID, target: GoalTarget, by: LocalDate.nullable(), status: z.string(), display: z.string() }),
+    z.object({
+      id: LifterGoalID,
+      target: GoalTarget,
+      by: LocalDate.nullable(),
+      status: z.string(),
+      display: z.string(),
+    }),
   ),
   /** Active and pinned insights from every AI; mine marks this connection's. */
   insights: z.array(
-    Insight.pick({ id: true, author: true, template: true, kind: true, topic: true, headline: true, pinned: true })
-      .extend({ mine: z.boolean(), lifecycle: Lifecycle, updated_at: Instant }),
+    Insight.pick({
+      id: true,
+      author: true,
+      template: true,
+      kind: true,
+      topic: true,
+      headline: true,
+      pinned: true,
+    }).extend({ mine: z.boolean(), lifecycle: Lifecycle, updated_at: Instant }),
   ),
   /** What the lifter did to this connection's insights since it last asked. */
   feedback: z.array(
-    z.object({ insight_id: InsightID, headline: z.string(), kind: InsightEventKind, answer: z.string().nullable(), at: Instant }),
+    z.object({
+      insight_id: InsightID,
+      headline: z.string(),
+      kind: InsightEventKind,
+      answer: z.string().nullable(),
+      at: Instant,
+    }),
   ),
   suppressions: z.array(Suppression),
   limits: z.object({

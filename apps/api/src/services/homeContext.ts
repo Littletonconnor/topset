@@ -29,7 +29,11 @@ type Output = z.input<typeof GetHomeContextOutput>;
 
 function one(widget: BuiltInWidget, size: HomeItem["size"]) {
   const exercise = widget.exercise_id === null ? undefined : exerciseById(widget.exercise_id);
-  return { type: widget.type, size, exercise: exercise === undefined ? null : { id: exercise.id, name: exercise.name } };
+  return {
+    type: widget.type,
+    size,
+    exercise: exercise === undefined ? null : { id: exercise.id, name: exercise.name },
+  };
 }
 
 function widgetsOf(items: readonly HomeItem[]): Output["widgets"] {
@@ -44,9 +48,18 @@ function widgetsOf(items: readonly HomeItem[]): Output["widgets"] {
 async function logFacts(deps: Deps, caller: Caller, { today, lastAsk }: { today: string; lastAsk: Date }) {
   const mine = and(eq(sessions.athleteId, caller.athleteId), isNull(sessions.deletedAt));
   const [[all], [todays], [since]] = await Promise.all([
-    deps.db.select({ n: count() }).from(sessions).where(and(mine, eq(sessions.status, "completed"))),
-    deps.db.select({ n: count() }).from(sessions).where(and(mine, eq(sessions.localDate, today))),
-    deps.db.select({ n: count() }).from(sessions).where(and(mine, eq(sessions.status, "completed"), gte(sessions.endedAt, lastAsk))),
+    deps.db
+      .select({ n: count() })
+      .from(sessions)
+      .where(and(mine, eq(sessions.status, "completed"))),
+    deps.db
+      .select({ n: count() })
+      .from(sessions)
+      .where(and(mine, eq(sessions.localDate, today))),
+    deps.db
+      .select({ n: count() })
+      .from(sessions)
+      .where(and(mine, eq(sessions.status, "completed"), gte(sessions.endedAt, lastAsk))),
   ]);
   return { workouts: all?.n ?? 0, startedToday: (todays?.n ?? 0) > 0, finishedSince: (since?.n ?? 0) > 0 };
 }
@@ -61,13 +74,31 @@ async function lastAskOf(deps: Deps, caller: Caller): Promise<Date | null> {
 
 async function feedbackSince(deps: Deps, caller: Caller, lastAsk: Date): Promise<Output["feedback"]> {
   const rows = await deps.db
-    .select({ id: insightEvents.insightId, kind: insightEvents.kind, answer: insightEvents.answer, at: insightEvents.at, headline: insights.headline })
+    .select({
+      id: insightEvents.insightId,
+      kind: insightEvents.kind,
+      answer: insightEvents.answer,
+      at: insightEvents.at,
+      headline: insights.headline,
+    })
     .from(insightEvents)
     .innerJoin(insights, and(eq(insights.athleteId, insightEvents.athleteId), eq(insights.id, insightEvents.insightId)))
-    .where(and(eq(insightEvents.athleteId, caller.athleteId), eq(insightEvents.connectionId, writer(caller)), gt(insightEvents.createdAt, lastAsk)));
+    .where(
+      and(
+        eq(insightEvents.athleteId, caller.athleteId),
+        eq(insightEvents.connectionId, writer(caller)),
+        gt(insightEvents.createdAt, lastAsk),
+      ),
+    );
   return rows
     .filter((row) => row.kind !== "seen")
-    .map((row) => ({ insight_id: row.id, headline: row.headline, kind: row.kind, answer: row.answer, at: row.at.toISOString() }));
+    .map((row) => ({
+      insight_id: row.id,
+      headline: row.headline,
+      kind: row.kind,
+      answer: row.answer,
+      at: row.at.toISOString(),
+    }));
 }
 
 function goalLine(goal: LifterGoal): Output["goals"][number] {
@@ -81,7 +112,18 @@ function goalLine(goal: LifterGoal): Output["goals"][number] {
 
 function insightLine(insight: Insight, mine: ConnectionID): Output["insights"][number] {
   const { id, author, template, kind, topic, headline, pinned, lifecycle, updated_at } = insight;
-  return { id, author, template, kind, topic, headline, pinned, lifecycle, updated_at, mine: insight.connection_id === mine };
+  return {
+    id,
+    author,
+    template,
+    kind,
+    topic,
+    headline,
+    pinned,
+    lifecycle,
+    updated_at,
+    mine: insight.connection_id === mine,
+  };
 }
 
 const headlineOf = (due: readonly { cadence: string }[]) =>
@@ -129,7 +171,10 @@ export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output
   const canPost = hasScope(caller, "home:write");
   const headline = headlineOf(due);
   return {
-    ...envelope(context, { headline, caveats: canPost ? [] : ["This connection can read Home but not post: it wasn't granted home:write."] }),
+    ...envelope(context, {
+      headline,
+      caveats: canPost ? [] : ["This connection can read Home but not post: it wasn't granted home:write."],
+    }),
     stage: stageOf(context.athlete.experience, facts.workouts),
     can_post: canPost,
     cadences,

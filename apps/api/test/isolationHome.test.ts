@@ -33,9 +33,19 @@ afterAll(async () => {
 describe("Home", () => {
   it("keeps each lifter's layout and goals apart, even with the same goal id", async () => {
     const { deps } = database;
-    await putHomeLayout(deps, ana, { items: [{ kind: "ai_stack", id: "ai", size: "large" }], edited_at: null, cadences: ["weekly"] });
+    await putHomeLayout(deps, ana, {
+      items: [{ kind: "ai_stack", id: "ai", size: "large" }],
+      edited_at: null,
+      cadences: ["weekly"],
+    });
     expect(await getHomeLayout(deps, ben)).toBeNull();
-    const goal = { id: GOAL, target: { kind: "bodyweight" as const, load_lb: 180 }, by: null, status: "active" as const, reached_at: null };
+    const goal = {
+      id: GOAL,
+      target: { kind: "bodyweight" as const, load_lb: 180 },
+      by: null,
+      status: "active" as const,
+      reached_at: null,
+    };
     await putGoal(deps, ana, goal);
     await putGoal(deps, ben, { ...goal, target: { kind: "bodyweight", load_lb: 200 } });
     expect((await listGoals(deps, ana)).map((item) => item.target.load_lb)).toEqual([180]);

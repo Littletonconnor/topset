@@ -22,8 +22,5 @@
     }
   ],
   "edited_at": null,
-  "cadences": [
-    "weekly",
-    "end_of_block"
-  ]
+  "cadences": ["weekly", "end_of_block"]
 }

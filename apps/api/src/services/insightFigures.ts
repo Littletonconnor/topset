@@ -61,7 +61,8 @@ function setsFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): InsightF
   const rows = loaded.summary.volume.filter((row) => ref.muscle_group === undefined || row.key === ref.muscle_group);
   const value = rows.reduce((sum, row) => sum + row.hard_sets, 0);
   const priors = rows.map((row) => row.prior);
-  const prior = ref.compare === "none" || priors.includes(null) ? null : priors.reduce<number>((a, b) => a + (b ?? 0), 0);
+  const prior =
+    ref.compare === "none" || priors.includes(null) ? null : priors.reduce<number>((a, b) => a + (b ?? 0), 0);
   const label = ref.muscle_group === undefined ? "Hard sets" : `Hard sets · ${title(ref.muscle_group)}`;
   return {
     metric: "hard_sets",
@@ -79,11 +80,31 @@ function setsFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): InsightF
 function countFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): InsightFigure {
   if (ref.metric === "records") {
     const value = loaded.summary.prs.length;
-    return { metric: "records", label: "Records", period: span, value, display: plural(value, "record"), prior: null, detail: null, change_display: null, series: [] };
+    return {
+      metric: "records",
+      label: "Records",
+      period: span,
+      value,
+      display: plural(value, "record"),
+      prior: null,
+      detail: null,
+      change_display: null,
+      series: [],
+    };
   }
   const { sessions_done, sessions_planned } = loaded.summary.adherence;
   const display = sessions_planned > 0 ? `${sessions_done} of ${sessions_planned}` : plural(sessions_done, "session");
-  return { metric: "sessions", label: "Sessions", period: span, value: sessions_done, display, prior: null, detail: null, change_display: null, series: [] };
+  return {
+    metric: "sessions",
+    label: "Sessions",
+    period: span,
+    value: sessions_done,
+    display,
+    prior: null,
+    detail: null,
+    change_display: null,
+    series: [],
+  };
 }
 
 /** "7h 40m" from minutes. */
@@ -93,13 +114,22 @@ function hours(minutes: number): string {
 }
 
 function average(rows: readonly MetricInput[], type: string, span: { from: string; to: string }): number | null {
-  const values = rows.filter((row) => row.type === type && row.local_date >= span.from && row.local_date <= span.to).map((row) => row.value);
+  const values = rows
+    .filter((row) => row.type === type && row.local_date >= span.from && row.local_date <= span.to)
+    .map((row) => row.value);
   return values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
 }
 
-async function healthFigure(deps: Deps, caller: Caller, { ref, span }: { ref: FigureRef; span: Span }): Promise<InsightFigure | Failure> {
+async function healthFigure(
+  deps: Deps,
+  caller: Caller,
+  { ref, span }: { ref: FigureRef; span: Span },
+): Promise<InsightFigure | Failure> {
   if (!hasScope(caller, "health:read")) {
-    return failure("scope_missing", { message: "Sleep and HRV need health:read.", fix: "Leave sleep and hrv figures out." });
+    return failure("scope_missing", {
+      message: "Sleep and HRV need health:read.",
+      fix: "Leave sleep and hrv figures out.",
+    });
   }
   const days = Math.round((Date.parse(span.to) - Date.parse(span.from)) / 86_400_000) + 1;
   const priorFrom = addDays(span.from, -days);
@@ -157,7 +187,12 @@ export async function resolveFigures(
   const firsts = new Map(refs.map((ref) => [keyOf(ref), ref]));
   const loads = await Promise.all(
     [...firsts].map(async ([key, { period, compare }]) => {
-      const loaded = await loadTrainingSummary(deps, caller, { period, compare_to: compare, volume_by: "group", series: true });
+      const loaded = await loadTrainingSummary(deps, caller, {
+        period,
+        compare_to: compare,
+        volume_by: "group",
+        series: true,
+      });
       return [key, loaded] as const;
     }),
   );
@@ -169,7 +204,9 @@ export async function resolveFigures(
   const figures = await Promise.all(
     refs.map(async (ref) => {
       const loaded = byKey.get(keyOf(ref));
-      return loaded === undefined || isFailure(loaded) ? failure("not_found", { message: "No figures.", fix: "Try again." }) : figureOf(deps, caller, { ref, loaded });
+      return loaded === undefined || isFailure(loaded)
+        ? failure("not_found", { message: "No figures.", fix: "Try again." })
+        : figureOf(deps, caller, { ref, loaded });
     }),
   );
   const refused = figures.find(isFailure);

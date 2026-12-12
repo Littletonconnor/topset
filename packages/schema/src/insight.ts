@@ -45,7 +45,13 @@ export const TopicKind = z.enum(["exercise", "muscle_group", "program", "sleep",
 export const InsightTopic = z.object({ kind: TopicKind, id: z.string().min(1).max(60) });
 
 /** A recurring insight's series: each update replaces the last one in place. */
-export const InsightSeries = z.enum(["weekly_check_in", "before_training", "after_training", "monthly", "end_of_block"]);
+export const InsightSeries = z.enum([
+  "weekly_check_in",
+  "before_training",
+  "after_training",
+  "monthly",
+  "end_of_block",
+]);
 
 /** Leaves the stack at the end of this local day, at most seven days away. */
 export const TemporaryLifecycle = z.object({ kind: z.literal("temporary"), ends_on: LocalDate });

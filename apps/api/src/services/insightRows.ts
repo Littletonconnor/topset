@@ -46,7 +46,11 @@ export function isLive(row: InsightRow, now: Date): boolean {
   if (row.expiresAt !== null && row.expiresAt <= now) {
     return false;
   }
-  return row.pinned || row.lifecycle.kind !== "persistent" || now.getTime() - row.updatedAt.getTime() < STALE_AFTER_DAYS * DAY_MS;
+  return (
+    row.pinned ||
+    row.lifecycle.kind !== "persistent" ||
+    now.getTime() - row.updatedAt.getTime() < STALE_AFTER_DAYS * DAY_MS
+  );
 }
 
 /** Active rows for the caller's lifter, from every AI, filtered to what still shows. */

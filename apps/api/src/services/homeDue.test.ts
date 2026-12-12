@@ -16,7 +16,10 @@ const base: DueFacts = {
 describe("what is due", () => {
   test("weekly is due until a check-in this week", () => {
     expect(dueItems(base).map((item) => item.cadence)).toEqual(["weekly"]);
-    const done = { ...base, mine: [{ series: "weekly_check_in" as const, updatedAt: new Date("2026-12-14T09:00:00Z") }] };
+    const done = {
+      ...base,
+      mine: [{ series: "weekly_check_in" as const, updatedAt: new Date("2026-12-14T09:00:00Z") }],
+    };
     expect(dueItems(done)).toEqual([]);
   });
 
