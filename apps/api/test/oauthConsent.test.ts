@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { aiConnections } from "../src/db/connections.ts";
 import { athleteIdForUser } from "../src/services/auth.ts";
+import { isSafeRedirect } from "../src/services/consent.ts";
 import { bearer, startOAuthServer } from "./oauthServer.ts";
 import type { OAuthServer } from "./oauthServer.ts";
 
@@ -108,5 +109,19 @@ describe("the lifter's decision", () => {
     expect((await fetch(`${server.served.url}/oauth/consent/${started.id}`, { headers: bearer(aiToken) })).status).toBe(
       401,
     );
+  });
+});
+
+describe("where the browser is sent back", () => {
+  it("allows https, loopback and an app's own scheme, never a scheme that runs script in the page", () => {
+    const safe = ["https://claude.ai/api/mcp/auth_callback?code=a", "http://127.0.0.1:3118/callback", "cursor://x/y"];
+    const unsafe = [
+      ["javascript", "alert(1)"].join(":"),
+      "data:text/html,<script>1</script>",
+      "http://evil.example/cb",
+      "nope",
+    ];
+    expect(safe.map(isSafeRedirect)).toEqual([true, true, true]);
+    expect(unsafe.map(isSafeRedirect)).toEqual([false, false, false, false]);
   });
 });

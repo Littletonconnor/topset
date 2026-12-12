@@ -26,7 +26,23 @@ const Pending = z.object({
   client: z.object({ id: z.string().min(1), name: z.string() }),
   redirect_uri: z.string(),
 });
-const Decided = z.object({ redirect_url: z.url() });
+/**
+ * Where the browser may be sent back to: an https page, a loopback address
+ * (desktop apps and CLIs listen there), or an app's own scheme such as cursor:.
+ * Never a scheme that runs in this page, like javascript: or data:.
+ */
+const SCRIPT_SCHEMES = new Set(["javascript", "data", "vbscript", "blob", "file", "about"]);
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+export function isSafeRedirect(value: string): boolean {
+  const url = URL.parse(value);
+  if (url === null || SCRIPT_SCHEMES.has(url.protocol.slice(0, -1))) {
+    return false;
+  }
+  return url.protocol !== "http:" || LOOPBACK.has(url.hostname);
+}
+
+const Decided = z.object({ redirect_url: z.url().refine(isSafeRedirect) });
 
 type Client = "claude" | "chatgpt" | "gemini" | "cursor" | "other";
 
