@@ -13,17 +13,31 @@ struct WaitingChangeCard: View {
     let onReview: (_ proposalID: String) -> Void
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    /// Worked out when the pending drafts change, never per redraw: `adjusts`
-    /// decodes each draft, and the workout redraws on every set.
+    /// Worked out when the pending drafts, the day or an expiry change, never
+    /// per redraw: `adjusts` decodes each draft, and the workout redraws on every set.
     @State private var waiting: Proposal?
 
     var body: some View {
         Group {
             if let proposal = waiting { card(proposal) }
         }
-        .onChange(of: proposals.map(\.id), initial: true) {
-            waiting = proposals.first { $0.isPending() && $0.adjusts(localDate: localDate, dayKey: dayKey) }
+        .task(id: inputs) {
+            find()
+            // A draft that expires while the workout is open leaves on its own.
+            guard let expires = waiting?.expiresAt else { return }
+            try? await Task.sleep(for: .seconds(max(expires.timeIntervalSinceNow, 0)))
+            if !Task.isCancelled { find() }
         }
+    }
+
+    /// Everything `waiting` reads: each draft's id, status, wording and expiry, and the day.
+    private var inputs: [String] {
+        proposals.flatMap { [$0.id, "\($0.status)", $0.title, $0.reason, "\($0.expiresAt.timeIntervalSince1970)"] }
+            + [localDate, dayKey ?? ""]
+    }
+
+    private func find() {
+        waiting = proposals.first { $0.isPending() && $0.adjusts(localDate: localDate, dayKey: dayKey) }
     }
 
     private func card(_ proposal: Proposal) -> some View {
