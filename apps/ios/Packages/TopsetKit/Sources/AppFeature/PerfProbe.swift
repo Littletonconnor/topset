@@ -41,10 +41,16 @@ enum PerfProbe {
     }
 
     #if DEBUG
+        private static var written = 0
+        private nonisolated static let writer = ReportWriter()
+
         /// Copies what was measured and writes it away from the main thread,
-        /// so the probe adds no hitches to the frames it counts.
+        /// so the probe adds no hitches to the frames it counts. Writes are
+        /// numbered, so an older copy that finishes late never replaces a newer one.
         private static func write() {
             guard let file else { return }
+            written += 1
+            let number = written
             let marks = marks
             let late = frames.late
             let frame = frames.frameMilliseconds
@@ -56,13 +62,24 @@ enum PerfProbe {
                 guard let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]) else {
                     return
                 }
-                try? data.write(to: file, options: .atomic)
+                await writer.write(data, number: number, to: file)
             }
         }
     #endif
 }
 
 #if DEBUG
+    /// Writes the probe's file one copy at a time, keeping only the newest.
+    private actor ReportWriter {
+        private var newest = 0
+
+        func write(_ data: Data, number: Int, to file: URL) {
+            guard number > newest else { return }
+            newest = number
+            try? data.write(to: file, options: .atomic)
+        }
+    }
+
     /// Notes every frame that arrived after its target time, the way Apple's
     /// hitch metric counts them: when (wall clock, so a test can pick the
     /// frames inside its own window), how late, and how long the frame took.
