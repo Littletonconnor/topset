@@ -2,6 +2,9 @@
 // choose what the AI may do. Plain HTML and a little script, no build step.
 // It talks to Supabase Auth for sign-in and to this API for the rest.
 
+import type { BrandMark } from "./brandMarks.ts";
+import { brandMarks } from "./brandMarks.ts";
+
 export interface ConsentPageConfig {
   /** https://<ref>.supabase.co/auth/v1 */
   readonly issuer: string;
@@ -25,7 +28,21 @@ main{max-width:420px;margin:0 auto;padding:48px 20px}h1{font-size:28px;line-heig
 label.row:first-child{border-top:0}.row b{display:block;font-weight:600}.row small{color:var(--ink2);font-size:15px}input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
 input[type=email],input[inputmode=numeric]{width:100%;font:inherit;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:0 0 12px}
 button{width:100%;min-height:50px;font:inherit;font-weight:600;border:0;border-radius:14px;cursor:pointer;margin:0 0 10px}
-.go{background:var(--accent);color:var(--on)}.quiet{background:transparent;color:var(--ink2)}.err{color:var(--alert)}[hidden]{display:none}`;
+.go{background:var(--accent);color:var(--on)}.quiet{background:transparent;color:var(--ink2)}.err{color:var(--alert)}[hidden]{display:none!important}
+.marks{display:flex;align-items:center;gap:10px;margin:0 0 24px}.mark{width:56px;height:56px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.mark svg{width:100%;height:100%}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:2px;background:var(--ink2);opacity:.5}`;
+
+/** One mark as a tile, from Topset's own constants, never request data. */
+function markHtml(mark: BrandMark): string {
+  return `<span class="mark" style="background:${mark.tile};box-shadow:inset 0 0 0 1px ${mark.edge}">${mark.inner}</span>`;
+}
+
+const STACK = markHtml(brandMarks.stack);
+
+/** The recognised apps' tiles, by the name the consent service gives a verified client. */
+const AI_MARKS = Object.fromEntries(
+  Object.entries(brandMarks.byClientName).map(([name, mark]) => [name, markHtml(mark)]),
+);
 
 function choicesHtml(): string {
   return CHOICES.map(
@@ -35,10 +52,10 @@ function choicesHtml(): string {
 }
 
 const BODY = `<main>
-<section id="signin" hidden><h1>Sign in to Topset</h1><p>Use the email you use in the Topset app.</p>
+<section id="signin" hidden><div class="marks">${STACK}</div><h1>Sign in to Topset</h1><p>Use the email you use in the Topset app.</p>
 <form id="email-form"><input type="email" id="email" autocomplete="email" placeholder="you@example.com" required><button class="go">Email me a code</button></form>
 <form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form></section>
-<section id="consent" hidden><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
+<section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
 <div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
 <p>You can change this or disconnect any time in Topset › Settings › AI.</p>
 <button class="go" id="allow">Connect</button><button class="quiet" id="deny">Don't connect</button></section>
@@ -47,7 +64,7 @@ const BODY = `<main>
 
 /** The browser side: sign in, read the request, send the decision. Kept small and dependency-free. */
 function script(config: ConsentPageConfig): string {
-  return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const $=(id)=>document.getElementById(id);
+  return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const M=${JSON.stringify(AI_MARKS).replaceAll("<", String.raw`\u003C`)};const $=(id)=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get("authorization_id");
 const fail=(text)=>{$("error").textContent=text;};
 const show=(name)=>{for(const s of ["signin","consent","setup"])$(s).hidden=s!==name;};
@@ -64,6 +81,7 @@ async function load(){
   if(d.redirect_url){location.assign(d.redirect_url);return;}
   if(d.needs_profile){show("setup");return;}
   $("title").textContent="Connect "+d.client_name+" to Topset";
+  const mark=$("ai-mark");if(mark&&d.client_verified&&Object.hasOwn(M,d.client_name)){mark.outerHTML=M[d.client_name];$("ai-dots").hidden=false;}
   $("who").textContent=d.client_name+" will see your training"+(d.email?" as "+d.email:"")+". Choose what else it may do.";
   if(!d.client_verified){$("unverified").hidden=false;$("unverified").textContent="Topset couldn't confirm which app this is: \u201C"+d.client_name+"\u201D is the name it gave itself. Connect only if you just started this from an app you trust.";}
   show("consent");
