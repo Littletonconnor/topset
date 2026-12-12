@@ -98,11 +98,19 @@ public struct ProgramsScreen: View {
     private var records: some View {
         Section {
             NavigationLink(value: ProgramsPath.reports) {
-                Label("Reports", systemImage: "chart.bar.doc.horizontal")
+                Label {
+                    Text("Reports")
+                } icon: {
+                    RowIcon("chart.bar.doc.horizontal")
+                }
             }
             .listRowBackground(Palette.surface1)
             NavigationLink(value: ProgramsPath.changeLog) {
-                Label("Change log", systemImage: "clock.arrow.circlepath")
+                Label {
+                    Text("Change log")
+                } icon: {
+                    RowIcon("clock.arrow.circlepath")
+                }
             }
             .listRowBackground(Palette.surface1)
         } footer: {
@@ -135,7 +143,7 @@ public struct ProgramsScreen: View {
                     Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             } icon: {
-                Image(systemName: systemImage).foregroundStyle(Palette.accentText)
+                RowIcon(systemImage)
             }
         }
         .listRowBackground(Palette.surface1)
@@ -146,38 +154,6 @@ public struct ProgramsScreen: View {
 enum ProgramsPath: Hashable {
     case changeLog
     case reports
-}
-
-/// The active program: where you are in it and what's next.
-private struct CurrentProgramRow: View {
-    let program: Program
-
-    var body: some View {
-        let plan = program.current?.plan
-        let calendar = program.calendar
-        VStack(alignment: .leading, spacing: Space.s1) {
-            if let calendar {
-                SectionLabel(verbatim: "Current · week \(calendar.currentWeek()) of \(calendar.weeks)", accent: true)
-            }
-            Text(verbatim: program.name).font(.topsetTitle2).foregroundStyle(Palette.ink)
-            if let plan {
-                Text(verbatim: nextText(plan, calendar: calendar))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            Text(verbatim: program.originText).font(.topsetFootnote).foregroundStyle(Palette.ink3)
-        }
-        .padding(.vertical, Space.s2)
-    }
-
-    /// "4 days a week · next: Push A today".
-    private func nextText(_ plan: ProgramSpec, calendar: ProgramCalendar?) -> String {
-        let days = "\(plan.days.count) day\(plan.days.count == 1 ? "" : "s") a week"
-        guard let calendar, let next = ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar) else {
-            return days
-        }
-        let today = next.weekday == calendar.weekday(of: .now)
-        return "\(days) · next: \(next.name)\(today ? " today" : next.weekday.map { " \($0.name)" } ?? "")"
-    }
 }
 
 /// A draft from an AI, with the one action it needs.

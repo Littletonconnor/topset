@@ -37,8 +37,12 @@ public struct ExerciseScreen: View {
                             "Not logged yet", systemImage: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
-                        headline(history)
-                        ExerciseChart(history: history, metric: $metric, period: $period)
+                        VStack(alignment: .leading, spacing: Space.s4) {
+                            headline(history)
+                            ExerciseChart(history: history, metric: $metric, period: $period)
+                        }
+                        .padding(Space.s4)
+                        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
                         repMaxes(history)
                         sessions(history)
                     }
@@ -119,7 +123,8 @@ public struct ExerciseScreen: View {
                 ForEach(maxes) { best in
                     StatTile(
                         LocalizedStringKey(best.reps == 1 ? "1 rep" : "\(best.reps) reps"),
-                        value: poundsText(best.loadLb), unit: "lb")
+                        value: poundsText(best.loadLb), unit: "lb",
+                        detail: best.date.formatted(.dateTime.day().month(.abbreviated)))
                 }
             }
         }
@@ -129,7 +134,8 @@ public struct ExerciseScreen: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
             VStack(spacing: 0) {
-                ForEach(history.sessions.prefix(30)) { session in
+                ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
+                    if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
                     HStack(spacing: Space.s3) {
                         Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -138,7 +144,7 @@ public struct ExerciseScreen: View {
                         Spacer(minLength: Space.s2)
                         if let e1rm = session.e1rmLb {
                             Text(verbatim: poundsText(e1rm))
-                                .font(.topsetFootnote.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink2)
+                                .font(.topsetFootnote.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
                         }
                     }
                     .padding(.horizontal, Space.s4)
