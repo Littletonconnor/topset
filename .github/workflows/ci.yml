@@ -71,7 +71,9 @@ jobs:
       - run: pnpm db:reset --seed week3
 
       # check:repo compares perf-budgets.json with main's, so a budget only rises with a new reason (RFC 0008).
-      - run: git fetch --depth=1 origin main:refs/remotes/origin/main
+      # The + lets the fetch replace origin/main when main moved on since this push: a shallow fetch can't
+      # prove the new tip descends from the old one, and git otherwise refuses it as non-fast-forward.
+      - run: git fetch --depth=1 origin +main:refs/remotes/origin/main
 
       # `pnpm verify` without its Swift parts, which the swift job runs. One package at a time, so the
       # speed budgets in the tests measure the code, not the other packages' tests beside them.
