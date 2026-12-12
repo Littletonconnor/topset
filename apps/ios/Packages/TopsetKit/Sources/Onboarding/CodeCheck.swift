@@ -48,10 +48,11 @@ final class CodeCheck {
         guard !isBusy else { return }
         entry.update(text)
         if case .failed = phase { phase = .typing }
-        if entry.isComplete {
-            pending?.cancel()
-            pending = Task { await check() }
-        }
+        guard entry.isComplete else { return }
+        // Busy from this moment, not from when the task starts, so a second
+        // report of the same digits can't start or cancel anything.
+        phase = .checking
+        pending = Task { await check() }
     }
 
     /// Stops a check, as leaving the screen does, and goes back to typing.
@@ -73,8 +74,6 @@ final class CodeCheck {
     }
 
     private func check() async {
-        guard phase == .typing else { return }
-        phase = .checking
         do {
             try await signIn.verify(code: entry.digits, email: email)
             guard !Task.isCancelled else {
