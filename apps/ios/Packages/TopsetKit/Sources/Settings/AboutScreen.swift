@@ -19,6 +19,10 @@ struct AboutScreen: View {
                     StackMark(size: 48)
                         .frame(width: 84, height: 84)
                         .background(Palette.bg, in: .rect(cornerRadius: Radius.lg, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+                                .strokeBorder(Palette.fillControlStrong, lineWidth: 1)
+                        }
                         .environment(\.colorScheme, .dark)
                         .padding(.bottom, Space.s1)
                     Text(verbatim: "Topset").font(.topsetTitle2).foregroundStyle(Palette.ink)

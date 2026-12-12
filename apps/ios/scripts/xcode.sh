@@ -189,8 +189,19 @@ case "${1:-}" in
     for report in "$HOME"/Library/Logs/DiagnosticReports/Topset*.ips; do
       [[ -e "$report" ]] || continue
       echo "ios: Topset crashed during screenshots: $report"
-      head -c 12000 "$report"
-      echo
+      # The report is a header line then JSON; print the crashed thread's frames.
+      python3 - "$report" <<'PY'
+import json, sys
+text = open(sys.argv[1]).read()
+body = json.loads(text[text.index("\n") + 1:])
+images = body.get("usedImages", [])
+print(body.get("exception"), body.get("asi", ""))
+thread = body["threads"][body.get("faultingThread", 0)]
+for frame in thread.get("frames", [])[:40]:
+    image = images[frame["imageIndex"]].get("name", "?") if frame.get("imageIndex", -1) < len(images) else "?"
+    where = f'{frame.get("sourceFile", "")}:{frame.get("sourceLine", "")}' if frame.get("sourceFile") else ""
+    print(f'  {image}  {frame.get("symbol", hex(frame.get("imageOffset", 0)))}  {where}')
+PY
     done
     # The order the screens were taken in, for the pull request comment.
     printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"
