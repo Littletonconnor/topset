@@ -63,7 +63,6 @@ struct MonthView: View {
                 HStack(spacing: Space.s2) {
                     StatTile("Workouts", value: summary.workouts.formatted())
                     StatTile("Working sets", value: summary.workingSets.formatted())
-                    StatTile("Volume", value: FigureText.tonnage(summary.tonnageLb), unit: "lb")
                 }
             }
         }

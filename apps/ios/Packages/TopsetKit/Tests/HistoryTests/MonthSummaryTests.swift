@@ -24,7 +24,7 @@ struct MonthSummaryTests {
     @Test("the detail line gives length, sets and volume")
     func detail() {
         let figures = WorkoutFigures(durationSeconds: 52 * 60 + 10, tonnageLb: 20_900, workingSets: 15)
-        #expect(MonthSummary.detail(figures) == "52 min · 15 sets · 20.9k lb")
+        #expect(MonthSummary.detail(figures) == "52 min · 15 sets")
         let imported = WorkoutFigures(durationSeconds: 0, tonnageLb: 0, workingSets: 1)
         #expect(MonthSummary.detail(imported) == "1 set")
     }

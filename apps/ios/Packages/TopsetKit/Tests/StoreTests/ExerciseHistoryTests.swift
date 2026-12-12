@@ -31,7 +31,6 @@ struct ExerciseHistoryTests {
         #expect(latest?.e1rmLb == 247)
         #expect(latest?.bestSetText == "185 × 8 @ 8")
         #expect(latest?.text == "185 × 8, 8, 8 @ 8")
-        #expect(history.sessions.last?.tonnageLb == 3420)
     }
 
     @Test("points run oldest first inside the window, and change is last minus first")

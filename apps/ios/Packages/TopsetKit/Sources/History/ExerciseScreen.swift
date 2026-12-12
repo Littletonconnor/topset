@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// One exercise across time: the latest estimated one-rep max, a chart of
-/// e1RM, top set or tonnage you can scrub, rep maxes, and every session.
+/// e1RM or top set you can scrub, rep maxes, and every session.
 /// The figures load off the main thread; the screen draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.

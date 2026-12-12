@@ -25,7 +25,6 @@ public enum WidgetSnapshotBuilder {
             week: WidgetSnapshot.Week(
                 done: thisWeek.count,
                 target: program?.current?.plan.days.filter { $0.weekday != nil }.count,
-                tonnageLb: thisWeek.reduce(0) { $0 + WorkoutQuery.figures(of: $1).tonnageLb },
                 trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) }
             ),
             lifts: LiftTrends.lifts(from: recent, now: now),

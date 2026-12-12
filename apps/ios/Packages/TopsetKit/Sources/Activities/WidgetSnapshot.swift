@@ -45,14 +45,12 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var done: Int
         /// The program's sessions this week; nil without a program.
         public var target: Int?
-        public var tonnageLb: Double
         /// One flag per day of the week, in order: trained or not.
         public var trained: [Bool]
 
-        public init(done: Int, target: Int?, tonnageLb: Double, trained: [Bool]) {
+        public init(done: Int, target: Int?, trained: [Bool]) {
             self.done = done
             self.target = target
-            self.tonnageLb = tonnageLb
             self.trained = trained
         }
     }
@@ -98,6 +96,6 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
     /// What a widget shows before the app has written anything.
     public static let empty = WidgetSnapshot(
         writtenAt: .distantPast, next: nil,
-        week: Week(done: 0, target: nil, tonnageLb: 0, trained: Array(repeating: false, count: 7)),
+        week: Week(done: 0, target: nil, trained: Array(repeating: false, count: 7)),
         lifts: [], workoutRunning: false)
 }

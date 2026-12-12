@@ -11,7 +11,6 @@ public struct WeekReport: Identifiable, Hashable, Sendable {
     public var end: Date
     public var workouts: Int
     public var workingSets: Int
-    public var tonnageLb: Double
     /// The week's AI check-in, by the id Program › Reports opens it with.
     public var checkInID: String?
     public var checkInHeadline: String?
@@ -47,7 +46,6 @@ public struct WeekReport: Identifiable, Hashable, Sendable {
                 WeekReport(
                     id: id, start: week.start, end: week.end, workouts: inWeek.count,
                     workingSets: inWeek.map(\.figures.workingSets).reduce(0, +),
-                    tonnageLb: inWeek.map(\.figures.tonnageLb).reduce(0, +),
                     checkInID: checkIn?.id, checkInHeadline: checkIn?.headline))
             week = DateInterval(start: week.end, duration: week.duration)
         }

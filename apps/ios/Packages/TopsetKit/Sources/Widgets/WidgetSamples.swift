@@ -20,7 +20,7 @@ nonisolated enum WidgetSamples {
                     load: "55 lb"),
             ]),
         week: WidgetSnapshot.Week(
-            done: 2, target: 4, tonnageLb: 18_450, trained: [true, false, true, false, false, false, false]),
+            done: 2, target: 4, trained: [true, false, true, false, false, false, false]),
         lifts: [lift],
         workoutRunning: false
     )

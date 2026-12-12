@@ -3,8 +3,7 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// This week: sessions done against the program's plan, the days trained and
-/// the tonnage. On the Lock Screen, a ring of sessions done.
+/// This week: sessions done against the program's plan and the days trained. On the Lock Screen, a ring of sessions done.
 public struct WeekWidget: Widget {
     public static let kind = "week"
 
@@ -45,7 +44,6 @@ struct WeekView: View {
                 .foregroundStyle(Palette.ink2)
             Spacer(minLength: 0)
             days
-            Text(verbatim: WidgetText.tonnage(week.tonnageLb)).font(.topsetMicro).foregroundStyle(Palette.ink3)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }

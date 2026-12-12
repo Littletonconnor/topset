@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A label, a big tabular number and an optional change, three across:
-/// Time, Tonnage, Sets. Changes are facts ("+6% vs last"), never praise. A
+/// Time, Sets, Workouts. Changes are facts ("+6% vs last"), never praise. A
 /// detail is a quiet line under the number, such as the date a rep max was set.
 public struct StatTile: View {
     private let label: LocalizedStringKey
@@ -58,7 +58,7 @@ public struct StatTile: View {
 #Preview {
     HStack(spacing: Space.s2) {
         StatTile("Time", value: "58:12")
-        StatTile("Tonnage", value: "21.6k", unit: "lb", delta: "+6% vs last")
+        StatTile("Sets", value: "16", delta: "+2 vs last")
         StatTile("Sets", value: "15")
     }
     .padding()

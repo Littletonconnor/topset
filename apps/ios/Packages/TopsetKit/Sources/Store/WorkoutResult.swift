@@ -27,8 +27,6 @@ public struct WorkoutResult: Hashable, Sendable {
     public var name: String
     public var startedAt: Date
     public var figures: WorkoutFigures
-    /// "+6% vs last", against the last finished workout with the same name.
-    public var tonnageChange: String?
     public var bests: [Best]
     public var nextTimes: [NextTime]
 }

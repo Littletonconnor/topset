@@ -27,7 +27,6 @@ struct MonthSummary {
     var rows: [Row] = []
     var workouts = 0
     var workingSets = 0
-    var tonnageLb = 0.0
     /// "2.1 a week" once there is a workout.
     var perWeek: String?
 
@@ -37,7 +36,6 @@ struct MonthSummary {
         for workout in workouts {
             let figures = WorkoutQuery.figures(of: workout)
             self.workingSets += figures.workingSets
-            tonnageLb += figures.tonnageLb
             rows.append(
                 Row(
                     workout: workout, name: workout.name, date: workout.startedAt,
@@ -55,13 +53,12 @@ struct MonthSummary {
         workouts.map { "\($0.id):\($0.rev)" }
     }
 
-    /// "52 min · 15 sets · 20.9k lb"; an imported workout with no length leaves it out.
+    /// "52 min · 15 sets"; an imported workout with no length leaves it out.
     static func detail(_ figures: WorkoutFigures) -> String {
         let minutes = figures.durationSeconds / 60
         let length = minutes > 0 ? "\(minutes) min" : nil
         let sets = figures.workingSets == 1 ? "1 set" : "\(figures.workingSets) sets"
-        let volume = figures.tonnageLb > 0 ? "\(FigureText.tonnage(figures.tonnageLb)) lb" : nil
-        return [length, sets, volume].compactMap { $0 }.joined(separator: " · ")
+        return [length, sets].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// The heaviest set, and the most reps at that weight: "Back Squat 260 × 4".
