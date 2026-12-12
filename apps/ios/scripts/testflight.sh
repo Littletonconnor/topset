@@ -76,6 +76,14 @@ adhoc_sign() { # <bundle> <bundle id> <extra entitlements>
 EOF
   codesign --force --sign - --entitlements "$out/adhoc.entitlements" --generate-entitlement-der "$1"
 }
+# Embedded frameworks, such as Sentry's, come out of the unsigned archive
+# without a valid signature, and export rejects the upload unless each one
+# has an identity to replace, so they get a plain ad hoc signature first.
+shopt -s nullglob
+for framework in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
+  codesign --force --sign - --timestamp=none "$framework"
+done
+shopt -u nullglob
 adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" ""
 adhoc_sign "$app" "$bundle_id" \
   "<key>com.apple.developer.applesignin</key><array><string>Default</string></array>
