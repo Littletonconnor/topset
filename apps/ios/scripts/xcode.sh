@@ -40,9 +40,12 @@ fi
 
 # An iPhone simulator on the newest installed iOS runtime, by its id, so the
 # script does not depend on which device names this Xcode ships with. The
-# newest runtime is the one the selected Xcode's SDK matches.
-simulator_id=$(xcrun simctl list devices available --json |
-  python3 -c '
+# newest runtime is the one the selected Xcode's SDK matches. Only the steps
+# that run something look it up: while a simulator boots, CoreSimulator
+# answers slowly, and compiling must not wait for it.
+find_simulator() {
+  simulator_id=$(xcrun simctl list devices available --json |
+    python3 -c '
 import json, re, sys
 devices = json.load(sys.stdin)["devices"]
 def version(runtime):
@@ -51,24 +54,30 @@ ios = sorted((r for r in devices if "iOS" in r), key=version, reverse=True)
 ids = [d["udid"] for r in ios for d in devices[r] if d["name"].lower().startswith("iphone")]
 print(ids[0] if ids else "")
 ')
-if [[ -z "$simulator_id" ]]; then
-  echo "ios: no iPhone simulator found. Install an iOS runtime in Xcode › Settings › Components." >&2
-  exit 1
-fi
+  if [[ -z "$simulator_id" ]]; then
+    echo "ios: no iPhone simulator found. Install an iOS runtime in Xcode › Settings › Components." >&2
+    exit 1
+  fi
+  destination="platform=iOS Simulator,arch=arm64,id=$simulator_id"
+}
 
 derived_data="$PWD/build/DerivedData"
-destination="platform=iOS Simulator,arch=arm64,id=$simulator_id"
 
-# One set of settings for the tests and the app build, so the app build
-# reuses the TopsetKit modules the tests compiled instead of compiling them
-# again. Xcode builds remote packages with warnings suppressed, a flag the
-# Swift driver refuses next to warnings-as-errors; turning suppression off
-# lets both apply, so Apple's runtime packages must build warning-free too.
-# Compilation caching keeps every compiler output in
-# DerivedData/CompilationCache.noindex keyed by its inputs, so CI can restore
-# that folder and skip unchanged files even after a fresh checkout. The index
-# store only serves Xcode's editor, so command-line builds skip it.
+# Builds target any simulator rather than a particular one, so they never
+# touch CoreSimulator and run at full speed while the simulator boots.
+# ARCHS keeps that to Apple silicon, the only kind of Mac that builds Topset.
+build_destination="generic/platform=iOS Simulator"
+
+# One set of settings for the tests and the app build. Xcode builds remote
+# packages with warnings suppressed, a flag the Swift driver refuses next to
+# warnings-as-errors; turning suppression off lets both apply, so Apple's
+# runtime packages must build warning-free too. Compilation caching keeps
+# every compiler output in DerivedData/CompilationCache.noindex keyed by its
+# inputs, so CI can restore that folder and skip unchanged files even after a
+# fresh checkout. The index store only serves Xcode's editor, so
+# command-line builds skip it.
 settings=(
+  ARCHS=arm64
   CODE_SIGNING_ALLOWED=NO
   SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
   COMPILATION_CACHE_ENABLE_CACHING=YES
@@ -84,37 +93,47 @@ boot() {
 
 case "${1:-}" in
   boot)
+    find_simulator
     boot
     echo "ios: simulator $simulator_id is booted"
     ;;
   build)
     xcodebuild build -quiet \
       -project Topset.xcodeproj -scheme Topset \
-      -destination "$destination" -derivedDataPath "$derived_data" \
+      -destination "$build_destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
       "${settings[@]}"
+    echo "ios: app built in ${SECONDS}s"
     ;;
   test)
     cd Packages/TopsetKit
     # Xcode names the scheme that holds every test target of a package with
     # more than one target "<package>-Package". Naming it here saves the
     # half-minute `xcodebuild -list` takes to resolve packages first.
-    # The tests run on the one booted simulator rather than on clones, which
-    # would each boot from cold; Swift Testing still runs them in parallel.
+    # The tests compile first, for any simulator, and only then run on the
+    # one booted simulator rather than on clones, which would each boot from
+    # cold; Swift Testing still runs them in parallel.
     # -quiet hides why a test failed or the runner crashed, so on failure
     # the result bundle's summary prints each failure's message.
+    xcodebuild build-for-testing -quiet \
+      -scheme TopsetKit-Package \
+      -destination "$build_destination" -derivedDataPath "$derived_data" \
+      -IDEBuildingContinueBuildingAfterErrors=YES \
+      "${settings[@]}"
+    echo "ios: tests compiled, ${SECONDS}s in"
+    find_simulator
     results="$derived_data/../TestResults.xcresult"
     rm -rf "$results"
-    if ! xcodebuild test -quiet \
+    if ! xcodebuild test-without-building -quiet \
       -scheme TopsetKit-Package \
       -destination "$destination" -derivedDataPath "$derived_data" \
       -resultBundlePath "$results" \
       -parallel-testing-enabled NO \
-      -IDEBuildingContinueBuildingAfterErrors=YES \
       "${settings[@]}"; then
       xcrun xcresulttool get test-results summary --path "$results" --compact || true
       exit 65
     fi
+    echo "ios: tests passed, ${SECONDS}s in"
     ;;
   screenshots)
     app="$derived_data/Build/Products/Debug-iphonesimulator/Topset.app"
@@ -125,6 +144,7 @@ case "${1:-}" in
     out="$PWD/build/screenshots"
     rm -rf "$out"
     mkdir -p "$out"
+    find_simulator
     boot
     # A fixed status bar, so screenshots differ only when the app does.
     xcrun simctl status_bar "$simulator_id" override --time 9:41 \
@@ -140,6 +160,7 @@ case "${1:-}" in
     echo "ios: screenshots in $out"
     ;;
   run)
+    find_simulator
     seed=()
     if [[ "${2:-}" == "--seed" ]]; then
       # Debug builds read -TopsetSeed and load that lifter into an empty
@@ -163,6 +184,7 @@ case "${1:-}" in
     echo "ios: Topset is running. pnpm ios:logs streams its log."
     ;;
   logs)
+    find_simulator
     xcrun simctl spawn "$simulator_id" log stream --level debug --style compact \
       --predicate 'subsystem == "app.topset.Topset"'
     ;;
