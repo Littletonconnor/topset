@@ -1,6 +1,6 @@
 # RFC 0016: Home as a training journal
 
-Status: Proposed.
+Status: Accepted (12 Dec 2026).
 
 ## Summary
 
