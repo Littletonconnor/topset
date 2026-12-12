@@ -76,18 +76,18 @@ public struct ProposalReviewScreen: View {
 
     private func actions(_ proposal: Proposal, canEdit: Bool) -> some View {
         VStack(spacing: Space.s2) {
+            PrimaryButton(proposal.kind == .newProgram ? "Accept and start" : "Accept", systemImage: "checkmark") {
+                accept(proposal)
+            }
             HStack(spacing: Space.s2) {
+                if canEdit, proposal.kind != .sessionAdjustment {
+                    SecondaryButton("Edit first") { onRoute(.edit(proposalID: proposal.id)) }
+                }
                 SecondaryButton(proposal.kind == .newProgram ? "Decline" : "Reject") {
                     ProgramBook(context: context).reject(proposal)
                     decided += 1
                     dismiss()
                 }
-                if canEdit, proposal.kind != .sessionAdjustment {
-                    SecondaryButton("Edit") { onRoute(.edit(proposalID: proposal.id)) }
-                }
-            }
-            PrimaryButton(proposal.kind == .newProgram ? "Accept and start" : "Accept", systemImage: "checkmark") {
-                accept(proposal)
             }
             Text(footer(proposal))
                 .font(.topsetFootnote)
@@ -126,40 +126,55 @@ public struct ProposalReviewScreen: View {
     }
 }
 
-/// Kind, author and time, the title, and what it applies to.
+/// Who sent it and when, the title, and its shape in a few chips.
 private struct ReviewHeader: View {
     let proposal: Proposal
     let record: ProposalRecord
     let before: ProgramSpec?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(spacing: Space.s2) {
-                Text(verbatim: kind)
-                    .font(.topsetLabel).textCase(.uppercase).tracking(0.96)
-                    .foregroundStyle(Palette.onAccent)
-                    .padding(.horizontal, Space.s2).padding(.vertical, 2)
-                    .background(Palette.accent, in: .capsule)
-                Text(
-                    verbatim:
-                        "\(proposal.authorName) · \(proposal.createdAt.formatted(.dateTime.day().month(.abbreviated).hour().minute()))"
-                )
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(spacing: Space.s3) {
+                Image(systemName: "sparkles")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.accentText)
+                    .frame(width: 36, height: 36)
+                    .background(Palette.fillControl, in: .circle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: sender).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: when).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
             }
-            Text(verbatim: headline).font(.topsetTitle2).foregroundStyle(Palette.ink)
-            if let subtitle {
-                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: headline).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if !chips.isEmpty {
+                HStack(spacing: Space.s2) {
+                    ForEach(chips, id: \.self) { chip in
+                        Text(verbatim: chip)
+                            .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, Space.s3).frame(minHeight: 30)
+                            .background(Palette.fillControl, in: .capsule)
+                    }
+                }
             }
         }
         .padding(.top, Space.s2)
     }
 
-    private var kind: String {
+    /// "Claude sent a new program".
+    private var sender: String {
         switch proposal.kind {
-        case .newProgram: "Draft"
-        case .programChange: "Change"
-        case .sessionAdjustment: "Today"
+        case .newProgram: "\(proposal.authorName) sent a new program"
+        case .programChange: "\(proposal.authorName) suggests a change"
+        case .sessionAdjustment: "\(proposal.authorName) changed today's workout"
         }
+    }
+
+    /// "12 Dec at 7:42 · waiting for you".
+    private var when: String {
+        let time = proposal.createdAt.formatted(.dateTime.day().month(.abbreviated).hour().minute())
+        return proposal.isPending() ? "\(time) · waiting for you" : time
     }
 
     private var headline: String {
@@ -167,55 +182,38 @@ private struct ReviewHeader: View {
         return record.title
     }
 
-    private var subtitle: String? {
+    private var chips: [String] {
         switch record.payload {
         case .newProgram(let spec):
-            return "New program · \(spec.weeks) weeks · \(spec.days.count) days a week"
+            let deload = spec.deload.map { PlanText.weeks(from: $0.weeks.first ?? 0, to: $0.weeks.last ?? 0) }
+            return [
+                "\(spec.weeks) weeks", "\(spec.days.count) days a week", deload.map { "Deload \($0.lowercased())" },
+            ]
+            .compactMap { $0 }
         case .programChange:
-            guard let before else { return nil }
-            let from = record.diff.fromVersion.map { "version \($0)" }
-            let to = record.diff.toVersion.map { "\($0)" }
-            return [before.name, [from, to].compactMap { $0 }.joined(separator: " → ")]
-                .filter { !$0.isEmpty }.joined(separator: " · ")
+            guard let before else { return [] }
+            let to = record.diff.toVersion.map { "version \($0)" }
+            return [before.name, to].compactMap { $0 }
         case .sessionAdjustment(let adjustment):
-            return "One workout only · \(adjustment.date)"
+            return ["One workout only", adjustment.date]
         }
     }
 }
 
-/// The AI's reason, in its own words.
+/// The AI's reason, in its own words, set as a quote.
 private struct WhyCard: View {
     let reason: String
     let isNewProgram: Bool
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                SectionLabel(isNewProgram ? "Why this plan" : "Why", accent: true)
-                Text(verbatim: reason).font(.topsetBody).foregroundStyle(Palette.ink)
+        Text(verbatim: reason)
+            .font(.topsetBody)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, Space.s4)
+            .overlay(alignment: .leading) {
+                Capsule().fill(Palette.accentText).frame(width: 3)
             }
-        }
-    }
-}
-
-/// Why there are no buttons: the draft was decided or ran out.
-private struct StatusNote: View {
-    let proposal: Proposal
-
-    var body: some View {
-        Label(text, systemImage: "info.circle")
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-    }
-
-    private var text: LocalizedStringKey {
-        switch proposal.status {
-        case .accepted: "You accepted this. Undo it from the change log."
-        case .rejected: "You rejected this. Undo it from the change log."
-        case .superseded: "A newer draft from the same AI replaced this one."
-        case .stale: "Your program changed since this was drafted."
-        case .withdrawn: "The AI withdrew this draft."
-        case .expired, .pending: "This draft expired."
-        }
+            .accessibilityLabel(Text(isNewProgram ? "Why this plan: \(reason)" : "Why: \(reason)"))
     }
 }
