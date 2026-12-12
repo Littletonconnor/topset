@@ -1,0 +1,19 @@
+{
+  "why": "Home has one AI stack.",
+  "input": {
+    "items": [
+      {
+        "kind": "ai_stack",
+        "id": "ai",
+        "size": "medium"
+      },
+      {
+        "kind": "ai_stack",
+        "id": "ai2",
+        "size": "medium"
+      }
+    ],
+    "edited_at": null,
+    "cadences": []
+  }
+}

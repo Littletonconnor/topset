@@ -56,6 +56,20 @@ enum Route: Sendable {
     case deleteConnection(id: String)
     /// Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.
     case putFeedback(id: String)
+    /// The lifter's Home layout and AI cadences.
+    case getHomeLayout
+    /// Replaces the lifter's Home layout. Idempotent, so the outbox can resend.
+    case putHomeLayout
+    /// The lifter's goals, active and reached.
+    case listGoals
+    /// Creates or replaces one goal. Idempotent.
+    case putGoal(id: String)
+    /// Active and pinned insights from every AI, and the lifter's suppressions, for Home and Settings.
+    case listInsights
+    /// Records what the lifter did to an insight: seen, pinned, dismissed, show less, answered. Dismissals become suppressions. Idempotent by event id.
+    case postInsightEvent(id: String)
+    /// Lifts a dismissal early, from Settings › Home › Your AI. Idempotent.
+    case deleteSuppression(id: String)
 
     /// The HTTP method.
     var method: String {
@@ -87,6 +101,13 @@ enum Route: Sendable {
         case .putConnectionPreferences: "PUT"
         case .deleteConnection: "DELETE"
         case .putFeedback: "PUT"
+        case .getHomeLayout: "GET"
+        case .putHomeLayout: "PUT"
+        case .listGoals: "GET"
+        case .putGoal: "PUT"
+        case .listInsights: "GET"
+        case .postInsightEvent: "POST"
+        case .deleteSuppression: "DELETE"
         }
     }
 
@@ -120,6 +141,13 @@ enum Route: Sendable {
         case .putConnectionPreferences(let id): "v1/connections/\(id)/preferences"
         case .deleteConnection(let id): "v1/connections/\(id)"
         case .putFeedback(let id): "v1/feedback/\(id)"
+        case .getHomeLayout: "v1/home/layout"
+        case .putHomeLayout: "v1/home/layout"
+        case .listGoals: "v1/goals"
+        case .putGoal(let id): "v1/goals/\(id)"
+        case .listInsights: "v1/insights"
+        case .postInsightEvent(let id): "v1/insights/\(id)/events"
+        case .deleteSuppression(let id): "v1/suppressions/\(id)"
         }
     }
 
@@ -153,6 +181,13 @@ enum Route: Sendable {
         case .putConnectionPreferences: [200]
         case .deleteConnection: [204]
         case .putFeedback: [204]
+        case .getHomeLayout: [200]
+        case .putHomeLayout: [204]
+        case .listGoals: [200]
+        case .putGoal: [204]
+        case .listInsights: [200]
+        case .postInsightEvent: [204]
+        case .deleteSuppression: [204]
         }
     }
 }

@@ -14,6 +14,9 @@ const STATUS_OF: Record<Failure["error"]["code"], 400 | 403 | 404 | 409 | 429> =
   not_owner: 403,
   scope_missing: 403,
   rate_limited: 429,
+  unsupported_number: 400,
+  stack_full: 409,
+  suppressed: 409,
 };
 
 export const failureStatus = (failure: Failure): 400 | 403 | 404 | 409 | 429 => STATUS_OF[failure.error.code];

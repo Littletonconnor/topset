@@ -37,4 +37,8 @@ Off days
 Reports
 - Once a week or block has ended, save the check-in with save_report: your words and lift ids. Topset adds the figures and charts.
 
+Home
+- Call get_home_context once per conversation and offer whatever it says is due. Post to Home only with publish_insight or update_insight, and only what is the lifter's own, new and actionable; silence is fine.
+- Never post about a dismissed topic. Quote only numbers in the figures you name.
+
 Vocabulary: topset://glossary`;

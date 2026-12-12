@@ -39,6 +39,35 @@ public enum Palette {
     public static let caution = dynamic(dark: (0xFFD60A, 1), light: (0xA05A00, 1))
     /// Readiness and status only, always next to a word.
     public static let alert = dynamic(dark: (0xFF453A, 1), light: (0xD70015, 1))
+    /// Home widgets and insight cards, a step above `surface1` so the grid reads as one layer.
+    public static let widgetSurface = dynamic(dark: (0x1F1F21, 1), light: (0xFFFFFF, 1))
+    /// Empty part of a widget's bar, ring or calendar disc.
+    public static let track = dynamic(dark: (0xFFFFFF, 0.12), light: (0x000000, 0.07))
+    /// Sleep, drawn in a widget. Data colour: says what is plotted, never what it means.
+    public static let dataSleep = dynamic(dark: (0x7D7AFF, 1), light: (0x5856D6, 1))
+    /// HRV, drawn in a widget. Data colour.
+    public static let dataHRV = dynamic(dark: (0xFF375F, 1), light: (0xFF2D55, 1))
+    /// Bodyweight, drawn in a widget. Data colour.
+    public static let dataBody = dynamic(dark: (0xBF5AF2, 1), light: (0xAF52DE, 1))
+    /// A widget verdict that is good news: up, on track, met. Always with a glyph and words.
+    public static let statusUp = dynamic(dark: (0x30D158, 1), light: (0x248A3D, 1))
+    /// A widget verdict or AI finding that needs a look: short, behind, drifting. Always with a
+    /// glyph and words; Topset has no red verdicts.
+    public static let attention = dynamic(dark: (0xFF9F0A, 1), light: (0xC45500, 1))
+    /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
+    public static let record = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
+    /// Top of the gold event background.
+    public static let recordFillTop = dynamic(dark: (0xFFE680, 1), light: (0xFFE680, 1))
+    /// Bottom of the gold event background.
+    public static let recordFillBottom = dynamic(dark: (0xFFA51F, 1), light: (0xFFA51F, 1))
+    /// Ink on the gold event background.
+    public static let onRecord = dynamic(dark: (0x1F1400, 1), light: (0x1F1400, 1))
+    /// Strength line gradient, left (older): indigo.
+    public static let lineStart = dynamic(dark: (0x5E5CE6, 1), light: (0x5856D6, 1))
+    /// Strength line gradient, middle: blue.
+    public static let lineMiddle = dynamic(dark: (0x0A84FF, 1), light: (0x007AFF, 1))
+    /// Strength line gradient, right (now): sky. Also highlighted numbers in AI insights.
+    public static let lineEnd = dynamic(dark: (0x64D2FF, 1), light: (0x32ADE6, 1))
     /// Hairlines between list rows.
     public static let separator = dynamic(dark: (0xFFFFFF, 0.08), light: (0x3C3C43, 0.16))
 }

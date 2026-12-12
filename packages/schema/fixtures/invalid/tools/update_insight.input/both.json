@@ -1,0 +1,10 @@
+{
+  "why": "Name an insight or a series, not both.",
+  "input": {
+    "insight_id": "ins_01JF0A6N8Q4Y3V2W1X0Z9B8C7D",
+    "series": "weekly_check_in",
+    "headline": "Week 3: 4 of 4 sessions",
+    "reason": "Weekly check-in",
+    "idempotency_key": "wk"
+  }
+}

@@ -330,7 +330,8 @@
                     "health:read",
                     "program:propose",
                     "log:write",
-                    "notes:write"
+                    "notes:write",
+                    "home:write"
                   ]
                 }
               }
@@ -5250,7 +5251,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -6873,7 +6875,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -7275,7 +7278,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -7621,7 +7625,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -7792,7 +7797,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -8014,7 +8020,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -8104,6 +8111,10 @@
                 "type": "null"
               }
             ]
+          },
+          "home_updated": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -8114,7 +8125,8 @@
           "warnings",
           "report",
           "figures",
-          "note_id"
+          "note_id",
+          "home_updated"
         ],
         "additionalProperties": false
       }
@@ -8240,7 +8252,8 @@
               "saved",
               "shown",
               "withdrawn",
-              "reverted"
+              "reverted",
+              "resolved"
             ]
           },
           "change_id": {
@@ -8302,6 +8315,1684 @@
           "message",
           "warnings",
           "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_home_context",
+      "title": "Home",
+      "description": "Call before posting to Home. What is due (from the lifter's cadences; empty means end the run), the lifter's stage, the widgets they keep, active insights from every AI, what they did to yours since you last asked, dismissed topics you must not post about, goals and limits left.",
+      "scope": "training:read",
+      "audience": "lifter",
+      "annotations": {
+        "title": "Home",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "building",
+              "advanced"
+            ]
+          },
+          "can_post": {
+            "type": "boolean"
+          },
+          "cadences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "before_training",
+                "after_training",
+                "weekly",
+                "monthly",
+                "end_of_block"
+              ]
+            }
+          },
+          "due": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cadence": {
+                  "type": "string",
+                  "enum": [
+                    "before_training",
+                    "after_training",
+                    "weekly",
+                    "monthly",
+                    "end_of_block"
+                  ]
+                },
+                "series": {
+                  "type": "string",
+                  "enum": [
+                    "weekly_check_in",
+                    "before_training",
+                    "after_training",
+                    "monthly",
+                    "end_of_block"
+                  ]
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cadence",
+                "series",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "widgets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "week",
+                    "calendar",
+                    "records",
+                    "volume",
+                    "program",
+                    "consistency",
+                    "recovery",
+                    "bodyweight",
+                    "goal"
+                  ]
+                },
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large"
+                  ]
+                },
+                "exercise": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "size",
+                "exercise"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^gol_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "target": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "e1rm"
+                        },
+                        "exercise_id": {
+                          "type": "string",
+                          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                        },
+                        "load_lb": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2000,
+                          "multipleOf": 0.25
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "exercise_id",
+                        "load_lb"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "bodyweight"
+                        },
+                        "load_lb": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2000,
+                          "multipleOf": 0.25
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "load_lb"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "by": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "display": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "target",
+                "by",
+                "status",
+                "display"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "insights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "author": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "template": {
+                  "type": "string",
+                  "enum": [
+                    "observation",
+                    "trend",
+                    "comparison",
+                    "milestone",
+                    "recommendation",
+                    "attention",
+                    "check_in",
+                    "experiment",
+                    "question"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "next_step",
+                    "heads_up",
+                    "win",
+                    "your_numbers",
+                    "ask"
+                  ]
+                },
+                "topic": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "exercise",
+                        "muscle_group",
+                        "program",
+                        "sleep",
+                        "bodyweight",
+                        "consistency",
+                        "week"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headline": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "lifecycle": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "temporary"
+                        },
+                        "ends_on": {
+                          "type": "string",
+                          "format": "date"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ends_on"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "recurring"
+                        },
+                        "series": {
+                          "type": "string",
+                          "enum": [
+                            "weekly_check_in",
+                            "before_training",
+                            "after_training",
+                            "monthly",
+                            "end_of_block"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "series"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "persistent"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "author",
+                "template",
+                "kind",
+                "topic",
+                "headline",
+                "pinned",
+                "mine",
+                "lifecycle",
+                "updated_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "feedback": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "insight_id": {
+                  "type": "string",
+                  "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "seen",
+                    "opened",
+                    "acted",
+                    "pinned",
+                    "unpinned",
+                    "not_now",
+                    "dismissed",
+                    "show_less",
+                    "answered",
+                    "removed_series"
+                  ]
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "insight_id",
+                "headline",
+                "kind",
+                "answer",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "suppressions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^sup_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "topic",
+                    "template_topic_kind",
+                    "series"
+                  ]
+                },
+                "topic": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "exercise",
+                            "muscle_group",
+                            "program",
+                            "sleep",
+                            "bodyweight",
+                            "consistency",
+                            "week"
+                          ]
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "template": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "observation",
+                        "trend",
+                        "comparison",
+                        "milestone",
+                        "recommendation",
+                        "attention",
+                        "check_in",
+                        "experiment",
+                        "question"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "topic_kind": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "exercise",
+                        "muscle_group",
+                        "program",
+                        "sleep",
+                        "bodyweight",
+                        "consistency",
+                        "week"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "series": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "weekly_check_in",
+                        "before_training",
+                        "after_training",
+                        "monthly",
+                        "end_of_block"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "until": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "rule",
+                "topic",
+                "template",
+                "topic_kind",
+                "series",
+                "until",
+                "created_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "stack_slots_left": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "publishes_left_today": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "open_question": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "stack_slots_left",
+              "publishes_left_today",
+              "open_question"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "as_of",
+          "tz",
+          "headline",
+          "caveats",
+          "next_cursor",
+          "stage",
+          "can_post",
+          "cadences",
+          "due",
+          "widgets",
+          "goals",
+          "insights",
+          "feedback",
+          "suppressions",
+          "limits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "publish_insight",
+      "title": "Post to Home",
+      "description": "Adds one finding to the AI stack on the lifter's Home. Pick a template (recommendation and experiment show as Next step, attention as Heads up, milestone as Win, trend, comparison, observation and check_in as Your numbers, question as Ask), a topic, one headline of 80 characters or less, and figures Topset resolves. Every number in your words must be in the figures, or it fails with unsupported_number. Only post what is the lifter's own, new, actionable and earned: never generic tips, totals without a comparison, or tonnage. A recommendation needs your pending proposal as its review_proposal action. At most 3 active insights across every AI, 5 posts a day, one open question. Fails on a dismissed topic.",
+      "scope": "home:write",
+      "audience": "lifter",
+      "annotations": {
+        "title": "Post to Home",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "trend",
+              "comparison",
+              "milestone",
+              "recommendation",
+              "attention",
+              "check_in",
+              "experiment",
+              "question"
+            ]
+          },
+          "topic": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "exercise",
+                  "muscle_group",
+                  "program",
+                  "sleep",
+                  "bodyweight",
+                  "consistency",
+                  "week"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          "lifecycle": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "temporary"
+                  },
+                  "ends_on": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "ends_on"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "recurring"
+                  },
+                  "series": {
+                    "type": "string",
+                    "enum": [
+                      "weekly_check_in",
+                      "before_training",
+                      "after_training",
+                      "monthly",
+                      "end_of_block"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "series"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "persistent"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 80,
+            "description": "One sentence, number first where there is one. Every number must be in the figures."
+          },
+          "body": {
+            "description": "The why, shown on large cards and the detail screen.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "figures": {
+            "default": [],
+            "description": "Numbers Topset resolves and draws. Quote only these in the words.",
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "e1rm",
+                    "hard_sets",
+                    "sessions",
+                    "records",
+                    "sleep",
+                    "hrv"
+                  ]
+                },
+                "exercise_id": {
+                  "description": "For e1rm: the lift.",
+                  "type": "string",
+                  "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                },
+                "muscle_group": {
+                  "description": "For hard_sets: the group. Leave out for every group together.",
+                  "type": "string",
+                  "enum": [
+                    "chest",
+                    "back",
+                    "shoulders",
+                    "quads",
+                    "hamstrings",
+                    "glutes",
+                    "arms",
+                    "calves",
+                    "core"
+                  ]
+                },
+                "period": {
+                  "default": "this_week",
+                  "type": "string",
+                  "enum": [
+                    "this_week",
+                    "last_week",
+                    "last_28_days",
+                    "this_block",
+                    "last_block"
+                  ]
+                },
+                "compare": {
+                  "default": "prior_period",
+                  "description": "Also resolve the same length just before, for a change.",
+                  "type": "string",
+                  "enum": [
+                    "prior_period",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "action": {
+            "description": "The one action row. Leave out for a question.",
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "review_proposal",
+                  "open_exercise",
+                  "track_goal",
+                  "read_report",
+                  "open_history",
+                  "ask_ai"
+                ]
+              },
+              "proposal_id": {
+                "description": "review_proposal: your pending proposal, or the accepted one to keep or undo.",
+                "type": "string",
+                "pattern": "^prp_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "exercise_id": {
+                "description": "open_exercise: the lift to open.",
+                "type": "string",
+                "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+              },
+              "report_id": {
+                "description": "read_report: a report you saved.",
+                "type": "string",
+                "pattern": "^rpt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "goal": {
+                "description": "track_goal: the target the lifter can tap to track.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "e1rm"
+                      },
+                      "exercise_id": {
+                        "type": "string",
+                        "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                      },
+                      "load_lb": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2000,
+                        "multipleOf": 0.25
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "exercise_id",
+                      "load_lb"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "bodyweight"
+                      },
+                      "load_lb": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2000,
+                        "multipleOf": 0.25
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "load_lb"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "answers": {
+            "description": "question only: 2 to 4 short answers the lifter taps.",
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 140
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "template",
+          "topic",
+          "lifecycle",
+          "headline",
+          "reason",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "logged",
+              "saved",
+              "shown",
+              "withdrawn",
+              "reverted",
+              "resolved"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "app_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insight_id": {
+            "type": "string",
+            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "next_step",
+              "heads_up",
+              "win",
+              "your_numbers",
+              "ask"
+            ]
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "e1rm",
+                    "hard_sets",
+                    "sessions",
+                    "records",
+                    "sleep",
+                    "hrv"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "period": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "prior": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "display": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "display"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "change_display": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "series": {
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "metric",
+                "label",
+                "period",
+                "value",
+                "display",
+                "prior",
+                "detail",
+                "change_display",
+                "series"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "status",
+          "change_id",
+          "app_link",
+          "message",
+          "warnings",
+          "insight_id",
+          "kind",
+          "figures"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_insight",
+      "title": "Update a Home finding",
+      "description": "Replaces your insight's words and figures in place, keeping its spot, or the current one of a series (weekly_check_in, before_training …). Same checks as publish_insight.",
+      "scope": "home:write",
+      "audience": "lifter",
+      "annotations": {
+        "title": "Update a Home finding",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "insight_id": {
+            "description": "The insight to replace. Or name a series.",
+            "type": "string",
+            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "series": {
+            "description": "Replace your current insight in this series, or start it.",
+            "type": "string",
+            "enum": [
+              "weekly_check_in",
+              "before_training",
+              "after_training",
+              "monthly",
+              "end_of_block"
+            ]
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 80,
+            "description": "One sentence, number first where there is one. Every number must be in the figures."
+          },
+          "body": {
+            "description": "The why, shown on large cards and the detail screen.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "figures": {
+            "default": [],
+            "description": "Numbers Topset resolves and draws. Quote only these in the words.",
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "e1rm",
+                    "hard_sets",
+                    "sessions",
+                    "records",
+                    "sleep",
+                    "hrv"
+                  ]
+                },
+                "exercise_id": {
+                  "description": "For e1rm: the lift.",
+                  "type": "string",
+                  "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                },
+                "muscle_group": {
+                  "description": "For hard_sets: the group. Leave out for every group together.",
+                  "type": "string",
+                  "enum": [
+                    "chest",
+                    "back",
+                    "shoulders",
+                    "quads",
+                    "hamstrings",
+                    "glutes",
+                    "arms",
+                    "calves",
+                    "core"
+                  ]
+                },
+                "period": {
+                  "default": "this_week",
+                  "type": "string",
+                  "enum": [
+                    "this_week",
+                    "last_week",
+                    "last_28_days",
+                    "this_block",
+                    "last_block"
+                  ]
+                },
+                "compare": {
+                  "default": "prior_period",
+                  "description": "Also resolve the same length just before, for a change.",
+                  "type": "string",
+                  "enum": [
+                    "prior_period",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "action": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "review_proposal",
+                  "open_exercise",
+                  "track_goal",
+                  "read_report",
+                  "open_history",
+                  "ask_ai"
+                ]
+              },
+              "proposal_id": {
+                "description": "review_proposal: your pending proposal, or the accepted one to keep or undo.",
+                "type": "string",
+                "pattern": "^prp_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "exercise_id": {
+                "description": "open_exercise: the lift to open.",
+                "type": "string",
+                "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+              },
+              "report_id": {
+                "description": "read_report: a report you saved.",
+                "type": "string",
+                "pattern": "^rpt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "goal": {
+                "description": "track_goal: the target the lifter can tap to track.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "e1rm"
+                      },
+                      "exercise_id": {
+                        "type": "string",
+                        "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                      },
+                      "load_lb": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2000,
+                        "multipleOf": 0.25
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "exercise_id",
+                      "load_lb"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "bodyweight"
+                      },
+                      "load_lb": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2000,
+                        "multipleOf": 0.25
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "load_lb"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 140
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "headline",
+          "reason",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "logged",
+              "saved",
+              "shown",
+              "withdrawn",
+              "reverted",
+              "resolved"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "app_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insight_id": {
+            "type": "string",
+            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "next_step",
+              "heads_up",
+              "win",
+              "your_numbers",
+              "ask"
+            ]
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "e1rm",
+                    "hard_sets",
+                    "sessions",
+                    "records",
+                    "sleep",
+                    "hrv"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "period": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "prior": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "display": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "display"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "change_display": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "series": {
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "metric",
+                "label",
+                "period",
+                "value",
+                "display",
+                "prior",
+                "detail",
+                "change_display",
+                "series"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "status",
+          "change_id",
+          "app_link",
+          "message",
+          "warnings",
+          "insight_id",
+          "kind",
+          "figures"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resolve_insight",
+      "title": "Resolve a Home finding",
+      "description": "Ends your insight with a one-line outcome, such as when the lifter acted on it or it no longer holds. It leaves the AI stack.",
+      "scope": "home:write",
+      "audience": "lifter",
+      "annotations": {
+        "title": "Resolve a Home finding",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "insight_id": {
+            "type": "string",
+            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 140
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "insight_id",
+          "reason",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "logged",
+              "saved",
+              "shown",
+              "withdrawn",
+              "reverted",
+              "resolved"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "app_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insight_id": {
+            "type": "string",
+            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+          }
+        },
+        "required": [
+          "status",
+          "change_id",
+          "app_link",
+          "message",
+          "warnings",
+          "insight_id"
         ],
         "additionalProperties": false
       }

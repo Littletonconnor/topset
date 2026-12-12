@@ -1,6 +1,6 @@
 # RFC 0016: Home as a training journal
 
-Status: Accepted (12 Dec 2026).
+Status: Accepted (12 Dec 2026). Amended (12 Dec 2026): insight kinds, one action per insight, lifter stages, the Calendar widget.
 
 ## Summary
 
@@ -63,6 +63,7 @@ A widget is a native SwiftUI view (SwiftUI is Apple's declarative UI framework, 
 | ----------- | ------------------------------ | ----------------------- | --------------------------- | ---------------------- | ----------------------- |
 | Strength    | Am I getting stronger?         | Est. 1RM                | Loaded bar, next plate      | 12-week line           | 1 workout with the lift |
 | Week        | Am I training enough?          | 3 of 4 sessions         | Week discs                  | Sessions with top sets | A program or 1 workout  |
+| Calendar    | When did I lift?               | This week's days        | One week, pages back        | Four weeks             | 1 workout               |
 | Records     | What did I beat?               | Latest record           | Last three                  | Record history         | 1 record                |
 | Volume      | Is each muscle getting enough? | Hard sets this week     | Three groups vs target      | Every group vs target  | 1 full week             |
 | Program     | Where am I in the block?       | Week 3 of 8             | Block bar and phase         | Next three sessions    | An active program       |
@@ -73,7 +74,11 @@ A widget is a native SwiftUI view (SwiftUI is Apple's declarative UI framework, 
 
 Volume counts hard sets, never tonnage. Recovery shows sleep and HRV against the lifter's own usual and never a score. A goal is a new lifter-owned record (a lift and a load, or a bodyweight) that a Milestone insight can also offer to create.
 
-Home grows by eligibility. Until the lifter edits Home for the first time, Topset appends each widget when it becomes eligible, at most one a day, in this order: Week, Strength, Records, Program, Volume, Recovery. After the first edit, Topset never adds or moves a widget; newly eligible widgets carry a "New" mark in the gallery. This follows the evidence that layouts the user arranges beat layouts the system rearranges [[1]](#sources), while sparing a new lifter an empty screen. A brand-new lifter sees only Today (ask your AI for a program, build one, or start an empty workout) and one row to connect an AI.
+The Calendar widget is one simple week: a filled day is a day lifted, ‹ and › page back through earlier weeks, and a tap opens History on that day. It never shows lift or program names, so long names cannot crowd it; every widget keeps a name to one line and ends it with an ellipsis.
+
+Each widget reads as one short sentence: a label, a picture, one number and a verdict of at most three words. Colour follows meaning. The data colour says what is drawn (training blue, sleep indigo, HRV pink, body purple); the status colour says what it means and always comes with a glyph and words (up or on track green, attention orange, neutral grey, never red). Gold appears only as an event background for 24 hours: a record, a goal reached, a block done. A widget with too little data shows its shape dashed, one sentence and at most one button that fixes it.
+
+Home grows by eligibility, and the starting set depends on the lifter's stage, which Topset derives from the log: **beginner** (new, or fewer than 12 workouts) starts with Week and Calendar and grows into Strength and Records; **building** starts with Week, Strength and Records; **advanced** (said advanced in setup and at least 36 workouts) starts with Week, Strength, Volume and Program. Until the lifter edits Home for the first time, Topset appends each widget when it becomes eligible, at most one a day, in this order: Week, Calendar, Strength, Records, Program, Volume, Recovery. After the first edit, Topset never adds or moves a widget; newly eligible widgets carry a "New" mark in the gallery. This follows the evidence that layouts the user arranges beat layouts the system rearranges [[1]](#sources), while sparing a new lifter an empty screen. A brand-new lifter sees only Today (ask your AI for a program, build one, or start an empty workout) and one row to connect an AI.
 
 ### 3. The data model
 
@@ -111,13 +116,14 @@ const Insight = z.object({
   headline: z.string().max(80),
   body: z.string().max(280),
   figures: InsightFigures, // resolved and frozen by Topset
-  actions: z.array(InsightAction).max(2),
+  kind: InsightKind, // part 4, derived from the template
+  action: InsightAction.nullable(), // one action, part 4
   question: InsightQuestion.nullable(),
   status: z.enum(["active", "resolved", "dismissed", "expired", "replaced"]),
 });
 ```
 
-Goals are created by the lifter, or by the lifter tapping a Milestone insight's Track milestone action, never by an AI directly; Topset marks a goal reached from the log. The layout is written only by the lifter, on the phone, and stored on the server so `get_home_context` can tell an AI what the lifter keeps. Insights are written only through MCP tools. Lifter actions on insights (seen, opened, pinned, dismissed, show less, answered) are events that arrive through the outbox, and dismissals become suppressions with an end date.
+Goals are created by the lifter, or by the lifter tapping a Milestone insight's Track this goal action, never by an AI directly; Topset marks a goal reached from the log. The layout is written only by the lifter, on the phone, and stored on the server so `get_home_context` can tell an AI what the lifter keeps. Insights are written only through MCP tools. Lifter actions on insights (seen, opened, pinned, dismissed, show less, answered) are events that arrive through the outbox, and dismissals become suppressions with an end date.
 
 ### 4. AI insights: templates, lifecycles and ownership
 
@@ -135,7 +141,21 @@ Goals are created by the lifter, or by the lifter tapping a Milestone insight's 
 | Experiment     | The outcome of a change        | An accepted change and one metric since                |
 | Question       | Something the log cannot know  | 2 to 4 answers and an optional note                    |
 
-A figure reference names a metric Topset already computes (`e1rm`, `hard_sets`, `sessions`, `records`, `sleep`, `hrv`, `bodyweight`), its subject and a period, such as `{ metric: "hard_sets", muscle_group: "back", period: "this_week", compare: "last_week" }`.
+A figure reference names a metric Topset already computes (`e1rm`, `hard_sets`, `sessions`, `records`, `sleep`, `hrv`), its subject and a period, such as `{ metric: "hard_sets", muscle_group: "back", period: "this_week", compare: "last_week" }`.
+
+**Kinds.** The lifter never sees template names. Each template maps to one of five kinds, which sets the insight's mark and colour, and the lifter learns five words instead of nine:
+
+| Kind         | Templates                                | Colour |
+| ------------ | ---------------------------------------- | ------ |
+| Next step    | Recommendation, Experiment               | Blue   |
+| Heads up     | Attention                                | Orange |
+| Win          | Milestone                                | Green  |
+| Your numbers | Trend, Comparison, Observation, Check-in | Indigo |
+| Ask          | Question                                 | Grey   |
+
+An insight is shown only when it is the lifter's own, new, actionable, earned by enough data, and about now; generic tips, totals without a comparison and tonnage are refused by the templates' fields rather than by review. The lifter's stage tells the AI what to stress: a beginner hears about consistency and form of the week, an advanced lifter about stalls, fatigue and volume per muscle.
+
+**One action.** Every insight ends in at most one action, drawn as a full-width row under the card: Review change (a Recommendation's pending proposal), Keep or undo (an Experiment's accepted change), Open the exercise, Track this goal, Read check-in, See the sessions, or Ask the author. A Question's answers take the action's place as a segmented row of two to four buttons. Topset writes the action's label; the AI picks only the kind and its target. Not now, Pin, Show less and Dismiss live on long-press, as on every iPhone widget.
 
 **Validation.** Inputs are strict, as for every tool. References must resolve with enough data for their caveats (a trend needs three exposures). Text passes the existing note linter (pounds only, no hype words). Every quantity in the headline or body must appear in the frozen figures, or the call fails with `unsupported_number`. The check parses the house notation (`225 × 5 @ 8`, with `×` or `x`, and `sets × reps` prescriptions), any number followed by `lb`, `pounds`, `reps`, `sets` or `%`, and any number next to `e1RM`, `max`, `RPE` or `@`. Counts of weeks or sessions are compared against the figures' periods. A Recommendation must carry a pending proposal from the same connection, and its button opens that proposal's review: an insight never changes training, and every change still goes through `propose_*` and the lifter's acceptance.
 
@@ -149,7 +169,7 @@ A figure reference names a metric Topset already computes (`e1rm`, `hard_sets`, 
 - **Dismiss** ends this finding and blocks its topic for 28 days, whatever the template (`suppressed`, with the date it lifts). A lifter who dismisses a deadlift Observation does not want a deadlift Trend the next day; narrowing by template is what Show less is for.
 - **Show less like this** blocks the template for that kind of topic, such as comparisons about muscle groups, for 90 days. Both are listed in Settings, where the lifter can lift them early.
 - **Remove** on a recurring insight stops its series; publishing to it fails until the lifter adds the series back from the gallery.
-- **Ask your AI** opens the author's app with a prefilled prompt naming the insight, using the existing Ask your AI links. **View source** opens the workouts behind the figures.
+- **Ask** opens the author's app with a prefilled prompt naming the insight, using the existing Ask your AI links. Tapping the card opens its detail, which shows the figures and the workouts behind them.
 
 **Limits.** At most three active, unpinned insights per lifter across all connected AIs, with the top one visible and the others a swipe away. A full stack fails with `stack_full` and lists the active insights, so the AI updates or resolves one before adding another. Each connection may publish five insights a day and keep one open Question. Insights send no notification, as reports send none: they wait on Home.
 
@@ -182,7 +202,7 @@ After training is the one cadence a daily run serves late. The workout summary's
 
 ### 7. Editing with the iPhone's own gestures
 
-- **Long press** on a widget opens its menu: Edit Widget, the sizes it supports, Edit Home and Remove, as on the Home Screen [[9]](#sources) [[10]](#sources). An insight's menu adds Pin, Dismiss, Show less like this, Ask your AI and View source.
+- **Long press** on a widget opens its menu: Edit Widget, the sizes it supports, Edit Home and Remove, as on the Home Screen [[9]](#sources) [[10]](#sources). An insight's menu adds Not now, Pin, Show less like this and Dismiss.
 - **Edit mode** starts from Edit Home or a long press on empty space. Widgets jiggle (with Reduce Motion, a still outline instead), a minus badge removes with an undo toast, a corner handle snaps between sizes, and Done ends it.
 - **Drag** reorders. On iOS 26 this uses `draggable` and `dropDestination`, SwiftUI's drag-and-drop modifiers; on iOS 27 the system's `reorderable` and `reorderContainer`, which draw the placeholder and report the move, are used behind an availability check [[12]](#sources) [[13]](#sources). Dropping a widget on one of the same size makes a stack of up to six.
 - **Stacks page sideways** with dots. The Home Screen swipes stacks vertically, but Home itself scrolls vertically, so a vertical swipe would fight the scroll.

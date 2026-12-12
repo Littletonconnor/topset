@@ -1,0 +1,24 @@
+{
+  "template": "trend",
+  "topic": {
+    "kind": "exercise",
+    "id": "back-squat"
+  },
+  "lifecycle": {
+    "kind": "persistent"
+  },
+  "headline": "Squat is up 18 lb in 7 weeks",
+  "figures": [
+    {
+      "metric": "e1rm",
+      "exercise_id": "back-squat",
+      "period": "this_block"
+    }
+  ],
+  "action": {
+    "kind": "open_exercise",
+    "exercise_id": "back-squat"
+  },
+  "reason": "Squat trend this block, for Home",
+  "idempotency_key": "home-2026-12-16-squat"
+}

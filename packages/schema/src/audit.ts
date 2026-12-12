@@ -6,7 +6,14 @@ import { IdempotencyKey, Instant, Reason, SlotKey } from "./primitives.ts";
 import { ProgramChange, SessionAdjustment } from "./changes.ts";
 import { ProgramSpec } from "./program.ts";
 
-export const Scope = z.enum(["training:read", "health:read", "program:propose", "log:write", "notes:write"]);
+export const Scope = z.enum([
+  "training:read",
+  "health:read",
+  "program:propose",
+  "log:write",
+  "notes:write",
+  "home:write",
+]);
 
 export const AiConnection = z.object({
   id: ConnectionID,
@@ -133,11 +140,8 @@ export const ProposalRejection = z.object({
   change_id: ChangeID.optional(),
 });
 
-/**
- * POST /v1/proposals/:id/accept: the ids the phone already gave what accepting
- * writes, so the phone and the server name the same version, override and
- * change-log entry. Each is optional; the server makes any left out.
- */
+// POST /v1/proposals/:id/accept: the ids the phone gave what accepting writes, so phone and server name the same
+// version, override and change-log entry. Each is optional; the server makes any left out.
 export const ProposalAcceptance = z.object({
   /** The change-log entry for the decision. */
   change_id: ChangeID.optional(),

@@ -1,0 +1,107 @@
+// Home's insights end to end: an AI posts through MCP, limits hold across every connection, every number is
+// Topset's, reports keep the weekly check-in current, and nothing an AI does moves the lifter's layout.
+import { GetHomeContextOutput, InsightWriteOutput } from "@topset/schema/mcp/writeHome.ts";
+import { InsightList } from "@topset/schema/insight.ts";
+import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
+import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { homeLayouts } from "../src/db/home.ts";
+import { errorOf, okOf, write } from "./aiConnection.ts";
+import { ana, as, lifter, sam, trend, url, useHomeWorld, world } from "./homeWorld.ts";
+
+useHomeWorld();
+
+describe("publishing", () => {
+  it("resolves figures, picks the kind and writes the action's label", async () => {
+    const posted = okOf(await (await as()).call("publish_insight", trend()), InsightWriteOutput);
+    expect(posted.kind).toBe("your_numbers");
+    expect(posted.figures[0]?.label).toMatch(/^Est. 1RM · /);
+    const listed = InsightList.parse(await (await fetch(url("/v1/insights"), { headers: lifter() })).json());
+    expect(listed.insights.map((item) => item.id)).toContain(posted.insight_id);
+    expect(listed.insights[0]?.action?.label).toMatch(/^Open /);
+  });
+
+  it("refuses a number that isn't in the figures", async () => {
+    const error = errorOf(
+      await (await as()).call("publish_insight", trend({ headline: "Squat is up 999 lb this block" })),
+      "unsupported_number",
+    );
+    expect(error.details).toMatchObject({ numbers: ["999"] });
+  });
+
+  it("refuses a recommendation without a pending proposal of its own", async () => {
+    const error = errorOf(
+      await (await as()).call("publish_insight", trend({ template: "recommendation" })),
+      "invalid_input",
+    );
+    expect(error.code).toBe("invalid_input");
+  });
+
+  it("holds three findings across every AI, then says the stack is full", async () => {
+    const posts = await Promise.all(
+      ["a", "b", "c"].map(async (id) =>
+        (await as()).call("publish_insight", trend({ topic: { kind: "exercise", id } })),
+      ),
+    );
+    expect(posts.map((post) => okOf(post, InsightWriteOutput).kind)).toEqual([
+      "your_numbers",
+      "your_numbers",
+      "your_numbers",
+    ]);
+    const error = errorOf(
+      await (await as()).call("publish_insight", trend({ topic: { kind: "exercise", id: "d" } })),
+      "stack_full",
+    );
+    expect(Object.keys(error.details ?? {})).toContain("active");
+  });
+
+  it("never touches the lifter's layout", async () => {
+    const layout = { items: [{ kind: "ai_stack", id: "ai", size: "medium" }], edited_at: null, cadences: ["weekly"] };
+    await fetch(url("/v1/home/layout"), { method: "PUT", headers: lifter(), body: JSON.stringify(layout) });
+    const [before] = await world().database.deps.db.select().from(homeLayouts).where(eq(homeLayouts.athleteId, sam));
+    okOf(await (await as()).call("publish_insight", trend()), InsightWriteOutput);
+    const [after] = await world().database.deps.db.select().from(homeLayouts).where(eq(homeLayouts.athleteId, sam));
+    expect(after).toEqual(before);
+  });
+});
+
+const report = () => ({
+  kind: "weekly",
+  period: "last_week",
+  headline: "Week 2 done in full, every lift up",
+  lifts: [{ exercise_id: "back-squat", comment: "Moved up again at the same effort." }],
+  next: "Same plan this week.",
+  ...write("Weekly check-in"),
+});
+
+describe("saving a weekly report", () => {
+  it("updates the weekly check-in on Home, linking the report", async () => {
+    const saved = okOf(await (await as()).call("save_report", report()), SaveReportOutput);
+    expect(saved.home_updated).toBe(true);
+    const listed = InsightList.parse(await (await fetch(url("/v1/insights"), { headers: lifter() })).json());
+    const card = listed.insights.find((item) => item.template === "check_in");
+    expect(card?.action).toMatchObject({ kind: "read_report", report_id: saved.report.id, label: "Read check-in" });
+  });
+
+  it("leaves Home alone without home:write, and still saves the report", async () => {
+    const reader = await as(sam, { scopes: ["training:read", "notes:write"] });
+    const saved = okOf(await reader.call("save_report", report()), SaveReportOutput);
+    expect(saved.home_updated).toBe(false);
+    expect(saved.note_id).not.toBeNull();
+  });
+});
+
+describe("scope and isolation", () => {
+  it("a connection without home:write reads Home but cannot post", async () => {
+    const reader = await as(sam, { scopes: ["training:read"] });
+    const context = okOf(await reader.call("get_home_context", {}), GetHomeContextOutput);
+    expect(context.can_post).toBe(false);
+    errorOf(await reader.call("publish_insight", trend()), "scope_missing");
+  });
+
+  it("another lifter never sees these insights", async () => {
+    okOf(await (await as()).call("publish_insight", trend()), InsightWriteOutput);
+    const listed = InsightList.parse(await (await fetch(url("/v1/insights"), { headers: lifter(ana) })).json());
+    expect(listed.insights).toEqual([]);
+  });
+});

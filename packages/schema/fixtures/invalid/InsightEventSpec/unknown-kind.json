@@ -1,0 +1,9 @@
+{
+  "why": "Only the lifter's listed actions are events.",
+  "input": {
+    "id": "evt-1",
+    "kind": "liked",
+    "answer": null,
+    "at": "2026-12-17T08:00:00.000Z"
+  }
+}

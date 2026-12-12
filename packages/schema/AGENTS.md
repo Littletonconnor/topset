@@ -40,6 +40,6 @@ the spec; README.md says where this package departs from it.
   `attribution`. No index file: import from the file that defines a name.
 - `src/mcp/` tool inputs and outputs, `envelope.ts` for the shapes every tool
   shares, `toolContract.ts` what one tool promises, `tools.ts` the list of
-  all 19 (one only for the developer), and `prompts.ts` and `resources.ts`,
+  all 23 (one only for the developer), and `prompts.ts` and `resources.ts`,
   the eight prompts and four resources.
 - `scripts/gen.ts` the generator. `test/` fixture runner and contract tests.
