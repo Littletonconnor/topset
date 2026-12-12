@@ -23,7 +23,9 @@ public struct WorkoutAccessory: View {
     }
 
     public var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+        // Worked out when the workout changes, not on every tick of the clock.
+        let next = nextText
+        return TimelineView(.periodic(from: .now, by: 1)) { timeline in
             let now = timeline.date
             HStack(spacing: Space.s3) {
                 Button(action: onOpen) {
@@ -34,12 +36,12 @@ public struct WorkoutAccessory: View {
                             Text(verbatim: RestDock.clock(seconds))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
-                            detail(String(localized: "Rest"))
+                            detail(next, or: String(localized: "Rest"))
                         } else {
                             Image(systemName: "figure.strengthtraining.traditional").foregroundStyle(Palette.accentText)
                             Text(verbatim: RestDock.clock(max(0, Int(now.timeIntervalSince(workout.startedAt)))))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
-                            detail(workout.name)
+                            detail(next, or: workout.name)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -48,22 +50,30 @@ public struct WorkoutAccessory: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens the workout")
                 if let ends = workout.restEndsAt, ends > now {
-                    Button("Skip", action: skip)
-                        .font(.system(.callout, weight: .semibold))
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityLabel("Skip rest")
+                    Button(action: skip) {
+                        Text("Skip")
+                            .font(.system(.callout, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Skip rest")
                 }
             }
             .padding(.horizontal, Space.s4)
         }
     }
 
-    /// "Next · Back Squat · 240 × 4", or the label alone once every set is logged.
-    private func detail(_ label: String) -> some View {
-        let next = WorkoutProgress(workout).current
-        let text = next.map { "\($0.exercise?.name ?? "") · \(WorkoutProgress.figure(of: $0))" }
-        return Text(verbatim: text.map { "\(String(localized: "Next")) · \($0)" } ?? label)
+    /// "Next · Back Squat · 240 × 4", or nil once every set is logged.
+    private var nextText: String? {
+        WorkoutProgress(workout).current.map {
+            "\(String(localized: "Next")) · \($0.exercise?.name ?? "") · \(WorkoutProgress.figure(of: $0))"
+        }
+    }
+
+    private func detail(_ next: String?, or label: String) -> some View {
+        Text(verbatim: next ?? label)
             .font(.topsetFootnote).monospacedDigit()
             .foregroundStyle(Palette.ink2)
             .lineLimit(1)
