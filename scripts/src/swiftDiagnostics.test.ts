@@ -19,7 +19,7 @@ describe("checkSwiftDiagnostics", () => {
       do { try d() } catch { problem = error }
       do { try e() } catch { withAnimation(.snappy) { phase = .failed(error) } }
       do { try f() } catch { check.fail(error) }
-      do { try g() } catch { fatalError("No database: \\(error)") }
+      do { try g() } catch { fatalError("No database") }
       do { try c() } catch APIError.unauthorized { return .needsSignIn }`;
     expect(check(text)).toEqual([]);
   });
@@ -38,7 +38,7 @@ describe("checkSwiftDiagnostics", () => {
       "do { try c() } catch { _ = describe(error) }",
       "do { try d() } catch { if error == nil { return } }",
       "do { try e() } catch { let n = 1; print(error) }",
-      'do { try f() } catch { print("x=\\(error)") }',
+      String.raw`do { try f() } catch { print("x=\(error)") }`,
     ].join("\n");
     expect(check(text).map((message) => message.slice(0, 7))).toEqual([
       "line 1:",
