@@ -13,7 +13,8 @@ on a Mac every TopsetKit test on an iPhone simulator with warnings as errors
 and a build of the app. Without Xcode the last two print a skip line, so a
 change to a UI target is proven only by the iOS workflow in macOS CI. Add
 the `screenshots` label to a pull request to get light and dark screenshots
-of every screen posted on it; `Store/ScreenTour.swift` names the screens and
+of every screen posted on it;
+`Packages/TopsetKit/Sources/Store/ScreenTour.swift` names the screens and
 `scripts/xcode.sh screenshots` takes them.
 
 - `pnpm --filter @topset/ios test`: TopsetKit tests only (Swift Testing).
