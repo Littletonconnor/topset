@@ -48,6 +48,7 @@ public final class SessionOverride {
             return try WireFormat.decoder().decode([AdjustOp].self, from: changesData)
         } catch {
             modelLog.fault("An override did not decode: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "session-override.decode")
             return []
         }
     }

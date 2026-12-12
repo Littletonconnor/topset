@@ -1,0 +1,152 @@
+import APIClient
+import Foundation
+import Synchronization
+
+/// What the app tells crash reporting while it runs.
+///
+/// Issues are failures the app survives but that should never happen: a
+/// save that did not stick, a change the server refused, a record that would
+/// not decode. Each is logged where it happens, and also handed to the sink
+/// the app installs at launch, which sends it to crash reporting.
+///
+/// Notes are what the app did: a workout opened, a sync run finished, a tab
+/// shown. They become logs, and the trail of steps a crash or issue arrives
+/// with. A note's message is a fixed past-tense phrase ("workout finished"),
+/// its area is a lowercase component ("sync"), and its values go in
+/// snake_case attributes with units in the key ("rest_seconds"), so logs can
+/// be searched and counted by any of them. Nothing in a note names the
+/// lifter's training or gives its figures (no loads, reps, RPE, best values
+/// or exercise names): counts, durations and code-defined names only.
+///
+/// An issue names where it happened and what kind of error it was, never
+/// what the error said: messages can carry the lifter's data. Failures that
+/// are part of normal use, such as no network or an expired sign-in, are
+/// not issues and are dropped here. Each issue is sent once per launch, so a
+/// retry loop or a list that redraws cannot repeat it.
+public enum Diagnostics {
+    public struct Issue: Sendable, Hashable {
+        /// Where it happened, such as "sync.putSession" or "workout-log.save".
+        public let area: String
+        /// The error's type and case, such as "APIError.rejected" or "NSCocoaErrorDomain".
+        public let kind: String
+        /// An HTTP status for API errors, else the error's code.
+        public let code: Int?
+        /// For a decoding error, the path of keys to the value that failed.
+        public let detail: String?
+
+        public init(area: String, kind: String, code: Int?, detail: String? = nil) {
+            self.area = area
+            self.kind = kind
+            self.code = code
+            self.detail = detail
+        }
+    }
+
+    /// An attribute's value: a count, a duration, a flag or a name from a
+    /// fixed set, never text the lifter typed or a record's id.
+    public enum Value: Sendable, Hashable, ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral,
+        ExpressibleByBooleanLiteral
+    {
+        case int(Int)
+        case double(Double)
+        case bool(Bool)
+        case name(String)
+
+        public init(integerLiteral value: Int) { self = .int(value) }
+        public init(floatLiteral value: Double) { self = .double(value) }
+        public init(booleanLiteral value: Bool) { self = .bool(value) }
+    }
+
+    /// One thing the app did.
+    public struct Note: Sendable, Hashable {
+        /// The component that did it, such as "sync" or "workout".
+        public let area: String
+        /// A fixed phrase, such as "sync finished". Values go in `attributes`.
+        public let message: String
+        /// snake_case keys, such as `["sent": 3, "remaining": 0]`.
+        public let attributes: [String: Value]
+
+        public init(area: String, message: String, attributes: [String: Value] = [:]) {
+            self.area = area
+            self.message = message
+            self.attributes = attributes
+        }
+    }
+
+    /// Where issues and notes go.
+    public struct Sink: Sendable {
+        public var issue: @Sendable (Issue) -> Void
+        public var note: @Sendable (Note) -> Void
+
+        public init(issue: @escaping @Sendable (Issue) -> Void, note: @escaping @Sendable (Note) -> Void) {
+            self.issue = issue
+            self.note = note
+        }
+    }
+
+    private struct State {
+        var sink: Sink?
+        var sent: Set<Issue> = []
+    }
+
+    private static let state = Mutex(State())
+
+    /// Sends every later issue and note to `sink`; nil stops reporting.
+    public static func install(_ sink: Sink?) {
+        state.withLock { $0 = State(sink: sink) }
+    }
+
+    /// Hands `error` to the sink, unless it is part of normal use or was already sent.
+    public static func report(_ error: any Error, area: String) {
+        guard let issue = issue(for: error, area: area) else { return }
+        let sink = state.withLock { state in state.sent.insert(issue).inserted ? state.sink : nil }
+        sink?.issue(issue)
+    }
+
+    /// Records that something happened. `message` and `area` are string
+    /// literals, so neither can carry the lifter's data; counts and names go
+    /// in `attributes`.
+    public static func note(
+        _ message: StaticString, area: StaticString, _ attributes: [String: Value] = [:]
+    ) {
+        let note = Note(area: "\(area)", message: "\(message)", attributes: attributes)
+        state.withLock { $0.sink }?.note(note)
+    }
+
+    /// The issue `error` becomes, or nil when it is expected.
+    public static func issue(for error: any Error, area: String) -> Issue? {
+        switch error {
+        case is CancellationError, is URLError:
+            return nil
+        case let error as APIError:
+            switch error {
+            case .unauthorized, .unavailable(status: nil): return nil
+            case .unavailable(let status?): return Issue(area: area, kind: "APIError.unavailable", code: status)
+            case .rejected(let status, _): return Issue(area: area, kind: "APIError.rejected", code: status)
+            case .notHTTP: return Issue(area: area, kind: "APIError.notHTTP", code: nil)
+            }
+        case let error as AuthError:
+            return error == .failed ? Issue(area: area, kind: "AuthError.failed", code: nil) : nil
+        case let error as DecodingError:
+            return Issue(area: area, kind: "DecodingError", code: nil, detail: path(of: error))
+        default:
+            let error = error as NSError
+            return Issue(area: area, kind: error.domain, code: error.code)
+        }
+    }
+
+    /// The coding keys to the value that failed, which name fields, never their contents.
+    private static func path(of error: DecodingError) -> String? {
+        let context: DecodingError.Context? =
+            switch error {
+            case .typeMismatch(_, let context), .valueNotFound(_, let context), .keyNotFound(_, let context),
+                .dataCorrupted(let context):
+                context
+            @unknown default: nil
+            }
+        guard let context else { return nil }
+        var keys = context.codingPath.map { $0.intValue.map { "[\($0)]" } ?? $0.stringValue }
+        if case .keyNotFound(let key, _) = error { keys.append(key.stringValue) }
+        return keys.isEmpty ? nil : keys.joined(separator: ".")
+    }
+}

@@ -193,6 +193,7 @@ public struct Profile {
             try context.save()
         } catch {
             WorkoutLog.log.error("Could not save the profile: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "profile.save")
         }
     }
 }

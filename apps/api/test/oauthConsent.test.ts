@@ -49,6 +49,17 @@ describe("what the consent page shows", () => {
     expect(row?.client).toBe("other");
   });
 
+  it("names Cursor by its new name, Grok Build, when it returns to cursor.com", async () => {
+    const started = server.consent.start("Cursor", "https://www.cursor.com/agents/mcp/oauth/callback");
+    const response = await fetch(`${server.served.url}/oauth/consent/${started.id}`, {
+      headers: bearer(await server.lifterToken()),
+    });
+    expect(ConsentDetails.parse(await response.json())).toMatchObject({
+      client_name: "Grok Build",
+      client_verified: true,
+    });
+  });
+
   it("asks a lifter with no profile yet to set up the app first, and grants nothing", async () => {
     const started = server.consent.start("ChatGPT");
     const token = await server.issuer.sign({ sub: randomUUID() });

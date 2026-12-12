@@ -26,6 +26,9 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 
 - [x] 🤖 Start Sentry first at launch in release builds, with nothing about
       the lifter; upload debug symbols from the TestFlight workflow.
+- [x] 🤖 Report runtime issues too: failures the app survives (saves,
+      sync refusals, decoding), a trail of screens and sync runs, launch and
+      frame tracing, and hangs from one second.
 - [x] 🙋 Create the Sentry account and iOS project (free Developer plan), and
       add an organization token as the `SENTRY_AUTH_TOKEN` Actions secret.
 - [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
@@ -132,7 +135,9 @@ Prove sign-in works from real AI clients before building every tool.
 - [x] 🤖 Every read tool behind it, served from `mcp.gettopset.app` rather
       than a tunnel.
 - [x] 🙋 Add it as a custom connector in Claude and sign in.
-- [ ] 🙋 Do the same in ChatGPT.
+- [ ] 🙋 Do the same in ChatGPT, on chatgpt.com on a computer: Plugins › + ›
+      Add custom MCP server, with OAuth. On Pro, ChatGPT gets read tools only;
+      check which tools it lists.
 - [ ] 🤖 If ChatGPT fails, switch to WorkOS AuthKit and write a new RFC that
       replaces part 5 of RFC 0010. Claude signed in with Supabase Auth.
 
@@ -260,7 +265,7 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 
 ### More AI clients
 
-- [ ] 🤖 Gemini and Cursor setup steps, served from the API.
+- [ ] 🤖 Gemini and Grok Build (formerly Cursor) setup steps, served from the API.
 
 ### Opening to other people
 

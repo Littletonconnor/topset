@@ -42,6 +42,7 @@ public struct KeychainVault: SessionVault {
         let status = SecItemAdd(item as CFDictionary, nil)
         if status != errSecSuccess {
             Self.log.error("Could not keep the session: \(status, privacy: .public)")
+            Diagnostics.report(NSError(domain: NSOSStatusErrorDomain, code: Int(status)), area: "keychain.save")
         }
     }
 
