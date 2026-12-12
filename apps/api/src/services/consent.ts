@@ -56,7 +56,12 @@ const KNOWN: readonly { readonly origins: readonly string[]; readonly client: Cl
   { origins: ["https://claude.ai", "https://claude.com"], client: "claude", name: "Claude" },
   { origins: ["https://chatgpt.com", "https://chat.openai.com"], client: "chatgpt", name: "ChatGPT" },
   { origins: ["https://gemini.google.com"], client: "gemini", name: "Gemini" },
-  { origins: ["cursor://anysphere.cursor-retrieval"], client: "cursor", name: "Cursor" },
+  // Cursor is now Grok Build: its web agents return to cursor.com, older desktop builds to a cursor:// link.
+  {
+    origins: ["https://www.cursor.com", "https://cursor.com", "cursor://anysphere.cursor-retrieval"],
+    client: "cursor",
+    name: "Grok Build",
+  },
 ];
 
 function originOf(uri: string): string | null {
