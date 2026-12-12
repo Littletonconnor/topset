@@ -2,8 +2,8 @@ import Foundation
 
 /// A frozen version of a program's plan as it travels between the phone and
 /// the API: `ProgramVersionUpload` in packages/schema/src/programSync.ts. The
-/// server's full `ProgramVersion` decodes into it too; its row fields are
-/// ignored.
+/// server's full `ProgramVersion` decodes into it too; of its row fields only
+/// `created_by` is read, and nothing of it is sent back.
 public struct ProgramVersionRecord: Hashable, Sendable {
     public var id: VersionID
     /// 1, 2, 3 …
@@ -19,6 +19,8 @@ public struct ProgramVersionRecord: Hashable, Sendable {
     public var editedByUser: Bool
     public var days: [ProgramDay]
     public var createdAt: Date
+    /// Who made the content, from the server: the AI behind an accepted draft. nil in an upload.
+    public var createdBy: Actor?
 
     public init(
         id: VersionID,
@@ -29,7 +31,8 @@ public struct ProgramVersionRecord: Hashable, Sendable {
         reason: String?,
         proposalID: ProposalID?,
         editedByUser: Bool,
-        createdAt: Date
+        createdAt: Date,
+        createdBy: Actor? = nil
     ) {
         self.id = id
         self.number = number
@@ -43,6 +46,7 @@ public struct ProgramVersionRecord: Hashable, Sendable {
         self.editedByUser = editedByUser
         days = plan.days
         self.createdAt = createdAt
+        self.createdBy = createdBy
     }
 
     /// The plan it holds, under a program's name and goal.
@@ -61,6 +65,7 @@ extension ProgramVersionRecord: Codable {
         case proposalID = "proposal_id"
         case editedByUser = "edited_by_user"
         case createdAt = "created_at"
+        case createdBy = "created_by"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -77,6 +82,7 @@ extension ProgramVersionRecord: Codable {
         editedByUser = try container.decode(Bool.self, forKey: .editedByUser)
         days = try container.decode([ProgramDay].self, forKey: .days)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
+        createdBy = try container.decodeIfPresent(Actor.self, forKey: .createdBy)
     }
 
     /// Every nullable field is written, as null when empty: the schema requires the key.

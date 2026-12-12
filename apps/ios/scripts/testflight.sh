@@ -9,6 +9,9 @@
 #   ASC_ISSUER_ID      the Issuer ID shown above the Team Keys table
 #   ASC_KEY_PATH       path to the key's .p8 file
 #
+# MARKETING_VERSION, when set, replaces the project's version (a release tag
+# sets it).
+#
 # And, to make crash reports readable, SENTRY_AUTH_TOKEN: a Sentry
 # organization token. With it, the archive's debug symbols (dSYMs) go to
 # Sentry, which turns the addresses in a crash's stack trace into function
@@ -51,6 +54,7 @@ xcodebuild archive -quiet \
   -archivePath "$archive" -derivedDataPath "$out/DerivedData" \
   DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
   CURRENT_PROJECT_VERSION="$build_number" \
+  ${MARKETING_VERSION:+MARKETING_VERSION="$MARKETING_VERSION"} \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
 # Export reads each bundle's identity from its existing signature. An ad hoc

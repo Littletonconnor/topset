@@ -1,7 +1,8 @@
 // The route and tool sweep: every endpoint and every MCP
 // tool, called over real HTTP against seeded Postgres. Each must answer in its
 // contract's shape, log no errors, refuse a caller without a token, and stay
-// within its latency budget in perf-budgets.json at p95.
+// within its latency budget in perf-budgets.json at p95. Each tool must also be
+// hidden from, and refused to, a connection that lacks its scope.
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -10,13 +11,17 @@ import { routeKey } from "@topset/schema/route.ts";
 import { ROUTES } from "@topset/schema/routes.ts";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod";
+import { ConnectionID } from "@topset/schema/ids.ts";
+import { Scope } from "@topset/schema/audit.ts";
+import { ToolError } from "@topset/schema/mcp/envelope.ts";
 import type { Level } from "../src/log.ts";
 import { devToken } from "../src/services/auth.ts";
-import { userCaller } from "../src/services/caller.ts";
+import { aiCaller, userCaller } from "../src/services/caller.ts";
 import { listSessions } from "../src/services/sessions.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { createTestDatabase } from "./database.ts";
+import { mcpAs } from "./mcpClient.ts";
 import type { TestDatabase } from "./database.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
@@ -163,4 +168,24 @@ test.each(Object.entries(TOOL_CASES))("MCP tool %s answers in its output schema,
     return ms;
   });
   expect(p95(durations)).toBeLessThanOrEqual(limitOf(contract.readOnly ? "mcp_read" : "mcp_write"));
+});
+
+// The scope is checked before the input, so the call needs no arguments.
+const scoped = Object.keys(TOOL_CASES).flatMap((name) => {
+  const scope = TOOLS.find((candidate) => candidate.name === name)?.scope;
+  return scope === undefined || scope === "original" ? [] : [{ name, scope }];
+});
+test.each(scoped)("MCP tool $name is hidden and refused without $scope", async ({ name, scope }) => {
+  const caller = aiCaller(athlete.id, {
+    connectionId: ConnectionID.parse("con_01JQ0000000000000000000099"),
+    name: "Sweep without a scope",
+    autoAccept: "off",
+    saveReports: true,
+    scopes: Scope.options.filter((candidate) => candidate !== scope),
+  });
+  const client = mcpAs(ctx.deps, caller);
+  expect((await client.listTools()).map((listed) => listed.name)).not.toContain(name);
+  const result = await client.call(name);
+  expect(result.isError).toBe(true);
+  expect(ToolError.parse(JSON.parse(result.content[0]?.text ?? "null")).error.code).toBe("scope_missing");
 });

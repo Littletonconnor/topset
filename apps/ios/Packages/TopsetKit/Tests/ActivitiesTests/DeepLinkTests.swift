@@ -13,8 +13,19 @@ struct DeepLinkTests {
         }
     }
 
+    @Test func readsTheAppLinksAChatHandsOut() throws {
+        let open = "https://mcp.gettopset.app/open"
+        let proposal = try #require(URL(string: "\(open)/proposals/prp_01M9M8WRD0095EP8N987ANRJAA"))
+        #expect(DeepLink(url: proposal) == .proposal("prp_01M9M8WRD0095EP8N987ANRJAA"))
+        let report = try #require(URL(string: "\(open)/reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H"))
+        #expect(DeepLink(url: report) == .reports)
+    }
+
     @Test func refusesOtherURLs() throws {
-        let urls = ["https://gettopset.app/workout", "topset://settings", "topset://exercise", "topset://exercise/"]
+        let urls = [
+            "https://gettopset.app/workout", "https://mcp.gettopset.app/v1", "https://example.com/open/reports",
+            "https://mcp.gettopset.app/open/proposals", "topset://settings", "topset://exercise", "topset://exercise/",
+        ]
         for text in urls {
             let url = try #require(URL(string: text))
             #expect(DeepLink(url: url) == nil, "\(text)")

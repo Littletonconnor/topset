@@ -27,6 +27,28 @@ afterAll(async () => {
   await database.drop();
 });
 
+describe("app links", () => {
+  it("lets the iPhone app claim /open/* links", async () => {
+    const response = await fetch(`${served.url}/.well-known/apple-app-site-association`);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(await response.json()).toEqual({
+      applinks: { details: [{ appIDs: ["ZB22VWXUUQ.app.topset.Topset"], components: [{ "/": "/open/*" }] }] },
+    });
+  });
+
+  it("shows a page with a button into the app where the app has not claimed the link", async () => {
+    const response = await fetch(`${served.url}/open/proposals/prp_01M9M8WRD0095EP8N987ANRJAA`);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('href="topset://proposals/prp_01M9M8WRD0095EP8N987ANRJAA"');
+  });
+
+  it("answers 404 for anything else under /open", async () => {
+    const bad = ["/open/settings/prp_01M9M8WRD0095EP8N987ANRJAA", "/open/reports/%22%3E%3Cscript%3E"];
+    const statuses = await Promise.all(bad.map(async (path) => (await fetch(`${served.url}${path}`)).status));
+    expect(statuses).toEqual([404, 404]);
+  });
+});
+
 describe("sign-in and health", () => {
   it("answers the health check when the database is up", async () => {
     const response = await fetch(`${served.url}/healthz`);

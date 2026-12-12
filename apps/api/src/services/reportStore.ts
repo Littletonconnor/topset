@@ -17,6 +17,7 @@ import { newId } from "./ids.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
 import type { ActiveProgram } from "./programs.ts";
+import { openLink } from "./openLink.ts";
 import { NOTE_KIND } from "./reportList.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -31,7 +32,7 @@ export interface ReportToStore {
   readonly athleteName: string;
 }
 
-export const reportLink = (id: ReportID): string => `topset://reports/${id}`;
+export const reportLink = (id: ReportID): string => openLink("reports", id);
 
 function titleOf(report: ReportToStore): string {
   const { program, span, input } = report;

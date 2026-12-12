@@ -1,8 +1,11 @@
 name: CI
 
 # Runs `pnpm verify`, the repository's definition of done, on every pull
-# request and on every push to main. Linux only: the iOS package's verify
-# skips itself without Xcode, and the macOS job comes later (TODO.md).
+# request and on every push to main, as two jobs side by side: the TypeScript
+# packages against Postgres, and the Swift checks that run on Linux (format,
+# SwiftLint, the generated Swift API files and the Linux-safe targets' tests)
+# in the `swift` Docker image. Together they run every step of `pnpm verify`;
+# the iOS app itself builds in the macOS workflow (ios.yml).
 
 on:
   pull_request:
@@ -59,13 +62,6 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-
 
-      # The Swift API generator, built once per pin. pnpm gen:check runs it to
-      # check the generated Swift API files against openapi.json.
-      - uses: actions/cache@v6
-        with:
-          path: scripts/openapi/.build
-          key: openapi-generator-${{ runner.os }}-${{ hashFiles('scripts/openapi/Package.resolved', '.swift-version') }}
-
       - run: pnpm install --frozen-lockfile
 
       # Proves a fresh database migrates and seeds (RFC 0012, goal 3).
@@ -74,8 +70,48 @@ jobs:
       # check:repo compares perf-budgets.json with main's, so a budget only rises with a new reason (RFC 0008).
       - run: git fetch --depth=1 origin main:refs/remotes/origin/main
 
-      # One package at a time, so the speed budgets in the tests measure the code, not the other packages'
-      # tests running beside them on the same runner.
-      - run: pnpm verify
+      # `pnpm verify` without its Swift parts, which the swift job runs. One package at a time, so the
+      # speed budgets in the tests measure the code, not the other packages' tests beside them.
+      - run: pnpm exec oxfmt --check
+      - run: pnpm check:repo
+      - run: pnpm exec turbo run verify --filter='!@topset/ios'
         env:
           TURBO_CONCURRENCY: "1"
+      - run: pnpm check:tests
+
+  swift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The swift image, pulled while the Postgres job starts, so its pull is off the critical path.
+      - run: docker pull "swift:$(tr -d '[:space:]' < .swift-version)"
+
+      # The Swift API generator, built once per pin. gen:check runs it to
+      # check the generated Swift API files against openapi.json.
+      - uses: actions/cache@v6
+        with:
+          path: scripts/openapi/.build
+          key: openapi-generator-${{ runner.os }}-${{ hashFiles('scripts/openapi/Package.resolved', '.swift-version') }}
+
+      # scripts/linux.sh's build folder, so unchanged targets and their dependencies are not compiled again.
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/build/linux/.build
+          key: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/Packages/TopsetKit/Package.swift') }}-${{ github.sha }}
+          restore-keys: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/Packages/TopsetKit/Package.swift') }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: node scripts/swift.ts format:check
+
+      # SwiftLint, the generated Swift API files, and the Linux-safe targets' tests; the Xcode steps skip on Linux.
+      - run: pnpm --filter @topset/ios verify

@@ -59,6 +59,19 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     signedIn: false,
     make: (ctx) => new Request(`${ctx.url}/healthz`),
   },
+  "GET /.well-known/apple-app-site-association": {
+    budget: "mcp_read",
+    status: 200,
+    output: z.object({ applinks: z.object({ details: z.array(z.object({ appIDs: z.array(z.string()) })) }) }),
+    signedIn: false,
+    make: (ctx) => new Request(`${ctx.url}/.well-known/apple-app-site-association`),
+  },
+  "GET /open/:kind/:id": {
+    budget: "mcp_read",
+    status: 200,
+    signedIn: false,
+    make: (ctx) => new Request(`${ctx.url}/open/reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H`),
+  },
   "ALL /v1": {
     budget: "mcp_read",
     status: 200,

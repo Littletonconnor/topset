@@ -1,8 +1,10 @@
 // The HTTP app: request logs, the health check, and everything under /v1
 // behind sign-in. The MCP endpoint is /v1 itself (mcp.gettopset.app/v1). With
 // Supabase sign-in, also the OAuth metadata and consent page AI apps use.
+// App links (/open/*) and the file that lets the iPhone app claim them.
 import { Hono } from "hono";
 import { databaseIsUp } from "../services/health.ts";
+import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
@@ -32,6 +34,8 @@ export function createHttpApp(options: HttpOptions) {
   app.get("/healthz", async (c) =>
     (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),
   );
+
+  app.route("/", appLinkRoutes());
 
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));

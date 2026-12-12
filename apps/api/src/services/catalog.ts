@@ -40,8 +40,14 @@ const words = (text: string): string[] =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 
+/** The fields search reads, which catalog rows and the lifter's own exercises share. */
+export type Searchable = Pick<
+  CatalogRow,
+  "name" | "aliases" | "movement_pattern" | "equipment" | "primary_muscles" | "secondary_muscles"
+>;
+
 /** 0: exact name or alias; 1: every query word starts a word of the name; 2: of an alias; null: no match. */
-function matchRank(row: CatalogRow, query: string): number | null {
+function matchRank(row: Searchable, query: string): number | null {
   const wanted = words(query);
   const exact = wanted.join(" ");
   const names = [row.name, ...row.aliases].map((name) => words(name));
@@ -55,7 +61,7 @@ function matchRank(row: CatalogRow, query: string): number | null {
   return names.slice(1).some(covers) ? 2 : null;
 }
 
-function passesFilters(row: CatalogRow, filters: CatalogFilters): boolean {
+function passesFilters(row: Searchable, filters: CatalogFilters): boolean {
   if (filters.movementPattern !== undefined && row.movement_pattern !== filters.movementPattern) {
     return false;
   }
@@ -66,10 +72,15 @@ function passesFilters(row: CatalogRow, filters: CatalogFilters): boolean {
   return muscle === undefined || row.primary_muscles.includes(muscle) || row.secondary_muscles.includes(muscle);
 }
 
-/** Matching rows, best match first, then by name. */
+/** Matching catalog rows, best match first, then by name. */
 export function searchCatalog(filters: CatalogFilters): CatalogRow[] {
-  const ranked: { row: CatalogRow; rank: number }[] = [];
-  for (const row of catalog().rows) {
+  return searchRows(catalog().rows, filters);
+}
+
+/** Matching rows of any list, such as the lifter's own exercises, best match first, then by name. */
+export function searchRows<Row extends Searchable>(rows: readonly Row[], filters: CatalogFilters): Row[] {
+  const ranked: { row: Row; rank: number }[] = [];
+  for (const row of rows) {
     if (!passesFilters(row, filters)) {
       continue;
     }
@@ -97,7 +108,7 @@ export function suggestExercises(id: string, limit = 5): CatalogRow[] {
 }
 
 /** Whether a gym with this equipment can do the exercise: it has every implement listed. */
-export function gymCanLoad(row: CatalogRow, equipment: readonly Equipment[]): boolean {
+export function gymCanLoad(row: Pick<CatalogRow, "equipment">, equipment: readonly Equipment[]): boolean {
   return row.equipment.every((item) => item === "bodyweight" || equipment.includes(item));
 }
 
