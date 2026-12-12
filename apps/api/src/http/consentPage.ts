@@ -30,14 +30,14 @@ input[type=email],input[inputmode=numeric]{width:100%;font:inherit;padding:14px 
 button{width:100%;min-height:50px;font:inherit;font-weight:600;border:0;border-radius:14px;cursor:pointer;margin:0 0 10px}
 .go{background:var(--accent);color:var(--on)}.quiet{background:transparent;color:var(--ink2)}.err{color:var(--alert)}[hidden]{display:none!important}
 .marks{display:flex;align-items:center;gap:10px;margin:0 0 24px}.mark{width:56px;height:56px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
-.mark svg{width:58%;height:58%}.mark.stack svg{width:100%;height:100%}.mark.stack{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.mark.light{box-shadow:inset 0 0 0 1px var(--line)}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:2px;background:var(--ink2);opacity:.5}`;
+.mark svg{width:100%;height:100%}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:2px;background:var(--ink2);opacity:.5}`;
 
-/** One mark as a tile. The SVG strings are Topset's own constants, never request data. */
-function markHtml(mark: BrandMark, extra = ""): string {
-  return `<span class="mark${mark.light ? " light" : ""}${extra}" style="background:${mark.tile}">${mark.svg}</span>`;
+/** One mark as a tile, from Topset's own constants, never request data. */
+function markHtml(mark: BrandMark): string {
+  return `<span class="mark" style="background:${mark.tile};box-shadow:inset 0 0 0 1px ${mark.edge}">${mark.inner}</span>`;
 }
 
-const STACK = markHtml(brandMarks.stack, " stack");
+const STACK = markHtml(brandMarks.stack);
 
 /** The recognised apps' tiles, by the name the consent service gives a verified client. */
 const AI_MARKS = Object.fromEntries(

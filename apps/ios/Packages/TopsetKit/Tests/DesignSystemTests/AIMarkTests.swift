@@ -1,5 +1,4 @@
 import Testing
-import UIKit
 
 @testable import DesignSystem
 
@@ -15,11 +14,8 @@ struct AIMarkTests {
         #expect(AIMark.Brand(rawValue: "someone-else") == nil)
     }
 
-    @Test("every recognised app's logo is in the bundle")
-    func assets() {
-        for brand in AIMark.Brand.allCases {
-            guard let asset = brand.asset else { continue }
-            #expect(UIImage(named: asset, in: .module, with: nil) != nil, "missing \(asset)")
-        }
+    @Test("each app's initials match the design")
+    func letters() {
+        #expect(AIMark.Brand.allCases.map(\.letters) == ["C", "GPT", "G", "GB", "•"])
     }
 }
