@@ -100,6 +100,17 @@ test("the record round-trips through the clone's git directory", () => {
   expect(git(dir, "status", "--porcelain")).toBe("");
 });
 
+test("the record also works in a linked worktree, whose git directory is elsewhere", () => {
+  const dir = repo();
+  const worktree = mkdtempSync(join(tmpdir(), "topset-worktree-"));
+  dirs.push(worktree);
+  git(dir, "worktree", "add", "--quiet", "--detach", join(worktree, "tree"));
+  const linked = join(worktree, "tree");
+  expect(readRecord(linked)).toBeNull();
+  writeRecord(linked, "tree2");
+  expect(readRecord(linked)).toBe("tree2");
+});
+
 test("the hook end to end: a push is refused until the pushed content passed", () => {
   const dir = repo();
   const remote = mkdtempSync(join(tmpdir(), "topset-remote-"));

@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { Problem } from "./problem.ts";
 
 /** Where in the clone's git directory the record lives; git never commits or pushes it. */
@@ -51,7 +51,8 @@ export function changedFiles(cwd: string, before: string, after: string): string
 }
 
 function recordFile(cwd: string): string {
-  return join(cwd, git(cwd, ["rev-parse", "--git-path", RECORD_PATH]));
+  // Relative in the main checkout, absolute in a linked worktree.
+  return resolve(cwd, git(cwd, ["rev-parse", "--git-path", RECORD_PATH]));
 }
 
 export function writeRecord(cwd: string, tree: string): void {
