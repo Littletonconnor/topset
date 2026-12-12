@@ -70,25 +70,6 @@ The API runs on Railway; the database stays on Supabase. See
 - [ ] 🤖 Deploy on every merge to `main`, with Wait for CI on.
 - [ ] 🤖 Check the Railway-provided address answers the health check.
 
-### Domain on Cloudflare
-
-The MCP address is `mcp.gettopset.app/v1`. Cloudflare Registrar sells domains at
-cost with no markup, and its DNS works well with Railway.
-
-- [x] 🙋 Create a Cloudflare account.
-- [x] 🙋 Buy `gettopset.app` in Cloudflare › Domain Registration (`topset.app`
-      was taken).
-- [ ] 🙋 In Railway, open the API service › Settings › Networking › Custom
-      Domain, enter `mcp.gettopset.app`, and keep the CNAME target and TXT record
-      it shows.
-- [ ] 🙋 In Cloudflare › DNS, add the CNAME `mcp` pointing at the Railway
-      target (proxied), and the TXT record Railway gave you.
-- [x] 🙋 In Cloudflare › SSL/TLS › Overview, set the mode to **Full** (not
-      Full (strict)).
-- [ ] 🤖 Check `https://mcp.gettopset.app/v1` answers once Railway shows the
-      domain as verified. If MCP streaming or sign-in misbehaves through the
-      proxy, set the record to DNS only.
-
 ### MCP write tools
 
 - [x] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
@@ -263,6 +244,23 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### Domain on Cloudflare
+
+`topset.app` was taken, so the domain is `gettopset.app` and the MCP address
+is `mcp.gettopset.app/v1`.
+
+- [x] 🙋 Create a Cloudflare account.
+- [x] 🙋 Buy `gettopset.app` in Cloudflare › Domain Registration.
+- [x] 🙋 In Railway, add the custom domain `mcp.gettopset.app` (port 8080) to
+      the API service.
+- [x] 🙋 In Cloudflare › DNS, add the CNAME `mcp` pointing at the Railway
+      target (proxied), and the TXT record `_railway-verify.mcp`.
+- [x] 🙋 In Cloudflare › SSL/TLS › Overview, set the mode to **Full** (not
+      Full (strict)).
+- [x] 🤖 Check `https://mcp.gettopset.app/healthz` answers once Railway shows
+      the domain as verified. If MCP streaming or sign-in misbehaves through
+      the proxy, set the record to DNS only.
 
 ### Export
 
