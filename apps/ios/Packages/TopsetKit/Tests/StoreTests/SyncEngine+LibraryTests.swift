@@ -45,6 +45,9 @@ struct SyncEngineProgramMergeTests {
         for version in try container.mainContext.fetch(FetchDescriptor<ProgramVersion>()) {
             version.sentAt = .now
         }
+        for entry in try container.mainContext.fetch(FetchDescriptor<ChangeEntry>()) {
+            entry.sentAt = .now
+        }
         try container.mainContext.delete(model: OutboxEntry.self)
         try container.mainContext.save()
     }
@@ -74,6 +77,19 @@ struct SyncEngineProgramMergeTests {
     @Test("a program the server hasn't stored yet stays")
     func unsentStays() async throws {
         let program = book.start(ProgramBookTests.plan, startOn: ProgramBookTests.thisMonday)
+
+        await SyncEngine(modelContainer: container).mergePrograms([], at: .now)
+
+        #expect(programIDs == [program.id])
+    }
+
+    @Test("a program with a change-log line the server hasn't heard stays")
+    func unsentChangeStays() async throws {
+        let program = book.start(ProgramBookTests.plan, startOn: ProgramBookTests.thisMonday)
+        try markAllSent()
+        book.end(program)
+        try container.mainContext.delete(model: OutboxEntry.self)
+        try container.mainContext.save()
 
         await SyncEngine(modelContainer: container).mergePrograms([], at: .now)
 

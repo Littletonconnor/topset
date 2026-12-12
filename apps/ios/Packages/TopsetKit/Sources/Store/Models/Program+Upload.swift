@@ -31,10 +31,10 @@ extension Program {
             || log.contains { $0.programID == id && $0.sentAt == nil && $0.uploadAction(in: log) != nil }
     }
 
-    /// True when the server has stored every version and override, so a
-    /// server list without the program means it was deleted there.
-    var isAllSent: Bool {
-        !versions.isEmpty && versions.allSatisfy { $0.sentAt != nil } && overrides.allSatisfy { $0.sentAt != nil }
+    /// True when the server has stored every version, override and change-log
+    /// line, so a server list without the program means it was deleted there.
+    func isAllSent(changes log: [ChangeEntry]) -> Bool {
+        !versions.isEmpty && !hasUnsent(changes: log)
     }
 
     /// Marks what an upload carried as stored on the server.

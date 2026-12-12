@@ -40,7 +40,10 @@ extension SyncEngine {
         let uploading = pendingRecordIDs(.putProgram)
         let listed = Set(records.map(\.program.id.rawValue))
         var local = (try? modelContext.fetch(FetchDescriptor<Program>())) ?? []
-        let gone = local.filter { !listed.contains($0.id) && !uploading.contains($0.id) && $0.isAllSent }
+        let log = (try? modelContext.fetch(FetchDescriptor<ChangeEntry>())) ?? []
+        let gone = local.filter {
+            !listed.contains($0.id) && !uploading.contains($0.id) && $0.isAllSent(changes: log)
+        }
         for program in gone {
             modelContext.delete(program)
         }
