@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import WidgetKit
 
 /// The volt "Start" or "Resume" capsule on Next workout. The whole widget is
 /// the tap target and opens the app; the capsule says what the tap does.

@@ -1,6 +1,7 @@
 import Activities
 import DesignSystem
 import SwiftUI
+import WidgetKit
 
 /// The week as seven dots: a volt check for a day trained, a ring for a day
 /// the program plans, a faint dot for a day off. Today's dot is ringed in ink.

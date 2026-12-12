@@ -1,6 +1,7 @@
 import Activities
 import DesignSystem
 import SwiftUI
+import WidgetKit
 
 /// Next workout, small: what the day holds in three lines and one figure.
 struct TodaySmall: View {
