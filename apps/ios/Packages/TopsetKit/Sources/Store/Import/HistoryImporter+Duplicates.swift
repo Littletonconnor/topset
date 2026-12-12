@@ -4,21 +4,21 @@ import Training
 
 extension HistoryImporter {
     /// A workout already on the phone, reduced to what duplicates compare.
-    struct Existing {
+    struct Existing: Sendable {
         var start: Date
         var localDate: String
         var sets: [WorkingSet]
     }
 
     /// One working set: which exercise, how heavy, how many.
-    struct WorkingSet: Equatable {
+    struct WorkingSet: Equatable, Sendable {
         var exerciseID: String
         var loadLb: Double?
         var reps: Int
     }
 
     /// The share of working sets that must agree for two workouts on one day to be the same.
-    static let sameShare = 0.8
+    nonisolated static let sameShare = 0.8
 
     func existingWorkouts() -> [Existing] {
         let workouts = (try? context.fetch(FetchDescriptor<Workout>())) ?? []
@@ -35,7 +35,7 @@ extension HistoryImporter {
     /// The same workout when it starts in the same minute, or falls on the
     /// same local day with at least 80% of working sets the same. Works across
     /// apps and for files with no start time.
-    static func isDuplicate(_ workout: HistoryFile.Workout, of existing: Existing, plan: Plan) -> Bool {
+    nonisolated static func isDuplicate(_ workout: HistoryFile.Workout, of existing: Existing, plan: Plan) -> Bool {
         if minute(workout.startedAt) == minute(existing.start) { return true }
         guard LocalDate.string(for: workout.startedAt, calendar: .current) == existing.localDate else { return false }
         let imported = workout.exercises.flatMap { item in
@@ -58,7 +58,7 @@ extension HistoryImporter {
     }
 
     /// Same exercise, exact reps, and loads within 1 lb or 1%, whichever is larger.
-    static func same(_ imported: WorkingSet, _ existing: WorkingSet) -> Bool {
+    nonisolated static func same(_ imported: WorkingSet, _ existing: WorkingSet) -> Bool {
         guard imported.exerciseID == existing.exerciseID, imported.reps == existing.reps else { return false }
         switch (imported.loadLb, existing.loadLb) {
         case (nil, nil): return true

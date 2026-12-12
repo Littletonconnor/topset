@@ -4,7 +4,7 @@ import Training
 
 extension HistoryImporter {
     /// Where one imported name goes.
-    enum NameChoice: Equatable {
+    enum NameChoice: Equatable, Sendable {
         /// A known exercise, matched for sure or answered by the lifter.
         case exercise(CatalogExercise)
         /// A likely exercise to confirm; imported as the guess if left alone.
@@ -13,8 +13,25 @@ extension HistoryImporter {
         case own
     }
 
+    /// What planning reads from the database, taken on the main actor in one
+    /// go so the matching and comparing can run off it.
+    public struct Snapshot: Sendable {
+        let known: [CatalogExercise]
+        let existing: [Existing]
+        /// The lifter's saved answers, per app.
+        let saved: [HistoryFile.Source: [String: String]]
+    }
+
+    /// The database's part of planning an import.
+    public func snapshot() -> Snapshot {
+        let saved = HistoryFile.Source.allCases.map { ($0, ImportAnswers(source: $0, defaults: defaults).all) }
+        return Snapshot(
+            known: knownExercises, existing: existingWorkouts(),
+            saved: Dictionary(saved, uniquingKeysWith: { first, _ in first }))
+    }
+
     /// What an import will write, worked out before anything is.
-    struct Plan {
+    struct Plan: Sendable {
         /// The workouts to add, with loads as Topset stores them.
         var fresh: [HistoryFile.Workout]
         /// Workouts left out because the phone already has them.
@@ -36,10 +53,11 @@ extension HistoryImporter {
 
     /// Resolves names (the lifter's answers this time, then saved ones, then
     /// the matcher), halves two-dumbbell loads, and drops duplicates.
-    func makePlan(_ file: HistoryFile, resolutions: [String: String]) -> Plan {
-        let known = knownExercises
+    /// Pure, so it runs off the main actor.
+    nonisolated static func makePlan(_ file: HistoryFile, resolutions: [String: String], snapshot: Snapshot) -> Plan {
+        let known = snapshot.known
         let byID = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let saved = ImportAnswers(source: file.source, defaults: defaults).all
+        let saved = snapshot.saved[file.source] ?? [:]
         let given = Dictionary(
             resolutions.map { (ExerciseMatch.normalized($0.key), $0.value) }, uniquingKeysWith: { _, last in last })
         let match = ExerciseMatch(known)
@@ -62,9 +80,8 @@ extension HistoryImporter {
         }
         var plan = Plan(fresh: [], duplicates: 0, names: names)
         let workouts = file.source == .macroFactor ? file.workouts.map { Self.halved($0, plan: plan) } : file.workouts
-        let existing = existingWorkouts()
         for workout in workouts {
-            if existing.contains(where: { Self.isDuplicate(workout, of: $0, plan: plan) }) {
+            if snapshot.existing.contains(where: { Self.isDuplicate(workout, of: $0, plan: plan) }) {
                 plan.duplicates += 1
             } else {
                 plan.fresh.append(workout)
@@ -74,7 +91,7 @@ extension HistoryImporter {
     }
 
     /// MacroFactor logs both dumbbells together; Topset logs one dumbbell's weight.
-    static func halved(_ workout: HistoryFile.Workout, plan: Plan) -> HistoryFile.Workout {
+    nonisolated static func halved(_ workout: HistoryFile.Workout, plan: Plan) -> HistoryFile.Workout {
         var out = workout
         for index in out.exercises.indices {
             guard let exercise = plan.exercise(for: out.exercises[index]),

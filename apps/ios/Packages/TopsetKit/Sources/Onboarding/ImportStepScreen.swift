@@ -90,8 +90,9 @@ struct ImportStepScreen: View {
 public struct ImportHistoryFlow: View {
     private let file: URL?
     @Environment(\.dismiss) private var dismiss
-    /// The shared file, read once when the sheet opens.
+    /// The shared file, read once off the main thread when the sheet opens.
     @State private var shared: ImportChoice?
+    @State private var openFailed = false
 
     /// `file` is an export shared to Topset; nil starts at Bring your history.
     public init(file: URL? = nil) {
@@ -100,22 +101,32 @@ public struct ImportHistoryFlow: View {
 
     public var body: some View {
         NavigationStack {
-            if file == nil {
-                ImportStepScreen(secondary: "Cancel") { dismiss() }
-            } else if let shared {
-                ImportReviewScreen(choice: shared) { dismiss() }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { dismiss() }
-                        }
+            Group {
+                if file == nil {
+                    ImportStepScreen(secondary: "Cancel") { dismiss() }
+                } else if let shared {
+                    ImportReviewScreen(choice: shared) { dismiss() }
+                } else if openFailed {
+                    ImportProblemView(
+                        title: "This file couldn't be opened",
+                        detail: "Share it to Topset again from the app you exported it from.",
+                        systemImage: "doc.badge.ellipsis", onDone: { dismiss() })
+                } else {
+                    Color.clear.background(Palette.bg)
+                }
+            }
+            .toolbar {
+                if file != nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
                     }
-            } else {
-                Color.clear.background(Palette.bg)
+                }
             }
         }
         .task {
-            guard let file, shared == nil else { return }
-            shared = (try? ImportChoice.load(file)) ?? ImportChoice(fileName: file.lastPathComponent, text: "")
+            guard let file, shared == nil, !openFailed else { return }
+            let loaded = await Task.detached(priority: .userInitiated) { try? ImportChoice.load(file) }.value
+            if let loaded { shared = loaded } else { openFailed = true }
         }
     }
 }

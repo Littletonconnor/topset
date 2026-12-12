@@ -16,17 +16,17 @@ extension HistoryImporter {
     }
 
     /// The big lifts, shown first when the file has them.
-    static let mainLifts = ["back-squat", "barbell-bench-press", "deadlift", "overhead-press"]
+    nonisolated static let mainLifts = ["back-squat", "barbell-bench-press", "deadlift", "overhead-press"]
     /// At most this many lifts in the preview.
-    static let startingLimit = 4
+    nonisolated static let startingLimit = 4
     /// Sets of more reps than this estimate a one-rep max poorly, so they're skipped.
-    static let startingMaxReps = 12
+    nonisolated static let startingMaxReps = 12
     /// Only sets this recent count: an e1RM from a year ago isn't where the lifter starts.
-    static let startingWindow: TimeInterval = 8 * 7 * 86_400
+    nonisolated static let startingWindow: TimeInterval = 8 * 7 * 86_400
 
     /// The main lifts' starting e1RMs, or the most-logged lifts' when the file
     /// has none of the main ones. Lifts of the lifter's own are left out.
-    func startingNumbers(_ plan: Plan) -> [StartingNumber] {
+    nonisolated static func startingNumbers(_ plan: Plan) -> [StartingNumber] {
         guard let last = plan.fresh.map(\.startedAt).max() else { return [] }
         let since = last.addingTimeInterval(-Self.startingWindow)
         var best: [String: StartingNumber] = [:]
@@ -60,7 +60,12 @@ extension HistoryImporter {
     /// 1 / 2.2 means kilograms. Nil when nothing is shared or it's unclear.
     /// Pass the file as read in pounds.
     public func unitFromHistory(_ file: HistoryFile) -> HistoryFile.Unit? {
-        let plan = makePlan(file, resolutions: [:])
+        Self.unitFromHistory(file, snapshot: snapshot())
+    }
+
+    /// The same, off the main actor.
+    public nonisolated static func unitFromHistory(_ file: HistoryFile, snapshot: Snapshot) -> HistoryFile.Unit? {
+        let plan = makePlan(file, resolutions: [:], snapshot: snapshot)
         var fileBest: [String: Double] = [:]
         for item in file.workouts.flatMap(\.exercises) {
             guard let id = plan.exercise(for: item)?.id else { continue }
@@ -68,7 +73,7 @@ extension HistoryImporter {
             fileBest[id] = max(fileBest[id] ?? 0, heaviest)
         }
         var phoneBest: [String: Double] = [:]
-        for workout in existingWorkouts() {
+        for workout in snapshot.existing {
             for set in workout.sets {
                 phoneBest[set.exerciseID] = max(phoneBest[set.exerciseID] ?? 0, set.loadLb ?? 0)
             }

@@ -44,7 +44,15 @@ public struct HistoryImporter {
     }
 
     public func preview(_ file: HistoryFile, resolutions: [String: String] = [:]) -> Preview {
-        let plan = makePlan(file, resolutions: resolutions)
+        Self.preview(file, resolutions: resolutions, snapshot: snapshot())
+    }
+
+    /// The preview from a snapshot, off the main actor: matching every name
+    /// and comparing every workout takes too long for a tap on a big file.
+    public nonisolated static func preview(
+        _ file: HistoryFile, resolutions: [String: String], snapshot: Snapshot
+    ) -> Preview {
+        let plan = makePlan(file, resolutions: resolutions, snapshot: snapshot)
         let kept = file.keeping(plan.fresh)
         var checks: [String: NameCheck] = [:]
         var new: Set<String> = []
@@ -63,7 +71,7 @@ public struct HistoryImporter {
             matched: matched.count,
             checks: checks.values.sorted { $0.sets > $1.sets || ($0.sets == $1.sets && $0.name < $1.name) },
             newExercises: new.sorted(),
-            starting: startingNumbers(plan)
+            starting: Self.startingNumbers(plan)
         )
     }
 
@@ -77,7 +85,7 @@ public struct HistoryImporter {
         _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
     ) -> ImportBatch? {
         ImportAnswers(source: file.source, defaults: defaults).save(resolutions)
-        var plan = makePlan(file, resolutions: resolutions)
+        var plan = Self.makePlan(file, resolutions: resolutions, snapshot: snapshot())
         guard !plan.fresh.isEmpty else { return nil }
         let summary = file.keeping(plan.fresh).summary()
         let batch = ImportBatch(source: file.source, fileName: fileName, summary: summary, at: date)
@@ -128,7 +136,7 @@ public struct HistoryImporter {
         return Catalog.all + custom.map(\.exercise)
     }
 
-    static func minute(_ date: Date) -> Date {
+    nonisolated static func minute(_ date: Date) -> Date {
         Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 60).rounded(.down) * 60)
     }
 

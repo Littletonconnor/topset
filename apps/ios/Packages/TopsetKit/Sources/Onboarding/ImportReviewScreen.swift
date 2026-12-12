@@ -22,6 +22,12 @@ struct ImportReviewScreen: View {
     @State private var checking = false
     @State private var checked = false
     @State private var imported: ImportDone?
+    /// The database's part of the preview, read once; previews are built from it off the main thread.
+    @State private var snapshot: HistoryImporter.Snapshot?
+    @State private var lastRead: ReadKey?
+
+    typealias Unit = HistoryFile.Unit
+    typealias Preview = HistoryImporter.Preview
 
     struct Reading {
         var file: HistoryFile
@@ -49,9 +55,9 @@ struct ImportReviewScreen: View {
         .background(Palette.bg)
         .navigationTitle("Import")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await firstRead() }
-        .onChange(of: unit) { reread() }
-        .onChange(of: resolutions) { reread() }
+        .task(id: ReadKey(unit: unit, resolutions: resolutions)) {
+            await read(ReadKey(unit: unit, resolutions: resolutions))
+        }
         .navigationDestination(isPresented: $checking) {
             if let reading {
                 ImportNamesScreen(
@@ -98,28 +104,47 @@ struct ImportReviewScreen: View {
         }
     }
 
-    /// Reads the file off the main thread, then settles the unit: the header's,
-    /// else the loads', else the phone's history, else the lifter's answer.
-    private func firstRead() async {
-        guard reading == nil, !unreadable else { return }
+    /// What a read depends on: a new unit or answer reads the preview again.
+    private struct ReadKey: Equatable {
+        var unit: HistoryFile.Unit?
+        var resolutions: [String: String]
+    }
+
+    /// Reads the file and builds the preview off the main thread. The first
+    /// read also settles the unit: the header's, else the loads', else the
+    /// phone's history, else the lifter's answer.
+    private func read(_ key: ReadKey) async {
+        guard !unreadable, key != lastRead else { return }
         let text = choice.text
-        let file = await Task.detached(priority: .userInitiated) { try? HistoryFile.read(text) }.value
-        guard let file else {
+        let resolutions = key.resolutions
+        if let snapshot, let current = reading?.file {
+            let unit = key.unit ?? .pounds
+            let (file, preview) = await Task.detached(priority: .userInitiated) {
+                let file = (try? HistoryFile.read(text, unit: unit)) ?? current
+                return (file, HistoryImporter.preview(file, resolutions: resolutions, snapshot: snapshot))
+            }.value
+            guard !Task.isCancelled else { return }
+            reading = Reading(file: file, preview: preview)
+            lastRead = key
+            return
+        }
+        let taken = HistoryImporter(context: context).snapshot()
+        let first = await Task.detached(priority: .userInitiated) { () -> (HistoryFile, Preview, Unit?)? in
+            guard let file = try? HistoryFile.read(text) else { return nil }
+            let unit: Unit? =
+                file.needsUnit ? file.unitFromLoads ?? HistoryImporter.unitFromHistory(file, snapshot: taken) : .pounds
+            let settled = unit == .kilograms ? (try? HistoryFile.read(text, unit: .kilograms)) ?? file : file
+            return (settled, HistoryImporter.preview(settled, resolutions: resolutions, snapshot: taken), unit)
+        }.value
+        guard let first else {
             unreadable = true
             return
         }
+        let (file, preview, unit) = first
+        snapshot = taken
         needsUnit = file.needsUnit
-        let importer = HistoryImporter(context: context)
-        unit = file.needsUnit ? file.unitFromLoads ?? importer.unitFromHistory(file) : .pounds
-        let settled = unit == .kilograms ? (try? HistoryFile.read(text, unit: .kilograms)) ?? file : file
-        reading = Reading(file: settled, preview: importer.preview(settled, resolutions: resolutions))
-    }
-
-    /// Reads again after the lifter picks a unit or answers a name.
-    private func reread() {
-        guard let current = reading else { return }
-        let file = (try? HistoryFile.read(choice.text, unit: unit ?? .pounds)) ?? current.file
-        let preview = HistoryImporter(context: context).preview(file, resolutions: resolutions)
+        lastRead = ReadKey(unit: unit, resolutions: resolutions)
+        self.unit = unit
         reading = Reading(file: file, preview: preview)
     }
 
