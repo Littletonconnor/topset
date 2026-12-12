@@ -16,6 +16,7 @@ export default defineRailway((_ctx, project) => {
     preDeploy: "node apps/api/scripts/migrate.ts",
     start: "node apps/api/src/main.ts",
     // mcp.gettopset.app is a CNAME in Cloudflare DNS; Railway's own address stays as a fallback.
+    // Railway injects PORT=8080 and the API listens on PORT, so the domain targets 8080.
     domains: [{ domain: "mcp.gettopset.app", port: 8080 }],
     // 200 only when the process is up and the database answers.
     healthcheck: "/healthz",
