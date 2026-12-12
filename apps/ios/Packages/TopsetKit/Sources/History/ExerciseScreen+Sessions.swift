@@ -33,7 +33,7 @@ extension ExerciseScreen {
                         HStack(alignment: .firstTextBaseline) {
                             Text(verbatim: date(session, shared: shared.contains(session.id)))
                                 .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(isOnDay(session) ? Palette.accentText : Palette.ink2)
+                                .foregroundStyle(dayIDs.contains(session.id) ? Palette.accentText : Palette.ink2)
                             Spacer(minLength: Space.s2)
                             if let e1rm = session.e1rmLb {
                                 Text(verbatim: "Est. \(poundsText(e1rm))")
@@ -46,7 +46,7 @@ extension ExerciseScreen {
                     .padding(.horizontal, Space.s4)
                     .padding(.vertical, Space.s3)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(isOnDay(session) ? Palette.accentText.opacity(0.12) : .clear)
+                    .background(dayIDs.contains(session.id) ? Palette.accentText.opacity(0.12) : .clear)
                     .accessibilityElement(children: .combine)
                 }
             }

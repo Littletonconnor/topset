@@ -32,6 +32,9 @@ public struct ExerciseScreen: View {
     /// The window's steps, work and shared days, built off the main actor.
     @State var figures = ExerciseHistory.Figures.empty
     @State var period: Period = .sixMonths
+    /// The sessions on the day the screen was opened from, oldest first.
+    @State var daySessions: [ExerciseHistory.Session] = []
+    @State var dayIDs: Set<String> = []
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
@@ -49,7 +52,7 @@ public struct ExerciseScreen: View {
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
                         let milestone = Self.milestone(figures, loading: loading)
-                        ExerciseDayCard(sessions: Array(history.sessions.filter { isOnDay($0) }.reversed()))
+                        ExerciseDayCard(sessions: daySessions)
                         ProgressHero(history: history, figures: figures, milestone: milestone, loading: loading)
                         if figures.steps.count > 1 { stats(figures.steps) }
                         climb(history, steps: figures.steps, milestone: milestone)
@@ -66,7 +69,15 @@ public struct ExerciseScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
-            figures = await ExerciseHistory.figures(loaded, since: period.start())
+            let onDay = Array(loaded.sessions.filter { Self.isOn(day, $0) }.reversed())
+            let asked = period
+            var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
+            // The period may have changed while this loaded; build that window instead.
+            if asked != period { fresh = await ExerciseHistory.figures(loaded, since: period.start()) }
+            guard !Task.isCancelled else { return }
+            figures = fresh
+            daySessions = onDay
+            dayIDs = Set(onDay.map(\.id))
             maxes = loaded.repMaxes()
             history = loaded
         }
@@ -107,7 +118,7 @@ public struct ExerciseScreen: View {
         return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    func isOnDay(_ session: ExerciseHistory.Session) -> Bool {
+    static func isOn(_ day: String?, _ session: ExerciseHistory.Session) -> Bool {
         day != nil && LocalDate.string(for: session.date) == day
     }
 
