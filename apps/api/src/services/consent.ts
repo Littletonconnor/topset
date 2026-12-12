@@ -22,23 +22,53 @@ export interface ConsentApi {
   readonly decide: (userToken: string, authorizationId: string, action: "approve" | "deny") => Promise<unknown>;
 }
 
-const Pending = z.object({ client: z.object({ id: z.string().min(1), name: z.string() }) });
+const Pending = z.object({
+  client: z.object({ id: z.string().min(1), name: z.string() }),
+  redirect_uri: z.string(),
+});
 const Decided = z.object({ redirect_url: z.url() });
 
 type Client = "claude" | "chatgpt" | "gemini" | "cursor" | "other";
 
-const KNOWN: readonly { readonly pattern: RegExp; readonly client: Client; readonly name: string }[] = [
-  { pattern: /claude|anthropic/i, client: "claude", name: "Claude" },
-  { pattern: /chatgpt|openai/i, client: "chatgpt", name: "ChatGPT" },
-  { pattern: /gemini|google/i, client: "gemini", name: "Gemini" },
-  { pattern: /cursor/i, client: "cursor", name: "Cursor" },
+/**
+ * Known AI apps, recognised by where they ask Supabase to send the lifter
+ * back. Anyone can register a client with any name, so the name alone never
+ * earns a brand: a client called "Claude" whose redirect is elsewhere shows
+ * its own name, marked as unconfirmed.
+ */
+const KNOWN: readonly { readonly origins: readonly string[]; readonly client: Client; readonly name: string }[] = [
+  { origins: ["https://claude.ai", "https://claude.com"], client: "claude", name: "Claude" },
+  { origins: ["https://chatgpt.com", "https://chat.openai.com"], client: "chatgpt", name: "ChatGPT" },
+  { origins: ["https://gemini.google.com"], client: "gemini", name: "Gemini" },
+  { origins: ["cursor://anysphere.cursor-retrieval"], client: "cursor", name: "Cursor" },
 ];
 
-/** "Claude" for any of Anthropic's registered names; otherwise the app's own name, trimmed to fit. */
-export function clientOf(registeredName: string): { readonly client: Client; readonly name: string } {
-  const known = KNOWN.find((entry) => entry.pattern.test(registeredName));
+function originOf(uri: string): string | null {
+  try {
+    const url = new URL(uri);
+    // Custom schemes have no web origin; compare scheme and host instead.
+    return url.origin === "null" ? `${url.protocol}//${url.host}` : url.origin;
+  } catch {
+    return null;
+  }
+}
+
+export interface ClientIdentity {
+  readonly client: Client;
+  /** "Claude" for a recognised app; otherwise the name the app gave itself, trimmed to fit. */
+  readonly name: string;
+  /** Whether the redirect proved which app this is. */
+  readonly verified: boolean;
+}
+
+export function clientOf(registeredName: string, redirectUri: string): ClientIdentity {
+  const origin = originOf(redirectUri);
+  const known = KNOWN.find((entry) => origin !== null && entry.origins.includes(origin));
+  if (known !== undefined) {
+    return { client: known.client, name: known.name, verified: true };
+  }
   const own = registeredName.trim().slice(0, 40);
-  return known ?? { client: "other", name: own === "" ? "AI app" : own };
+  return { client: "other", name: own === "" ? "An AI app" : own, verified: false };
 }
 
 const gone = (): Failure =>
@@ -74,8 +104,10 @@ export async function consentDetails(
   if (!pending.success && !decided.success) {
     return gone();
   }
+  const identity = pending.success ? clientOf(pending.data.client.name, pending.data.redirect_uri) : null;
   return {
-    client_name: pending.success ? clientOf(pending.data.client.name).name : "Your AI",
+    client_name: identity?.name ?? "Your AI",
+    client_verified: identity?.verified ?? false,
     email: request.email,
     redirect_url: decided.success && !pending.success ? decided.data.redirect_url : null,
     needs_profile: !(await hasProfile(deps, caller)),
@@ -86,10 +118,10 @@ export async function consentDetails(
 async function saveGrant(
   deps: Deps,
   caller: Caller,
-  grant: { readonly clientId: string; readonly registeredName: string; readonly scopes: readonly Scope[] },
+  grant: { readonly clientId: string; readonly identity: ClientIdentity; readonly scopes: readonly Scope[] },
 ) {
   const meta = writeMeta(caller, deps.now());
-  const { client, name } = clientOf(grant.registeredName);
+  const { client, name } = grant.identity;
   const scopes = [...new Set(grant.scopes)];
   await deps.db
     .insert(aiConnections)
@@ -125,8 +157,9 @@ export async function decideConsent(
         fix: "Open Topset on your iPhone, sign in with this account, then connect your AI again.",
       });
     }
-    const { client } = pending.data;
-    await saveGrant(deps, caller, { clientId: client.id, registeredName: client.name, scopes: decision.scopes });
+    const { client, redirect_uri: redirectUri } = pending.data;
+    const identity = clientOf(client.name, redirectUri);
+    await saveGrant(deps, caller, { clientId: client.id, identity, scopes: decision.scopes });
   }
   const decided = Decided.safeParse(
     await api.decide(userToken, decision.authorization_id, decision.approve ? "approve" : "deny"),

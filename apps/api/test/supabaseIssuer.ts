@@ -65,6 +65,8 @@ export async function fakeIssuer(kid = "key-1"): Promise<FakeIssuer> {
 
 export interface PendingSignIn {
   readonly client: { readonly id: string; readonly name: string };
+  /** Where the AI app asked to be sent back; Topset recognises known apps by it. */
+  readonly redirectUri: string;
   decided: "approve" | "deny" | null;
 }
 
@@ -74,20 +76,23 @@ function detailsOf(entry: PendingSignIn | undefined, id: string): unknown {
     return null;
   }
   return entry.decided === null
-    ? { authorization_id: id, redirect_uri: "https://claude.ai/callback", client: entry.client, scope: "openid email" }
+    ? { authorization_id: id, redirect_uri: entry.redirectUri, client: entry.client, scope: "openid email" }
     : { redirect_url: "https://claude.ai/callback?code=already" };
 }
 
 /** Supabase's consent endpoints over an in-memory list of pending sign-ins. */
 export function fakeConsentApi(): ConsentApi & {
-  readonly start: (clientName: string) => { id: string; clientId: string; pending: PendingSignIn };
+  readonly start: (
+    clientName: string,
+    redirectUri?: string,
+  ) => { id: string; clientId: string; pending: PendingSignIn };
 } {
   const pending = new Map<string, PendingSignIn>();
   return {
-    start: (clientName) => {
+    start: (clientName, redirectUri = "https://claude.ai/api/mcp/auth_callback") => {
       const id = randomUUID();
       const clientId = randomUUID();
-      const entry: PendingSignIn = { client: { id: clientId, name: clientName }, decided: null };
+      const entry: PendingSignIn = { client: { id: clientId, name: clientName }, redirectUri, decided: null };
       pending.set(id, entry);
       return { id, clientId, pending: entry };
     },

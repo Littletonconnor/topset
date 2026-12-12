@@ -17555,6 +17555,8 @@ extension Components {
         package struct ConsentDetails: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ConsentDetails/client_name`.
             package var clientName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ConsentDetails/client_verified`.
+            package var clientVerified: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ConsentDetails/email`.
             package var email: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ConsentDetails/redirect_url`.
@@ -17565,22 +17567,26 @@ extension Components {
             ///
             /// - Parameters:
             ///   - clientName:
+            ///   - clientVerified:
             ///   - email:
             ///   - redirectUrl:
             ///   - needsProfile:
             package init(
                 clientName: Swift.String,
+                clientVerified: Swift.Bool,
                 email: Swift.String? = nil,
                 redirectUrl: Swift.String? = nil,
                 needsProfile: Swift.Bool
             ) {
                 self.clientName = clientName
+                self.clientVerified = clientVerified
                 self.email = email
                 self.redirectUrl = redirectUrl
                 self.needsProfile = needsProfile
             }
             package enum CodingKeys: String, CodingKey {
                 case clientName = "client_name"
+                case clientVerified = "client_verified"
                 case email
                 case redirectUrl = "redirect_url"
                 case needsProfile = "needs_profile"
@@ -17590,6 +17596,10 @@ extension Components {
                 self.clientName = try container.decode(
                     Swift.String.self,
                     forKey: .clientName
+                )
+                self.clientVerified = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .clientVerified
                 )
                 self.email = try container.decodeIfPresent(
                     Swift.String.self,
@@ -17605,6 +17615,7 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "client_name",
+                    "client_verified",
                     "email",
                     "redirect_url",
                     "needs_profile"

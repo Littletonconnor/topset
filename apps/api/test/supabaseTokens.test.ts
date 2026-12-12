@@ -48,6 +48,15 @@ describe("supabaseVerifier", () => {
     await verify(await issuer.sign({ sub, kid: "rotated", expiresIn: 9e9 }));
     expect(issuer.fetches()).toBe(2);
   });
+
+  it("refuses the token, without throwing, when the keys can't be fetched", async () => {
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({
+      issuer: ISSUER,
+      keys: () => Promise.reject(new Error("Supabase is down")),
+    });
+    await expect(verify(await issuer.sign({ sub: randomUUID() }))).resolves.toBeNull();
+  });
 });
 
 describe("athleteIdForUser", () => {

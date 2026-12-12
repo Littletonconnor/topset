@@ -26,10 +26,26 @@ describe("what the consent page shows", () => {
     });
     expect(ConsentDetails.parse(await response.json())).toEqual({
       client_name: "Claude",
+      client_verified: true,
       email: "sam@example.com",
       redirect_url: null,
       needs_profile: false,
     });
+  });
+
+  it("shows an app that only calls itself Claude by its own name, unconfirmed, and keeps it as another app", async () => {
+    const started = server.consent.start("Claude", "https://claude-login.example/callback");
+    const token = await server.lifterToken();
+    const details = ConsentDetails.parse(
+      await (await fetch(`${server.served.url}/oauth/consent/${started.id}`, { headers: bearer(token) })).json(),
+    );
+    expect(details).toMatchObject({ client_name: "Claude", client_verified: false });
+    await server.decide(token, { authorization_id: started.id, approve: true, scopes: ["training:read"] });
+    const [row] = await server.database.deps.db
+      .select()
+      .from(aiConnections)
+      .where(eq(aiConnections.oauthClientId, started.clientId));
+    expect(row?.client).toBe("other");
   });
 
   it("asks a lifter with no profile yet to set up the app first, and grants nothing", async () => {

@@ -12,10 +12,15 @@ export const AuthorizationID = z
   .max(100)
   .regex(/^[\w-]+$/);
 
-/** The AI asking, and whether the lifter still has to choose. */
+/** The AI asking, whether Topset could confirm which app it is, and whether the lifter still has to choose. */
 export const ConsentDetails = z.object({
   /** "Claude". What the page and every attribution call it. */
   client_name: z.string().min(1).max(40),
+  /**
+   * True when Topset recognised the app by where it sends the lifter back.
+   * False: the name is the one the app gave itself, and the page says so.
+   */
+  client_verified: z.boolean(),
   /** The lifter's sign-in email, so they can tell which account they are connecting. */
   email: z.string().nullable(),
   /** Set when this AI was already approved: the page sends the browser straight there. */

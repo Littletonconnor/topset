@@ -69,7 +69,10 @@ function keyCache(source: KeySource, now: () => number) {
   return async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
     if (!keys.has(kid) && now() - fetchedAt >= REFETCH_AFTER_MS) {
       fetchedAt = now();
-      keys = await importKeys(await source());
+      // If Supabase can't be reached, keep the keys already known: the token is refused, not a server error.
+      keys = await source()
+        .then(importKeys)
+        .catch(() => keys);
     }
     return keys.get(kid);
   };

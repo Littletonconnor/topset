@@ -38,7 +38,7 @@ const BODY = `<main>
 <section id="signin" hidden><h1>Sign in to Topset</h1><p>Use the email you use in the Topset app.</p>
 <form id="email-form"><input type="email" id="email" autocomplete="email" placeholder="you@example.com" required><button class="go">Email me a code</button></form>
 <form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form></section>
-<section id="consent" hidden><h1 id="title"></h1><p id="who"></p>
+<section id="consent" hidden><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
 <div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
 <p>You can change this or disconnect any time in Topset › Settings › AI.</p>
 <button class="go" id="allow">Connect</button><button class="quiet" id="deny">Don't connect</button></section>
@@ -47,7 +47,7 @@ const BODY = `<main>
 
 /** The browser side: sign in, read the request, send the decision. Kept small and dependency-free. */
 function script(config: ConsentPageConfig): string {
-  return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003c`)};const $=(id)=>document.getElementById(id);
+  return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const $=(id)=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get("authorization_id");
 const fail=(text)=>{$("error").textContent=text;};
 const show=(name)=>{for(const s of ["signin","consent","setup"])$(s).hidden=s!==name;};
@@ -65,6 +65,7 @@ async function load(){
   if(d.needs_profile){show("setup");return;}
   $("title").textContent="Connect "+d.client_name+" to Topset";
   $("who").textContent=d.client_name+" will see your training"+(d.email?" as "+d.email:"")+". Choose what else it may do.";
+  if(!d.client_verified){$("unverified").hidden=false;$("unverified").textContent="Topset couldn't confirm which app this is: \u201C"+d.client_name+"\u201D is the name it gave itself. Connect only if you just started this from an app you trust.";}
   show("consent");
 }
 async function decide(approve){

@@ -6798,6 +6798,9 @@
             "minLength": 1,
             "maxLength": 40
           },
+          "client_verified": {
+            "type": "boolean"
+          },
           "email": {
             "type": [
               "string",
@@ -6817,6 +6820,7 @@
         },
         "required": [
           "client_name",
+          "client_verified",
           "email",
           "redirect_url",
           "needs_profile"
