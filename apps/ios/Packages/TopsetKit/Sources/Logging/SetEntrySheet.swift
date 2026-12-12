@@ -55,13 +55,17 @@ struct SetEntrySheet: View {
             if entry.field == .rpe {
                 rpeKeys
                 HStack(spacing: Space.s2) {
+                    // Both log the set, so both wait for a weight on a lift that needs one.
                     capsule(Text("No RPE")) {
                         entry.clear()
                         commit()
                     }
+                    .disabled(!canLog)
+                    .opacity(canLog ? 1 : 0.5)
                     capsule(Label(logTitle, systemImage: "checkmark"), prominent: true, action: commit)
                         .layoutPriority(1)
                         .disabled(!canLog)
+                        .opacity(canLog ? 1 : 0.5)
                 }
             } else {
                 chips

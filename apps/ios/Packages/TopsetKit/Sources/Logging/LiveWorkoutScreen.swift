@@ -106,7 +106,7 @@ struct LiveWorkoutScreen: View {
                 didOpen = true
             }
         }
-        .onChange(of: workout.exercises.map(\.exerciseID).sorted(), initial: true) { loadLastSessions() }
+        .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
         .onChange(of: workout.restEndsAt, initial: true) { _, ends in
             RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
         }
