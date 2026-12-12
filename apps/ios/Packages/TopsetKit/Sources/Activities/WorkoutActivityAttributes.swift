@@ -38,6 +38,9 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
             return restEndsAt.addingTimeInterval(-TimeInterval(max(restSeconds, 1)))...restEndsAt
         }
 
+        /// A workout with no exercises yet, such as a quick start.
+        public var isEmpty: Bool { setsTotal == 0 }
+
         /// "4 of 15 sets".
         public var progressText: String { "\(setsDone) of \(setsTotal) sets" }
     }
