@@ -29,6 +29,9 @@ struct ExerciseSection: View {
                 )
             }
         }
+        .padding(.vertical, Space.s4)
+        .padding(.horizontal, Space.s2)
+        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
     }
 
     private var isCurrent: Bool {
@@ -41,7 +44,7 @@ struct ExerciseSection: View {
             ExerciseIcon(entry.exercise.exerciseID, size: 48, style: isCurrent ? .current : .tile)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.exercise.name)
-                    .font(.topsetTitle2)
+                    .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink)
                 Text(verbatim: subtitle)
                     .font(.topsetFootnote)
@@ -49,6 +52,7 @@ struct ExerciseSection: View {
             }
             Spacer(minLength: 0)
         }
+        .padding(.horizontal, Space.s2)
         .contentShape(.rect)
         .onLongPressGesture(minimumDuration: 0.4, perform: onExerciseOptions)
         .accessibilityElement(children: .combine)
@@ -65,7 +69,7 @@ struct ExerciseSection: View {
     private var columnLabels: some View {
         HStack(spacing: Space.s3) {
             SectionLabel("Set").fixedSize().frame(width: 30, alignment: .leading)
-            SectionLabel("lb").frame(maxWidth: .infinity, alignment: .leading)
+            SectionLabel("Weight").frame(maxWidth: .infinity, alignment: .leading)
             SectionLabel("Reps").frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: HitTarget.gym, height: 1)
         }
