@@ -38,6 +38,17 @@ the AI's tools, so the two can never disagree.
 - Changed a table? Run `pnpm gen` and commit the SQL it writes into
   `db/migrations/`. Never edit a migration that has been merged.
 - Log with the logger in `src/log.ts`, never `console`. Scripts may print.
+  Every line reaches Sentry when `SENTRY_DSN` is set (`src/crashReporting.ts`,
+  the only file that imports `@sentry/node`); an `error` line with `err`
+  becomes a Sentry issue. Write the log with the code, not later: a new route
+  or tool that can fail unexpectedly lets the error throw (the app's onError
+  and `bind` log it), and a catch that binds an error rethrows or logs it.
+  The lint rules `log-shape` and `caught-errors` enforce it: the message is a
+  fixed lowercase phrase ("tool failed"), fields are an object literal with
+  snake_case keys, and no key names the lifter or their data (ids, emails,
+  tokens, paths, names, loads, reps, RPE: `scripts/src/logKeys.ts`). Log the
+  route pattern, never the path. A failure that is part of normal use is
+  caught without binding it: `catch { return null; }` (RFC 0015, part 7).
 - Pounds only, `load × reps @ RPE`, in anything a user or an AI reads.
 
 ## Commands

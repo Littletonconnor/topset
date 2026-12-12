@@ -37,6 +37,12 @@ export const Env = z
       .pipe(z.array(z.string().regex(/^ath_[0-9A-HJKMNP-TV-Z]{26}$/, "an athlete id, ath_ and a ULID"))),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),
+    /** The topset-api Sentry project's DSN. Unset: nothing is sent to Sentry, logs still go to stdout. */
+    SENTRY_DSN: z.url().optional(),
+    /** Set by Railway: the commit being served, which names the Sentry release. */
+    RAILWAY_GIT_COMMIT_SHA: z.string().min(7).optional(),
+    /** Set by Railway: "production". Names the Sentry environment; NODE_ENV when unset. */
+    RAILWAY_ENVIRONMENT_NAME: z.string().min(1).optional(),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.AUTH_MODE !== "dev", {
     message: "AUTH_MODE=dev is refused when NODE_ENV=production",

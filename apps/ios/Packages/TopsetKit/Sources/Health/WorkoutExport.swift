@@ -22,6 +22,7 @@ struct WorkoutExport {
             try await builder.endCollection(at: max(end, start.addingTimeInterval(60)))
             return try await builder.finishWorkout()?.uuid
         } catch {
+            Diagnostics.report(error, area: "health.export-workout")
             builder.discardWorkout()
             return nil
         }

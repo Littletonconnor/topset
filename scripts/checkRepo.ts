@@ -32,6 +32,7 @@ import {
 } from "./src/ratchets.ts";
 import { openRepo } from "./src/repoFiles.ts";
 import { parsePackageSwift } from "./src/swiftPackage.ts";
+import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
 
@@ -72,6 +73,7 @@ process.exitCode = report("check:repo", [
   ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),
   ...checkNoOwnModel(repo.files, repo.read),
+  ...checkSwiftDiagnostics(repo.files, repo.read),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkBudgetsTighten(mainBudgets, budgets, parseRetired(repo.read(BUDGETS_FILE))),

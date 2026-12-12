@@ -81,6 +81,7 @@ public enum WorkoutActivity {
             _ = try Activity.request(attributes: attributes, content: content)
         } catch {
             Self.log.error("Could not start the Live Activity: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "live-activity.start")
         }
     }
 

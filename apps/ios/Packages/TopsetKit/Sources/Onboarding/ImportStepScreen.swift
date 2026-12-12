@@ -76,10 +76,11 @@ struct ImportStepScreen: View {
     }
 
     private func pick(_ result: Result<URL, any Error>) {
-        do {
-            choice = try ImportChoice.load(result.get())
+        // A file that is not an export is part of normal use: the screen says so, nothing is reported.
+        if let loaded = try? ImportChoice.load(result.get()) {
+            choice = loaded
             unreadable = false
-        } catch {
+        } else {
             unreadable = true
         }
     }
