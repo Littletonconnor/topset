@@ -53,8 +53,8 @@ struct ExercisePage: View {
         }
         .scrollIndicators(.hidden)
         .task(id: exercise.id) {
-            history = PastSession.recent(
-                exercise.exerciseID, before: exercise.workout?.startedAt ?? .now, in: context)
+            let loaded = await ExerciseHistoryQuery.load(exercise.exerciseID, from: context.container)
+            history = PastSession.recent(from: loaded, before: exercise.workout?.startedAt ?? .now)
         }
     }
 
