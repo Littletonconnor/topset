@@ -38,7 +38,7 @@ extension DaySheet {
                 } label: {
                     Label {
                         Text(workout.note == nil ? "Add a note" : "Edit note")
-                        if workouts.count > 1 { Text("\(workout.name) · \(time(workout))") }
+                        if workouts.count > 1 { Text("\(workout.name) · \(labels[workout.id]?.time ?? "")") }
                     } icon: {
                         Image(systemName: "square.and.pencil")
                     }
@@ -51,7 +51,7 @@ extension DaySheet {
                     } label: {
                         Label {
                             Text("Delete \(workout.name)")
-                            Text("Started \(time(workout)) · \(setsText(workout))")
+                            Text(labels[workout.id]?.detail ?? "")
                         } icon: {
                             Image(systemName: "trash")
                         }

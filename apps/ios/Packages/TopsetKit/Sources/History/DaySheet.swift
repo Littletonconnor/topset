@@ -25,10 +25,21 @@ struct DaySheet: View {
     @State private var summary = DaySummary([])
     /// Exercises whose best estimated max ever was set on this day.
     @State private var bests: Set<String> = []
+    /// "8:02" and "Started 8:02 · 4 sets" for each workout's menu items, by id.
+    @State var labels: [String: (time: String, detail: String)] = [:]
+
+    /// "Today", "Yesterday", else "Friday, December 11". Fixed for the sheet.
+    private let title: String
 
     init(key: String, date: Date) {
         self.key = key
         self.date = date
+        let calendar = Calendar.current
+        title =
+            calendar.isDateInToday(date)
+            ? String(localized: "Today")
+            : calendar.isDateInYesterday(date)
+                ? String(localized: "Yesterday") : date.formatted(.dateTime.weekday(.wide).month(.wide).day())
         _workouts = Query(WorkoutQuery.completed(onDay: key))
     }
 
@@ -70,19 +81,13 @@ struct DaySheet: View {
         }
         .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
             summary = DaySummary(workouts.map(DaySummary.Entry.init))
+            labels = Dictionary(
+                uniqueKeysWithValues: workouts.map { ($0.id, (time($0), "Started \(time($0)) · \(setsText($0))")) })
         }
         .onChange(of: stats.map(\.bestAt), initial: true) {
             let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
             bests = Set(onDay.map(\.exerciseID))
         }
-    }
-
-    /// "Today", "Yesterday", else "Friday, December 11".
-    private var title: String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return String(localized: "Today") }
-        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday") }
-        return date.formatted(.dateTime.weekday(.wide).month(.wide).day())
     }
 
     private var lifts: some View {

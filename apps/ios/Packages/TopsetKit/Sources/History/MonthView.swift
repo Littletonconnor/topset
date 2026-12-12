@@ -19,6 +19,8 @@ struct MonthView: View {
 
     @Query private var workouts: [Workout]
     @State private var day: Day?
+    /// Workouts finished on each day of the month, rebuilt when they change.
+    @State private var trained: [String: Int] = [:]
 
     init(month: Date, onMove: @escaping (Int) -> Void) {
         grid = MonthGrid(month: month)
@@ -36,12 +38,10 @@ struct MonthView: View {
         .sheet(item: $day) { day in
             DaySheet(key: day.key, date: day.date)
         }
+        .onChange(of: workouts.map(\.id), initial: true) {
+            trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
+        }
         .onAppear(perform: openTour)
-    }
-
-    /// Workouts finished on each day of the month.
-    private var trained: [String: Int] {
-        workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
     }
 
     @ViewBuilder
