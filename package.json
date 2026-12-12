@@ -26,6 +26,8 @@
     "ios:test": "pnpm --filter @topset/ios test",
     "ios:run": "pnpm --filter @topset/ios sim",
     "ios:logs": "pnpm --filter @topset/ios logs",
+    "ios:sweep": "pnpm --filter @topset/ios sweep",
+    "ios:perf": "pnpm --filter @topset/ios perf",
     "lint:swift": "node scripts/swift.ts lint",
     "swift:test": "pnpm --filter @topset/ios swift:test"
   },

@@ -1,0 +1,70 @@
+name: Sweep
+
+# Opens every screen of the app in light, dark and the largest text with
+# Apple's accessibility audit, then measures the iPhone rows of
+# perf-budgets.json (`pnpm ios:sweep`, `pnpm ios:perf`). It takes longer than
+# the iOS check, so it runs nightly on main, by hand, and on a pull request
+# with the `sweep` label (on every push while the label is on). It does not
+# block merging until the audits are clean.
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    if: >-
+      github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'sweep')
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+
+      # The simulator boots while the app and the UI tests compile.
+      - name: Boot the simulator
+        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
+
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Sweep every screen
+        id: sweep
+        continue-on-error: true
+        run: apps/ios/scripts/xcode.sh sweep
+
+      - name: Measure the budgets
+        id: perf
+        continue-on-error: true
+        run: apps/ios/scripts/xcode.sh perf
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: sweep
+          path: |
+            apps/ios/build/sweep/
+            apps/ios/build/perf/
+
+      - name: Fail on any finding
+        if: steps.sweep.outcome != 'success' || steps.perf.outcome != 'success'
+        run: |
+          echo "::error::sweep: ${{ steps.sweep.outcome }}, perf: ${{ steps.perf.outcome }}. The steps above list each finding."
+          exit 1

@@ -122,7 +122,10 @@ let package = Package(
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
         .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
         .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
-        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: uiSettings),
+        // Baselines holds the reviewed component images the gallery test compares with.
+        .testTarget(
+            name: "DesignSystemTests", dependencies: ["DesignSystem"], exclude: ["Baselines"], swiftSettings: uiSettings
+        ),
         .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
         .testTarget(name: "ActivitiesTests", dependencies: ["Activities"], swiftSettings: uiSettings),
         .testTarget(name: "HealthTests", dependencies: ["Health", "Store"], swiftSettings: uiSettings),

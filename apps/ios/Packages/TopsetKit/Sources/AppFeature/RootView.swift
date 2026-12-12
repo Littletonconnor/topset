@@ -61,7 +61,8 @@ public struct RootView: View {
             }
         }
         .animation(.smooth, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
-        .preferredColorScheme(athletes.first?.preferences?.appearance.colorScheme)
+        .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
+        .onAppear { PerfProbe.mark("first_frame") }
         // Volt as text fails contrast in light mode, so tinted controls use the
         // accent-text token, which darkens to olive there.
         .tint(Palette.accentText)

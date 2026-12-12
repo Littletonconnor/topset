@@ -20,6 +20,13 @@
 			remoteGlobalIDString = A10000000000000000000170;
 			remoteInfo = TopsetWidgets;
 		};
+		A10000000000000000000212 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000080 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000070;
+			remoteInfo = Topset;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -39,6 +46,7 @@
 /* Begin PBXFileReference section */
 		A10000000000000000000020 /* Topset.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Topset.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000120 /* TopsetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TopsetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000220 /* TopsetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TopsetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -65,6 +73,11 @@
 			path = TopsetWidgets;
 			sourceTree = "<group>";
 		};
+		A10000000000000000000230 /* TopsetUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TopsetUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +97,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000250 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -92,6 +112,7 @@
 			children = (
 				A10000000000000000000030 /* Topset */,
 				A10000000000000000000130 /* TopsetWidgets */,
+				A10000000000000000000230 /* TopsetUITests */,
 				A10000000000000000000061 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -101,6 +122,7 @@
 			children = (
 				A10000000000000000000020 /* Topset.app */,
 				A10000000000000000000120 /* TopsetWidgets.appex */,
+				A10000000000000000000220 /* TopsetUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -156,6 +178,27 @@
 			productReference = A10000000000000000000120 /* TopsetWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		A10000000000000000000270 /* TopsetUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000290 /* Build configuration list for PBXNativeTarget "TopsetUITests" */;
+			buildPhases = (
+				A10000000000000000000271 /* Sources */,
+				A10000000000000000000250 /* Frameworks */,
+				A10000000000000000000272 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000214 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000230 /* TopsetUITests */,
+			);
+			name = TopsetUITests;
+			productName = TopsetUITests;
+			productReference = A10000000000000000000220 /* TopsetUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -171,6 +214,10 @@
 					};
 					A10000000000000000000170 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					A10000000000000000000270 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = A10000000000000000000070;
 					};
 				};
 			};
@@ -193,6 +240,7 @@
 			targets = (
 				A10000000000000000000070 /* Topset */,
 				A10000000000000000000170 /* TopsetWidgets */,
+				A10000000000000000000270 /* TopsetUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -206,6 +254,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000172 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000272 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -229,6 +284,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000271 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -236,6 +298,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000170 /* TopsetWidgets */;
 			targetProxy = A10000000000000000000112 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000214 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000070 /* Topset */;
+			targetProxy = A10000000000000000000212 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -423,6 +490,42 @@
 			};
 			name = Release;
 		};
+		A10000000000000000000291 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.topset.TopsetUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Topset;
+			};
+			name = Debug;
+		};
+		A10000000000000000000292 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.topset.TopsetUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Topset;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -449,6 +552,15 @@
 			buildConfigurations = (
 				A10000000000000000000191 /* Debug */,
 				A10000000000000000000192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000290 /* Build configuration list for PBXNativeTarget "TopsetUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000291 /* Debug */,
+				A10000000000000000000292 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

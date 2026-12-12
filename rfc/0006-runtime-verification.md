@@ -65,6 +65,8 @@ One UI test opens every screen of the app.
 - **Each screen runs** in light and dark, at the default and the largest accessibility text size, and with reduced motion where it animates.
 - **It fails on** any issue from `performAccessibilityAudit` [[3]](#sources), any SwiftUI runtime warning or error-level entry in the app's log, and any screen whose load signpost passes its budget ([RFC 0008](0008-instant.md)).
 - **It saves a screenshot** of every screen and configuration to `artifacts/screens/`. CI attaches them to the pull request, so the reviewer flips through the change on a phone.
+- **How it is built (12 Dec 2026).** The sweep is the `TopsetUITests` target, run by `pnpm ios:sweep`. Each launch passes launch arguments a debug build reads: the screen, the seed, an empty phone (`-TopsetFresh`, because a UI test cannot delete the app) and the appearance (`-TopsetAppearance`, because the simulator's own setting is ignored when tests run from the command line), plus the system's text size argument. Screens come from the same names the screenshot tour uses, listed once in the test target. Screenshots are kept in the test results and copied to `build/sweep`. After the tests, the app's log since the start of the run must hold no error or fault.
+- **Rollout.** Until a first run comes back clean, the sweep runs nightly, by hand, and on pull requests with the `sweep` label, and does not block merging. Once it is clean, it joins the iOS check.
 
 ### 3. The tool sweep
 
@@ -78,6 +80,8 @@ The API's equivalent. MCP tools are a product surface: an AI client is a user.
 ### 4. Visual baselines for shared components
 
 Design system components (buttons, set rows, cards, the RPE strip) are rendered in each state and compared pixel by pixel with committed reference images, on one pinned simulator and OS version, because rendering differs between OS versions. Only components get baselines: a whole-screen baseline changes with every content edit and teaches reviewers to approve diffs unread. Updating a baseline is an explicit command whose before and after images appear in review.
+
+The components are listed once, in `DesignSystem`'s component gallery, which is also its preview. The baseline test renders each entry offscreen at 2x in light and dark and fails when more than 0.1% of pixels differ by more than 2 in any channel. A missing baseline is recorded and fails the run; CI prints new and differing images in its log so they can be committed. Updating one means deleting its image and running the tests on the pinned simulator. Glass controls are left out, because offscreen rendering does not draw glass.
 
 ### 5. The agent drives its change and keeps evidence
 

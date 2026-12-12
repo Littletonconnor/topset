@@ -285,14 +285,18 @@ Prove sign-in works from real AI clients before building every tool.
 
 ### Screen sweep
 
-After the redesign of every screen lands, so the baselines are the new
-screens. `TopsetUITests` is a new Swift target, so it starts with an RFC.
+The sweep and the perf tests run nightly, by hand, or with the `sweep` label
+on a pull request; they don't block merging yet.
 
-- [ ] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
+- [x] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
       Apple's accessibility audit.
-- [ ] 🤖 `pnpm ios:perf`, measuring the iPhone rows of `perf-budgets.json`
+- [x] 🤖 `pnpm ios:perf`, measuring the iPhone rows of `perf-budgets.json`
       (`check:repo` requires a test for each once `TopsetUITests` exists).
-- [ ] 🤖 Visual baselines for DesignSystem components.
+- [x] 🤖 Visual baselines for DesignSystem components.
+- [ ] 🤖 Fix what the first sweep finds (audit issues, runtime warnings),
+      then run the sweep in the iOS check so it blocks merging.
+- [ ] 🤖 Set the perf budgets from the first measured run where they were
+      starting proposals, and give each tap handler its own signpost.
 
 ### App tooling for agents
 
