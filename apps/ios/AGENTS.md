@@ -82,6 +82,11 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - UI targets default to the main actor. Work that must leave it (sync,
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
+- A caught failure that should never happen calls `Diagnostics.report(error,
+  area:)` beside its log line; a step a person would describe (a workout
+  finished, a sync ran) calls `Diagnostics.note`. Messages are fixed phrases,
+  values go in typed attributes: counts, durations and code-defined names,
+  never loads, reps, exercise names or ids. The rules are in RFC 0015, part 4.
 - No force unwraps, `try!`, `as!` or `@unchecked Sendable`. A failure the app
   cannot recover from is a `fatalError` with the cause, at the top level only.
 - Files are named after the type they define (`Goal+Text.swift` for an

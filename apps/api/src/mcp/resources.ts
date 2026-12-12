@@ -1,5 +1,5 @@
-// The four resources: the glossary, the program's JSON Schema, the exercise
-// catalog and the lifter's profile. Each is also reachable through a tool, for
+// The four resources: the glossary, the program's JSON Schema, the exercises
+// (the lifter's own and the catalog) and the lifter's profile. Each is also reachable through a tool, for
 // clients that never read resources. The profile counts as a read.
 import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -15,6 +15,8 @@ import {
 import type { ResourceContract } from "@topset/schema/mcp/resources.ts";
 import { hasScope } from "../services/caller.ts";
 import { searchCatalog } from "../services/catalog.ts";
+import type { Searchable } from "../services/catalog.ts";
+import { listCustomExercises } from "../services/customExercises.ts";
 import { athleteProfile } from "../services/profile.ts";
 import { readLimited } from "../services/readLimit.ts";
 import type { CallContext } from "./calls.ts";
@@ -24,21 +26,24 @@ type Read = (context: CallContext) => Promise<string> | string;
 
 /** Built once: neither changes while the server runs. */
 let programSchema: string | null = null;
-let exercises: string | null = null;
+let catalogEntries: readonly ReturnType<typeof entryOf>[] | null = null;
 
-function exerciseList(): string {
-  exercises ??= JSON.stringify({
-    exercises: searchCatalog({}).map((row) => ({
-      id: row.id,
-      name: row.name,
-      pattern: row.movement_pattern,
-      primary: row.primary_muscles,
-      secondary: row.secondary_muscles,
-      equipment: row.equipment,
-      tracking: row.tracking,
-    })),
-  });
-  return exercises;
+function entryOf(row: Searchable & Pick<ReturnType<typeof searchCatalog>[number], "tracking"> & { id: string }) {
+  return {
+    id: row.id,
+    name: row.name,
+    pattern: row.movement_pattern,
+    primary: row.primary_muscles,
+    secondary: row.secondary_muscles,
+    equipment: row.equipment,
+    tracking: row.tracking,
+  };
+}
+
+async function exerciseList({ deps, caller }: CallContext): Promise<string> {
+  catalogEntries ??= searchCatalog({}).map(entryOf);
+  const own = await listCustomExercises(deps, caller);
+  return JSON.stringify({ exercises: [...own.map(entryOf), ...catalogEntries] });
 }
 
 async function athlete({ deps, caller, readsPerMinute }: CallContext): Promise<string> {

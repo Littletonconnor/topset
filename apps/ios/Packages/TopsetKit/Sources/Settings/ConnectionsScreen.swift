@@ -72,7 +72,7 @@ struct ConnectionsScreen: View {
             SectionLabel("Address")
         } footer: {
             Text(
-                "Any app that supports MCP (Gemini, Cursor and others) can connect with this address. You approve it with a sign-in."
+                "Any app that supports MCP (Gemini, Grok Build and others) can connect with this address. You approve it with a sign-in."
             )
         }
     }

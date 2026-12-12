@@ -11,6 +11,7 @@ import { daysBetween } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, searchCatalog } from "./catalog.ts";
+import { exerciseNames } from "./customExercises.ts";
 import { daysAgo, lb, plural, setsLine } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -54,6 +55,8 @@ interface Shaping {
   readonly setup: Setup;
   /** With a muscle or exercise filter: the exercises to show. */
   readonly only: ReadonlySet<string> | null;
+  /** Display names by exercise id, the lifter's own exercises included. */
+  readonly names: ReadonlyMap<string, string>;
 }
 
 function prescribedLine(entry: SessionExercise, version: VersionLabel | undefined, setup: Setup): string | null {
@@ -67,7 +70,7 @@ function prescribedLine(entry: SessionExercise, version: VersionLabel | undefine
 function exerciseLine(entry: SessionExercise, session: Session, shaping: Shaping) {
   const version = session.version_id === null ? undefined : shaping.versions.get(session.version_id);
   return {
-    exercise: { id: entry.exercise_id, name: exerciseById(entry.exercise_id)?.name ?? entry.exercise_id },
+    exercise: { id: entry.exercise_id, name: shaping.names.get(entry.exercise_id) ?? entry.exercise_id },
     prescribed: prescribedLine(entry, version, shaping.setup),
     ...(shaping.input.detail === "sets" ? { sets: setsOf(entry, session) } : {}),
     display: setsLine(working(entry)),
@@ -168,16 +171,17 @@ export async function sessionHistory(deps: Deps, caller: Caller, input: Input): 
     limit: input.limit,
   });
   const exerciseIds = [...new Set(page.sessions.flatMap((s) => s.exercises.map((e) => e.exercise_id)))];
-  const [loaded, versions] = await Promise.all([
+  const [loaded, versions, names] = await Promise.all([
     exerciseIds.length === 0 ? [] : loadSessions(deps, caller, { exerciseIds, to: span.to }),
     versionsById(
       deps,
       caller,
       page.sessions.flatMap((s) => (s.version_id === null ? [] : [s.version_id])),
     ),
+    exerciseNames(deps, caller, exerciseIds),
   ]);
   const prs = prsBySession(loaded, historyOf(loaded));
-  const shaping = { input, prs, versions, setup, only: ids === null ? null : new Set<string>(ids) };
+  const shaping = { input, prs, versions, setup, names, only: ids === null ? null : new Set<string>(ids) };
   return {
     ...envelope(context, {
       headline: headlineFor(span, page, context.today),

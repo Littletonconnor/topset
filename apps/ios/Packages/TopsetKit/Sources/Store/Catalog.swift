@@ -101,6 +101,7 @@ public enum Catalog {
             return try decoder.decode(File.self, from: Data(contentsOf: url)).exercises
         } catch {
             log.fault("exercises.json did not decode: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "catalog.decode")
             return []
         }
     }

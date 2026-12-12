@@ -45,7 +45,7 @@ extension SyncEngine {
     private func insertProgram(_ header: ProgramRecord.Header, canBeActive: Bool) -> Program {
         let program = Program(
             id: header.id.rawValue, name: header.name, goal: Goal(rawValue: header.goal) ?? .general,
-            origin: header.origin == .ai ? "AI" : Actor.you.name,
+            origin: Self.authorName(header.createdBy, fallback: header.origin == .ai ? "AI" : Actor.you.name),
             startedOn: header.startedOn ?? LocalDate.string(for: header.createdAt), at: header.createdAt)
         switch header.status {
         case .active: program.status = canBeActive ? Program.Status.active : Program.Status.inactive
@@ -56,13 +56,21 @@ extension SyncEngine {
         return program
     }
 
+    /// The name the change log shows for who made something the server holds: the AI's own name
+    /// ("Claude"), an import's, or the fallback when the lifter saved it or the server didn't say.
+    static func authorName(_ actor: Actor?, fallback: String) -> String {
+        guard let actor, actor.kind != .user else { return fallback }
+        return actor.name
+    }
+
     private func merge(_ record: ProgramRecord, into program: Program, at date: Date) {
         let versionIDs = Set(program.versions.map(\.id))
         for version in record.versions where !versionIDs.contains(version.id.rawValue) {
             let plan = version.plan(name: record.program.name, goal: record.program.goal, startOn: program.startedOn)
+            let author = Self.authorName(version.createdBy, fallback: version.proposalID == nil ? Actor.you.name : "AI")
             let copy = ProgramVersion(
                 id: version.id.rawValue, number: version.number, plan: plan,
-                authorName: version.proposalID == nil ? Actor.you.name : "AI",
+                authorName: author,
                 summary: "Version \(version.number)", reason: version.reason,
                 effectiveFromWeek: version.effectiveFromWeek, editedByUser: version.editedByUser,
                 proposalID: version.proposalID?.rawValue, at: version.createdAt)

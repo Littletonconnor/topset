@@ -14,7 +14,8 @@
     "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts drizzle.config.ts",
     "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test",
-    "db:migrate": "node scripts/migrate.ts"
+    "db:migrate": "node scripts/migrate.ts",
+    "probe": "node scripts/probe.ts"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

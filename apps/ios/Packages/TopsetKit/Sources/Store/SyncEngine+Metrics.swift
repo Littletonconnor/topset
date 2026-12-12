@@ -35,6 +35,7 @@ extension SyncEngine {
             try fresh.save()
         } catch {
             Self.log.error("Could not mark Health days sent: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "sync.metrics-sent")
         }
     }
 }

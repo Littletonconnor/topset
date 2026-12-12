@@ -76,7 +76,8 @@ build_destination="generic/platform=iOS Simulator"
 # every compiler output in DerivedData/CompilationCache.noindex keyed by its
 # inputs, so CI can restore that folder and skip unchanged files even after a
 # fresh checkout. The index store only serves Xcode's editor, so
-# command-line builds skip it.
+# command-line builds skip it. Each build ends with Xcode's timing summary:
+# the time spent in each kind of build step, so CI logs show where it goes.
 settings=(
   ARCHS=arm64
   CODE_SIGNING_ALLOWED=NO
@@ -99,7 +100,7 @@ case "${1:-}" in
     echo "ios: simulator $simulator_id is booted"
     ;;
   build)
-    xcodebuild build -quiet \
+    xcodebuild build -quiet -showBuildTimingSummary \
       -project Topset.xcodeproj -scheme Topset \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
@@ -116,7 +117,7 @@ case "${1:-}" in
     # cold; Swift Testing still runs them in parallel.
     # -quiet hides why a test failed or the runner crashed, so on failure
     # the result bundle's summary prints each failure's message.
-    xcodebuild build-for-testing -quiet \
+    xcodebuild build-for-testing -quiet -showBuildTimingSummary \
       -scheme TopsetKit-Package \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \

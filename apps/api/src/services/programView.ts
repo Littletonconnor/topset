@@ -6,6 +6,7 @@ import { addDays } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
+import { exerciseNames } from "./customExercises.ts";
 import { num, signed } from "./display.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -67,7 +68,13 @@ function headlineOf(found: ActiveProgram, week: number | null): string {
   return `${program.name}, version ${version.number}. ${where}${tail}.`;
 }
 
-function daysOf(found: ActiveProgram, slots: SlotContext & { detail: "outline" | "full"; setup: Setup }) {
+type DaysContext = SlotContext & {
+  detail: "outline" | "full";
+  setup: Setup;
+  names: ReadonlyMap<string, string>;
+};
+
+function daysOf(found: ActiveProgram, slots: DaysContext) {
   return found.version.days.map((day) => ({
     day_key: day.day_key,
     name: day.name,
@@ -76,7 +83,7 @@ function daysOf(found: ActiveProgram, slots: SlotContext & { detail: "outline" |
       const exercise = exerciseById(slot.exercise_id);
       return {
         slot_key: slot.slot_key,
-        exercise: { id: slot.exercise_id, name: exercise?.name ?? slot.exercise_id },
+        exercise: { id: slot.exercise_id, name: slots.names.get(slot.exercise_id) ?? slot.exercise_id },
         prescription: prescriptionLine(slot, exercise, slots.setup),
         next: slotNext(slot, slots),
         ...(slots.detail === "full" ? { full: slot } : {}),
@@ -129,6 +136,12 @@ async function programSessions(deps: Deps, caller: Caller, scope: { found: Activ
   };
 }
 
+/** The lifter's own exercises get no next target yet; says which, by name. */
+function outsideCatalog(ids: readonly string[], names: ReadonlyMap<string, string>): string[] {
+  const unknown = [...new Set(ids.filter((id) => exerciseById(id) === undefined))].map((id) => names.get(id) ?? id);
+  return unknown.length === 0 ? [] : [`No next targets for exercises outside the catalog: ${unknown.join(", ")}.`];
+}
+
 export async function programView(
   deps: Deps,
   caller: Caller,
@@ -154,13 +167,10 @@ export async function programView(
     to: context.today,
     as_of: context.today,
   });
-  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, detail: input.detail };
   const exerciseIds = found.version.days.flatMap((day) => day.prescriptions.map((slot) => slot.exercise_id));
-  const unknown = exerciseIds.filter((id) => exerciseById(id) === undefined);
-  const caveats = [
-    ...setupCaveats(setup),
-    ...(unknown.length === 0 ? [] : [`No next targets for exercises outside the catalog: ${unknown.join(", ")}.`]),
-  ];
+  const names = await exerciseNames(deps, caller, exerciseIds);
+  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, detail: input.detail, names };
+  const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week), caveats }),
     program: {

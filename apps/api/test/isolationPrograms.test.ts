@@ -2,7 +2,7 @@
 // exercises. Ana and Ben are seeded identically, so they share program ids.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userCaller } from "../src/services/caller.ts";
-import { listCustomExercises, saveCustomExercise } from "../src/services/customExercises.ts";
+import { exerciseNames, listCustomExercises, saveCustomExercise } from "../src/services/customExercises.ts";
 import { listPrograms } from "../src/services/programList.ts";
 import { saveProgram } from "../src/services/programUpload.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
@@ -31,6 +31,7 @@ describe("programs and custom exercises", () => {
     await saveCustomExercise(database.deps, ana, exercise);
     expect((await listPrograms(database.deps, ben)).map((row) => row.program.id)).not.toContain(upload.id);
     expect(await listCustomExercises(database.deps, ben)).toEqual([]);
+    expect((await exerciseNames(database.deps, ben, [exercise.id])).get(exercise.id)).toBe(exercise.id);
     expect(await saveProgram(database.deps, ben, { ...upload, name: "Ben's copy" })).toBeNull();
     const anas = (await listPrograms(database.deps, ana)).find((row) => row.program.id === upload.id);
     expect(anas?.program.name).toBe("Phone Upper Lower");

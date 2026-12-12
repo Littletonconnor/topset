@@ -119,7 +119,7 @@ export const ReportView = z.object({
     period: z.object({ from: LocalDate, to: LocalDate }),
   }),
   figures: ReportFigures,
-  /** topset://reports/<id>; null when the report was only shown. */
+  /** https://mcp.gettopset.app/open/reports/<id>; null when the report was only shown. */
   app_link: z.nullable(z.string()),
 });
 

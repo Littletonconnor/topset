@@ -26,7 +26,10 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 
 - [x] 🤖 Start Sentry first at launch in release builds, with nothing about
       the lifter; upload debug symbols from the TestFlight workflow.
-- [ ] 🙋 Create the Sentry account and iOS project (free Developer plan), and
+- [x] 🤖 Report runtime issues too: failures the app survives (saves,
+      sync refusals, decoding), a trail of screens and sync runs, launch and
+      frame tracing, and hangs from one second.
+- [x] 🙋 Create the Sentry account and iOS project (free Developer plan), and
       add an organization token as the `SENTRY_AUTH_TOKEN` Actions secret.
 - [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
       project in `testflight.sh`.
@@ -59,37 +62,36 @@ when only a feature target changed, and Linux CI in under 2.**
       4.6 alone, twice in a row, so they share one job again.
 - [x] 🤖 Screenshots only on request: the `screenshots` label adds them to
       the job, so they never hold up the check (Connor, 12 Dec).
-- [ ] 🤖 Record the timing of the check with both of the above.
+- [x] 🤖 Record the timing of the check with both of the above. Main on
+      12 Dec: 9m19s (run 48945015073), 11m33s (48937406717) and 13m34s
+      (48948579175). Tests compiled in 4 to 8 minutes of that, the app
+      built in about 2, and restoring the two caches took 40 seconds to
+      2.5 minutes.
 - [ ] 🤖 Build the app and the tests in one pass, on a Mac first. Listing
       the TopsetKit test targets in the app's scheme compiled everything in
       3m33s but left `test-without-building` with "no test bundles
       available", so the scheme's references need Xcode's own format.
-- [ ] 🤖 Prove the compilation cache pays for itself. Restoring its 197 MB
-      took 66 seconds and no run has had a warm hit yet: each restored entry
-      came from a run with different build flags. Measure two runs in a row
-      on main with no Swift change; drop the cache if it doesn't save more
-      than it costs.
-- [ ] 🤖 Print `-showBuildTimingSummary` and the slowest function bodies
-      (`-warn-long-function-bodies=100`) in CI, then fix the slowest
-      type-checking hot spots it names.
+- [ ] 🤖 Prove the compilation cache pays for itself. It has grown to 260 to
+      340 MB and restores in 8 seconds to 2.5 minutes; the package cache
+      beside it is 933 MB. Every main run on 12 Dec followed a Swift change,
+      so none shows a warm hit yet. Measure two runs in a row on main with no
+      Swift change, using the timing summary below; drop the cache if it
+      doesn't save more than it costs.
+- [x] 🤖 Print `-showBuildTimingSummary` after the tests' and the app's
+      builds in CI.
+- [ ] 🤖 Name the slowest function bodies and fix the worst type-checking
+      hot spots. `-warn-long-function-bodies` can't be used as it is: warnings
+      are errors, so it needs `-debug-time-function-bodies` and a script that
+      reads the build log instead.
 - [ ] 🤖 Test only what a change can affect: from the target graph in
       `Package.swift`, pass `-only-testing` for the changed targets and those
       that import them; main still runs every test.
 - [ ] 🤖 Give the TestFlight archive the compilation cache too, under its own
-      Release key.
+      Release key, once the item above shows the cache pays.
 - [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
       cores, $0.102 a minute; standard macOS runners are free on a public
       repository). An agent measures one run on a branch first, so the
       choice is minutes saved against dollars a month.
-
-### Linux CI: next
-
-- [ ] 🤖 Cache the `swift` Docker image and `scripts/linux.sh`'s build
-      folder: the `@topset/ios` verify step takes about 70 seconds, 20 of
-      them pulling the image.
-- [ ] 🤖 Run the Linux Swift step as a job beside the TypeScript packages
-      instead of after them, keeping one package at a time only where a
-      speed budget test needs it.
 
 ## Milestone 2: API and MCP server
 
@@ -125,45 +127,19 @@ Prove sign-in works from real AI clients before building every tool.
 - [x] 🤖 The MCP server accepts only tokens issued to MCP clients.
 - [x] 🤖 Set the API's address as Supabase's Site URL and add
       `<address>/oauth/consent**` to its Redirect URLs.
-- [ ] 🙋 Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUBLIC_URL` in
+- [x] 🙋 Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUBLIC_URL` in
       Railway and deploy.
-- [ ] 🙋 Set up an email sender for Supabase (Resend's free plan is enough),
+- [x] 🙋 Set up an email sender for Supabase (Resend's free plan is enough),
       so sign-in emails carry a 6-digit code. Until then Supabase sends only
       a link, two an hour.
-- [ ] 🤖 One read tool behind it, served over a tunnel.
-- [ ] 🙋 Add it as a custom connector in Claude and sign in.
-- [ ] 🙋 Do the same in ChatGPT.
-- [ ] 🤖 If either fails, switch to WorkOS AuthKit and write a new RFC that
-      replaces part 5 of RFC 0010.
-
-### MCP write tools
-
-- [x] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
-      `propose_session_adjustment`.
-- [x] 🤖 `log_session`, `add_note`, `withdraw_proposal`, `revert_change`.
-- [x] 🤖 `list_changes`, the change log the writes fill (moved here from the
-      reads: it has nothing to list until writes land).
-- [x] 🤖 `get_program` lists pending and recent proposals (empty until then).
-- [x] 🤖 Every write needs a reason and an idempotency key, lands in the change
-      log, and can be undone.
-- [x] 🤖 Limits per connection: 10 writes a minute, 20 proposals a day.
-- [x] 🤖 Limit per connection: 60 reads a minute.
-- [x] 🤖 Connections come from the OAuth sign-in (with the auth spike); under
-      dev sign-in MCP still runs as a "Dev" connection with every scope.
-
-### Tool sweep
-
-`apps/api/test/sweep.test.ts` runs every route and tool; each new tool adds a
-case (`pnpm new:tool` does it).
-
-- [x] 🤖 Every tool and route called over real HTTP against seeded Postgres.
-- [x] 🤖 Output parsed with its schema.
-- [ ] 🤖 Refused without its scope (with the auth spike; today it checks a
-      caller with no token).
-- [x] 🤖 Latency budgets from `perf-budgets.json`: reads p95 ≤ 300 ms,
-      writes p95 ≤ 500 ms.
-- [x] 🤖 A session sent with exercise or set ids that another session already
-      uses answers 409, not 500.
+- [x] 🤖 Every read tool behind it, served from `mcp.gettopset.app` rather
+      than a tunnel.
+- [x] 🙋 Add it as a custom connector in Claude and sign in.
+- [ ] 🙋 Do the same in ChatGPT, on chatgpt.com on a computer: Plugins › + ›
+      Add custom MCP server, with OAuth. On Pro, ChatGPT gets read tools only;
+      check which tools it lists.
+- [ ] 🤖 If ChatGPT fails, switch to WorkOS AuthKit and write a new RFC that
+      replaces part 5 of RFC 0010. Claude signed in with Supabase Auth.
 
 ### Progress report tools
 
@@ -174,57 +150,51 @@ case (`pnpm new:tool` does it).
 - [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
       result, and build `figures` in the shape of
       `packages/report-app/src/figures.ts`.
-- [ ] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
+- [x] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
       resource (ChatGPT needs it to list the app) and send an https link
-      that opens the app instead of `topset://`.
+      that opens the app instead of `topset://`. Links are
+      `https://mcp.gettopset.app/open/<proposals|reports>/<id>`; the API
+      serves the `apple-app-site-association` file for them and a page with
+      an "Open in Topset" button, and the app reads them.
+- [ ] 🙋 Turn on Associated Domains for the App ID `app.topset.Topset`
+      (developer.apple.com › Identifiers), then tell a thread to add
+      `applinks:mcp.gettopset.app` to the app's entitlements and to
+      `testflight.sh`. Until then a link opens the page, whose button opens
+      the app.
 - [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
       in the same sitting as the sign-in test.
 
 ### Production probe
 
-- [ ] 🤖 A scheduled check that connects to `mcp.gettopset.app` as a test athlete
-      and reads a program.
-- [ ] 🤖 The same check calls the live Supabase data API with the public key
-      and gets nothing back.
-
-### Milestone 2 check
-
-- [ ] 🙋 In Claude, ask for a 12-week program. Accept it, then ask Claude to
-      read it back.
+- [x] 🤖 A scheduled check that connects to `mcp.gettopset.app` as a test athlete
+      and reads a program (`.github/workflows/probe.yml`, every three hours,
+      `pnpm --filter @topset/api probe`). Without an account it checks the
+      health check, the OAuth metadata and that MCP asks for sign-in.
+- [x] 🤖 The same check calls the live Supabase data API with the public key
+      and gets nothing back, and again as the signed-in test athlete.
+- [ ] 🙋 Make the test athlete: in Supabase › Authentication › Users, add a
+      user with a password (Auto Confirm on), then add its email and
+      password as the `PROBE_EMAIL` and `PROBE_PASSWORD` Actions secrets.
 
 ## Milestone 3: iPhone app v0
 
 **Done when Connor logs a real workout on his phone and Claude sees it.**
 
-### Mac and phone setup
-
-- [ ] 🙋 Install Xcode 26.
-- [ ] 🙋 Turn on Developer Mode on your iPhone and sign in to Xcode with your
-      Apple ID (free is enough for your own phone; re-sign weekly).
-
-### Sign in and first run
-
-- [x] 🤖 Sign in with Apple.
-- [x] 🤖 Email sign-in as the fallback.
-- [x] 🤖 The app signs in with Supabase Auth (Apple and email code), keeps the
-      session in the Keychain, and syncs as that account. The consent page
-      asks a lifter with no profile on the server to do this first.
-- [x] 🤖 Onboarding's two required answers: goal and experience.
-- [x] 🤖 Skip straight to Home after them.
-- [x] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
-      (developer.apple.com › Identifiers), then tell a thread to add the
-      entitlement.
-
 ### Programs follow-ups
 
-- [ ] 🤖 MCP tools and the `topset://exercises` resource name the lifter's
-      custom exercises; today an AI sees their ids.
+- [x] 🤖 MCP tools and the `topset://exercises` resource name the lifter's
+      custom exercises; today an AI sees their ids. `search_exercises` and the
+      resource list them first; `get_program` and `get_sessions` name them.
 - [ ] 🤖 "Swap this week only" on the day editor. Overrides already carry
-      swaps; the screen offers sets, weight and skip.
-- [ ] 🤖 A phone restoring from the server names the AI behind each version
+      swaps; the screen offers sets, weight and skip. Waits for the workout
+      and program direction Connor picks.
+- [x] 🤖 A phone restoring from the server names the AI behind each version
       it pulls (they show as "AI").
 
 ### Screen sweep
+
+After the redesign of every screen lands, so the baselines are the new
+screens. `TopsetUITests` is a new Swift target, so it starts with an RFC.
 
 - [ ] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
       Apple's accessibility audit.
@@ -243,39 +213,27 @@ case (`pnpm new:tool` does it).
 
 ### Milestone 3 check
 
-- [ ] 🙋 Install on your phone and log a real workout.
+- [ ] 🙋 Install the latest TestFlight build on your phone and log a real
+      workout.
 - [ ] 🙋 Ask Claude about it.
 
 ## Milestone 4: Health, Live Activity, widgets
 
-**Done when readiness shows on Home from your Watch's HRV and sleep.**
-
-### Health and widget capabilities
-
-- [ ] 🙋 In developer.apple.com › Identifiers, turn on HealthKit and App
-      Groups for `app.topset.Topset`, register the App Group
-      `group.app.topset.Topset`, and register `app.topset.Topset.Widgets`
-      with the same App Group (RFC 0014). Signed builds need all three.
+**Done when a workout's rest timer shows on your Lock Screen and the finished
+workout appears in Apple Health.** Readiness was dropped (12 Dec).
 
 ### Milestone 4 check
 
-- [ ] 🙋 Check readiness and the Live Activity on your phone and Watch; neither
-      works in the Simulator.
+- [ ] 🙋 Check the Live Activity and the Health write-back on your phone;
+      neither works in the Simulator.
 
 ## Milestone 5: Reports, import, export, TestFlight
 
 ### TestFlight
 
-- [ ] 🙋 Join the Apple Developer Program ($99 a year).
-- [ ] 🙋 Register the `app.topset.Topset` bundle ID, create the Topset app
-      record in App Store Connect, and add yourself to an internal TestFlight
-      group.
-- [ ] 🙋 Create an Admin team API key and add the `APPLE_TEAM_ID`,
-      `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` repo secrets.
-- [ ] 🤖 Pull requests upload to TestFlight once CI and the Claude review pass,
-      and comment the build number (`.github/workflows/testflight.yml`). Tick
-      after the first upload succeeds.
-- [ ] 🤖 Tagged releases build and upload to TestFlight from CI.
+- [ ] 🤖 Tagged releases build and upload to TestFlight from CI: pushing
+      `v0.2.0` uploads version 0.2.0 (built 12 Dec). Tick after the first tag
+      uploads.
 
 ## Later
 
@@ -286,12 +244,8 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 
 - [ ] 🤖 Move iOS builds to Xcode 27 and the iOS 27 SDK before Apple requires
       it: bump `.xcode-version`, `.swift-version` and the macOS runner
-      together.
-
-### Wearables
-
-- [ ] 🤖 Whoop (server OAuth and webhooks).
-- [ ] 🤖 Oura, Garmin, Strava.
+      together. GitHub's Xcode 27 runner image has been available since
+      October 2026.
 
 ### Apple Watch app
 
@@ -311,7 +265,7 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 
 ### More AI clients
 
-- [ ] 🤖 Gemini and Cursor setup steps, served from the API.
+- [ ] 🤖 Gemini and Grok Build (formerly Cursor) setup steps, served from the API.
 
 ### Opening to other people
 
@@ -322,6 +276,83 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 ---
 
 ## Done
+
+### TestFlight from pull requests
+
+- [x] 🙋 Join the Apple Developer Program ($99 a year).
+- [x] 🙋 Register the `app.topset.Topset` bundle ID, create the Topset app
+      record in App Store Connect, and add yourself to an internal TestFlight
+      group.
+- [x] 🙋 Create an Admin team API key and add the `APPLE_TEAM_ID`,
+      `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` repo secrets.
+- [x] 🤖 Pull requests upload to TestFlight once CI and the Claude review pass,
+      and comment the build number (`.github/workflows/testflight.yml`). First
+      upload 11 Dec.
+
+### Health and widget capabilities
+
+- [x] 🙋 In developer.apple.com › Identifiers, turn on HealthKit and App
+      Groups for `app.topset.Topset`, register the App Group
+      `group.app.topset.Topset`, and register `app.topset.Topset.Widgets`
+      with the same App Group (RFC 0014). Signed builds need all three.
+
+### Milestone 2 check
+
+- [x] 🙋 In Claude, ask for a 12-week program. Accept it, then ask Claude to
+      read it back. Done 11 Dec with an 8-week program: Claude built "8-week
+      strength starter", Connor accepted it, and `get_program` reads it back.
+
+### Tool sweep
+
+`apps/api/test/sweep.test.ts` runs every route and tool; each new tool adds a
+case (`pnpm new:tool` does it).
+
+- [x] 🤖 Every tool and route called over real HTTP against seeded Postgres.
+- [x] 🤖 Output parsed with its schema.
+- [x] 🤖 Refused without its scope: each tool is hidden from, and answers
+      `scope_missing` to, a connection with every scope but its own.
+- [x] 🤖 Latency budgets from `perf-budgets.json`: reads p95 ≤ 300 ms,
+      writes p95 ≤ 500 ms.
+- [x] 🤖 A session sent with exercise or set ids that another session already
+      uses answers 409, not 500.
+
+### MCP write tools
+
+- [x] 🤖 `validate_program`, `propose_program`, `propose_program_change`,
+      `propose_session_adjustment`.
+- [x] 🤖 `log_session`, `add_note`, `withdraw_proposal`, `revert_change`.
+- [x] 🤖 `list_changes`, the change log the writes fill (moved here from the
+      reads: it has nothing to list until writes land).
+- [x] 🤖 `get_program` lists pending and recent proposals (empty until then).
+- [x] 🤖 Every write needs a reason and an idempotency key, lands in the change
+      log, and can be undone.
+- [x] 🤖 Limits per connection: 10 writes a minute, 20 proposals a day.
+- [x] 🤖 Limit per connection: 60 reads a minute.
+- [x] 🤖 Connections come from the OAuth sign-in (with the auth spike); under
+      dev sign-in MCP still runs as a "Dev" connection with every scope.
+
+### Sign in and first run
+
+- [x] 🤖 Sign in with Apple.
+- [x] 🤖 Email sign-in as the fallback.
+- [x] 🤖 The app signs in with Supabase Auth (Apple and email code), keeps the
+      session in the Keychain, and syncs as that account. The consent page
+      asks a lifter with no profile on the server to do this first.
+- [x] 🤖 Onboarding's two required answers: goal and experience.
+- [x] 🤖 Skip straight to Home after them.
+- [x] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
+      (developer.apple.com › Identifiers), then tell a thread to add the
+      entitlement.
+
+### Linux CI: Swift beside TypeScript
+
+- [x] 🤖 The Swift steps (swift-format, SwiftLint, the generated Swift API
+      files and the Linux-safe targets' tests) run as their own job beside
+      the TypeScript packages, so pulling the `swift` image (about 26 seconds)
+      and the Swift build (about 55) are off the critical path. Saving the
+      image to the Actions cache would not beat that pull, so the job caches
+      `scripts/linux.sh`'s build folder instead. The TypeScript packages
+      still run one at a time, for the speed budget tests.
 
 ### iOS check: first pass
 
@@ -655,6 +686,11 @@ See [RFC 0012](rfc/0012-api-stack.md).
       no AI change (3 Dec).
 - [x] Technical defaults: slugs as ids, stable day and slot keys, and undo
       makes a new version (3 Dec).
+- [x] Readiness score dropped from the app (12 Dec).
+- [x] RPE is whole numbers, 6 to 10; no half steps (12 Dec).
+- [x] No tonnage in the app (12 Dec).
+- [x] Wearables: Apple Health only, no direct Whoop, Oura or Garmin
+      connection (12 Dec).
 
 ### iOS shell
 

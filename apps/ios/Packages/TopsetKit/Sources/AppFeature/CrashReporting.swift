@@ -1,8 +1,12 @@
+import Foundation
 import Sentry
+import Store
 
-/// Sends crashes, app hangs and out-of-memory terminations from release builds
-/// to Sentry, so a failure on a tester's phone arrives with a stack trace and
-/// the build it came from, without anyone describing it.
+/// Sends crashes, app hangs, out-of-memory terminations and runtime issues
+/// from release builds to Sentry, so a failure on a tester's phone arrives
+/// with a stack trace and the build it came from, without anyone describing
+/// it. Launch, screen and frame timings go too, so slow starts and dropped
+/// frames show up as they happen.
 ///
 /// Reports carry the stack, device model, iOS version and build, and nothing
 /// about the lifter: no account, no IP address, no screenshots, no network
@@ -22,7 +26,66 @@ enum CrashReporting {
         #if !DEBUG
             guard let options = options(dsn: dsn) else { return }
             SentrySDK.start(options: options)
+            Diagnostics.install(sink)
         #endif
+    }
+
+    /// Sends each issue as an error event and an error log, and each note
+    /// as an info log and a breadcrumb on whatever event comes next. The
+    /// Sentry calls run on one serial background queue, in the order they
+    /// were made, so a note on the log-a-set path costs the main thread only
+    /// the hand-off.
+    static let sink = Diagnostics.Sink(
+        issue: { issue in
+            queue.async {
+                SentrySDK.capture(event: event(for: issue))
+                SentrySDK.logger.error(String("issue reported"), attributes: attributes(for: issue))
+            }
+        },
+        note: { note in
+            queue.async {
+                SentrySDK.logger.info(note.message, attributes: attributes(for: note))
+                SentrySDK.addBreadcrumb(breadcrumb(for: note))
+            }
+        }
+    )
+
+    /// Where the sink's Sentry calls run.
+    nonisolated static let queue = DispatchQueue(label: "app.topset.crash-reporting", qos: .utility)
+
+    /// A note's attributes as Sentry log attributes, with its area.
+    nonisolated static func attributes(for note: Diagnostics.Note) -> [String: Any] {
+        var attributes: [String: Any] = note.attributes.mapValues(\.sentryValue)
+        attributes["area"] = note.area
+        return attributes
+    }
+
+    /// An issue's fields as Sentry log attributes.
+    nonisolated static func attributes(for issue: Diagnostics.Issue) -> [String: Any] {
+        var attributes: [String: Any] = ["area": issue.area, "kind": issue.kind]
+        if let code = issue.code { attributes["code"] = code }
+        if let detail = issue.detail { attributes["path"] = detail }
+        return attributes
+    }
+
+    /// A note as a step in the trail an event arrives with.
+    nonisolated static func breadcrumb(for note: Diagnostics.Note) -> Breadcrumb {
+        let crumb = Breadcrumb(level: .info, category: note.area)
+        crumb.message = note.message
+        for (key, value) in note.attributes { crumb.setData(value: value.sentryValue, key: key) }
+        return crumb
+    }
+
+    /// The event an issue becomes: its title names the kind and area, and its
+    /// fingerprint keeps each kind in each area as one Sentry issue.
+    nonisolated static func event(for issue: Diagnostics.Issue) -> Event {
+        let event = Event(level: .error)
+        let code = issue.code.map { " \($0)" } ?? ""
+        event.message = SentryMessage(formatted: "\(issue.kind)\(code) in \(issue.area)")
+        event.tags = ["area": issue.area, "kind": issue.kind]
+        event.fingerprint = [issue.area, issue.kind, issue.code.map { String($0) } ?? "-"]
+        if let detail = issue.detail { event.extra = ["path": detail] }
+        return event
     }
 
     /// The settings reporting starts with, or nil when there is no key.
@@ -41,14 +104,30 @@ enum CrashReporting {
         options.enableNetworkBreadcrumbs = false
         options.enableCaptureFailedRequests = false
         options.enableNetworkTracking = false
-        // Crashes and hangs only. Performance tracing would spend the plan's
-        // quota on data nobody reads yet.
-        options.tracesSampleRate = nil
-        options.enableAutoPerformanceTracing = false
+        // Every launch and screen is traced: app start, slow and frozen
+        // frames, and the time to first draw. One lifter's traffic is far
+        // inside the plan's span quota.
+        options.tracesSampleRate = NSNumber(value: 1.0)
+        options.enableAutoPerformanceTracing = true
         // On by default; named here because they are why reporting exists.
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
+        // Taps must answer within a frame, so a main thread blocked for a
+        // second is already a bug worth a report; the default waits two.
+        options.appHangTimeoutInterval = 1
         options.enableWatchdogTerminationTracking = true
         return options
+    }
+}
+
+extension Diagnostics.Value {
+    /// The plain value Sentry stores.
+    nonisolated var sentryValue: Any {
+        switch self {
+        case .int(let value): value
+        case .double(let value): value
+        case .bool(let value): value
+        case .name(let value): value
+        }
     }
 }

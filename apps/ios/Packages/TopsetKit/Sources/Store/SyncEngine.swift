@@ -49,6 +49,7 @@ public actor SyncEngine {
                 entry.notBefore = now.addingTimeInterval(wait)
                 Self.log.error(
                     "Sync of \(entry.key, privacy: .public) failed: \(entry.lastError ?? "", privacy: .public)")
+                Diagnostics.report(error, area: "sync.\(entry.kind)")
             }
         }
         // Each read stands alone, so drafts still arrive when, say, reports fail.
@@ -67,6 +68,7 @@ public actor SyncEngine {
             } catch {
                 Self.log.error(
                     "Could not read \(name, privacy: .public): \(String(describing: error), privacy: .public)")
+                Diagnostics.report(error, area: "sync.read-\(name)")
             }
         }
         save()
@@ -144,6 +146,7 @@ public actor SyncEngine {
             try fresh.save()
         } catch {
             Self.log.error("Could not clear a sent change: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "sync.acknowledge")
         }
     }
 
@@ -152,6 +155,7 @@ public actor SyncEngine {
             try modelContext.save()
         } catch {
             Self.log.error("Could not save the outbox: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "sync.save")
         }
     }
 }

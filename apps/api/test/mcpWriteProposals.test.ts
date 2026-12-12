@@ -72,7 +72,7 @@ describe("propose_program", () => {
     const args = { program: SPEC, ...write() };
     const first = okOf(await mcp.call("propose_program", args), program.ProposeProgramOutput);
     expect(first.status).toBe("pending");
-    expect(first.app_link).toBe(`topset://proposals/${first.proposal.id}`);
+    expect(first.app_link).toBe(`https://mcp.gettopset.app/open/proposals/${first.proposal.id}`);
     const replay = okOf(await mcp.call("propose_program", args), program.ProposeProgramOutput);
     expect(replay.proposal.id).toBe(first.proposal.id);
     const reused = okOf(await mcp.call("propose_program", { ...args, title: "Another" }), program.ProposeProgramOutput);
