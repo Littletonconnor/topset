@@ -20,18 +20,26 @@ struct ConnectionsScreen: View {
                     NavigationLink {
                         ConnectionScreen(connection: connection)
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: connection.displayName).foregroundStyle(Palette.ink)
-                            Text(verbatim: Self.detail(connection, now: .now))
-                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        HStack(spacing: Space.s3) {
+                            RowIcon("sparkles", prominent: true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: connection.displayName).font(.topsetHeadline).foregroundStyle(
+                                    Palette.ink)
+                                Text(verbatim: Self.detail(connection, now: .now))
+                                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
                         }
                     }
                 }
-                Button(
-                    connections.isEmpty ? "Connect your AI" : "Connect another app", systemImage: "plus",
-                    action: onConnect)
+                Button(action: onConnect) {
+                    HStack(spacing: Space.s3) {
+                        RowIcon("plus")
+                        Text(connections.isEmpty ? "Connect your AI" : "Connect another app")
+                            .fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                    }
+                }
             } header: {
-                Text("Connected")
+                SectionLabel("Connected")
             } footer: {
                 Text(
                     "Your AI reads your training and proposes programs and changes. Every change arrives as a draft you approve."
@@ -51,17 +59,17 @@ struct ConnectionsScreen: View {
             HStack {
                 Text(verbatim: AIClient.serverAddress)
                     .font(.system(.callout, design: .monospaced, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
                     .textSelection(.enabled)
                 Spacer()
                 Button(copied > 0 ? "Copied" : "Copy") {
                     UIPasteboard.general.string = AIClient.serverURL
                     copied += 1
                 }
-                .buttonStyle(.bordered)
-                .tint(Palette.accentText)
+                .buttonStyle(.pillProminent)
             }
         } header: {
-            Text("Address")
+            SectionLabel("Address")
         } footer: {
             Text(
                 "Any app that supports MCP (Gemini, Cursor and others) can connect with this address. You approve it with a sign-in."

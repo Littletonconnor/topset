@@ -13,20 +13,38 @@ struct AccountScreen: View {
 
     var body: some View {
         Form {
-            Section("Sign-in") {
-                LabeledContent("Signed in with", value: athlete.signIn == .apple ? "Apple" : String(localized: "Email"))
-                if let email = athlete.email {
-                    LabeledContent("Email", value: email)
+            Section(label: "Sign-in") {
+                LabeledContent {
+                    Text(athlete.signIn == .apple ? "Apple" : "Email")
+                } label: {
+                    SettingsLabel("Signed in with", symbol: athlete.signIn == .apple ? "apple.logo" : "envelope")
                 }
-                LabeledContent("Member since", value: athlete.createdAt.formatted(.dateTime.month(.abbreviated).year()))
+                if let email = athlete.email {
+                    LabeledContent {
+                        Text(verbatim: email)
+                    } label: {
+                        SettingsLabel("Email", symbol: "envelope")
+                    }
+                }
+                LabeledContent {
+                    Text(athlete.createdAt, format: .dateTime.day().month(.wide).year())
+                } label: {
+                    SettingsLabel("Member since", symbol: "calendar")
+                }
             }
             Section {
-                LabeledContent("Sync", value: SettingsScreen.text(for: syncStatus))
+                LabeledContent {
+                    Text(verbatim: SettingsScreen.text(for: syncStatus))
+                        .foregroundStyle(syncStatus == .upToDate ? Palette.ready : Palette.ink2)
+                } label: {
+                    SettingsLabel("Sync", symbol: "externaldrive.badge.checkmark")
+                }
             } footer: {
                 Text("Logging works offline. Changes sync the moment you're back online.")
             }
             Section {
-                Button("Delete account", role: .destructive) { confirmingDelete = true }
+                Button("Delete account and all data", role: .destructive) { confirmingDelete = true }
+                    .foregroundStyle(Palette.alert)
             } footer: {
                 Text("Deletes every workout, program and AI connection on this phone. This can't be undone.")
             }
@@ -36,7 +54,7 @@ struct AccountScreen: View {
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Delete your account?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete account and all data", role: .destructive) {
+            Button("Delete account", role: .destructive) {
                 onDelete()
             }
         } message: {

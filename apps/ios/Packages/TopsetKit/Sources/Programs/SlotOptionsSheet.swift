@@ -110,7 +110,7 @@ struct SlotOptionsSheet: View {
             Button("Cancel") { withAnimation(.snappy) { confirming = false } }
                 .foregroundStyle(Palette.ink)
         } header: {
-            Text(verbatim: "Delete \(Catalog.name(prescription.exerciseID))?")
+            SectionLabel(verbatim: "Delete \(Catalog.name(prescription.exerciseID))?")
         } footer: {
             Text("Your past sets stay in your history and charts. Only the plan changes.")
         }

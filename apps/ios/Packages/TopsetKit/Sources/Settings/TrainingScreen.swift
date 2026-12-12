@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Training: rest timers, when to ask for RPE, how weights go up and by
-/// how much, and how the live workout behaves.
+/// You › Training: how weights go up and by how much, rest timers, when to
+/// ask for RPE, and how the live workout behaves.
 struct TrainingScreen: View {
     @Bindable var preferences: Preferences
 
@@ -14,28 +14,24 @@ struct TrainingScreen: View {
 
     var body: some View {
         Form {
-            Section {
-                Stepper(value: $preferences.restCompoundSeconds, in: RestTimes.range, step: RestTimes.step) {
-                    LabeledContent("Compound lifts", value: RestTimes.text(preferences.restCompoundSeconds))
-                }
-                Stepper(value: $preferences.restAccessorySeconds, in: RestTimes.range, step: RestTimes.step) {
-                    LabeledContent("Accessories", value: RestTimes.text(preferences.restAccessorySeconds))
-                }
-                Toggle("Start timer when I log a set", isOn: $preferences.restAutostart)
-            } header: {
-                Text("Rest timer")
-            } footer: {
-                Text("Compound lifts are squats, presses, pulls and rows. Programs can set their own rest.")
-            }
-            rpeSection
             progressionSection
-            Section("Weight step") {
+            Section(label: "Weight step") {
                 stepPicker("Barbell", selection: $preferences.stepBarbellLb)
                 stepPicker("Dumbbells", selection: $preferences.stepDumbbellLb)
                 stepPicker("Machines", selection: $preferences.stepMachineLb)
                 stepPicker("Cables", selection: $preferences.stepCableLb)
             }
-            Section("Workouts") {
+            Section {
+                restPicker("Compound lifts", selection: $preferences.restCompoundSeconds)
+                restPicker("Accessories", selection: $preferences.restAccessorySeconds)
+            } header: {
+                SectionLabel("Rest timer")
+            } footer: {
+                Text("Compound lifts are squats, presses, pulls and rows. Programs can set their own rest.")
+            }
+            rpeSection
+            Section(label: "Workouts") {
+                Toggle("Start timer when I log a set", isOn: $preferences.restAutostart)
                 Toggle("Show last time while logging", isOn: $preferences.showLastTime)
                 Toggle("Keep screen awake in a workout", isOn: $preferences.keepAwake)
             }
@@ -63,7 +59,7 @@ struct TrainingScreen: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } header: {
-            Text("Ask for RPE")
+            SectionLabel("Ask for RPE")
         } footer: {
             Text(
                 "RPE is how hard a set felt: 10 means nothing left, 8 means two more reps. Always optional, never asked on warm-ups."
@@ -80,11 +76,9 @@ struct TrainingScreen: View {
                 }
             }
         } header: {
-            Text("How weights go up")
+            SectionLabel("How weights go up")
         } footer: {
-            Text(
-                "The default for new programs and for workouts outside one. Each program can choose its own in Edit program."
-            )
+            Text("Each program can choose its own.")
         }
     }
 
@@ -98,10 +92,20 @@ struct TrainingScreen: View {
         )
     }
 
+    private func restPicker(_ title: LocalizedStringKey, selection: Binding<Int>) -> some View {
+        Picker(title, selection: selection) {
+            ForEach(RestTimes.choices, id: \.self) {
+                Text(verbatim: RestTimes.text($0)).monospacedDigit().tag($0)
+            }
+        }
+        .tint(Palette.ink2)
+    }
+
     private func stepPicker(_ title: LocalizedStringKey, selection: Binding<Double>) -> some View {
         Picker(title, selection: selection) {
             ForEach(RestTimes.loadSteps, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
         }
+        .tint(Palette.ink2)
     }
 
     private func save() {
@@ -114,6 +118,7 @@ enum RestTimes {
     static let range = 30...600
     static let step = 15
     static let loadSteps: [Double] = [1.25, 2.5, 5, 10]
+    static let choices = Array(stride(from: range.lowerBound, through: range.upperBound, by: step))
 
     static func text(_ seconds: Int) -> String {
         String(format: "%d:%02d", seconds / 60, seconds % 60)

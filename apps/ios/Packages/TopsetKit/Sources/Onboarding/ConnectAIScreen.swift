@@ -27,7 +27,7 @@ struct ConnectAIScreen: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Choose your app")
+                SectionLabel("Choose your app")
             } footer: {
                 Text(
                     "Your AI can read and propose. It can never change a logged set, and nothing it drafts goes live until you accept it."

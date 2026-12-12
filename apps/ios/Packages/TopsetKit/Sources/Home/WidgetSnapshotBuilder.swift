@@ -9,7 +9,7 @@ import Training
 /// session, this week, and the lifts with their trends. `AppFeature` writes
 /// the result after workouts change and when the app leaves the screen.
 public enum WidgetSnapshotBuilder {
-    public static func snapshot(in context: ModelContext, now: Date = .now, calendar: Calendar = .current)
+    public static func snapshot(in context: ModelContext, now: Date = .now, calendar: Calendar = .iso)
         -> WidgetSnapshot
     {
         let program = (try? context.fetch(ProgramQuery.all()))?.first { $0.status == .active }

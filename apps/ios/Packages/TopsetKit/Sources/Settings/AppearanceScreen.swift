@@ -11,12 +11,15 @@ struct AppearanceScreen: View {
     var body: some View {
         Form {
             Section {
-                ForEach([Preferences.Appearance.dark, .light, .system], id: \.self) { appearance in
-                    ChoiceRow(appearance.title, isSelected: preferences.appearance == appearance) {
-                        preferences.appearance = appearance
-                        Profile(context: context).save()
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach([Preferences.Appearance.dark, .light, .system], id: \.self) { appearance in
+                        AppearanceChoice(appearance: appearance, isSelected: preferences.appearance == appearance) {
+                            preferences.appearance = appearance
+                            Profile(context: context).save()
+                        }
                     }
                 }
+                .padding(.vertical, Space.s2)
             } footer: {
                 Text("Automatic follows iOS. The Live Activity on the Lock Screen is always dark.")
             }

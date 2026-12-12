@@ -15,21 +15,38 @@ struct AboutScreen: View {
     var body: some View {
         Form {
             Section {
-                VStack(spacing: Space.s2) {
-                    StackMark(size: 44)
-                    Text(verbatim: "topset").font(.topsetWordmark).tracking(-1.2).foregroundStyle(Palette.ink)
-                    Text(verbatim: "Version \(version)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                VStack(spacing: 10) {
+                    StackMark(size: 48)
+                        .frame(width: 84, height: 84)
+                        .background(Palette.bg, in: .rect(cornerRadius: Radius.lg, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+                                .strokeBorder(Palette.fillControlStrong, lineWidth: 1)
+                        }
+                        .environment(\.colorScheme, .dark)
+                        .padding(.bottom, Space.s1)
+                    Text(verbatim: "Topset").font(.topsetTitle2).foregroundStyle(Palette.ink)
+                    Text("Log the set. Your AI does the rest.").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: "Version \(version)").font(.caption).monospacedDigit().foregroundStyle(Palette.ink3)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, Space.s4)
                 .listRowBackground(Color.clear)
                 .accessibilityElement(children: .combine)
             }
             Section {
-                NavigationLink("How Topset works with AI") { HowAIWorksScreen() }
+                NavigationLink {
+                    HowAIWorksScreen()
+                } label: {
+                    SettingsLabel(
+                        "Topset and AI", detail: "What your AI reads, proposes and never does", symbol: "sparkles")
+                }
+            }
+            Section {
                 Button("Show the welcome again") { confirmingReplay = true }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Palette.accentText)
             } footer: {
-                Text("Replays setup. Your data is kept.")
+                Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -48,30 +65,40 @@ struct AboutScreen: View {
 private struct HowAIWorksScreen: View {
     var body: some View {
         Form {
-            Section("It reads") {
-                Text(
-                    "Your profile, workouts, programs, bests and readiness. Health data only if you turn it on for that AI."
-                )
+            Section {
+            } footer: {
+                Text("Topset has no chatbot. The AI you already use connects to Topset and works with your training.")
+                    .font(.topsetFootnote)
             }
-            Section("It proposes") {
-                Text(
-                    "Programs and changes arrive as drafts. You review each one; nothing goes live until you accept it."
-                )
+            Section(label: "It reads") {
+                line("Workouts, sets and notes", symbol: "list.bullet")
+                line("Programs and their versions", symbol: "chart.bar.doc.horizontal")
+                line("Health data, only if you allow it", symbol: "heart")
             }
-            Section("It never") {
-                Text(
-                    "Changes a logged set, or acts without leaving a trace. Every change is in the change log, and any of them can be undone."
-                )
+            Section(label: "It proposes") {
+                line("New programs, as drafts", symbol: "square.and.pencil")
+                line("Changes to a program or today's workout", symbol: "slider.horizontal.3")
+                line("Notes and progress reports", symbol: "pencil")
             }
-            Section("How it connects") {
-                Text(
-                    "Through Topset's MCP server at \(AIClient.serverAddress). You approve each app with a sign-in and can disconnect it any time."
-                )
+            Section(label: "It never") {
+                line("Changes or deletes a logged set", symbol: "lock")
+                line("Makes a draft live without your OK", symbol: "lock")
+                line("Sees health data you didn't share", symbol: "lock")
+            }
+            Section(label: "How it connects") {
+                LabeledContent("Address") {
+                    Text(verbatim: AIClient.serverAddress).font(.footnote.monospaced())
+                }
+                LabeledContent("Sign-in", value: String(localized: "OAuth, approved by you"))
             }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Topset and AI")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func line(_ text: LocalizedStringKey, symbol: String) -> some View {
+        SettingsLabel(text, symbol: symbol)
     }
 }

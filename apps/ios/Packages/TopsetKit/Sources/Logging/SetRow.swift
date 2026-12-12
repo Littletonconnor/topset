@@ -46,7 +46,7 @@ struct SetRow: View {
             Text(verbatim: label)
                 .font(.topsetLabel)
                 .foregroundStyle(state == .current ? Palette.accentText : Palette.ink2)
-                .frame(width: 24, alignment: .leading)
+                .frame(width: 30, alignment: .leading)
             Text(verbatim: set.loadLb.map(poundsText) ?? "–")
                 .numberStyle(.md)
                 .frame(maxWidth: .infinity, alignment: .leading)

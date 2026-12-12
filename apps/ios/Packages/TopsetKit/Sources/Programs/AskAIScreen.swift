@@ -73,7 +73,7 @@ struct AskAIScreen: View {
             }
             .listRowBackground(Palette.surface1)
         } header: {
-            Text("Suggested prompt")
+            SectionLabel("Suggested prompt")
         } footer: {
             Text("Your AI needs its Topset connection to read your history.")
         }

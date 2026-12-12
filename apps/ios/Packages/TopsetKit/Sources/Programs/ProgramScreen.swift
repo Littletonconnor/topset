@@ -34,7 +34,9 @@ struct ProgramScreen: View {
                 header(plan)
                 if let plan {
                     WeekChips(
-                        weeks: plan.weeks, current: isActive ? calendar?.currentWeek() : nil, deload: plan.deload,
+                        weeks: plan.weeks,
+                        current: isActive && calendar?.hasStarted() == true ? calendar?.currentWeek() : nil,
+                        deload: plan.deload,
                         selected: $week
                     )
                     .padding(.horizontal, -Space.s4)
@@ -95,7 +97,11 @@ struct ProgramScreen: View {
         VStack(alignment: .leading, spacing: Space.s1) {
             if let plan {
                 let goal = plan.goal.prefix(1).uppercased() + plan.goal.dropFirst()
-                SectionLabel(verbatim: "\(goal) · \(plan.weeks) weeks", accent: true)
+                let starts = program.calendar.flatMap { calendar in
+                    calendar.hasStarted()
+                        ? nil : " · starts \(calendar.start.formatted(.dateTime.weekday(.wide).day().month(.wide)))"
+                }
+                SectionLabel(verbatim: "\(goal) · \(plan.weeks) weeks\(starts ?? "")", accent: true)
             }
             Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
             Text(verbatim: program.originText).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -128,8 +134,10 @@ struct ProgramScreen: View {
         let date = LocalDate.string(for: calendar.date(week: week, weekday: weekday))
         return done.contains("\(date) \(day.name)")
     }
+}
 
-    private var versions: some View {
+extension ProgramScreen {
+    fileprivate var versions: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Versions")
             VStack(spacing: 0) {
@@ -166,7 +174,7 @@ struct ProgramScreen: View {
     }
 
     /// "Claude added laterals to Push A", "You moved legs to Monday".
-    private func line(_ version: ProgramVersion) -> String {
+    fileprivate func line(_ version: ProgramVersion) -> String {
         let summary = version.summary.prefix(1).lowercased() + version.summary.dropFirst()
         return "\(version.authorName == "You" ? "You" : version.authorName): \(summary)"
     }
@@ -186,8 +194,7 @@ private struct WaitingChange: View {
             }
             Spacer(minLength: Space.s2)
             Button("Review", action: onReview)
-                .buttonStyle(.bordered)
-                .tint(Palette.accentText)
+                .buttonStyle(.pillProminent)
         }
         .padding(Space.s4)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))

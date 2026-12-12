@@ -18,6 +18,7 @@ public struct SettingsScreen: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
+    @State private var path: [SettingsPage] = []
 
     /// - Parameters:
     ///   - version: the marketing version and build, such as "1.0 (1)".
@@ -37,7 +38,7 @@ public struct SettingsScreen: View {
     }
 
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Form {
                 if let athlete = athletes.first {
                     rows(athlete)
@@ -50,6 +51,12 @@ public struct SettingsScreen: View {
                 if let athlete = athletes.first { destination(page, athlete: athlete) }
             }
         }
+        .onAppear {
+            // Debug builds launched with -TopsetScreen settings-<page> open that page.
+            if path.isEmpty, let page = ScreenTour.page(in: "settings").flatMap(SettingsPage.init(rawValue:)) {
+                path = [page]
+            }
+        }
     }
 
     @ViewBuilder
@@ -57,22 +64,22 @@ public struct SettingsScreen: View {
         Section {
             NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
         }
-        Section("Training") {
+        Section(label: "Training") {
             row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "scalemass")
             row(.training, "Training", detail: Self.trainingSummary(athlete.preferences), symbol: "dumbbell")
         }
-        Section("Connections") {
+        Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
             row(.health, "Apple Health", detail: "Workouts, bodyweight and recovery", symbol: "heart")
         }
-        Section("App") {
+        Section(label: "App") {
             row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")
             row(
                 .appearance, "Appearance",
                 detail: (athlete.preferences?.appearance ?? .dark).title,
                 symbol: "circle.lefthalf.filled")
         }
-        Section("Data") {
+        Section(label: "Data") {
             row(.data, "Your data", detail: Self.text(for: syncStatus), symbol: "externaldrive")
         }
         Section {
@@ -82,16 +89,7 @@ public struct SettingsScreen: View {
     }
 
     private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
-        NavigationLink(value: page) {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Palette.ink)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(Palette.accentText)
-            }
-        }
+        NavigationLink(value: page) { SettingsLabel(title, verbatimDetail: detail, symbol: symbol) }
     }
 
     @ViewBuilder
@@ -106,11 +104,7 @@ public struct SettingsScreen: View {
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:
-            DataScreen(syncStatus: syncStatus) {
-                onRoute(.changeLog)
-            } onImport: {
-                onRoute(.importHistory)
-            }
+            DataScreen(syncStatus: syncStatus) { onRoute(.importHistory) }
         case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
         case .about: AboutScreen(athlete: athlete, version: version)
         }
@@ -140,10 +134,10 @@ public struct SettingsScreen: View {
         }
     }
 
-    /// "Muscle · 4 days a week".
-    static func profileSummary(goal: Goal, days: Int) -> String {
-        guard days > 0 else { return goal.title }
-        return "\(goal.title) · \(days) day\(days == 1 ? "" : "s") a week"
+    /// "Strength · 1–3 years · 4 days a week".
+    static func profileSummary(goal: Goal, experience: Experience, days: Int) -> String {
+        let parts = [goal.title, experience.title] + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
+        return parts.joined(separator: " · ")
     }
 
     /// "Pounds · 45 lb bar · 2 gyms".
@@ -181,7 +175,7 @@ public struct SettingsScreen: View {
 }
 
 /// The screens pushed from You.
-enum SettingsPage: Hashable {
+enum SettingsPage: String, Hashable {
     case profile
     case units
     case training
@@ -195,34 +189,6 @@ enum SettingsPage: Hashable {
 }
 
 /// The first row: an initial, the name, and the goal with training days.
-private struct ProfileHeader: View {
-    let athlete: Athlete
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            Text(verbatim: initial)
-                .font(.topsetTitle2)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 52, height: 52)
-                .background(Palette.accent, in: .circle)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName)
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-                Text(verbatim: SettingsScreen.profileSummary(goal: athlete.goal, days: athlete.trainingDays.count))
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            }
-        }
-        .padding(.vertical, Space.s1)
-    }
-
-    private var initial: String {
-        athlete.displayName.first.map { String($0).uppercased() } ?? "T"
-    }
-}
-
 #Preview {
     SettingsScreen(version: "1.0 (1)", syncStatus: .waitingForAccount, permissions: .none) { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)

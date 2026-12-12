@@ -61,20 +61,29 @@ struct MonthView: View {
                 Text("Every workout you finish lands on this calendar.")
             }
         } else {
-            VStack(spacing: Space.s2) {
-                ForEach(workouts) { workout in
-                    NavigationLink(value: workout) { WorkoutRow(workout: workout) }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button("Delete workout", systemImage: "trash", role: .destructive) { deleting = workout }
+            VStack(alignment: .leading, spacing: Space.s2) {
+                SectionLabel("This month").padding(.horizontal, Space.s4)
+                VStack(spacing: 0) {
+                    ForEach(workouts) { workout in
+                        if workout.id != workouts.first?.id {
+                            Divider().overlay(Palette.separator).padding(.leading, Space.s4)
                         }
+                        NavigationLink(value: workout) { WorkoutRow(workout: workout) }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button("Delete workout", systemImage: "trash", role: .destructive) {
+                                    deleting = workout
+                                }
+                            }
+                    }
                 }
+                .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
             }
         }
     }
 }
 
-/// "Push A · Wed 25 Nov" over "61 min · 15 sets · 20,940 lb".
+/// "Push A" over "Wed 25 Nov · 15 sets · 20.9k lb".
 private struct WorkoutRow: View {
     let workout: Workout
 
@@ -82,7 +91,7 @@ private struct WorkoutRow: View {
         let figures = WorkoutQuery.figures(of: workout)
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(workout.name) · \(workout.startedAt.formatted(.dateTime.weekday().day().month()))")
+                Text(verbatim: workout.name)
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.ink)
                 Text(verbatim: detail(figures))
@@ -91,16 +100,16 @@ private struct WorkoutRow: View {
                     .foregroundStyle(Palette.ink2)
             }
             Spacer()
-            Image(systemName: "chevron.right").fontWeight(.semibold).foregroundStyle(Palette.ink3)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink3)
         }
-        .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-        .contentShape(.rect(cornerRadius: Radius.lg))
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
+        .contentShape(.rect)
     }
 
     private func detail(_ figures: WorkoutFigures) -> String {
-        let minutes = (figures.durationSeconds + 30) / 60
+        let date = workout.startedAt.formatted(.dateTime.weekday().day().month())
         let sets = figures.workingSets == 1 ? "1 set" : "\(figures.workingSets) sets"
-        return "\(minutes) min · \(sets) · \(figures.tonnageLb.formatted(.number.precision(.fractionLength(0)))) lb"
+        return [date, sets, "\(FigureText.tonnage(figures.tonnageLb)) lb"].joined(separator: " · ")
     }
 }

@@ -23,8 +23,7 @@ struct HealthPromptCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button("Connect Apple Health", systemImage: "heart.fill", action: onConnect)
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: HitTarget.min)
+                    .buttonStyle(.pill)
             }
         }
     }

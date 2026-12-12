@@ -25,7 +25,7 @@ struct HealthPrimerScreen: View {
             onSecondary: onDone,
             onPrimary: allow
         ) {
-            Section("Topset saves") {
+            Section(label: "Topset saves") {
                 PrimerRow(
                     "Workouts", detail: "Strength training, time and calories",
                     systemImage: "figure.strengthtraining.traditional")
@@ -35,7 +35,7 @@ struct HealthPrimerScreen: View {
                 PrimerRow("Resting heart rate and HRV", detail: "For readiness", systemImage: "heart")
                 PrimerRow("Sleep", detail: "For readiness", systemImage: "bed.double")
             } header: {
-                Text("Topset reads")
+                SectionLabel("Topset reads")
             } footer: {
                 Text("Your AI never sees health data unless you turn on Health for that connection.")
             }

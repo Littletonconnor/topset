@@ -71,7 +71,7 @@ struct SlotEditorSheet: View {
                 }
             }
         } header: {
-            Text("Prescription")
+            SectionLabel("Prescription")
         } footer: {
             if draft.reps != nil {
                 Text("A range: add weight when every set reaches the top.")
@@ -103,7 +103,7 @@ struct SlotEditorSheet: View {
             }
             .pickerStyle(.segmented)
         } header: {
-            Text("Rest and effort")
+            SectionLabel("Rest and effort")
         } footer: {
             Text("RPE 8 means about 2 reps left in the tank.")
         }

@@ -28,7 +28,7 @@ struct YourGymScreen: View {
             onSkip: onDone,
             onPrimary: save
         ) {
-            Section("Where do you train?") {
+            Section(label: "Where do you train?") {
                 Picker("Where do you train?", selection: $form.place) {
                     ForEach(YourGymForm.Place.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -37,7 +37,7 @@ struct YourGymScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
-            Section("What you have") {
+            Section(label: "What you have") {
                 ForEach(GymEquipment.allCases, id: \.self) { item in
                     Toggle(item.title, isOn: form.binding(for: item, in: $form))
                 }
@@ -56,7 +56,7 @@ struct YourGymScreen: View {
                     LabeledContent("Heaviest dumbbell", value: "\(poundsText(form.dumbbellMaxLb)) lb")
                 }
             } header: {
-                Text("Weights")
+                SectionLabel("Weights")
             } footer: {
                 Text("Plates are the pairs you own. Leave everything as it is for a typical commercial gym.")
             }

@@ -14,19 +14,11 @@ struct NewProgramSummary: View {
         VStack(alignment: .leading, spacing: Space.s6) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 SectionLabel(verbatim: "Each week\(deloadText)")
-                VStack(spacing: 0) {
+                VStack(spacing: Space.s2) {
                     ForEach(plan.days) { day in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                            Text(verbatim: dayLine(day)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                                .lineLimit(2)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Space.s4)
-                        if day.id != plan.days.last?.id { Divider().padding(.leading, Space.s4) }
+                        DraftDayCard(day: day)
                     }
                 }
-                .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
             }
             if !starting.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s2) {
@@ -58,15 +50,39 @@ struct NewProgramSummary: View {
         return " · \(PlanText.deload(plan.deload).lowercased()) is a deload"
     }
 
-    /// "Wed · Bench Press, Incline Press, Cable Fly…".
-    private func dayLine(_ day: ProgramDay) -> String {
-        let names = day.prescriptions.prefix(3).map { Catalog.name($0.exerciseID) }.joined(separator: ", ")
-        let more = day.prescriptions.count > 3 ? "…" : ""
-        return [day.weekday?.short, names + more].compactMap { $0 }.joined(separator: " · ")
-    }
-
     /// The first loaded exercise of each day: the big lifts.
     private var starting: [Prescription] {
         plan.days.compactMap { day in day.prescriptions.first { $0.target.loadLb != nil } }
+    }
+}
+
+/// One day of a draft: its weekday and name, then every exercise with its
+/// sets and reps, so the whole week can be read before accepting.
+private struct DraftDayCard: View {
+    let day: ProgramDay
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                if let weekday = day.weekday {
+                    Text(verbatim: weekday.name).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+            }
+            ForEach(day.prescriptions) { prescription in
+                HStack(spacing: Space.s3) {
+                    ExerciseIcon(prescription.exerciseID, size: 32)
+                    Text(verbatim: Catalog.name(prescription.exerciseID))
+                        .font(.topsetCallout).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: Space.s2)
+                    Text(verbatim: PlanText.setsAndReps(prescription))
+                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.s4)
+        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
     }
 }

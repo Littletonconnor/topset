@@ -29,7 +29,7 @@ struct AboutYouScreen: View {
             } footer: {
                 Text("Optional. Your AI uses it in reports.")
             }
-            Section("What are you training for?") {
+            Section(label: "What are you training for?") {
                 ForEach(Goal.allCases, id: \.self) { goal in
                     goalRow(goal)
                 }
@@ -44,7 +44,7 @@ struct AboutYouScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                Text("How long have you been lifting?")
+                SectionLabel("How long have you been lifting?")
             } footer: {
                 Text("Sets your starting rep ranges and how fast weights go up.")
             }

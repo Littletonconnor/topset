@@ -48,7 +48,8 @@ public enum WorkoutQuery {
 
     /// Time, tonnage and working sets for a workout's logged sets.
     public static func figures(of workout: Workout) -> WorkoutFigures {
-        let end = workout.endedAt ?? .now
+        // A running workout counts up to now; an imported one with no end time has no length.
+        let end = workout.endedAt ?? (workout.status == .inProgress ? .now : workout.startedAt)
         let exercises = workout.exercises.map { exercise in
             WorkoutFigures.Exercise(
                 traits: Catalog.exercise(exercise.exerciseID)?.traits

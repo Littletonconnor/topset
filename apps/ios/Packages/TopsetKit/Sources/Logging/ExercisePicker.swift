@@ -23,7 +23,7 @@ struct ExercisePicker: View {
         NavigationStack {
             List {
                 if query.isEmpty, !recentExercises.isEmpty {
-                    Section("Recent") {
+                    Section(label: "Recent") {
                         ForEach(recentExercises) { row($0) }
                     }
                 }

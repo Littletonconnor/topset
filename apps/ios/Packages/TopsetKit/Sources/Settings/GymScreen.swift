@@ -27,6 +27,7 @@ struct GymScreen: View {
                 Picker("Bar", selection: $gym.barLb) {
                     ForEach(Self.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
+                .tint(Palette.ink2)
                 ToggleStrip(
                     items: Self.plates, selected: Self.plates.filter { gym.platesLb.contains($0) },
                     letter: { poundsText($0) }, name: { "\(poundsText($0)) pound plates" }
@@ -34,11 +35,11 @@ struct GymScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                Text("Barbell")
+                SectionLabel("Barbell")
             } footer: {
                 Text("Plates you own in pairs. Used for plate math and for rounding suggested weights.")
             }
-            Section("Dumbbells") {
+            Section(label: "Dumbbells") {
                 Stepper(value: $gym.dumbbellMinLb, in: 1...gym.dumbbellMaxLb, step: 1) {
                     LabeledContent("Lightest", value: "\(poundsText(gym.dumbbellMinLb)) lb")
                 }
@@ -48,6 +49,7 @@ struct GymScreen: View {
                 Picker("Steps", selection: $gym.dumbbellStepLb) {
                     ForEach([2.5, 5.0, 10.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
+                .tint(Palette.ink2)
             }
             machinesSection
             equipmentSection
@@ -74,13 +76,14 @@ struct GymScreen: View {
             Picker("Smallest jump", selection: $gym.machineStepLb) {
                 ForEach([2.5, 5.0, 10.0, 15.0, 20.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
             }
+            .tint(Palette.ink2)
         } header: {
-            Text("Machines and cables")
+            SectionLabel("Machines and cables")
         }
     }
 
     private var equipmentSection: some View {
-        Section("Equipment") {
+        Section(label: "Equipment") {
             ForEach(GymEquipment.allCases, id: \.self) { item in
                 Toggle(item.title, isOn: has(item))
             }

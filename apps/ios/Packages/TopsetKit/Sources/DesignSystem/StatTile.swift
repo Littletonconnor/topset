@@ -1,18 +1,23 @@
 import SwiftUI
 
 /// A label, a big tabular number and an optional change, three across:
-/// Time, Tonnage, Sets. Changes are facts ("+6% vs last"), never praise.
+/// Time, Tonnage, Sets. Changes are facts ("+6% vs last"), never praise. A
+/// detail is a quiet line under the number, such as the date a rep max was set.
 public struct StatTile: View {
     private let label: LocalizedStringKey
     private let value: String
     private let unit: String?
     private let delta: String?
+    private let detail: String?
 
-    public init(_ label: LocalizedStringKey, value: String, unit: String? = nil, delta: String? = nil) {
+    public init(
+        _ label: LocalizedStringKey, value: String, unit: String? = nil, delta: String? = nil, detail: String? = nil
+    ) {
         self.label = label
         self.value = value
         self.unit = unit
         self.delta = delta
+        self.detail = detail
     }
 
     public var body: some View {
@@ -36,6 +41,11 @@ public struct StatTile: View {
                 Text(delta)
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Palette.accentText)
+            }
+            if let detail {
+                Text(verbatim: detail)
+                    .font(.caption)
+                    .foregroundStyle(Palette.ink2)
             }
         }
         .padding(Space.s3)

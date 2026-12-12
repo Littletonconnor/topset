@@ -64,7 +64,7 @@ struct ExerciseSection: View {
 
     private var columnLabels: some View {
         HStack(spacing: Space.s3) {
-            SectionLabel("Set").frame(width: 24, alignment: .leading)
+            SectionLabel("Set").fixedSize().frame(width: 30, alignment: .leading)
             SectionLabel("lb").frame(maxWidth: .infinity, alignment: .leading)
             SectionLabel("Reps").frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: HitTarget.gym, height: 1)

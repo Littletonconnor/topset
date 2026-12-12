@@ -26,10 +26,10 @@ struct ConnectAICard: View {
                 }
                 HStack(spacing: Space.s2) {
                     Button("Connect", systemImage: "sparkles", action: onConnect)
-                        .buttonStyle(.bordered)
-                        .frame(minHeight: HitTarget.min)
+                        .buttonStyle(.pillProminent)
                     Button("Not now", action: onDismiss)
                         .buttonStyle(.borderless)
+                        .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(Palette.ink2)
                         .frame(minHeight: HitTarget.min)
                 }

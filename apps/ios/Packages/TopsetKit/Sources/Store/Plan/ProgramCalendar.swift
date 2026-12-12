@@ -26,6 +26,11 @@ public struct ProgramCalendar: Sendable {
         return Int((Double(days) / 7).rounded(.down)) + 1
     }
 
+    /// True before week 1's Monday: the program is planned but not running yet.
+    public func hasStarted(now: Date = .now) -> Bool {
+        week(of: now) >= 1
+    }
+
     /// The week to show: today's, held inside the program.
     public func currentWeek(now: Date = .now) -> Int {
         min(max(1, week(of: now)), weeks)

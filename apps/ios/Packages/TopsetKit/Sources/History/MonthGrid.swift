@@ -1,4 +1,5 @@
 import Foundation
+import Store
 
 /// One month laid out as calendar rows: blanks before the first day so it
 /// lands under its weekday, then every day with its `localDate` key.
@@ -13,10 +14,10 @@ struct MonthGrid {
 
     let interval: DateInterval
     let cells: [Cell]
-    /// Weekday letters in display order, starting on the calendar's first weekday.
+    /// Weekday letters in display order, Monday first unless a calendar says otherwise.
     let weekdayLetters: [String]
 
-    init(month: Date, calendar: Calendar = .current) {
+    init(month: Date, calendar: Calendar = .iso) {
         let start = calendar.dateInterval(of: .month, for: month)?.start ?? calendar.startOfDay(for: month)
         let end = calendar.date(byAdding: .month, value: 1, to: start) ?? month
         interval = DateInterval(start: start, end: end)

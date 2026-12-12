@@ -19,9 +19,7 @@ struct UnitsScreen: View {
             Section {
                 LabeledContent("Units", value: String(localized: "Pounds"))
             } footer: {
-                Text(
-                    "Every weight in the app, exports and AI data is in pounds. One unit keeps your history and your AI's numbers consistent."
-                )
+                Text("Topset is pounds only. Imports in other units are converted.")
             }
             gymsSection
         }
@@ -49,10 +47,10 @@ struct UnitsScreen: View {
                     GymScreen(gym: gym, athlete: athlete)
                 } label: {
                     LabeledContent {
-                        if gym.isDefault { Text("Default") }
+                        if gym.isDefault { Badge(verbatim: String(localized: "Default"), prominent: true) }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: gym.name)
+                            Text(verbatim: gym.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                             Text(verbatim: GymScreen.summary(gym)).font(.topsetFootnote).foregroundStyle(
                                 Palette.ink2)
                         }
@@ -71,15 +69,20 @@ struct UnitsScreen: View {
                     }
                 }
             }
-            Button("Add a gym", systemImage: "plus") {
+            Button {
                 newName = ""
                 naming = true
+            } label: {
+                HStack(spacing: Space.s3) {
+                    RowIcon("plus")
+                    Text("Add a gym").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                }
             }
         } header: {
-            Text("Gyms")
+            SectionLabel("Gyms")
         } footer: {
             Text(
-                "Suggested weights and plate math use the default gym. Press and hold a gym to make it the default or remove it."
+                "The default gym sets plate math, rounding and suggested weights. Press and hold a gym to make it the default or remove it."
             )
         }
     }

@@ -21,23 +21,34 @@ struct NotificationsScreen: View {
         Form {
             if !allowed {
                 Section {
-                    Button("Turn on notifications", action: turnOn)
-                } footer: {
-                    Text("Notifications are off for Topset in iOS, so none of these can arrive.")
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        Label {
+                            Text("Notifications are off").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        } icon: {
+                            Image(systemName: "bell.slash").foregroundStyle(Palette.caution)
+                        }
+                        Text("Notifications are off for Topset in iOS, so none of these can arrive.")
+                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        Button("Turn on notifications", action: turnOn).buttonStyle(.pillProminent)
+                    }
+                    .padding(.vertical, Space.s1)
                 }
             }
             Section {
                 Toggle(isOn: $preferences.notifyRestDone) {
-                    labelled("Rest done", detail: "Only when the app is in the background")
+                    labelled("Rest done", detail: "When you've left the app mid-rest")
                 }
                 Toggle(isOn: $preferences.notifyReminder) {
-                    labelled("Workout reminder", detail: "At your reminder time on training days")
+                    labelled("Workout reminders", detail: "On training days")
                 }
                 if preferences.notifyReminder {
                     DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
                 }
+                Toggle(isOn: $preferences.notifyWeeklySummary) {
+                    labelled("Weekly summary", detail: "Sunday evening, with your AI's headline")
+                }
             } header: {
-                Text("Send me")
+                SectionLabel("Send me")
             } footer: {
                 Text(reminderFooter)
             }
@@ -48,6 +59,11 @@ struct NotificationsScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: scenePhase) { allowed = await permissions.notificationsAllowed() }
         .onChange(of: preferences.notifyRestDone) { save() }
+        .onChange(of: preferences.notifyWeeklySummary) { _, on in
+            if on, !allowed { turnOn() }
+            save()
+            WeeklySummary.schedule(in: context)
+        }
         .onChange(of: preferences.notifyReminder) { _, on in
             if on, preferences.reminderMinutes == nil { preferences.reminderMinutes = WorkoutReminders.defaultMinutes }
             if on, !allowed { turnOn() }
@@ -58,12 +74,12 @@ struct NotificationsScreen: View {
     private var reminderFooter: LocalizedStringKey {
         athlete.trainingDays.isEmpty
             ? "Reminders follow your training days. Pick them in You › Profile."
-            : "Rest done arrives only while you are away from the app. Nothing Topset sends is promotional."
+            : "Nothing promotional, ever."
     }
 
     private func labelled(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
+            Text(title).foregroundStyle(Palette.ink)
             Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
     }

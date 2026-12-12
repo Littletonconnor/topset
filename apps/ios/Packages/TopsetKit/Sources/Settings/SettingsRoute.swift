@@ -3,8 +3,6 @@
 public enum SettingsRoute: Hashable, Sendable {
     /// Connect your AI: choose an app, steps, connected.
     case connectAI
-    /// Every change from you or your AI, with Undo.
-    case changeLog
     /// Bring in history from Strong, Hevy or a CSV.
     case importHistory
     /// Delete the account and everything on this phone, once confirmed. The

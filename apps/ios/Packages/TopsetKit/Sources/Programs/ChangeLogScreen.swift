@@ -34,7 +34,7 @@ public struct ChangeLogScreen: View {
                             .listRowBackground(Palette.surface1)
                     }
                 } header: {
-                    Text(verbatim: header(day.date))
+                    SectionLabel(verbatim: header(day.date))
                 }
             }
         }
@@ -186,8 +186,7 @@ private struct LogRow: View {
             switch line.state {
             case .undoable:
                 Button("Undo", action: onUndo)
-                    .buttonStyle(.bordered)
-                    .tint(Palette.accentText)
+                    .buttonStyle(.pill)
             case .undone:
                 Text("Undone").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
             case .waiting:

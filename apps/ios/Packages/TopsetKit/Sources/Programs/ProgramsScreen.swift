@@ -13,6 +13,7 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Binding private var newProgram: ProgramStart?
+    @State private var path = NavigationPath()
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
     ///   owns it so onboarding's last step can open the builder or Ask your AI.
@@ -22,7 +23,7 @@ public struct ProgramsScreen: View {
     }
 
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             programList
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
@@ -45,6 +46,17 @@ public struct ProgramsScreen: View {
                     NewProgramSheet(start: start)
                 }
         }
+        .onAppear(perform: openTour)
+    }
+
+    /// Debug builds launched with -TopsetScreen programs-<page> open that page.
+    private func openTour() {
+        switch ScreenTour.page(in: "programs") {
+        case "program": if let current { path.append(current) }
+        case "build": newProgram = .build
+        case "ask": newProgram = .ask
+        default: break
+        }
     }
 
     private var programList: some View {
@@ -56,14 +68,14 @@ public struct ProgramsScreen: View {
                 }
             }
             if !waiting.isEmpty {
-                Section("Waiting for you") {
+                Section(label: "Waiting for you") {
                     ForEach(waiting) { proposal in
                         ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                             .listRowBackground(Palette.surface1)
                     }
                 }
             }
-            Section("Start a new program") {
+            Section(label: "Start a new program") {
                 startRow(
                     "Build it yourself", detail: "Pick days and exercises", systemImage: "square.and.pencil",
                     start: .build)
@@ -71,7 +83,7 @@ public struct ProgramsScreen: View {
                     "Ask your AI", detail: "Claude or ChatGPT builds it", systemImage: "sparkles", start: .ask)
             }
             if !past.isEmpty {
-                Section("Your programs") {
+                Section(label: "Your programs") {
                     ForEach(past) { program in
                         NavigationLink(value: program) { PastProgramRow(program: program) }
                             .listRowBackground(Palette.surface1)
@@ -86,11 +98,19 @@ public struct ProgramsScreen: View {
     private var records: some View {
         Section {
             NavigationLink(value: ProgramsPath.reports) {
-                Label("Reports", systemImage: "chart.bar.doc.horizontal")
+                Label {
+                    Text("Reports")
+                } icon: {
+                    RowIcon("chart.bar.doc.horizontal")
+                }
             }
             .listRowBackground(Palette.surface1)
             NavigationLink(value: ProgramsPath.changeLog) {
-                Label("Change log", systemImage: "clock.arrow.circlepath")
+                Label {
+                    Text("Change log")
+                } icon: {
+                    RowIcon("clock.arrow.circlepath")
+                }
             }
             .listRowBackground(Palette.surface1)
         } footer: {
@@ -123,7 +143,7 @@ public struct ProgramsScreen: View {
                     Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             } icon: {
-                Image(systemName: systemImage).foregroundStyle(Palette.accentText)
+                RowIcon(systemImage)
             }
         }
         .listRowBackground(Palette.surface1)
@@ -134,38 +154,6 @@ public struct ProgramsScreen: View {
 enum ProgramsPath: Hashable {
     case changeLog
     case reports
-}
-
-/// The active program: where you are in it and what's next.
-private struct CurrentProgramRow: View {
-    let program: Program
-
-    var body: some View {
-        let plan = program.current?.plan
-        let calendar = program.calendar
-        VStack(alignment: .leading, spacing: Space.s1) {
-            if let calendar {
-                SectionLabel(verbatim: "Current · week \(calendar.currentWeek()) of \(calendar.weeks)", accent: true)
-            }
-            Text(verbatim: program.name).font(.topsetTitle2).foregroundStyle(Palette.ink)
-            if let plan {
-                Text(verbatim: nextText(plan, calendar: calendar))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            Text(verbatim: program.originText).font(.topsetFootnote).foregroundStyle(Palette.ink3)
-        }
-        .padding(.vertical, Space.s2)
-    }
-
-    /// "4 days a week · next: Push A today".
-    private func nextText(_ plan: ProgramSpec, calendar: ProgramCalendar?) -> String {
-        let days = "\(plan.days.count) day\(plan.days.count == 1 ? "" : "s") a week"
-        guard let calendar, let next = ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar) else {
-            return days
-        }
-        let today = next.weekday == calendar.weekday(of: .now)
-        return "\(days) · next: \(next.name)\(today ? " today" : next.weekday.map { " \($0.name)" } ?? "")"
-    }
 }
 
 /// A draft from an AI, with the one action it needs.
@@ -179,8 +167,7 @@ struct ProposalRow: View {
             Text(verbatim: proposal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
             Text(verbatim: proposal.reason).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
             Button("Review", action: onReview)
-                .buttonStyle(.bordered)
-                .tint(Palette.accentText)
+                .buttonStyle(.pillProminent)
         }
         .padding(.vertical, Space.s2)
     }

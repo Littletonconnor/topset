@@ -4,23 +4,31 @@ import Foundation
 import Store
 import SwiftUI
 
-/// Today's planned day: its name, size and first exercises.
+/// Today's planned day: its name, the program week, its size and first
+/// exercises.
 struct TodayCard: View {
     let day: ProgramDay
     let program: Program
 
     var body: some View {
         Card {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                SectionLabel(verbatim: "Today · \(program.name)")
+            VStack(alignment: .leading, spacing: Space.s1) {
+                HStack {
+                    SectionLabel(verbatim: "Today · \(program.name)")
+                    Spacer(minLength: Space.s2)
+                    if let calendar = program.calendar {
+                        Badge(verbatim: "Week \(calendar.currentWeek()) of \(calendar.weeks)")
+                    }
+                }
                 Text(verbatim: day.name).font(.topsetTitle2).foregroundStyle(Palette.ink)
                 Text(verbatim: PlanText.summary(day, defaultRest: { Catalog.defaultRest($0) }))
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                HStack(spacing: Space.s1) {
+                HStack(spacing: 6) {
                     ForEach(day.prescriptions.prefix(6)) { prescription in
-                        ExerciseIcon(prescription.exerciseID, size: 32)
+                        ExerciseIcon(prescription.exerciseID, size: 36)
                     }
                 }
+                .padding(.top, 6)
                 .accessibilityHidden(true)
             }
         }
@@ -36,7 +44,7 @@ struct DraftCard: View {
     var body: some View {
         Button(action: onReview) {
             HStack(spacing: Space.s3) {
-                Image(systemName: "sparkles").foregroundStyle(Palette.accentText)
+                RowIcon("sparkles")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(
                         verbatim: "\(proposal.authorName) sent a \(proposal.kind == .newProgram ? "program" : "change")"

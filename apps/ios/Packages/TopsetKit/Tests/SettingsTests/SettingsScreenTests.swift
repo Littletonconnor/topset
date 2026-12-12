@@ -15,11 +15,17 @@ struct SettingsScreenTests {
         #expect(SettingsScreen.text(for: .pending(3)) == "3 changes waiting")
     }
 
-    @Test("the profile row reads the goal and training days")
+    @Test("the profile row reads the goal, experience and training days")
     func profileSummary() {
-        #expect(SettingsScreen.profileSummary(goal: .muscle, days: 4) == "Muscle · 4 days a week")
-        #expect(SettingsScreen.profileSummary(goal: .strength, days: 1) == "Strength · 1 day a week")
-        #expect(SettingsScreen.profileSummary(goal: .general, days: 0) == "General fitness")
+        #expect(
+            SettingsScreen.profileSummary(goal: .muscle, experience: .intermediate, days: 4)
+                == "Muscle · 1–3 years · 4 days a week")
+        #expect(
+            SettingsScreen.profileSummary(goal: .strength, experience: .new, days: 1)
+                == "Strength · Under a year · 1 day a week")
+        #expect(
+            SettingsScreen.profileSummary(goal: .general, experience: .advanced, days: 0)
+                == "General fitness · 3+ years")
     }
 
     @Test("the training row reads the rule and when RPE is asked")

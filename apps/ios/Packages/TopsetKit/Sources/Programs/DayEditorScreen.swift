@@ -38,7 +38,7 @@ struct DayEditorScreen: View {
             nameSection(day)
             exercisesSection(day)
             if let changes = weekChanges, !changes.isEmpty {
-                Section("This week only") {
+                Section(label: "This week only") {
                     ForEach(changes, id: \.self) { Text(verbatim: $0).font(.topsetFootnote) }
                         .listRowBackground(Palette.surface1)
                 }
@@ -126,7 +126,7 @@ struct DayEditorScreen: View {
                     .listRowBackground(Palette.surface1)
             }
         } header: {
-            Text(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
+            SectionLabel(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
         } footer: {
             Text(
                 "Long-press an exercise to edit, swap, reorder or delete it. Warm-up sets are suggested when you start, not planned here."

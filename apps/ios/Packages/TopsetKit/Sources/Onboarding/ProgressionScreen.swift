@@ -49,7 +49,7 @@ struct ProgressionScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                Text("Ask for RPE")
+                SectionLabel("Ask for RPE")
             } footer: {
                 Text("RPE is how hard a set felt, 6 to 10, half steps from 7. Always optional, never on warm-ups.")
             }

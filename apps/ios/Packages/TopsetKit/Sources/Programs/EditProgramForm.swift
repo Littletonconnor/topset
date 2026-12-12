@@ -38,14 +38,14 @@ struct EditProgramForm: View {
 
     private var programSection: some View {
         Group {
-            Section("Program") {
+            Section(label: "Program") {
                 TextField("Name", text: $draft.plan.name)
                 Stepper(value: $draft.plan.weeks, in: max(1, currentWeek)...26) {
                     LabeledContent("Length", value: "\(draft.plan.weeks) weeks")
                 }
                 DeloadPicker(plan: $draft.plan)
             }
-            Section("How weights go up") {
+            Section(label: "How weights go up") {
                 ProgressionPicker(progression: $draft.plan.progression)
             }
         }
@@ -79,7 +79,7 @@ struct EditProgramForm: View {
                     .foregroundStyle(Palette.accentText)
             }
         } header: {
-            Text("Days")
+            SectionLabel("Days")
         } footer: {
             Text("Tap a day, then long-press an exercise to change it.")
         }

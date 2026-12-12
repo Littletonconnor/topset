@@ -57,7 +57,7 @@ public struct WeekReport: Identifiable, Hashable, Sendable {
 
 extension Calendar {
     /// Weeks start on Monday, in the phone's time zone: the calendar weeks Topset reports on.
-    static var iso: Calendar {
+    public static var iso: Calendar {
         var calendar = Calendar(identifier: .iso8601)
         calendar.timeZone = .current
         return calendar

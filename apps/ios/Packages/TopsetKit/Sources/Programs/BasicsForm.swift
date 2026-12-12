@@ -47,9 +47,9 @@ struct BasicsForm: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                Text(verbatim: "Training days · \(draft.plan.days.count) a week")
+                SectionLabel(verbatim: "Training days · \(draft.plan.days.count) a week")
             }
-            Section("How weights go up") {
+            Section(label: "How weights go up") {
                 ProgressionPicker(progression: $draft.plan.progression)
             }
         }

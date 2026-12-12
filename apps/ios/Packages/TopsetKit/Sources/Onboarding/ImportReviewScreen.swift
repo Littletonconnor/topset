@@ -25,7 +25,7 @@ struct ImportReviewScreen: View {
                 Section {
                     Text("Topset reads exports from Strong and Hevy, and CSV files with a row per set.")
                 } header: {
-                    Text(verbatim: choice.fileName)
+                    SectionLabel(verbatim: choice.fileName)
                 } footer: {
                     Text("This file isn't one of those. Export it again from the app, as CSV.")
                 }
@@ -55,7 +55,7 @@ struct ImportReviewScreen: View {
                 LabeledContent("Dates", value: "\(preview.summary.firstDate) to \(preview.summary.lastDate)")
             }
         } header: {
-            Text(verbatim: choice.fileName)
+            SectionLabel(verbatim: choice.fileName)
         } footer: {
             Text(Self.leftOut(preview))
         }
@@ -73,7 +73,7 @@ struct ImportReviewScreen: View {
             Section {
                 ForEach(preview.newExercises, id: \.self) { Text(verbatim: $0) }
             } header: {
-                Text("New exercises")
+                SectionLabel("New exercises")
             } footer: {
                 Text("Topset doesn't know these names, so each becomes one of your own exercises.")
             }

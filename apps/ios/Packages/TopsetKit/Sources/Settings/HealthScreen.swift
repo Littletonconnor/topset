@@ -1,7 +1,10 @@
+import Contracts
 import DesignSystem
+import Foundation
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// You › Apple Health: what Topset saves and reads, the button that opens
 /// iOS's access sheet, and which AIs may see health data.
@@ -12,19 +15,29 @@ struct HealthScreen: View {
     @Environment(\.openURL) private var openURL
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
+    @Query private var metrics: [BodyMetric]
+
+    init(permissions: SystemPermissions) {
+        self.permissions = permissions
+        let since = Date.now.addingTimeInterval(-14 * 86_400)
+        _metrics = Query(
+            filter: #Predicate<BodyMetric> { $0.measuredAt >= since }, sort: \BodyMetric.measuredAt, order: .reverse)
+    }
 
     var body: some View {
         Form {
-            Section("Topset saves") {
-                LabeledContent("Workouts", value: String(localized: "Strength training, time and calories"))
+            Section(label: "Topset saves") {
+                SettingsLabel(
+                    "Workouts", detail: "Strength training, time and calories",
+                    symbol: "figure.strengthtraining.traditional")
             }
             Section {
-                LabeledContent("Bodyweight", value: String(localized: "For bodyweight sets"))
-                LabeledContent("Resting heart rate", value: String(localized: "Readiness"))
-                LabeledContent("Heart rate variability", value: String(localized: "Readiness"))
-                LabeledContent("Sleep", value: String(localized: "Readiness"))
+                reading("Bodyweight", .bodyweightLb, symbol: "scalemass")
+                reading("Resting heart rate", .restingHrBpm, symbol: "heart")
+                reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
+                reading("Sleep", .sleepMin, symbol: "bed.double")
             } header: {
-                Text("Topset reads")
+                SectionLabel("Topset reads")
             } footer: {
                 Text("Readiness starts after 14 days of data.")
             }
@@ -32,9 +45,13 @@ struct HealthScreen: View {
                 Button("Choose what Topset can use") {
                     Task { await permissions.requestHealth() }
                 }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
                 Button("Open the Health app") {
                     if let url = URL(string: "x-apple-health://") { openURL(url) }
                 }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
             } footer: {
                 Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
             }
@@ -44,7 +61,7 @@ struct HealthScreen: View {
                         Toggle(connection.displayName, isOn: shares(connection))
                     }
                 } header: {
-                    Text("Shared with your AI")
+                    SectionLabel("Shared with your AI")
                 } footer: {
                     Text("Health data reaches an AI only if you turn it on here.")
                 }
@@ -54,6 +71,27 @@ struct HealthScreen: View {
         .background(Palette.bg)
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func reading(_ title: LocalizedStringKey, _ kind: MetricKind, symbol: String) -> some View {
+        let latest = metrics.first { $0.kind == kind }
+        return LabeledContent {
+            Text(verbatim: latest.map { Self.text(kind, value: $0.value) } ?? "–")
+                .monospacedDigit()
+        } label: {
+            SettingsLabel(title, symbol: symbol)
+        }
+    }
+
+    /// "182 lb", "54 bpm", "61 ms", "7 h 20 m".
+    static func text(_ kind: MetricKind, value: Double) -> String {
+        switch kind {
+        case .bodyweightLb: "\(poundsText(value)) lb"
+        case .restingHrBpm: "\(Int(value.rounded())) bpm"
+        case .hrvMs: "\(Int(value.rounded())) ms"
+        case .sleepMin:
+            "\(Int(value.rounded()) / 60) h \(Int(value.rounded()) % 60) m"
+        }
     }
 
     private func shares(_ connection: AIConnection) -> Binding<Bool> {

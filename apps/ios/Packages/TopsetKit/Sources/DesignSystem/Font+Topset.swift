@@ -4,9 +4,13 @@ import SwiftUI
 /// with the reader's text size setting.
 extension Font {
     /// Tab root titles come from `.navigationTitle` with the large display
-    /// mode, so there is no `largeTitle` token here.
+    /// mode; this is the same heavy large title for a screen without a
+    /// navigation bar, such as the workout summary.
+    public static let topsetLargeTitle = Font.system(.largeTitle, weight: .heavy)
     public static let topsetTitle1 = Font.system(.title, weight: .heavy)
     public static let topsetTitle2 = Font.system(.title2, weight: .heavy)
+    /// A row title that leads its group, such as the name on the profile row.
+    public static let topsetTitle3 = Font.system(.title3, weight: .bold)
     public static let topsetHeadline = Font.system(.headline, weight: .bold)
     public static let topsetBody = Font.system(.body)
     public static let topsetCallout = Font.system(.callout, weight: .medium)

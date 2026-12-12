@@ -6,8 +6,8 @@ name: iOS
 # Swift change is proven.
 #
 # Screenshots are opt-in, so they never hold up the check: a pull request
-# with the `screenshots` label gets light and dark first-run screenshots in a
-# comment, on every push while the label is on. Run the workflow by hand to
+# with the `screenshots` label gets light and dark screenshots of every screen
+# in a comment, on every push while the label is on. Run the workflow by hand to
 # screenshot any branch.
 #
 # It runs only when something the app is built from changed: the app, the
@@ -167,12 +167,20 @@ jobs:
 
           base="https://raw.githubusercontent.com/$REPO/ci-screenshots/$dir"
           marker="<!-- ios-screenshots -->"
+          rows=""
+          while read -r name; do
+            [[ -z "$name" ]] && continue
+            rows+="| \`$name\` | <img src=\"$base/$name-light.png\" width=\"240\"> | <img src=\"$base/$name-dark.png\" width=\"240\"> |"$'\n'
+          done < ../shots/order.txt
           body="$marker
-          **App screenshots** at ${SHA:0:7} (iPhone simulator, first launch).
+          **App screenshots** at ${SHA:0:7} (iPhone simulator), one per screen. Names match \`-TopsetScreen\` in Store/ScreenTour.swift.
 
-          | Light | Dark |
-          | --- | --- |
-          | <img src=\"$base/first-run-light.png\" width=\"300\"> | <img src=\"$base/first-run-dark.png\" width=\"300\"> |"
+          <details open><summary>Every screen, light and dark</summary>
+
+          | Screen | Light | Dark |
+          | --- | --- | --- |
+          $rows
+          </details>"
 
           existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
             --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")

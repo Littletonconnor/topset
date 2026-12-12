@@ -61,6 +61,7 @@ struct AppTabs: View {
             sync.schedule()
             openHandoff()
             writeWidgets()
+            openTour()
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
@@ -118,7 +119,6 @@ struct AppTabs: View {
     func open(_ route: SettingsRoute) {
         switch route {
         case .connectAI: sheet = .connectAI
-        case .changeLog: sheet = .changeLog
         case .importHistory: sheet = .importHistory
         case .deleteAccount: onDeleteAccount()
         }
@@ -137,6 +137,33 @@ struct AppTabs: View {
             programStart = .ask
         case .home:
             break
+        }
+    }
+
+    /// Debug builds launched with -TopsetScreen open that tab, sheet or the
+    /// live workout, for CI screenshots.
+    private func openTour() {
+        guard let screen = ScreenTour.current else { return }
+        if let tab = AppTab(rawValue: screen) {
+            selection = tab
+        } else if ScreenTour.page(in: "settings") != nil {
+            selection = .you
+        } else if ScreenTour.page(in: "programs") != nil {
+            selection = .programs
+        } else if screen == "workout", workout == nil {
+            let day = ProgramBook(context: context).activeProgram()?.current?.plan.days.first
+            let log = WorkoutLog(context: context)
+            workout = day.map { log.start($0, for: athlete) } ?? log.start()
+        } else if screen == "exercise" {
+            sheet = .exercise("barbell-bench-press")
+        } else if screen == "changelog" {
+            sheet = .changeLog
+        } else if screen == "reports" {
+            sheet = .reports
+        } else if screen == "connect" {
+            sheet = .connectAI
+        } else if screen == "review", let draft = try? context.fetch(ProgramQuery.pendingProposals()).first {
+            sheet = .review(draft.id)
         }
     }
 

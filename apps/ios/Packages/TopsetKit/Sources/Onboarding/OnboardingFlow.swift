@@ -51,6 +51,18 @@ public struct OnboardingFlow: View {
             root
                 .navigationDestination(for: Route.self, destination: destination)
         }
+        .onAppear(perform: openTour)
+    }
+
+    /// Debug builds launched with -TopsetScreen signin-<page> open that sign-in screen.
+    private func openTour() {
+        let email = "sam@icloud.com"
+        switch ScreenTour.page(in: "signin") {
+        case "email": path = [.email]
+        case "code": path = [.email, .code(email: email)]
+        case "about": path = [.aboutYou(SignInIdentity(name: "Sam", email: email))]
+        default: break
+        }
     }
 
     @ViewBuilder
@@ -77,12 +89,14 @@ public struct OnboardingFlow: View {
             }
         case .aboutYou(let identity):
             AboutYouScreen(name: identity.name) { form in aboutYouDone(identity, form) }
+                .setupProgress(SetupProgress(position: 1))
         case .setup(let step):
             if let athlete = athletes.first {
                 screen(for: step, athlete: athlete)
             }
         case .connect(let client):
             ConnectStepsScreen(client: client) { path.append(.connected(connectionID: $0.id)) }
+                .setupProgress(SetupProgress(.connectAI))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Skip") { advance(past: .connectAI) }
@@ -94,11 +108,16 @@ public struct OnboardingFlow: View {
                 onContinue: { advance(past: .connectAI) },
                 onConnectAnother: { popToAppChooser() }
             )
+            .setupProgress(SetupProgress(.connectAI))
         }
     }
 
-    @ViewBuilder
     private func screen(for step: SetupStep, athlete: Athlete) -> some View {
+        stepScreen(for: step, athlete: athlete).setupProgress(SetupProgress(step))
+    }
+
+    @ViewBuilder
+    private func stepScreen(for step: SetupStep, athlete: Athlete) -> some View {
         let next = { advance(past: step) }
         switch step {
         case .week: YourWeekScreen(athlete: athlete, onDone: next)

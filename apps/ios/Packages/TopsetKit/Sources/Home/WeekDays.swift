@@ -1,7 +1,8 @@
 import Foundation
+import Store
 
-/// The seven days of the current week for Home's strip, starting on the
-/// calendar's first weekday, each marked trained or not.
+/// The seven days of the current week for Home's strip, Monday first like
+/// program weeks, each marked trained or not.
 struct WeekDays {
     struct Day: Identifiable, Hashable {
         let date: Date
@@ -16,7 +17,7 @@ struct WeekDays {
     let interval: DateInterval
     let days: [Day]
 
-    init(containing now: Date, trainedOn: Set<String> = [], calendar: Calendar = .current) {
+    init(containing now: Date, trainedOn: Set<String> = [], calendar: Calendar = .iso) {
         let start = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
         let end = calendar.date(byAdding: .day, value: 7, to: start) ?? now
         interval = DateInterval(start: start, end: end)
