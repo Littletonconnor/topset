@@ -78,12 +78,16 @@ public struct ReviewSections: View {
     private let range: ClosedRange<Double>
     private let warnings: [Warning]
     private let clear: String?
+    private let comparesVolume: Bool
 
-    /// - Parameter clear: said when nothing is worth a look, for an AI's draft.
+    /// - Parameters:
+    ///   - clear: said when nothing is worth a look, for an AI's draft.
+    ///   - comparesVolume: false for a new program, which has no before to compare with.
     public init(
         lines: [Line], days: [Day], volume: [VolumeRangeBars.Row], range: ClosedRange<Double>,
-        warnings: [Warning], clear: String? = nil
+        warnings: [Warning], clear: String? = nil, comparesVolume: Bool = true
     ) {
+        self.comparesVolume = comparesVolume
         self.lines = lines
         self.days = days
         self.volume = volume
@@ -116,8 +120,13 @@ public struct ReviewSections: View {
                 }
             }
             if !volume.isEmpty {
-                section("Weekly sets per muscle", side: "Changed only") {
-                    VolumeRangeBars(volume, range: range)
+                section("Weekly sets per muscle", side: comparesVolume ? "Changed only" : nil) {
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        VolumeRangeBars(volume, range: range)
+                        Text(verbatim: volumeNote)
+                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             if !warnings.isEmpty {
@@ -130,6 +139,14 @@ public struct ReviewSections: View {
                 ReviewNotice(.clear, title: clear)
             }
         }
+    }
+
+    /// What the bars count and why some numbers end in .5.
+    private var volumeNote: String {
+        let low = Int(range.lowerBound)
+        let high = Int(range.upperBound)
+        return "Most lifters build muscle on \(low)–\(high) hard sets a week. "
+            + "A set counts half for a muscle that only assists, like triceps on bench press."
     }
 
     private func lineRow(_ line: Line) -> some View {
