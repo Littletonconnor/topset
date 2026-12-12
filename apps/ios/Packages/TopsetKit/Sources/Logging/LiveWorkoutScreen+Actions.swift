@@ -8,14 +8,18 @@ extension LiveWorkoutScreen {
     enum Sheet: Identifiable {
         case edit(WorkoutSet, SetEntry.Field)
         case setOptions(WorkoutSet)
-        case exerciseOptions(WorkoutExercise)
+        case history(WorkoutExercise)
+        case swap(WorkoutExercise)
+        case note(WorkoutExercise)
         case picker
 
         var id: String {
             switch self {
             case .edit(let set, _): "edit-\(set.id)"
             case .setOptions(let set): "set-\(set.id)"
-            case .exerciseOptions(let exercise): "exercise-\(exercise.id)"
+            case .history(let exercise): "history-\(exercise.id)"
+            case .swap(let exercise): "swap-\(exercise.id)"
+            case .note(let exercise): "note-\(exercise.id)"
             case .picker: "picker"
             }
         }
@@ -40,6 +44,64 @@ extension LiveWorkoutScreen {
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
+        advance(from: set.exercise)
+    }
+
+    /// The lift's last set was just logged: fold it and open the next one with sets left.
+    private func advance(from exercise: WorkoutExercise?) {
+        let progress = WorkoutProgress(workout)
+        guard let exercise, exercise.id == open, progress.entry(exercise.id)?.isDone == true else { return }
+        open = progress.nextOpen(after: exercise.id)?.exercise.id
+    }
+
+    /// What the ⋯ menu on `exercise` does.
+    func menuActions(_ exercise: WorkoutExercise) -> ExerciseMenu.Actions {
+        ExerciseMenu.Actions(
+            history: { sheet = .history(exercise) },
+            swap: { sheet = .swap(exercise) },
+            note: { sheet = .note(exercise) },
+            addSet: { warmup in
+                log.addSet(to: exercise, warmup: warmup)
+                open = exercise.id
+            },
+            move: { offset in log.move(exercise, by: offset) },
+            skip: { skip(exercise) },
+            remove: { removing = exercise }
+        )
+    }
+
+    private func skip(_ exercise: WorkoutExercise) {
+        let wasOpen = exercise.id == open
+        log.skip(exercise)
+        if wasOpen { open = WorkoutProgress(workout).opening }
+    }
+
+    func remove(_ exercise: WorkoutExercise) {
+        let wasOpen = exercise.id == open
+        log.remove(exercise)
+        if wasOpen { open = WorkoutProgress(workout).opening }
+    }
+
+    func removeMessage(_ exercise: WorkoutExercise) -> String {
+        let logged = exercise.sets.count(where: \.isLogged)
+        guard logged > 0 else { return String(localized: "Only today changes. Your program stays the same.") }
+        return String(
+            localized: "\(logged) logged sets go with it. Only today changes. Your program stays the same.")
+    }
+
+    /// Finish straight away when every set is logged; otherwise say what's left first.
+    func askToFinish() {
+        let progress = WorkoutProgress(workout)
+        if progress.loggedCount > 0, progress.loggedCount < progress.totalCount {
+            confirmingFinish = true
+        } else {
+            finish()
+        }
+    }
+
+    var finishMessage: String {
+        let left = WorkoutLog.setsLeft(in: workout)
+        return String(localized: "\(left) sets aren't logged. They're left out of the workout you save.")
     }
 
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
@@ -114,12 +176,21 @@ extension LiveWorkoutScreen {
             }
         case .setOptions(let set):
             setOptions(set)
-        case .exerciseOptions(let exercise):
-            exerciseOptions(exercise)
+        case .history(let exercise):
+            LiftHistorySheet(exercise: exercise)
+        case .swap(let exercise):
+            SwapSheet(exercise: exercise) { choice in
+                let wasOpen = exercise.id == open
+                if let added = log.swap(exercise, for: choice, athlete: athlete), wasOpen { open = added.id }
+            }
+        case .note(let exercise):
+            NoteSheet(initial: exercise.note ?? "", prompt: String(localized: "How did \(exercise.name) feel?")) {
+                log.saveNote($0, on: exercise)
+            }
         case .picker:
             ExercisePicker { exercise in
                 let added = log.add(exercise, to: workout, for: athlete)
-                page = added.id
+                open = added.id
             }
         }
     }
@@ -142,20 +213,6 @@ extension LiveWorkoutScreen {
             title: label == "W" ? "Warm-up" : "Set \(label)",
             options: options,
             destructive: ("Delete set", "Delete this set?", { log.delete(set) })
-        )
-    }
-
-    private func exerciseOptions(_ exercise: WorkoutExercise) -> some View {
-        OptionsSheet(
-            title: exercise.name,
-            options: [
-                .init(title: "Add a set", systemImage: "plus") { log.addSet(to: exercise) },
-                .init(title: "Add a warm-up set", systemImage: "thermometer.low") {
-                    log.addSet(to: exercise, warmup: true)
-                },
-                .init(title: "Add another exercise", systemImage: "list.bullet") { self.sheet = .picker },
-            ],
-            destructive: ("Remove exercise", "Remove \(exercise.name) and its sets?", { log.remove(exercise) })
         )
     }
 }

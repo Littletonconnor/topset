@@ -1,10 +1,12 @@
 import DesignSystem
 import SwiftUI
 
-/// A free-text note on a workout, such as "Left shoulder felt off". Your AI
-/// reads it with the sets. Saves on Done; Cancel keeps the old note.
+/// A free-text note on a workout or one exercise, such as "Left shoulder
+/// felt off". Your AI reads it with the sets. Saves on Done; Cancel keeps the
+/// old note.
 struct NoteSheet: View {
     let initial: String
+    var prompt = String(localized: "How did it go?")
     let onSave: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -13,7 +15,7 @@ struct NoteSheet: View {
 
     var body: some View {
         NavigationStack {
-            TextField("How did it go?", text: $text, axis: .vertical)
+            TextField(prompt, text: $text, axis: .vertical)
                 .font(.topsetBody)
                 .lineLimit(4...12)
                 .focused($focused)

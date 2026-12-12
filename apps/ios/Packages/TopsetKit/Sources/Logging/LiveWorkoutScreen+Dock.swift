@@ -2,59 +2,47 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The dock for the page on screen: Log set for its next set, Next once the
-/// exercise is done, Finish on the list, and the rest timer in between sets.
+/// The glass dock under the thumb. It appears only when it has something to
+/// say: the RPE pills after a working set, the rest timer between sets, Add
+/// an exercise on an empty workout, Finish once every set is logged. Sets
+/// themselves are logged in their rows.
 extension LiveWorkoutScreen {
+    @ViewBuilder
     func dock(_ progress: WorkoutProgress) -> some View {
         let action = dockAction(progress)
-        return WorkoutDock(
-            action: action,
-            rest: rest(progress),
-            rpe: rpeSet.map { (label: label(of: $0), onPick: rate) },
-            onAction: { perform(action, progress: progress) },
-            onAdjustRest: { log.adjustRest(of: workout, by: $0) },
-            onSkipRest: { log.endRest(of: workout) }
-        )
+        let rest = rest(progress)
+        if action != nil || rest != nil || rpeSet != nil {
+            WorkoutDock(
+                action: action,
+                rest: rest,
+                rpe: rpeSet.map { (label: label(of: $0), onPick: rate) },
+                onAction: { perform(action) },
+                onAdjustRest: { log.adjustRest(of: workout, by: $0) },
+                onSkipRest: { log.endRest(of: workout) }
+            )
+        }
     }
 
-    func dockAction(_ progress: WorkoutProgress) -> WorkoutDock.Action {
+    func dockAction(_ progress: WorkoutProgress) -> WorkoutDock.Action? {
         guard !progress.entries.isEmpty else { return .addExercise }
-        guard let entry = progress.entry(page) else { return .finish }
-        if let set = entry.next {
-            return .log(setID: set.id, title: title(of: set), figure: WorkoutProgress.figure(of: set))
-        }
-        if let next = progress.nextOpen(after: page) {
-            return .next(page: next.exercise.id, name: next.exercise.name)
-        }
-        return .finish
+        return progress.current == nil ? .finish : nil
     }
 
-    func perform(_ action: WorkoutDock.Action, progress: WorkoutProgress) {
+    func perform(_ action: WorkoutDock.Action?) {
         switch action {
-        case .log(let setID, _, _):
-            if let set = progress.entry(page)?.sets.first(where: { $0.id == setID }) { toggle(set, via: .dock) }
-        case .next(let next, _):
-            withAnimation(.snappy) { page = next }
-        case .addExercise:
-            sheet = .picker
-        case .finish:
-            finish()
+        case .addExercise: sheet = .picker
+        case .finish: finish()
+        case nil: break
         }
-    }
-
-    /// "Log set 2", or "Log warm-up".
-    func title(of set: WorkoutSet) -> String {
-        let label = label(of: set)
-        return label == "W" ? String(localized: "Log warm-up") : String(localized: "Log set \(label)")
     }
 
     private func rest(_ progress: WorkoutProgress) -> WorkoutDock.Rest? {
         guard resting, let endsAt = workout.restEndsAt else { return nil }
-        let next = progress.entry(page)?.next ?? progress.current
-        let upNext = next.map { set in
+        let upNext = progress.current.map { set in
             let label = label(of: set)
             let which = label == "W" ? String(localized: "warm-up") : String(localized: "set \(label)")
-            return String(localized: "Next: \(which) · \(WorkoutProgress.figure(of: set))")
+            let name = set.exercise?.name ?? ""
+            return String(localized: "Next: \(name) \(which) · \(WorkoutProgress.figure(of: set))")
         }
         return WorkoutDock.Rest(endsAt: endsAt, totalSeconds: workout.restTotalSeconds, upNext: upNext)
     }
