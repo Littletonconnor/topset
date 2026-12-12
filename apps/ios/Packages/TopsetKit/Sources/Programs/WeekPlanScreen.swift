@@ -33,7 +33,7 @@ struct WeekPlanScreen: View {
                     VolumeBars(rows: draft.volume)
                         .listRowBackground(Palette.surface1)
                 } header: {
-                    Text("Sets per muscle, per week")
+                    SectionLabel("Sets per muscle, per week")
                 } footer: {
                     Text("The grey band is where most lifters grow: 10 to 20 hard sets a week.")
                 }

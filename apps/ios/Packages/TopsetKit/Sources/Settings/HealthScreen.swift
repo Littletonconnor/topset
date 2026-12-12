@@ -15,7 +15,7 @@ struct HealthScreen: View {
 
     var body: some View {
         Form {
-            Section("Topset saves") {
+            Section(label: "Topset saves") {
                 LabeledContent("Workouts", value: String(localized: "Strength training, time and calories"))
             }
             Section {
@@ -24,7 +24,7 @@ struct HealthScreen: View {
                 LabeledContent("Heart rate variability", value: String(localized: "Readiness"))
                 LabeledContent("Sleep", value: String(localized: "Readiness"))
             } header: {
-                Text("Topset reads")
+                SectionLabel("Topset reads")
             } footer: {
                 Text("Readiness starts after 14 days of data.")
             }
@@ -44,7 +44,7 @@ struct HealthScreen: View {
                         Toggle(connection.displayName, isOn: shares(connection))
                     }
                 } header: {
-                    Text("Shared with your AI")
+                    SectionLabel("Shared with your AI")
                 } footer: {
                     Text("Health data reaches an AI only if you turn it on here.")
                 }

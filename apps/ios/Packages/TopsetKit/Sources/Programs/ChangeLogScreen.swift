@@ -34,7 +34,7 @@ public struct ChangeLogScreen: View {
                             .listRowBackground(Palette.surface1)
                     }
                 } header: {
-                    Text(verbatim: header(day.date))
+                    SectionLabel(verbatim: header(day.date))
                 }
             }
         }

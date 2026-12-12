@@ -13,7 +13,7 @@ struct AccountScreen: View {
 
     var body: some View {
         Form {
-            Section("Sign-in") {
+            Section(label: "Sign-in") {
                 LabeledContent("Signed in with", value: athlete.signIn == .apple ? "Apple" : String(localized: "Email"))
                 if let email = athlete.email {
                     LabeledContent("Email", value: email)

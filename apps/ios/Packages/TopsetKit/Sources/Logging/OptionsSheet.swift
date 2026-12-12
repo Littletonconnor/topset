@@ -75,7 +75,7 @@ struct OptionsSheet: View {
             }
             .foregroundStyle(Palette.ink)
         } header: {
-            Text(destructive.question)
+            SectionLabel(destructive.question)
         }
     }
 }

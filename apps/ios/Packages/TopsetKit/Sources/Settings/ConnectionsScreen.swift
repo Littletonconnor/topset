@@ -31,7 +31,7 @@ struct ConnectionsScreen: View {
                     connections.isEmpty ? "Connect your AI" : "Connect another app", systemImage: "plus",
                     action: onConnect)
             } header: {
-                Text("Connected")
+                SectionLabel("Connected")
             } footer: {
                 Text(
                     "Your AI reads your training and proposes programs and changes. Every change arrives as a draft you approve."
@@ -61,7 +61,7 @@ struct ConnectionsScreen: View {
                 .tint(Palette.accentText)
             }
         } header: {
-            Text("Address")
+            SectionLabel("Address")
         } footer: {
             Text(
                 "Any app that supports MCP (Gemini, Cursor and others) can connect with this address. You approve it with a sign-in."

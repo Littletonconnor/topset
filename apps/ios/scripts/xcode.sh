@@ -169,7 +169,7 @@ case "${1:-}" in
       shift 2
       xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
       xcrun simctl launch "$simulator_id" app.topset.Topset "$@" >/dev/null
-      sleep 3
+      sleep 4
       xcrun simctl io "$simulator_id" screenshot --type=png "$out/$name-$appearance.png" >/dev/null
     }
     for appearance in light dark; do
@@ -184,6 +184,13 @@ case "${1:-}" in
       for name in "${seeded[@]}"; do
         shoot "$name" "$appearance" -TopsetSeed week3 -TopsetScreen "$name"
       done
+    done
+    # A screen that crashed shows the Home Screen instead; print why.
+    for report in "$HOME"/Library/Logs/DiagnosticReports/Topset*.ips; do
+      [[ -e "$report" ]] || continue
+      echo "ios: Topset crashed during screenshots: $report"
+      head -c 12000 "$report"
+      echo
     done
     # The order the screens were taken in, for the pull request comment.
     printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"

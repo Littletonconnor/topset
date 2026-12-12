@@ -64,22 +64,22 @@ public struct SettingsScreen: View {
         Section {
             NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
         }
-        Section("Training") {
+        Section(label: "Training") {
             row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "scalemass")
             row(.training, "Training", detail: Self.trainingSummary(athlete.preferences), symbol: "dumbbell")
         }
-        Section("Connections") {
+        Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
             row(.health, "Apple Health", detail: "Workouts, bodyweight and recovery", symbol: "heart")
         }
-        Section("App") {
+        Section(label: "App") {
             row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")
             row(
                 .appearance, "Appearance",
                 detail: (athlete.preferences?.appearance ?? .dark).title,
                 symbol: "circle.lefthalf.filled")
         }
-        Section("Data") {
+        Section(label: "Data") {
             row(.data, "Your data", detail: Self.text(for: syncStatus), symbol: "externaldrive")
         }
         Section {

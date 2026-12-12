@@ -23,19 +23,19 @@ struct TrainingScreen: View {
                 }
                 Toggle("Start timer when I log a set", isOn: $preferences.restAutostart)
             } header: {
-                Text("Rest timer")
+                SectionLabel("Rest timer")
             } footer: {
                 Text("Compound lifts are squats, presses, pulls and rows. Programs can set their own rest.")
             }
             rpeSection
             progressionSection
-            Section("Weight step") {
+            Section(label: "Weight step") {
                 stepPicker("Barbell", selection: $preferences.stepBarbellLb)
                 stepPicker("Dumbbells", selection: $preferences.stepDumbbellLb)
                 stepPicker("Machines", selection: $preferences.stepMachineLb)
                 stepPicker("Cables", selection: $preferences.stepCableLb)
             }
-            Section("Workouts") {
+            Section(label: "Workouts") {
                 Toggle("Show last time while logging", isOn: $preferences.showLastTime)
                 Toggle("Keep screen awake in a workout", isOn: $preferences.keepAwake)
             }
@@ -63,7 +63,7 @@ struct TrainingScreen: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } header: {
-            Text("Ask for RPE")
+            SectionLabel("Ask for RPE")
         } footer: {
             Text(
                 "RPE is how hard a set felt: 10 means nothing left, 8 means two more reps. Always optional, never asked on warm-ups."
@@ -80,7 +80,7 @@ struct TrainingScreen: View {
                 }
             }
         } header: {
-            Text("How weights go up")
+            SectionLabel("How weights go up")
         } footer: {
             Text(
                 "The default for new programs and for workouts outside one. Each program can choose its own in Edit program."

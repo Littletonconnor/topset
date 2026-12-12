@@ -75,18 +75,18 @@ struct ExerciseChooser: View {
     private var exerciseList: some View {
         List {
             if case .swap(let replacing) = mode, query.isEmpty {
-                Section("Replacing") {
+                Section(label: "Replacing") {
                     SlotRow(prescription: replacing).listRowBackground(Palette.surface1)
                 }
             }
             if query.isEmpty, !suggestions.isEmpty {
-                Section("Works the same muscles") { ForEach(suggestions) { row($0) } }
+                Section(label: "Works the same muscles") { ForEach(suggestions) { row($0) } }
             }
             if query.isEmpty, !recent.isEmpty {
-                Section("Recent") { ForEach(recent) { row($0) } }
+                Section(label: "Recent") { ForEach(recent) { row($0) } }
             }
             if query.isEmpty, !custom.isEmpty {
-                Section("Your exercises") { ForEach(custom) { row($0) } }
+                Section(label: "Your exercises") { ForEach(custom) { row($0) } }
             }
             Section(query.isEmpty ? "All exercises" : "Results") {
                 ForEach(Catalog.search(query, in: query.isEmpty ? Self.plannable : custom + Self.plannable)) { row($0) }

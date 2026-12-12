@@ -30,11 +30,11 @@ struct ReviewChangesScreen: View {
                         DiffItemRow(item: item).listRowBackground(Palette.surface1)
                     }
                 } header: {
-                    Text(verbatim: group.location)
+                    SectionLabel(verbatim: group.location)
                 }
             }
             if !draft.volumeChanges.isEmpty {
-                Section("Sets per muscle, per week") {
+                Section(label: "Sets per muscle, per week") {
                     VolumeBars(rows: draft.volumeChanges, before: draft.volumeBefore).listRowBackground(
                         Palette.surface1)
                 }

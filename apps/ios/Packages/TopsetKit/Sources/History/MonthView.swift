@@ -101,6 +101,8 @@ private struct WorkoutRow: View {
     private func detail(_ figures: WorkoutFigures) -> String {
         let minutes = (figures.durationSeconds + 30) / 60
         let sets = figures.workingSets == 1 ? "1 set" : "\(figures.workingSets) sets"
-        return "\(minutes) min · \(sets) · \(figures.tonnageLb.formatted(.number.precision(.fractionLength(0)))) lb"
+        let tonnage = "\(figures.tonnageLb.formatted(.number.precision(.fractionLength(0)))) lb"
+        // Imports without an end time have no length to show.
+        return (minutes > 0 ? ["\(minutes) min", sets, tonnage] : [sets, tonnage]).joined(separator: " · ")
     }
 }

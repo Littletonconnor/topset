@@ -21,7 +21,7 @@ struct ImportHistoryScreen: View {
                 Text("From Strong, Hevy, or a CSV with a row per set.")
             }
             if !batches.isEmpty {
-                Section("Imported") {
+                Section(label: "Imported") {
                     ForEach(batches) { batch in
                         row(batch)
                             .swipeActions { undoButton(batch) }

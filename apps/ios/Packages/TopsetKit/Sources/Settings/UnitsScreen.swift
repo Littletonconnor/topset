@@ -76,7 +76,7 @@ struct UnitsScreen: View {
                 naming = true
             }
         } header: {
-            Text("Gyms")
+            SectionLabel("Gyms")
         } footer: {
             Text(
                 "Suggested weights and plate math use the default gym. Press and hold a gym to make it the default or remove it."

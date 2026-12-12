@@ -43,7 +43,7 @@ struct DataScreen: View {
                     exportCSV()
                 }
             } header: {
-                Text("Export")
+                SectionLabel("Export")
             } footer: {
                 if exportFailed { Text("That export couldn't be made. Try again.") }
             }

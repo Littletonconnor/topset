@@ -17,7 +17,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         Form {
-            Section("You") {
+            Section(label: "You") {
                 TextField("Name", text: $athlete.displayName)
                     .textContentType(.name)
                     .onSubmit(saveName)
@@ -34,11 +34,11 @@ struct ProfileScreen: View {
                 }
                 TextField("In your own words", text: goalNote, prompt: Text("Bench 275 by summer"), axis: .vertical)
             } header: {
-                Text("Goal")
+                SectionLabel("Goal")
             } footer: {
                 Text("Your words go to your AI with the goal.")
             }
-            Section("Experience") {
+            Section(label: "Experience") {
                 Picker("Experience", selection: $athlete.experience) {
                     ForEach(Experience.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -68,7 +68,7 @@ struct ProfileScreen: View {
     }
 
     private var scheduleSection: some View {
-        Section("Schedule") {
+        Section(label: "Schedule") {
             ToggleStrip(
                 items: Weekday.allCases, selected: athlete.trainingDays,
                 letter: { String($0.short.prefix(1)) }, name: { $0.name }
@@ -104,7 +104,7 @@ struct ProfileScreen: View {
             }
             Button("Add a limit or injury", systemImage: "plus") { adding = true }
         } header: {
-            Text("Work around")
+            SectionLabel("Work around")
         } footer: {
             Text(
                 "Every connected AI reads these before it suggests an exercise. Press and hold one to edit or remove it."

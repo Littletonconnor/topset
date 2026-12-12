@@ -39,7 +39,7 @@ struct ConnectionScreen: View {
                     }
                 }
             } header: {
-                Text(verbatim: "What \(connection.displayName) can do")
+                SectionLabel(verbatim: "What \(connection.displayName) can do")
             } footer: {
                 Text(
                     verbatim:

@@ -61,7 +61,7 @@ public enum DemoSeed {
     /// Three finished weeks before this one, as CSV in Topset's export shape.
     static func csv(now: Date, calendar: Calendar = .iso) -> String {
         let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
-        var lines = ["started_at,workout,exercise,type,load_lb,reps,rpe"]
+        var lines = ["started_at,ended_at,workout,exercise,type,load_lb,reps,rpe"]
         for week in 0..<3 {
             for day in days {
                 let offset = (week - 3) * 7 + day.weekday
@@ -69,11 +69,12 @@ public enum DemoSeed {
                     continue
                 }
                 let started = date.formatted(.iso8601)
+                let ended = date.addingTimeInterval(58 * 60).formatted(.iso8601)
                 for (exercise, load, reps) in day.lifts {
                     let weekLoad = HistoryExport.number(load + Double(week * 5))
-                    lines.append("\(started),\(day.name),\(exercise),warmup,\(HistoryExport.number(load / 2)),5,")
+                    lines.append("\(started),\(ended),\(day.name),\(exercise),warmup,\(HistoryExport.number(load / 2)),5,")
                     for rpe in ["7", "8", "8.5"] {
-                        lines.append("\(started),\(day.name),\(exercise),working,\(weekLoad),\(reps),\(rpe)")
+                        lines.append("\(started),\(ended),\(day.name),\(exercise),working,\(weekLoad),\(reps),\(rpe)")
                     }
                 }
             }

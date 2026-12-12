@@ -35,11 +35,11 @@ struct YourWeekScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                Text("Training days")
+                SectionLabel("Training days")
             } footer: {
                 Text(verbatim: form.daysText)
             }
-            Section("Time per workout") {
+            Section(label: "Time per workout") {
                 Picker("Time per workout", selection: $form.minutes) {
                     ForEach(YourWeekForm.minuteChoices, id: \.self) { minutes in
                         Text(verbatim: "\(minutes) min").tag(Optional(minutes))
@@ -54,7 +54,7 @@ struct YourWeekScreen: View {
                 TextField("Injuries or limits", text: $form.limit, prompt: Text("Left shoulder, no overhead pressing"))
                     .submitLabel(.done)
             } header: {
-                Text("Anything to work around?")
+                SectionLabel("Anything to work around?")
             } footer: {
                 Text("Optional. Every AI that connects must read this before suggesting exercises.")
             }

@@ -78,7 +78,7 @@ struct ConnectedScreen: View {
                 copied += 1
             }
         } header: {
-            Text(verbatim: "Try it in \(connection.displayName)")
+            SectionLabel(verbatim: "Try it in \(connection.displayName)")
         }
     }
 

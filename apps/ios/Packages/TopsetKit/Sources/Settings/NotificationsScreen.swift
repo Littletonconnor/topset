@@ -37,7 +37,7 @@ struct NotificationsScreen: View {
                     DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
                 }
             } header: {
-                Text("Send me")
+                SectionLabel("Send me")
             } footer: {
                 Text(reminderFooter)
             }

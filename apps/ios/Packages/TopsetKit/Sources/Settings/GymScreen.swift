@@ -34,11 +34,11 @@ struct GymScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                Text("Barbell")
+                SectionLabel("Barbell")
             } footer: {
                 Text("Plates you own in pairs. Used for plate math and for rounding suggested weights.")
             }
-            Section("Dumbbells") {
+            Section(label: "Dumbbells") {
                 Stepper(value: $gym.dumbbellMinLb, in: 1...gym.dumbbellMaxLb, step: 1) {
                     LabeledContent("Lightest", value: "\(poundsText(gym.dumbbellMinLb)) lb")
                 }
@@ -75,12 +75,12 @@ struct GymScreen: View {
                 ForEach([2.5, 5.0, 10.0, 15.0, 20.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
             }
         } header: {
-            Text("Machines and cables")
+            SectionLabel("Machines and cables")
         }
     }
 
     private var equipmentSection: some View {
-        Section("Equipment") {
+        Section(label: "Equipment") {
             ForEach(GymEquipment.allCases, id: \.self) { item in
                 Toggle(item.title, isOn: has(item))
             }

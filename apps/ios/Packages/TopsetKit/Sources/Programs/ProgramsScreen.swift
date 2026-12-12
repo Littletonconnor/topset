@@ -68,14 +68,14 @@ public struct ProgramsScreen: View {
                 }
             }
             if !waiting.isEmpty {
-                Section("Waiting for you") {
+                Section(label: "Waiting for you") {
                     ForEach(waiting) { proposal in
                         ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                             .listRowBackground(Palette.surface1)
                     }
                 }
             }
-            Section("Start a new program") {
+            Section(label: "Start a new program") {
                 startRow(
                     "Build it yourself", detail: "Pick days and exercises", systemImage: "square.and.pencil",
                     start: .build)
@@ -83,7 +83,7 @@ public struct ProgramsScreen: View {
                     "Ask your AI", detail: "Claude or ChatGPT builds it", systemImage: "sparkles", start: .ask)
             }
             if !past.isEmpty {
-                Section("Your programs") {
+                Section(label: "Your programs") {
                     ForEach(past) { program in
                         NavigationLink(value: program) { PastProgramRow(program: program) }
                             .listRowBackground(Palette.surface1)

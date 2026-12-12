@@ -19,7 +19,7 @@ struct BuildReviewScreen: View {
         let plan = draft.plan
         List {
             overviewSection
-            Section("Days") {
+            Section(label: "Days") {
                 ForEach(plan.days) { day in
                     DayRow(day: day).listRowBackground(Palette.surface1)
                 }
@@ -39,7 +39,7 @@ struct BuildReviewScreen: View {
                     .listRowBackground(Palette.surface1)
                 }
             } header: {
-                Text("When")
+                SectionLabel("When")
             } footer: {
                 Text(footer)
             }

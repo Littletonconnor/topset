@@ -48,22 +48,22 @@ struct AboutScreen: View {
 private struct HowAIWorksScreen: View {
     var body: some View {
         Form {
-            Section("It reads") {
+            Section(label: "It reads") {
                 Text(
                     "Your profile, workouts, programs, bests and readiness. Health data only if you turn it on for that AI."
                 )
             }
-            Section("It proposes") {
+            Section(label: "It proposes") {
                 Text(
                     "Programs and changes arrive as drafts. You review each one; nothing goes live until you accept it."
                 )
             }
-            Section("It never") {
+            Section(label: "It never") {
                 Text(
                     "Changes a logged set, or acts without leaving a trace. Every change is in the change log, and any of them can be undone."
                 )
             }
-            Section("How it connects") {
+            Section(label: "How it connects") {
                 Text(
                     "Through Topset's MCP server at \(AIClient.serverAddress). You approve each app with a sign-in and can disconnect it any time."
                 )
