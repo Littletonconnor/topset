@@ -22,9 +22,9 @@ const STYLE = `
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 main{max-width:420px;margin:0 auto;padding:48px 20px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 16px;color:var(--ink2)}
 .card{background:var(--card);border-radius:16px;padding:4px 16px;margin:20px 0}label.row{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
-label.row:first-child{border-top:0}.row b{display:block;font-weight:600}.row small{color:var(--ink2);font-size:15px}input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}
+label.row:first-child{border-top:0}.row b{display:block;font-weight:600}.row small{color:var(--ink2);font-size:15px}input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
 input[type=email],input[inputmode=numeric]{width:100%;font:inherit;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:0 0 12px}
-button{width:100%;min-height:50px;font:600 17px/1 inherit;border:0;border-radius:14px;cursor:pointer;margin:0 0 10px}
+button{width:100%;min-height:50px;font:inherit;font-weight:600;border:0;border-radius:14px;cursor:pointer;margin:0 0 10px}
 .go{background:var(--accent);color:var(--on)}.quiet{background:transparent;color:var(--ink2)}.err{color:var(--alert)}[hidden]{display:none}`;
 
 function choicesHtml(): string {
