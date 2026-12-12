@@ -63,9 +63,30 @@ extension DayScreen {
             return DayChangesCard.Line(
                 id: override.id,
                 author: proposal?.authorName,
-                summary: ProgramBook.summary(of: override.changes, in: day),
+                summary: Self.summary(of: override.changes, in: day),
                 reason: proposal?.reason)
         }
+    }
+
+    /// "Lighter day" for a whole-day change, "Rest day", "Moved to Fri, Dec
+    /// 11"; else the change log's words, "Pull-Up → Lat Pulldown".
+    static func summary(of changes: [AdjustOp], in day: ProgramDay) -> String {
+        var lighter = 0
+        for change in changes {
+            switch change {
+            case .skipDay: return String(localized: "Rest day")
+            case .moveDay(let to):
+                let date = ProgramBook.date(from: to)
+                let text = date?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) ?? to
+                return String(localized: "Moved to \(text)")
+            case .scaleLoad(nil, let pct): lighter += pct < 0 ? 1 : -1
+            case .changeSets(nil, let delta): lighter += delta < 0 ? 1 : -1
+            default: return ProgramBook.summary(of: changes, in: day)
+            }
+        }
+        if lighter == changes.count { return String(localized: "Lighter day") }
+        if -lighter == changes.count { return String(localized: "Heavier day") }
+        return ProgramBook.summary(of: changes, in: day)
     }
 
     /// "Weeks 4–8 · every Wednesday": what a change from now on touches.
@@ -149,32 +170,5 @@ extension DayScreen {
         guard connectAfterAsk else { return }
         connectAfterAsk = false
         onRoute(.connectAI)
-    }
-
-    /// The sheets the day's actions open, over the page.
-    func editSheets(_ page: some View) -> some View {
-        page
-            .sheet(item: $adjusting) { prescription in
-                WeekAdjustSheet(prescription: prescription, week: week) { changeThisWeek($0) }
-            }
-            .sheet(item: $editing) { prescription in
-                SlotEditorSheet(prescription: prescription, dayName: day.name) { updated in
-                    saveForProgram { $0.update(updated) }
-                }
-            }
-            .sheet(item: $swapping) { request in
-                ExerciseChooser(
-                    mode: .swap(replacing: request.prescription),
-                    suggestions: Catalog.alternatives(to: request.prescription.exerciseID)
-                ) { picked in
-                    if let exercise = picked.first { swap(request, to: exercise) }
-                }
-            }
-            .sheet(item: $asking, onDismiss: openConnectIfAsked) { topic in
-                AskAISheet(topic: topic) {
-                    connectAfterAsk = true
-                    asking = nil
-                }
-            }
     }
 }
