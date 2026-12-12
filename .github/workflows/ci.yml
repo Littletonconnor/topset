@@ -12,9 +12,12 @@ on:
   push:
     branches: [main]
 
+# A newer push to a pull request cancels the older run. On main every run
+# finishes: Railway waits for CI before it deploys and counts a cancelled
+# run as failed, so a cancelled main run would skip that deploy.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
