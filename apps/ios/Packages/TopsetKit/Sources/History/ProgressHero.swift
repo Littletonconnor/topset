@@ -9,9 +9,12 @@ import Training
 /// how far it is to the next milestone.
 struct ProgressHero: View {
     let history: ExerciseHistory
-    /// The chart window's steps, oldest first.
-    let steps: [ExerciseHistory.Step]
+    let figures: ExerciseHistory.Figures
+    /// Shared with the climb chart, picked from the best estimate ever.
+    let milestone: Milestone
     let loading: LoadingType
+
+    private var steps: [ExerciseHistory.Step] { figures.steps }
 
     var body: some View {
         if let latest = history.latest, let e1rm = latest.e1rmLb {
@@ -29,7 +32,7 @@ struct ProgressHero: View {
                         .accessibilityHidden(true)
                 }
                 Divider().overlay(Palette.separator).padding(.vertical, Space.s1)
-                nextMilestone(e1rm)
+                nextMilestone(best: figures.bestLb ?? e1rm)
             }
             .padding(Space.s5)
             .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
@@ -54,9 +57,10 @@ struct ProgressHero: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "Next: three plates 315", a bar from the last milestone, "23 lb to go".
-    private func nextMilestone(_ e1rm: Double) -> some View {
-        let next = Milestone.next(above: e1rm, loading: loading)
+    /// "Next: three plates 315", a bar from the last milestone, "23 lb to go",
+    /// all measured from the best estimate ever.
+    private func nextMilestone(best e1rm: Double) -> some View {
+        let next = milestone
         let from = Milestone.last(atOrBelow: e1rm, loading: loading)
         let share = min(max((e1rm - from.loadLb) / max(next.loadLb - from.loadLb, 1), 0), 1)
         return VStack(alignment: .leading, spacing: Space.s2) {

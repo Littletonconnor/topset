@@ -23,7 +23,7 @@ extension ExerciseScreen {
 
     /// Every session's sets as History's chips, newest first, with its estimate.
     func sessions(_ history: ExerciseHistory) -> some View {
-        let shared = history.sharedDayIDs
+        let shared = figures.sharedDayIDs
         return VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
             VStack(spacing: 0) {

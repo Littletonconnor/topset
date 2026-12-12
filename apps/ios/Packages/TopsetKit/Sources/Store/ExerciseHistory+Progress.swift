@@ -19,6 +19,13 @@ extension ExerciseHistory {
         public let topLoadLb: Double
         public let reps: [Int]
         public var totalReps: Int { reps.reduce(0, +) }
+
+        public init(id: String, date: Date, topLoadLb: Double, reps: [Int]) {
+            self.id = id
+            self.date = date
+            self.topLoadLb = topLoadLb
+            self.reps = reps
+        }
     }
 
     /// A stretch with no session of this lift, long enough to call time off.
@@ -57,5 +64,34 @@ extension ExerciseHistory {
         return zip(sorted, sorted.dropFirst()).compactMap { from, to in
             to.timeIntervalSince(from) >= Double(days) * 86_400 ? Gap(start: from, end: to) : nil
         }
+    }
+}
+
+extension ExerciseHistory {
+    /// Everything the Exercise screen draws for one window, worked out once
+    /// off the main actor when the history loads or the window changes, so
+    /// drawing only reads.
+    public struct Figures: Hashable, Sendable {
+        public let steps: [Step]
+        public let work: [Work]
+        public let sharedDayIDs: Set<String>
+        /// The best estimate ever, which picks the next milestone.
+        public let bestLb: Double?
+
+        public init(_ history: ExerciseHistory, since start: Date) {
+            steps = history.steps(since: start)
+            work = history.work(since: start)
+            sharedDayIDs = history.sharedDayIDs
+            bestLb = history.bestE1RMLb
+        }
+
+        /// Before anything has loaded.
+        public static let empty = Figures(ExerciseHistory(sessions: []), since: .distantPast)
+    }
+
+    /// Builds the figures on a background thread.
+    @concurrent
+    public static func figures(_ history: ExerciseHistory, since start: Date) async -> Figures {
+        Figures(history, since: start)
     }
 }

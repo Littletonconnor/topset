@@ -7,7 +7,7 @@ import Training
 /// The progress cards: counts, the climb toward the next milestone, weight and reps.
 extension ExerciseScreen {
     /// Change, new bests and sessions in the window, History's counts card.
-    func stats(_ steps: [ExerciseHistory.Step], history: ExerciseHistory) -> some View {
+    func stats(_ steps: [ExerciseHistory.Step]) -> some View {
         let change = ((steps.last?.e1rmLb ?? 0) - (steps.first?.e1rmLb ?? 0)).rounded()
         let since = steps.first?.date.formatted(.dateTime.day().month(.abbreviated)) ?? ""
         let prs = steps.dropFirst().filter(\.isPR).count
@@ -22,10 +22,8 @@ extension ExerciseScreen {
 
     /// The climb toward the next milestone. Three sessions draw the chart,
     /// two are a then-and-now, one is a starting line with what beats it.
-    func climb(_ history: ExerciseHistory, steps: [ExerciseHistory.Step]) -> some View {
-        let best = steps.last?.bestLb ?? history.bestE1RMLb ?? 0
-        let milestone = Milestone.next(above: best, loading: loading)
-        return VStack(alignment: .leading, spacing: Space.s3) {
+    func climb(_ history: ExerciseHistory, steps: [ExerciseHistory.Step], milestone: Milestone) -> some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
             SectionLabel(verbatim: "Toward \(poundsText(milestone.loadLb))")
             if steps.count >= 3 {
                 ClimbChart(history: history, steps: steps, milestone: milestone)

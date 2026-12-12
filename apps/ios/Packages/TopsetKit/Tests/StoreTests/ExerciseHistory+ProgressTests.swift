@@ -55,4 +55,22 @@ struct ExerciseHistoryProgressTests {
         #expect(gaps == [ExerciseHistory.Gap(start: day(14), end: day(42))])
         #expect(ExerciseHistory.gaps([day(0), day(20)]).isEmpty)
     }
+
+    @Test("figures for a window come from one pass each, and a long history stays quick")
+    func figures() {
+        let figures = ExerciseHistory.Figures(history, since: day(10))
+        #expect(figures.steps.map(\.id) == ["c", "d"])
+        #expect(figures.work.count == 2)
+        #expect(figures.bestLb == 252)
+
+        // Ten years of twice-weekly sessions, four sets each.
+        let long = ExerciseHistory(
+            (0..<1_040).map { index in
+                let sets = (0..<4).map { _ in set(Double(135 + index % 120), 5) }
+                return (id: "w\(index)", date: day(index * 3), sets: sets)
+            }, traits: traits)
+        let clock = ContinuousClock()
+        let elapsed = clock.measure { _ = ExerciseHistory.Figures(long, since: day(0)) }
+        #expect(elapsed < .milliseconds(100))
+    }
 }

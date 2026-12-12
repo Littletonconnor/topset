@@ -29,6 +29,8 @@ public struct ExerciseScreen: View {
     @State private var history: ExerciseHistory?
     /// Worked out once when the history loads, not on every render.
     @State var maxes: [ExerciseHistory.RepMax] = []
+    /// The window's steps, work and shared days, built off the main actor.
+    @State var figures = ExerciseHistory.Figures.empty
     @State var period: Period = .sixMonths
 
     public init(exerciseID: String, day: String? = nil) {
@@ -46,12 +48,12 @@ public struct ExerciseScreen: View {
                             "Not logged yet", systemImage: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
-                        let steps = history.steps(since: period.start())
+                        let milestone = Self.milestone(figures, loading: loading)
                         ExerciseDayCard(sessions: Array(history.sessions.filter { isOnDay($0) }.reversed()))
-                        ProgressHero(history: history, steps: steps, loading: loading)
-                        if steps.count > 1 { stats(steps, history: history) }
-                        climb(history, steps: steps)
-                        weightAndReps(history.work(since: period.start()))
+                        ProgressHero(history: history, figures: figures, milestone: milestone, loading: loading)
+                        if figures.steps.count > 1 { stats(figures.steps) }
+                        climb(history, steps: figures.steps, milestone: milestone)
+                        weightAndReps(figures.work)
                         if !maxes.isEmpty { repMaxSection }
                         sessions(history)
                     }
@@ -64,13 +66,25 @@ public struct ExerciseScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+            figures = await ExerciseHistory.figures(loaded, since: period.start())
             maxes = loaded.repMaxes()
             history = loaded
+        }
+        .onChange(of: period) {
+            guard let history else { return }
+            Task { figures = await ExerciseHistory.figures(history, since: period.start()) }
         }
     }
 
     var exercise: CatalogExercise? { Catalog.exercise(exerciseID) }
     var loading: LoadingType { exercise?.traits.loadingType ?? .barbell }
+
+    /// The one milestone the hero and the climb both aim at: the first above
+    /// the best estimate ever, so a lower latest session never shows one
+    /// already passed.
+    static func milestone(_ figures: ExerciseHistory.Figures, loading: LoadingType) -> Milestone {
+        Milestone.next(above: figures.bestLb ?? 0, loading: loading)
+    }
 
     private var header: some View {
         HStack(spacing: Space.s3) {
