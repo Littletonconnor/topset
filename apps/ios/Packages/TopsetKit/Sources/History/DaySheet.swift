@@ -1,0 +1,128 @@
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+import Training
+
+/// What you lifted on one day: each exercise once with its sets as chips, and
+/// the workout names on one quiet line. Tap an exercise for its history; ⋯
+/// adds a note or deletes a workout. Reads the phone's database only.
+struct DaySheet: View {
+    let key: String
+    let date: Date
+
+    @Environment(\.modelContext) var context
+    @Environment(\.dismiss) private var dismiss
+    @Query var workouts: [Workout]
+    @Query private var stats: [ExerciseStats]
+    @State private var path: [ExerciseScreen.Route] = []
+    @State private var detent: PresentationDetent = .medium
+    @State var deleting: Workout?
+    /// The workout whose note is being typed.
+    @State var noting: Workout?
+    @State var note = ""
+    /// Made when the day's workouts change, so drawing only reads.
+    @State private var summary = DaySummary([])
+    /// Exercises whose best estimated max ever was set on this day.
+    @State private var bests: Set<String> = []
+    /// "8:02" and "Started 8:02 · 4 sets" for each workout's menu items, by id.
+    @State var labels: [String: (time: String, detail: String)] = [:]
+
+    /// "Today", "Yesterday", else "Friday, December 11". Fixed for the sheet.
+    private let title: String
+
+    init(key: String, date: Date) {
+        self.key = key
+        self.date = date
+        let calendar = Calendar.current
+        title =
+            calendar.isDateInToday(date)
+            ? String(localized: "Today")
+            : calendar.isDateInYesterday(date)
+                ? String(localized: "Yesterday") : date.formatted(.dateTime.weekday(.wide).month(.wide).day())
+        _workouts = Query(WorkoutQuery.completed(onDay: key))
+    }
+
+    var body: some View {
+        dialogs(on: content)
+    }
+
+    private var content: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    lifts
+                    notes
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
+            }
+            .background(Palette.bg)
+            .navigationTitle(title)
+            .navigationSubtitle(summary.subtitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { menu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) { dismiss() }
+                }
+            }
+            .navigationDestination(for: ExerciseScreen.Route.self) { route in
+                ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
+            }
+        }
+        .presentationDetents([.medium, .large], selection: $detent)
+        .presentationDragIndicator(.visible)
+        .onChange(of: path.isEmpty) { _, isEmpty in
+            if !isEmpty { detent = .large }
+        }
+        .onChange(of: workouts.isEmpty) { _, isEmpty in
+            if isEmpty { dismiss() }
+        }
+        .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
+            summary = DaySummary(workouts.map(DaySummary.Entry.init))
+            labels = Dictionary(
+                uniqueKeysWithValues: workouts.map { ($0.id, (time($0), "Started \(time($0)) · \(setsText($0))")) })
+        }
+        .onChange(of: stats.map(\.bestAt), initial: true) {
+            let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
+            bests = Set(onDay.map(\.exerciseID))
+        }
+    }
+
+    private var lifts: some View {
+        VStack(spacing: 0) {
+            ForEach(summary.lifts) { lift in
+                if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 74) }
+                NavigationLink(value: ExerciseScreen.Route(lift.id, day: key)) {
+                    LiftRow(lift: lift, isBest: bests.contains(lift.id))
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    ForEach(workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }) { workout in
+                        Button("Delete \(workout.name)", systemImage: "trash", role: .destructive) {
+                            deleting = workout
+                        }
+                    }
+                }
+            }
+        }
+        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+    }
+
+    @ViewBuilder
+    private var notes: some View {
+        let written = workouts.compactMap(\.note)
+        if !written.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                SectionLabel("Note")
+                Card {
+                    Text(verbatim: written.joined(separator: "\n\n"))
+                        .font(.topsetBody)
+                        .foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+}

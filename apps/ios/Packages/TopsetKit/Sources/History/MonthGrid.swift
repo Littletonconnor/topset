@@ -34,11 +34,4 @@ struct MonthGrid {
         let symbols = calendar.veryShortStandaloneWeekdaySymbols
         weekdayLetters = (0..<7).map { symbols[(calendar.firstWeekday - 1 + $0) % 7] }
     }
-
-    /// Workouts per week across the part of the month that has happened.
-    static func perWeek(sessions: Int, in interval: DateInterval, now: Date) -> Double {
-        let end = min(interval.end, max(now, interval.start))
-        let weeks = max(end.timeIntervalSince(interval.start) / (7 * 86_400), 1)
-        return (Double(sessions) / weeks * 10).rounded() / 10
-    }
 }
