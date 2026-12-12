@@ -31,6 +31,12 @@ extension Program {
             || log.contains { $0.programID == id && $0.sentAt == nil && $0.uploadAction(in: log) != nil }
     }
 
+    /// True when the server has stored every version, override and change-log
+    /// line, so a server list without the program means it was deleted there.
+    func isAllSent(changes log: [ChangeEntry]) -> Bool {
+        !versions.isEmpty && !hasUnsent(changes: log)
+    }
+
     /// Marks what an upload carried as stored on the server.
     func markSent(_ upload: ProgramUpload, changes log: [ChangeEntry], at date: Date) {
         let versionIDs = Set(upload.versions.map(\.id.rawValue))

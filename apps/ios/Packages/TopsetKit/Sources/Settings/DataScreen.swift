@@ -22,12 +22,9 @@ struct DataScreen: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent {
-                    Text(verbatim: SettingsScreen.text(for: syncStatus, syncedAt: syncedAt))
-                        .foregroundStyle(syncStatus == .upToDate ? Palette.ready : Palette.ink2)
-                } label: {
-                    SettingsLabel("Sync", symbol: "externaldrive.badge.checkmark")
-                }
+                SettingsLabel(
+                    "Sync", verbatimDetail: SettingsScreen.text(for: syncStatus, syncedAt: syncedAt),
+                    symbol: "externaldrive.badge.checkmark")
             } footer: {
                 Text("Logging works offline. Changes sync the moment you're back online.")
             }

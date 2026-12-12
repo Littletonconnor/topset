@@ -22,7 +22,10 @@ struct SetupTitle: View {
             }
             .textCase(nil)
             .listRowInsets(EdgeInsets())
-            .padding(.bottom, Space.s2)
+            .padding(.top, Space.s2)
         }
+        // The title's section has no rows, so the list's usual gap after a
+        // section would sit between the subtitle and the first card.
+        .listSectionSpacing(Space.s4)
     }
 }
