@@ -1,5 +1,6 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
