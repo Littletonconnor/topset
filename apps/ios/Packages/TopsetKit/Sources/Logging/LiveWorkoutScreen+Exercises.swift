@@ -1,15 +1,34 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// One exercise on the live workout's page: the open card for the lift
 /// you're on, a folded line for the rest, each with the same ⋯ menu.
 extension LiveWorkoutScreen {
-    /// One lift in the list, with the id the list scrolls to. A function of
-    /// its own so the body's ForEach type-checks quickly.
-    func row(_ pair: (offset: Int, element: WorkoutProgress.Entry), count: Int) -> some View {
-        exercise(pair.element, index: pair.offset, count: count)
-            .id(pair.element.exercise.id)
+    /// The page's list: your AI's waiting change, the stats, every lift and
+    /// Add exercise. Its own function, with each row's type spelled out, so
+    /// the body type-checks quickly.
+    func list(_ progress: WorkoutProgress) -> some View {
+        let rows: [ExerciseRow] = ExerciseRow.rows(progress.entries)
+        let count: Int = rows.count
+        return LazyVStack(alignment: .leading, spacing: Space.s3) {
+            if plan != nil {
+                WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
+                    sheet = .link(.review(proposalID: id))
+                }
+                .equatable()
+            }
+            if count > 0 {
+                WorkoutStats(startedAt: workout.startedAt, progress: progress)
+            }
+            ForEach(rows) { (row: ExerciseRow) in
+                exercise(row.entry, index: row.index, count: count).id(row.id)
+            }
+            if count > 0 {
+                SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }
+            }
+        }
     }
 
     @ViewBuilder
@@ -45,5 +64,17 @@ extension LiveWorkoutScreen {
                 .contextMenu { menu }
                 .transition(.opacity)
         }
+    }
+}
+
+/// One lift in the list with its place, keyed by the exercise so moving a
+/// lift keeps its card.
+struct ExerciseRow: Identifiable {
+    let id: WorkoutExercise.ID
+    let index: Int
+    let entry: WorkoutProgress.Entry
+
+    static func rows(_ entries: [WorkoutProgress.Entry]) -> [ExerciseRow] {
+        entries.indices.map { ExerciseRow(id: entries[$0].exercise.id, index: $0, entry: entries[$0]) }
     }
 }
