@@ -101,6 +101,9 @@ public actor SyncEngine {
             try await api.deleteProgram(id)
         case .putExercise:
             try await sendExercise(entry.recordID, using: api)
+        case .deleteExercise:
+            guard let id = CustomExerciseID(rawValue: entry.recordID) else { return }
+            try await api.deleteExercise(id)
         case .putMetrics:
             try await sendMetrics(using: api)
         case .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection:

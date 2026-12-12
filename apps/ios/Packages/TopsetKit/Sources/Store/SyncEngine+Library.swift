@@ -22,7 +22,11 @@ extension SyncEngine {
     }
 
     private func mergeExercises(_ records: [CustomExerciseRecord]) {
-        let local = Set(((try? modelContext.fetch(FetchDescriptor<CustomExercise>())) ?? []).map(\.id))
+        var local = Set(((try? modelContext.fetch(FetchDescriptor<CustomExercise>())) ?? []).map(\.id))
+        // One deleted here whose delete hasn't reached the server yet stays deleted.
+        let deleting = OutboxEntry.Kind.deleteExercise.rawValue
+        let pending = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.kindRaw == deleting })
+        local.formUnion(((try? modelContext.fetch(pending)) ?? []).map(\.recordID))
         let added = records.filter { !local.contains($0.id.rawValue) }.compactMap { CustomExercise($0) }
         for exercise in added {
             modelContext.insert(exercise)

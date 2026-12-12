@@ -70,6 +70,32 @@ struct HistoryImporterTests {
         #expect(queued.filter { $0.kind == .deleteSession }.count == 2)
         #expect(ExerciseStatsQuery.stats(for: "barbell-bench-press", in: container.mainContext) == nil)
         #expect(try container.mainContext.fetch(FetchDescriptor<ImportBatch>()).isEmpty)
+        #expect(try container.mainContext.fetch(FetchDescriptor<CustomExercise>()).isEmpty)
+        #expect(queued.contains { $0.kind == .deleteExercise })
+        #expect(!queued.contains { $0.kind == .putExercise })
+    }
+
+    @Test("undo keeps an exercise the import made once a workout of the lifter's own uses it")
+    func undoKeepsUsedExercise() throws {
+        let file = try HistoryFile.read(Self.text, unit: .pounds)
+        let batch = try #require(importer.apply(file, fileName: "strong.csv"))
+        let made = try #require(try container.mainContext.fetch(FetchDescriptor<CustomExercise>()).first)
+        let later = try HistoryFile.read(
+            "started_at,workout,exercise_id,exercise,set,type,load_lb,reps\n"
+                + "2024-05-01T07:00:00Z,Pull,\(made.id),Jefferson Curl,1,working,95,10\n")
+        try #require(importer.apply(later, fileName: "own.csv") != nil)
+        importer.undo(batch)
+        #expect(try container.mainContext.fetch(FetchDescriptor<CustomExercise>()).map(\.id) == [made.id])
+    }
+
+    @Test("the background import writes the same workouts and returns the batch")
+    func background() async throws {
+        let file = try HistoryFile.read(Self.text, unit: .pounds)
+        let batch = try #require(await importer.importInBackground(file, fileName: "strong.csv"))
+        #expect(batch.workoutCount == 2)
+        #expect(try workouts().count == 2)
+        #expect(try workouts().allSatisfy { $0.importID == batch.id })
+        #expect(ExerciseStatsQuery.stats(for: "barbell-bench-press", in: container.mainContext) != nil)
     }
 
     @Test("the same workout from another app, with no start time, is a duplicate; a different day's isn't")

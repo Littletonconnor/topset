@@ -22,6 +22,7 @@ struct ImportReviewScreen: View {
     @State private var checking = false
     @State private var checked = false
     @State private var imported: ImportDone?
+    @State private var importing = false
     /// The database's part of the preview, read once; previews are built from it off the main thread.
     @State private var snapshot: HistoryImporter.Snapshot?
     @State private var lastRead: ReadKey?
@@ -63,7 +64,8 @@ struct ImportReviewScreen: View {
                 ImportNamesScreen(
                     source: reading.file.source, checks: reading.preview.checks,
                     newExercises: reading.preview.newExercises, matched: reading.preview.matched,
-                    workouts: reading.preview.summary.workouts, resolutions: $resolutions, onImport: { apply() }
+                    workouts: reading.preview.summary.workouts, resolutions: $resolutions, importing: importing,
+                    onImport: { apply() }
                 )
                 .onAppear { checked = true }
             }
@@ -96,7 +98,7 @@ struct ImportReviewScreen: View {
                 } else if !preview.checks.isEmpty, !checked {
                     PrimaryButton("Check \(preview.checks.count) names") { checking = true }
                 } else {
-                    PrimaryButton("Import \(preview.summary.workouts) workouts") { apply() }
+                    PrimaryButton("Import \(preview.summary.workouts) workouts") { apply() }.working(importing)
                 }
             }
             .padding(.horizontal, Space.s4)
@@ -148,14 +150,20 @@ struct ImportReviewScreen: View {
         reading = Reading(file: file, preview: preview)
     }
 
+    /// Writes the import off the main thread; the button shows it's working meanwhile.
     private func apply() {
-        guard let reading else { return }
-        let importer = HistoryImporter(context: context)
+        guard let reading, !importing else { return }
+        importing = true
         let preview = reading.preview
-        guard importer.apply(reading.file, fileName: choice.fileName, resolutions: resolutions) != nil else {
-            onDone()
-            return
+        Task {
+            let batch = await HistoryImporter(context: context).importInBackground(
+                reading.file, fileName: choice.fileName, resolutions: resolutions)
+            importing = false
+            guard batch != nil else {
+                onDone()
+                return
+            }
+            imported = ImportDone(source: reading.file.source, summary: preview.summary, starting: preview.starting)
         }
-        imported = ImportDone(source: reading.file.source, summary: preview.summary, starting: preview.starting)
     }
 }

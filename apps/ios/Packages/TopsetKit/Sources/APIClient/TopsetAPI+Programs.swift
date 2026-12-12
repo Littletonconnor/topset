@@ -34,6 +34,11 @@ extension TopsetAPI {
         try await fetch(.listExercises, as: CustomExerciseList.self).exercises
     }
 
+    /// Deletes a custom exercise. One the server doesn't have counts as deleted.
+    public func deleteExercise(_ id: CustomExerciseID) async throws {
+        try await send(.deleteExercise(id: id.rawValue), alsoAccepting: [404])
+    }
+
     /// Creates or replaces a custom exercise. Idempotent.
     public func putExercise(_ exercise: CustomExerciseRecord) async throws {
         try await send(.putExercise(id: exercise.id.rawValue), body: exercise)
