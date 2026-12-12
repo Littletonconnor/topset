@@ -3,6 +3,7 @@ import Contracts
 import Foundation
 import SwiftData
 import Training
+import os
 
 /// Reading programs and custom exercises back from the server: a phone
 /// restoring, or an override an AI's auto-accepted adjustment made. The phone
