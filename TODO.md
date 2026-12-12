@@ -32,12 +32,15 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ### iOS check: next
 
-- [x] 🤖 Build the app and the tests in one pass: the app's scheme lists the
-      TopsetKit test targets (`check:repo` keeps the list complete), so one
-      `build-for-testing` compiles everything once.
-- [x] 🤖 Screenshots only on request: the `screenshots` label runs them in
-      their own job, so they never hold up the check (Connor, 12 Dec).
+- [x] 🤖 Build the app and run the tests in two jobs side by side, so the
+      check takes as long as the slower one, not both.
+- [x] 🤖 Screenshots only on request: the `screenshots` label adds them to
+      the app build job, so they never hold up the check (Connor, 12 Dec).
 - [ ] 🤖 Record the timing of the check with both of the above.
+- [ ] 🤖 Build the app and the tests in one pass, on a Mac first. Listing
+      the TopsetKit test targets in the app's scheme compiled everything in
+      3m33s but left `test-without-building` with "no test bundles
+      available", so the scheme's references need Xcode's own format.
 - [ ] 🤖 Prove the compilation cache pays for itself. Restoring its 197 MB
       took 66 seconds and no run has had a warm hit yet: each restored entry
       came from a run with different build flags. Measure two runs in a row

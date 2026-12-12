@@ -5,8 +5,7 @@
 #   scripts/xcode.sh boot          boot the simulator; CI runs it in the
 #                                  background so the boot overlaps the compile
 #   scripts/xcode.sh build         build the Topset app, warnings as errors
-#   scripts/xcode.sh test          build the app and run every TopsetKit test,
-#                                  warnings as errors
+#   scripts/xcode.sh test          run every TopsetKit test, warnings as errors
 #   scripts/xcode.sh screenshots   launch the built app and save light and dark
 #                                  screenshots to build/screenshots
 #   scripts/xcode.sh run [--seed week3]
@@ -107,25 +106,26 @@ case "${1:-}" in
     echo "ios: app built in ${SECONDS}s"
     ;;
   test)
-    # The Topset scheme lists every TopsetKit test target beside the app
-    # (check:repo keeps the list complete), so one build-for-testing compiles
-    # the app, the widget extension and every test once. It targets any
-    # simulator, so it never waits for one to boot. The tests then run on the
+    cd Packages/TopsetKit
+    # Xcode names the scheme that holds every test target of a package with
+    # more than one target "<package>-Package". Naming it here saves the
+    # half-minute `xcodebuild -list` takes to resolve packages first.
+    # The tests compile first, for any simulator, and only then run on the
     # one booted simulator rather than on clones, which would each boot from
     # cold; Swift Testing still runs them in parallel.
     # -quiet hides why a test failed or the runner crashed, so on failure
     # the result bundle's summary prints each failure's message.
     xcodebuild build-for-testing -quiet \
-      -project Topset.xcodeproj -scheme Topset \
+      -scheme TopsetKit-Package \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
       "${settings[@]}"
-    echo "ios: app and tests compiled, ${SECONDS}s in"
+    echo "ios: tests compiled, ${SECONDS}s in"
     find_simulator
     results="$derived_data/../TestResults.xcresult"
     rm -rf "$results"
     if ! xcodebuild test-without-building -quiet \
-      -project Topset.xcodeproj -scheme Topset \
+      -scheme TopsetKit-Package \
       -destination "$destination" -derivedDataPath "$derived_data" \
       -resultBundlePath "$results" \
       -parallel-testing-enabled NO \

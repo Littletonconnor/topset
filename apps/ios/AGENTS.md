@@ -9,15 +9,13 @@ cards, glass only on floating controls). Layout and import rules come from
 
 `pnpm verify` from the repo root runs this package's `verify`: SwiftLint, the
 generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
-on a Mac one build of the app and every TopsetKit test, then the tests on an
-iPhone simulator, with warnings as errors. Without Xcode that step prints a
-skip line, so a change to a UI target is proven only by the iOS workflow in
-macOS CI. Add the `screenshots` label to a pull request to get first-run
-screenshots posted on it.
+on a Mac every TopsetKit test on an iPhone simulator with warnings as errors
+and a build of the app. Without Xcode the last two print a skip line, so a
+change to a UI target is proven only by the iOS workflow in macOS CI. Add
+the `screenshots` label to a pull request to get first-run screenshots
+posted on it.
 
-- `pnpm --filter @topset/ios test`: builds the app and runs every TopsetKit
-  test (Swift Testing). The Topset scheme lists each test target;
-  `check:repo` fails when a new one is missing from it.
+- `pnpm --filter @topset/ios test`: TopsetKit tests only (Swift Testing).
 - `pnpm --filter @topset/ios build`: the app.
 - `pnpm swift:test`: Training, Contracts and APIClient tests on Linux, in the
   `swift` Docker image named by `.swift-version`.

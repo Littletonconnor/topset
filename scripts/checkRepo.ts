@@ -30,7 +30,6 @@ import {
 } from "./src/ratchets.ts";
 import { openRepo } from "./src/repoFiles.ts";
 import { parsePackageSwift } from "./src/swiftPackage.ts";
-import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
 
@@ -61,7 +60,6 @@ process.exitCode = report("check:repo", [
   ...checkSwiftLintOverrides(ratchets.swiftLintOverrides, overrides.swiftLintOverrides),
   ...checkSwiftPins(pinned(XCODE_VERSION_FILE), pinned(SWIFT_VERSION_FILE)),
   ...(repo.exists(PACKAGE_SWIFT) ? checkSwiftSettings(repo.read(PACKAGE_SWIFT)) : []),
-  ...(repo.exists(APP_SCHEME) ? checkSchemeTests(repo.read(APP_SCHEME), targets) : []),
   ...checkPlacement(repo.files),
   ...checkSwiftLayers(targets),
   ...checkSwiftFiles(repo.files, targets),
