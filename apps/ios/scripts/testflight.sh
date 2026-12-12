@@ -112,12 +112,15 @@ sentry_org="${SENTRY_ORG:-}"
 sentry_project="${SENTRY_PROJECT:-}"
 sentry_cli_version="3.8.4"
 sentry_cli_sha256="b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b"
+# Runs as an `if` condition, where `set -e` does not apply, so every step
+# returns on failure itself: a binary that fails its checksum never runs.
 upload_symbols() {
   local cli="$out/sentry-cli"
   curl -sSfL -o "$cli" \
-    "https://github.com/getsentry/sentry-cli/releases/download/$sentry_cli_version/sentry-cli-Darwin-universal"
-  echo "$sentry_cli_sha256  $cli" | shasum -a 256 -c -
-  chmod +x "$cli"
+    "https://github.com/getsentry/sentry-cli/releases/download/$sentry_cli_version/sentry-cli-Darwin-universal" ||
+    return 1
+  echo "$sentry_cli_sha256  $cli" | shasum -a 256 -c - || { rm -f "$cli"; return 1; }
+  chmod +x "$cli" || return 1
   "$cli" debug-files upload --include-sources \
     --org "$sentry_org" --project "$sentry_project" "$archive/dSYMs"
 }

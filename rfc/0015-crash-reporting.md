@@ -101,7 +101,7 @@ Claims about the SDK's options were checked against `sentry-cocoa` 9.37.0's `Opt
 
 ## Tradeoffs and risks
 
-- **A dependency in the app.** The SDK adds a binary framework of a few megabytes and code that runs at launch. Its start is measured against the 400 ms first-frame budget ([RFC 0008](0008-instant.md)); if it breaks the budget, it starts after the first frame instead.
+- **A dependency in the app.** The SDK adds a binary framework of a few megabytes and code that runs at launch. It starts before the first frame because a crash handler installed later misses crashes during launch, the ones that stop the app opening at all. The 400 ms first-frame budget ([RFC 0008](0008-instant.md)) has no launch test yet, and CI's Debug builds never start the SDK, so its cost is measured on a release build once that test exists; if it breaks the budget, the SDK starts after the first frame and launch crashes are given up.
 - **One more service and secret.** Sentry holds the reports and `SENTRY_AUTH_TOKEN` lives in GitHub. A missing token degrades to unreadable traces, never to a failed build.
 - **Quota.** A crash loop on many phones could spend 5,000 errors in a day. On the Developer plan, events over the quota are dropped, not billed.
 - **App Store release.** The environment is `testflight` for every release build. When the app ships on the App Store, release builds must say which store they came from, and the App Store privacy label must list crash data. Revisit then.

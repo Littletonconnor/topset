@@ -33,6 +33,8 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 - [ ] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
 - [ ] 🤖 Prove it: crash a TestFlight build on purpose, check the issue's
       stack trace, then remove the crash.
+- [ ] 🤖 Measure Sentry's start against the 400 ms cold-launch budget on a
+      release build; start it after the first frame if it breaks the budget.
 - [ ] 🤖 Before the App Store release: tell TestFlight and App Store builds
       apart in the report's environment, and list crash data on the privacy
       label.
