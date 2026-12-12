@@ -25,7 +25,7 @@ struct ProfileScreen: View {
                     Text("Not set").tag(Int?.none)
                     ForEach(ProfileScreen.birthYears, id: \.self) { Text(verbatim: "\($0)").tag(Int?.some($0)) }
                 }
-                    .tint(Palette.ink2)
+                .tint(Palette.ink2)
             }
             Section {
                 ForEach(Goal.allCases, id: \.self) { goal in
@@ -86,7 +86,7 @@ struct ProfileScreen: View {
                 Text("Not set").tag(Int?.none)
                 ForEach([30, 45, 60, 75, 90, 120], id: \.self) { Text(verbatim: "\($0) min").tag(Int?.some($0)) }
             }
-                .tint(Palette.ink2)
+            .tint(Palette.ink2)
         }
     }
 
