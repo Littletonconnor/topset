@@ -81,6 +81,18 @@ extension ProgramBookTests {
         #expect(override.sentAt == nil)
     }
 
+    @Test("a rejection keeps your note for the AI, trimmed, and the change log shows it")
+    func rejectWithNote() throws {
+        let draft = try proposal(.newProgram(Self.plan))
+        book.reject(draft, note: "  Too much volume ")
+        #expect(draft.decisionNote == "Too much volume")
+        let entry = try #require(try changes().first { $0.action == .proposalRejected })
+        #expect(entry.detail.hasSuffix("“Too much volume”"))
+        let blank = try proposal(.newProgram(Self.plan))
+        book.reject(blank, note: "   ")
+        #expect(blank.decisionNote == nil)
+    }
+
     @Test("an expired draft can't be accepted")
     func expired() throws {
         let draft = try proposal(.newProgram(Self.plan), expires: .distantPast)

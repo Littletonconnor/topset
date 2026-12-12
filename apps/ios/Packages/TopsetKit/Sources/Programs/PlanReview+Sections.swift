@@ -1,0 +1,46 @@
+import DesignSystem
+import Store
+
+extension PlanReview {
+    /// The shared review body for this plan change.
+    /// - Parameters:
+    ///   - drafter: the AI whose draft you edited, to tag each change.
+    ///   - clear: said when nothing is worth a look.
+    ///   - includeDays: false for a new program, which lists its days in full instead.
+    func sections(drafter: String? = nil, clear: String? = nil, includeDays: Bool = true) -> ReviewSections {
+        ReviewSections(
+            lines: program.map { ReviewSections.Line($0.label, before: $0.before, after: $0.after) },
+            days: includeDays ? days.map { day($0, drafter: drafter) } : [],
+            volume: volume.map { VolumeRangeBars.Row($0.name, before: $0.before, after: $0.after) },
+            range: PlanVolume.suggested,
+            warnings: warnings.map { ReviewSections.Warning($0.title, detail: $0.detail) },
+            clear: clear)
+    }
+
+    private func day(_ day: Day, drafter: String?) -> ReviewSections.Day {
+        let count = day.changes.count
+        let side =
+            day.isRemoved ? "Day removed" : day.isNew ? "New day" : count == 1 ? "1 change" : "\(count) changes"
+        let changes = day.changes.map { change in
+            let tag: String? =
+                switch change.author {
+                case .drafter: drafter
+                case .you: "You"
+                case nil: nil
+                }
+            let kind: ExerciseChangeRow.Kind =
+                switch change.kind {
+                case .added: .added
+                case .removed: .removed
+                case .changed, .swapped: .changed
+                }
+            let replaced = change.replacedExerciseID.map { "Replaces \(Catalog.name($0))" }
+            return ReviewSections.Change(
+                id: change.slotKey, kind: kind, exerciseID: change.exerciseID, name: Catalog.name(change.exerciseID),
+                before: change.kind == .swapped ? nil : change.before, after: change.after, note: replaced, tag: tag,
+                tagIsYours: change.author == .you)
+        }
+        return ReviewSections.Day(
+            id: day.dayKey, title: day.title, side: side, unchanged: day.unchanged, changes: changes)
+    }
+}

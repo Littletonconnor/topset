@@ -39,6 +39,26 @@ extension ProgramBook {
         save()
     }
 
+    /// Makes an older version's plan the current one again, as a new version,
+    /// so nothing is lost: "Back to version 2". Nil when it is already current.
+    @discardableResult
+    public func restore(_ version: ProgramVersion, of program: Program, at date: Date = .now) -> ProgramVersion? {
+        let draft = VersionDraft(plan: version.plan, fromWeek: nil, summary: "Back to version \(version.number)")
+        return writeVersion(draft, to: program, by: .you, at: date)
+    }
+
+    /// The change log line that created a version, for undoing it.
+    public func entry(creating version: ProgramVersion, of program: Program) -> ChangeEntry? {
+        let programID: String? = program.id
+        let number: Int? = version.number
+        let descriptor = FetchDescriptor<ChangeEntry>(
+            predicate: #Predicate { $0.programID == programID && $0.afterVersion == number },
+            sortBy: [SortDescriptor(\.at, order: .reverse)])
+        return (try? context.fetch(descriptor))?.first {
+            $0.action == .versionCreated || $0.action == .programCreated
+        }
+    }
+
     /// What undoing each kind of change does on the phone. False when there is nothing left to undo.
     private func perform(undoOf entry: ChangeEntry, at date: Date) -> Bool {
         switch entry.action {

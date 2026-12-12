@@ -16,7 +16,7 @@ extension AppTabs {
         case .importHistory: ImportHistoryFlow()
         case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
-        case .changeLog: closable(ChangeLogScreen())
+        case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .exercise(let id):
             NavigationStack {
                 ExerciseScreen(exerciseID: id)

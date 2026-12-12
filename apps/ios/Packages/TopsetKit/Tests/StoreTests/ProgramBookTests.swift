@@ -97,6 +97,21 @@ struct ProgramBookTests {
         #expect(!edit.isUndoable)
     }
 
+    @Test("going back to an older version saves its plan as the next version and names it")
+    func restore() throws {
+        let program = book.start(Self.plan, startOn: .now)
+        let first = try #require(program.current)
+        book.save(try first.plan.applying([.removeExercise(slotKey: "push-a.2")]), to: program)
+        let second = try #require(program.current)
+        #expect(book.entry(creating: second, of: program)?.action == .versionCreated)
+        #expect(book.entry(creating: first, of: program)?.action == .programCreated)
+        let back = try #require(book.restore(first, of: program))
+        #expect(back.number == 3)
+        #expect(back.summary == "Back to version 1")
+        #expect(back.plan == first.plan)
+        #expect(book.restore(first, of: program) == nil)
+    }
+
     @Test("undoing a rejection offline brings the draft back and sends nothing")
     func undoReject() throws {
         let draft = try proposal(.newProgram(Self.plan))

@@ -23,8 +23,8 @@ struct EditProgramScreen: View {
 
     let subject: Subject
 
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) var context
+    @Environment(\.dismiss) var dismiss
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var draft: PlanDraft?
     @State private var path: [Step] = []
@@ -90,10 +90,10 @@ struct EditProgramScreen: View {
             case .day(let key): DayEditorScreen(draft: draft, dayKey: key, onRoute: nil, thisWeek: runningProgram)
             case .review:
                 ReviewChangesScreen(
-                    draft: draft, title: reviewTitle, detail: reviewDetail, saveTitle: saveTitle
-                ) {
-                    save(draft)
-                }
+                    review: review(of: draft), mode: reviewMode, programName: draft.plan.name,
+                    starts: starts(draft).long, startsShort: starts(draft).short,
+                    onSave: { save(draft) },
+                    onDiscard: discard)
             }
         }
     }
@@ -108,7 +108,7 @@ struct EditProgramScreen: View {
         return program
     }
 
-    private var currentWeek: Int {
+    var currentWeek: Int {
         guard case .program(let program) = subject else { return 1 }
         return program.calendar?.currentWeek() ?? 1
     }
@@ -117,33 +117,6 @@ struct EditProgramScreen: View {
         switch subject {
         case .program(let program): "Version \(program.current?.number ?? 1) · editing"
         case .proposal(let proposal): "\(proposal.authorName)'s draft · editing"
-        }
-    }
-
-    private var reviewTitle: String {
-        switch subject {
-        case .program(let program): "Save as version \((program.current?.number ?? 0) + 1)?"
-        case .proposal: "Accept with your changes?"
-        }
-    }
-
-    private var reviewDetail: String {
-        let name = draft?.plan.name ?? ""
-        switch subject {
-        case .program(let program):
-            let week = draft?.fromWeek ?? currentWeek
-            return "\(name) · edited by you · from week \(week). "
-                + "Version \(program.current?.number ?? 1) stays in the change log, so you can go back any time. "
-                + "Your AI sees this version from now on."
-        case .proposal(let proposal):
-            return "\(name) · \(proposal.authorName), edited by you. Undo it any time from the change log."
-        }
-    }
-
-    private var saveTitle: LocalizedStringKey {
-        switch subject {
-        case .program: "Save"
-        case .proposal: "Accept"
         }
     }
 

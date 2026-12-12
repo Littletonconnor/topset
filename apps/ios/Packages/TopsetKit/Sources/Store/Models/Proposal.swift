@@ -64,8 +64,19 @@ public final class Proposal {
         }
     }
 
+    /// Your note when you rejected it, kept in the record until it reaches the server.
+    public var decisionNote: String? { record?.decisionNote }
+
+    func setDecisionNote(_ note: String?) {
+        guard var copy = record else { return }
+        copy.decisionNote = note
+        recordData = (try? WireFormat.encoder().encode(copy)) ?? recordData
+    }
+
     /// Takes a newer copy from the server.
     func update(from record: ProposalRecord) {
+        var record = record
+        if record.decisionNote == nil { record.decisionNote = decisionNote }
         statusRaw = record.status.rawValue
         title = record.title
         reason = record.reason
