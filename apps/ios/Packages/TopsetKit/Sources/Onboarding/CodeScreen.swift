@@ -10,21 +10,18 @@ struct CodeScreen: View {
     let signIn: any SignInService
     let onVerified: () -> Void
 
-    private enum Phase: Equatable {
-        case typing
-        case checking
-        case failed(SignInError)
-        case verified
-    }
-
-    @State private var entry = CodeEntry()
-    @State private var phase = Phase.typing
+    @State private var check: CodeCheck
     @State private var sentAt = Date.now
-    @State private var shakes = 0
-    @State private var pending: Task<Void, Never>?
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(email: String, signIn: any SignInService, onVerified: @escaping () -> Void) {
+        self.email = email
+        self.signIn = signIn
+        self.onVerified = onVerified
+        _check = State(initialValue: CodeCheck(email: email, signIn: signIn, onVerified: onVerified))
+    }
 
     var body: some View {
         ScrollView {
@@ -32,8 +29,8 @@ struct CodeScreen: View {
                 intro
                 ZStack {
                     field
-                    CodeBoxes(entry: entry, look: look, isFocused: focused)
-                        .shake(on: shakes, enabled: !reduceMotion)
+                    CodeBoxes(entry: check.entry, look: look, isFocused: focused)
+                        .shake(on: check.shakes, enabled: !reduceMotion)
                 }
                 .contentShape(.rect)
                 .onTapGesture { focused = true }
@@ -46,12 +43,12 @@ struct CodeScreen: View {
         .background(Palette.bg)
         .navigationTitle("Check your email")
         .navigationBarTitleDisplayMode(.large)
-        .sensoryFeedback(.error, trigger: shakes)
-        .sensoryFeedback(.success, trigger: phase == .verified)
+        .sensoryFeedback(.error, trigger: check.shakes)
+        .sensoryFeedback(.success, trigger: check.phase == .verified)
         .onAppear { focused = true }
         // Leaving the screen mid-check must not finish sign-in for an
         // address the person went back to change.
-        .onDisappear { pending?.cancel() }
+        .onDisappear { check.cancel() }
     }
 
     private var intro: some View {
@@ -60,7 +57,7 @@ struct CodeScreen: View {
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink2)
             Button("Change email") { dismiss() }
-                .disabled(phase == .checking || phase == .verified)
+                .disabled(check.isBusy)
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.accentText)
                 .frame(minHeight: HitTarget.min)
@@ -75,7 +72,7 @@ struct CodeScreen: View {
     /// The real input, under the boxes. Nearly transparent rather than hidden,
     /// so it keeps focus, the keyboard and the Mail suggestion.
     private var field: some View {
-        TextField("Code", text: Binding(get: { entry.digits }, set: { type($0) }))
+        TextField("Code", text: Binding(get: { check.entry.digits }, set: { check.type($0) }))
             .keyboardType(.numberPad)
             .textContentType(.oneTimeCode)
             .focused($focused)
@@ -83,14 +80,14 @@ struct CodeScreen: View {
             .tint(.clear)
             .frame(height: 62)
             .opacity(0.02)
-            .disabled(phase == .checking || phase == .verified)
+            .disabled(check.isBusy)
             .accessibilityLabel("Code")
-            .accessibilityValue("\(entry.digits.count) of \(CodeEntry.length) digits")
+            .accessibilityValue("\(check.entry.digits.count) of \(CodeEntry.length) digits")
     }
 
     @ViewBuilder
     private var status: some View {
-        switch phase {
+        switch check.phase {
         case .typing:
             HStack {
                 OpenMailButton()
@@ -117,43 +114,10 @@ struct CodeScreen: View {
     }
 
     private var look: CodeBoxes.Look {
-        switch phase {
+        switch check.phase {
         case .typing, .checking: .typing
         case .failed: .wrong
         case .verified: .accepted
-        }
-    }
-
-    private func type(_ text: String) {
-        // The field reports the same text again while a code is checked (the
-        // Mail suggestion and redraws do), so only typing starts a check.
-        guard phase != .checking, phase != .verified else { return }
-        entry.update(text)
-        if case .failed = phase { phase = .typing }
-        if entry.isComplete {
-            pending?.cancel()
-            pending = Task { await check() }
-        }
-    }
-
-    private func check() async {
-        guard phase == .typing else { return }
-        phase = .checking
-        do {
-            try await signIn.verify(code: entry.digits, email: email)
-            // Signed in: carry on even if the check was cancelled meanwhile,
-            // because the code is used up and can't be checked again.
-            withAnimation(.snappy) { phase = .verified }
-            try? await Task.sleep(for: .milliseconds(350))
-            onVerified()
-        } catch {
-            // Never leave the spinner up: a cancelled check goes back to typing.
-            guard !Task.isCancelled else {
-                phase = .typing
-                return
-            }
-            withAnimation(.snappy) { phase = .failed(error) }
-            shakes += 1
         }
     }
 
@@ -161,11 +125,10 @@ struct CodeScreen: View {
         do {
             try await signIn.sendCode(to: email)
             sentAt = .now
-            entry = CodeEntry()
-            phase = .typing
+            check.restart()
             focused = true
         } catch {
-            phase = .failed(error)
+            check.fail(error)
         }
     }
 }
