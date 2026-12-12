@@ -64,9 +64,6 @@ extension SyncEngine {
         try await api.putExercise(record)
     }
 
-    /// The change-log line a decision wrote: the AI's draft taking effect, or
-    /// the rejection. The lifter's own edits to an accepted draft are separate
-    /// lines that go with the program.
     /// The note you wrote when rejecting a draft, if any.
     private func rejectionNote(_ proposalID: String) -> String? {
         var descriptor = FetchDescriptor<Proposal>(predicate: #Predicate { $0.id == proposalID })
@@ -74,6 +71,9 @@ extension SyncEngine {
         return (try? modelContext.fetch(descriptor))?.first?.decisionNote
     }
 
+    /// The change-log line a decision wrote: the AI's draft taking effect, or
+    /// the rejection. The lifter's own edits to an accepted draft are separate
+    /// lines that go with the program.
     private func decisionEntry(for proposalID: String, accepted: Bool) -> ChangeEntry? {
         let log =
             (try? modelContext.fetch(
