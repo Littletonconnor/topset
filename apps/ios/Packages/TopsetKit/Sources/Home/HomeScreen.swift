@@ -48,7 +48,9 @@ public struct HomeScreen: View {
     /// Worked out when the stored days change, never in `body`.
     @State private var lastNight: LastNight?
     /// Today's state and this week's counts, worked out when the data changes.
-    @State var snapshot = HomeSnapshot()
+    /// Nil until the first build, so Home never shows a state it hasn't checked.
+    @State private var built: HomeSnapshot?
+    var snapshot: HomeSnapshot { built ?? HomeSnapshot() }
 
     /// - Parameter offersHealth: true while Apple Health has not been asked
     ///   for, so Home offers it once.
@@ -65,15 +67,17 @@ public struct HomeScreen: View {
         let today = snapshot.today
         NavigationStack {
             ScrollView {
-                sections(today)
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s6)
+                Group {
+                    if built != nil { sections(today) } else { header }
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .safeAreaBar(edge: .bottom) { dock(today) }
+            .safeAreaBar(edge: .bottom) { if built != nil { dock(today) } }
             .onChange(of: HomeSnapshot.key(programs: programs, thisWeek: thisWeek), initial: true) {
-                snapshot = HomeSnapshot(
+                built = HomeSnapshot(
                     program: programs.first { $0.status == .active }, thisWeek: thisWeek, now: now)
             }
             .onChange(of: healthDays.map(\.updatedAt), initial: true) {
