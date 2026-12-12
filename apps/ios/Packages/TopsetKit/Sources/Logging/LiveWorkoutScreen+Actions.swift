@@ -70,7 +70,7 @@ extension LiveWorkoutScreen {
         )
     }
 
-    private func skip(_ exercise: WorkoutExercise) {
+    func skip(_ exercise: WorkoutExercise) {
         let wasOpen = exercise.id == open
         log.skip(exercise)
         if wasOpen { open = WorkoutProgress(workout).opening }

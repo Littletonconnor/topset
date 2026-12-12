@@ -91,7 +91,7 @@ struct LiveWorkoutScreen: View {
         ) { exercise in
             Button("Remove from today", role: .destructive) { remove(exercise) }
             if exercise.sets.contains(where: \.isLogged) {
-                Button("Skip, keep the logged sets") { log.skip(exercise) }
+                Button("Skip, keep the logged sets") { skip(exercise) }
             }
         } message: { exercise in
             Text(removeMessage(exercise))
