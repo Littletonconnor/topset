@@ -16,6 +16,16 @@ extension HomeScreen {
                     onWrite: { onRoute(.programs) }
                 )
             }
+        case .ended(let name):
+            HomeSection("Program finished") {
+                FirstProgramCard(
+                    intro:
+                        "\(name) is done. Ask your AI for the next block from what you logged, or write it yourself.",
+                    askTitle: connections.isEmpty ? "Connect your AI" : "Ask your AI for the next block",
+                    onAsk: { onRoute(connections.isEmpty ? .connectAI : .programs) },
+                    onWrite: { onRoute(.programs) }
+                )
+            }
         case .startsLater(let day, let date):
             HomeSection("Up next") {
                 UpNextCard(

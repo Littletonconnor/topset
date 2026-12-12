@@ -68,6 +68,13 @@ struct HomeTodayTests {
         #expect(day.name == "Deadlift")
     }
 
+    @Test("after the last week the program is finished, not missing")
+    func ended() {
+        let finished = ProgramCalendar(startedOn: "2026-11-02", weeks: 2)
+        let today = HomeToday.resolve(program: plan, calendar: finished, doneToday: [], now: date(16))
+        #expect(today == .ended(name: "Starter"))
+    }
+
     @Test("a day off is a rest day with the next session")
     func rest() {
         let today = HomeToday.resolve(program: plan, calendar: calendar, doneToday: [], now: date(17))

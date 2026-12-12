@@ -1,9 +1,12 @@
 import DesignSystem
 import SwiftUI
 
-/// Home before there is a program: the two ways to get one. Nothing on Home
-/// pretends to have data the lifter hasn't made yet.
+/// Home before there is a program, or after one ends: the two ways to get
+/// one. Nothing on Home pretends to have data the lifter hasn't made yet.
 struct FirstProgramCard: View {
+    /// What the card is for, above the two rows.
+    var intro: LocalizedStringKey =
+        "Ask your AI to build one from your goal and week. It arrives here as a draft for you to check."
     /// "Ask Claude for a program", or "Connect your AI" before one is connected.
     let askTitle: String
     let onAsk: () -> Void
@@ -11,7 +14,7 @@ struct FirstProgramCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Ask your AI to build one from your goal and week. It arrives here as a draft for you to check.")
+            Text(intro)
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)

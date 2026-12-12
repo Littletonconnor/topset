@@ -8,6 +8,8 @@ import Store
 enum HomeToday: Equatable {
     /// No active program: point at the two ways to get one.
     case noProgram
+    /// The program's last week has passed: ask for the next block.
+    case ended(name: String)
     /// The program begins later: preview its first day.
     case startsLater(day: ProgramDay, on: Date)
     /// Today's day, still to do.
@@ -36,7 +38,7 @@ enum HomeToday: Equatable {
             guard let first, let weekday = first.weekday else { return .noProgram }
             return .startsLater(day: first, on: calendar.date(week: 1, weekday: weekday))
         }
-        guard calendar.week(of: now) <= calendar.weeks else { return .noProgram }
+        guard calendar.week(of: now) <= calendar.weeks else { return .ended(name: program.name) }
         let weekday = calendar.weekday(of: now)
         let next = next(after: now, days: days, calendar: calendar)
         guard let todays = days.first(where: { $0.weekday == weekday }) else { return .rest(next: next) }
