@@ -11,6 +11,13 @@
 #   scripts/xcode.sh screenshots   launch the built app onto each screen and
 #                                  save light and dark screenshots of every
 #                                  one to build/screenshots
+#   scripts/xcode.sh sweep         open every screen in light, dark and the
+#                                  largest text with Apple's accessibility
+#                                  audit (TopsetUITests), keep the screenshots
+#                                  in build/sweep, and fail on SwiftUI runtime
+#                                  warnings or errors in the app's log
+#   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
+#                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
 #                                  build, install and open the app on the
 #                                  simulator, optionally with a seeded lifter
@@ -99,6 +106,53 @@ boot() {
   xcrun simctl bootstatus "$simulator_id" -b >/dev/null
 }
 
+# Builds the app and TopsetUITests, then runs one UI test class on the
+# booted simulator into build/<name>.xcresult, and copies what the tests
+# attached (screenshots, measurements) to build/<name>.
+ui_tests() {
+  local class=$1 name=$2
+  local results="$PWD/build/$name.xcresult" out="$PWD/build/$name"
+  rm -rf "$results" "$out"
+  xcodebuild build-for-testing -quiet -showBuildTimingSummary \
+    -project Topset.xcodeproj -scheme TopsetUITests \
+    -destination "$build_destination" -derivedDataPath "$derived_data" \
+    "${settings[@]}" || return 65
+  echo "ios: app and UI tests built, ${SECONDS}s in"
+  find_simulator
+  boot
+  status=0
+  # PERF_BUDGETS reaches the tests as an environment variable: xcodebuild
+  # passes TEST_RUNNER_-prefixed variables to the test runner without it.
+  TEST_RUNNER_PERF_BUDGETS="$(cd ../.. && pwd)/perf-budgets.json" \
+    xcodebuild test-without-building -quiet \
+    -project Topset.xcodeproj -scheme TopsetUITests \
+    -destination "$destination" -derivedDataPath "$derived_data" \
+    -resultBundlePath "$results" -only-testing:"TopsetUITests/$class" \
+    "${settings[@]}" || status=65
+  mkdir -p "$out"
+  xcrun xcresulttool export attachments --path "$results" --output-path "$out" >/dev/null || true
+  if [[ $status -ne 0 ]]; then
+    xcrun xcresulttool get test-results summary --path "$results" --compact || true
+  fi
+  return $status
+}
+
+# A component image the baseline tests just recorded, or a render that
+# differed from its baseline, exists only on the machine that ran them. In
+# CI, print each as base64 between markers, so it can be copied out of the
+# job log, reviewed and committed.
+print_new_baselines() {
+  [[ -n "${CI:-}" ]] || return 0
+  cd "$(git rev-parse --show-toplevel)/apps/ios"
+  git ls-files --others --exclude-standard -- 'Packages/TopsetKit/Tests/*/Baselines/*.png' |
+    cat - <(find Packages/TopsetKit/Tests -path '*/Baselines/*.actual.png') | sort -u |
+    while read -r file; do
+      echo "ios: baseline-begin $file"
+      base64 <"$file"
+      echo "ios: baseline-end $file"
+    done
+}
+
 case "${1:-}" in
   boot)
     find_simulator
@@ -153,6 +207,7 @@ case "${1:-}" in
       -parallel-testing-enabled NO \
       ${only[@]+"${only[@]}"} "${settings[@]}"; then
       xcrun xcresulttool get test-results summary --path "$results" --compact || true
+      print_new_baselines
       exit 65
     fi
     echo "ios: tests passed, ${SECONDS}s in"
@@ -228,6 +283,31 @@ PY
     printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"
     echo "ios: $(ls "$out"/*.png | wc -l | tr -d ' ') screenshots in $out"
     ;;
+  sweep)
+    started=$(date '+%Y-%m-%d %H:%M:%S')
+    status=0
+    ui_tests ScreenSweepTests sweep || status=$?
+    [[ -n "${simulator_id:-}" ]] || exit $status
+    # SwiftUI reports misuse (state changed during an update, and the like)
+    # as faults in the app's own log; Topset logs its own failures as errors.
+    warnings=$(xcrun simctl spawn "$simulator_id" log show --style compact --start "$started" \
+      --predicate 'process == "Topset" AND (messageType == error OR messageType == fault)' |
+      grep 'Topset\[' || true)
+    if [[ -n "$warnings" ]]; then
+      echo "ios: the app logged $(wc -l <<<"$warnings" | tr -d ' ') runtime warnings or errors:"
+      sort -u <<<"$(sed -E 's/^[^ ]+ [^ ]+ +[A-Za-z]+ +//' <<<"$warnings")" | head -100
+      status=65
+    fi
+    echo "ios: $(find build/sweep -name '*.png' | wc -l | tr -d ' ') screenshots in build/sweep"
+    exit $status
+    ;;
+  perf)
+    status=0
+    ui_tests PerfTests perf || status=$?
+    # Each measurement is attached as text: "cold_launch: median 312.5 of [...]".
+    find build/perf -name '*.txt' -exec cat {} \; -exec echo \; | sed 's/^/ios: /'
+    exit $status
+    ;;
   run)
     find_simulator
     seed=()
@@ -275,7 +355,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh boot|build|test|screenshots|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh boot|build|test|screenshots|sweep|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

@@ -20,6 +20,36 @@ public enum ScreenTour {
         #endif
     }
 
+    /// The launch argument that pins light or dark, such as
+    /// `-TopsetAppearance dark`: UI tests can't switch the simulator's own
+    /// appearance from xcodebuild, so the app applies it itself.
+    public static let appearanceKey = "TopsetAppearance"
+
+    /// The launch argument that starts from an empty phone, such as
+    /// `-TopsetFresh YES`, because UI tests can't delete the app between launches.
+    public static let freshKey = "TopsetFresh"
+
+    /// Light or dark when the launch pins one; nil follows the lifter's setting.
+    public static var appearance: Preferences.Appearance? {
+        #if DEBUG
+            UserDefaults.standard.string(forKey: appearanceKey).flatMap(Preferences.Appearance.init(rawValue:))
+        #else
+            nil
+        #endif
+    }
+
+    /// Deletes the database files before the store opens, when the launch
+    /// asks for an empty phone. Release builds never delete anything.
+    public static func eraseIfAsked() {
+        #if DEBUG
+            guard UserDefaults.standard.bool(forKey: freshKey) else { return }
+            let folder = URL.applicationSupportDirectory
+            for suffix in ["", "-shm", "-wal"] {
+                try? FileManager.default.removeItem(at: folder.appending(path: "default.store" + suffix))
+            }
+        #endif
+    }
+
     /// The part after `prefix-` when the tour opens a screen in that group:
     /// "training" for `settings-training` and the prefix "settings".
     public static func page(in prefix: String) -> String? {
@@ -28,12 +58,13 @@ public enum ScreenTour {
     }
 
     /// Makes the seeded lifter match the screen: appearance follows the
-    /// simulator so light and dark screenshots differ, and a `setup-<step>`
+    /// launch's pinned appearance, or the simulator's, so light and dark
+    /// screenshots differ, and a `setup-<step>`
     /// screen reopens setup on that step while every other screen has setup done.
     @MainActor
     public static func prepare(_ context: ModelContext) {
         guard current != nil, let athlete = Profile(context: context).current() else { return }
-        Profile(context: context).preferences(of: athlete).appearance = .system
+        Profile(context: context).preferences(of: athlete).appearance = appearance ?? .system
         athlete.setupStep = page(in: "setup").flatMap(SetupStep.init(rawValue:))
         try? context.save()
     }

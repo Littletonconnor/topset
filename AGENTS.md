@@ -35,6 +35,8 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
   print a skip line. `pnpm ios:run --seed week3` opens the app in the
   Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.
+  `pnpm ios:sweep` opens every screen with Apple's accessibility audit and
+  `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`).
   `.mcp.json` gives agents MobileBuildMCP to drive the Simulator.
 
 ## Done

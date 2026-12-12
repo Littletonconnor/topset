@@ -53,8 +53,10 @@ struct AppTabs: View {
         .sheet(item: $sheet) { content(for: $0) }
         .fullScreenCover(item: $workout) { workout in
             WorkoutFlow(workout: workout, athlete: athlete) { close() }
+                .onAppear { PerfProbe.mark("resume_workout") }
         }
         .onAppear {
+            PerfProbe.mark("home_ready")
             // A workout left running when the app was closed opens again.
             workout = WorkoutLog(context: context).activeWorkout()
             if workout == nil { WorkoutActivity.end() }

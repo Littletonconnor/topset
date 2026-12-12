@@ -1,0 +1,102 @@
+import SwiftUI
+
+/// Every shared component in each of its states, with fixed content: the
+/// preview to check a component change against, and what the baseline test
+/// renders in light and dark and compares with reviewed images. Glass
+/// controls (`PrimaryButton`) are left out: the system draws glass, and an
+/// offscreen render shows none of it.
+public enum ComponentGallery {
+    public struct Entry: Identifiable {
+        /// File-name safe, such as "stat-tiles".
+        public let id: String
+        public let view: AnyView
+    }
+
+    private static let days = ["M", "T", "W", "T ", "F", "S", "S "]
+
+    @MainActor public static var entries: [Entry] {
+        [
+            Entry(id: "secondary-button", view: AnyView(SecondaryButton("Add a note", systemImage: "plus") {})),
+            Entry(id: "card", view: AnyView(card)),
+            Entry(id: "stat-tiles", view: AnyView(statTiles)),
+            Entry(id: "toggle-strip", view: AnyView(toggleStrip)),
+            Entry(id: "badges", view: AnyView(badges)),
+            Entry(id: "section-labels", view: AnyView(sectionLabels)),
+            Entry(id: "choice-rows", view: AnyView(choiceRows)),
+            Entry(id: "change-rows", view: AnyView(changeRows)),
+            Entry(id: "pill-buttons", view: AnyView(pillButtons)),
+        ]
+    }
+
+    @MainActor private static var card: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: "Upper A").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: "Bench press 185 × 8 @ 8").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        }
+    }
+
+    @MainActor private static var statTiles: some View {
+        HStack(spacing: Space.s3) {
+            StatTile("Time", value: "58", unit: "min", delta: "+4 min vs last")
+            StatTile("Sets", value: "18", delta: "−2 vs last")
+            StatTile("Best", value: "225", unit: "lb", detail: "Thu 10 Dec")
+        }
+    }
+
+    @MainActor private static var toggleStrip: some View {
+        ToggleStrip(
+            items: days, selected: ["M", "W", "F"], letter: { $0.trimmingCharacters(in: .whitespaces) },
+            name: { $0 }, onChange: { _ in })
+    }
+
+    @MainActor private static var badges: some View {
+        HStack(spacing: Space.s2) {
+            Badge(verbatim: "Week 4 of 8")
+            Badge(verbatim: "PR", prominent: true)
+        }
+    }
+
+    @MainActor private static var sectionLabels: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionLabel(verbatim: "Today")
+            SectionLabel(verbatim: "New bests", accent: true)
+        }
+    }
+
+    @MainActor private static var choiceRows: some View {
+        VStack(spacing: Space.s3) {
+            ChoiceRow("Strength", detail: "Heavier lifts, fewer reps", isSelected: true) {}
+            ChoiceRow("Muscle", detail: "More sets, moderate loads", badge: "Popular", isSelected: false) {}
+        }
+    }
+
+    @MainActor private static var changeRows: some View {
+        VStack(spacing: Space.s2) {
+            ChangeRow(.added, from: nil, to: "Incline press 3 × 8–10 @ 8")
+            ChangeRow(.removed, from: "Leg extension 3 × 12–15 @ 8", to: nil)
+            ChangeRow(.changed, from: "185 × 8 @ 8", to: "190 × 8 @ 8")
+        }
+    }
+
+    @MainActor private static var pillButtons: some View {
+        HStack(spacing: Space.s2) {
+            Button("Swap") {}.buttonStyle(.pill)
+            Button("Start") {}.buttonStyle(.pillProminent)
+        }
+    }
+}
+
+#Preview {
+    ScrollView {
+        VStack(alignment: .leading, spacing: Space.s5) {
+            ForEach(ComponentGallery.entries) { entry in
+                SectionLabel(verbatim: entry.id)
+                entry.view
+            }
+        }
+        .padding(Space.s4)
+    }
+    .background(Palette.bg)
+}

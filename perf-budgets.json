@@ -7,8 +7,9 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "signpost around each tap handler",
-      "reason": "One frame at 120 Hz; Apple reports hangs from 50 to 100 ms."
+      "measuredBy": "the longest main-thread run-loop turn while switching tabs: the tap, its view updates and render commit (PerfProbe)",
+      "reason": "One frame at 120 Hz; Apple reports hangs from 50 to 100 ms.",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "log_set",
@@ -26,8 +27,9 @@
       "limit": 400,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "XCTApplicationLaunchMetric",
-      "reason": "Apple's launch target (WWDC 2019, Optimizing app launch)."
+      "measuredBy": "process start to first frame (PerfProbe), median of five",
+      "reason": "Apple's launch target (WWDC 2019, Optimizing app launch).",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "home_ready",
@@ -35,8 +37,9 @@
       "limit": 600,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "signpost home_ready",
-      "reason": "Starting proposal; tune once there is a real build."
+      "measuredBy": "process start to the tabs with Home (PerfProbe), median of five",
+      "reason": "Starting proposal; tune once there is a real build.",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "resume_workout",
@@ -44,8 +47,9 @@
       "limit": 150,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "UI performance test",
-      "reason": "Starting proposal; tune once there is a real build."
+      "measuredBy": "Home's first frame to the running workout's, on launch (PerfProbe)",
+      "reason": "Starting proposal; tune once there is a real build.",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "open_screen",
@@ -53,8 +57,9 @@
       "limit": 1,
       "unit": "frames",
       "platform": "ios",
-      "measuredBy": "screen sweep signposts",
-      "reason": "No empty-state flash: screens read local data."
+      "measuredBy": "frames dropped while switching tabs (PerfProbe)",
+      "reason": "No empty-state flash: screens read local data.",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "scroll_hitches",
@@ -62,8 +67,9 @@
       "limit": 5,
       "unit": "ms hitching per s",
       "platform": "ios",
-      "measuredBy": "XCTOSSignpostMetric scroll metric",
-      "reason": "Apple's boundary between good and noticeable hitching (WWDC 2020)."
+      "measuredBy": "hitch time per second of scrolling History and an exercise (PerfProbe)",
+      "reason": "Apple's boundary between good and noticeable hitching (WWDC 2020).",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "hangs",
@@ -71,8 +77,9 @@
       "limit": 250,
       "unit": "ms, none at or over",
       "platform": "ios",
-      "measuredBy": "MetricKit in the field",
-      "reason": "Where Apple's tools start reporting hangs."
+      "measuredBy": "the longest main-thread run-loop turn opening the workout (PerfProbe); MetricKit and Sentry in the field",
+      "reason": "Where Apple's tools start reporting hangs.",
+      "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
       "id": "sync_push",

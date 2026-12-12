@@ -11,6 +11,8 @@
     "gen:check": "node ../../scripts/swift.ts openapi:check",
     "swift:test": "scripts/linux.sh",
     "screenshots": "scripts/xcode.sh screenshots",
+    "sweep": "scripts/xcode.sh sweep",
+    "perf": "scripts/xcode.sh perf",
     "sim": "scripts/xcode.sh run",
     "logs": "scripts/xcode.sh logs",
     "verify": "pnpm run lint && pnpm run gen:check && scripts/linux.sh && scripts/xcode.sh test && scripts/xcode.sh build"
