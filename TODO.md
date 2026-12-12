@@ -32,18 +32,17 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ### iOS check: next
 
-- [ ] 🤖 Build the app and the tests in one pass: the app's scheme lists the
-      TopsetKit test targets, so one `build-for-testing` compiles everything
-      once. Settings alone did not make the second scheme reuse the first's
-      modules.
+- [x] 🤖 Build the app and the tests in one pass: the app's scheme lists the
+      TopsetKit test targets (`check:repo` keeps the list complete), so one
+      `build-for-testing` compiles everything once.
+- [x] 🤖 Screenshots only on request: the `screenshots` label runs them in
+      their own job, so they never hold up the check (Connor, 12 Dec).
+- [ ] 🤖 Record the timing of the check with both of the above.
 - [ ] 🤖 Prove the compilation cache pays for itself. Restoring its 197 MB
       took 66 seconds and no run has had a warm hit yet: each restored entry
       came from a run with different build flags. Measure two runs in a row
       on main with no Swift change; drop the cache if it doesn't save more
       than it costs.
-- [ ] 🤖 Find why the screenshot step sometimes waits 3 minutes for a
-      simulator that booted during the tests: print the boot log and each
-      `simctl` step's time.
 - [ ] 🤖 Print `-showBuildTimingSummary` and the slowest function bodies
       (`-warn-long-function-bodies=100`) in CI, then fix the slowest
       type-checking hot spots it names.
