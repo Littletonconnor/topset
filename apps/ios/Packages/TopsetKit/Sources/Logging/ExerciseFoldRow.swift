@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// An exercise that isn't open: one line. Done lifts show what you did,
 /// the lift in progress shows the set you're on, the rest show their target
