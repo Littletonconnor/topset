@@ -1,7 +1,9 @@
 name: TestFlight
 
 # Uploads a pull request's iPhone build to TestFlight once both CI and the
-# Claude review have passed on its latest commit. When Apple has processed the
+# Claude review have passed on its latest commit, and uploads main after CI
+# passes on each push to it, so a pull request merged before its own build
+# still reaches TestFlight. When Apple has processed the
 # build, it sets the build's TestFlight "What to Test" note to the pull
 # request's title and comments on the pull request with the build number.
 # Each of CI and the review triggers this workflow when it finishes; whichever
@@ -40,7 +42,11 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.event == 'pull_request' &&
        github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.name == 'CI' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -53,12 +59,45 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           PR: ${{ github.event.workflow_run.pull_requests[0].number }}
         run: |
           set -euo pipefail
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # A push to main: upload when main changed the app or a shared
+          # package since the last commit CI passed on, unless an earlier
+          # attempt of this CI run already passed and uploaded the same commit.
+          if [[ "$RUN_EVENT" == "push" ]]; then
+            if (( RUN_ATTEMPT > 1 )); then
+              earlier=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$((RUN_ATTEMPT - 1))" --jq .conclusion)
+              if [[ "$earlier" == "success" ]]; then
+                echo "An earlier attempt already passed and uploaded $SHA."
+                echo "go=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+            # Compare with the last main commit CI passed on, not just the
+            # parent: CI cancels a push run when a newer push arrives, so an
+            # app change in a cancelled push must still count here.
+            base=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.head_sha != env.SHA)][0].head_sha // empty')
+            if [[ -z "$base" ]]; then
+              base=$(gh api "repos/$REPO/commits/$SHA" --jq '.parents[0].sha')
+            fi
+            files=$(gh api "repos/$REPO/compare/$base...$SHA?per_page=300" --jq '.files[].filename')
+            if ! grep -qE '^(apps/ios/|packages/|\.github/workflows/testflight\.yml$)' <<<"$files"; then
+              echo "No iOS or shared package changes on main; skipping."
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "go=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -171,7 +210,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ needs.gate.outputs.pr }}
           SHA: ${{ needs.gate.outputs.sha }}
-          REF: ${{ github.ref_name }}
+          REF: ${{ github.event.workflow_run.head_branch || github.ref_name }}
           VERSION: ${{ needs.upload.outputs.version }}
           BUILD: ${{ needs.upload.outputs.build }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

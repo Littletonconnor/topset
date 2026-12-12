@@ -1,9 +1,9 @@
 name: iOS
 
-# Builds the iPhone app and runs every TopsetKit test, in two jobs side by
-# side on GitHub-hosted macOS runners. It needs no Apple account or secrets:
-# the app is built for the simulator, unsigned. Linux CI cannot build
-# SwiftUI, so this is where a Swift change is proven.
+# Builds the iPhone app and runs every TopsetKit test on a GitHub-hosted macOS
+# runner. It needs no Apple account or secrets: the app is built for the
+# simulator, unsigned. Linux CI cannot build SwiftUI, so this is where a
+# Swift change is proven.
 #
 # Screenshots are opt-in, so they never hold up the check: a pull request
 # with the `screenshots` label gets light and dark first-run screenshots in a
@@ -50,17 +50,25 @@ permissions:
   contents: read
 
 jobs:
-  # Runs every TopsetKit test. The app builds beside it in its own job, so the
-  # check takes as long as the slower of the two, not both.
-  test:
-    if: github.event.action != 'labeled'
+  # One job: compiling on two macOS runners at once made each several times
+  # slower than one runner alone (tests compiled in 4.6 minutes alone, over
+  # 13 beside the app build), so the tests and the app build share a runner.
+  # Screenshots are opt-in, so they never hold up the check: with the
+  # `screenshots` label on the pull request (or when the workflow runs by
+  # hand) this job also takes them. Adding the label starts a run of its own.
+  build-and-test:
+    if: >-
+      github.event.action != 'labeled' || github.event.label.name == 'screenshots'
     runs-on: macos-26
     timeout-minutes: 45
+    env:
+      SCREENSHOTS: >-
+        ${{ github.event_name == 'workflow_dispatch' ||
+            contains(github.event.pull_request.labels.*.name, 'screenshots') }}
     steps:
       - uses: actions/checkout@v6
 
-      - &toolchain
-        name: Show the toolchain
+      - name: Show the toolchain
         run: |
           xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
           if [[ ! -d "$xcode" ]]; then
@@ -75,13 +83,11 @@ jobs:
       # A cold simulator takes about three minutes to boot on this runner, so
       # it boots in the background while the tests compile, which never wait
       # for it. Running the tests waits for it.
-      - &boot
-        name: Boot the simulator
+      - name: Boot the simulator
         run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       # Resolved packages, keyed on the manifest and its lock file.
-      - &packages
-        uses: actions/cache@v6
+      - uses: actions/cache@v6
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
@@ -89,46 +95,18 @@ jobs:
       # Xcode's compilation cache: compiler outputs keyed by their inputs, so
       # files unchanged since the last run on this branch or on main are not
       # compiled again. Every run saves its own copy; restore takes the newest.
-      # Each job keeps its own, because the two compile different things.
       - uses: actions/cache@v6
         with:
           path: apps/ios/build/DerivedData/CompilationCache.noindex
-          key: xcode-compile-test-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
-          restore-keys: xcode-compile-test-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
+          key: xcode-compile-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
+          restore-keys: xcode-compile-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
 
       - name: Test TopsetKit
+        if: github.event.action != 'labeled'
         run: apps/ios/scripts/xcode.sh test
 
-  # Builds the app and its widget extension. Screenshots are opt-in, so they
-  # never hold up the check: with the `screenshots` label on the pull request
-  # (or when the workflow runs by hand) this job also takes them. Adding the
-  # label starts a run with only this job.
-  build:
-    if: >-
-      github.event.action != 'labeled' || github.event.label.name == 'screenshots'
-    runs-on: macos-26
-    timeout-minutes: 45
-    env:
-      SCREENSHOTS: >-
-        ${{ github.event_name == 'workflow_dispatch' ||
-            contains(github.event.pull_request.labels.*.name, 'screenshots') }}
-    steps:
-      - uses: actions/checkout@v6
-      - *toolchain
-
-      - name: Boot the simulator
-        if: env.SCREENSHOTS == 'true'
-        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
-
-      - *packages
-
-      - uses: actions/cache@v6
-        with:
-          path: apps/ios/build/DerivedData/CompilationCache.noindex
-          key: xcode-compile-app-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
-          restore-keys: xcode-compile-app-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
-
       - name: Build the app
+        if: success() || failure()
         run: apps/ios/scripts/xcode.sh build
 
       - name: Screenshot the app
@@ -146,7 +124,7 @@ jobs:
   # nothing else, and the comment links them. Pull requests from forks skip
   # this, because their workflows cannot write to the repository.
   screenshots:
-    needs: build
+    needs: build-and-test
     if: >-
       github.event_name == 'pull_request' &&
       contains(github.event.pull_request.labels.*.name, 'screenshots') &&

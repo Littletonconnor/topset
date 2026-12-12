@@ -32,10 +32,11 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ### iOS check: next
 
-- [x] 🤖 Build the app and run the tests in two jobs side by side, so the
-      check takes as long as the slower one, not both.
+- [x] 🤖 Tried the tests and the app build as two jobs side by side:
+      compiling the tests took over 13 minutes beside the app build against
+      4.6 alone, twice in a row, so they share one job again.
 - [x] 🤖 Screenshots only on request: the `screenshots` label adds them to
-      the app build job, so they never hold up the check (Connor, 12 Dec).
+      the job, so they never hold up the check (Connor, 12 Dec).
 - [ ] 🤖 Record the timing of the check with both of the above.
 - [ ] 🤖 Build the app and the tests in one pass, on a Mac first. Listing
       the TopsetKit test targets in the app's scheme compiled everything in
