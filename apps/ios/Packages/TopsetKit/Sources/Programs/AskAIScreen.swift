@@ -115,7 +115,7 @@ struct AskAIScreen: View {
         if let url = client.askURL(prompt: prompt) { openURL(url) }
     }
 
-    private func copy() {
+    func copy() {
         UIPasteboard.general.string = prompt
         copied += 1
     }
