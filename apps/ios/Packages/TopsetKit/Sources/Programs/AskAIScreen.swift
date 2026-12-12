@@ -104,10 +104,8 @@ struct AskAIScreen: View {
             step(1, Self.firstStepTitle(client), Self.firstStepDetail(client))
             step(
                 2, String(localized: "It reads your history"),
-                String(
-                    localized:
-                        "Through its Topset connection \(client.name) sees your past workouts, bests and RPE. Nothing else."
-                ))
+                String(localized: "Through its Topset connection \(client.name) sees your workouts, bests and RPE.")
+                    + " " + String(localized: "Nothing else."))
             step(
                 3, String(localized: "A draft shows up here"),
                 String(localized: "Review the whole plan, edit anything, then accept. Until then nothing changes."))
@@ -194,18 +192,15 @@ struct AskAIScreen: View {
     }
 
     static func intro(_ choice: AskAIChoice) -> String {
-        if choice.selected == nil {
-            return String(
-                localized:
-                    "There's no chatbot in this app. The AI you already use builds the program, once it can read your Topset history."
-            )
+        let lead = String(localized: "There's no chatbot in this app.")
+        guard let client = choice.selected else {
+            return lead + " "
+                + String(localized: "The AI you already use builds the program, once it can read your Topset history.")
         }
-        if choice.entries.count == 1, let client = choice.selected {
-            return String(
-                localized: "There's no chatbot in this app. You talk to \(client.name), and it builds the program here.")
+        if choice.entries.count == 1 {
+            return lead + " " + String(localized: "You talk to \(client.name), and it builds the program here.")
         }
-        return String(
-            localized: "There's no chatbot in this app. You talk to the AI you already use, and it builds the program here.")
+        return lead + " " + String(localized: "You talk to the AI you already use, and it builds the program here.")
     }
 
     static func firstStepTitle(_ client: AIClient) -> String {
