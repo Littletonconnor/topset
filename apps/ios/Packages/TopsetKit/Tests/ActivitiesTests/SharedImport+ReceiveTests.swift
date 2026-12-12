@@ -24,22 +24,31 @@ struct SharedImportReceiveTests {
         let outcome = await SharedImport.receive(
             [provider("Date,Exercise Name,Reps\n", .commaSeparatedText, name: "strong.csv")], in: shared)
         #expect(outcome == .saved)
-        #expect(SharedImport.take(from: shared)?.lastPathComponent == "strong.csv")
+        #expect(try SharedImport.take(from: shared)?.lastPathComponent == "strong.csv")
     }
 
     @Test("CSV shared as plain text is saved too")
-    func savesText() async {
+    func savesText() async throws {
         let shared = folder()
         let outcome = await SharedImport.receive([provider("Date,Exercise,Reps\n", .plainText)], in: shared)
         #expect(outcome == .saved)
-        #expect(SharedImport.take(from: shared) != nil)
+        #expect(try SharedImport.take(from: shared) != nil)
     }
 
     @Test("a shared note is refused and nothing is saved")
-    func refusesNote() async {
+    func refusesNote() async throws {
         let shared = folder()
         let outcome = await SharedImport.receive([provider("Leg day was great", .plainText)], in: shared)
         #expect(outcome == .notExport)
-        #expect(SharedImport.take(from: shared) == nil)
+        #expect(try SharedImport.take(from: shared) == nil)
+    }
+
+    @Test("an export over the size limit says so and saves nothing")
+    func refusesHuge() async throws {
+        let shared = folder()
+        let huge = "Date,Exercise,Reps\n" + String(repeating: "2026-01-01,Bench,5\n", count: SharedImport.maxBytes / 18)
+        let outcome = await SharedImport.receive([provider(huge, .commaSeparatedText)], in: shared)
+        #expect(outcome == .tooLarge)
+        #expect(try SharedImport.take(from: shared) == nil)
     }
 }

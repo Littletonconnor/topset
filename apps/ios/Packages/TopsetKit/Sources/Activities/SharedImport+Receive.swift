@@ -1,5 +1,6 @@
 import Foundation
 import UniformTypeIdentifiers
+import os
 
 extension SharedImport {
     /// What the share extension did with what it was given.
@@ -8,6 +9,8 @@ extension SharedImport {
         case saved
         /// Text or a file with no header row: not an export.
         case notExport
+        /// An export larger than `maxBytes`.
+        case tooLarge
         /// Nothing could be read, or the App Group is missing.
         case failed
     }
@@ -15,6 +18,10 @@ extension SharedImport {
     /// Types the extension reads, most specific first. Its activation rule in
     /// TopsetShare/Info.plist lists the same ones.
     static let readable: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText]
+
+    /// The extension links no crash reporting, so a failed save is logged on
+    /// the phone only, as a fixed phrase.
+    private static let log = Logger(subsystem: "app.topset.Topset", category: "share")
 
     /// Reads the first shared item that is an export and saves it for the app.
     @MainActor
@@ -29,10 +36,12 @@ extension SharedImport {
             guard let data = await load(type, from: provider) else { continue }
             sawText = true
             guard looksLikeExport(data) else { continue }
+            guard data.count <= maxBytes else { return .tooLarge }
             do {
                 try save(data, named: provider.suggestedName, in: folder)
                 return .saved
             } catch {
+                log.error("Could not save the shared export to the App Group")
                 return .failed
             }
         }

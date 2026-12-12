@@ -64,7 +64,7 @@ struct ShareCard: View {
     private var symbol: String {
         switch status.outcome {
         case .saved: "checkmark.circle.fill"
-        case .notExport, .failed: "doc.badge.ellipsis"
+        case .notExport, .tooLarge, .failed: "doc.badge.ellipsis"
         case nil: "square.and.arrow.down"
         }
     }
@@ -73,6 +73,7 @@ struct ShareCard: View {
         switch status.outcome {
         case .saved: "Saved for Topset"
         case .notExport: "This isn't a workout export"
+        case .tooLarge: "This export is too large"
         case .failed: "This couldn't be saved"
         case nil: "Saving…"
         }
@@ -82,6 +83,7 @@ struct ShareCard: View {
         switch status.outcome {
         case .saved: "Open Topset to review the import."
         case .notExport: "Share the CSV file your old app exported."
+        case .tooLarge: "Save it to Files, then choose it in Topset › You › Your data › Import history."
         case .failed: "Export it again, then share it to Topset."
         case nil: " "
         }

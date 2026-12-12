@@ -24,10 +24,10 @@ struct SharedImportTests {
         let shared = folder()
         let data = Data("Date,Exercise,Reps\n".utf8)
         try SharedImport.save(data, named: "strong.csv", in: shared)
-        let taken = try #require(SharedImport.take(from: shared))
+        let taken = try #require(try SharedImport.take(from: shared))
         #expect(taken.lastPathComponent == "strong.csv")
         #expect(try Data(contentsOf: taken) == data)
-        #expect(SharedImport.take(from: shared) == nil)
+        #expect(try SharedImport.take(from: shared) == nil)
     }
 
     @Test("a second share replaces the first one still waiting")
@@ -35,7 +35,7 @@ struct SharedImportTests {
         let shared = folder()
         try SharedImport.save(Data("a,b\n".utf8), named: "old.csv", in: shared)
         try SharedImport.save(Data("c,d\n".utf8), named: "new.csv", in: shared)
-        #expect(SharedImport.take(from: shared)?.lastPathComponent == "new.csv")
+        #expect(try SharedImport.take(from: shared)?.lastPathComponent == "new.csv")
     }
 
     @Test("names are a file's last part, and text without a name is a CSV")

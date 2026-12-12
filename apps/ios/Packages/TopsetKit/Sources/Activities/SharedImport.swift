@@ -1,5 +1,4 @@
 import Foundation
-import os
 
 /// An export shared to Topset's share extension, waiting in the App Group
 /// until the app opens. The extension can't open the database or the app,
@@ -10,7 +9,6 @@ public nonisolated enum SharedImport {
     public static let maxBytes = 20_000_000
 
     private static let folderName = "SharedImports"
-    private static let log = Logger(subsystem: "app.topset.Topset", category: "import")
 
     /// The waiting folder in the App Group, or nil without the App Group.
     public static var defaultFolder: URL? {
@@ -22,7 +20,7 @@ public nonisolated enum SharedImport {
     /// as every export does. A shared note or link is refused before it
     /// reaches the import.
     public static func looksLikeExport(_ data: Data) -> Bool {
-        guard !data.isEmpty, data.count <= maxBytes else { return false }
+        guard !data.isEmpty else { return false }
         let head = String(decoding: data.prefix(4096), as: UTF8.self)
         guard let header = head.split(whereSeparator: \.isNewline).first else { return false }
         return header.contains(",") || header.contains("\t") || header.contains(";")
@@ -43,8 +41,10 @@ public nonisolated enum SharedImport {
     }
 
     /// Moves the waiting export out of the App Group into a temporary folder
-    /// the import can read at its own pace. Nil when nothing waits.
-    public static func take(from folder: URL? = defaultFolder) -> URL? {
+    /// the import can read at its own pace. Nil when nothing waits; throws
+    /// when one waits but can't be moved, after clearing it so it can't
+    /// fail again on every foreground.
+    public static func take(from folder: URL? = defaultFolder) throws -> URL? {
         guard let folder else { return nil }
         let files = FileManager.default
         guard let waiting = try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).first
@@ -58,9 +58,8 @@ public nonisolated enum SharedImport {
             try? files.removeItem(at: folder)
             return moved
         } catch {
-            log.error("Could not take the shared export: \(error.localizedDescription, privacy: .public)")
             try? files.removeItem(at: folder)
-            return nil
+            throw error
         }
     }
 

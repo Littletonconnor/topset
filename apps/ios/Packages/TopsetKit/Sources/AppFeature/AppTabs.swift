@@ -35,6 +35,8 @@ struct AppTabs: View {
     /// The running workout while it's closed; it rides above the tab bar.
     @State var minimized: Workout?
     @State var sheet: AppSheet?
+    /// A shared export that arrived while a sheet or the workout was open.
+    @State var pendingImport: URL?
     @State private var programStart: ProgramStart?
     /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.
     @State var connectAfterWorkout = false
@@ -73,7 +75,7 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
-                openSharedImport()
+                Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:
                 writeWidgets()
@@ -92,7 +94,11 @@ struct AppTabs: View {
             notifications?.link = nil
             open(link)
         }
-        .onChange(of: workout?.id) { if workout != nil { minimized = nil } }
+        .onChange(of: workout?.id) {
+            if workout != nil { minimized = nil }
+            openPendingImport()
+        }
+        .onChange(of: sheet) { openPendingImport() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }
 
