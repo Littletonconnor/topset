@@ -14,8 +14,12 @@ on:
     - cron: "0 9 * * *"
   workflow_dispatch:
 
+# A new push or the `sweep` label replaces a running sweep; any other label
+# gets a group of its own, so adding it never cancels one.
 concurrency:
-  group: sweep-${{ github.ref }}
+  group: >-
+    sweep-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'sweep' &&
+    github.run_id || 'run' }}
   cancel-in-progress: true
 
 permissions:
@@ -24,7 +28,9 @@ permissions:
 jobs:
   sweep:
     if: >-
-      github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'sweep')
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'sweep') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'sweep'))
     runs-on: macos-26
     timeout-minutes: 90
     steps:
