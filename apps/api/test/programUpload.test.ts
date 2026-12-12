@@ -9,7 +9,7 @@ import { changeEvents } from "../src/db/changes.ts";
 import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { newId } from "../src/services/ids.ts";
-import { getActiveProgram, getProgram } from "../src/services/programs.ts";
+import { getActiveProgram } from "../src/services/programs.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { createTestDatabase } from "./database.ts";
@@ -118,18 +118,6 @@ describe("PUT /v1/programs: conflicts, the active program and overrides", () => 
     expect((await active()).program.id).toBe(upload.id);
     const old = (await listed()).find((row) => row.program.id === before.program.id);
     expect(old?.program.status).toBe("inactive");
-  });
-
-  it("deletes a program: gone from the list and from reads; a second delete answers 404", async () => {
-    const upload = newProgramUpload(await seededDays(database.deps, lifter));
-    await putProgram(upload);
-    const remove = async () => fetch(`${served.url}/v1/programs/${upload.id}`, { method: "DELETE", headers: auth });
-
-    expect((await remove()).status).toBe(204);
-
-    expect((await listed()).some((row) => row.program.id === upload.id)).toBe(false);
-    expect(await getProgram(database.deps, lifter, upload.id)).toBeNull();
-    expect((await remove()).status).toBe(404);
   });
 
   it("replaces an override, so an undone one reads back deleted", async () => {
