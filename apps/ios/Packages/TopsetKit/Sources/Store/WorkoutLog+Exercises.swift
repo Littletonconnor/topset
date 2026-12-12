@@ -54,6 +54,7 @@ extension WorkoutLog {
             return
         }
         for set in exercise.sets where !set.isLogged { context.delete(set) }
+        exercise.plannedSets = exercise.sets.count(where: \.isLogged)
         commit(workout)
     }
 

@@ -79,6 +79,7 @@ struct WorkoutLogExercisesTests {
         log.skip(second)
         #expect(workout.orderedExercises.map(\.id) == [first.id])
         #expect(first.sets.count == 1)
+        #expect(first.plannedSets == 1)
         #expect(WorkoutLog.setsLeft(in: workout) == 0)
     }
 
