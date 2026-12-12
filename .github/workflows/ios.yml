@@ -8,6 +8,7 @@ name: iOS
 #
 # It runs only when something the app is built from changed: the app, the
 # shared schema, tokens and training packages, the pinned Xcode, or this file.
+# Markdown files never change the build, so a change to them alone skips it.
 
 on:
   pull_request:
@@ -21,6 +22,7 @@ on:
       - ".swiftlint.yml"
       - ".swift-format"
       - ".github/workflows/ios.yml"
+      - "!**/*.md"
   push:
     branches: [main]
     paths:
@@ -31,6 +33,7 @@ on:
       - "packages/catalog/exercises.json"
       - ".xcode-version"
       - ".github/workflows/ios.yml"
+      - "!**/*.md"
   workflow_dispatch:
 
 concurrency:
@@ -59,11 +62,26 @@ jobs:
           DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
           DEVELOPER_DIR="$xcode/Contents/Developer" swift --version
 
+      # A cold simulator takes about three minutes to boot on this runner, so
+      # it boots in the background while the tests compile. The test and
+      # screenshot steps wait for it.
+      - name: Boot the simulator
+        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
+
       # Resolved packages, keyed on the manifest and its lock file.
       - uses: actions/cache@v6
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      # Xcode's compilation cache: compiler outputs keyed by their inputs, so
+      # files unchanged since the last run on this branch or on main are not
+      # compiled again. Every run saves its own copy; restore takes the newest.
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/build/DerivedData/CompilationCache.noindex
+          key: xcode-compile-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
+          restore-keys: xcode-compile-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
 
       - name: Test TopsetKit
         run: apps/ios/scripts/xcode.sh test

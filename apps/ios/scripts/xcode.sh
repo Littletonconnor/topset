@@ -2,7 +2,9 @@
 # Builds the app, runs the TopsetKit tests, or screenshots the app, on an
 # iPhone simulator.
 #
-#   scripts/xcode.sh build         build the Topset app
+#   scripts/xcode.sh boot          boot the simulator; CI runs it in the
+#                                  background so the boot overlaps the compile
+#   scripts/xcode.sh build         build the Topset app, warnings as errors
 #   scripts/xcode.sh test          run every TopsetKit test, warnings as errors
 #   scripts/xcode.sh screenshots   launch the built app and save light and dark
 #                                  screenshots to build/screenshots
@@ -55,38 +57,61 @@ if [[ -z "$simulator_id" ]]; then
 fi
 
 derived_data="$PWD/build/DerivedData"
-destination="platform=iOS Simulator,id=$simulator_id"
+destination="platform=iOS Simulator,arch=arm64,id=$simulator_id"
+
+# One set of settings for the tests and the app build, so the app build
+# reuses the TopsetKit modules the tests compiled instead of compiling them
+# again. Xcode builds remote packages with warnings suppressed, a flag the
+# Swift driver refuses next to warnings-as-errors; turning suppression off
+# lets both apply, so Apple's runtime packages must build warning-free too.
+# Compilation caching keeps every compiler output in
+# DerivedData/CompilationCache.noindex keyed by its inputs, so CI can restore
+# that folder and skip unchanged files even after a fresh checkout. The index
+# store only serves Xcode's editor, so command-line builds skip it.
+settings=(
+  CODE_SIGNING_ALLOWED=NO
+  SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
+  COMPILATION_CACHE_ENABLE_CACHING=YES
+  COMPILER_INDEX_STORE_ENABLE=NO
+)
+
+# Boots the simulator unless it is already up. xcodebuild leaves a simulator
+# it did not boot itself running, so the screenshots find it ready.
+boot() {
+  xcrun simctl boot "$simulator_id" 2>/dev/null || true
+  xcrun simctl bootstatus "$simulator_id" -b >/dev/null
+}
 
 case "${1:-}" in
+  boot)
+    boot
+    echo "ios: simulator $simulator_id is booted"
+    ;;
   build)
     xcodebuild build -quiet \
       -project Topset.xcodeproj -scheme Topset \
       -destination "$destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
-      CODE_SIGNING_ALLOWED=NO
+      "${settings[@]}"
     ;;
   test)
     cd Packages/TopsetKit
-    # Xcode names the scheme that holds every test target "TopsetKit-Package"
-    # when the package has more than one target, and "TopsetKit" otherwise.
-    scheme=$(xcodebuild -list -json | python3 -c '
-import json, sys
-schemes = json.load(sys.stdin)["workspace"]["schemes"]
-print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
-')
-    # Xcode builds remote packages with warnings suppressed, a flag the Swift
-    # driver refuses next to warnings-as-errors; turning suppression off
-    # lets both apply, so Apple's runtime packages must build warning-free too.
+    # Xcode names the scheme that holds every test target of a package with
+    # more than one target "<package>-Package". Naming it here saves the
+    # half-minute `xcodebuild -list` takes to resolve packages first.
+    # The tests run on the one booted simulator rather than on clones, which
+    # would each boot from cold; Swift Testing still runs them in parallel.
     # -quiet hides why a test failed or the runner crashed, so on failure
     # the result bundle's summary prints each failure's message.
     results="$derived_data/../TestResults.xcresult"
     rm -rf "$results"
     if ! xcodebuild test -quiet \
-      -scheme "$scheme" \
+      -scheme TopsetKit-Package \
       -destination "$destination" -derivedDataPath "$derived_data" \
       -resultBundlePath "$results" \
+      -parallel-testing-enabled NO \
       -IDEBuildingContinueBuildingAfterErrors=YES \
-      SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO; then
+      "${settings[@]}"; then
       xcrun xcresulttool get test-results summary --path "$results" --compact || true
       exit 65
     fi
@@ -100,8 +125,7 @@ print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
     out="$PWD/build/screenshots"
     rm -rf "$out"
     mkdir -p "$out"
-    xcrun simctl boot "$simulator_id" 2>/dev/null || true
-    xcrun simctl bootstatus "$simulator_id" -b >/dev/null
+    boot
     # A fixed status bar, so screenshots differ only when the app does.
     xcrun simctl status_bar "$simulator_id" override --time 9:41 \
       --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
@@ -143,7 +167,7 @@ print("TopsetKit-Package" if "TopsetKit-Package" in schemes else "TopsetKit")
       --predicate 'subsystem == "app.topset.Topset"'
     ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots|run [--seed name]|logs" >&2
+    echo "usage: scripts/xcode.sh boot|build|test|screenshots|run [--seed name]|logs" >&2
     exit 64
     ;;
 esac
