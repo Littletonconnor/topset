@@ -22,7 +22,7 @@ The importer today starts from a Files picker inside setup or Settings. The lift
 
 ### Questions the file could answer
 
-Strong's export has no unit column [[2]](#sources), so the review screen asks every Strong user which unit their app used. Most files settle it on their own: kilogram logs are full of 2.5 kg steps (22.5, 102.5) and pound logs of the plate totals 45, 135, 225 and 315.
+Strong's export has no unit column [[2]](#sources), so the review screen asks every Strong user which unit their app used. Many files settle it on their own, but only through loads that exist in one unit alone: 1.25 kg plates give fractions of .25 and .75, and metric dumbbells step by 2 kg (14, 18, 22). Round loads such as 45, 135, 225 or 102.5 are ordinary in both units and settle nothing. A lifter who already logs in Topset gives a second signal, because the same lifts should carry similar numbers.
 
 ### Exercise names
 
@@ -38,7 +38,7 @@ Workouts are skipped today when one already starts in the same minute. MacroFact
 2. Exports from MacroFactor, Strong, Hevy, Fitbod and Topset itself are detected with no question about the source. Checked by fixture files per source in `HistoryFileTests`.
 3. The unit question appears only when the file does not name its unit and the loads do not settle it. Checked by fixtures in pounds and kilograms with no unit column.
 4. Exercise names known to each source's catalog match without review; the review step lists only possible matches. Checked by a fixture list of each source's 50 most common names, all matched, and a test that no name is matched below the review threshold.
-5. Importing the same history twice, or the same workouts from two apps, adds nothing the second time. Checked by importer tests.
+5. Importing the same history twice, or the same workouts from two apps, adds nothing the second time. Checked by importer tests, including a fixture of one workout exported in pounds by one app and in kilograms by another.
 6. The preview names the bests the import will set before anything is written, and one undo removes everything the import added. Checked by importer tests.
 7. A 2,000-workout file reaches the preview within 1 second and is written within 5 seconds on an iPhone 15, off the main thread. Checked by a perf test in `TopsetUITests`.
 
@@ -87,7 +87,7 @@ Each source has a mapping table in `packages/catalog`, the same way the catalog'
 
 ### 5. Duplicates
 
-A workout is a duplicate when the phone already has one on the same local date whose working sets, as exercise, load and reps, are at least 80 percent the same. This replaces the same-minute test. It catches the same workout exported by two apps, and MacroFactor workouts with no time. Workouts with the same date but different sets, such as two sessions in a day, both stay.
+A workout is a duplicate when the phone already has one on the same local date whose working sets, as exercise, load and reps, are at least 80 percent the same. The comparison runs after unit conversion and dumbbell halving, on the loads as Topset would store them; two loads are equal within 1 lb or 1 percent, whichever is larger, which absorbs rounding to 0.1 lb and kilogram plates that land between pound values. Reps must match exactly. This replaces the same-minute test. It catches the same workout exported by two apps, and MacroFactor workouts with no time. Workouts with the same date but different sets, such as two sessions in a day, both stay.
 
 ### 6. Preview that shows the profile it builds
 
