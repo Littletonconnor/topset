@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Foundation
 import Store
 import Training
@@ -14,7 +15,7 @@ struct HomeSnapshot {
     /// Weekdays the program trains, 1 for Monday.
     var planned: Set<Int>?
     var setsToday = 0
-    /// "14 – 20 Dec", under This week.
+    /// "Dec 14 – 20", under This week.
     var weekRange = ""
     /// "Monday", for the Up next eyebrow.
     var weekday = ""
@@ -32,7 +33,7 @@ struct HomeSnapshot {
         planned = plan.map { Set($0.days.compactMap { $0.weekday?.number }) }
         let week = WeekDays(containing: now).interval
         let end = week.end.addingTimeInterval(-1)
-        weekRange = "\(week.start.formatted(.dateTime.day())) – \(end.formatted(.dateTime.day().month(.abbreviated)))"
+        weekRange = DateRangeText.days(from: week.start, to: end)
         weekday = now.formatted(.dateTime.weekday(.wide))
         setsToday = done.reduce(0) { total, workout in
             total + workout.exercises.reduce(0) { $0 + $1.sets.count { $0.isLogged && $0.type == .working } }

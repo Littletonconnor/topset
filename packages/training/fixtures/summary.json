@@ -139,7 +139,7 @@
        "type": "working",
        "load_lb": 185,
        "reps": 7,
-       "rpe": 8.5
+       "rpe": 9
       },
       {
        "type": "working",
@@ -228,7 +228,7 @@
   ]
  },
  "why": {
-  "e1rm": "Squat 300 × 5 @ 8 = 370, 310 × 5 @ 8 = 382, 280 × 5 @ 7 = 355. Bench 185 × 8 @ 8 = 247; 185 × 7 @ 8.5 = 237 (the week's best: 7 + 1.5 to failure), 185 × 7 @ 9 = 234, 185 × 6 @ 9 = 228.",
+  "e1rm": "Squat 300 × 5 @ 8 = 370, 310 × 5 @ 8 = 382, 280 × 5 @ 7 = 355. Bench 185 × 8 @ 8 = 247; 185 × 7 @ 9 = 234 twice (the week’s best: 7 + 1 to failure), 185 × 6 @ 9 = 228.",
   "tonnage": "4,500 + 4,440 + 4,650 + 3,700 + 2,800 = 20,090; week 2 is 4,650 + 3,700 = 8,350.",
   "volume": "A squat set: quads 1, glutes 1, back ½ (lower back), hamstrings ½. A bench set: chest 1, shoulders ½, arms ½. The block averages 3 weeks: 8 squat sets → quads 8/3 = 2.67 → 2.5; 6 bench sets → chest 2.",
   "block": "Week 3 is a deload, so squat's block change ends at week 2: 370 → 382. Adherence: 3+3+3+3+2 = 14 of 3+3+3+3+2+3 = 17, 82%."
@@ -468,16 +468,16 @@
       "top_set": {
        "load_lb": 185,
        "reps": 7,
-       "rpe": 8.5,
-       "display": "185 × 7 @ 8.5",
+       "rpe": 9,
+       "display": "185 × 7 @ 9",
        "date": "2026-11-25",
        "days_ago": 5
       },
       "e1rm": {
-       "value_lb": 237,
-       "change_lb": -10,
+       "value_lb": 234,
+       "change_lb": -13,
        "vs": "prior week",
-       "display": "e1RM 237 (−10)"
+       "display": "e1RM 234 (−13)"
       },
       "flags": {
        "pr": [],
@@ -494,8 +494,8 @@
        },
        {
         "week_of": "2026-11-23",
-        "e1rm_lb": 237,
-        "best_set": "185 × 7 @ 8.5"
+        "e1rm_lb": 234,
+        "best_set": "185 × 7 @ 9"
        }
       ],
       "exposures": 2
@@ -698,17 +698,17 @@
        },
        {
         "week_of": "2026-11-23",
-        "e1rm_lb": 237,
-        "best_set": "185 × 7 @ 8.5"
+        "e1rm_lb": 234,
+        "best_set": "185 × 7 @ 9"
        }
       ],
       "exposures": 2,
       "block": {
        "start_lb": 247,
-       "end_lb": 237,
-       "change_lb": -10,
+       "end_lb": 234,
+       "change_lb": -13,
        "from_week": 1,
-       "display": "e1RM 247 → 237 (−10)"
+       "display": "e1RM 247 → 234 (−13)"
       }
      }
     ],

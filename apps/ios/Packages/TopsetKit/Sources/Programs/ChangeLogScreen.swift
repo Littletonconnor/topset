@@ -166,7 +166,7 @@ struct LogLine: Identifiable {
         id = workout.id
         at = workout.startedAt
         title = "You logged \(workout.name)"
-        detail = "\(figures.workingSets) sets · \(FigureText.tonnage(figures.tonnageLb)) lb"
+        detail = figures.workingSets == 1 ? "1 set" : "\(figures.workingSets) sets"
         state = .plain
         entry = nil
     }

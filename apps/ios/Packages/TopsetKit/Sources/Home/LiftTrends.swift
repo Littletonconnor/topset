@@ -15,28 +15,30 @@ enum LiftTrends {
     static func lifts(from workouts: [Workout], now: Date) -> [WidgetSnapshot.Lift] {
         let rankFrom = now.addingTimeInterval(-Double(rankingDays) * 86_400)
         var sets: [String: Int] = [:]
-        var points: [String: [(Date, Double)]] = [:]
+        var points: [String: [(date: Date, e1rm: Double, set: String)]] = [:]
         var names: [String: String] = [:]
         for workout in workouts {
             for exercise in workout.exercises {
                 let logged = exercise.sets.filter { $0.isLogged && $0.type != .warmup }
                 guard !logged.isEmpty, let traits = Catalog.exercise(exercise.exerciseID)?.traits else { continue }
                 if workout.startedAt >= rankFrom { sets[exercise.exerciseID, default: 0] += logged.count }
-                guard
-                    let best = E1RM.best(
-                        logged.map(\.input), tracking: traits.tracking, loadingType: traits.loadingType)
+                let inputs = logged.map(\.input)
+                guard let best = E1RM.best(inputs, tracking: traits.tracking, loadingType: traits.loadingType)
                 else { continue }
-                points[exercise.exerciseID, default: []].append((workout.startedAt, best.e1rmLb))
+                let set = PersonalBest.setText(inputs[best.setIndex])
+                points[exercise.exerciseID, default: []].append((workout.startedAt, best.e1rmLb, set))
                 names[exercise.exerciseID] = exercise.name
             }
         }
         let ranked = points.keys.sorted { (sets[$0] ?? 0, $1) > (sets[$1] ?? 0, $0) }
         return ranked.prefix(limit).compactMap { id in
-            let history = (points[id] ?? []).sorted { $0.0 < $1.0 }.map { ($0.1 * 10).rounded() / 10 }
+            let sessions = (points[id] ?? []).sorted { $0.date < $1.date }
+            let history = sessions.map { ($0.e1rm * 10).rounded() / 10 }
             guard let latest = history.last, let name = names[id] else { return nil }
             let change = history.count > 1 ? latest - (history.first ?? latest) : nil
             return WidgetSnapshot.Lift(
-                id: id, name: name, shortName: shortName(name), e1rmLb: latest, changeLb: change, history: history)
+                id: id, name: name, shortName: shortName(name), e1rmLb: latest, changeLb: change, history: history,
+                last: sessions.last?.set, best: sessions.max { $0.e1rm < $1.e1rm }?.set)
         }
     }
 

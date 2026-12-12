@@ -15,7 +15,6 @@ public struct ExerciseHistory: Hashable, Sendable {
         /// The set the estimate came from, "185 × 8 @ 8".
         public let bestSetText: String?
         public let topSetLb: Double?
-        public let tonnageLb: Double
 
         /// "185 × 8, 8, 8 @ 8": working sets the house way.
         public var text: String {
@@ -29,7 +28,6 @@ public struct ExerciseHistory: Hashable, Sendable {
     public enum Metric: String, CaseIterable, Hashable, Sendable {
         case e1rm
         case topSet
-        case tonnage
     }
 
     /// The heaviest load lifted for at least so many reps.
@@ -65,8 +63,7 @@ public struct ExerciseHistory: Hashable, Sendable {
                     sets: workout.sets,
                     e1rmLb: best?.e1rmLb,
                     bestSetText: best.map { PersonalBest.setText(work[$0.setIndex]) },
-                    topSetLb: SetMath.topSet(work, traits)?.loadLb,
-                    tonnageLb: work.reduce(0) { $0 + SetMath.tonnage($1, traits) }
+                    topSetLb: SetMath.topSet(work, traits)?.loadLb
                 )
             })
     }
@@ -84,7 +81,6 @@ public struct ExerciseHistory: Hashable, Sendable {
                 switch metric {
                 case .e1rm: session.e1rmLb
                 case .topSet: session.topSetLb
-                case .tonnage: session.tonnageLb > 0 ? session.tonnageLb : nil
                 }
             return value.map { Point(date: session.date, value: $0) }
         }

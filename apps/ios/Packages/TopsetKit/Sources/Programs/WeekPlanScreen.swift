@@ -19,7 +19,7 @@ struct WeekPlanScreen: View {
                     Button {
                         onDay(day.dayKey)
                     } label: {
-                        DayRow(day: day)
+                        DayRow(day: day, chevron: true)
                     }
                     .listRowBackground(Palette.surface1)
                 }
@@ -58,9 +58,12 @@ struct WeekPlanScreen: View {
     }
 }
 
-/// A day: its weekday, name and size, or what it still needs.
+/// A day: its weekday, name and size, or what it still needs. Inside a
+/// NavigationLink the system draws the chevron, so pass `chevron: true` only
+/// for a plain button that opens the day.
 struct DayRow: View {
     let day: ProgramDay
+    var chevron = false
 
     var body: some View {
         HStack(spacing: Space.s3) {
@@ -74,7 +77,7 @@ struct DayRow: View {
                 Text(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink3)
+            if chevron { Chevron() }
         }
         .padding(.vertical, Space.s1)
         .accessibilityElement(children: .combine)

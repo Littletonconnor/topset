@@ -56,7 +56,7 @@ describe("display", () => {
 
   test("formatSet is house notation", () => {
     expect(formatSet({ load_lb: 315, reps: 5, rpe: 8 })).toBe("315 × 5 @ 8");
-    expect(formatSet({ load_lb: 185, reps: 7, rpe: 8.5 })).toBe("185 × 7 @ 8.5");
+    expect(formatSet({ load_lb: 185, reps: 7, rpe: 9 })).toBe("185 × 7 @ 9");
     expect(formatSet({ load_lb: 225, reps: 3, rpe: null })).toBe("225 × 3");
     expect(formatSet({ load_lb: null, reps: 12, rpe: null })).toBe("× 12");
   });

@@ -35,18 +35,7 @@ public enum WorkoutQuery {
         )
     }
 
-    /// The last finished workout with this name before a date, to compare against.
-    static func previous(named name: String, before date: Date, in context: ModelContext) -> Workout? {
-        let status = Workout.Status.completed.rawValue
-        var descriptor = FetchDescriptor<Workout>(
-            predicate: #Predicate { $0.statusRaw == status && $0.name == name && $0.startedAt < date },
-            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
-        )
-        descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
-    }
-
-    /// Time, tonnage and working sets for a workout's logged sets.
+    /// Time and working sets for a workout's logged sets.
     public static func figures(of workout: Workout) -> WorkoutFigures {
         // A running workout counts up to now; an imported one with no end time has no length.
         let end = workout.endedAt ?? (workout.status == .inProgress ? .now : workout.startedAt)

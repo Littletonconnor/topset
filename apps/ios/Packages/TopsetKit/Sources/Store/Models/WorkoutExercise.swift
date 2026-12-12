@@ -20,7 +20,7 @@ public final class WorkoutExercise {
     public var rpeMin: Double?
     public var rpeMax: Double?
     public var targetLoadLb: Double?
-    /// "185 × 8, 8, 7 @ 8.5", frozen when the exercise was added.
+    /// "185 × 8, 8, 7 @ 9", frozen when the exercise was added.
     public var lastTime: String?
     public var note: String?
     public var workout: Workout?

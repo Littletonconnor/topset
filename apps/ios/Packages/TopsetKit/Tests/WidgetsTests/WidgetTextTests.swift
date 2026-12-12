@@ -13,16 +13,10 @@ struct WidgetTextTests {
         #expect(WidgetText.change(nil) == nil)
     }
 
-    @Test func shortensTonnageOverAThousand() {
-        #expect(WidgetText.tonnage(840) == "840 lb")
-        #expect(WidgetText.tonnage(18_450) == "18.5k lb")
-        #expect(WidgetText.tonnage(12_000) == "12k lb")
-    }
-
     @Test func countsSessionsAgainstThePlan() {
-        let week = WidgetSnapshot.Week(done: 2, target: 4, tonnageLb: 0, trained: [])
+        let week = WidgetSnapshot.Week(done: 2, target: 4, trained: [])
         #expect(WidgetText.sessions(week) == "2 of 4")
-        #expect(WidgetText.sessions(WidgetSnapshot.Week(done: 3, target: nil, tonnageLb: 0, trained: [])) == "3")
+        #expect(WidgetText.sessions(WidgetSnapshot.Week(done: 3, target: nil, trained: [])) == "3")
     }
 
     @Test func namesTheDayOfTheNextSession() throws {

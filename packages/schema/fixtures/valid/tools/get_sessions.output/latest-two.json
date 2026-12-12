@@ -30,7 +30,7 @@
             "name": "Barbell Bench Press"
           },
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
-          "display": "215 × 8, 8, 7 @ 7.5–8.5",
+          "display": "215 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
           "note": null
         },
@@ -40,7 +40,7 @@
             "name": "Barbell Row"
           },
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
-          "display": "175 × 8, 8, 7 @ 7.5–8.5",
+          "display": "175 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
           "note": null
         }
@@ -73,7 +73,7 @@
             "name": "Deadlift"
           },
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
-          "display": "325 × 8, 8, 7 @ 7.5–8.5",
+          "display": "325 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
           "note": null
         },
@@ -83,7 +83,7 @@
             "name": "Leg Press"
           },
           "prescribed": "3 × 6–8 @ 7–8 · 2:30",
-          "display": "380 × 8, 8, 7 @ 7.5–8.5",
+          "display": "380 × 8, 8, 7 @ 8–9",
           "prs": ["e1rm", "load"],
           "note": null
         }

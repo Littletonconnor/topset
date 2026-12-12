@@ -39,7 +39,7 @@ struct PrefillTests {
         #expect(Prefill.nextRow(after: []).loadLb == nil)
     }
 
-    @Test("last time reads 185 × 8, 8, 7 @ 8.5")
+    @Test("last time reads 185 × 8, 8, 7 @ 9, an old 8.5 rounded up")
     func lastTime() {
         let sets = [
             SetInput(type: .warmup, loadLb: 135, reps: 5, rpe: nil),
@@ -47,7 +47,7 @@ struct PrefillTests {
             SetInput(type: .working, loadLb: 185, reps: 8, rpe: 8),
             SetInput(type: .working, loadLb: 185, reps: 7, rpe: 8.5),
         ]
-        #expect(Prefill.lastTimeText(sets) == "185 × 8, 8, 7 @ 8.5")
+        #expect(Prefill.lastTimeText(sets) == "185 × 8, 8, 7 @ 9")
         #expect(Prefill.lastTimeText([]) == nil)
     }
 }

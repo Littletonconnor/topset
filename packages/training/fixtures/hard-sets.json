@@ -6,7 +6,7 @@
     { "name": "working @ 6 is too easy", "set": { "type": "working", "load_lb": 135, "reps": 8, "rpe": 6 }, "expected": 0 },
     { "name": "no RPE counts", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": null }, "expected": 1 },
     { "name": "warm-up never counts", "set": { "type": "warmup", "load_lb": 135, "reps": 5, "rpe": null }, "expected": 0 },
-    { "name": "drop set", "set": { "type": "drop", "load_lb": 135, "reps": 10, "rpe": 9.5 }, "expected": 1 },
+    { "name": "drop set", "set": { "type": "drop", "load_lb": 135, "reps": 10, "rpe": 10 }, "expected": 1 },
     { "name": "failure set", "set": { "type": "failure", "load_lb": 225, "reps": 3, "rpe": 10 }, "expected": 1 },
     { "name": "AMRAP", "set": { "type": "working", "amrap": true, "load_lb": 135, "reps": 14, "rpe": 10 }, "expected": 1 },
     { "name": "zero reps did no work", "set": { "type": "failure", "load_lb": 405, "reps": 0, "rpe": 10 }, "expected": 0 },

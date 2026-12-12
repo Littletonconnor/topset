@@ -57,7 +57,7 @@ const DAYS = [
   },
 ] as const;
 
-const RPES: readonly Rpe[] = [7.5, 8, 8.5];
+const RPES: readonly Rpe[] = [7, 8, 9];
 
 function dateAfter(days: number): string {
   return new Date(Date.parse(`${START}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);

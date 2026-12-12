@@ -18,18 +18,23 @@ public enum WidgetSnapshotBuilder {
         let since = now.addingTimeInterval(-Double(LiftTrends.historyDays) * 86_400)
         let recent = (try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: since, end: now)))) ?? []
         let trained = Set(thisWeek.map(\.localDate))
-        let running = ((try? context.fetchCount(WorkoutQuery.inProgress())) ?? 0) > 0
+        let today = LocalDate.string(for: now, calendar: calendar)
+        let next = program.flatMap { nextSession(in: $0, done: trained, now: now, calendar: calendar) }
         return WidgetSnapshot(
             writtenAt: now,
-            next: program.flatMap { nextSession(in: $0, done: trained, now: now, calendar: calendar) },
+            next: next,
             week: WidgetSnapshot.Week(
                 done: thisWeek.count,
                 target: program?.current?.plan.days.filter { $0.weekday != nil }.count,
-                tonnageLb: thisWeek.reduce(0) { $0 + WorkoutQuery.figures(of: $1).tonnageLb },
-                trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) }
+                trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) },
+                planned: program.map { planned($0, on: week.days.map(\.date)) } ?? [],
+                start: week.interval.start,
+                next: next.map { nextText($0, today: today, calendar: calendar) }
             ),
             lifts: LiftTrends.lifts(from: recent, now: now),
-            workoutRunning: running
+            running: (try? context.fetch(WorkoutQuery.inProgress()))?.first.map(running),
+            doneToday: thisWeek.filter { $0.localDate == today }.max { $0.startedAt < $1.startedAt }.map(done),
+            finishedProgram: program.flatMap { finished($0, now: now) }
         )
     }
 
@@ -62,6 +67,7 @@ public enum WidgetSnapshotBuilder {
         let count = day.prescriptions.count
         let detail = "\(count) exercise\(count == 1 ? "" : "s") · \(PlanText.sets(in: day)) sets"
         return WidgetSnapshot.Session(
-            name: day.name, localDate: localDate, detail: detail, week: week, exercises: exercises)
+            name: day.name, localDate: localDate, detail: detail, week: week, exercises: exercises,
+            minutes: PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) }))
     }
 }

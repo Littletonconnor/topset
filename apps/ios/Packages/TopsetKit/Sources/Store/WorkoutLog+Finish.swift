@@ -32,7 +32,6 @@ extension WorkoutLog {
             nextTimes.append(outcome.next)
         }
         let figures = WorkoutQuery.figures(of: workout)
-        let previous = WorkoutQuery.previous(named: workout.name, before: workout.startedAt, in: context)
         commit(workout, at: date)
         followStillRunning(from: nil)
         Diagnostics.note(
@@ -49,8 +48,6 @@ extension WorkoutLog {
             name: workout.name,
             startedAt: workout.startedAt,
             figures: figures,
-            tonnageChange: WorkoutFigures.change(
-                figures.tonnageLb, from: previous.map { WorkoutQuery.figures(of: $0).tonnageLb }),
             bests: bests,
             nextTimes: nextTimes
         )

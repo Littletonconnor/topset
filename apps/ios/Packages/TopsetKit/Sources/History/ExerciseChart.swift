@@ -5,7 +5,7 @@ import Store
 import SwiftUI
 import Training
 
-/// The exercise chart: e1RM, top set or tonnage over a period, scrubbed by
+/// The exercise chart: e1RM or top set over a period, scrubbed by
 /// dragging, with a haptic tick on each point, and the metric and period
 /// choices side by side below it. It sits inside the headline card.
 struct ExerciseChart: View {
@@ -45,7 +45,6 @@ struct ExerciseChart: View {
                 Picker("Chart", selection: $metric) {
                     Text("Est. 1RM").tag(ExerciseHistory.Metric.e1rm)
                     Text("Top set").tag(ExerciseHistory.Metric.topSet)
-                    Text("Tonnage").tag(ExerciseHistory.Metric.tonnage)
                 }
                 .pickerStyle(.segmented)
                 Picker("Period", selection: $period) {
@@ -107,7 +106,6 @@ struct ExerciseChart: View {
         switch metric {
         case .e1rm: "Est. 1RM"
         case .topSet: "Top set"
-        case .tonnage: "Tonnage"
         }
     }
 }

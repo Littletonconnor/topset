@@ -23,7 +23,6 @@ struct WeekReportTests {
         #expect(weeks.map(\.id) == ["2026-12-07", "2026-11-30"])
         #expect(weeks.map(\.workouts) == [0, 2])
         #expect(weeks.last?.workingSets == 30)
-        #expect(weeks.last?.tonnageLb == 20_000)
     }
 
     @Test("the week still running is left out, and a check-in joins its week")

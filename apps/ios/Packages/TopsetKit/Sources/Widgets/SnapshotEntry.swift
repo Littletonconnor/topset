@@ -9,4 +9,7 @@ nonisolated struct SnapshotEntry: TimelineEntry {
 
     /// What the gallery shows: a sample week, never the lifter's own data.
     static let sample = SnapshotEntry(date: .now, snapshot: WidgetSamples.snapshot)
+
+    /// The gallery's workout in progress, for previews.
+    static let running = SnapshotEntry(date: .now, snapshot: WidgetSamples.runningSnapshot)
 }

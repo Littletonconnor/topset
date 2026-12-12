@@ -50,4 +50,30 @@ struct WorkoutProgressTests {
         log.update(set, loadLb: nil, reps: 8)
         #expect(WorkoutProgress.figure(of: set) == "– × 8")
     }
+
+    @Test("pages open on the next set's exercise and Next skips finished ones")
+    func pages() throws {
+        let workout = log.start()
+        let squat = log.add(try #require(Catalog.exercise("back-squat")), to: workout, for: nil)
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        let row = log.add(try #require(Catalog.exercise("barbell-row")), to: workout, for: nil)
+        for set in bench.orderedSets { log.log(set, via: .row, restSeconds: 0) }
+
+        let progress = WorkoutProgress(workout)
+        #expect(progress.openingPage == squat.id)
+        #expect(progress.entry(bench.id)?.isDone == true)
+        #expect(progress.nextOpen(after: squat.id)?.exercise.id == row.id)
+        #expect(progress.nextOpen(after: row.id)?.exercise.id == squat.id)
+        #expect(progress.nextOpen(after: WorkoutProgress.overview)?.exercise.id == squat.id)
+    }
+
+    @Test("with every set logged the workout opens on the list")
+    func allDone() throws {
+        let workout = log.start()
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        for set in bench.orderedSets { log.log(set, via: .row, restSeconds: 0) }
+        let progress = WorkoutProgress(workout)
+        #expect(progress.openingPage == WorkoutProgress.overview)
+        #expect(progress.nextOpen(after: bench.id) == nil)
+    }
 }

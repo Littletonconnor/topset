@@ -30,13 +30,18 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         /// "Week 3 of 8", inside a program.
         public var week: String?
         public var exercises: [Exercise]
+        /// About how long it takes, from the plan's sets and rests.
+        public var minutes: Int?
 
-        public init(name: String, localDate: String, detail: String, week: String?, exercises: [Exercise]) {
+        public init(
+            name: String, localDate: String, detail: String, week: String?, exercises: [Exercise], minutes: Int? = nil
+        ) {
             self.name = name
             self.localDate = localDate
             self.detail = detail
             self.week = week
             self.exercises = exercises
+            self.minutes = minutes
         }
     }
 
@@ -45,15 +50,24 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var done: Int
         /// The program's sessions this week; nil without a program.
         public var target: Int?
-        public var tonnageLb: Double
         /// One flag per day of the week, in order: trained or not.
         public var trained: [Bool]
+        /// One flag per day: the program has a workout that day.
+        public var planned: [Bool]
+        /// The first day of the week, so a widget can mark today.
+        public var start: Date?
+        /// "Deadlift today", "Upper on Friday": the next planned workout.
+        public var next: String?
 
-        public init(done: Int, target: Int?, tonnageLb: Double, trained: [Bool]) {
+        public init(
+            done: Int, target: Int?, trained: [Bool], planned: [Bool] = [], start: Date? = nil, next: String? = nil
+        ) {
             self.done = done
             self.target = target
-            self.tonnageLb = tonnageLb
             self.trained = trained
+            self.planned = planned
+            self.start = start
+            self.next = next
         }
     }
 
@@ -68,14 +82,23 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var changeLb: Double?
         /// Best e1RM per workout over six months, oldest first.
         public var history: [Double]
+        /// The top set of the last workout with the lift, "225 × 6 @ 8".
+        public var last: String?
+        /// The set behind the best estimate, "235 × 4".
+        public var best: String?
 
-        public init(id: String, name: String, shortName: String, e1rmLb: Double, changeLb: Double?, history: [Double]) {
+        public init(
+            id: String, name: String, shortName: String, e1rmLb: Double, changeLb: Double?, history: [Double],
+            last: String? = nil, best: String? = nil
+        ) {
             self.id = id
             self.name = name
             self.shortName = shortName
             self.e1rmLb = e1rmLb
             self.changeLb = changeLb
             self.history = history
+            self.last = last
+            self.best = best
         }
     }
 
@@ -84,20 +107,31 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
     public var week: Week
     /// Most-trained first; the One lift widget starts on the first.
     public var lifts: [Lift]
-    /// True while a workout runs, so the Today widget can say so.
-    public var workoutRunning: Bool
+    /// The workout running now, so Next workout can offer Resume.
+    public var running: Running?
+    /// The workout finished today, so Next workout can say it's done.
+    public var doneToday: Done?
+    /// The program's name once its last week has passed.
+    public var finishedProgram: String?
 
-    public init(writtenAt: Date, next: Session?, week: Week, lifts: [Lift], workoutRunning: Bool) {
+    public var workoutRunning: Bool { running != nil }
+
+    public init(
+        writtenAt: Date, next: Session?, week: Week, lifts: [Lift], running: Running? = nil, doneToday: Done? = nil,
+        finishedProgram: String? = nil
+    ) {
         self.writtenAt = writtenAt
         self.next = next
         self.week = week
         self.lifts = lifts
-        self.workoutRunning = workoutRunning
+        self.running = running
+        self.doneToday = doneToday
+        self.finishedProgram = finishedProgram
     }
 
     /// What a widget shows before the app has written anything.
     public static let empty = WidgetSnapshot(
         writtenAt: .distantPast, next: nil,
-        week: Week(done: 0, target: nil, tonnageLb: 0, trained: Array(repeating: false, count: 7)),
-        lifts: [], workoutRunning: false)
+        week: Week(done: 0, target: nil, trained: Array(repeating: false, count: 7)),
+        lifts: [])
 }

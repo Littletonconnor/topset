@@ -12,7 +12,7 @@ struct WelcomeHero: View {
         VStack(spacing: 9) {
             aiNote.padding(.bottom, Space.s1)
             topSet.padding(.horizontal, 56)
-            set("Bench Press", "225 × 6 @ 8.5").padding(.horizontal, 30)
+            set("Bench Press", "225 × 6 @ 9").padding(.horizontal, 30)
             set("Deadlift", "405 × 3 @ 8").padding(.horizontal, Space.s1)
         }
         .padding(.horizontal, Space.s4)

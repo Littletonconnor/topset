@@ -124,7 +124,7 @@
        "type": "working",
        "load_lb": 190,
        "reps": 8,
-       "rpe": 8.5
+       "rpe": 8
       },
       {
        "type": "working",
@@ -207,12 +207,12 @@
   },
   {
    "local_date": "2026-11-12",
-   "why": "190 x 8 @ 8.5 = 250 beats 247; 190 beats 185. The 225 warm-up counts for nothing. No rep PR: never 190 or heavier before.",
+   "why": "190 x 8 @ 8 = 253 beats 247; 190 beats 185. The 225 warm-up counts for nothing. No rep PR: never 190 or heavier before.",
    "prs": [
     {
      "kind": "e1rm",
-     "value": 250,
-     "display": "e1RM 250 (+3)"
+     "value": 253,
+     "display": "e1RM 253 (+6)"
     },
     {
      "kind": "load",
@@ -223,7 +223,7 @@
   },
   {
    "local_date": "2026-11-16",
-   "why": "225 x 3 @ 10 = 248, under 250. 225 is a load PR. 185 x 5 is no rep PR: 8 reps were done at 185 or heavier.",
+   "why": "225 x 3 @ 10 = 248, under 253. 225 is a load PR. 185 x 5 is no rep PR: 8 reps were done at 185 or heavier.",
    "prs": [
     {
      "kind": "load",
@@ -264,8 +264,8 @@
    "prs": [
     {
      "kind": "e1rm",
-     "value": 250,
-     "display": "e1RM 250 (+3)"
+     "value": 253,
+     "display": "e1RM 253 (+6)"
     },
     {
      "kind": "load",
@@ -281,8 +281,8 @@
    "prs": [
     {
      "kind": "e1rm",
-     "value": 250,
-     "display": "e1RM 250 (+3)"
+     "value": 253,
+     "display": "e1RM 253 (+6)"
     },
     {
      "kind": "load",

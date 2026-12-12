@@ -81,7 +81,7 @@ describe("get_training_summary", () => {
     expect(out.period).toEqual({ label: "Week 3", from: "2026-12-14", to: "2026-12-20" });
     expect(out.program).toMatchObject({ name: "Upper/Lower Strength", week: 3, of: 12 });
     expect(out.lifts.map((lift) => lift.exercise.id)).toEqual(["barbell-bench-press", "barbell-row"]);
-    expect(out.lifts[0]?.e1rm?.display).toBe("e1RM 290 (+6)");
+    expect(out.lifts[0]?.e1rm?.display).toBe("e1RM 294 (+7)");
     expect(out.caveats[0]).toBe("Week 3 runs to 20 Dec; figures count only what's logged so far.");
     expect(out.recovery?.days).toBeUndefined();
   });
@@ -133,12 +133,12 @@ describe("the other reads", () => {
   it("get_exercise_progress: weekly bests, records, and no trend from two sessions", async () => {
     const out = await read("get_exercise_progress", training.GetExerciseProgressOutput, { exercise_id: "back-squat" });
     expect(out.e1rm_by_week).toEqual([
-      { week_of: "2026-11-30", e1rm_lb: 344, best_set: "255 × 8 @ 7.5" },
-      { week_of: "2026-12-07", e1rm_lb: 358, best_set: "265 × 8 @ 7.5" },
+      { week_of: "2026-11-30", e1rm_lb: 349, best_set: "255 × 8 @ 7" },
+      { week_of: "2026-12-07", e1rm_lb: 362, best_set: "265 × 8 @ 7" },
     ]);
     expect(out.trend).toBeNull();
     expect(out.rep_maxes).toEqual([{ reps: 8, load_lb: 265, date: "2026-12-08" }]);
-    expect(out.headline).toBe("Back Squat e1RM 358, a PR on 8 Dec. 2 sessions so far.");
+    expect(out.headline).toBe("Back Squat e1RM 362, a PR on 8 Dec. 2 sessions so far.");
   });
 
   it("get_readiness: today's band with the reasons", async () => {

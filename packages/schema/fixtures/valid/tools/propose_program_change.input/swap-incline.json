@@ -29,6 +29,6 @@
     }
   ],
   "title": "Swap incline dumbbells for low-incline barbell, deload week 6",
-  "reason": "Incline DB stuck at 65 × 10 for 3 sessions at RPE 9–9.5. A barbell moves in 5 lb steps, not 10.",
+  "reason": "Incline DB stuck at 65 × 10 for 3 sessions at RPE 9–10. A barbell moves in 5 lb steps, not 10.",
   "idempotency_key": "checkin-2026-w49-1"
 }

@@ -1,4 +1,4 @@
 {
-  "why": "RPE moves in half steps from 7; 7.25 is not a value.",
+  "why": "RPE is a whole number; 7.25 is not a value.",
   "input": 7.25
 }

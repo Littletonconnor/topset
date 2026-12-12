@@ -1,7 +1,7 @@
 import type { Rpe } from "./types.ts";
 
-/** True RPE: 6, then half steps from 7 to 10. Same list as the Rpe schema. */
-export const RPE_VALUES: readonly Rpe[] = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+/** True RPE: whole numbers from 6 to 10. Same list as the Rpe schema. */
+export const RPE_VALUES: readonly Rpe[] = [6, 7, 8, 9, 10];
 
 export function isRpe(value: number): value is Rpe {
   return RPE_VALUES.some((rpe) => rpe === value);

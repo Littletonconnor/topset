@@ -2,12 +2,14 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 import UIKit
 
-/// The live workout. Every set is one tap: the check on its row, or Log set in
-/// the dock. Each tap writes to the phone's database and the screen updates
-/// from that write, with the haptic, the volt check and the rest timer
-/// starting together (RFC 0008, part 4).
+/// The live workout, one exercise per page. Swipe between exercises; the
+/// last page lists them all. Each page shows the set you're on big enough to
+/// read from the bench, last time beside every set and the last three
+/// sessions. The dock under the thumb logs the page's next set in one tap,
+/// then holds the rest timer in the button's place (RFC 0008, part 4).
 struct LiveWorkoutScreen: View {
     let workout: Workout
     let athlete: Athlete?
@@ -21,65 +23,80 @@ struct LiveWorkoutScreen: View {
     @State var confirmingDiscard = false
     @State var logTick = 0
     @State var restOverTick = 0
+    /// The page on screen: an exercise's id, or `WorkoutProgress.overview`.
+    @State var page = ""
+    /// True while the rest timer runs; the dock shows it in the button's place.
+    @State var resting = false
     /// The exercise whose set started the rest, for the Rest done notification.
     @State var restExercise: String?
 
     var body: some View {
         let progress = WorkoutProgress(workout)
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: Space.s8) {
-                ForEach(progress.entries, id: \.exercise.id) { entry in
-                    section(entry, progress: progress)
-                }
-                if !progress.entries.isEmpty {
-                    SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }
-                }
+        pager(progress)
+            .overlay {
+                if progress.entries.isEmpty { emptyState }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.top, Space.s2)
-            .padding(.bottom, Space.s6)
-        }
-        .overlay {
-            if progress.entries.isEmpty { emptyState }
-        }
-        .background(Palette.bg)
-        .safeAreaBar(edge: .bottom) { dock(progress) }
-        .toolbar { toolbar(progress) }
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $sheet, content: sheetContent)
-        .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-            Button("Discard workout", role: .destructive, action: discard)
-        } message: {
-            Text("Nothing is logged yet, so there is nothing to keep.")
-        }
-        .sensoryFeedback(.success, trigger: logTick)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
-        .task(id: workout.restEndsAt) { await waitForRestToEnd() }
-        .onChange(of: activityKey, initial: true) {
-            WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
-        }
-        .onChange(of: workout.restEndsAt, initial: true) { _, ends in
-            RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
-        }
-        .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
-            if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
-        }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .background(Palette.bg)
+            .safeAreaBar(edge: .top) {
+                if !progress.entries.isEmpty { PagerDots(dots: dots(progress), page: $page.animation(.snappy)) }
+            }
+            .safeAreaBar(edge: .bottom) { dock(progress) }
+            .toolbar { toolbar(progress) }
+            .navigationBarTitleDisplayMode(.inline)
+            .sheet(item: $sheet, content: sheetContent)
+            .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("Discard workout", role: .destructive, action: discard)
+            } message: {
+                Text("Nothing is logged yet, so there is nothing to keep.")
+            }
+            .sensoryFeedback(.success, trigger: logTick)
+            .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
+            .task(id: workout.restEndsAt) { await waitForRestToEnd() }
+            .onChange(of: activityKey, initial: true) {
+                WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
+                if page != WorkoutProgress.overview, progress.entry(page) == nil { page = progress.openingPage }
+            }
+            .onChange(of: workout.restEndsAt, initial: true) { _, ends in
+                RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
+            }
+            .onAppear {
+                UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
+                if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
+            }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    private func section(_ entry: WorkoutProgress.Entry, progress: WorkoutProgress) -> some View {
-        ExerciseSection(
-            entry: entry,
-            current: progress.current,
-            showsLastTime: athlete?.preferences?.showLastTime ?? true,
-            actions: .init(
-                check: { toggle($0, via: .row) },
-                edit: { sheet = .edit($0, $1) },
-                setOptions: { sheet = .setOptions($0) },
-                exerciseOptions: { sheet = .exerciseOptions(entry.exercise) }
-            )
-        )
+    private func pager(_ progress: WorkoutProgress) -> some View {
+        TabView(selection: $page) {
+            ForEach(progress.entries, id: \.exercise.id) { entry in
+                ExercisePage(
+                    exercise: entry.exercise,
+                    gym: athlete?.defaultGym?.input ?? .standard,
+                    showsLastTime: athlete?.preferences?.showLastTime ?? true,
+                    actions: .init(
+                        check: { toggle($0, via: .row) },
+                        edit: { sheet = .edit($0, $1) },
+                        setOptions: { sheet = .setOptions($0) },
+                        exerciseOptions: { sheet = .exerciseOptions(entry.exercise) }
+                    )
+                )
+                .tag(entry.exercise.id)
+            }
+            if !progress.entries.isEmpty {
+                WorkoutOverviewPage(
+                    entries: progress.entries,
+                    onOpen: { id in withAnimation(.snappy) { page = id } },
+                    onAdd: { sheet = .picker }
+                )
+                .tag(WorkoutProgress.overview)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+    }
+
+    private func dots(_ progress: WorkoutProgress) -> [PagerDots.Dot] {
+        progress.entries.map { PagerDots.Dot(id: $0.exercise.id, isDone: $0.isDone) }
+            + [PagerDots.Dot(id: WorkoutProgress.overview, isDone: progress.current == nil)]
     }
 
     private var emptyState: some View {
@@ -88,25 +105,6 @@ struct LiveWorkoutScreen: View {
         } description: {
             Text("Add the first one. Each set is pre-filled, so logging it is one tap.")
         }
-    }
-
-    private func dock(_ progress: WorkoutProgress) -> some View {
-        let action: ActionDock.Action =
-            if let current = progress.current {
-                .log(current, label: label(of: current))
-            } else if progress.entries.isEmpty {
-                .addExercise
-            } else {
-                .finish
-            }
-        return ActionDock(
-            workout: workout,
-            action: action,
-            rpeSet: rpeSet.map { ($0, label(of: $0)) },
-            onAction: { perform(action) },
-            onRate: rate,
-            onAdjustRest: { WorkoutLog(context: context).adjustRest(of: workout, by: $0) }
-        )
     }
 
     @ToolbarContentBuilder

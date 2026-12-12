@@ -4,7 +4,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What the workout showed, right after Finish: time, tonnage and sets, any
+/// What the workout showed, right after Finish: time and working sets, any
 /// new bests, and what each exercise asks for next time. Facts, never praise.
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
@@ -48,12 +48,6 @@ struct WorkoutSummaryScreen: View {
     private var tiles: some View {
         HStack(spacing: Space.s2) {
             StatTile("Time", value: FigureText.duration(result.figures.durationSeconds))
-            StatTile(
-                "Tonnage",
-                value: FigureText.tonnage(result.figures.tonnageLb),
-                unit: "lb",
-                delta: result.tonnageChange
-            )
             StatTile("Sets", value: result.figures.workingSets.formatted())
         }
     }
