@@ -1,0 +1,93 @@
+import Contracts
+import Foundation
+import Testing
+
+@testable import Programs
+
+@Suite("A program day in one week")
+struct DayWeekTests {
+    private let squat = Prescription(
+        slotKey: "lower.1", exerciseID: "back-squat", sets: 4, reps: WireRange(min: 4, max: 6), target: .load(lb: 250))
+    private let curl = Prescription(
+        slotKey: "lower.2", exerciseID: "lying-leg-curl", sets: 3, reps: WireRange(min: 10, max: 12), target: .rpe)
+
+    private var day: ProgramDay {
+        ProgramDay(dayKey: "lower", name: "Lower", weekday: .wed, prescriptions: [squat, curl])
+    }
+
+    @Test("with no changes the week runs the plan")
+    func asPlanned() {
+        let week = DayWeek(day: day, deload: nil, changes: [])
+        #expect(week.isAsPlanned)
+        #expect(week.whole == nil)
+        #expect(week.running.map(\.shown) == [squat, curl])
+    }
+
+    @Test("a swap shows the new exercise, starting from its own history, and names the planned one")
+    func swap() throws {
+        let week = DayWeek(
+            day: day, deload: nil, changes: [.swapExercise(slotKey: "lower.1", exerciseID: "front-squat")],
+            startingLoad: { $0 == "front-squat" ? 185 : nil })
+        let row = try #require(week.rows.first)
+        #expect(row.shown.exerciseID == "front-squat")
+        #expect(row.shown.target == .load(lb: 185))
+        #expect(row.planned.exerciseID == "back-squat")
+        #expect(row.change?.hasPrefix("Instead of ") == true)
+        #expect(!week.isAsPlanned)
+    }
+
+    @Test("a swap with no history leaves the weight to the target effort")
+    func swapNoHistory() throws {
+        let week = DayWeek(
+            day: day, deload: nil, changes: [.swapExercise(slotKey: "lower.1", exerciseID: "front-squat")])
+        #expect(try #require(week.rows.first).shown.target == .rpe)
+    }
+
+    @Test("sets and load changes stack, in the order they were made")
+    func stacked() throws {
+        let week = DayWeek(
+            day: day, deload: nil,
+            changes: [.changeSets(slotKey: "lower.1", delta: -1), .scaleLoad(slotKey: "lower.1", pct: -10)])
+        let row = try #require(week.rows.first)
+        #expect(row.shown.sets == 3)
+        #expect(row.shown.target == .load(lb: 225))
+        #expect(row.change == "1 set fewer · 10% lighter")
+        #expect(week.rows.last?.isChanged == false)
+    }
+
+    @Test("a lighter day with no slot key changes every exercise")
+    func wholeDayLighter() {
+        let week = DayWeek(day: day, deload: nil, changes: [.changeSets(slotKey: nil, delta: -1)])
+        #expect(week.rows.map(\.shown.sets) == [3, 2])
+    }
+
+    @Test("a skipped exercise stays listed but leaves the session")
+    func skipped() {
+        let week = DayWeek(day: day, deload: nil, changes: [.skipExercise(slotKey: "lower.2")])
+        #expect(week.rows.count == 2)
+        #expect(week.rows.last?.skipped == true)
+        #expect(week.running.map(\.id) == ["lower.1"])
+    }
+
+    @Test("a rest day runs nothing; a moved day keeps its exercises and says where it went")
+    func wholeDay() throws {
+        let rest = DayWeek(day: day, deload: nil, changes: [.skipDay])
+        #expect(rest.whole == .rest)
+        #expect(rest.running.isEmpty)
+        let moved = DayWeek(day: day, deload: nil, changes: [.moveDay(to: "2026-12-18")])
+        guard case .moved(let date) = moved.whole else {
+            Issue.record("expected a moved day")
+            return
+        }
+        #expect(Calendar.current.component(.day, from: date) == 18)
+        #expect(moved.running.count == 2)
+    }
+
+    @Test("this week's changes apply on top of a deload")
+    func onDeload() throws {
+        let week = DayWeek(
+            day: day, deload: PlanDeload(weeks: [4]), changes: [.changeSets(slotKey: "lower.1", delta: -1)])
+        #expect(try #require(week.rows.first).shown.sets == 2)
+        #expect(try #require(week.rows.first).planned.sets == 3)
+    }
+}

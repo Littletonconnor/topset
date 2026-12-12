@@ -79,7 +79,7 @@ with the rest of the program unchanged.**
 
 ### Ask your AI from a day
 
-- [ ] 🤖 An "Ask your AI" button on an exercise, a day and the program that
+- [x] 🤖 An "Ask your AI" button on an exercise, a day and the program that
       opens the lifter's connected AI with a prompt already typed, naming
       what to change and its scope: the date, `program_id`, `day_key`, the
       exercise id, and which tool fits. The lifter adds their own words
@@ -120,10 +120,13 @@ with the rest of the program unchanged.**
       `propose_session_adjustment` for that day, with the lifter's words as
       its reason, never a program change. Read the sleep and HRV Topset
       has from Health first, when the lifter shares it.
-- [ ] 🤖 Show the adjusted day as dated in the app: the program's day, Home
-      and History mark it with the reason ("Zero sleep, lighter day"), a
-      moved day shows on its new date, and the AI can read it back from
-      `get_sessions` too. `get_program` already lists them under `adjusted`.
+- [x] 🤖 The program's week and Day screen show this week's changes: rest
+      and moved days, swapped, lighter and skipped exercises, who made each
+      change and its reason, with Undo on the day.
+- [ ] 🤖 Show the adjusted day as dated on Home and History too, with the
+      reason ("Zero sleep, lighter day"), a moved day on its new date, and
+      the AI can read it back from `get_sessions` too. `get_program` already
+      lists them under `adjusted`.
 - [x] 🤖 A sweep case and an end-to-end test: an adjustment for today,
       accepted, changes today's session and leaves next week's targets
       alone.

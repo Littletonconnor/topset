@@ -33,6 +33,15 @@ extension ProgramBook {
         return SessionPlan(day: day, changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
     }
 
+    /// The change-log line that added an override, for undoing it from the day.
+    public func entry(adding override: SessionOverride) -> ChangeEntry? {
+        let overrideID: String? = override.id
+        let descriptor = FetchDescriptor<ChangeEntry>(
+            predicate: #Predicate { $0.overrideID == overrideID },
+            sortBy: [SortDescriptor(\.at, order: .reverse)])
+        return (try? context.fetch(descriptor))?.first { $0.isUndoable }
+    }
+
     /// "Skipped Lateral Raise", "Back Squat: 2 sets fewer", joined.
     public static func summary(of changes: [AdjustOp], in day: ProgramDay) -> String {
         let names = Dictionary(day.prescriptions.map { ($0.slotKey, Catalog.name($0.exerciseID)) }) { first, _ in first

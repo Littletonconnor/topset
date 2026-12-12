@@ -11,9 +11,9 @@ extension AskAIScreen {
     /// Ask in list it ends with that list's label.
     func titleHeader(_ choice: AskAIChoice, label: LocalizedStringKey? = nil) -> some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Text(choice.selected == nil ? "Connect your AI first" : "Have your AI build it")
+            Text(verbatim: choice.selected == nil ? String(localized: "Connect your AI first") : topic.title)
                 .font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-            Text(verbatim: Self.intro(choice))
+            Text(verbatim: Self.intro(choice, topic: topic))
                 .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
                 .padding(.bottom, Space.s2)
             if let label { SectionLabel(label) }
@@ -28,9 +28,7 @@ extension AskAIScreen {
                 2, String(localized: "It reads your history"),
                 String(localized: "Through its Topset connection \(client.name) sees your workouts, bests and RPE.")
                     + " " + String(localized: "Nothing else."))
-            step(
-                3, String(localized: "A draft shows up here"),
-                String(localized: "Review the whole plan, edit anything, then accept. Until then nothing changes."))
+            step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             if choice.entries.count <= 1 { titleHeader(choice) }
         }
@@ -42,11 +40,9 @@ extension AskAIScreen {
                 1, String(localized: "Connect your AI"),
                 String(localized: "Claude, ChatGPT, Gemini or any app that supports MCP. It takes about a minute."))
             step(
-                2, String(localized: "Ask it for a program"),
+                2, topic.askStep,
                 String(localized: "It reads your past workouts, bests and RPE through Topset."))
-            step(
-                3, String(localized: "A draft shows up here"),
-                String(localized: "Review the whole plan, edit anything, then accept. Until then nothing changes."))
+            step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             titleHeader(choice)
         }
@@ -78,8 +74,12 @@ extension AskAIScreen {
         }
     }
 
-    static func intro(_ choice: AskAIChoice) -> String {
+    static func intro(_ choice: AskAIChoice, topic: AskTopic = .newProgram) -> String {
         let lead = String(localized: "There's no chatbot in this app.")
+        if topic != .newProgram, let client = choice.selected {
+            let who = choice.entries.count == 1 ? client.name : String(localized: "the AI you already use")
+            return lead + " " + String(localized: "Tell \(who) what's going on, and it proposes the change here.")
+        }
         guard let client = choice.selected else {
             return lead + " "
                 + String(localized: "The AI you already use builds the program, once it can read your Topset history.")
@@ -98,15 +98,15 @@ extension AskAIScreen {
     static func firstStepDetail(_ client: AIClient) -> String {
         switch client.askStyle {
         case .prefilled:
-            String(localized: "\(client.name) opens with the prompt below typed in. Change anything, then send.")
+            String(localized: "\(client.name) opens with the prompt below typed in. Add your own words, then send.")
         case .copyAndOpen:
-            String(localized: "\(client.name) opens and the prompt is copied. Paste it, change anything, then send.")
+            String(localized: "\(client.name) opens and the prompt is copied. Paste it, add your own words, then send.")
         case .copyOnly:
-            String(localized: "Paste the prompt in \(client.name) on your computer. Change anything, then send.")
+            String(localized: "Paste the prompt in \(client.name) on your computer. Add your own words, then send.")
         }
     }
 
-    /// "Using my Topset history, build me an 8-week program for muscle, 4 days a week…"
+    /// What's typed into the chat for this topic.
     var prompt: String {
         let goal =
             switch athlete?.goal ?? .general {
@@ -114,7 +114,6 @@ extension AskAIScreen {
             case .muscle: "muscle"
             case .general: "general fitness"
             }
-        return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, about an hour each. "
-            + "Keep the lifts I'm progressing on."
+        return topic.prompt(goal: goal)
     }
 }

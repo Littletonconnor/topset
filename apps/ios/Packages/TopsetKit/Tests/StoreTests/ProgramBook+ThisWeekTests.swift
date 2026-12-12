@@ -42,3 +42,16 @@ extension ProgramBookTests {
         #expect(book.changeThisWeek([.skipExercise(slotKey: "push-a.1")], day: day, in: program) == nil)
     }
 }
+
+extension ProgramBookTests {
+    @Test("a day finds the line that added its override, and loses it once undone")
+    func entryForOverride() throws {
+        let program = book.start(Self.plan, startOn: Self.thisMonday)
+        let day = try #require(program.current?.plan.days.first)
+        let override = try #require(book.changeThisWeek([.skipDay], day: day, in: program))
+        let entry = try #require(book.entry(adding: override))
+        #expect(entry.action == .overrideAdded)
+        book.undo(entry)
+        #expect(book.entry(adding: override) == nil)
+    }
+}

@@ -63,7 +63,9 @@ extension ProgramScreen {
                         day: day,
                         date: day.weekday.map { calendar.date(week: week, weekday: $0) },
                         done: isDone(day, calendar: calendar, done: done),
-                        deload: deload
+                        thisWeek: DayWeek(
+                            day: day, deload: deload,
+                            changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
                     ) { openDay = day }
                 }
             }
@@ -99,14 +101,6 @@ extension ProgramScreen {
     }
 
     func dayScreen(_ day: ProgramDay) -> some View {
-        let deload = program.current.flatMap { PlanWeek.deload(in: $0.plan, week: week) }
-        let weekday = day.weekday.map { "\($0.name) · " } ?? ""
-        return DayScreen(
-            day: day,
-            eyebrow: "\(weekday)Week \(week)\(deload == nil ? "" : " · deload")",
-            deload: deload,
-            onStart: isActive ? { onRoute(.startDay(day)) } : nil,
-            onExercise: { onRoute(.exercise(id: $0)) }
-        )
+        DayScreen(program: program, day: day, week: week, onRoute: onRoute)
     }
 }
