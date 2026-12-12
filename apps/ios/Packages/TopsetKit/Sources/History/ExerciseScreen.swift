@@ -70,9 +70,11 @@ public struct ExerciseScreen: View {
             maxes = loaded.repMaxes()
             history = loaded
         }
-        .onChange(of: period) {
+        .task(id: period) {
+            // Cancelled when the period changes again, so a slow window never lands late.
             guard let history else { return }
-            Task { figures = await ExerciseHistory.figures(history, since: period.start()) }
+            let fresh = await ExerciseHistory.figures(history, since: period.start())
+            if !Task.isCancelled { figures = fresh }
         }
     }
 
