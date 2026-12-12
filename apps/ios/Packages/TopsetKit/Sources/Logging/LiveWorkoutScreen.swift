@@ -73,10 +73,12 @@ struct LiveWorkoutScreen: View {
             entry: entry,
             current: progress.current,
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
-            onCheck: { toggle($0, via: .row) },
-            onEdit: { sheet = .edit($0, $1) },
-            onSetOptions: { sheet = .setOptions($0) },
-            onExerciseOptions: { sheet = .exerciseOptions(entry.exercise) }
+            actions: .init(
+                check: { toggle($0, via: .row) },
+                edit: { sheet = .edit($0, $1) },
+                setOptions: { sheet = .setOptions($0) },
+                exerciseOptions: { sheet = .exerciseOptions(entry.exercise) }
+            )
         )
     }
 

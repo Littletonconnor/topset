@@ -14,6 +14,8 @@ struct SetRow: View {
     let set: WorkoutSet
     let label: String
     let state: Phase
+    /// "230 × 6": this set last time, shown faint under the numbers.
+    let previous: String?
     let onCheck: () -> Void
     /// Opens the keypad on the weight or the reps, whichever was tapped.
     let onEdit: (SetEntry.Field) -> Void
@@ -42,10 +44,15 @@ struct SetRow: View {
                 .font(.topsetLabel)
                 .foregroundStyle(state == .current ? Palette.accentText : Palette.ink2)
                 .frame(width: 30, alignment: .leading)
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(verbatim: set.loadLb.map(poundsText) ?? "–").numberStyle(.md).fontDesign(.rounded)
-                if set.loadLb != nil {
-                    Text(verbatim: "lb").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(verbatim: set.loadLb.map(poundsText) ?? "–").numberStyle(.md).fontDesign(.rounded)
+                    if set.loadLb != nil {
+                        Text(verbatim: "lb").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
+                    }
+                }
+                if let previous {
+                    Text(verbatim: "Last \(previous)").font(.topsetMicro).foregroundStyle(Palette.ink3)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
