@@ -50,7 +50,7 @@ The API serves `GET /healthz`, which returns 200 only when the process is up and
 
 The service is described in `.railway/railway.ts`, Railway's infrastructure file, which is generally available for TypeScript [[4]](#sources). It names the service, its build and start commands, the health route, the region and the environment variable names. `railway config plan` shows the difference between the file and the live project, and `railway config apply` makes them match, refusing a plan that is out of date [[9]](#sources); Railway's GitHub action runs `plan` on pull requests that touch `.railway/` and `apply` when they merge [[4]](#sources). The file does not trigger deploys; the GitHub connection in part 2 does [[4]](#sources).
 
-This adds a top-level folder, `.railway/`, and the `railway` package as a development dependency of the API, both decided here.
+This adds a top-level folder, `.railway/`, and the `railway` package as a development dependency of the repository root, where the file resolves its imports, both decided here.
 
 ### 4. Secrets in Railway, names in the repository
 

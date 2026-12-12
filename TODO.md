@@ -62,9 +62,9 @@ The API runs on Railway; the database stays on Supabase. See
 
 - [ ] 🙋 Create a Railway account and connect it to GitHub.
 - [ ] 🙋 Create a project from the `topset` repo.
-- [ ] 🤖 `.railway/railway.ts`: build and start commands, Node 24, the
+- [x] 🤖 `.railway/railway.ts`: build and start commands, Node 24, the
       `/healthz` route, the region; add `.railway/` to the placement check.
-- [ ] 🤖 `/healthz` checks the database; migrations run as the pre-deploy
+- [x] 🤖 `/healthz` checks the database; migrations run as the pre-deploy
       command.
 - [ ] 🤖 Environment variables from `.env.example`, set in Railway.
 - [ ] 🤖 Deploy on every merge to `main`, with Wait for CI on.
