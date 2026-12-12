@@ -10,53 +10,92 @@ import os
 public struct HistoryImporter {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "import")
     let context: ModelContext
+    /// Where the lifter's answers about names are kept (`ImportAnswers`).
+    let defaults: UserDefaults
 
-    public init(context: ModelContext) {
+    public init(context: ModelContext, defaults: UserDefaults = .standard) {
         self.context = context
+        self.defaults = defaults
     }
 
     /// What an import would bring in, shown before the lifter confirms.
     public struct Preview: Sendable, Equatable {
         public var summary: HistoryFile.Summary
-        /// Workouts already on the phone (same start time), left out.
+        /// Workouts already on the phone (same day, mostly the same sets), left out.
         public var duplicates: Int
-        /// Names no catalog exercise matches; each becomes the lifter's own.
+        /// Distinct names that matched an exercise with no question.
+        public var matched: Int
+        /// Names that probably mean an exercise, with the best guess, for the
+        /// lifter to confirm or change. Imported with the guess if left alone.
+        public var checks: [NameCheck]
+        /// Names nothing is close to; each becomes the lifter's own exercise.
         public var newExercises: [String]
+        /// The e1RM each main lift starts from, and the set behind it.
+        public var starting: [StartingNumber]
     }
 
-    public func preview(_ file: HistoryFile) -> Preview {
-        let fresh = file.workouts.filter { !existingStarts.contains(Self.minute($0.startedAt)) }
-        let match = ExerciseMatch(knownExercises)
-        let names = fresh.flatMap(\.exercises).filter { resolve($0, using: match) == nil }.map(\.name)
-        let kept = HistoryFile(
-            source: file.source, workouts: fresh, skippedRows: file.skippedRows, needsUnit: file.needsUnit)
+    /// An imported name to confirm: "DB Incline Press" → Incline Dumbbell Press?
+    public struct NameCheck: Sendable, Hashable, Identifiable {
+        public var name: String
+        /// Sets the file logs under this name, so the lifter sees what's at stake.
+        public var sets: Int
+        public var guess: CatalogExercise?
+        public var id: String { name }
+    }
+
+    public func preview(_ file: HistoryFile, resolutions: [String: String] = [:]) -> Preview {
+        let plan = makePlan(file, resolutions: resolutions)
+        let kept = file.keeping(plan.fresh)
+        var checks: [String: NameCheck] = [:]
+        var new: Set<String> = []
+        var matched: Set<String> = []
+        for item in plan.fresh.flatMap(\.exercises) {
+            switch plan.names[ExerciseMatch.normalized(item.name)] {
+            case .check(let guess):
+                checks[item.name, default: NameCheck(name: item.name, sets: 0, guess: guess)].sets += item.sets.count
+            case .own: new.insert(item.name)
+            case .exercise, nil: matched.insert(item.name)
+            }
+        }
         return Preview(
             summary: kept.summary(),
-            duplicates: file.workouts.count - fresh.count,
-            newExercises: Array(Set(names)).sorted()
+            duplicates: plan.duplicates,
+            matched: matched.count,
+            checks: checks.values.sorted { $0.sets > $1.sets || ($0.sets == $1.sets && $0.name < $1.name) },
+            newExercises: new.sorted(),
+            starting: startingNumbers(plan)
         )
     }
 
     /// Adds the file's workouts, skipping ones already here, and queues each
-    /// for sync. Returns the batch, or nil when every workout was a duplicate.
+    /// for sync. `resolutions` are the lifter's answers on Check names, by the
+    /// file's name: an exercise id, or `ImportAnswers.ownExercise`; they are
+    /// saved for the next file from the same app. Returns the batch, or nil
+    /// when every workout was a duplicate.
     @discardableResult
-    public func apply(_ file: HistoryFile, fileName: String, at date: Date = .now) -> ImportBatch? {
-        let starts = existingStarts
-        let fresh = file.workouts.filter { !starts.contains(Self.minute($0.startedAt)) }
-        guard !fresh.isEmpty else { return nil }
-        let kept = HistoryFile(
-            source: file.source, workouts: fresh, skippedRows: file.skippedRows, needsUnit: file.needsUnit)
-        let batch = ImportBatch(source: file.source, fileName: fileName, summary: kept.summary(), at: date)
+    public func apply(
+        _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
+    ) -> ImportBatch? {
+        ImportAnswers(source: file.source, defaults: defaults).save(resolutions)
+        var plan = makePlan(file, resolutions: resolutions)
+        guard !plan.fresh.isEmpty else { return nil }
+        let summary = file.keeping(plan.fresh).summary()
+        let batch = ImportBatch(source: file.source, fileName: fileName, summary: summary, at: date)
         context.insert(batch)
-        var match = ExerciseMatch(knownExercises)
         var touched: Set<String> = []
-        for imported in fresh {
-            let workout = insert(imported, batch: batch.id, match: &match, at: date)
+        for imported in plan.fresh {
+            let workout = insert(imported, batch: batch.id, plan: &plan, at: date)
             touched.formUnion(workout.exercises.map(\.exerciseID))
             Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: date)
         }
         WorkoutLog(context: context).rebuildStats(for: touched)
         save()
+        Diagnostics.note(
+            "history imported", area: "import",
+            [
+                "source": .name(file.source.rawValue), "workouts": .int(plan.fresh.count),
+                "duplicates": .int(plan.duplicates),
+            ])
         return batch
     }
 
@@ -79,12 +118,6 @@ public struct HistoryImporter {
     /// Imports, newest first: what Settings › Import history lists.
     public static var history: FetchDescriptor<ImportBatch> {
         FetchDescriptor(sortBy: [SortDescriptor(\.importedAt, order: .reverse)])
-    }
-
-    /// Start times of the workouts already on the phone, to the minute.
-    private var existingStarts: Set<Date> {
-        let workouts = (try? context.fetch(FetchDescriptor<Workout>())) ?? []
-        return Set(workouts.map { Self.minute($0.startedAt) })
     }
 
     /// The catalog and the lifter's own exercises in this database. Read from

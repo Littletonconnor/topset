@@ -24,13 +24,16 @@ the file can answer ([RFC 0017](rfc/0017-history-import.md)). **Done when a
 MacroFactor export shared from the Files app opens Topset's import and lands
 with its starting numbers.**
 
-- [ ] 🤖 Topset opens CSV files from the share sheet, from anywhere in the app.
-- [ ] 🤖 MacroFactor and Fitbod readers, with fixtures for every source.
-- [ ] 🤖 Unit read from kilogram-only loads or the lifter's own history.
-- [ ] 🤖 Exercise names matched in three bands, answers saved per app.
-- [ ] 🤖 Duplicates by date and sets, across apps.
-- [ ] 🤖 Preview with starting e1RMs, Check names, Done; written off the main
-      thread.
+- [x] 🤖 Topset opens CSV files from the share sheet, from anywhere in the app.
+- [x] 🤖 MacroFactor and Fitbod readers, with fixtures for every source.
+- [x] 🤖 Unit read from kilogram-only loads or the lifter's own history.
+- [x] 🤖 Exercise names matched in three bands, answers saved per app.
+- [x] 🤖 Duplicates by date and sets, across apps.
+- [x] 🤖 Preview with starting e1RMs, Check names, Done.
+- [ ] 🤖 Write the import on a background model actor, with a perf budget.
+- [ ] 🤖 Per-app name mapping tables in `packages/catalog`, with each app's most
+      logged names as fixtures.
+- [ ] 🤖 Undo also removes exercises only that import created.
 - [ ] 🙋 Share a real MacroFactor export from your phone to check the reader.
 
 ## Progress reports

@@ -10,6 +10,8 @@ extension HistoryFile {
         let unit: Unit
         let dates: DateReader
         private(set) var skipped = 0
+        /// The raw loads, for telling kilograms from pounds when the header doesn't say.
+        private(set) var loads = LoadEvidence()
         private var order: [String] = []
         private var byKey: [String: Workout] = [:]
 
@@ -20,14 +22,15 @@ extension HistoryFile {
         }
 
         mutating func add(_ row: [String]) {
-            guard let started = columns.value(columns.date, in: row).flatMap(dates.date),
+            guard let started = columns.value(columns.date, in: row).flatMap(startDate),
                 let name = columns.value(columns.exercise, in: row),
                 let set = loggedSet(row)
             else {
                 skipped += 1
                 return
             }
-            let title = columns.value(columns.workout, in: row) ?? "Workout"
+            let written = columns.value(columns.workout, in: row) ?? "Workout"
+            let title = columns.source == .macroFactor ? Self.dayName(written) : written
             let key = "\(started.timeIntervalSince1970)|\(title)"
             var workout = byKey[key] ?? newWorkout(title, startedAt: started, row: row)
             if byKey[key] == nil { order.append(key) }
@@ -38,6 +41,13 @@ extension HistoryFile {
                 workout.exercises.append(Exercise(name: name, exerciseID: exerciseID, sets: [set]))
             }
             byKey[key] = workout
+        }
+
+        /// A date with no time, as MacroFactor writes, is placed at noon so the
+        /// workout lands on its own day in every nearby time zone.
+        private func startDate(_ text: String) -> Date? {
+            guard let date = dates.date(text) else { return nil }
+            return text.contains(":") ? date : date.addingTimeInterval(12 * 3600)
         }
 
         func workouts() -> [Workout] {
@@ -57,20 +67,50 @@ extension HistoryFile {
         }
 
         /// A rep-based set, or nil for timed and distance rows and rows with no reps.
-        private func loggedSet(_ row: [String]) -> LoggedSet? {
+        private mutating func loggedSet(_ row: [String]) -> LoggedSet? {
             guard let count = columns.value(columns.reps, in: row).flatMap({ Double($0) }), count.isFinite, count >= 1
             else { return nil }
             let reps = Int(count.rounded())
             let kind = columns.value(columns.kind, in: row)?.lowercased() ?? ""
-            let load = columns.value(columns.weight, in: row).flatMap { Double($0) }.flatMap {
+            let raw = columns.value(columns.weight, in: row).flatMap { Double($0) }.flatMap {
                 $0 > 0 && $0.isFinite ? $0 : nil
             }
-            return LoggedSet(
-                isWarmup: ["w", "warmup", "warm-up", "warm_up"].contains(kind),
-                loadLb: load.map(unit.pounds),
-                reps: min(reps, 100),
-                rpe: columns.value(columns.rpe, in: row).flatMap { Double($0) }.flatMap(Self.rpe)
-            )
+            if let raw { loads.add(raw) }
+            let base = columns.value(columns.baseWeight, in: row).flatMap { Double($0) }.flatMap {
+                $0 > 0 && $0.isFinite ? $0 : nil
+            }
+            let pounds = Self.total(raw.map(unit.pounds), base.map((columns.baseUnit ?? unit).pounds))
+            var rpe = columns.value(columns.rpe, in: row).flatMap { Double($0) }.flatMap(Self.rpe)
+            if rpe == nil { rpe = columns.value(columns.rir, in: row).flatMap { Double($0) }.flatMap(Self.rpeFromRIR) }
+            if rpe == nil, kind.contains("failure") { rpe = 10 }
+            return LoggedSet(isWarmup: Self.warmups.contains(kind), loadLb: pounds, reps: min(reps, 100), rpe: rpe)
+        }
+
+        /// MacroFactor names a workout "Program (Day)"; the day is the name
+        /// the lifter knows it by: "Push/Pull/Legs (Push)" → "Push".
+        static func dayName(_ title: String) -> String {
+            guard let open = title.lastIndex(of: "("), let close = title.lastIndex(of: ")"), open < close else {
+                return title
+            }
+            let day = title[title.index(after: open)..<close].trimmingCharacters(in: .whitespaces)
+            return day.isEmpty ? title : day
+        }
+
+        /// How each app marks a warm-up: Strong's "W", Hevy's "warmup",
+        /// MacroFactor's "Warm-Up Set", Fitbod's isWarmup "true".
+        static let warmups: Set<String> = ["w", "warmup", "warm-up", "warm_up", "warm-up set", "warmup set", "true"]
+
+        /// The plates plus a machine's own weight, to 0.1 lb.
+        static func total(_ load: Double?, _ base: Double?) -> Double? {
+            guard load != nil || base != nil else { return nil }
+            return (((load ?? 0) + (base ?? 0)) * 10).rounded() / 10
+        }
+
+        /// RPE from reps in reserve: 10 − RIR, whole. Four or more reps left is
+        /// RPE 6, the bottom of the scale, which already means "4 or more".
+        static func rpeFromRIR(_ rir: Double) -> Double? {
+            guard rir.isFinite, rir >= 0 else { return nil }
+            return rir >= 4 ? 6 : RPE.whole(10 - rir)
         }
 
         /// True RPE as Topset stores it: a whole number from 6 to 10.

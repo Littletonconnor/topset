@@ -47,4 +47,27 @@ struct ExerciseMatchTests {
         #expect(ExerciseMatch.split("Bench Press (Barbell)") == ("bench press", "barbell"))
         #expect(ExerciseMatch.split("Pull-Up") == ("pull up", nil))
     }
+
+    @Test("an exact name is Sure, a near name is Possible with its guess, nothing close is None")
+    func bands() {
+        #expect(Self.match.classify("Bench Press (Barbell)").band == .sure)
+        let near = Self.match.classify("Dumbell Lateral Raises")
+        #expect(near.band != .none)
+        #expect(near.exercise?.id == "dumbbell-lateral-raise")
+        #expect(Self.match.classify("Jefferson Curl").band == .none)
+    }
+
+    @Test("two candidates within 0.05 of each other are a toss-up for the lifter")
+    func tie() {
+        let curls = ExerciseMatch([
+            Self.exercise("seated-leg-curl", "Seated Leg Curl", equipment: ["machine"]),
+            Self.exercise("lying-leg-curl", "Lying Leg Curl", equipment: ["machine"]),
+        ])
+        #expect(curls.classify("Leg Curl").band == .possible)
+    }
+
+    @Test("candidates come best first")
+    func candidates() {
+        #expect(Self.match.candidates(for: "DB Bench").first?.id == "dumbbell-bench-press")
+    }
 }

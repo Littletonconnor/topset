@@ -1,8 +1,9 @@
 import Foundation
 
 extension HistoryFile {
-    /// Where each field sits in a file's rows, found from its header. Strong,
-    /// Hevy and plain CSV name the same things differently.
+    /// Where each field sits in a file's rows, found from its header.
+    /// MacroFactor, Strong, Hevy, Fitbod and plain CSV name the same things
+    /// differently.
     struct Columns: Sendable {
         let source: Source
         /// The weight column's unit, or nil when the header does not say.
@@ -15,11 +16,16 @@ extension HistoryFile {
         let exerciseID: Int?
         let kind: Int?
         let weight: Int?
+        /// MacroFactor logs a machine's or sled's own weight apart from the plates.
+        let baseWeight: Int?
+        let baseUnit: Unit?
         let reps: Int
         let rpe: Int?
+        /// Reps in reserve, MacroFactor's measure; RPE is 10 − RIR.
+        let rir: Int?
         let note: Int?
 
-        private static let pounds = ["weight_lbs", "load_lb", "weight_lb"]
+        private static let pounds = ["weight_lbs", "load_lb", "weight_lb", "weight_pounds"]
         private static let kilograms = ["weight_kg"]
 
         init?(header: [String]) {
@@ -36,24 +42,46 @@ extension HistoryFile {
             self.reps = reps
             source = Self.source(of: names)
             end = find(["end_time", "ended_at"])
-            duration = find(["duration"])
+            // MacroFactor's "Duration" is a timed set's; "Workout Duration" is the workout's.
+            duration = find(["workout duration"]) ?? find(["duration"])
             workout = find(["workout name", "title", "workout"])
             exerciseID = find(["exercise_id"])
-            kind = find(["set order", "set_type", "type"])
+            kind = find(["set order", "set_type", "set type", "iswarmup", "type"])
             rpe = find(["rpe"])
+            rir = find(["rir"])
             note = find(["workout notes", "description", "note"])
             (weight, unit) = Self.weight(in: names)
+            (baseWeight, baseUnit) = Self.base(in: names)
         }
 
-        /// "Weight (lbs)" → "weight_lbs", so bracketed units read like Hevy's.
+        /// "Weight (lbs)" and Fitbod's "Weight(kg)" → "weight_lbs", "weight_kg",
+        /// so bracketed units read like Hevy's. Quotes and a byte-order mark
+        /// left around a name are dropped.
         static func name(_ text: String) -> String {
-            text.trimmingCharacters(in: .whitespaces).lowercased().replacing(" (", with: "_").replacing(")", with: "")
+            text.trimmingCharacters(in: Self.junk).lowercased().replacing(" (", with: "_").replacing("(", with: "_")
+                .replacing(")", with: "")
         }
+
+        private static let junk = CharacterSet.whitespaces.union(CharacterSet(charactersIn: "\"\u{FEFF}"))
 
         private static func source(of names: [String]) -> Source {
+            if names.contains("set type"), names.contains("rir") { return .macroFactor }
+            if names.contains(where: { $0.hasPrefix("exercise base weight") }) { return .macroFactor }
             if names.contains("set order"), names.contains("workout name") { return .strong }
             if names.contains("exercise_title") { return .hevy }
+            if names.contains("iswarmup") || names.contains("multiplier") { return .fitbod }
             return .csv
+        }
+
+        /// MacroFactor's "Exercise Base Weight (kg)", in its own unit.
+        private static func base(in names: [String]) -> (Int?, Unit?) {
+            guard let index = names.firstIndex(where: { $0.hasPrefix("exercise base weight") }) else {
+                return (nil, nil)
+            }
+            let name = names[index]
+            if name.hasSuffix("_kg") { return (index, .kilograms) }
+            if name.hasSuffix("_lb") || name.hasSuffix("_lbs") { return (index, .pounds) }
+            return (index, nil)
         }
 
         private static func weight(in names: [String]) -> (Int?, Unit?) {
