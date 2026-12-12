@@ -40,7 +40,7 @@ extension HistoryImporter {
     {
         if let found = resolve(item, using: match) { return found }
         let made = ExerciseBook(context: context).create(Self.draft(for: item.name), at: date)
-        match = ExerciseMatch(Catalog.all + Catalog.customExercises)
+        match = ExerciseMatch(knownExercises)
         return made
     }
 
