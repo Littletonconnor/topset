@@ -56,10 +56,16 @@ public enum ExerciseMovement: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    /// The design system's drawing for one of the lifter's exercises, from its icon family.
+    /// The design system's drawing for an exercise without one of its own,
+    /// such as one the lifter made, from its icon family.
     public static func drawing(forIcon icon: String?) -> String {
-        allCases.first { $0.pattern.icon == icon }?.pattern.drawing ?? "other"
+        allCases.first { $0.pattern.icon == icon }?.pattern.drawing ?? icon.flatMap { otherFamilies[$0] } ?? "other"
     }
+
+    /// Catalog icon families no movement here uses, with the drawing that stands for them.
+    private static let otherFamilies = [
+        "dip": "dip", "carry": "farmer-carry", "abduction": "hip-abduction", "cardio": "treadmill",
+    ]
 
     public var mechanic: Mechanic {
         switch self {
