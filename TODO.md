@@ -17,6 +17,56 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
+## Fast builds
+
+Agents wait on CI after every push, so its time is the loop's time. Measured
+on 11 and 12 Dec: the iOS check took 11 to 15 minutes (tests 5 to 8.5, of
+which the tests themselves ran in about a second; app build 1.5 to 2;
+screenshots 3 to 4, almost all of it a second cold simulator boot). Linux CI
+took 2 to 3.5 minutes and the Claude review about 1. The TestFlight archive
+takes 6 minutes after CI and the review pass, then Apple's processing 2 to 3
+more, which no setting changes and which blocks nothing. **Done when an iOS
+pull request's checks finish in under 5 minutes from a cold cache and under 3
+when only a feature target changed, and Linux CI in under 2.**
+
+### iOS check: first pass
+
+- [x] 🤖 Boot the simulator in the background while the tests compile, so
+      it boots once, and run the tests on it rather than on cloned
+      simulators.
+- [x] 🤖 Name the TopsetKit test scheme instead of asking
+      `xcodebuild -list`, which resolved packages for half a minute.
+- [x] 🤖 Build the app with the same settings as the tests, so it reuses the
+      compiled TopsetKit modules instead of compiling them again.
+- [x] 🤖 Xcode's compilation cache on, kept between runs with
+      `actions/cache`; index store off for command-line builds.
+- [x] 🤖 A change to Markdown files alone skips the iOS workflow.
+- [ ] 🤖 Record the cold and warm timings here from this change's own runs.
+
+### iOS check: next
+
+- [ ] 🤖 Print `-showBuildTimingSummary` and the slowest function bodies
+      (`-warn-long-function-bodies=100`) in CI, then fix the slowest
+      type-checking hot spots it names.
+- [ ] 🤖 Test only what a change can affect: from the target graph in
+      `Package.swift`, pass `-only-testing` for the changed targets and those
+      that import them; main still runs every test.
+- [ ] 🤖 Give the TestFlight archive the compilation cache too, under its own
+      Release key.
+- [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
+      cores, $0.102 a minute; standard macOS runners are free on a public
+      repository). An agent measures one run on a branch first, so the
+      choice is minutes saved against dollars a month.
+
+### Linux CI: next
+
+- [ ] 🤖 Cache the `swift` Docker image and `scripts/linux.sh`'s build
+      folder: the `@topset/ios` verify step takes about 70 seconds, 20 of
+      them pulling the image.
+- [ ] 🤖 Run the Linux Swift step as a job beside the TypeScript packages
+      instead of after them, keeping one package at a time only where a
+      speed budget test needs it.
+
 ## Milestone 2: API and MCP server
 
 No app yet. **Done when Claude, connected to `mcp.gettopset.app`, writes a
