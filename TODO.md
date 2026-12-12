@@ -416,6 +416,20 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 - [ ] 🤖 Public sign-up.
 - [ ] 🙋 Decide on billing.
 
+### Feedback from lifters
+
+Once other people use the app, they send feedback from it in a few taps, and
+Connor's own AI reads it alongside everything else. Works offline like every
+other write.
+
+- [ ] 🤖 "Send feedback" in Settings: a text box plus the app version,
+      device and current screen, written locally and sent through the outbox.
+- [ ] 🤖 A `feedback` table in Supabase, one row per message, readable only
+      by the developer, never by other lifters.
+- [ ] 🤖 A developer-only MCP tool or resource that lists new feedback, so
+      Connor's AI can pull it in, sort it and turn it into TODO items.
+- [ ] 🙋 Decide whether lifters see a reply or a "thanks, read" state.
+
 ---
 
 ## Done

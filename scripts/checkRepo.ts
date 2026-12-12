@@ -16,6 +16,7 @@ import {
 } from "./src/layers.ts";
 import { checkPlacement } from "./src/placement.ts";
 import { BUDGETS_FILE, checkBudgetTests, checkBudgetsTighten, parseBudgets, parseRetired } from "./src/perfBudgets.ts";
+import { checkNoOwnModel } from "./src/noOwnModel.ts";
 import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
 import { checkSharedFixtures } from "./src/sharedFixtures.ts";
@@ -70,6 +71,7 @@ process.exitCode = report("check:repo", [
   ...checkSharedFixtures(repo.files, repo.read),
   ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),
+  ...checkNoOwnModel(repo.files, repo.read),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkBudgetsTighten(mainBudgets, budgets, parseRetired(repo.read(BUDGETS_FILE))),

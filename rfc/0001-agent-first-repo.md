@@ -82,9 +82,15 @@ Some rules are judgment calls no tool can check, and those go in short `AGENTS.m
 
 Design: [RFC 0007: Prose](0007-prose.md).
 
-### Two cross-cutting rules
+### Cross-cutting rules
 
-Two decisions cut across every layer and get their own RFCs. [RFC 0008: Instant](0008-instant.md) makes "every tap feels immediate" a property of the structure and a set of budgets that fail the build. [RFC 0009: Monorepo and codegen](0009-monorepo-and-codegen.md) keeps the two languages in one repository and generates every type that would otherwise be copied by hand from one to the other.
+Three product rules bound every change, whichever layer enforces them.
+
+**Topset works without AI.** Topset's value to a lifter does not depend on connecting an AI. Every screen, state and feature is complete for a lifter who never connects one: progression falls back to rule-based double progression, the server computes every number, and Home, History and Programs show their full content without AI input. A connected AI reads the record, proposes changes the lifter accepts, and writes notes, reports and insights; each of these is added to a screen that already stands on its own, and an AI section with nothing to show takes no space. The no-AI state of each screen is designed and tested first, and the AI state is tested as an addition to it.
+
+**Topset has no AI costs of its own.** Topset never runs, hosts or calls a language model. The judgment comes from the AI the lifter already uses, which reaches Topset over MCP and is paid for by the lifter's own subscription. This keeps the cost of serving a lifter independent of how much AI they use, and keeps their data in tools they chose. `pnpm check:repo` enforces it: no package may depend on a model provider's SDK, and no source file may call a model provider's API or import Apple's on-device model framework.
+
+Two further decisions cut across every layer and get their own RFCs. [RFC 0008: Instant](0008-instant.md) makes "every tap feels immediate" a property of the structure and a set of budgets that fail the build. [RFC 0009: Monorepo and codegen](0009-monorepo-and-codegen.md) keeps the two languages in one repository and generates every type that would otherwise be copied by hand from one to the other.
 
 ## Research
 
