@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-15",
+  "changes": [
+    { "op": "scale_load", "pct": -10 },
+    { "op": "change_sets", "delta": -1 }
+  ],
+  "reason": "Zero sleep, lighter day.",
+  "idempotency_key": "adj-light-2026-12-15"
+}

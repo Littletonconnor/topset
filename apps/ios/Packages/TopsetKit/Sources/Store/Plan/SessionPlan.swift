@@ -2,7 +2,8 @@ import Contracts
 import Foundation
 
 /// A planned day with that week's overrides applied: what a session starts
-/// from. Overrides apply in the order they were made; a skip removes the slot.
+/// from. Overrides apply in the order they were made; a skip removes the slot,
+/// and a rest day removes them all. A moved day keeps its slots.
 public struct SessionPlan: Hashable, Sendable {
     /// One exercise as the session will run it this week.
     public struct Slot: Hashable, Sendable {
@@ -31,9 +32,17 @@ public struct SessionPlan: Hashable, Sendable {
     }
 
     private static func apply(_ change: AdjustOp, to slots: inout [Slot]) {
-        if case .skipExercise(let slotKey) = change {
+        switch change {
+        case .skipExercise(let slotKey):
             slots.removeAll { $0.prescription.slotKey == slotKey }
             return
+        case .skipDay:
+            slots.removeAll()
+            return
+        case .moveDay:
+            return
+        default:
+            break
         }
         for index in slots.indices where change.slotKey.map({ $0 == slots[index].prescription.slotKey }) ?? true {
             apply(change, to: &slots[index])
@@ -51,7 +60,7 @@ public struct SessionPlan: Hashable, Sendable {
             slot.loadPct = 0
         case .swapExercise(_, let exerciseID):
             slot.prescription.exerciseID = exerciseID
-        case .skipExercise:
+        case .skipExercise, .skipDay, .moveDay:
             break
         }
     }

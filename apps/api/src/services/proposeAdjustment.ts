@@ -1,10 +1,11 @@
 // propose_session_adjustment: a one-off tweak to one planned session, today or
 // later. With auto-accept on for this connection it is accepted at once, and
 // the lifter gets a notice instead of a card.
+import type { DiffItem } from "@topset/schema/audit.ts";
 import { ProposeSessionAdjustmentOutput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProposeSessionAdjustmentInput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProgramDay } from "@topset/schema/program.ts";
-import { addDays, daysBetween } from "@topset/training/weeks.ts";
+import { addDays } from "@topset/training/weeks.ts";
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
 import { proposals } from "../db/proposals.ts";
@@ -13,10 +14,11 @@ import { SYSTEM_ACTOR } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { recordChange } from "./changes.ts";
 import { shortDate } from "./display.ts";
+import { dateProblem, dayFor } from "./adjustmentChecks.ts";
+import { dayDate } from "./programAdjustments.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { getActiveProgram } from "./programs.ts";
-import type { ActiveProgram } from "./programs.ts";
 import { appLink, insertProposal } from "./proposals.ts";
 import type { ProposalRow } from "./proposals.ts";
 import { overrideFromAdjustment } from "./sessionOverrides.ts";
@@ -25,16 +27,10 @@ import { adjustmentItems } from "./sessionAdjust.ts";
 import { getSetup } from "./setup.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
-import { currentWeek } from "./proposeChange.ts";
 
 type Input = z.infer<typeof ProposeSessionAdjustmentInput>;
 type Output = z.input<typeof ProposeSessionAdjustmentOutput>;
-
-const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
-const DAY_NAMES = { sun: "Sun", mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat" } as const;
-
-export const weekdayOf = (date: string): (typeof WEEKDAYS)[number] =>
-  WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()] ?? "mon";
+type DiffLine = Pick<z.infer<typeof DiffItem>, "kind" | "slot_key" | "from" | "to">;
 
 /** The instant a local date ends in a time zone: the next local midnight. */
 export function endOfLocalDay(date: string, tz: string): Date {
@@ -44,51 +40,20 @@ export function endOfLocalDay(date: string, tz: string): Date {
   return new Date(guess.getTime() + (utc.getTime() - local.getTime()));
 }
 
-function dayFor(found: ActiveProgram, input: Input): ProgramDay | Failure {
-  const days = found.version.days;
-  const day =
-    input.day_key === undefined
-      ? days.find((d) => d.weekday === weekdayOf(input.date))
-      : days.find((d) => d.day_key === input.day_key);
-  if (day !== undefined) {
-    return day;
-  }
-  const known = days.map((d) => `${d.day_key} (${d.weekday ?? "any day"})`).join(", ");
-  const what =
-    input.day_key === undefined ? `No day is planned on ${input.date}` : `No day ${input.day_key} in the program`;
-  return failure("invalid_input", { message: `${what}.`, fix: `Pass day_key, one of: ${known}.` });
-}
-
-function dateProblem(found: ActiveProgram | null, input: Input, today: string): Failure | null {
-  if (found === null) {
-    return failure("not_found", {
-      message: "There is no active program to adjust.",
-      fix: "Propose a program first, or use add_note.",
-    });
-  }
-  if (daysBetween(today, input.date) < 0) {
-    return failure("invalid_input", {
-      message: `${input.date} has passed.`,
-      fix: "Adjust today's session or a later one.",
-    });
-  }
-  const week = currentWeek(found, input.date);
-  if (week !== null && week > found.version.weeks) {
-    return failure("invalid_input", {
-      message: `${input.date} is after the program ends.`,
-      fix: "Pick a date inside the program.",
-    });
-  }
-  return null;
-}
-
-function titleFor(day: ProgramDay, date: string, items: { from: string | null; to: string | null }[]): string {
+/** "rest day", "185 lb → 165 lb", "3 changes". */
+function headOf(items: readonly DiffLine[]): string {
   const first = items[0];
-  const what =
-    items.length === 1 && first !== undefined
-      ? `${first.from ?? ""} → ${first.to ?? "skipped"}`
-      : `${items.length} changes`;
-  return `${day.name} on ${DAY_NAMES[weekdayOf(date)]} ${shortDate(date)}: ${what}`.slice(0, 80);
+  if (first?.kind === "skipped" && first.slot_key === null) {
+    return "rest day";
+  }
+  return first !== undefined && items.length === 1
+    ? `${first.from ?? ""} → ${first.to ?? "skipped"}`
+    : `${items.length} changes`;
+}
+
+function titleFor(day: ProgramDay, date: string, items: readonly DiffLine[]): string {
+  const what = headOf(items);
+  return `${day.name} on ${dayDate(date)}: ${what}`.slice(0, 80);
 }
 
 /** Auto-accept: Topset accepts the draft for the lifter, who can still undo it. */
@@ -133,7 +98,7 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
   if (isFailure(day)) {
     return day;
   }
-  const items = adjustmentItems(day, input.changes, setup.gym);
+  const items = adjustmentItems(day, input.changes, { gym: setup.gym, date: input.date });
   return isFailure(items) ? items : { found, context, day, items };
 }
 

@@ -100,25 +100,30 @@ with the rest of the program unchanged.**
   - Keep the encoded prompt under about 2,000 characters.
 - [ ] 🙋 Test each link on your iPhone with the app installed and signed in:
       does it open the app, and is the prompt there?
-- [ ] 🤖 One MCP prompt per scope ("Adjust today", "Change this exercise",
+- [x] 🤖 One MCP prompt per scope ("Adjust today", "Change this exercise",
       "Change my program") taking the same arguments, so the link and the
-      chat's own prompt menu say the same thing.
+      chat's own prompt menu say the same thing. They are `adjust_today`,
+      `change_exercise` and `change_program`, each with `note`, `date`,
+      `program_id`, `day_key` and `exercise_id`; the link's text should
+      come from `apps/api/src/mcp/editPrompts.ts`.
 
 ### Off days
 
-- [ ] 🤖 Let a session adjustment cover a whole day: a lighter day (every
-      load scaled, sets cut), a rest day (skip the session) and moving it to
-      another date. `AdjustOp` has scale, sets, load, swap and skip per
-      exercise today; check whether a new op beats one op per exercise.
-- [ ] 🤖 Tell the AI in `instructions.ts` and the tool's description that
+- [x] 🤖 Let a session adjustment cover a whole day: a lighter day is
+      `scale_load` and `change_sets` with no `slot_key`; a rest day is the
+      new `skip_day`, and `move_day` moves the session to a later date in
+      the same week. Rest and moved days change when the plan expects
+      sessions, so a rest day never counts as missed.
+- [x] 🤖 Tell the AI in `instructions.ts` and the tool's description that
       "I slept badly", "I'm sick" or "off day" means a dated
       `propose_session_adjustment` for that day, with the lifter's words as
       its reason, never a program change. Read the sleep and HRV Topset
       has from Health first, when the lifter shares it.
 - [ ] 🤖 Show the adjusted day as dated in the app: the program's day, Home
-      and History mark it with the reason ("Zero sleep, lighter day"), and
-      the AI can read it back from `get_program` and `get_sessions`.
-- [ ] 🤖 A sweep case and an end-to-end test: an adjustment for today,
+      and History mark it with the reason ("Zero sleep, lighter day"), a
+      moved day shows on its new date, and the AI can read it back from
+      `get_sessions` too. `get_program` already lists them under `adjusted`.
+- [x] 🤖 A sweep case and an end-to-end test: an adjustment for today,
       accepted, changes today's session and leaves next week's targets
       alone.
 
@@ -262,17 +267,6 @@ Prove sign-in works from real AI clients before building every tool.
 
 **Done when Connor logs a real workout on his phone and Claude sees it.**
 
-### Programs follow-ups
-
-- [x] 🤖 MCP tools and the `topset://exercises` resource name the lifter's
-      custom exercises; today an AI sees their ids. `search_exercises` and the
-      resource list them first; `get_program` and `get_sessions` name them.
-- [ ] 🤖 "Swap this week only" on the day editor. Overrides already carry
-      swaps; the screen offers sets, weight and skip. Waits for the workout
-      and program direction Connor picks.
-- [x] 🤖 A phone restoring from the server names the AI behind each version
-      it pulls (they show as "AI").
-
 ### Screen sweep
 
 After the redesign of every screen lands, so the baselines are the new
@@ -358,6 +352,16 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 ---
 
 ## Done
+
+### Programs follow-ups
+
+- [x] 🤖 MCP tools and the `topset://exercises` resource name the lifter's
+      custom exercises; today an AI sees their ids. `search_exercises` and the
+      resource list them first; `get_program` and `get_sessions` name them.
+- [x] 🤖 "Swap this week only" on the day editor's long-press sheet, beside
+      "Change this week only"; it writes a `swap_exercise` override.
+- [x] 🤖 A phone restoring from the server names the AI behind each version
+      it pulls (they show as "AI").
 
 ### TestFlight from pull requests
 

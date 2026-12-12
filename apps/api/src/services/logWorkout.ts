@@ -19,7 +19,7 @@ import type { LoggedSession } from "./history.ts";
 import { writeSession } from "./logSession.ts";
 import { blockOf } from "./periods.ts";
 import { getActiveProgram } from "./programs.ts";
-import { weekdayOf } from "./proposeAdjustment.ts";
+import { weekdayOf } from "./adjustmentChecks.ts";
 import { readContext } from "./readContext.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";

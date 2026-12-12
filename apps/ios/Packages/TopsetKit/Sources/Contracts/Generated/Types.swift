@@ -13395,14 +13395,89 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/SkipDayOp`.
+        package struct SkipDayOp: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SkipDayOp/op`.
+            @frozen package enum OpPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case skipDay = "skip_day"
+            }
+            /// - Remark: Generated from `#/components/schemas/SkipDayOp/op`.
+            package var op: Components.Schemas.SkipDayOp.OpPayload
+            /// Creates a new `SkipDayOp`.
+            ///
+            /// - Parameters:
+            ///   - op:
+            package init(op: Components.Schemas.SkipDayOp.OpPayload) {
+                self.op = op
+            }
+            package enum CodingKeys: String, CodingKey {
+                case op
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.op = try container.decode(
+                    Components.Schemas.SkipDayOp.OpPayload.self,
+                    forKey: .op
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "op"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MoveDayOp`.
+        package struct MoveDayOp: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MoveDayOp/op`.
+            @frozen package enum OpPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case moveDay = "move_day"
+            }
+            /// - Remark: Generated from `#/components/schemas/MoveDayOp/op`.
+            package var op: Components.Schemas.MoveDayOp.OpPayload
+            /// - Remark: Generated from `#/components/schemas/MoveDayOp/to`.
+            package var to: Swift.String
+            /// Creates a new `MoveDayOp`.
+            ///
+            /// - Parameters:
+            ///   - op:
+            ///   - to:
+            package init(
+                op: Components.Schemas.MoveDayOp.OpPayload,
+                to: Swift.String
+            ) {
+                self.op = op
+                self.to = to
+            }
+            package enum CodingKeys: String, CodingKey {
+                case op
+                case to
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.op = try container.decode(
+                    Components.Schemas.MoveDayOp.OpPayload.self,
+                    forKey: .op
+                )
+                self.to = try container.decode(
+                    Swift.String.self,
+                    forKey: .to
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "op",
+                    "to"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/AdjustOp`.
         @frozen package enum AdjustOp: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/AdjustOp/ChangeSetsOp`.
             case changeSets(Components.Schemas.ChangeSetsOp)
+            /// - Remark: Generated from `#/components/schemas/AdjustOp/MoveDayOp`.
+            case moveDay(Components.Schemas.MoveDayOp)
             /// - Remark: Generated from `#/components/schemas/AdjustOp/ScaleLoadOp`.
             case scaleLoad(Components.Schemas.ScaleLoadOp)
             /// - Remark: Generated from `#/components/schemas/AdjustOp/SetLoadOp`.
             case setLoad(Components.Schemas.SetLoadOp)
+            /// - Remark: Generated from `#/components/schemas/AdjustOp/SkipDayOp`.
+            case skipDay(Components.Schemas.SkipDayOp)
             /// - Remark: Generated from `#/components/schemas/AdjustOp/SkipExerciseOp`.
             case skipExercise(Components.Schemas.SkipExerciseOp)
             /// - Remark: Generated from `#/components/schemas/AdjustOp/AdjustSwapExerciseOp`.
@@ -13419,10 +13494,14 @@ extension Components {
                 switch discriminator {
                 case "change_sets":
                     self = .changeSets(try .init(from: decoder))
+                case "move_day":
+                    self = .moveDay(try .init(from: decoder))
                 case "scale_load":
                     self = .scaleLoad(try .init(from: decoder))
                 case "set_load":
                     self = .setLoad(try .init(from: decoder))
+                case "skip_day":
+                    self = .skipDay(try .init(from: decoder))
                 case "skip_exercise":
                     self = .skipExercise(try .init(from: decoder))
                 case "swap_exercise":
@@ -13439,9 +13518,13 @@ extension Components {
                 switch self {
                 case let .changeSets(value):
                     try value.encode(to: encoder)
+                case let .moveDay(value):
+                    try value.encode(to: encoder)
                 case let .scaleLoad(value):
                     try value.encode(to: encoder)
                 case let .setLoad(value):
+                    try value.encode(to: encoder)
+                case let .skipDay(value):
                     try value.encode(to: encoder)
                 case let .skipExercise(value):
                     try value.encode(to: encoder)

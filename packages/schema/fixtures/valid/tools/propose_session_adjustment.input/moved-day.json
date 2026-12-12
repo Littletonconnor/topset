@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-15",
+  "day_key": "lower-a",
+  "changes": [{ "op": "move_day", "to": "2026-12-17" }],
+  "reason": "Zero sleep. Lower A moves to Thursday.",
+  "idempotency_key": "adj-move-2026-12-15"
+}

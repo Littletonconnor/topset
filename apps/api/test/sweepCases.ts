@@ -72,10 +72,14 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
       ...once("propose_program_change"),
     }),
   },
+  // An off day: the whole session lighter, as "zero sleep, keep it light" asks.
   propose_session_adjustment: {
     arguments: () => ({
       date: "2026-12-15",
-      changes: [{ op: "scale_load", pct: -10 }],
+      changes: [
+        { op: "scale_load", pct: -10 },
+        { op: "change_sets", delta: -1 },
+      ],
       ...once("propose_session_adjustment"),
     }),
   },

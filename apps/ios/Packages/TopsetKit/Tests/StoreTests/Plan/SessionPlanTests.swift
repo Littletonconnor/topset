@@ -34,6 +34,14 @@ struct SessionPlanTests {
         #expect(plan.slots.first?.prescription.sets == 3)
     }
 
+    @Test("a rest day drops every slot, and a moved day keeps them")
+    func wholeDay() {
+        #expect(SessionPlan(day: Self.day, changes: [.skipDay]).slots.isEmpty)
+        let moved = SessionPlan(
+            day: Self.day, changes: [.moveDay(to: "2026-12-17"), .changeSets(slotKey: nil, delta: -1)])
+        #expect(moved.slots.map(\.prescription.sets) == [2, 1])
+    }
+
     @Test("sets never go below one, and scaling applies to every slot when none is named")
     func setsAndLoad() {
         let plan = SessionPlan(

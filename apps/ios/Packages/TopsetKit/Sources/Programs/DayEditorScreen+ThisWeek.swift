@@ -28,8 +28,25 @@ extension DayEditorScreen {
         return thisWeek.overrides(week: week, dayKey: dayKey).map { ProgramBook.summary(of: $0.changes, in: day) }
     }
 
+    /// A swap from the plan on, or in this week's session only.
+    func swap(_ request: SwapRequest, to exercise: CatalogExercise) {
+        if request.thisWeekOnly {
+            changeThisWeek([.swapExercise(slotKey: request.prescription.slotKey, exerciseID: exercise.id)])
+        } else {
+            draft.swap(request.prescription.slotKey, to: exercise)
+        }
+    }
+
     func changeThisWeek(_ changes: [AdjustOp]) {
         guard let thisWeek, let context = thisWeek.modelContext, let day = programDay else { return }
         withAnimation { _ = ProgramBook(context: context).changeThisWeek(changes, day: day, in: thisWeek) }
     }
+}
+
+/// The exercise a swap replaces, and whether it changes only this week's session.
+struct SwapRequest: Identifiable {
+    let prescription: Prescription
+    let thisWeekOnly: Bool
+
+    var id: String { "\(prescription.slotKey)/\(thisWeekOnly)" }
 }
