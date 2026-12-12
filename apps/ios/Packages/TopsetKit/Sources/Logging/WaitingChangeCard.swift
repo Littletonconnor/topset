@@ -6,15 +6,22 @@ import SwiftUI
 /// Your AI's change to today, waiting at the top of the workout: "ChatGPT
 /// changed today · Lighter day". Review opens it; once you accept, the sets
 /// you haven't logged change in place. Nothing shows without one.
-struct WaitingChangeCard: View {
+///
+/// Equatable on the day alone, so logging a set doesn't run its body: it runs
+/// when the day or the pending drafts change, never per set (RFC 0008).
+struct WaitingChangeCard: View, Equatable {
     /// The workout's date and program day.
     let localDate: String
     let dayKey: String?
     let onReview: (_ proposalID: String) -> Void
 
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.localDate == rhs.localDate && lhs.dayKey == rhs.dayKey
+    }
+
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    /// Worked out when the pending drafts, the day or an expiry change, never
-    /// per redraw: `adjusts` decodes each draft, and the workout redraws on every set.
+    /// Worked out when the pending drafts, the day or an expiry change:
+    /// `adjusts` decodes each draft.
     @State private var waiting: Proposal?
 
     var body: some View {

@@ -75,8 +75,10 @@ extension LiveWorkoutScreen {
 }
 
 extension LiveWorkoutScreen.Sheet {
-    /// A sheet that can change the program (Ask your AI, from now on,
-    /// Review): the plan is read again once it closes, never after a set.
+    /// The sheets that can change the program (`.link`: Ask your AI, Change
+    /// from now on, Review): the plan is read again once one closes, never
+    /// after a set. The plan reads only the workout's program, day and date,
+    /// which no other sheet changes; Swap from now on reloads it itself.
     var reachesProgram: Bool {
         if case .link = self { true } else { false }
     }
