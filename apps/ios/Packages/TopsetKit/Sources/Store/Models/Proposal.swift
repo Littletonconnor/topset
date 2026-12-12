@@ -64,6 +64,10 @@ public final class Proposal {
         }
     }
 
+    /// Changes whenever the stored draft does, so a view can tell a revised
+    /// draft from the one it already read without decoding it.
+    public var revision: Int { recordData.hashValue }
+
     /// Your note when you rejected it, kept in the record until it reaches the server.
     public var decisionNote: String? { record?.decisionNote }
 
