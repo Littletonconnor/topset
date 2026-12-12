@@ -61,12 +61,7 @@ struct ConnectionScreen: View {
     private var header: some View {
         Section {
             VStack(spacing: Space.s2) {
-                Image(systemName: "sparkles")
-                    .font(.topsetTitle2)
-                    .foregroundStyle(Palette.onAccent)
-                    .frame(width: 64, height: 64)
-                    .background(Palette.accent, in: .circle)
-                    .accessibilityHidden(true)
+                AIMark(client: connection.client.rawValue, size: 64)
                 Text(verbatim: connection.displayName).font(.topsetTitle2).foregroundStyle(Palette.ink)
                 Text(verbatim: Self.since(connection)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }

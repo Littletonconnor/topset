@@ -17,6 +17,111 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
+## Progress reports
+
+Your AI writes weekly check-ins and block reviews; Topset adds the figures
+and charts and draws them inside the chat. **Done when a check-in saved from
+Claude and one from ChatGPT both draw their charts in the chat and open in
+the app from their link.**
+
+- [x] 🤖 `series` option on `get_training_summary`.
+- [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
+- [x] 🤖 The `ui://topset/report` MCP App template
+      ([RFC 0013](rfc/0013-report-mcp-app.md)).
+- [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
+      result, and build `figures` in the shape of
+      `packages/report-app/src/figures.ts`.
+- [x] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
+      resource (ChatGPT needs it to list the app) and send an https link
+      that opens the app instead of `topset://`. Links are
+      `https://mcp.gettopset.app/open/<proposals|reports>/<id>`; the API
+      serves the `apple-app-site-association` file for them and a page with
+      an "Open in Topset" button, and the app reads them.
+- [ ] 🙋 Turn on Associated Domains for the App ID `app.topset.Topset`
+      (developer.apple.com › Identifiers), then tell a thread to add
+      `applinks:mcp.gettopset.app` to the app's entitlements and to
+      `testflight.sh`. Until then a link opens the page, whose button opens
+      the app.
+- [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
+      in the same sitting as the sign-in test.
+
+## Quick edits from a day
+
+Change a workout in a few seconds: yourself mid-workout, or by asking your
+AI from the day itself. "I got zero sleep, today is an off day" should become
+a dated change to today's session without Connor building it by hand. AI
+edits stay reviewed drafts (auto-accept only for session adjustments, when
+it is on). **Done when Connor taps Ask your AI on today's session, says he
+slept badly, and accepts Claude's lighter session for that date in the app,
+with the rest of the program unchanged.**
+
+### Plan
+
+- [ ] 🙋 Decide the three scopes an AI edit can have and how the app names
+      them: this exercise today, today's session, or the program from now on.
+      The first two are `propose_session_adjustment` (a dated
+      `SessionOverride`, no new version), the last `propose_program_change`.
+- [ ] 🤖 Where the entry points sit: the workout screen (being redesigned in
+      another thread), the long-press sheet on an exercise, a day in the
+      program, and the program itself. Add them to that thread's design, not
+      a separate screen.
+
+### Edit it yourself mid-workout
+
+- [ ] 🤖 From the exercise's long-press sheet during a workout: change
+      today's sets, load or reps, swap the exercise, or skip it, as a "This
+      week only" override that the running workout picks up at once.
+      Overrides already carry these; today they apply only when a session
+      starts.
+- [ ] 🤖 Offer "Keep for the program" after such an edit, which writes the
+      same change as a new program version instead.
+
+### Ask your AI from a day
+
+- [ ] 🤖 An "Ask your AI" button on an exercise, a day and the program that
+      opens the lifter's connected AI with a prompt already typed, naming
+      what to change and its scope: the date, `program_id`, `day_key`, the
+      exercise id, and which tool fits. The lifter adds their own words
+      ("zero sleep, keep it light") and sends; the prompt never sends by
+      itself.
+- [ ] 🤖 Links that pre-fill a prompt, checked 12 Dec 2026 (none is a
+      documented API; keep each behind one function so a change is one
+      edit, and re-test before shipping):
+  - ChatGPT: `https://chatgpt.com/?q=<prompt>` fills the composer when
+    signed in (signed out on the web it sent at once) and opened the
+    iPhone app.
+  - Claude: `https://claude.ai/new?q=<prompt>` fills the composer and never
+    sent by itself. `claude://claude.ai/new?q=` is documented for the
+    desktop app (cut at about 14,000 characters) and opened the iPhone
+    app in tests, but fails when the app is missing, so fall back to the
+    https link.
+  - Gemini: no prompt parameter; copy the prompt to the clipboard and open
+    `https://gemini.google.com/app`, saying "Paste to ask".
+  - Keep the encoded prompt under about 2,000 characters.
+- [ ] 🙋 Test each link on your iPhone with the app installed and signed in:
+      does it open the app, and is the prompt there?
+- [ ] 🤖 One MCP prompt per scope ("Adjust today", "Change this exercise",
+      "Change my program") taking the same arguments, so the link and the
+      chat's own prompt menu say the same thing.
+
+### Off days
+
+- [ ] 🤖 Let a session adjustment cover a whole day: a lighter day (every
+      load scaled, sets cut), a rest day (skip the session) and moving it to
+      another date. `AdjustOp` has scale, sets, load, swap and skip per
+      exercise today; check whether a new op beats one op per exercise.
+- [ ] 🤖 Tell the AI in `instructions.ts` and the tool's description that
+      "I slept badly", "I'm sick" or "off day" means a dated
+      `propose_session_adjustment` for that day, with the lifter's words as
+      its reason, never a program change. Read the sleep and HRV Topset
+      has from Health first, when the lifter shares it.
+- [ ] 🤖 Show the adjusted day as dated in the app: the program's day, Home
+      and History mark it with the reason ("Zero sleep, lighter day"), and
+      the AI can read it back from `get_program` and `get_sessions`.
+- [ ] 🤖 A sweep case and an end-to-end test: an adjustment for today,
+      accepted, changes today's session and leaves next week's targets
+      alone.
+
 ## Crash reports
 
 TestFlight builds send crashes, app hangs and out-of-memory kills to Sentry
@@ -140,29 +245,6 @@ Prove sign-in works from real AI clients before building every tool.
       check which tools it lists.
 - [ ] 🤖 If ChatGPT fails, switch to WorkOS AuthKit and write a new RFC that
       replaces part 5 of RFC 0010. Claude signed in with Supabase Auth.
-
-### Progress report tools
-
-- [x] 🤖 `series` option on `get_training_summary`.
-- [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
-- [x] 🤖 The `ui://topset/report` MCP App template
-      ([RFC 0013](rfc/0013-report-mcp-app.md)).
-- [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
-      result, and build `figures` in the shape of
-      `packages/report-app/src/figures.ts`.
-- [x] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
-      resource (ChatGPT needs it to list the app) and send an https link
-      that opens the app instead of `topset://`. Links are
-      `https://mcp.gettopset.app/open/<proposals|reports>/<id>`; the API
-      serves the `apple-app-site-association` file for them and a page with
-      an "Open in Topset" button, and the app reads them.
-- [ ] 🙋 Turn on Associated Domains for the App ID `app.topset.Topset`
-      (developer.apple.com › Identifiers), then tell a thread to add
-      `applinks:mcp.gettopset.app` to the app's entitlements and to
-      `testflight.sh`. Until then a link opens the page, whose button opens
-      the app.
-- [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
-      in the same sitting as the sign-in test.
 
 ### Production probe
 
