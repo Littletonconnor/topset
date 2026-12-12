@@ -55,10 +55,10 @@ struct LiveWorkoutScreen: View {
         ScrollViewReader { proxy in
             ScrollView {
                 list(progress)
-                .padding(.horizontal, Space.s4)
-                .padding(.top, Space.s2)
-                .padding(.bottom, Space.s8)
-                .animation(.snappy, value: open)
+                    .padding(.horizontal, Space.s4)
+                    .padding(.top, Space.s2)
+                    .padding(.bottom, Space.s8)
+                    .animation(.snappy, value: open)
             }
             .scrollIndicators(.hidden)
             .onChange(of: open) { _, id in
