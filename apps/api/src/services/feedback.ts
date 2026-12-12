@@ -32,6 +32,15 @@ type Output = z.input<typeof ListFeedbackOutput>;
  */
 export async function saveFeedback(deps: Deps, caller: Caller, spec: FeedbackSpec): Promise<Failure | null> {
   const now = deps.now();
+  // A resend of a stored message answers as the first send did, even at the day's limit.
+  const [stored] = await deps.db
+    .select({ id: feedback.id })
+    .from(feedback)
+    .where(and(eq(feedback.athleteId, caller.athleteId), eq(feedback.id, spec.id)))
+    .limit(1);
+  if (stored !== undefined) {
+    return null;
+  }
   const [today] = await deps.db
     .select({ n: count() })
     .from(feedback)

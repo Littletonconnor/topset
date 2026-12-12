@@ -22,6 +22,8 @@ const ana = seededAthleteId(2);
 const ben = seededAthleteId(3);
 /** Spends the day's limit, so the other tests never run into it, whatever their order. */
 const cal = seededAthleteId(4);
+/** Fills the day too, to resend the last message. */
+const dan = seededAthleteId(5);
 let serial = 0;
 
 beforeAll(async () => {
@@ -30,6 +32,7 @@ beforeAll(async () => {
   await seedWeek3(database.deps, { id: ana, name: "Ana" });
   await seedWeek3(database.deps, { id: ben, name: "Ben" });
   await seedWeek3(database.deps, { id: cal, name: "Cal" });
+  await seedWeek3(database.deps, { id: dan, name: "Dan" });
   served = await serveApp(database.deps, undefined, { developers: [connor] });
 });
 
@@ -100,6 +103,16 @@ describe("sending feedback", () => {
     );
     expect(statuses.at(-1)).toBe(429);
     expect(statuses.filter((status) => status === 204)).toHaveLength(FEEDBACK_PER_DAY);
+  });
+
+  it("answers a resend of the day's last stored message with 204, not 429", async () => {
+    const specs = Array.from({ length: FEEDBACK_PER_DAY }, (_, index) => message(`Dan ${index}`));
+    await specs.reduce<Promise<void>>(async (previous, spec) => {
+      await previous;
+      expect((await send(dan, spec)).status).toBe(204);
+    }, Promise.resolve());
+    expect((await send(dan, specs.at(-1) ?? message("unused"))).status).toBe(204);
+    expect((await send(dan, message("One too many"))).status).toBe(429);
   });
 });
 

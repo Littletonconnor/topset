@@ -135,11 +135,13 @@ custom_rules:
 
   no_spinners_in_features:
     name: "No spinners in features"
-    regex: "\\bProgressView\\b"
+    # ProgressView(timerInterval:) is a countdown the system animates, not a spinner:
+    # the Live Activity's rest bar and ring (Widgets/RestBar.swift) keep moving with the app closed.
+    regex: "\\bProgressView\\b(?!\\(\\s*timerInterval:)"
     match_kinds: [identifier]
     included:
       - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|Widgets)/"
-    message: "Features show no spinners: the screen updates from the local write. Export, first sync and connecting an AI are the exceptions, each named in this rule."
+    message: "Features show no spinners: the screen updates from the local write. Export, first sync and connecting an AI are the exceptions, each named in this rule; a system countdown (ProgressView(timerInterval:)) is not a spinner."
     severity: error
   design_tokens_only:
     name: "Colours, fonts and spacing from DesignSystem"

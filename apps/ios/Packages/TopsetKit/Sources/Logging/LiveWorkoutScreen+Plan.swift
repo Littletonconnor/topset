@@ -9,8 +9,9 @@ import SwiftUI
 /// today. Each saves the next version at once, with Undo in a toast; today's
 /// sets change in the table as before. Nothing here needs an AI.
 extension LiveWorkoutScreen {
-    /// Reads which program day this is. On appear and after each sheet, never
-    /// per set, so logging stays inside its budget.
+    /// Reads which program day this is. On appear, after a change from now on
+    /// and after a sheet that reaches the program; never per set, so logging
+    /// stays inside its budget.
     func loadPlan() {
         plan = ProgramBook(context: context).plan(of: workout)
     }
@@ -70,5 +71,13 @@ extension LiveWorkoutScreen {
             return sets + String(localized: "Only today changes. Your program stays the same.")
         }
         return sets + String(localized: "Remove it from the program too, and it's gone from \(plan.fromNowOnInline).")
+    }
+}
+
+extension LiveWorkoutScreen.Sheet {
+    /// A sheet that can change the program (Ask your AI, from now on,
+    /// Review): the plan is read again once it closes, never after a set.
+    var reachesProgram: Bool {
+        if case .link = self { true } else { false }
     }
 }

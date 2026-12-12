@@ -42,8 +42,12 @@ function enclosed(text: string, open: number): string | null {
 // `catch {` and `catch let error {` catch every error; a catch with a pattern
 // (`catch APIError.unauthorized {`) handles one expected case.
 const CATCH_ALL = /\bcatch(?:\s+let\s+error)?\s*\{/gu;
-// Reported, thrown, handed on, or shown to the lifter (`problem = error`).
-const HANDLED = /\bDiagnostics\.report\(|\bthrow\b|[(,]\s*error\s*[),]|=\s*error\b/u;
+// Reported, thrown, a crash (`fatalError`), shown to the lifter (`failure =
+// Self.text(error)`, `phase = .failed(error)`), or handed to the screen's own
+// failure handler (`fail(error)`, `record(error)`). Handing it to anything
+// else, such as print(error), never reaches crash reporting.
+const HANDLED =
+  /\bDiagnostics\.report\(|\bthrow\b|\bfatalError\(|(?<!\b_\s*)(?<![=!<>])=(?!=)\s*[^=\n]*\berror\b|\b(?:fail|record)\(\s*error\s*\)/u;
 
 const CATCH_MESSAGE =
   'A catch that handles every error calls Diagnostics.report(error, area: "<component>.<action>") next to its log line, ' +

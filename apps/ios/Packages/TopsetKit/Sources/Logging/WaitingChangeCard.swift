@@ -13,13 +13,17 @@ struct WaitingChangeCard: View {
     let onReview: (_ proposalID: String) -> Void
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    /// Worked out when the pending drafts change, never per redraw: `adjusts`
+    /// decodes each draft, and the workout redraws on every set.
+    @State private var waiting: Proposal?
 
     var body: some View {
-        if let proposal = waiting { card(proposal) }
-    }
-
-    private var waiting: Proposal? {
-        proposals.first { $0.isPending() && $0.adjusts(localDate: localDate, dayKey: dayKey) }
+        Group {
+            if let proposal = waiting { card(proposal) }
+        }
+        .onChange(of: proposals.map(\.id), initial: true) {
+            waiting = proposals.first { $0.isPending() && $0.adjusts(localDate: localDate, dayKey: dayKey) }
+        }
     }
 
     private func card(_ proposal: Proposal) -> some View {

@@ -17,6 +17,9 @@ describe("checkSwiftDiagnostics", () => {
       do { try a() } catch { throw SignInError(error) }
       do { try b() } catch { self.record(error) }
       do { try d() } catch { problem = error }
+      do { try e() } catch { withAnimation(.snappy) { phase = .failed(error) } }
+      do { try f() } catch { check.fail(error) }
+      do { try g() } catch { fatalError("No database: \\(error)") }
       do { try c() } catch APIError.unauthorized { return .needsSignIn }`;
     expect(check(text)).toEqual([]);
   });
@@ -26,6 +29,16 @@ describe("checkSwiftDiagnostics", () => {
     expect(check(text)).toEqual([
       expect.stringMatching(/^line 3: A catch that handles every error calls Diagnostics\.report/u),
     ]);
+  });
+
+  it("reports a catch that hands the error only to print or a discarded call", () => {
+    const text = [
+      "do { try a() } catch { print(error) }",
+      "do { try b() } catch { debugPrint(error) }",
+      "do { try c() } catch { _ = describe(error) }",
+      "do { try d() } catch { if error == nil { return } }",
+    ].join("\n");
+    expect(check(text).map((message) => message.slice(0, 7))).toEqual(["line 1:", "line 2:", "line 3:", "line 4:"]);
   });
 
   it("checks the keys of every note", () => {
