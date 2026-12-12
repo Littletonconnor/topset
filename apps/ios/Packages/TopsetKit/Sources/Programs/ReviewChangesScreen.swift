@@ -43,6 +43,7 @@ struct ReviewChangesScreen: View {
         .navigationTitle("Review changes")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleDisplayMode(.inline)
+        .scrollEdgeEffectStyle(.hard, for: .all)
         .safeAreaBar(edge: .bottom) { dock }
         .confirmationDialog(confirmTitle, isPresented: $confirming, titleVisibility: .visible) {
             Button(confirmAction, role: .destructive, action: onDiscard)

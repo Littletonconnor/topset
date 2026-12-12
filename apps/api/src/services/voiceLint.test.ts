@@ -24,6 +24,11 @@ describe("lintText", () => {
     expect(rules("@ 8.5")).toEqual(["rpe_range"]);
   });
 
+  it("flags week shorthand and talk about the app instead of the training", () => {
+    expect(rules("Squat anchored to Topset, deload wk 8, 4 wks")).toEqual(["app_name", "shorthand", "shorthand"]);
+    expect(rules("Deload in week 8. Squat starts from your last sets.")).toEqual([]);
+  });
+
   it("points at the exact words", () => {
     const [span] = lintText("note", "Felt epic today");
     expect(span).toMatchObject({ field: "note", start: 5, end: 9, text: "epic" });

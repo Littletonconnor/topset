@@ -69,7 +69,7 @@ public struct ProposalReviewScreen: View {
                         ))
                 }
                 if let summary = draft.summary { ReviewSummary(summary) }
-                details(of: draft, record: record)
+                details(of: draft, record: record, proposal: proposal)
                     .opacity(draft.isStale ? 0.45 : 1)
                 if !proposal.isPending() {
                     StatusNote(proposal: proposal)
@@ -79,6 +79,9 @@ public struct ProposalReviewScreen: View {
             .padding(.top, Space.s2)
             .padding(.bottom, Space.s6)
         }
+        // Hard edges: the close button and the dock sit on solid ground, so
+        // rows never show through them while you scroll.
+        .scrollEdgeEffectStyle(.hard, for: .all)
         .safeAreaBar(edge: .bottom) {
             if proposal.isPending() {
                 actions(proposal, draft: draft)
@@ -108,20 +111,28 @@ public struct ProposalReviewScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !record.reason.isEmpty {
-                ReviewQuote(record.reason).padding(.top, Space.s2)
+                if case .newProgram = record.payload {
+                    // A new program's reason is its overview, not a reply to anything.
+                    Text(verbatim: record.reason)
+                        .font(.topsetBody).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.s1)
+                } else {
+                    ReviewQuote(record.reason).padding(.top, Space.s2)
+                }
             }
         }
     }
 
     @ViewBuilder
-    private func details(of draft: DraftReview, record: ProposalRecord) -> some View {
+    private func details(of draft: DraftReview, record: ProposalRecord, proposal: Proposal) -> some View {
         switch record.payload {
         case .newProgram(let spec):
             VStack(alignment: .leading, spacing: Space.s6) {
+                NewProgramSummary(plan: spec, author: proposal.authorName)
                 if let review = draft.review {
-                    review.sections(includeDays: false)
+                    review.sections(newProgram: true)
                 }
-                NewProgramSummary(plan: spec)
             }
         case .programChange:
             if let review = draft.review, !draft.isStale {

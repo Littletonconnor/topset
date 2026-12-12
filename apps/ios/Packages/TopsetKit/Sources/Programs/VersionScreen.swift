@@ -77,6 +77,7 @@ struct VersionScreen: View {
             .padding(.top, Space.s2)
             .padding(.bottom, Space.s6)
         }
+        .scrollEdgeEffectStyle(.hard, for: .all)
         .safeAreaBar(edge: .bottom) {
             if let action = action(version) {
                 VStack(spacing: Space.s2) {

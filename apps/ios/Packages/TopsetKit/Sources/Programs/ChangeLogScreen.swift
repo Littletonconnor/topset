@@ -106,7 +106,7 @@ public struct ChangeLogScreen: View {
                         if entry.isUndoable { confirming = entry }
                     } label: {
                         LogLinkRow(
-                            symbol: "xmark", title: entry.title,
+                            symbol: "person.fill", who: .you, title: entry.title,
                             detail:
                                 "\(ProgramTimeline.when(entry.at, now: .now, calendar: .current)) · \(entry.detail)",
                             chevron: false)

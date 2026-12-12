@@ -6,15 +6,19 @@ extension PlanReview {
     /// - Parameters:
     ///   - drafter: the AI whose draft you edited, to tag each change.
     ///   - clear: said when nothing is worth a look.
-    ///   - includeDays: false for a new program, which lists its days in full instead.
-    func sections(drafter: String? = nil, clear: String? = nil, includeDays: Bool = true) -> ReviewSections {
+    ///   - newProgram: true for a brand-new program, which lists its days in
+    ///     full instead and has no before to compare its weekly sets with.
+    func sections(drafter: String? = nil, clear: String? = nil, newProgram: Bool = false) -> ReviewSections {
         ReviewSections(
             lines: program.map { ReviewSections.Line($0.label, before: $0.before, after: $0.after) },
-            days: includeDays ? days.map { day($0, drafter: drafter) } : [],
-            volume: volume.map { VolumeRangeBars.Row($0.name, before: $0.before, after: $0.after) },
+            days: newProgram ? [] : days.map { day($0, drafter: drafter) },
+            volume: volume.map {
+                VolumeRangeBars.Row($0.name, before: newProgram ? $0.after : $0.before, after: $0.after)
+            },
             range: PlanVolume.suggested,
             warnings: warnings.map { ReviewSections.Warning($0.title, detail: $0.detail) },
-            clear: clear)
+            clear: clear,
+            comparesVolume: !newProgram)
     }
 
     private func day(_ day: Day, drafter: String?) -> ReviewSections.Day {
