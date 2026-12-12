@@ -31,10 +31,11 @@ struct WeekChips: View {
         } label: {
             VStack(spacing: 2) {
                 Text(verbatim: "\(week)").font(.topsetHeadline).monospacedDigit()
-                Text(verbatim: label(week)).font(.topsetMicro).tracking(0.5)
+                Text(verbatim: label(week)).font(.topsetMicro).tracking(0.5).lineLimit(1).fixedSize()
             }
+            .padding(.horizontal, Space.s2)
             .foregroundStyle(isSelected ? Palette.onAccent : (week == current ? Palette.accentText : Palette.ink))
-            .frame(width: 48, height: 52)
+            .frame(minWidth: 48, minHeight: 52)
             .background(isSelected ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
         }
         .buttonStyle(.plain)
