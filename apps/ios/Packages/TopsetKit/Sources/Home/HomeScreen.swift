@@ -113,7 +113,7 @@ public struct HomeScreen: View {
                     Text("Today")
                 }
             }
-            .font(.topsetTitle1)
+            .font(.topsetLargeTitle)
             .foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
         }
