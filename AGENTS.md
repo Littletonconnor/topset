@@ -57,6 +57,8 @@ CI; say so when you could not run it.
   services over db. Oxlint enforces that order. Needs Docker for Postgres.
 - `scripts/`: the repo checks behind `pnpm check`, `check:repo` and
   `check:agents`.
+- `.railway/railway.ts`: the Railway service that hosts the API (build,
+  start, health check, region, variable names).
 - `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap.
 
 `scripts/src/placement.ts` names the one home for each kind of file and
