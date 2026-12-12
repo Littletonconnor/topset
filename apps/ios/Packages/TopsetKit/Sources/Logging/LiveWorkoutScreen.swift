@@ -54,23 +54,7 @@ struct LiveWorkoutScreen: View {
         let progress = WorkoutProgress(workout)
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: Space.s3) {
-                    if plan != nil {
-                        WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
-                            sheet = .link(.review(proposalID: id))
-                        }
-                        .equatable()
-                    }
-                    if !progress.entries.isEmpty {
-                        WorkoutStats(startedAt: workout.startedAt, progress: progress)
-                    }
-                    ForEach(Array(progress.entries.enumerated()), id: \.element.exercise.id) {
-                        row($0, count: progress.entries.count)
-                    }
-                    if !progress.entries.isEmpty {
-                        SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }
-                    }
-                }
+                list(progress)
                 .padding(.horizontal, Space.s4)
                 .padding(.top, Space.s2)
                 .padding(.bottom, Space.s8)
