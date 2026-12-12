@@ -124,6 +124,8 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
     public var status: Status
     public var expiresAt: Date
     public var payload: Payload
+    /// Your note when you rejected it, which the AI reads.
+    public var decisionNote: String?
 
     public init(
         id: ProposalID,
@@ -135,7 +137,8 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
         diff: ProposalDiff,
         status: Status,
         expiresAt: Date,
-        payload: Payload
+        payload: Payload,
+        decisionNote: String? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -147,6 +150,7 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
         self.status = status
         self.expiresAt = expiresAt
         self.payload = payload
+        self.decisionNote = decisionNote
     }
 
     enum CodingKeys: String, CodingKey {
@@ -154,6 +158,7 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
         case createdAt = "created_at"
         case programID = "program_id"
         case expiresAt = "expires_at"
+        case decisionNote = "decision_note"
     }
 
     private enum Kind: String, Codable {
@@ -173,6 +178,7 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
         diff = try container.decode(ProposalDiff.self, forKey: .diff)
         status = try container.decode(Status.self, forKey: .status)
         expiresAt = try container.decode(Date.self, forKey: .expiresAt)
+        decisionNote = try container.decodeIfPresent(String.self, forKey: .decisionNote)
         switch try container.decode(Kind.self, forKey: .kind) {
         case .newProgram:
             payload = .newProgram(try container.decode(ProgramSpec.self, forKey: .payload))
@@ -194,6 +200,7 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
         try container.encode(diff, forKey: .diff)
         try container.encode(status, forKey: .status)
         try container.encode(expiresAt, forKey: .expiresAt)
+        try container.encodeIfPresent(decisionNote, forKey: .decisionNote)
         switch payload {
         case .newProgram(let spec):
             try container.encode(Kind.newProgram, forKey: .kind)

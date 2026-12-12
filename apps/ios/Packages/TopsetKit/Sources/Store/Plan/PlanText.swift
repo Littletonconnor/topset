@@ -1,4 +1,5 @@
 import Contracts
+import Foundation
 import Training
 
 /// How plans read in Topset's voice: "3 × 6–8 · 185 lb", "2:30",
@@ -85,5 +86,16 @@ public enum PlanText {
         if weeks.count == 1 { return "Week \(weeks[0])" }
         let head = weeks.dropLast().map(String.init).joined(separator: ", ")
         return "Weeks \(head) and \(weeks[weeks.count - 1])"
+    }
+
+    /// "from week 3, Monday, Dec 14", or "from week 3" when the date is unknown.
+    public static func starts(week: Int, on date: Date?) -> String {
+        guard let date else { return "from week \(week)" }
+        return "from week \(week), \(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))"
+    }
+
+    /// "starting Monday, Feb 1".
+    public static func starts(on date: Date) -> String {
+        "starting \(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))"
     }
 }
