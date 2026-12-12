@@ -3,7 +3,8 @@ import SwiftUI
 
 /// A form row with a typed number on the right: "Heaviest   100 lb",
 /// "Sets   4". The number pad opens on tap, so there are no minus and plus
-/// buttons. The value is held inside `range` when typing ends.
+/// buttons. Typing can't go above `range`; the low end is held when typing
+/// ends, so a field can be cleared and typed again. The keyboard has a Done.
 public struct NumberField: View {
     private let title: LocalizedStringKey
     private let unit: String?
@@ -20,7 +21,11 @@ public struct NumberField: View {
         self.unit = unit
         self.range = range
         decimals = true
-        _value = value
+        // The top of the range holds while typing: more digits only make it bigger.
+        _value = Binding(
+            get: { value.wrappedValue },
+            set: { value.wrappedValue = min($0.isFinite ? $0 : range.lowerBound, range.upperBound) }
+        )
     }
 
     /// A count, such as sets, reps or weeks.
@@ -54,6 +59,14 @@ public struct NumberField: View {
         }
         .contentShape(.rect)
         .onTapGesture { focused = true }
+        .toolbar {
+            if focused {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focused = false }.fontWeight(.semibold)
+                }
+            }
+        }
         .onChange(of: focused) { _, isFocused in
             if !isFocused { value = min(max(value, range.lowerBound), range.upperBound) }
         }

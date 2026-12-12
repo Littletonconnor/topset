@@ -66,12 +66,14 @@ extension LiveWorkoutScreen {
             set: set,
             label: label(of: set),
             target: set.exercise.flatMap(SetEntrySheet.target),
-            lastTime: set.exercise?.lastTime.map { "Last time \($0)" },
+            lastTime: showsLastTime ? set.exercise?.lastTime.map { "Last time \($0)" } : nil,
             previous: before.map { (label: label(of: $0), loadLb: $0.loadLb, reps: $0.reps) },
             asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete),
             gym: isBarbell(set) ? athlete?.defaultGym?.input ?? .standard : nil
         )
     }
+
+    private var showsLastTime: Bool { athlete?.preferences?.showLastTime ?? true }
 
     private func isBarbell(_ set: WorkoutSet) -> Bool {
         set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.loadingType == .barbell
