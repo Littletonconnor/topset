@@ -92,12 +92,12 @@ struct ClimbChart: View {
 
     private func callout(_ step: ExerciseHistory.Step) -> some View {
         let set = history.sessions.first { $0.id == step.id }?.bestSetText
+        let date = step.date.formatted(.dateTime.day().month(.abbreviated))
+        let detail = [date, set].compactMap { $0 }.joined(separator: " · ")
         return VStack(spacing: 0) {
             Text(verbatim: "\(poundsText(step.e1rmLb.rounded())) lb\(step.isPR ? " · PR" : "")")
                 .font(.topsetFootnote.weight(.bold)).monospacedDigit()
-            Text(verbatim: [step.date.formatted(.dateTime.day().month(.abbreviated)), set].compactMap { $0 }
-                .joined(separator: " · "))
-                .font(.caption2).monospacedDigit()
+            Text(verbatim: detail).font(.caption2).monospacedDigit()
         }
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, Space.s2).padding(.vertical, Space.s1)
