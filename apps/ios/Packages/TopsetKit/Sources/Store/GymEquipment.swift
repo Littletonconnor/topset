@@ -1,3 +1,5 @@
+import Foundation
+
 /// The equipment onboarding and Settings ask about, spelled as the schema's
 /// `Equipment` vocabulary. Bodyweight needs nothing, so it is not here.
 public enum GymEquipment: String, CaseIterable, Codable, Sendable {
