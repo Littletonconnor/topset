@@ -15,9 +15,11 @@ struct NewProgramSummary: View {
     let author: String
 
     @Environment(\.modelContext) private var context
+    /// The next load your own sets give each exercise, read once in one
+    /// fetch rather than on every render.
+    @State private var lastLb: [String: Double] = [:]
 
     var body: some View {
-        let lastLb = lastLoads
         VStack(alignment: .leading, spacing: Space.s3) {
             Text("Each week").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             VStack(spacing: Space.s2) {
@@ -29,22 +31,17 @@ struct NewProgramSummary: View {
                 .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .task(id: exerciseIDs) {
+            lastLb = ExerciseStatsQuery.nextLoads(for: exerciseIDs, in: context)
+        }
     }
+
+    private var exerciseIDs: Set<String> { Set(plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }) }
 
     /// Where the weights come from, in one line under the days.
     private var note: String {
         "Weights are where your first workout starts: your own recent sets where you have them, "
             + "otherwise \(author)’s pick. A lift with only an RPE starts where you choose on the day."
-    }
-
-    /// The next load your own sets give each exercise, which a workout
-    /// pre-fills before the plan's.
-    private var lastLoads: [String: Double] {
-        var loads: [String: Double] = [:]
-        for id in Set(plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }) {
-            if let lb = ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb { loads[id] = lb }
-        }
-        return loads
     }
 }
 
