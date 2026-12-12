@@ -390,6 +390,29 @@ workout appears in Apple Health.** Readiness was dropped (12 Dec).
 - [ ] 🤖 Tagged releases build and upload to TestFlight from CI: pushing
       `v0.2.0` uploads version 0.2.0 (built 12 Dec). Tick after the first tag
       uploads.
+- [ ] 🙋 Add your brother as a tester, one of two ways. Internal: in App
+      Store Connect › Users and Access, invite him as a user (any role, such
+      as Marketing), then add him to the "Me" group or a new internal group
+      once he accepts. No review, and he gets every build as soon as it
+      processes.
+- [ ] 🙋 Or external, with no App Store Connect account for him: in
+      TestFlight, make an external group, then add his email or turn on the
+      group's public link and send it. The first build in that group waits
+      for Apple's beta review (often about a day); later builds of the same
+      version usually skip it.
+
+### Profile photo
+
+The lifter's own avatar is a generic `person.fill` symbol today, in
+`ReviewAvatar` (Change log and Review changes rows) and the You tab's Account
+row. Let the lifter use a photo instead.
+
+- [ ] 🤖 Pick a photo in Account with `PhotosPicker`, shown in a circle and
+      kept on the phone, with Remove photo beside it; the symbol stays until
+      one is set.
+- [ ] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
+      `.you` and `.aiEditedByYou`, and the You tab's Account row.
+- [ ] 🤖 Draw the photo on the canvas You and Programs boards.
 
 ## Later
 
