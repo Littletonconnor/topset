@@ -1,6 +1,7 @@
 // DELETE /v1/programs/:id: the lifter deletes a program on the phone.
 import { ProposalID } from "@topset/schema/ids.ts";
 import { ProposeSessionAdjustmentInput } from "@topset/schema/mcp/writeProgram.ts";
+import type { ProgramUpload } from "@topset/schema/programSync.ts";
 import { ProgramList } from "@topset/schema/syncRoutes.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -39,17 +40,18 @@ afterAll(async () => {
   await database.drop();
 });
 
+const put = async (upload: ProgramUpload) =>
+  fetch(`${served.url}/v1/programs/${upload.id}`, {
+    method: "PUT",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify(upload),
+  });
 const remove = async (id: string) => fetch(`${served.url}/v1/programs/${id}`, { method: "DELETE", headers: auth });
 
 describe("DELETE /v1/programs/:id", () => {
   it("takes the program out of the list and every read; a second delete answers 404", async () => {
     const upload = newProgramUpload(days);
-    const stored = await fetch(`${served.url}/v1/programs/${upload.id}`, {
-      method: "PUT",
-      headers: { ...auth, "content-type": "application/json" },
-      body: JSON.stringify(upload),
-    });
-    expect(stored.status).toBe(204);
+    expect((await put(upload)).status).toBe(204);
 
     expect((await remove(upload.id)).status).toBe(204);
 
@@ -57,6 +59,16 @@ describe("DELETE /v1/programs/:id", () => {
     expect(listed.programs.some((row) => row.program.id === upload.id)).toBe(false);
     expect(await getProgram(database.deps, lifter, upload.id)).toBeNull();
     expect((await remove(upload.id)).status).toBe(404);
+  });
+
+  it("stays deleted when an upload of it arrives late", async () => {
+    const upload = newProgramUpload(days);
+    await put(upload);
+    await remove(upload.id);
+
+    expect((await put(upload)).status).toBe(204);
+
+    expect(await getProgram(database.deps, lifter, upload.id)).toBeNull();
   });
 
   it("makes a change an AI drafted against the deleted program stale", async () => {
