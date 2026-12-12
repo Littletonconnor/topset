@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Training
 
 /// What the ⋯ menu on an exercise does mid-workout: move it, swap it for
