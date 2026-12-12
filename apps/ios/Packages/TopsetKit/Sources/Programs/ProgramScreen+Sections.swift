@@ -53,7 +53,7 @@ extension ProgramScreen {
                 Text(verbatim: week == currentWeek ? "This week" : "Week \(week)")
                     .font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
-                Text("\(first, format: .dateTime.month(.abbreviated).day()) – \(last, format: .dateTime.day())")
+                Text(verbatim: DateRangeText.days(from: first, to: last))
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             VStack(spacing: 0) {
