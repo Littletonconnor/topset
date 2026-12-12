@@ -125,6 +125,9 @@ struct CodeScreen: View {
     }
 
     private func type(_ text: String) {
+        // The field reports the same text again while a code is checked (the
+        // Mail suggestion and redraws do), so only typing starts a check.
+        guard phase != .checking, phase != .verified else { return }
         entry.update(text)
         if case .failed = phase { phase = .typing }
         if entry.isComplete {
@@ -138,13 +141,17 @@ struct CodeScreen: View {
         phase = .checking
         do {
             try await signIn.verify(code: entry.digits, email: email)
-            guard !Task.isCancelled else { return }
+            // Signed in: carry on even if the check was cancelled meanwhile,
+            // because the code is used up and can't be checked again.
             withAnimation(.snappy) { phase = .verified }
             try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled else { return }
             onVerified()
         } catch {
-            guard !Task.isCancelled else { return }
+            // Never leave the spinner up: a cancelled check goes back to typing.
+            guard !Task.isCancelled else {
+                phase = .typing
+                return
+            }
             withAnimation(.snappy) { phase = .failed(error) }
             shakes += 1
         }
