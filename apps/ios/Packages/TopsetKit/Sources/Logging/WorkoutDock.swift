@@ -2,9 +2,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The glass dock at the bottom of the live workout. One thing at a time,
-/// always under the thumb: the RPE keys after a set logged with its check,
-/// riding on the rest bar; then the rest; then the button, when there is one.
+/// What floats at the bottom of the live workout, one thing at a time and
+/// always under the thumb: the rest island between sets, or the button, when
+/// there is one. RPE is asked in the logged set's own row, not here.
 struct WorkoutDock: View {
     enum Action: Equatable {
         case addExercise
@@ -13,13 +13,12 @@ struct WorkoutDock: View {
 
     struct Rest {
         let phase: RestDock.Phase
-        let upNext: String?
+        let upNext: (lift: String, set: String)?
         let logTitle: String?
     }
 
     struct Handlers {
         let action: () -> Void
-        let adjustRest: (Int) -> Void
         let skipRest: () -> Void
         let openRest: () -> Void
         let logNext: () -> Void
@@ -28,37 +27,31 @@ struct WorkoutDock: View {
 
     let action: Action?
     let rest: Rest?
-    let rpe: (label: String, onPick: (Double) -> Void)?
     let handlers: Handlers
 
     var body: some View {
-        VStack(spacing: Space.s2) {
-            if let rpe {
-                RPEStrip(setLabel: rpe.label, onPick: { rpe.onPick($0) })
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                if rest != nil || action != nil { Divider().overlay(Palette.separator) }
-            }
+        Group {
             if let rest {
                 RestDock(
                     phase: rest.phase,
                     upNext: rest.upNext,
                     logTitle: rest.logTitle,
-                    onAdjust: handlers.adjustRest,
                     onSkip: handlers.skipRest,
                     onOpen: handlers.openRest,
                     onLogNext: handlers.logNext,
                     onDismiss: handlers.dismissRest
                 )
-                .transition(.opacity)
+                .padding(.bottom, Space.s2)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let action {
-                primary(action).transition(.opacity)
+                primary(action)
+                    .padding(Space.s3)
+                    .glassEffect(.regular, in: .rect(cornerRadius: Radius.dock))
+                    .padding(.horizontal, Space.s2)
+                    .padding(.bottom, Space.s1)
+                    .transition(.opacity)
             }
         }
-        .padding(Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.dock))
-        .padding(.horizontal, Space.s2)
-        .padding(.bottom, Space.s1)
-        .animation(.snappy, value: rpe?.label)
         .animation(.snappy, value: rest?.phase)
         .animation(.snappy, value: action)
     }

@@ -2,24 +2,21 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The glass dock under the thumb. It appears only when it has something to
-/// say: the RPE keys after a set logged with its check, the rest bar between
-/// sets (then "Go" and the next set's Log button once rest is up), Add an
-/// exercise on an empty workout, Finish once every set is logged. Sets
-/// themselves are logged in their rows.
+/// What floats under the thumb. It appears only when it has something to
+/// say: the rest island between sets (then "Go" and the next set's Log
+/// button once rest is up), Add an exercise on an empty workout, Finish once
+/// every set is logged. Sets themselves are logged in their rows.
 extension LiveWorkoutScreen {
     @ViewBuilder
     func dock(_ progress: WorkoutProgress) -> some View {
         let action = dockAction(progress)
         let rest = rest(progress)
-        if action != nil || rest != nil || rpeSet != nil {
+        if action != nil || rest != nil {
             WorkoutDock(
                 action: rest == nil ? action : nil,
                 rest: rest,
-                rpe: rpeSet.map { (label: label(of: $0), onPick: rate) },
                 handlers: .init(
                     action: { perform(action) },
-                    adjustRest: { log.adjustRest(of: workout, by: $0) },
                     skipRest: {
                         restOverAt = nil
                         log.endRest(of: workout)
@@ -64,11 +61,16 @@ extension LiveWorkoutScreen {
                 ? String(localized: "Log warm-up") : String(localized: "Log set \(label(of: next))"))
     }
 
-    /// "Back Squat · set 2 · 240 × 4".
-    func upNext(_ set: WorkoutSet) -> String {
+    /// "Back Squat" and "Set 2 · 240 × 4".
+    func upNext(_ set: WorkoutSet) -> (lift: String, set: String) {
         let label = label(of: set)
-        let which = label == "W" ? String(localized: "warm-up") : String(localized: "set \(label)")
-        let name = set.exercise?.name ?? ""
-        return "\(name) · \(which) · \(WorkoutProgress.figure(of: set))"
+        let which = label == "W" ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        return (set.exercise?.name ?? "", "\(which) · \(WorkoutProgress.figure(of: set))")
+    }
+
+    /// "Back Squat · Set 2 · 240 × 4", for the big timer.
+    func upNextLine(_ set: WorkoutSet) -> String {
+        let next = upNext(set)
+        return "\(next.lift) · \(next.set)"
     }
 }
