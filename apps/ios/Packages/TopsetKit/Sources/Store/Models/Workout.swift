@@ -36,6 +36,11 @@ public final class Workout {
     public var healthWorkoutID: String?
     /// The `ImportBatch` this workout came in with; nil for workouts logged here.
     public var importID: String?
+    /// The program this workout is a day of, and that day's key; nil for a
+    /// workout started without a program. Changes made mid-workout "from now
+    /// on" and Ask your AI read these.
+    public var programID: String?
+    public var dayKey: String?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout)
     public var exercises: [WorkoutExercise] = []
 

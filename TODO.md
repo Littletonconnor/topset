@@ -78,20 +78,19 @@ with the rest of the program unchanged.**
       them: this exercise today, today's session, or the program from now on.
       The first two are `propose_session_adjustment` (a dated
       `SessionOverride`, no new version), the last `propose_program_change`.
-- [ ] 🤖 Where the entry points sit: the workout screen (being redesigned in
-      another thread), the long-press sheet on an exercise, a day in the
-      program, and the program itself. Add them to that thread's design, not
-      a separate screen.
+- [x] 🤖 Where the entry points sit: the workout's toolbar (today) and each
+      lift's ⋯ menu (that lift), the long-press sheet on a program day's
+      exercise, the day itself, and the program's More menu.
 
 ### Edit it yourself mid-workout
 
-- [ ] 🤖 From the exercise's long-press sheet during a workout: change
-      today's sets, load or reps, swap the exercise, or skip it, as a "This
-      week only" override that the running workout picks up at once.
-      Overrides already carry these; today they apply only when a session
-      starts.
-- [ ] 🤖 Offer "Keep for the program" after such an edit, which writes the
-      same change as a new program version instead.
+- [x] 🤖 From a lift's ⋯ menu during a workout: change today's sets, load
+      or reps in the table, swap the lift, skip or remove it. A "This week
+      only" change or your AI's accepted change to today now reaches the
+      running workout at once: the sets left change, logged sets never do.
+- [x] 🤖 The same lift from now on: swap it (Today only / From now on),
+      change its sets, reps and weight, or remove it from the program. Each
+      saves the next version at once, with Undo.
 
 ### Ask your AI from a day
 

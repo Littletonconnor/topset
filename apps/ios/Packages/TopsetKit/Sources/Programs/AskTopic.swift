@@ -7,7 +7,7 @@ import Store
 /// AI passes back, the same words as the server's `adjust_today`,
 /// `change_exercise` and `change_program` prompts, and ends where the lifter
 /// types what's going on. It is typed into the chat, never sent.
-enum AskTopic: Hashable, Identifiable {
+public enum AskTopic: Hashable, Identifiable {
     case newProgram
     /// The program from next week on.
     case program(programID: String)
@@ -16,7 +16,15 @@ enum AskTopic: Hashable, Identifiable {
     /// One exercise in one dated session, that day only.
     case exercise(date: Date, dayKey: String, programID: String, exerciseID: String)
 
-    var id: Self { self }
+    public var id: Self { self }
+
+    /// The live workout's day, or one exercise in it, that day only.
+    public static func workout(_ plan: WorkoutPlan, exerciseID: String?) -> AskTopic {
+        guard let exerciseID else {
+            return .day(date: plan.date, dayKey: plan.dayKey, programID: plan.programID, dayName: plan.dayName)
+        }
+        return .exercise(date: plan.date, dayKey: plan.dayKey, programID: plan.programID, exerciseID: exerciseID)
+    }
 
     /// The sheet's large title.
     var title: String {
