@@ -26,7 +26,7 @@ public struct HistoryImporter {
 
     public func preview(_ file: HistoryFile) -> Preview {
         let fresh = file.workouts.filter { !existingStarts.contains(Self.minute($0.startedAt)) }
-        let match = ExerciseMatch(Catalog.all + Catalog.customExercises)
+        let match = ExerciseMatch(knownExercises)
         let names = fresh.flatMap(\.exercises).filter { resolve($0, using: match) == nil }.map(\.name)
         let kept = HistoryFile(
             source: file.source, workouts: fresh, skippedRows: file.skippedRows, needsUnit: file.needsUnit)
@@ -48,7 +48,7 @@ public struct HistoryImporter {
             source: file.source, workouts: fresh, skippedRows: file.skippedRows, needsUnit: file.needsUnit)
         let batch = ImportBatch(source: file.source, fileName: fileName, summary: kept.summary(), at: date)
         context.insert(batch)
-        var match = ExerciseMatch(Catalog.all + Catalog.customExercises)
+        var match = ExerciseMatch(knownExercises)
         var touched: Set<String> = []
         for imported in fresh {
             let workout = insert(imported, batch: batch.id, match: &match, at: date)
@@ -85,6 +85,14 @@ public struct HistoryImporter {
     private var existingStarts: Set<Date> {
         let workouts = (try? context.fetch(FetchDescriptor<Workout>())) ?? []
         return Set(workouts.map { Self.minute($0.startedAt) })
+    }
+
+    /// The catalog and the lifter's own exercises in this database. Read from
+    /// the database rather than `Catalog`'s registry, which is shared by every
+    /// container in the process and may hold exercises this one lacks.
+    var knownExercises: [CatalogExercise] {
+        let custom = (try? context.fetch(FetchDescriptor<CustomExercise>())) ?? []
+        return Catalog.all + custom.map(\.exercise)
     }
 
     static func minute(_ date: Date) -> Date {
