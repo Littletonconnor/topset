@@ -38,7 +38,7 @@ struct ReportQueryTests {
         #expect(weeks.map(\.workouts) == [3, 2])
     }
 
-    @Test("opening a report stays inside the tap budget with years of history")
+    @Test("opening a report stays inside its budget with years of history")
     func budget() throws {
         let calendar = Calendar.iso
         let first = try #require(ProgramBook.date(from: "2024-01-01", calendar: calendar))

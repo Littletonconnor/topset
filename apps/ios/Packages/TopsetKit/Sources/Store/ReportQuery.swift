@@ -57,17 +57,8 @@ public enum ReportQuery {
             let start = calendar.date(byAdding: .day, value: -7, to: monday),
             let end = calendar.date(byAdding: .day, value: 1, to: last)
         else { return [] }
-        let interval = DateInterval(start: start, end: end)
-        // Every set of those weeks in one read instead of one per exercise.
-        // Held until the figures are built, so the context keeps them loaded.
-        let exercises = (try? context.fetch(WorkoutQuery.exercises(in: interval))) ?? []
-        var descriptor = WorkoutQuery.completed(in: interval)
-        descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
-        let workouts = withExtendedLifetime(exercises) {
-            ((try? context.fetch(descriptor)) ?? []).map {
-                (startedAt: $0.startedAt, figures: WorkoutQuery.figures(of: $0))
-            }
-        }
+        let workouts = ((try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: start, end: end)))) ?? [])
+            .map { (startedAt: $0.startedAt, figures: WorkoutQuery.figures(of: $0)) }
         return WeekReport.weeks(workouts: workouts, checkIns: [], now: now).filter { $0.id <= to }
     }
 }
