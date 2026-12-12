@@ -62,25 +62,32 @@ struct WorkoutLockScreenView: View {
     let state: WorkoutActivityAttributes.ContentState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
+        // The Lock Screen gives an activity at most 160 pt and clips the top of
+        // anything taller, so the spacing stays tight.
+        VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .center, spacing: Space.s3) {
-                LiveIcon(exerciseID: state.nextExerciseID, size: 44)
+                LiveIcon(exerciseID: state.nextExerciseID, size: 40)
                 LiveHeadline(state: state)
                 Spacer(minLength: Space.s2)
-                VStack(alignment: .trailing, spacing: 0) {
-                    WidgetLabel(text: "Rest")
-                    RestCountdown(state: state, font: .numberLarge).foregroundStyle(Palette.accent)
+                if !state.isEmpty {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        WidgetLabel(text: state.rest(at: .now) == nil ? "Sets" : "Rest")
+                        RestCountdown(state: state, font: .numberLarge).foregroundStyle(Palette.accent)
+                    }
                 }
             }
-            Gauge(value: Double(min(state.setsDone, state.setsTotal)), in: 0...Double(max(state.setsTotal, 1))) {
-                Text(verbatim: state.progressText)
+            if !state.isEmpty {
+                Gauge(value: Double(min(state.setsDone, state.setsTotal)), in: 0...Double(state.setsTotal)) {
+                    Text(verbatim: state.progressText)
+                }
+                .gaugeStyle(.linearCapacity)
+                .tint(Palette.accent)
+                .labelsHidden()
             }
-            .gaugeStyle(.linearCapacity)
-            .tint(Palette.accent)
-            .labelsHidden()
             LiveButtons(state: state)
         }
-        .padding(Space.s4)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
     }
 }
 
@@ -90,14 +97,19 @@ struct LiveHeadline: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            WidgetLabel(text: "\(state.name) · \(state.progressText)")
-            Text(verbatim: state.next.map { "Next: \($0)" } ?? "Every set logged")
+            WidgetLabel(text: state.isEmpty ? state.name : "\(state.name) · \(state.progressText)")
+            Text(verbatim: headline)
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var headline: String {
+        if state.isEmpty { return "Add an exercise to start" }
+        return state.next.map { "Next: \($0)" } ?? "Every set logged"
     }
 }
 
@@ -110,7 +122,7 @@ struct RestCountdown: View {
         Group {
             if let rest = state.rest(at: .now) {
                 Text(timerInterval: rest, countsDown: true)
-            } else {
+            } else if !state.isEmpty {
                 Text(verbatim: "\(state.setsDone)/\(state.setsTotal)")
             }
         }
