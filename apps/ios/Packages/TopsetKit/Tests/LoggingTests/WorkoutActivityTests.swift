@@ -28,8 +28,12 @@ struct WorkoutActivityTests {
         #expect(state.name == "Push A")
         #expect(state.setsDone == 1)
         #expect(state.setsTotal == entry.orderedSets.count)
-        #expect(state.next?.hasPrefix("Barbell Bench Press ") == true)
-        #expect(state.nextExerciseID == "barbell-bench-press")
+        let next = try #require(state.next)
+        #expect(next.exercise == "Barbell Bench Press")
+        #expect(next.exerciseID == "barbell-bench-press")
+        #expect(next.number == 2)
+        #expect(next.count == entry.orderedSets.filter { $0.type != .warmup }.count)
+        #expect(state.finished == nil)
         #expect(state.restSeconds == 150)
         #expect(state.restEndsAt != nil)
     }
@@ -40,5 +44,20 @@ struct WorkoutActivityTests {
         let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
         for set in entry.orderedSets { log.log(set, via: .row, restSeconds: 0) }
         #expect(WorkoutActivity.state(of: workout).next == nil)
+    }
+
+    @Test("says the last exercise is done when the next set opens another")
+    func finishedExercise() throws {
+        let workout = log.start(name: "Pull")
+        let deadlift = log.add(try #require(Catalog.exercise("deadlift")), to: workout, for: nil)
+        _ = log.add(try #require(Catalog.exercise("barbell-row")), to: workout, for: nil)
+        for set in deadlift.orderedSets {
+            set.loadLb = 315
+            set.reps = 5
+            log.log(set, via: .row, restSeconds: 0)
+        }
+        let state = WorkoutActivity.state(of: workout)
+        #expect(state.finished == "Deadlift done · top set 315 × 5")
+        #expect(state.next?.exerciseID == "barbell-row")
     }
 }
