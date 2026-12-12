@@ -15,15 +15,31 @@ public actor AccountSession {
     private let api: AuthAPI
     private let vault: any SessionVault
     private let now: @Sendable () -> Date
-    private var session: AuthSession?
+    private var stored: AuthSession?
+    /// False until the vault has been read, which happens on first use, off
+    /// the main thread, so making a session costs launch nothing.
+    private var loaded = false
     private var refreshing: Task<AuthSession, any Error>?
 
-    /// Picks up the session the vault kept, if any.
     public init(api: AuthAPI, vault: any SessionVault, now: @escaping @Sendable () -> Date = { .now }) {
         self.api = api
         self.vault = vault
         self.now = now
-        session = vault.load()
+    }
+
+    /// The signed-in session: the one kept in the vault until something replaces it.
+    private var session: AuthSession? {
+        get {
+            if !loaded {
+                stored = vault.load()
+                loaded = true
+            }
+            return stored
+        }
+        set {
+            stored = newValue
+            loaded = true
+        }
     }
 
     /// The account's UUID, or nil when no one is signed in.
