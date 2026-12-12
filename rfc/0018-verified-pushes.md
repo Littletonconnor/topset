@@ -1,6 +1,6 @@
 # RFC 0018: Verified pushes
 
-Status: Proposed.
+Status: Accepted (12 Dec 2026).
 
 ## Summary
 
