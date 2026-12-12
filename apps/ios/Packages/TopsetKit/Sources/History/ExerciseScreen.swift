@@ -134,7 +134,7 @@ public struct ExerciseScreen: View {
 
     private func sessions(_ history: ExerciseHistory) -> some View {
         let shared = history.sharedDayIDs
-        VStack(alignment: .leading, spacing: Space.s2) {
+        return VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
             VStack(spacing: 0) {
                 ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
