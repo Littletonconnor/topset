@@ -56,9 +56,9 @@ The upload needs `SENTRY_AUTH_TOKEN`, an organization token stored as a GitHub A
 
 ### 3. Nothing about the lifter
 
-Training and health data are the most sensitive data the app holds. The SDK's defaults already omit IP addresses and user details (`sendDefaultPii` is off), screenshots and view hierarchies [[9]](#sources); `CrashReporting` sets each explicitly so a later SDK default cannot change them. It also turns off network breadcrumbs, failed-request events and network spans, because request URLs carry the lifter's ids. Performance tracing is off: it would spend the plan's quota on data that is not yet read. The app sets no user on the reports.
+Training and health data are the most sensitive data the app holds. The SDK's defaults already omit IP addresses and user details (`sendDefaultPii` is off), screenshots and view hierarchies [[11]](#sources); `CrashReporting` sets each explicitly so a later SDK default cannot change them. It also turns off network breadcrumbs, failed-request events and network spans, because request URLs carry the lifter's ids. Performance tracing is off: it would spend the plan's quota on data that is not yet read. The app sets no user on the reports.
 
-What a report does carry: the stack traces of every thread, the device model, iOS version, app version and build, free memory and disk, and breadcrumbs of screen changes and taps (the name of the control, never its text). Sentry's SDK ships its own Apple privacy manifest declaring this collection.
+What a report does carry: the stack traces of every thread, the device model, iOS version, app version and build, free memory and disk, and breadcrumbs of screen changes and taps (the name of the control, never its text). Sentry's SDK ships its own Apple privacy manifest (`PrivacyInfo.xcprivacy`) declaring this collection [[11]](#sources).
 
 ### 4. Reading reports
 
@@ -78,8 +78,9 @@ Sentry publishes an MCP server that lists issues and reads their events, stack t
 8. [Sentry, Pricing](https://sentry.io/pricing/). Official. Developer plan: one user, 5,000 errors a month, 30-day retention, free.
 9. [Ronacher 2017, The Troubles With iOS Symbolication](https://blog.sentry.io/ios-symbolication-troubles). Engineering report from the vendor's team: release builds keep symbols only in dSYMs, so every shipped build's dSYMs must be kept.
 10. [Firebase, Get readable crash reports in the Crashlytics dashboard (Apple platforms)](https://firebase.google.com/docs/crashlytics/get-deobfuscated-reports?platform=ios). Official docs for the main alternative.
+11. [sentry-cocoa 9.37.0, `Options.swift`](https://github.com/getsentry/sentry-cocoa/blob/9.37.0/Sources/Swift/Options.swift). Official source code. The default of each option this RFC sets; the SDK's privacy manifest is in the same repository at `Sources/Resources/PrivacyInfo.xcprivacy`.
 
-Claims about the SDK's options were checked against `sentry-cocoa` 9.37.0's `Options.swift`, with Xcode 26.6 and iOS 26. Plan quotas are as published in December 2026.
+Claims about the SDK's options were checked against [[11]](#sources), with Xcode 26.6 and iOS 26. Plan quotas are as published in December 2026.
 
 ### What we learned
 
