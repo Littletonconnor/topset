@@ -98,12 +98,14 @@ struct TrainingScreen: View {
                 Text(verbatim: RestTimes.text($0)).monospacedDigit().tag($0)
             }
         }
+            .tint(Palette.ink2)
     }
 
     private func stepPicker(_ title: LocalizedStringKey, selection: Binding<Double>) -> some View {
         Picker(title, selection: selection) {
             ForEach(RestTimes.loadSteps, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
         }
+            .tint(Palette.ink2)
     }
 
     private func save() {

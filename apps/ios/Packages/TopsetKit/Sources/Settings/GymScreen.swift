@@ -27,6 +27,7 @@ struct GymScreen: View {
                 Picker("Bar", selection: $gym.barLb) {
                     ForEach(Self.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
+                    .tint(Palette.ink2)
                 ToggleStrip(
                     items: Self.plates, selected: Self.plates.filter { gym.platesLb.contains($0) },
                     letter: { poundsText($0) }, name: { "\(poundsText($0)) pound plates" }
@@ -48,6 +49,7 @@ struct GymScreen: View {
                 Picker("Steps", selection: $gym.dumbbellStepLb) {
                     ForEach([2.5, 5.0, 10.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
+                    .tint(Palette.ink2)
             }
             machinesSection
             equipmentSection
@@ -74,6 +76,7 @@ struct GymScreen: View {
             Picker("Smallest jump", selection: $gym.machineStepLb) {
                 ForEach([2.5, 5.0, 10.0, 15.0, 20.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
             }
+                .tint(Palette.ink2)
         } header: {
             SectionLabel("Machines and cables")
         }
