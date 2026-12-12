@@ -21,7 +21,7 @@ extension SyncEngine {
             try await api.acceptProposal(id, ids: ids)
             version?.sentAt = .now
         } else {
-            try await api.rejectProposal(id, changeID: changeID)
+            try await api.rejectProposal(id, note: rejectionNote(outbox.recordID), changeID: changeID)
         }
         // The server holds it now: Undo of a rejection goes through the server from here on.
         entry?.sentAt = .now
@@ -62,6 +62,13 @@ extension SyncEngine {
         descriptor.fetchLimit = 1
         guard let record = try modelContext.fetch(descriptor).first?.record else { return }
         try await api.putExercise(record)
+    }
+
+    /// The note you wrote when rejecting a draft, if any.
+    private func rejectionNote(_ proposalID: String) -> String? {
+        var descriptor = FetchDescriptor<Proposal>(predicate: #Predicate { $0.id == proposalID })
+        descriptor.fetchLimit = 1
+        return (try? modelContext.fetch(descriptor))?.first?.decisionNote
     }
 
     /// The change-log line a decision wrote: the AI's draft taking effect, or

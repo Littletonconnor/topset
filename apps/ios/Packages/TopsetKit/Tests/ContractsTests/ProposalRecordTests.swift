@@ -23,6 +23,16 @@ struct ProposalRecordTests {
         #expect(change.changes.last == .setDeload(PlanDeload(weeks: [6], setsDelta: -1, loadPct: -10)))
     }
 
+    @Test("keeps your rejection note through a round trip, and reads without one")
+    func decisionNote() throws {
+        let data = try ProgramPlanTests.schemaFixture("Proposal/swap-incline.json")
+        var proposal = try WireFormat.decoder().decode(ProposalRecord.self, from: data)
+        #expect(proposal.decisionNote == nil)
+        proposal.decisionNote = "Keep my rows"
+        let again = try WireFormat.decoder().decode(ProposalRecord.self, from: WireFormat.encoder().encode(proposal))
+        #expect(again.decisionNote == "Keep my rows")
+    }
+
     @Test("round-trips")
     func roundTrips() throws {
         let data = try ProgramPlanTests.schemaFixture("Proposal/swap-incline.json")

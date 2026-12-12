@@ -74,16 +74,20 @@ extension ProgramBook {
         return override
     }
 
-    /// Rejects an AI's draft. Nothing in the plan changes.
-    public func reject(_ proposal: Proposal, at date: Date = .now) {
+    /// Rejects an AI's draft. Nothing in the plan changes. The note, when
+    /// there is one, goes to the server for the AI to read.
+    public func reject(_ proposal: Proposal, note: String? = nil, at date: Date = .now) {
         guard proposal.isPending(now: date) else { return }
+        let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
+        proposal.setDecisionNote(trimmed?.isEmpty == false ? trimmed.map { String($0.prefix(280)) } : nil)
         proposal.status = .rejected
         proposal.decidedAt = date
         context.insert(
             ChangeEntry(
                 action: .proposalRejected, actorName: Actor.you.name,
                 title: "You: rejected \(proposal.authorName)'s draft",
-                detail: proposal.title, proposalID: proposal.id, at: date))
+                detail: proposal.decisionNote.map { "\(proposal.title) · “\($0)”" } ?? proposal.title,
+                proposalID: proposal.id, at: date))
         Outbox.enqueue(.rejectProposal, recordID: proposal.id, in: context, at: date)
         save()
     }

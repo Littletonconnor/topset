@@ -6,17 +6,20 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Reviewing an AI's draft: who sent it and why, exactly what changes, then
-/// Accept, Edit or Reject. Nothing reaches the plan until you accept, and
-/// either choice can be undone from the change log.
+/// Reviewing an AI's draft: who sent it and why, the change as the title,
+/// three figures, every change by day, weekly sets against the range and
+/// anything worth a look, then Accept, Edit first or Reject. Nothing reaches
+/// the plan until you accept, and either choice can be undone from the change log.
 public struct ProposalReviewScreen: View {
-    private let onRoute: (ProposalsRoute) -> Void
+    let onRoute: (ProposalsRoute) -> Void
 
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) var context
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.openURL) var openURL
     @Query private var proposals: [Proposal]
-    @State private var failure: String?
-    @State private var decided = 0
+    @State var failure: String?
+    @State var decided = 0
+    @State var rejecting = false
 
     public init(proposalID: String, onRoute: @escaping (ProposalsRoute) -> Void) {
         self.onRoute = onRoute
@@ -49,67 +52,85 @@ public struct ProposalReviewScreen: View {
     }
 
     private func content(_ proposal: Proposal, record: ProposalRecord) -> some View {
-        let preview = ProgramBook(context: context).preview(proposal)
+        let book = ProgramBook(context: context)
+        let preview = book.preview(proposal)
+        let draft = DraftReview(
+            proposal: proposal, record: record, before: preview.before, after: preview.after,
+            running: book.activeProgram()?.current?.plan)
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                ReviewHeader(proposal: proposal, record: record, before: preview.before)
-                WhyCard(reason: record.reason, isNewProgram: proposal.kind == .newProgram)
-                switch record.payload {
-                case .newProgram:
-                    if let plan = preview.after { NewProgramSummary(plan: plan) }
-                case .programChange, .sessionAdjustment:
-                    ChangeList(diff: record.diff)
+                header(proposal, record: record, draft: draft)
+                if draft.isStale {
+                    ReviewNotice(
+                        .error, title: String(localized: "This draft is out of date"),
+                        detail: String(
+                            localized:
+                                "Your program changed after \(proposal.authorName) wrote it, so it no longer fits. Ask for a fresh one, or reject it."
+                        ))
                 }
+                if let summary = draft.summary { ReviewSummary(summary) }
+                details(of: draft, record: record)
+                    .opacity(draft.isStale ? 0.45 : 1)
                 if !proposal.isPending() {
                     StatusNote(proposal: proposal)
                 }
             }
-            .padding(.horizontal, Space.s4)
+            .padding(.horizontal, Space.s5)
+            .padding(.top, Space.s2)
             .padding(.bottom, Space.s6)
         }
         .safeAreaBar(edge: .bottom) {
             if proposal.isPending() {
-                actions(proposal, canEdit: preview.after != nil)
+                actions(proposal, draft: draft)
+            }
+        }
+        .sheet(isPresented: $rejecting) {
+            RejectSheet(authorName: proposal.authorName) { note in
+                book.reject(proposal, note: note)
+                rejecting = false
+                decided += 1
+                dismiss()
             }
         }
     }
 
-    private func actions(_ proposal: Proposal, canEdit: Bool) -> some View {
-        VStack(spacing: Space.s2) {
-            PrimaryButton(proposal.kind == .newProgram ? "Accept and start" : "Accept", systemImage: "checkmark") {
-                accept(proposal)
+    private func header(_ proposal: Proposal, record: ProposalRecord, draft: DraftReview) -> some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            ReviewAuthor(.ai(proposal.authorName), name: proposal.authorName, meta: draft.when)
+            Text(verbatim: draft.title)
+                .font(.topsetLargeTitle)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let subtitle = draft.subtitle {
+                Text(verbatim: subtitle)
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: Space.s2) {
-                if canEdit, proposal.kind != .sessionAdjustment {
-                    SecondaryButton("Edit first") { onRoute(.edit(proposalID: proposal.id)) }
-                }
-                SecondaryButton(proposal.kind == .newProgram ? "Decline" : "Reject") {
-                    ProgramBook(context: context).reject(proposal)
-                    decided += 1
-                    dismiss()
-                }
+            if !record.reason.isEmpty {
+                ReviewQuote(record.reason).padding(.top, Space.s2)
             }
-            Text(footer(proposal))
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
         }
-        .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s2)
     }
 
-    private func footer(_ proposal: Proposal) -> LocalizedStringKey {
-        proposal.kind == .newProgram
-            ? "Your current program is kept in Your programs."
-            : "Undo either choice from the change log."
-    }
-
-    private func accept(_ proposal: Proposal) {
-        do {
-            try ProgramBook(context: context).accept(proposal)
-            decided += 1
-            dismiss()
-        } catch {
-            failure = Self.text(error)
+    @ViewBuilder
+    private func details(of draft: DraftReview, record: ProposalRecord) -> some View {
+        switch record.payload {
+        case .newProgram(let spec):
+            VStack(alignment: .leading, spacing: Space.s6) {
+                if let review = draft.review {
+                    review.sections(includeDays: false)
+                }
+                NewProgramSummary(plan: spec)
+            }
+        case .programChange:
+            if let review = draft.review, !draft.isStale {
+                review.sections(clear: draft.clearNote)
+            } else {
+                ChangeList(diff: record.diff)
+            }
+        case .sessionAdjustment:
+            ChangeList(diff: record.diff)
         }
     }
 

@@ -21,7 +21,7 @@ public enum PlanDiff {
         if old.deload != new.deload {
             items.append(
                 DiffItem(
-                    kind: .deloadChanged, location: "PlanDeload", from: PlanText.deload(old.deload),
+                    kind: .deloadChanged, location: "Program", from: PlanText.deload(old.deload),
                     to: PlanText.deload(new.deload)))
         }
         if old.progression != new.progression {

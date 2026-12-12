@@ -163,7 +163,7 @@ public struct ProgramBook {
     }
 
     /// "2026-12-14" → that day at midnight here.
-    static func date(from localDate: String, calendar: Calendar = .current) -> Date? {
+    public static func date(from localDate: String, calendar: Calendar = .current) -> Date? {
         let parts = localDate.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
