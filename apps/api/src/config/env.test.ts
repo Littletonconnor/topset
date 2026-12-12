@@ -2,17 +2,32 @@ import { describe, expect, it } from "vitest";
 import { parseEnv } from "./env.ts";
 
 const DATABASE_URL = "postgres://topset:topset@localhost:5432/topset";
+const SUPABASE = {
+  SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+  PUBLIC_URL: "https://mcp.gettopset.app",
+};
 
 describe("parseEnv", () => {
-  it("fills defaults around the one required value", () => {
-    const env = parseEnv({ DATABASE_URL });
+  it("fills defaults around the database and Supabase values", () => {
+    const env = parseEnv({ DATABASE_URL, ...SUPABASE });
     expect(env).toEqual({
       NODE_ENV: "development",
       PORT: 8787,
       DATABASE_URL,
       DATABASE_POOL_MAX: 5,
       AUTH_MODE: "supabase",
+      ...SUPABASE,
     });
+  });
+
+  it("needs Supabase's address, its public key and the API's own address for Supabase sign-in", () => {
+    expect(() => parseEnv({ DATABASE_URL })).toThrow(/SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and PUBLIC_URL/);
+    expect(() => parseEnv({ DATABASE_URL, ...SUPABASE, PUBLIC_URL: undefined })).toThrow(/PUBLIC_URL/);
+  });
+
+  it("needs none of them for dev sign-in", () => {
+    expect(parseEnv({ DATABASE_URL, AUTH_MODE: "dev" }).AUTH_MODE).toBe("dev");
   });
 
   it("names a missing database URL", () => {

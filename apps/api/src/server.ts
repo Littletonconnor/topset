@@ -2,15 +2,45 @@
 import type { Env } from "./config/env.ts";
 import { openDatabase } from "./db/client.ts";
 import { createHttpApp } from "./http/app.ts";
+import type { OAuthOptions } from "./http/context.ts";
 import type { Logger } from "./log.ts";
 import { mcpHandler } from "./mcp/server.ts";
+import type { SignIn } from "./services/auth.ts";
+import { publishedKeys, supabaseConsentApi } from "./services/supabaseAuth.ts";
+import { supabaseVerifier } from "./services/supabaseTokens.ts";
 
-export function createServer(env: Pick<Env, "DATABASE_URL" | "DATABASE_POOL_MAX" | "AUTH_MODE">, logger: Logger) {
+type ServerEnv = Pick<
+  Env,
+  "DATABASE_URL" | "DATABASE_POOL_MAX" | "AUTH_MODE" | "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY" | "PUBLIC_URL"
+>;
+
+/** Supabase sign-in and the OAuth pieces AI apps use, or dev sign-in. The env parser has checked the values. */
+function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions } {
+  const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key, PUBLIC_URL: publicUrl } = env;
+  if (env.AUTH_MODE === "dev") {
+    return { signIn: { mode: "dev" } };
+  }
+  if (url === undefined || key === undefined || publicUrl === undefined) {
+    throw new Error("AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and PUBLIC_URL");
+  }
+  const issuer = `${url.replace(/\/+$/, "")}/auth/v1`;
+  return {
+    signIn: { mode: "supabase", verify: supabaseVerifier({ issuer, keys: publishedKeys(issuer) }) },
+    oauth: {
+      publicUrl: publicUrl.replace(/\/+$/, ""),
+      issuer,
+      publishableKey: key,
+      consentApi: supabaseConsentApi(issuer, key),
+    },
+  };
+}
+
+export function createServer(env: ServerEnv, logger: Logger) {
   const database = openDatabase({ url: env.DATABASE_URL, poolMax: env.DATABASE_POOL_MAX });
   const deps = { db: database.db, now: () => new Date() };
   const app = createHttpApp({
     deps,
-    authMode: env.AUTH_MODE,
+    ...signInOf(env),
     logger,
     mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev" }),
   });

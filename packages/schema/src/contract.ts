@@ -12,6 +12,7 @@ import * as exercise from "./exercise.ts";
 import * as ids from "./ids.ts";
 import * as log from "./log.ts";
 import * as notes from "./notes.ts";
+import * as oauth from "./oauth.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
 import * as profileRoutes from "./profileRoutes.ts";
@@ -143,6 +144,10 @@ export const NAMED_SCHEMAS = {
   ConnectionList: profileRoutes.ConnectionList,
   SavedReport: notes.SavedReport,
   SavedReportList: profileRoutes.SavedReportList,
+  ConsentDetails: oauth.ConsentDetails,
+  ConsentDecision: oauth.ConsentDecision,
+  ConsentRedirect: oauth.ConsentRedirect,
+  ProtectedResourceMetadata: oauth.ProtectedResourceMetadata,
 } satisfies Record<string, z.ZodType>;
 
 export type SchemaName = keyof typeof NAMED_SCHEMAS;

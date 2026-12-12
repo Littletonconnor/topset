@@ -1,9 +1,11 @@
 // The HTTP app: request logs, the health check, and everything under /v1
-// behind sign-in. The MCP endpoint is /v1 itself (mcp.gettopset.app/v1).
+// behind sign-in. The MCP endpoint is /v1 itself (mcp.gettopset.app/v1). With
+// Supabase sign-in, also the OAuth metadata and consent page AI apps use.
 import { Hono } from "hono";
 import { databaseIsUp } from "../services/health.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { metricRoutes } from "./metrics.ts";
+import { oauthRoutes } from "./oauth.ts";
 import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
 import { reportRoutes } from "./reports.ts";
 import { exerciseRoutes, programRoutes } from "./programs.ts";
@@ -30,6 +32,10 @@ export function createHttpApp(options: HttpOptions) {
   app.get("/healthz", async (c) =>
     (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),
   );
+
+  if (options.oauth !== undefined) {
+    app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
+  }
 
   app.use("/v1", signIn(options));
   app.use("/v1/*", signIn(options));

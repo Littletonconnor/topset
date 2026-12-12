@@ -17551,5 +17551,216 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ConsentDetails`.
+        package struct ConsentDetails: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConsentDetails/client_name`.
+            package var clientName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ConsentDetails/client_verified`.
+            package var clientVerified: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ConsentDetails/email`.
+            package var email: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConsentDetails/redirect_url`.
+            package var redirectUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ConsentDetails/needs_profile`.
+            package var needsProfile: Swift.Bool
+            /// Creates a new `ConsentDetails`.
+            ///
+            /// - Parameters:
+            ///   - clientName:
+            ///   - clientVerified:
+            ///   - email:
+            ///   - redirectUrl:
+            ///   - needsProfile:
+            package init(
+                clientName: Swift.String,
+                clientVerified: Swift.Bool,
+                email: Swift.String? = nil,
+                redirectUrl: Swift.String? = nil,
+                needsProfile: Swift.Bool
+            ) {
+                self.clientName = clientName
+                self.clientVerified = clientVerified
+                self.email = email
+                self.redirectUrl = redirectUrl
+                self.needsProfile = needsProfile
+            }
+            package enum CodingKeys: String, CodingKey {
+                case clientName = "client_name"
+                case clientVerified = "client_verified"
+                case email
+                case redirectUrl = "redirect_url"
+                case needsProfile = "needs_profile"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.clientName = try container.decode(
+                    Swift.String.self,
+                    forKey: .clientName
+                )
+                self.clientVerified = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .clientVerified
+                )
+                self.email = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .email
+                )
+                self.redirectUrl = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .redirectUrl
+                )
+                self.needsProfile = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .needsProfile
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "client_name",
+                    "client_verified",
+                    "email",
+                    "redirect_url",
+                    "needs_profile"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConsentDecision`.
+        package struct ConsentDecision: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConsentDecision/authorization_id`.
+            package var authorizationId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ConsentDecision/approve`.
+            package var approve: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ConsentDecision/scopes`.
+            package var scopes: [Components.Schemas.Scope]
+            /// Creates a new `ConsentDecision`.
+            ///
+            /// - Parameters:
+            ///   - authorizationId:
+            ///   - approve:
+            ///   - scopes:
+            package init(
+                authorizationId: Swift.String,
+                approve: Swift.Bool,
+                scopes: [Components.Schemas.Scope]
+            ) {
+                self.authorizationId = authorizationId
+                self.approve = approve
+                self.scopes = scopes
+            }
+            package enum CodingKeys: String, CodingKey {
+                case authorizationId = "authorization_id"
+                case approve
+                case scopes
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.authorizationId = try container.decode(
+                    Swift.String.self,
+                    forKey: .authorizationId
+                )
+                self.approve = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .approve
+                )
+                self.scopes = try container.decode(
+                    [Components.Schemas.Scope].self,
+                    forKey: .scopes
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "authorization_id",
+                    "approve",
+                    "scopes"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ConsentRedirect`.
+        package struct ConsentRedirect: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ConsentRedirect/redirect_url`.
+            package var redirectUrl: Swift.String
+            /// Creates a new `ConsentRedirect`.
+            ///
+            /// - Parameters:
+            ///   - redirectUrl:
+            package init(redirectUrl: Swift.String) {
+                self.redirectUrl = redirectUrl
+            }
+            package enum CodingKeys: String, CodingKey {
+                case redirectUrl = "redirect_url"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.redirectUrl = try container.decode(
+                    Swift.String.self,
+                    forKey: .redirectUrl
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "redirect_url"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata`.
+        package struct ProtectedResourceMetadata: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata/resource`.
+            package var resource: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata/authorization_servers`.
+            package var authorizationServers: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata/BearerMethodsSupportedPayload`.
+            @frozen package enum BearerMethodsSupportedPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case header = "header"
+            }
+            /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata/bearer_methods_supported`.
+            package typealias BearerMethodsSupportedPayload = [Components.Schemas.ProtectedResourceMetadata.BearerMethodsSupportedPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata/bearer_methods_supported`.
+            package var bearerMethodsSupported: Components.Schemas.ProtectedResourceMetadata.BearerMethodsSupportedPayload
+            /// - Remark: Generated from `#/components/schemas/ProtectedResourceMetadata/resource_name`.
+            package var resourceName: Swift.String
+            /// Creates a new `ProtectedResourceMetadata`.
+            ///
+            /// - Parameters:
+            ///   - resource:
+            ///   - authorizationServers:
+            ///   - bearerMethodsSupported:
+            ///   - resourceName:
+            package init(
+                resource: Swift.String,
+                authorizationServers: [Swift.String],
+                bearerMethodsSupported: Components.Schemas.ProtectedResourceMetadata.BearerMethodsSupportedPayload,
+                resourceName: Swift.String
+            ) {
+                self.resource = resource
+                self.authorizationServers = authorizationServers
+                self.bearerMethodsSupported = bearerMethodsSupported
+                self.resourceName = resourceName
+            }
+            package enum CodingKeys: String, CodingKey {
+                case resource
+                case authorizationServers = "authorization_servers"
+                case bearerMethodsSupported = "bearer_methods_supported"
+                case resourceName = "resource_name"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.resource = try container.decode(
+                    Swift.String.self,
+                    forKey: .resource
+                )
+                self.authorizationServers = try container.decode(
+                    [Swift.String].self,
+                    forKey: .authorizationServers
+                )
+                self.bearerMethodsSupported = try container.decode(
+                    Components.Schemas.ProtectedResourceMetadata.BearerMethodsSupportedPayload.self,
+                    forKey: .bearerMethodsSupported
+                )
+                self.resourceName = try container.decode(
+                    Swift.String.self,
+                    forKey: .resourceName
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "resource",
+                    "authorization_servers",
+                    "bearer_methods_supported",
+                    "resource_name"
+                ])
+            }
+        }
     }
 }

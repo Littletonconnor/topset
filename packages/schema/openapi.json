@@ -6789,6 +6789,118 @@
           "reports"
         ],
         "additionalProperties": false
+      },
+      "ConsentDetails": {
+        "type": "object",
+        "properties": {
+          "client_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "client_verified": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "redirect_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "needs_profile": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "client_name",
+          "client_verified",
+          "email",
+          "redirect_url",
+          "needs_profile"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentDecision": {
+        "type": "object",
+        "properties": {
+          "authorization_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[\\w-]+$"
+          },
+          "approve": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            }
+          }
+        },
+        "required": [
+          "authorization_id",
+          "approve",
+          "scopes"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentRedirect": {
+        "type": "object",
+        "properties": {
+          "redirect_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "redirect_url"
+        ],
+        "additionalProperties": false
+      },
+      "ProtectedResourceMetadata": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "format": "uri"
+          },
+          "authorization_servers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "bearer_methods_supported": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "const": "header"
+            }
+          },
+          "resource_name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "resource",
+          "authorization_servers",
+          "bearer_methods_supported",
+          "resource_name"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

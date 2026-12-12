@@ -1,17 +1,36 @@
-// Turns a bearer token into the signed-in caller. Supabase-issued tokens come
-// with the auth spike (RFC 0010, parts 4 and 5); until then only the local
-// "dev" mode signs anyone in, and the config refuses it in production.
+// Turns a bearer token into the signed-in caller. In production every token
+// comes from Supabase Auth (RFC 0010, part 4): one the app or the consent page
+// holds signs in as the lifter; one an AI app got through Supabase's OAuth
+// server carries its client's id and signs in as that AI's connection, with
+// the scopes the lifter granted on Topset's consent page. The local "dev"
+// mode trusts `dev_<athlete id>` instead, and the config refuses it in production.
 import { and, eq, isNull } from "drizzle-orm";
 import { AthleteID } from "@topset/schema/ids.ts";
-import type { AuthMode } from "../config/env.ts";
 import { athletes } from "../db/athletes.ts";
-import { userCaller } from "./caller.ts";
+import { aiConnections } from "../db/connections.ts";
+import { aiCaller, userCaller } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { connectionOf } from "./connections.ts";
+import { encodeBase32 } from "./ids.ts";
+import type { TokenClaims, TokenVerifier } from "./supabaseTokens.ts";
+
+/** How tokens are checked: the dev shortcut, or Supabase Auth's signed tokens. */
+export type SignIn = { readonly mode: "dev" } | { readonly mode: "supabase"; readonly verify: TokenVerifier };
 
 const DEV_PREFIX = "dev_";
 
-/** The bearer token that signs in as an athlete when AUTH_MODE is dev. */
+/** The bearer token that signs in as an athlete in dev mode. */
 export const devToken = (athleteId: AthleteID): string => `${DEV_PREFIX}${athleteId}`;
+
+/**
+ * The athlete id of a Supabase user: their UUID's 128 bits in the ULID
+ * alphabet. Fixed for the account's life, so the phone, the consent page and
+ * every AI connection agree on it without a lookup.
+ */
+export function athleteIdForUser(userId: string): AthleteID {
+  const bits = BigInt(`0x${userId.replaceAll("-", "")}`);
+  return AthleteID.parse(`ath_${encodeBase32(bits, 26)}`);
+}
 
 async function devCaller(deps: Deps, token: string): Promise<Caller | null> {
   if (!token.startsWith(DEV_PREFIX)) {
@@ -29,7 +48,36 @@ async function devCaller(deps: Deps, token: string): Promise<Caller | null> {
   return found.length === 1 ? userCaller(parsed.data) : null;
 }
 
+/** An AI's token: the connection the lifter approved for its client, unless revoked since. */
+async function connectionFor(deps: Deps, claims: TokenClaims & { clientId: string }): Promise<Caller | null> {
+  const athleteId = athleteIdForUser(claims.sub);
+  const [row] = await deps.db
+    .select()
+    .from(aiConnections)
+    .where(
+      and(
+        eq(aiConnections.athleteId, athleteId),
+        eq(aiConnections.oauthClientId, claims.clientId),
+        isNull(aiConnections.revokedAt),
+      ),
+    );
+  return row === undefined ? null : aiCaller(athleteId, connectionOf(row));
+}
+
+/** The claims of a valid Supabase token, or null. The consent page needs the user's id and email. */
+export async function claimsForToken(signIn: SignIn, token: string): Promise<TokenClaims | null> {
+  return signIn.mode === "supabase" ? signIn.verify(token) : null;
+}
+
 /** The caller a token signs in as, or null for no one. */
-export async function callerForToken(deps: Deps, auth: { mode: AuthMode; token: string }): Promise<Caller | null> {
-  return auth.mode === "dev" ? devCaller(deps, auth.token) : null;
+export async function callerForToken(deps: Deps, signIn: SignIn, token: string): Promise<Caller | null> {
+  if (signIn.mode === "dev") {
+    return devCaller(deps, token);
+  }
+  const claims = await signIn.verify(token);
+  if (claims === null) {
+    return null;
+  }
+  const { clientId } = claims;
+  return clientId === null ? userCaller(athleteIdForUser(claims.sub)) : connectionFor(deps, { ...claims, clientId });
 }
