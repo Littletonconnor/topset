@@ -46,6 +46,13 @@ struct AskAIChoice: Equatable {
         allNames = clientNames.isEmpty ? nil : clientNames.formatted(.list(type: .and))
     }
 
+    /// Programs' Ask your AI row: "ChatGPT builds it", "Claude or ChatGPT
+    /// builds it", or "Connect an AI first".
+    var buildsDetail: String {
+        guard let names else { return String(localized: "Connect an AI first") }
+        return String(localized: "\(names) builds it")
+    }
+
     /// "Last used today", "Last used 3 Dec", or "Connected 10 Dec".
     static func detail(_ entry: Entry, now: Date = .now, calendar: Calendar = .current) -> String {
         guard let used = entry.lastUsedAt else {

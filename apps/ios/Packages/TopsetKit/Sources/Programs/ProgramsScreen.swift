@@ -74,12 +74,6 @@ public struct ProgramsScreen: View {
         }
     }
 
-    /// "ChatGPT builds it", "Claude or ChatGPT builds it", or "Connect an AI first".
-    static func askDetail(_ choice: AskAIChoice) -> String {
-        guard let names = choice.names else { return String(localized: "Connect an AI first") }
-        return String(localized: "\(names) builds it")
-    }
-
     private func openConnectIfAsked() {
         guard connectAfterClose else { return }
         connectAfterClose = false
@@ -118,7 +112,7 @@ public struct ProgramsScreen: View {
                     systemImage: "square.and.pencil",
                     start: .build)
                 startRow(
-                    "Ask your AI", detail: Self.askDetail(askChoice), systemImage: "sparkles", start: .ask)
+                    "Ask your AI", detail: askChoice.buildsDetail, systemImage: "sparkles", start: .ask)
             }
             if !past.isEmpty {
                 Section(label: "Your programs") {
