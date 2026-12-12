@@ -53,7 +53,7 @@ struct WelcomeScreen: View {
     private var buttons: some View {
         VStack(spacing: 10) {
             if let problem {
-                Label(problem.title, systemImage: problem.symbol)
+                Label(problem.title, glyph: problem.symbol)
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity)

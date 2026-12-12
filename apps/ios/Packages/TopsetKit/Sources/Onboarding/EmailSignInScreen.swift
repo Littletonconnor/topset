@@ -50,7 +50,7 @@ struct EmailSignInScreen: View {
 
     private var field: some View {
         HStack(spacing: Space.s3) {
-            Image(systemName: "envelope")
+            Image(glyph: "envelope")
                 .foregroundStyle(Palette.ink3)
                 .accessibilityHidden(true)
             TextField("you@example.com", text: $email)
@@ -66,7 +66,7 @@ struct EmailSignInScreen: View {
                 .onChange(of: email) { problem = nil }
                 .accessibilityLabel("Email")
             if !email.isEmpty {
-                Button("Clear", systemImage: "xmark.circle.fill") { email = "" }
+                Button("Clear", glyph: "xmark.circle.fill") { email = "" }
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Palette.ink3)
                     .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)

@@ -26,7 +26,7 @@ struct VersionScreen: View {
             if let version {
                 if let review { content(version, review: review) }
             } else {
-                ContentUnavailableView("Version not found", systemImage: "doc.questionmark")
+                ContentUnavailableView("Version not found", glyph: "doc.questionmark")
             }
         }
         .background(Palette.bg)

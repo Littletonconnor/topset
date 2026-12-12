@@ -39,7 +39,7 @@ struct ProgramDayRow: View {
     @ViewBuilder
     private var trailing: some View {
         if done {
-            Image(systemName: "checkmark")
+            Image(glyph: "checkmark")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(Palette.onAccent)
                 .frame(width: 28, height: 28)

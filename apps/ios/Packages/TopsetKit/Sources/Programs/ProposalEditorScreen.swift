@@ -17,7 +17,7 @@ public struct ProposalEditorScreen: View {
         if let proposal = proposals.first {
             EditProgramScreen(proposal: proposal)
         } else {
-            ContentUnavailableView("Draft not found", systemImage: "doc.questionmark")
+            ContentUnavailableView("Draft not found", glyph: "doc.questionmark")
         }
     }
 }

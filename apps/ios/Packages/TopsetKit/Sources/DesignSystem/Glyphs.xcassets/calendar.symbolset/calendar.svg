@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Generator: Topset glyphs-->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 263 1156)">Medium</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1951)">Requires Xcode 13 or greater</text>
+  <text id="descriptive-name" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1969)">Topset calendar</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1987)">Typeset at 100 points</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1396.4500" x2="1396.4500" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1503.2500" x2="1503.2500" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(4.45 0 0 4.45 1396.4500 1037.3700)">
+   <path d="M8.875 2.75 L8.875 3.875 L15.125 3.875 L15.125 2.75 C15.125 2.5087 15.2103 2.3023 15.381 2.131 C15.5523 1.9603 15.7587 1.875 16 1.875 C16.2413 1.875 16.4477 1.9603 16.619 2.131 C16.7897 2.3023 16.875 2.5087 16.875 2.75 L16.875 3.8884 C17.992 3.9692 18.957 4.4164 19.77 5.23 C20.6733 6.1327 21.125 7.2227 21.125 8.5 L21.125 17 C21.125 18.2773 20.6733 19.3673 19.77 20.27 C18.8673 21.1733 17.7773 21.625 16.5 21.625 L7.5 21.625 C6.2227 21.625 5.1327 21.1733 4.23 20.27 C3.3267 19.3673 2.875 18.2773 2.875 17 L2.875 8.5 C2.875 7.2227 3.3267 6.1327 4.23 5.23 C5.043 4.4164 6.008 3.9692 7.125 3.8884 L7.125 2.75 C7.125 2.5087 7.2103 2.3023 7.381 2.131 C7.5523 1.9603 7.7587 1.875 8 1.875 C8.2413 1.875 8.4477 1.9603 8.619 2.131 C8.7897 2.3023 8.875 2.5087 8.875 2.75 Z M4.625 10.625 L4.625 17 C4.625 18.9167 5.5833 19.875 7.5 19.875 L16.5 19.875 C18.4167 19.875 19.375 18.9167 19.375 17 L19.375 10.625 Z M7.125 5.6381 C5.4583 5.7587 4.625 6.7127 4.625 8.5 L4.625 8.875 L19.375 8.875 L19.375 8.5 C19.375 6.7127 18.5417 5.7587 16.875 5.6381 L16.875 6.25 C16.875 6.4913 16.7897 6.6977 16.619 6.869 C16.4477 7.0397 16.2413 7.125 16 7.125 C15.7587 7.125 15.5523 7.0397 15.381 6.869 C15.2103 6.6977 15.125 6.4913 15.125 6.25 L15.125 5.625 L8.875 5.625 L8.875 6.25 C8.875 6.4913 8.7897 6.6977 8.619 6.869 C8.4477 7.0397 8.2413 7.125 8 7.125 C7.7587 7.125 7.5523 7.0397 7.381 6.869 C7.2103 6.6977 7.125 6.4913 7.125 6.25 Z M16.95 14 C16.95 14.5247 16.5247 14.95 16 14.95 C15.4753 14.95 15.05 14.5247 15.05 14 C15.05 13.4753 15.4753 13.05 16 13.05 C16.5247 13.05 16.95 13.4753 16.95 14 Z M8.95 14 C8.95 14.5247 8.5247 14.95 8 14.95 C7.4753 14.95 7.05 14.5247 7.05 14 C7.05 13.4753 7.4753 13.05 8 13.05 C8.5247 13.05 8.95 13.4753 8.95 14 Z M12.95 14 C12.95 14.5247 12.5247 14.95 12 14.95 C11.4753 14.95 11.05 14.5247 11.05 14 C11.05 13.4753 11.4753 13.05 12 13.05 C12.5247 13.05 12.95 13.4753 12.95 14 Z M8.95 17.25 C8.95 17.7747 8.5247 18.2 8 18.2 C7.4753 18.2 7.05 17.7747 7.05 17.25 C7.05 16.7253 7.4753 16.3 8 16.3 C8.5247 16.3 8.95 16.7253 8.95 17.25 Z M12.95 17.25 C12.95 17.7747 12.5247 18.2 12 18.2 C11.4753 18.2 11.05 17.7747 11.05 17.25 C11.05 16.7253 11.4753 16.3 12 16.3 C12.5247 16.3 12.95 16.7253 12.95 17.25 Z"/>
+  </g>
+ </g>
+</svg>

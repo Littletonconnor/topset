@@ -37,7 +37,7 @@ struct SlotOptionsSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { dismiss() }
+                        Button("Close", glyph: "xmark") { dismiss() }
                     }
                 }
         }
@@ -55,7 +55,7 @@ struct SlotOptionsSheet: View {
                 NavigationLink {
                     moveList
                 } label: {
-                    Label("Move to another day", systemImage: "arrow.right")
+                    Label("Move to another day", glyph: "arrow.right")
                 }
             }
             option("Change order", "arrow.up.arrow.down", .reorder)
@@ -68,7 +68,7 @@ struct SlotOptionsSheet: View {
                 NavigationLink {
                     thisWeekList(week)
                 } label: {
-                    Label("This week only", systemImage: "calendar")
+                    Label("This week only", glyph: "calendar")
                 }
             }
             if canShowHistory {
@@ -101,7 +101,7 @@ struct SlotOptionsSheet: View {
             } else {
                 changeSection
                 Section {
-                    Button("Delete from program", systemImage: "trash", role: .destructive) {
+                    Button("Delete from program", glyph: "trash", role: .destructive) {
                         withAnimation(.snappy) { confirming = true }
                     }
                 }
@@ -151,7 +151,7 @@ struct SlotOptionsSheet: View {
                     }
                 }
             } icon: {
-                Image(systemName: systemImage)
+                Image(glyph: systemImage)
             }
         }
     }

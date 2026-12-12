@@ -100,7 +100,7 @@ struct DaySheet: View {
                 .buttonStyle(.plain)
                 .contextMenu {
                     ForEach(workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }) { workout in
-                        Button("Delete \(workout.name)", systemImage: "trash", role: .destructive) {
+                        Button("Delete \(workout.name)", glyph: "trash", role: .destructive) {
                             deleting = workout
                         }
                     }

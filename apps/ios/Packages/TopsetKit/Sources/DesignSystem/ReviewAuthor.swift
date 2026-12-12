@@ -62,7 +62,7 @@ public struct ReviewAvatar: View {
     }
 
     private func glyph(_ symbol: String) -> some View {
-        Image(systemName: symbol)
+        Image(glyph: symbol)
             .font(.system(size: size * 0.42, weight: .semibold))
             .foregroundStyle(Palette.ink)
             .frame(width: size, height: size)

@@ -62,19 +62,19 @@ struct ProgramScreen: View {
             if isActive {
                 Button("Edit") { editing = true }
             }
-            Menu("More", systemImage: "ellipsis") {
+            Menu("More", glyph: "ellipsis") {
                 if isActive {
-                    Button("Ask your AI to change it", systemImage: "sparkles") {
+                    Button("Ask your AI to change it", glyph: "sparkles") {
                         asking = .program(programID: program.id)
                     }
                 }
                 if !isActive || calendar?.hasStarted() != true {
-                    Button("Start this week", systemImage: "play") {
+                    Button("Start this week", glyph: "play") {
                         ProgramBook(context: context).startThisWeek(program)
                         week = program.calendar?.currentWeek() ?? 1
                     }
                 }
-                Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                Button("Delete program", glyph: "trash", role: .destructive) { confirmingDelete = true }
             }
         }
         .confirmationDialog(

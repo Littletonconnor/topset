@@ -72,7 +72,7 @@ struct FeedbackScreen: View {
     private var thanks: some View {
         Section {
             VStack(spacing: Space.s2) {
-                Image(systemName: "checkmark.circle.fill")
+                Image(glyph: "checkmark.circle.fill")
                     .font(.largeTitle)
                     .foregroundStyle(Palette.ready)
                     .accessibilityHidden(true)

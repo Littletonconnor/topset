@@ -39,7 +39,7 @@ struct LiveButtons: View {
 
     private var logButton: some View {
         Button(intent: LogNextSetIntent()) {
-            Label(state.logTitle, systemImage: "checkmark").frame(maxWidth: .infinity, minHeight: HitTarget.min)
+            Label(state.logTitle, glyph: "checkmark").frame(maxWidth: .infinity, minHeight: HitTarget.min)
         }
         .tint(Palette.accent)
         .foregroundStyle(Palette.onAccent)
@@ -47,7 +47,7 @@ struct LiveButtons: View {
 
     private func link(_ title: String, systemImage: String) -> some View {
         Link(destination: DeepLink.workout.url ?? URL(filePath: "/")) {
-            Label(title, systemImage: systemImage)
+            Label(title, glyph: systemImage)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 .foregroundStyle(Palette.onAccent)
                 .background(Palette.accent, in: .capsule)
@@ -55,7 +55,7 @@ struct LiveButtons: View {
     }
 }
 
-/// The next exercise's drawing on a blue tile, or the Stack mark.
+/// The next exercise's drawing in blue, or the Stack mark.
 struct LiveIcon: View {
     let exerciseID: String?
     let size: CGFloat

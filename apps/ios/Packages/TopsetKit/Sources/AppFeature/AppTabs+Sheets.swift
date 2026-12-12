@@ -26,7 +26,7 @@ extension AppTabs {
                 ExerciseScreen(exerciseID: id)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark") { self.sheet = nil }
+                            Button("Close", glyph: "xmark") { self.sheet = nil }
                         }
                     }
             }

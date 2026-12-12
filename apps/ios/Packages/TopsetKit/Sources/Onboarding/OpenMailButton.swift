@@ -10,7 +10,7 @@ struct OpenMailButton: View {
         Button {
             if let mail = URL(string: "message:") { openURL(mail) }
         } label: {
-            Label("Open Mail", systemImage: "envelope")
+            Label("Open Mail", glyph: "envelope")
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, Space.s4)

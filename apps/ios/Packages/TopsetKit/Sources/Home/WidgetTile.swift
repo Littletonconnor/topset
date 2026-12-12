@@ -20,7 +20,7 @@ struct WidgetTile<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
-                Image(systemName: systemImage).font(.caption.weight(.bold))
+                Image(glyph: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1)
                 if let corner {
                     Spacer(minLength: Space.s1)
@@ -83,7 +83,7 @@ struct VerdictText: View {
     var onEvent = false
 
     var body: some View {
-        Label(verdict.words, systemImage: glyph)
+        Label(verdict.words, glyph: glyph)
             .font(.topsetFootnote.weight(.semibold))
             .lineLimit(1)
             .foregroundStyle(onEvent ? Palette.onRecord : colour)

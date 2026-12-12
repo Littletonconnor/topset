@@ -35,7 +35,7 @@ public struct PrimaryButton: View {
                 } else if let leading {
                     leading
                 } else if let systemImage {
-                    Image(systemName: systemImage).fontWeight(.bold)
+                    Image(glyph: systemImage).fontWeight(.bold)
                 }
                 title
                 if let detail {
@@ -102,7 +102,7 @@ public struct SecondaryButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: Space.s2) {
-                if let systemImage { Image(systemName: systemImage) }
+                if let systemImage { Image(glyph: systemImage) }
                 Text(title)
             }
             .font(.topsetHeadline)

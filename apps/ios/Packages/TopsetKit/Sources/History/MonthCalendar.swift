@@ -21,8 +21,8 @@ struct MonthCalendar: View {
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Previous month", systemImage: "chevron.left") { onMove(-1) }
-                Button("Next month", systemImage: "chevron.right") { onMove(1) }
+                Button("Previous month", glyph: "chevron.left") { onMove(-1) }
+                Button("Next month", glyph: "chevron.right") { onMove(1) }
                     .disabled(grid.interval.end > .now)
             }
             .labelStyle(.iconOnly)

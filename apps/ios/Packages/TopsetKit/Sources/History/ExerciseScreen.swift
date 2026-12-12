@@ -50,7 +50,7 @@ public struct ExerciseScreen: View {
                 if let history {
                     if history.sessions.isEmpty {
                         ContentUnavailableView(
-                            "Not logged yet", systemImage: "chart.xyaxis.line",
+                            "Not logged yet", glyph: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
                         let milestone = Self.milestone(figures, loading: loading)

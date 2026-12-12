@@ -41,17 +41,25 @@ struct AppTabs: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab(AppTab.home.title, systemImage: AppTab.home.symbol, value: .home) {
+            Tab(value: AppTab.home) {
                 HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: open)
+            } label: {
+                tabLabel(.home)
             }
-            Tab(AppTab.programs.title, systemImage: AppTab.programs.symbol, value: .programs) {
+            Tab(value: AppTab.programs) {
                 ProgramsScreen(newProgram: $programStart, onRoute: open)
+            } label: {
+                tabLabel(.programs)
             }
-            Tab(AppTab.history.title, systemImage: AppTab.history.symbol, value: .history) {
+            Tab(value: AppTab.history) {
                 HistoryScreen()
+            } label: {
+                tabLabel(.history)
             }
-            Tab(AppTab.you.title, systemImage: AppTab.you.symbol, value: .you) {
+            Tab(value: AppTab.you) {
                 SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
+            } label: {
+                tabLabel(.you)
             }
         }
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
@@ -92,6 +100,11 @@ struct AppTabs: View {
         }
         .onChange(of: workout?.id) { if workout != nil { minimized = nil } }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
+    }
+
+    /// The tab's title over Topset's glyph, filled while it is selected.
+    private func tabLabel(_ tab: AppTab) -> some View {
+        Label(tab.title, glyph: tab.symbol(selected: selection == tab))
     }
 
     func open(_ route: HomeRoute) {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Generator: Topset glyphs-->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 263 1156)">Medium</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1951)">Requires Xcode 13 or greater</text>
+  <text id="descriptive-name" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1969)">Topset hand.thumbsdown</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1987)">Typeset at 100 points</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1396.4500" x2="1396.4500" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1503.2500" x2="1503.2500" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(4.45 0 0 4.45 1396.4500 1037.3700)">
+   <path d="M14.25 3.375 C14.4913 3.375 14.6977 3.4603 14.869 3.631 C15.0397 3.8023 15.125 4.0087 15.125 4.25 L15.125 15.25 C15.125 15.3767 15.099 15.4973 15.047 15.612 L12.547 21.112 C12.391 21.454 12.1253 21.625 11.75 21.625 L11.609 21.625 C10.7003 21.6343 9.97 21.2783 9.418 20.557 C8.8693 19.8403 8.7143 19.048 8.953 18.18 L9.389 16.375 L6.894 16.375 C5.924 16.369 5.1293 15.9927 4.51 15.246 C3.89 14.4993 3.6663 13.6487 3.839 12.694 C3.8403 12.688 3.8417 12.6817 3.843 12.675 L5.193 6.075 C5.5603 4.2743 6.6627 3.3743 8.5 3.375 Z M13.375 5.125 L8.5 5.125 C7.6153 5.125 7.0843 5.5583 6.907 6.425 L5.559 13.014 C5.4863 13.4307 5.5853 13.802 5.856 14.128 C6.1287 14.4567 6.4787 14.6223 6.906 14.625 L10.5 14.625 C10.7413 14.625 10.9477 14.7103 11.119 14.881 C11.2897 15.0523 11.375 15.2587 11.375 15.5 C11.375 15.5693 11.367 15.6377 11.351 15.705 L10.651 18.605 C10.6483 18.6157 10.6453 18.6263 10.642 18.637 C10.5547 18.9497 10.6097 19.235 10.807 19.493 C10.9217 19.643 11.058 19.7487 11.216 19.81 L13.375 15.06 Z M18.5 3.375 L18.75 3.375 C20.3333 3.375 21.125 4.1667 21.125 5.75 L21.125 13.75 C21.125 15.3333 20.3333 16.125 18.75 16.125 L18.5 16.125 C16.9167 16.125 16.125 15.3333 16.125 13.75 L16.125 5.75 C16.125 4.1667 16.9167 3.375 18.5 3.375 Z M18.5 5.125 C18.0833 5.125 17.875 5.3333 17.875 5.75 L17.875 13.75 C17.875 14.1667 18.0833 14.375 18.5 14.375 L18.75 14.375 C19.1667 14.375 19.375 14.1667 19.375 13.75 L19.375 5.75 C19.375 5.3333 19.1667 5.125 18.75 5.125 Z"/>
+  </g>
+ </g>
+</svg>

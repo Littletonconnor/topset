@@ -25,6 +25,8 @@ public enum ComponentGallery {
             Entry(id: "choice-rows", view: AnyView(choiceRows)),
             Entry(id: "change-rows", view: AnyView(changeRows)),
             Entry(id: "pill-buttons", view: AnyView(pillButtons)),
+            Entry(id: "glyphs", view: AnyView(glyphs)),
+            Entry(id: "exercise-drawings", view: AnyView(exerciseDrawings)),
         ]
     }
 
@@ -77,6 +79,33 @@ public enum ComponentGallery {
             ChangeRow(.added, from: nil, to: "Incline press 3 × 8–10 @ 8")
             ChangeRow(.removed, from: "Leg extension 3 × 12–15 @ 8", to: nil)
             ChangeRow(.changed, from: "185 × 8 @ 8", to: "190 × 8 @ 8")
+        }
+    }
+
+    @MainActor private static var glyphs: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(spacing: Space.s4) {
+                ForEach(["house.fill", "list.bullet.rectangle", "calendar", "person"], id: \.self) {
+                    Image(glyph: $0).font(.title2).foregroundStyle(Palette.ink)
+                }
+            }
+            HStack(spacing: Space.s3) {
+                RowIcon("chart.bar.doc.horizontal")
+                RowIcon("clock.arrow.circlepath")
+                RowIcon("sparkles", prominent: true)
+                RowIcon("scalemass")
+                RowIcon("bell")
+            }
+        }
+    }
+
+    @MainActor private static var exerciseDrawings: some View {
+        HStack(spacing: Space.s3) {
+            ExerciseIcon("back-squat", size: 44)
+            ExerciseIcon("barbell-bench-press", size: 44)
+            ExerciseIcon("deadlift", size: 44)
+            ExerciseIcon("overhead-press", size: 44)
+            ExerciseIcon("barbell-row", size: 44, style: .current)
         }
     }
 

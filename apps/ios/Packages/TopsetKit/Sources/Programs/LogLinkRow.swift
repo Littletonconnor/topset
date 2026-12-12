@@ -16,11 +16,10 @@ struct LogLinkRow: View {
             if let who {
                 ReviewAvatar(who)
             } else {
-                Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
+                Image(glyph: symbol)
+                    .font(.system(size: 21))
                     .foregroundStyle(Palette.ink2)
                     .frame(width: 36, height: 36)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {

@@ -1,3 +1,4 @@
+import DesignSystem
 import Testing
 
 @testable import AppFeature
@@ -9,8 +10,12 @@ struct AppTabTests {
         #expect(AppTab.allCases.map(\.title) == ["Home", "Programs", "History", "You"])
     }
 
-    @Test("every tab has a symbol")
+    @Test("every tab draws Topset's glyph, outlined and filled when selected")
     func symbols() {
-        #expect(AppTab.allCases.allSatisfy { !$0.symbol.isEmpty })
+        for tab in AppTab.allCases {
+            #expect(Glyph.names.contains(tab.symbol(selected: false)))
+            #expect(Glyph.names.contains(tab.symbol(selected: true)))
+            #expect(tab.symbol(selected: true) == tab.symbol(selected: false) + ".fill")
+        }
     }
 }

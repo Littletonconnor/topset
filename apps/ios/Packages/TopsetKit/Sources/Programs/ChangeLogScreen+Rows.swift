@@ -8,11 +8,10 @@ extension ChangeLogScreen {
     /// Before any program: what will show up here, and the two ways to get one.
     var empty: some View {
         VStack(spacing: Space.s3) {
-            Image(systemName: "clock.arrow.circlepath")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Palette.ink2)
+            Image(glyph: "clock.arrow.circlepath")
+                .font(.system(size: 40))
+                .foregroundStyle(Palette.ink3)
                 .frame(width: 64, height: 64)
-                .background(Palette.surface2, in: .rect(cornerRadius: Radius.md))
                 .accessibilityHidden(true)
             Text("No versions yet")
                 .font(.topsetTitle3).foregroundStyle(Palette.ink)
