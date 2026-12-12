@@ -128,12 +128,15 @@ struct ExerciseCard: View {
 
     /// "3 × 8–10 @ 8 · rest 2:00".
     private var planLine: String {
-        let rpe = exercise.rpeRange.map { range in
-            range.min == range.max
-                ? " @ \(decimalText(range.max))" : " @ \(decimalText(range.min))–\(decimalText(range.max))"
-        } ?? ""
+        let rpe = exercise.rpeRange.map(Self.rpeText) ?? ""
         let rest = PlanText.rest(Catalog.defaultRest(exercise.exerciseID))
         return "\(exercise.planText)\(rpe) · rest \(rest)"
+    }
+
+    /// " @ 8", or " @ 7–8".
+    private static func rpeText(_ range: Bounds) -> String {
+        let high = decimalText(range.max)
+        return range.min == range.max ? " @ \(high)" : " @ \(decimalText(range.min))–\(high)"
     }
 
     private var tableHeader: some View {
