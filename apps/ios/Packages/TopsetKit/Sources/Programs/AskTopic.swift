@@ -67,17 +67,6 @@ public enum AskTopic: Hashable, Identifiable {
         }
     }
 
-    /// What the folded prompt says, in one line.
-    var promptSummary: String {
-        switch self {
-        case .newProgram, .program:
-            String(localized: "It names your program and the tools to use. Add what you want at the end.")
-        case .day: String(localized: "It names this day and the tools to use. Add what's going on at the end.")
-        case .exercise:
-            String(localized: "It names this exercise and day, and the tools to use. Add what you want at the end.")
-        }
-    }
-
     /// "Wednesday, Dec 16 (2026-12-16)": readable, and the date the tool takes.
     private static func when(_ date: Date) -> String {
         "\(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())) (\(LocalDate.string(for: date)))"

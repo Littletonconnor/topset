@@ -8,7 +8,7 @@ const tokens = parseTokens(JSON.parse(readFileSync(new URL("../tokens.json", imp
 test("every colour carries its dark and light value with alpha", () => {
   const swift = swiftTokens(tokens);
   expect(swift).toContain("    public static let bg = dynamic(dark: (0x000000, 1), light: (0xF2F2F7, 1))");
-  expect(swift).toContain("    public static let ink2 = dynamic(dark: (0xEBEBF5, 0.62), light: (0x3C3C43, 0.78))");
+  expect(swift).toContain("    public static let ink2 = dynamic(dark: (0xEBEBF5, 0.55), light: (0x3C3C43, 0.73))");
 });
 
 test("sizes are CGFloat constants with their descriptions as doc comments", () => {

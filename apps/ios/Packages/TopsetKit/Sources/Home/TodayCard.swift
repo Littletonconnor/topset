@@ -14,17 +14,59 @@ struct TodayCard: View {
     let onRoute: (HomeRoute) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            eyebrow.font(.topsetLabel).foregroundStyle(Palette.ink2).lineLimit(1)
-            Text(title).font(.topsetTitle2).foregroundStyle(Palette.ink).lineLimit(1)
-            if let detail { Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2) }
-            buttons.padding(.top, Space.s2)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                eyebrow.font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2).lineLimit(1)
+                Spacer(minLength: 0)
+                if showsProgramLink {
+                    Button {
+                        onRoute(.programs)
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text("See program")
+                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                        }
+                    }
+                    .font(.topsetCallout.weight(.semibold))
+                    .foregroundStyle(Palette.accentText)
+                    .buttonStyle(.plain)
+                    .frame(minHeight: HitTarget.min)
+                    .padding(.vertical, -Space.s3)
+                }
+            }
+            Text(title).font(.topsetTitle1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.top, Space.s1)
+            if let detail {
+                Text(detail).font(isSentence ? .topsetBody : .topsetCallout).foregroundStyle(Palette.ink2)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.s1)
+            }
+            buttons.padding(.top, Space.s4)
         }
-        .padding(Space.s4)
+        .padding(Space.s5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.regularMaterial, in: .rect(cornerRadius: Radius.xl, style: .continuous))
-        .padding(.horizontal, Space.s3)
+        .background(Palette.widgetSurface, in: .rect(cornerRadius: Radius.xl + 4, style: .continuous))
+        .shadow(color: .black.opacity(0.12), radius: 20, y: 8)
+        .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    /// Get started and Block done explain themselves in a sentence; the rest give figures.
+    private var isSentence: Bool {
+        guard running == nil else { return false }
+        switch today {
+        case .noProgram, .ended: return true
+        default: return false
+        }
+    }
+
+    /// See program sits on the eyebrow line when the day has no planned workout to start.
+    private var showsProgramLink: Bool {
+        guard running == nil else { return false }
+        switch today {
+        case .rest, .done, .startsLater: return true
+        default: return false
+        }
     }
 
     @ViewBuilder
@@ -50,9 +92,9 @@ struct TodayCard: View {
         switch today {
         case .noProgram: return String(localized: "Get started")
         case .ended: return String(localized: "Block done")
-        case .startsLater(_, let date): return "Starts \(date.formatted(.dateTime.weekday(.wide)))"
+        case .startsLater(_, let date): return "Program starts \(date.formatted(.dateTime.weekday(.wide)))"
         case .today: return "Today\(ofWeeks)"
-        case .done: return String(localized: "Done today")
+        case .done: return "Done today\(ofWeeks)"
         case .rest: return "Rest day\(ofWeeks)"
         }
     }
@@ -87,8 +129,12 @@ struct TodayCard: View {
         }
     }
 
-    @ViewBuilder
     private var buttons: some View {
+        VStack(spacing: Space.s1) { actions }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
         if let running {
             PrimaryButton("Resume \(running.name)", systemImage: "play.fill", detail: nil) { onRoute(.resumeWorkout) }
         } else {
@@ -97,16 +143,42 @@ struct TodayCard: View {
                 PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
             case .noProgram, .ended:
                 PrimaryButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
-                HStack(spacing: Space.s2) {
-                    SecondaryButton("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-                    SecondaryButton("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
+                HStack(spacing: Space.s6) {
+                    Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
+                    Button("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
                 }
-            case .rest, .done, .startsLater:
-                HStack(spacing: Space.s2) {
-                    SecondaryButton("Train anyway", systemImage: "play.fill") { onRoute(.startWorkout) }
-                    SecondaryButton("See program") { onRoute(.programs) }
-                }
+                .font(.topsetCallout.weight(.semibold))
+                .foregroundStyle(Palette.accentText)
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                .padding(.top, Space.s1)
+            case .startsLater(let day, _):
+                TintedButton(title: "Start \(day.name) now") { onRoute(.startDay(day)) }
+            case .rest, .done:
+                TintedButton(title: String(localized: "Train anyway")) { onRoute(.startWorkout) }
             }
         }
+    }
+}
+
+/// The one action on a card whose day has no planned workout: full width
+/// like Start, tinted blue instead of solid, so solid blue stays the day's
+/// planned workout.
+private struct TintedButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: "play.fill")
+                .font(.topsetHeadline)
+                .foregroundStyle(Palette.accentText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
+                .background(Palette.accentText.opacity(0.14), in: .rect(cornerRadius: Radius.xl))
+                .contentShape(.rect(cornerRadius: Radius.xl))
+        }
+        .buttonStyle(.plain)
     }
 }

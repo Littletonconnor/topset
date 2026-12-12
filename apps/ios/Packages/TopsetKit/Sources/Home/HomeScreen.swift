@@ -62,6 +62,8 @@ public struct HomeScreen: View {
     @State var pinned: [String: HomeInsight] = [:]
     /// The layout's items, decoded once each time the layout is saved.
     @State var items: [HomeItemRecord] = []
+    /// Outlines of widgets still to come, while Home is early and untouched.
+    @State var upcoming: [WidgetType] = []
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
@@ -76,7 +78,6 @@ public struct HomeScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    header
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
@@ -84,10 +85,13 @@ public struct HomeScreen: View {
                     if built { grid }
                 }
                 .padding(.horizontal, Space.s4)
+                .padding(.top, Space.s2)
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
-            .toolbarVisibility(.hidden, for: .navigationBar)
+            .navigationTitle("Today")
+            .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
+            .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .safeAreaBar(edge: .bottom) { if built, !editing { todayCard } }
             .task(id: rebuildKey) { await rebuild() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
@@ -96,33 +100,17 @@ public struct HomeScreen: View {
         }
     }
 
-    private var header: some View {
-        HStack(alignment: .lastTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
-                    .font(.topsetCallout).foregroundStyle(Palette.ink2)
-                Text("Today").font(.topsetLargeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            }
-            Spacer()
-            headerButtons
-        }
-        .padding(.top, Space.s4)
-    }
-
     @ViewBuilder
     private var headerButtons: some View {
         if editing {
-            Button("Add a widget", systemImage: "plus") { sheet = .gallery }.labelStyle(.iconOnly)
-                .buttonStyle(.glass)
+            Button("Add widgets", systemImage: "plus") { sheet = .gallery }
             Button("Done") { editing = false }.buttonStyle(.glassProminent)
         } else {
             Menu("More", systemImage: "ellipsis") {
                 Button("Edit Home", systemImage: "square.grid.2x2") { editing = true }
-                Button("Add a widget", systemImage: "plus") { sheet = .gallery }
+                Button("Add widgets", systemImage: "plus") { sheet = .gallery }
                 Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
             }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
         }
     }
 

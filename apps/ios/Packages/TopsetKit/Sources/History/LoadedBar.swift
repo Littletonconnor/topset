@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// A barbell seen from the side, loaded to a weight: 45s in blue, smaller
-/// plates in ink, mirrored on both sleeves. One picture of the lifter's
-/// estimated max, read by VoiceOver as the plates a side.
+/// plates in ink, mirrored on both sleeves. The lifter's estimated max as a
+/// load they could build, read by VoiceOver as the plates a side.
 struct LoadedBar: View {
     let load: PlateLoad
 
@@ -18,7 +18,7 @@ struct LoadedBar: View {
         .frame(maxWidth: .infinity)
         .frame(height: 92)
         .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: "\(load.spoken), on a 45 lb bar"))
+        .accessibilityLabel(Text(verbatim: load.spoken))
     }
 
     private var shaft: some View {

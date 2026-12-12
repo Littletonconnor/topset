@@ -27,11 +27,20 @@ nonisolated extension HomeData {
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count
+        weekRanges = (0..<12).map { back in
+            DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
+        }
         if let plan = inputs.program?.current?.plan, let calendar = inputs.program?.calendar {
-            let days = plan.days.compactMap { $0.weekday?.number }
-            plannedWeekdays = Set(days)
-            plannedThisWeek = days.count
-            program = Program(name: plan.name, week: calendar.currentWeek(now: now), weeks: calendar.weeks)
+            let started = calendar.hasStarted(now: now)
+            // A program that starts later plans nothing yet: this week counts sessions alone.
+            if started {
+                let days = plan.days.compactMap { $0.weekday?.number }
+                plannedWeekdays = Set(days)
+                plannedThisWeek = days.count
+            }
+            program = Program(
+                name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
+                startsOn: started ? nil : calendar.start)
         }
         lifts = Self.lifts(inputs.workouts)
         mainLift = Self.mainLift(inputs.workouts)

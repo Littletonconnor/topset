@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 /// check what it holds, and import it. The setup step after Connect your AI,
 /// and the first screen of Import from You › Your data.
 struct ImportStepScreen: View {
-    let secondary: LocalizedStringKey
+    /// The quiet button under Choose a file during setup ("Not now"). Nil in
+    /// the sheet, which has Cancel in its navigation bar instead.
+    let secondary: LocalizedStringKey?
     let onDone: () -> Void
 
     @State private var picking = false
@@ -22,12 +24,17 @@ struct ImportStepScreen: View {
         (.fitbod, "Settings › Export Workout Data"),
     ]
 
+    /// Every file the picker lets the lifter choose. Exports arrive as `.csv`,
+    /// `.txt` or with no extension at all, and Files shows a file outside this
+    /// list greyed out and leaves it out of search, so any data file is
+    /// allowed and the reader says when one isn't an export.
+    static let pickable: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText, .text, .data]
+
     var body: some View {
         SetupScaffold(
             title: "Bring your history",
             subtitle: "Your bests and first targets start where you left off.",
             primary: "Choose a file",
-            footnote: "Undo any import in You › Your data › Import history.",
             secondary: secondary,
             onSecondary: onDone,
             onPrimary: { picking = true }
@@ -62,12 +69,15 @@ struct ImportStepScreen: View {
             } header: {
                 SectionLabel("Where each app keeps its export")
             } footer: {
-                if unreadable {
-                    Text("That file couldn't be opened. Try exporting it again.").foregroundStyle(Palette.alert)
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    if unreadable {
+                        Text("That file couldn't be opened. Try exporting it again.").foregroundStyle(Palette.alert)
+                    }
+                    Text("Undo any import in You › Your data › Import history.")
                 }
             }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .plainText, .text]) { result in
+        .fileImporter(isPresented: $picking, allowedContentTypes: Self.pickable) { result in
             pick(result)
         }
         .navigationDestination(item: $choice) { choice in
@@ -104,7 +114,7 @@ public struct ImportHistoryFlow: View {
         NavigationStack {
             Group {
                 if file == nil {
-                    ImportStepScreen(secondary: "Cancel") { dismiss() }
+                    ImportStepScreen(secondary: nil) { dismiss() }
                 } else if let shared {
                     ImportReviewScreen(choice: shared) { dismiss() }
                 } else if openFailed {
@@ -117,10 +127,8 @@ public struct ImportHistoryFlow: View {
                 }
             }
             .toolbar {
-                if file != nil {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
-                    }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
                 }
             }
         }
