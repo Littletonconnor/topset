@@ -21,11 +21,10 @@ struct AskAIScreen: View {
     private var connections: [AIConnection]
     @AppStorage("askAI.client") private var remembered: String?
     @State private var copied = 0
-
-    private var choice: AskAIChoice { AskAIChoice(connections: connections, remembered: remembered) }
+    /// Worked out when the connections or the pick change, never in `body`.
+    @State private var choice = AskAIChoice(connections: [], remembered: nil)
 
     var body: some View {
-        let choice = choice
         List {
             if choice.entries.count > 1 { picker(choice) }
             if let client = choice.selected {
@@ -41,6 +40,8 @@ struct AskAIScreen: View {
         .navigationTitle("Ask your AI")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: copied)
+        .onChange(of: connections, initial: true) { updateChoice() }
+        .onChange(of: remembered) { updateChoice() }
         .safeAreaBar(edge: .bottom) {
             actionButton(choice.selected)
                 .padding(.horizontal, Space.s4)
@@ -164,6 +165,10 @@ struct AskAIScreen: View {
         } else {
             PrimaryButton("Connect your AI", systemImage: "link", action: onConnect)
         }
+    }
+
+    private func updateChoice() {
+        choice = AskAIChoice(connections: connections, remembered: remembered)
     }
 
     /// Copies the prompt in case the app drops it, then opens the app.

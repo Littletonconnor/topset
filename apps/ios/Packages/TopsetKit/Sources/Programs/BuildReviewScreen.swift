@@ -15,6 +15,8 @@ struct BuildReviewScreen: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var startOn = ProgramCalendar.nextMonday()
     @State private var week = 1
+    /// The connected AIs the footer names, worked out when they change.
+    @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
 
     var body: some View {
         let plan = draft.plan
@@ -50,6 +52,9 @@ struct BuildReviewScreen: View {
         .background(Palette.bg)
         .navigationTitle("Review")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: connections, initial: true) {
+            askChoice = AskAIChoice(connections: connections, remembered: nil)
+        }
         .safeAreaBar(edge: .bottom) {
             PrimaryButton(saveTitle, detail: nil) { onSave(startOn) }
                 .disabled(!draft.isComplete)
@@ -115,7 +120,7 @@ struct BuildReviewScreen: View {
 
     private var footer: String {
         let replaced = current.map { "\($0.name) moves to Your programs. " } ?? ""
-        return replaced + Self.aiFooter(AskAIChoice(connections: connections, remembered: nil))
+        return replaced + Self.aiFooter(askChoice)
     }
 
     /// Who can read the program once saved: the connected AIs by name.

@@ -17,6 +17,8 @@ public struct ProgramsScreen: View {
     @State private var path = NavigationPath()
     /// Ask your AI asked for Connect your AI; it opens once the sheet is gone.
     @State private var connectAfterClose = false
+    /// Which AIs Ask your AI names, worked out when the connections change.
+    @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
     @Environment(\.modelContext) private var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
@@ -55,6 +57,9 @@ public struct ProgramsScreen: View {
                 }
         }
         .onAppear(perform: openTour)
+        .onChange(of: connections, initial: true) {
+            askChoice = AskAIChoice(connections: connections, remembered: nil)
+        }
     }
 
     /// Goes back to the list without animation, then deletes the program, so
@@ -113,8 +118,7 @@ public struct ProgramsScreen: View {
                     systemImage: "square.and.pencil",
                     start: .build)
                 startRow(
-                    "Ask your AI", detail: Self.askDetail(AskAIChoice(connections: connections, remembered: nil)),
-                    systemImage: "sparkles", start: .ask)
+                    "Ask your AI", detail: Self.askDetail(askChoice), systemImage: "sparkles", start: .ask)
             }
             if !past.isEmpty {
                 Section(label: "Your programs") {
