@@ -28,7 +28,7 @@ function openApi(): unknown {
   return {
     openapi: "3.1.0",
     info: { title: "Topset API", version: "0.1.0", description: GENERATED },
-    servers: [{ url: "https://mcp.topset.app", description: "Production" }],
+    servers: [{ url: "https://mcp.gettopset.app", description: "Production" }],
     paths: openApiPaths(),
     components: { schemas, securitySchemes: { bearer: { type: "http", scheme: "bearer" } } },
   };

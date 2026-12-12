@@ -15,7 +15,7 @@ public struct TopsetAPI: Sendable {
     private let transport: any HTTPTransport
 
     /// - Parameters:
-    ///   - baseURL: the API's origin, such as https://mcp.topset.app.
+    ///   - baseURL: the API's origin, such as https://mcp.gettopset.app.
     ///   - token: the bearer token from sign-in.
     public init(baseURL: URL, token: String, transport: any HTTPTransport = URLSessionTransport()) {
         self.baseURL = baseURL

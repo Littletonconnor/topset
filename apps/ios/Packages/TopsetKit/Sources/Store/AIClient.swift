@@ -12,9 +12,9 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     public var id: String { rawValue }
 
     /// The one address every app adds, as shown.
-    public static let serverAddress = "mcp.topset.app/v1"
+    public static let serverAddress = "mcp.gettopset.app/v1"
     /// The same address as copied, with its scheme.
-    public static let serverURL = "https://mcp.topset.app/v1"
+    public static let serverURL = "https://mcp.gettopset.app/v1"
 
     /// "Claude"; "your AI app" for another app.
     public var name: String {

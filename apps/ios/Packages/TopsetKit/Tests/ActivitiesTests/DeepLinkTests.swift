@@ -14,7 +14,7 @@ struct DeepLinkTests {
     }
 
     @Test func refusesOtherURLs() throws {
-        let urls = ["https://topset.app/workout", "topset://settings", "topset://exercise", "topset://exercise/"]
+        let urls = ["https://gettopset.app/workout", "topset://settings", "topset://exercise", "topset://exercise/"]
         for text in urls {
             let url = try #require(URL(string: text))
             #expect(DeepLink(url: url) == nil, "\(text)")
