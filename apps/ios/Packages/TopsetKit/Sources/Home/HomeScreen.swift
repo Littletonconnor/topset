@@ -56,6 +56,12 @@ public struct HomeScreen: View {
     @State var built = false
     @State var editing = false
     @State var sheet: HomeSheet?
+    /// Worked out when the data changes, never in `body`.
+    @State var today = HomeToday.noProgram
+    @State var stacked: [HomeInsight] = []
+    @State var pinned: [String: HomeInsight] = [:]
+    /// The layout's items, decoded once each time the layout is saved.
+    @State var items: [HomeItemRecord] = []
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
@@ -63,7 +69,7 @@ public struct HomeScreen: View {
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
         _recent = Query(WorkoutQuery.completed(in: twelveWeeks))
-        _health = Query(HomeScreen.healthDays(endingOn: now))
+        _health = Query(HomeData.healthDays(endingOn: now))
     }
 
     public var body: some View {
@@ -83,7 +89,9 @@ public struct HomeScreen: View {
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
             .safeAreaBar(edge: .bottom) { if built, !editing { todayCard } }
-            .onChange(of: rebuildKey, initial: true) { rebuild() }
+            .task(id: rebuildKey) { await rebuild() }
+            .onChange(of: insightKey, initial: true) { sortInsights() }
+            .onChange(of: layouts.first?.updatedAt, initial: true) { items = layouts.first?.items ?? [] }
             .sheet(item: $sheet) { content(for: $0) }
         }
     }
@@ -119,11 +127,7 @@ public struct HomeScreen: View {
     }
 
     private var todayCard: some View {
-        let today = HomeSnapshot(
-            program: activeProgram,
-            thisWeek: recent.filter { WeekDays(containing: now).interval.contains($0.startedAt) }, now: now
-        ).today
-        return TodayCard(
+        TodayCard(
             today: today, running: running.first, week: data.program.map { (now: $0.week, of: $0.weeks) },
             hasAI: !connections.isEmpty, onRoute: onRoute)
     }
@@ -135,12 +139,12 @@ public struct HomeScreen: View {
         recent.map { "\($0.id):\($0.rev)" } + stats.map { "\($0.exerciseID):\($0.bestAt?.timeIntervalSince1970 ?? 0)" }
             + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status)" }
             + health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
-            + goals.map { "\($0.id):\($0.status.rawValue)" } + ["\(insights.count)"]
+            + goals.map { "\($0.id):\($0.status.rawValue)" } + ["\(insights.isEmpty)"]
     }
 
-    static func healthDays(endingOn date: Date) -> FetchDescriptor<BodyMetric> {
-        let start = LocalDate.string(for: date.addingTimeInterval(-90 * 86_400))
-        return FetchDescriptor(predicate: #Predicate { $0.localDate >= start }, sortBy: [SortDescriptor(\.localDate)])
+    /// Changes whenever an insight's place on Home does.
+    private var insightKey: [String] {
+        insights.map { "\($0.id):\($0.status.rawValue):\($0.pinned):\($0.hiddenUntil?.timeIntervalSince1970 ?? 0)" }
     }
 }
 

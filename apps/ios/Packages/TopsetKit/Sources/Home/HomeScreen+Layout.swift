@@ -10,7 +10,6 @@ import Training
 /// lifter's edits. Every edit writes to the phone at once through `HomeBoard`.
 extension HomeScreen {
     var board: HomeBoard { HomeBoard(context: context) }
-    var items: [HomeItemRecord] { layouts.first?.items ?? [] }
 
     @ViewBuilder
     var grid: some View {
@@ -20,8 +19,7 @@ extension HomeScreen {
         HomeGrid(
             items: items, data: data,
             content: HomeGridContent(
-                stacked: Array(insights.filter { $0.isStacked(at: now) }.prefix(3)),
-                pinned: Dictionary(insights.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first },
+                stacked: stacked, pinned: pinned,
                 hasAI: !connections.isEmpty, handlers: handlers),
             editing: editing, actions: actions)
     }
@@ -36,20 +34,26 @@ extension HomeScreen {
             edit: { editing = true })
     }
 
-    func edit(_ items: [HomeItemRecord]) {
-        board.save(items: items, byLifter: true)
+    func edit(_ next: [HomeItemRecord]) {
+        board.save(items: next, byLifter: true)
+        items = next
     }
 
-    /// Works out the widgets' data, then lets an untouched Home grow.
-    func rebuild() {
-        let oldest = (try? context.fetch(Self.oldestWorkout()))?.first
-        let total = (try? context.fetchCount(WorkoutQuery.completed())) ?? recent.count
-        let inputs = HomeData.Inputs(
-            workouts: recent, totalWorkouts: total, firstWorkoutAt: oldest?.startedAt, stats: stats,
-            program: activeProgram, health: health, goals: goals)
-        data = HomeData(inputs, now: now)
+    /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
+    func rebuild() async {
+        data = await HomeData.load(from: context.container, now: now)
+        let week = WeekDays(containing: now).interval
+        today =
+            HomeSnapshot(program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, now: now)
+            .today
         built = true
         grow()
+    }
+
+    /// The AI stack's three newest findings, and the ones the lifter pinned.
+    func sortInsights() {
+        stacked = Array(insights.filter { $0.isStacked(at: now) }.prefix(3))
+        pinned = Dictionary(insights.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
     }
 
     /// Until the lifter edits Home: the stage's starting widgets at once, then
@@ -71,19 +75,14 @@ extension HomeScreen {
             if Self.isAIStack(item) { next.insert(item, at: 0) } else { next.append(item) }
             if !Self.isAIStack(item) { autoAddedOn = today }
         }
-        if next != items { board.save(items: next, byLifter: false) }
+        guard next != items else { return }
+        board.save(items: next, byLifter: false)
+        items = next
     }
 
     static func isAIStack(_ item: HomeItemRecord) -> Bool {
         if case .aiStack = item { return true }
         return false
-    }
-
-    static func oldestWorkout() -> FetchDescriptor<Workout> {
-        var descriptor = WorkoutQuery.completed()
-        descriptor.sortBy = [SortDescriptor(\.startedAt)]
-        descriptor.fetchLimit = 1
-        return descriptor
     }
 }
 

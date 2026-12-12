@@ -3,7 +3,7 @@ import Foundation
 import Store
 import Training
 
-extension HomeData {
+nonisolated extension HomeData {
     /// What the builder reads: the last 12 weeks of workouts, every lift's
     /// stats, the active program, Health days and the lifter's goals.
     struct Inputs {

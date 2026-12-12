@@ -6,9 +6,9 @@ import Training
 /// Everything Home's widgets draw, worked out once when the log changes and
 /// kept in state, so `body` only reads. Each widget reads its own part and
 /// shows its empty state when that part is missing.
-struct HomeData: Equatable {
+nonisolated struct HomeData: Equatable, Sendable {
     /// One lift's estimated max over the last 12 weeks, for Strength.
-    struct Lift: Equatable {
+    struct Lift: Equatable, Sendable {
         let exerciseID: String
         let name: String
         let e1rmLb: Double
@@ -21,7 +21,7 @@ struct HomeData: Equatable {
     }
 
     /// The newest record, for Records.
-    struct Record: Equatable {
+    struct Record: Equatable, Sendable {
         let name: String
         /// "245 × 5".
         let setText: String
@@ -29,14 +29,14 @@ struct HomeData: Equatable {
     }
 
     /// One muscle group's hard sets this week against its target.
-    struct Volume: Equatable, Identifiable {
+    struct Volume: Equatable, Identifiable, Sendable {
         let group: String
         let sets: Double
         let target: Double
         var id: String { group }
     }
 
-    struct Program: Equatable {
+    struct Program: Equatable, Sendable {
         let name: String
         let week: Int
         let weeks: Int
@@ -86,7 +86,7 @@ struct HomeData: Equatable {
 }
 
 /// How far a goal is: the lift's current estimated max against the target.
-struct GoalProgress: Equatable, Identifiable {
+nonisolated struct GoalProgress: Equatable, Identifiable, Sendable {
     let id: String
     /// "Deadlift 315", "Bodyweight 185".
     let title: String
