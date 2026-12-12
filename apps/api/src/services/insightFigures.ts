@@ -3,15 +3,12 @@
 // the health metrics when the connection may read them. The result is frozen
 // on the insight, and its words may quote only these numbers.
 import type { FigureRef, InsightFigure } from "@topset/schema/insightParts.ts";
-import type { MetricInput } from "@topset/training/readiness.ts";
-import { addDays } from "@topset/training/weeks.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { hasScope } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
-import { num, plural, signed } from "./display.ts";
+import { changeOf, num, plural } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { loadMetrics } from "./readiness.ts";
+import { healthFigure } from "./healthFigure.ts";
 import { loadTrainingSummary } from "./trainingSummary.ts";
 import type { LoadedSummary } from "./trainingSummary.ts";
 
@@ -19,14 +16,6 @@ type Span = InsightFigure["period"];
 
 const GROUP_NAMES: Readonly<Record<string, string>> = { back: "Back", chest: "Chest", legs: "Legs" };
 const title = (key: string) => GROUP_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replaceAll("_", " ");
-
-function changeOf(value: number | null, prior: number | null, unit: string): string | null {
-  if (value === null || prior === null) {
-    return null;
-  }
-  const delta = Math.round((value - prior) * 10) / 10;
-  return delta === 0 ? "Same" : `${signed(delta)} ${unit}`;
-}
 
 const pounds = (value: number | null) => (value === null ? null : { value, display: `${num(value)} lb` });
 
@@ -103,55 +92,6 @@ function countFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): Insight
     prior: null,
     detail: null,
     change_display: null,
-    series: [],
-  };
-}
-
-/** "7h 40m" from minutes. */
-function hours(minutes: number): string {
-  const whole = Math.round(minutes);
-  return `${Math.floor(whole / 60)}h ${String(whole % 60).padStart(2, "0")}m`;
-}
-
-function average(rows: readonly MetricInput[], type: string, span: { from: string; to: string }): number | null {
-  const values = rows
-    .filter((row) => row.type === type && row.local_date >= span.from && row.local_date <= span.to)
-    .map((row) => row.value);
-  return values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-async function healthFigure(
-  deps: Deps,
-  caller: Caller,
-  { ref, span }: { ref: FigureRef; span: Span },
-): Promise<InsightFigure | Failure> {
-  if (!hasScope(caller, "health:read")) {
-    return failure("scope_missing", {
-      message: "Sleep and HRV need health:read.",
-      fix: "Leave sleep and hrv figures out.",
-    });
-  }
-  const days = Math.round((Date.parse(span.to) - Date.parse(span.from)) / 86_400_000) + 1;
-  const priorFrom = addDays(span.from, -days);
-  const rows = await loadMetrics(deps, caller, { from: priorFrom, to: span.to });
-  const type = ref.metric === "sleep" ? "sleep_min" : "hrv_ms";
-  const value = average(rows, type, span);
-  const prior = ref.compare === "none" ? null : average(rows, type, { from: priorFrom, to: addDays(span.from, -1) });
-  const show = (v: number) => (ref.metric === "sleep" ? hours(v) : `${num(Math.round(v))} ms`);
-  if (value === null) {
-    return failure("not_found", { message: `No ${ref.metric} in ${span.label.toLowerCase()}.`, fix: "Leave it out." });
-  }
-  const label = ref.metric === "sleep" ? "Sleep · average" : "HRV · average";
-  const unit = ref.metric === "sleep" ? "min" : "ms";
-  return {
-    metric: ref.metric,
-    label,
-    period: span,
-    value: Math.round(value),
-    display: show(value),
-    prior: prior === null ? null : { value: Math.round(prior), display: show(prior) },
-    detail: null,
-    change_display: changeOf(Math.round(value), prior === null ? null : Math.round(prior), unit),
     series: [],
   };
 }

@@ -2,9 +2,8 @@
 // the lifter's AI stack. The lifter's dismissals, the stack's three slots and
 // the daily limit are enforced here, on every connection, and every number in
 // the words must be in the figures Topset resolved.
-import { and, count, eq, gte } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { InsightID } from "@topset/schema/ids.ts";
-import type { InsightSeries } from "@topset/schema/insight.ts";
 import { KIND_OF_TEMPLATE } from "@topset/schema/insight.ts";
 import { InsightWriteOutput } from "@topset/schema/mcp/writeHome.ts";
 import type { PublishInsightInput } from "@topset/schema/mcp/writeHome.ts";
@@ -18,8 +17,8 @@ import type { Failure } from "./failures.ts";
 import { newId } from "./ids.ts";
 import { checkedContent } from "./insightContent.ts";
 import type { Content } from "./insightContent.ts";
-import { activeSuppressions, blockedBy, liveInsights } from "./insightRows.ts";
-import type { InsightRow } from "./insightRows.ts";
+import { insightRefusal, seriesOf } from "./insightRefusal.ts";
+import { liveInsights } from "./insightRows.ts";
 import { readContext } from "./readContext.ts";
 import { writeMeta } from "./rows.ts";
 import { guardedWrite } from "./writeGuard.ts";
@@ -28,83 +27,6 @@ import { startOfLocalDay } from "./localTime.ts";
 
 type Input = z.infer<typeof PublishInsightInput>;
 type Output = z.input<typeof InsightWriteOutput>;
-
-export const STACK_SLOTS = 3;
-export const PUBLISHES_PER_DAY = 5;
-const DAY_MS = 24 * 60 * 60_000;
-
-/** Posts in the last 24 hours by this connection. */
-export async function publishesToday(deps: Deps, caller: Caller): Promise<number> {
-  const since = new Date(deps.now().getTime() - DAY_MS);
-  const [row] = await deps.db
-    .select({ n: count() })
-    .from(insights)
-    .where(
-      and(
-        eq(insights.athleteId, caller.athleteId),
-        eq(insights.connectionId, writer(caller)),
-        gte(insights.createdAt, since),
-      ),
-    );
-  return row?.n ?? 0;
-}
-
-const seriesOf = (input: Pick<Input, "lifecycle">): InsightSeries | null =>
-  input.lifecycle.kind === "recurring" ? input.lifecycle.series : null;
-
-/** The first limit or dismissal this new insight would break. */
-async function refusal(
-  deps: Deps,
-  caller: Caller,
-  { input, live }: { readonly input: Input; readonly live: readonly InsightRow[] },
-): Promise<Failure | null> {
-  const blocked = blockedBy(await activeSuppressions(deps, caller), { ...input, series: seriesOf(input) });
-  if (blocked !== null) {
-    const until = blocked.until === null ? "until the lifter adds it back" : `until ${blocked.until.slice(0, 10)}`;
-    return failure(
-      "suppressed",
-      {
-        message: `The lifter dismissed this ${blocked.rule === "topic" ? "topic" : "kind of finding"}; it's blocked ${until}.`,
-        fix: "Post about something else, or nothing.",
-      },
-      { suppression: blocked },
-    );
-  }
-  const mine = writer(caller);
-  const replacing = live.find(
-    (row) => row.connectionId === mine && row.series !== null && row.series === seriesOf(input),
-  );
-  const unpinned = live.filter((row) => !row.pinned && row !== replacing);
-  if (unpinned.length >= STACK_SLOTS) {
-    const active = unpinned.map((row) => ({
-      id: row.id,
-      author: row.author,
-      headline: row.headline,
-      mine: row.connectionId === mine,
-    }));
-    return failure(
-      "stack_full",
-      {
-        message: `The AI stack holds ${STACK_SLOTS} findings and is full.`,
-        fix: "update_insight or resolve_insight one of yours first, or post nothing.",
-      },
-      { active },
-    );
-  }
-  if ((await publishesToday(deps, caller)) >= PUBLISHES_PER_DAY) {
-    return failure("rate_limited", {
-      message: `${PUBLISHES_PER_DAY} posts a day is the most.`,
-      fix: "Post again tomorrow.",
-    });
-  }
-  if (input.template === "question" && live.some((row) => row.connectionId === mine && row.question?.answer === null)) {
-    return failure("not_allowed", {
-      message: "You already have a question waiting.",
-      fix: "Wait for the lifter's answer.",
-    });
-  }
-  return null;
-}
 
 function shapeProblem(input: Input, today: string): Failure | null {
   if (input.template === "question" && input.answers === undefined) {
@@ -181,7 +103,7 @@ export async function publishAs(
 ): Promise<Output | Failure> {
   const context = await readContext(deps, caller);
   const live = await liveInsights(deps, caller);
-  const problem = shapeProblem(input, context.today) ?? (await refusal(deps, caller, { input, live }));
+  const problem = shapeProblem(input, context.today) ?? (await insightRefusal(deps, caller, { input, live }));
   if (problem !== null) {
     return problem;
   }
