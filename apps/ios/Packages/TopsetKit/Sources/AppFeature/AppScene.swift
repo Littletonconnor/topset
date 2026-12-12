@@ -20,6 +20,7 @@ public struct AppScene: Scene {
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
+        CrashReporting.start()
         do {
             container = try TopsetStore.makeContainer()
         } catch {

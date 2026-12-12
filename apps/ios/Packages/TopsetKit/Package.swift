@@ -26,6 +26,7 @@ let uiSettings: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
 let openAPIRuntime: Target.Dependency = .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")
 let httpTypes: Target.Dependency = .product(name: "HTTPTypes", package: "swift-http-types")
+let sentry: Target.Dependency = .product(name: "Sentry", package: "sentry-cocoa")
 
 let package = Package(
     name: "TopsetKit",
@@ -41,6 +42,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
         .package(url: "https://github.com/apple/swift-http-types", exact: "1.8.0"),
+        // Sentry: crash, hang and out-of-memory reports from release builds. Only AppFeature links it.
+        .package(url: "https://github.com/getsentry/sentry-cocoa", exact: "9.37.0"),
     ],
     targets: [
         // The training math, ported from packages/training. Plain Swift with no
@@ -111,7 +114,7 @@ let package = Package(
             name: "AppFeature",
             dependencies: [
                 "DesignSystem", "Store", "Contracts", "Activities", "Health", "Home", "Logging", "Onboarding",
-                "Programs", "Proposals", "History", "Settings",
+                "Programs", "Proposals", "History", "Settings", sentry,
             ],
             swiftSettings: uiSettings
         ),
@@ -143,7 +146,7 @@ let package = Package(
         .testTarget(
             name: "SettingsTests", dependencies: ["Settings", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
-        .testTarget(name: "AppFeatureTests", dependencies: ["AppFeature"], swiftSettings: uiSettings),
+        .testTarget(name: "AppFeatureTests", dependencies: ["AppFeature", sentry], swiftSettings: uiSettings),
     ]
 )
 
