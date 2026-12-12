@@ -55,21 +55,6 @@ Prove sign-in works from real AI clients before building every tool.
 - [ ] 🤖 If either fails, switch to WorkOS AuthKit and write a new RFC that
       replaces part 5 of RFC 0010.
 
-### Railway
-
-The API runs on Railway; the database stays on Supabase. See
-[RFC 0011](rfc/0011-railway.md).
-
-- [ ] 🙋 Create a Railway account and connect it to GitHub.
-- [ ] 🙋 Create a project from the `topset` repo.
-- [ ] 🤖 `.railway/railway.ts`: build and start commands, Node 24, the
-      `/healthz` route, the region; add `.railway/` to the placement check.
-- [ ] 🤖 `/healthz` checks the database; migrations run as the pre-deploy
-      command.
-- [ ] 🤖 Environment variables from `.env.example`, set in Railway.
-- [ ] 🤖 Deploy on every merge to `main`, with Wait for CI on.
-- [ ] 🤖 Check the Railway-provided address answers the health check.
-
 ### Domain on Cloudflare
 
 The MCP address is `mcp.topset.app/v1`. Cloudflare Registrar sells domains at
@@ -264,6 +249,21 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### Railway
+
+The API runs on Railway; the database stays on Supabase. See
+[RFC 0011](rfc/0011-railway.md).
+
+- [x] 🙋 Create a Railway account and connect it to GitHub.
+- [x] 🙋 Create a project from the `topset` repo.
+- [x] 🤖 `.railway/railway.ts`: build and start commands, Node 24, the
+      `/healthz` route, the region; add `.railway/` to the placement check.
+- [x] 🤖 `/healthz` checks the database; migrations run as the pre-deploy
+      command.
+- [x] 🤖 Environment variables from `.env.example`, set in Railway.
+- [x] 🤖 Deploy on every merge to `main`, with Wait for CI on.
+- [x] 🤖 Check the Railway-provided address answers the health check.
 
 ### Export
 

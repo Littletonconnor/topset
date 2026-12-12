@@ -25,6 +25,8 @@ const TOP_FILES = new Set([
   "tsconfig.base.json",
   "turbo.json",
 ]);
+// Files a tool reads from a fixed path outside the folders above.
+const TOOL_FILES = new Set([".railway/railway.ts"]);
 const APPS = new Set(["api", "ios"]);
 const PACKAGES = new Set(["catalog", "report-app", "schema", "tokens", "training"]);
 const API_LAYERS = new Set(["config", "db", "http", "mcp", "services"]);
@@ -118,6 +120,9 @@ function swiftHome(file: string): string | null {
 }
 
 function homeFor(file: string, all: ReadonlySet<string>): string | null {
+  if (TOOL_FILES.has(file)) {
+    return null;
+  }
   const top = topLevel(file) ?? catchAllName(file);
   if (top !== null) {
     return top;
