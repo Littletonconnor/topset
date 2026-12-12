@@ -47,6 +47,8 @@ public struct HomeScreen: View {
     @AppStorage("home.health.dismissed") private var dismissedHealth = false
     /// Worked out when the stored days change, never in `body`.
     @State private var lastNight: LastNight?
+    /// Today's state and this week's counts, worked out when the data changes.
+    @State var snapshot = HomeSnapshot()
 
     /// - Parameter offersHealth: true while Apple Health has not been asked
     ///   for, so Home offers it once.
@@ -60,27 +62,24 @@ public struct HomeScreen: View {
     }
 
     public var body: some View {
-        let program = programs.first { $0.status == .active }
-        let plan = program?.current?.plan
-        let today = HomeToday.resolve(
-            program: plan, calendar: program?.calendar, doneToday: doneToday.map(\.name), now: now)
+        let today = snapshot.today
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s6) {
                     header
                     banners
-                    if plan != nil || !thisWeek.isEmpty {
+                    if snapshot.tally != nil {
                         WeekStrip(
-                            days: WeekDays(containing: now, trainedOn: Set(thisWeek.map(\.localDate))).days,
-                            planned: plan.map { Set($0.days.compactMap { $0.weekday?.number }) })
+                            days: WeekDays(containing: now, trainedOn: snapshot.trainedOn).days,
+                            planned: snapshot.planned)
                     }
                     todaySection(today)
                     if let report = newReports.first {
                         ReportCard(report: report) { onRoute(.report(id: report.id)) }
                     }
                     if let lastNight { LastNightSection(lastNight: lastNight) }
-                    if plan != nil || !thisWeek.isEmpty {
-                        ThisWeekSection(tally: WeekTally(thisWeek, program: plan), range: weekRange)
+                    if let tally = snapshot.tally {
+                        ThisWeekSection(tally: tally, range: weekRange)
                     }
                     if lastNight == nil, offersHealth, !dismissedHealth {
                         HealthOfferRow {
@@ -97,6 +96,10 @@ public struct HomeScreen: View {
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
             .safeAreaBar(edge: .bottom) { dock(today) }
+            .onChange(of: HomeSnapshot.key(programs: programs, thisWeek: thisWeek), initial: true) {
+                snapshot = HomeSnapshot(
+                    program: programs.first { $0.status == .active }, thisWeek: thisWeek, now: now)
+            }
             .onChange(of: healthDays.map(\.updatedAt), initial: true) {
                 let days = healthDays.compactMap { day in
                     day.kind.map { (kind: $0, value: day.value, localDate: day.localDate) }
@@ -128,12 +131,6 @@ public struct HomeScreen: View {
 
     private var waiting: [Proposal] {
         proposals.filter { $0.isPending(now: now) }
-    }
-
-    /// Workouts finished today, newest first.
-    var doneToday: [Workout] {
-        let date = LocalDate.string(for: now)
-        return thisWeek.filter { $0.localDate == date }.reversed()
     }
 
     /// "14 – 20 Dec".

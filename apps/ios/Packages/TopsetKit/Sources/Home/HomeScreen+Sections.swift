@@ -31,7 +31,7 @@ extension HomeScreen {
             }
         case .done(let name, let next):
             HomeSection("Done today") {
-                DoneTodayCard(name: name, sets: setsToday, next: next) { onRoute(.programs) }
+                DoneTodayCard(name: name, sets: snapshot.setsToday, next: next) { onRoute(.programs) }
             }
         case .rest(let next):
             HomeSection("Rest day") {
@@ -72,13 +72,6 @@ extension HomeScreen {
                 }
                 .homeCard()
             }
-        }
-    }
-
-    /// Working sets logged today.
-    var setsToday: Int {
-        doneToday.reduce(0) { total, workout in
-            total + workout.exercises.reduce(0) { $0 + $1.sets.count { $0.isLogged && $0.type == .working } }
         }
     }
 }
