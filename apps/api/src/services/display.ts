@@ -69,3 +69,12 @@ export function daysAgo(days: number): string {
   }
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
+
+/** "+5 lb", "Same", or null when either side is missing. */
+export function changeOf(value: number | null, prior: number | null, unit: string): string | null {
+  if (value === null || prior === null) {
+    return null;
+  }
+  const delta = Math.round((value - prior) * 10) / 10;
+  return delta === 0 ? "Same" : `${signed(delta)} ${unit}`;
+}
