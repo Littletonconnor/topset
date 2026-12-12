@@ -20,16 +20,24 @@ struct ConnectionsScreen: View {
                     NavigationLink {
                         ConnectionScreen(connection: connection)
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: connection.displayName).foregroundStyle(Palette.ink)
-                            Text(verbatim: Self.detail(connection, now: .now))
-                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        HStack(spacing: Space.s3) {
+                            RowIcon("sparkles", prominent: true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: connection.displayName).font(.topsetHeadline).foregroundStyle(
+                                    Palette.ink)
+                                Text(verbatim: Self.detail(connection, now: .now))
+                                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
                         }
                     }
                 }
-                Button(
-                    connections.isEmpty ? "Connect your AI" : "Connect another app", systemImage: "plus",
-                    action: onConnect)
+                Button(action: onConnect) {
+                    HStack(spacing: Space.s3) {
+                        RowIcon("plus")
+                        Text(connections.isEmpty ? "Connect your AI" : "Connect another app")
+                            .fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                    }
+                }
             } header: {
                 SectionLabel("Connected")
             } footer: {
@@ -51,13 +59,14 @@ struct ConnectionsScreen: View {
             HStack {
                 Text(verbatim: AIClient.serverAddress)
                     .font(.system(.callout, design: .monospaced, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
                     .textSelection(.enabled)
                 Spacer()
                 Button(copied > 0 ? "Copied" : "Copy") {
                     UIPasteboard.general.string = AIClient.serverURL
                     copied += 1
                 }
-                .buttonStyle(.pill)
+                .buttonStyle(.pillProminent)
             }
         } header: {
             SectionLabel("Address")
