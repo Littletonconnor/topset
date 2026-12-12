@@ -40,7 +40,7 @@ enum AskTopic: Hashable, Identifiable {
         case .program:
             (
                 String(localized: "The change shows up here"),
-                String(localized: "You see what changes from next week, then accept or decline. Until then nothing changes.")
+                String(localized: "See what changes from next week, then accept or decline.")
             )
         case .day, .exercise:
             (
@@ -80,8 +80,8 @@ enum AskTopic: Hashable, Identifiable {
     func prompt(goal: String) -> String {
         switch self {
         case .newProgram:
-            return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, about an hour each. "
-                + "Keep the lifts I'm progressing on."
+            return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, "
+                + "about an hour each. Keep the lifts I'm progressing on."
         case .program(let programID):
             return """
                 Change my Topset program from next week on. Read get_athlete, get_program with detail "full" \

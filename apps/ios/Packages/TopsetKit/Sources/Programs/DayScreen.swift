@@ -11,8 +11,15 @@ import SwiftUI
 /// they touch and in a card above them, each undoable. Press and hold an
 /// exercise to change it for this week or from now on, or ask your AI.
 struct DayScreen: View {
+    /// This week's day, worked out off `body`.
+    struct Resolved: Equatable {
+        let week: DayWeek
+        let lines: [DayChangesCard.Line]
+    }
+
     let program: Program
-    let day: ProgramDay
+    /// The day as it was when it opened; `day` follows the current version.
+    let opened: ProgramDay
     let week: Int
     let onRoute: (ProgramsRoute) -> Void
 
@@ -25,19 +32,32 @@ struct DayScreen: View {
     @State var asking: AskTopic?
     @State var connectAfterAsk = false
     @State var toast: UndoToast.Message?
+    @State var resolved: Resolved?
     @State private var held = 0
+
+    init(program: Program, day: ProgramDay, week: Int, onRoute: @escaping (ProgramsRoute) -> Void) {
+        self.program = program
+        opened = day
+        self.week = week
+        self.onRoute = onRoute
+    }
+
+    /// The day in the program's current version, so a change from now on shows at once.
+    var day: ProgramDay {
+        program.current?.plan.days.first { $0.dayKey == opened.dayKey } ?? opened
+    }
 
     var body: some View {
         editSheets(page)
     }
 
     private var page: some View {
-        let thisWeek = dayWeek
+        let thisWeek = resolved?.week ?? DayWeek(day: opened, deload: nil, changes: [])
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header(thisWeek)
-                if !overrides.isEmpty {
-                    DayChangesCard(changes: changeLines) { undo($0) }
+                if let lines = resolved?.lines, !lines.isEmpty {
+                    DayChangesCard(changes: lines) { undo($0) }
                 }
                 exercises(thisWeek)
                 if isActive {
@@ -58,6 +78,7 @@ struct DayScreen: View {
             }
         }
         .safeAreaBar(edge: .bottom) { dock(thisWeek) }
+        .task(id: resolveKey) { resolve() }
         .sensoryFeedback(.impact(weight: .light), trigger: held)
         .sheet(item: $options, onDismiss: runPending) { row in
             DaySlotSheet(

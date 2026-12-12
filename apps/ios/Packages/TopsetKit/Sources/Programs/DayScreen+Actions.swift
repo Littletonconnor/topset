@@ -50,15 +50,20 @@ extension DayScreen {
         program.overrides(week: week, dayKey: day.dayKey)
     }
 
-    var dayWeek: DayWeek {
-        DayWeek(
-            day: day, deload: deload, changes: overrides.flatMap(\.changes),
-            startingLoad: { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb })
+    /// What the overrides and the version are now: when it changes, the day
+    /// is worked out again.
+    var resolveKey: [String] {
+        overrides.map(\.id) + ["v\(program.current?.number ?? 0)"]
     }
 
-    /// Each override as the card shows it: who made it, what it does, and why.
-    var changeLines: [DayChangesCard.Line] {
-        overrides.map { override in
+    /// Works the day out once per change, so `body` only reads: this week's
+    /// exercises (swapped ones start from their own history) and each
+    /// override's line with its AI's name and reason.
+    func resolve() {
+        let overrides = overrides
+        let stats: (String) -> Double? = { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
+        let week = DayWeek(day: day, deload: deload, changes: overrides.flatMap(\.changes), startingLoad: stats)
+        let lines = overrides.map { override in
             let proposal = override.proposalID.flatMap(proposal(id:))
             return DayChangesCard.Line(
                 id: override.id,
@@ -66,6 +71,7 @@ extension DayScreen {
                 summary: Self.summary(of: override.changes, in: day),
                 reason: proposal?.reason)
         }
+        resolved = Resolved(week: week, lines: lines)
     }
 
     /// "Lighter day" for a whole-day change, "Rest day", "Moved to Fri, Dec
@@ -161,7 +167,8 @@ extension DayScreen {
 
     func undo(_ line: DayChangesCard.Line) {
         let book = ProgramBook(context: context)
-        guard let override = overrides.first(where: { $0.id == line.id }), let entry = book.entry(adding: override)
+        guard let override = overrides.first(where: { $0.id == line.id }),
+            let entry = book.entry(adding: override)
         else { return }
         withAnimation(.snappy) { book.undo(entry) }
     }
