@@ -69,7 +69,7 @@ public struct AIMark: View {
             }
         }
 
-        private static func color(_ hex: UInt32) -> Color {
+        private static func color(_ hex: Int) -> Color {
             Color(uiColor: UIColor(hex: hex, alpha: 1))
         }
     }
