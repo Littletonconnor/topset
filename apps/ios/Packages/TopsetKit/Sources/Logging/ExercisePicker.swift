@@ -14,12 +14,23 @@ struct ExercisePicker: View {
     @Query(ExerciseStatsQuery.recent()) private var recent: [ExerciseStats]
     @State private var query = ""
     @State private var creating = false
+    /// Matches for the query, worked out once per keystroke rather than in `body`.
+    @State private var results: [CatalogExercise] = []
     /// The lifter's own exercises that log weight and reps.
-    private let custom = Catalog.customExercises.filter { ExercisePicker.kinds.contains($0.tracking) }
+    private let custom: [CatalogExercise]
+    /// Everything a search reads: the lifter's own first, then the catalog.
+    private let searchable: [CatalogExercise]
 
     /// Logging is weight and reps for now, so timed and distance work waits.
     private static let kinds: Set<Tracking> = [.weightReps, .reps, .assistedReps]
     private static let loggable = Catalog.all.filter { kinds.contains($0.tracking) }
+
+    init(onPick: @escaping (CatalogExercise) -> Void) {
+        self.onPick = onPick
+        let own = Catalog.customExercises.filter { Self.kinds.contains($0.tracking) }
+        custom = own
+        searchable = own + Self.loggable
+    }
 
     var body: some View {
         NavigationStack {
@@ -35,9 +46,7 @@ struct ExercisePicker: View {
                     }
                 }
                 Section(query.isEmpty ? "All exercises" : "Results") {
-                    ForEach(Catalog.search(query, in: query.isEmpty ? Self.loggable : custom + Self.loggable)) {
-                        row($0)
-                    }
+                    ForEach(query.isEmpty ? Self.loggable : results) { row($0) }
                 }
                 Section {
                     Button("New exercise", systemImage: "plus") { creating = true }
@@ -57,6 +66,7 @@ struct ExercisePicker: View {
                     Button("Cancel") { dismiss() }
                 }
             }
+            .onChange(of: query) { _, typed in results = Catalog.search(typed, in: searchable) }
             .sheet(isPresented: $creating) {
                 NewExerciseSheet(name: query) { exercise in
                     onPick(exercise)

@@ -85,6 +85,23 @@ public enum Catalog {
         return Array(tiers.joined())
     }
 
+    /// The first result `search` would give for each query, in one pass over
+    /// the catalog: several queries for the cost of one search.
+    public static func bestMatches(for queries: [String]) -> [CatalogExercise?] {
+        let wanted = queries.map(SearchKey.Query.init)
+        var best: [(tier: Int, exercise: CatalogExercise)?] = Array(repeating: nil, count: queries.count)
+        for exercise in all {
+            guard let key = searchKeys[exercise.id] else { continue }
+            for (index, query) in wanted.enumerated() {
+                guard let query, let tier = key.tier(for: query), tier < best[index]?.tier ?? SearchKey.tiers else {
+                    continue
+                }
+                best[index] = (tier, exercise)
+            }
+        }
+        return best.map { $0?.exercise }
+    }
+
     /// Each catalog exercise's words, split once so a keystroke only compares.
     private static let searchKeys: [String: SearchKey] = Dictionary(
         all.map { ($0.id, SearchKey($0)) },
