@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import SwiftData
 import Testing

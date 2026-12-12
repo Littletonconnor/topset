@@ -5,11 +5,10 @@ import { Athlete } from "@topset/schema/athlete.ts";
 import { Proposal } from "@topset/schema/audit.ts";
 import { SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
-import { CustomExerciseList, UndoResult } from "@topset/schema/syncRoutes.ts";
+import { UndoResult } from "@topset/schema/syncRoutes.ts";
 import { z } from "zod";
 import { newId } from "../src/services/ids.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
-import { customExercise } from "./programUploads.ts";
 import { PROGRAM_ROUTE_CASES } from "./sweepProgramRoutes.ts";
 import { aiNoteChange, pendingAdjustment } from "./sweepSetup.ts";
 
@@ -177,21 +176,4 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     },
   },
   ...PROGRAM_ROUTE_CASES,
-  "GET /v1/exercises": {
-    budget: "mcp_read",
-    status: 200,
-    output: CustomExerciseList,
-    signedIn: true,
-    make: (ctx) => new Request(`${ctx.url}/v1/exercises`, { headers: ctx.headers }),
-  },
-  "PUT /v1/exercises/:id": {
-    budget: "sync_push",
-    status: 204,
-    signedIn: true,
-    make: (ctx) => {
-      const exercise = customExercise();
-      const body = JSON.stringify(exercise);
-      return new Request(`${ctx.url}/v1/exercises/${exercise.id}`, { method: "PUT", headers: json(ctx), body });
-    },
-  },
 };

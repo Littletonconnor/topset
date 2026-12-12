@@ -30,10 +30,12 @@ with its starting numbers.**
 - [x] 🤖 Exercise names matched in three bands, answers saved per app.
 - [x] 🤖 Duplicates by date and sets, across apps.
 - [x] 🤖 Preview with starting e1RMs, Check names, Done.
-- [ ] 🤖 Write the import on a background model actor, with a perf budget.
+- [x] 🤖 Write the import on a background model actor.
+- [ ] 🤖 Perf budget for importing a multi-year file (main-thread time, no hang of
+      250 ms or more), measured by `pnpm ios:perf`.
 - [ ] 🤖 Per-app name mapping tables in `packages/catalog`, with each app's most
       logged names as fixtures.
-- [ ] 🤖 Undo also removes exercises only that import created.
+- [x] 🤖 Undo also removes exercises only that import created.
 - [ ] 🙋 Share a real MacroFactor export from your phone to check the reader.
 
 ## Progress reports
