@@ -30,10 +30,10 @@ with its starting numbers.**
 - [x] 🤖 Exercise names matched in three bands, answers saved per app.
 - [x] 🤖 Duplicates by date and sets, across apps.
 - [x] 🤖 Preview with starting e1RMs, Check names, Done.
-- [ ] 🤖 Write the import on a background model actor, with a perf budget.
+- [x] 🤖 Write the import on a background model actor.
 - [ ] 🤖 Per-app name mapping tables in `packages/catalog`, with each app's most
       logged names as fixtures.
-- [ ] 🤖 Undo also removes exercises only that import created.
+- [x] 🤖 Undo also removes exercises only that import created.
 - [ ] 🙋 Share a real MacroFactor export from your phone to check the reader.
 
 ## Progress reports

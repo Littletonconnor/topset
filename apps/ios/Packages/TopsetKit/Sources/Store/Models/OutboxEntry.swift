@@ -19,6 +19,8 @@ public final class OutboxEntry {
         case putProgram = "put_program"
         case deleteProgram = "delete_program"
         case putExercise = "put_exercise"
+        /// An exercise only an undone import used.
+        case deleteExercise = "delete_exercise"
         /// The lifter's profile, settings and gyms: sent whole when they change.
         case putProfile = "put_profile"
         case putSettings = "put_settings"
@@ -36,7 +38,7 @@ public final class OutboxEntry {
             switch self {
             case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection: 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
-            case .putProgram, .deleteProgram: 2
+            case .putProgram, .deleteProgram, .deleteExercise: 2
             }
         }
     }
@@ -76,6 +78,7 @@ extension OutboxEntry.Kind {
         case .deleteGym: .putGym
         case .deleteConnection: .putConnection
         case .deleteProgram: .putProgram
+        case .deleteExercise: .putExercise
         default: nil
         }
     }

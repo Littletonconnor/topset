@@ -39,6 +39,13 @@ public enum Catalog {
         }
     }
 
+    /// Forgets custom exercises that were deleted.
+    public static func unregister(_ ids: Set<String>) {
+        custom.withLock { known in
+            for id in ids { known[id] = nil }
+        }
+    }
+
     /// The name to show for an exercise id, even one the catalog lacks.
     public static func name(_ id: String) -> String {
         exercise(id)?.name ?? id

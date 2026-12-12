@@ -4,8 +4,34 @@ import SwiftData
 import Training
 
 extension HistoryImporter {
+    /// What a write did, for the main actor to finish: the batch, the
+    /// exercises whose figures need working out again, and the lifter's own
+    /// exercises it made.
+    struct Written: Sendable {
+        var batchID: String
+        var touched: Set<String>
+        var made: [CatalogExercise]
+    }
+
+    /// Writes the plan's workouts into `batch`, which is already in
+    /// `context`, and queues each for sync. Pure apart from `context`, so a
+    /// background model actor can run it.
+    nonisolated static func write(_ plan: Plan, into batch: ImportBatch, in context: ModelContext) -> Written {
+        var plan = plan
+        var touched: Set<String> = []
+        for imported in plan.fresh {
+            let workout = insert(imported, batch: batch, plan: &plan, in: context)
+            touched.formUnion(workout.exercises.map(\.exerciseID))
+            Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: batch.importedAt)
+        }
+        return Written(batchID: batch.id, touched: touched, made: Array(plan.made.values))
+    }
+
     /// Writes one imported workout as a finished workout.
-    func insert(_ imported: HistoryFile.Workout, batch: String, plan: inout Plan, at date: Date) -> Workout {
+    nonisolated static func insert(
+        _ imported: HistoryFile.Workout, batch: ImportBatch, plan: inout Plan, in context: ModelContext
+    ) -> Workout {
+        let date = batch.importedAt
         let zone = TimeZone.current
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
@@ -13,12 +39,12 @@ extension HistoryImporter {
         workout.status = .completed
         workout.endedAt = imported.endedAt
         workout.note = imported.note
-        workout.importID = batch
+        workout.importID = batch.id
         workout.createdAt = date
         workout.updatedAt = date
         context.insert(workout)
         for (index, item) in imported.exercises.enumerated() {
-            let exercise = catalogExercise(for: item, plan: &plan, at: date)
+            let exercise = catalogExercise(for: item, plan: &plan, at: date, in: context)
             let entry = WorkoutExercise(
                 exercise: exercise, position: index + 1, plan: Self.plan(of: item), targetLoadLb: nil, lastTime: nil)
             entry.workout = workout
@@ -33,18 +59,21 @@ extension HistoryImporter {
     }
 
     /// The exercise the plan chose for a name, or a new exercise of the
-    /// lifter's own, made once per name in an import.
-    func catalogExercise(for item: HistoryFile.Exercise, plan: inout Plan, at date: Date) -> CatalogExercise {
+    /// lifter's own, made once per name in an import. Its creation time is the
+    /// import's, which is how undo finds the exercises an import made.
+    nonisolated static func catalogExercise(
+        for item: HistoryFile.Exercise, plan: inout Plan, at date: Date, in context: ModelContext
+    ) -> CatalogExercise {
         if let found = plan.exercise(for: item) { return found }
         let key = ExerciseMatch.normalized(item.name)
         if let earlier = plan.made[key] { return earlier }
-        let exercise = ExerciseBook(context: context).create(Self.draft(for: item.name), at: date)
+        let exercise = ExerciseBook.make(Self.draft(for: item.name), in: context, at: date).exercise
         plan.made[key] = exercise
         return exercise
     }
 
     /// What was done, read back as the plan: working sets and their rep range.
-    static func plan(of item: HistoryFile.Exercise) -> PrescriptionInput {
+    nonisolated static func plan(of item: HistoryFile.Exercise) -> PrescriptionInput {
         let working = item.sets.filter { !$0.isWarmup }
         let reps = working.map { Double($0.reps) }
         let range = reps.min().flatMap { low in reps.max().map { Bounds(min: low, max: $0) } }
@@ -52,7 +81,7 @@ extension HistoryImporter {
     }
 
     /// Words Strong and Hevy put in brackets, checked in this order.
-    private static let equipmentWords: [(word: String, equipment: ExerciseEquipment)] = [
+    private nonisolated static let equipmentWords: [(word: String, equipment: ExerciseEquipment)] = [
         ("smith", .smithMachine), ("barbell", .barbell), ("ez bar", .barbell), ("trap bar", .barbell),
         ("dumbbell", .dumbbell), ("cable", .cable), ("band", .cable), ("kettlebell", .kettlebell),
         ("plate", .plateLoaded), ("machine", .machine), ("bodyweight", .bodyweight), ("weighted", .bodyweight),
@@ -61,7 +90,7 @@ extension HistoryImporter {
 
     /// A best guess at an unknown exercise's movement and equipment from its
     /// name, so volume lands on roughly the right muscles.
-    static func draft(for name: String) -> ExerciseBook.Draft {
+    nonisolated static func draft(for name: String) -> ExerciseBook.Draft {
         let (base, equipmentName) = ExerciseMatch.split(name)
         let movement = ExerciseMovement.guess(from: base)
         let words = equipmentName ?? base

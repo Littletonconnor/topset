@@ -30,6 +30,8 @@ enum Route: Sendable {
     case listExercises
     /// Creates or replaces a custom exercise. Idempotent.
     case putExercise(id: String)
+    /// Deletes a custom exercise: it leaves the list and can't be named in a new program. Sets logged with it keep its name.
+    case deleteExercise(id: String)
     /// Undoes a change from the change log, as a new change that points at it.
     case undoChange(id: String)
     /// The AI's saved check-ins and block reviews, oldest first, so Home and Program › Reports show them.
@@ -70,6 +72,7 @@ enum Route: Sendable {
         case .deleteProgram: "DELETE"
         case .listExercises: "GET"
         case .putExercise: "PUT"
+        case .deleteExercise: "DELETE"
         case .undoChange: "POST"
         case .listReports: "GET"
         case .putMe: "PUT"
@@ -101,6 +104,7 @@ enum Route: Sendable {
         case .deleteProgram(let id): "v1/programs/\(id)"
         case .listExercises: "v1/exercises"
         case .putExercise(let id): "v1/exercises/\(id)"
+        case .deleteExercise(let id): "v1/exercises/\(id)"
         case .undoChange(let id): "v1/changes/\(id)/undo"
         case .listReports: "v1/reports"
         case .putMe: "v1/me"
@@ -132,6 +136,7 @@ enum Route: Sendable {
         case .deleteProgram: [204]
         case .listExercises: [200]
         case .putExercise: [204]
+        case .deleteExercise: [204]
         case .undoChange: [200]
         case .listReports: [200]
         case .putMe: [204]

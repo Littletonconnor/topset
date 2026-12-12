@@ -76,40 +76,63 @@ public struct HistoryImporter {
     }
 
     /// Adds the file's workouts, skipping ones already here, and queues each
-    /// for sync. `resolutions` are the lifter's answers on Check names, by the
-    /// file's name: an exercise id, or `ImportAnswers.ownExercise`; they are
-    /// saved for the next file from the same app. Returns the batch, or nil
-    /// when every workout was a duplicate.
+    /// for sync, on the main actor. The app uses `importInBackground`; this
+    /// one is for tests and the demo seed. `resolutions` are the lifter's
+    /// answers on Check names, by the file's name: an exercise id, or
+    /// `ImportAnswers.ownExercise`; they are saved for the next file from the
+    /// same app. Returns the batch, or nil when every workout was a duplicate.
     @discardableResult
     public func apply(
         _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
     ) -> ImportBatch? {
         ImportAnswers(source: file.source, defaults: defaults).save(resolutions)
-        var plan = Self.makePlan(file, resolutions: resolutions, snapshot: snapshot())
+        let plan = Self.makePlan(file, resolutions: resolutions, snapshot: snapshot())
         guard !plan.fresh.isEmpty else { return nil }
-        let summary = file.keeping(plan.fresh).summary()
-        let batch = ImportBatch(source: file.source, fileName: fileName, summary: summary, at: date)
+        let batch = ImportBatch(
+            source: file.source, fileName: fileName, summary: file.keeping(plan.fresh).summary(), at: date)
         context.insert(batch)
-        var touched: Set<String> = []
-        for imported in plan.fresh {
-            let workout = insert(imported, batch: batch.id, plan: &plan, at: date)
-            touched.formUnion(workout.exercises.map(\.exerciseID))
-            Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: date)
-        }
-        WorkoutLog(context: context).rebuildStats(for: touched)
+        let written = Self.write(plan, into: batch, in: context)
+        return finish(written, plan: plan, source: file.source)
+    }
+
+    /// The same import with the planning and writing off the main thread: a
+    /// background model actor writes the batch, then the main actor registers
+    /// the new exercises and works out the touched lifts' figures again.
+    public func importInBackground(
+        _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
+    ) async -> ImportBatch? {
+        ImportAnswers(source: file.source, defaults: defaults).save(resolutions)
+        let taken = snapshot()
+        let plan = await Task.detached(priority: .userInitiated) {
+            Self.makePlan(file, resolutions: resolutions, snapshot: taken)
+        }.value
+        guard !plan.fresh.isEmpty else { return nil }
+        let writer = ImportWriter(modelContainer: context.container)
+        let written = await writer.write(plan, from: file, fileName: fileName, at: date)
+        return finish(written, plan: plan, source: file.source)
+    }
+
+    private func finish(_ written: Written, plan: Plan, source: HistoryFile.Source) -> ImportBatch? {
+        Catalog.register(written.made)
+        WorkoutLog(context: context).rebuildStats(for: written.touched)
         save()
         Diagnostics.note(
             "history imported", area: "import",
             [
-                "source": .name(file.source.rawValue), "workouts": .int(plan.fresh.count),
+                "source": .name(source.rawValue), "workouts": .int(plan.fresh.count),
                 "duplicates": .int(plan.duplicates),
             ])
-        return batch
+        let id = written.batchID
+        var descriptor = FetchDescriptor<ImportBatch>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return (try? context.fetch(descriptor))?.first
     }
 
-    /// Removes every workout an import brought in, here and on the server.
+    /// Removes every workout an import brought in, here and on the server,
+    /// and the exercises it made that nothing else now uses.
     public func undo(_ batch: ImportBatch) {
         let id: String? = batch.id
+        let madeAt = batch.importedAt
         let descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.importID == id })
         let workouts = (try? context.fetch(descriptor)) ?? []
         let touched = Set(workouts.flatMap(\.exercises).map(\.exerciseID))
@@ -119,8 +142,27 @@ public struct HistoryImporter {
         }
         context.delete(batch)
         save()
+        removeUnused(madeAt: madeAt)
         WorkoutLog(context: context).rebuildStats(for: touched)
         save()
+    }
+
+    /// Deletes the lifter's own exercises made at `date`, the import's time,
+    /// when no workout or program names them any more.
+    private func removeUnused(madeAt date: Date) {
+        let made = (try? context.fetch(FetchDescriptor<CustomExercise>(predicate: #Predicate { $0.createdAt == date })))
+        guard let made, !made.isEmpty else { return }
+        let logged = ((try? context.fetch(FetchDescriptor<WorkoutExercise>())) ?? []).map(\.exerciseID)
+        let planned = ((try? context.fetch(FetchDescriptor<ProgramVersion>())) ?? []).flatMap { version in
+            version.plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }
+        }
+        let used = Set(logged + planned)
+        let unused = made.filter { !used.contains($0.id) }
+        for exercise in unused {
+            Outbox.enqueue(.deleteExercise, recordID: exercise.id, in: context)
+            context.delete(exercise)
+        }
+        Catalog.unregister(Set(unused.map(\.id)))
     }
 
     /// Imports, newest first: what Settings › Import history lists.
