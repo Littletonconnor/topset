@@ -66,4 +66,11 @@ struct RestPolicyTests {
         #expect(RestPolicy.seconds(after: set, athlete: nil) == RestPolicy.warmupSeconds)
         #expect(!RestPolicy.asksForRPE(after: set, athlete: nil))
     }
+
+    @Test("the countdown taps only at marks still ahead")
+    func countdownMarks() {
+        #expect(RestPolicy.countdownMarks(remaining: 150) == [3, 2, 1, 0])
+        #expect(RestPolicy.countdownMarks(remaining: 2.5) == [2, 1, 0])
+        #expect(RestPolicy.countdownMarks(remaining: 0.5) == [0])
+    }
 }

@@ -1,5 +1,6 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
@@ -12,6 +13,7 @@ extension LiveWorkoutScreen {
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
         case picker
+        case rest
 
         var id: String {
             switch self {
@@ -21,6 +23,7 @@ extension LiveWorkoutScreen {
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
             case .picker: "picker"
+            case .rest: "rest"
             }
         }
     }
@@ -41,6 +44,7 @@ extension LiveWorkoutScreen {
             return
         }
         restExercise = set.exercise?.name
+        restOverAt = nil
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
@@ -109,35 +113,6 @@ extension LiveWorkoutScreen {
         return String(localized: "\(left) sets aren't logged. They're left out of the workout you save.")
     }
 
-    /// Saves what the keypad holds and, for a set not yet logged, logs it.
-    func commit(_ set: WorkoutSet, loadLb: Double?, reps: Int?, rpe: Double?) {
-        log.update(set, loadLb: loadLb, reps: reps)
-        if rpe != set.rpe { log.rate(set, rpe: rpe) }
-        guard !set.isLogged else { return }
-        toggle(set, via: .row)
-        if rpe != nil { rpeSet = nil }
-    }
-
-    func entryContext(_ set: WorkoutSet) -> SetEntrySheet.Context {
-        let sets = set.exercise?.orderedSets ?? [set]
-        let before = sets.prefix { $0.id != set.id }.last { $0.reps != nil }
-        return SetEntrySheet.Context(
-            set: set,
-            label: label(of: set),
-            target: set.exercise.flatMap(SetEntrySheet.target),
-            lastTime: showsLastTime ? set.exercise?.lastTime.map { "Last time \($0)" } : nil,
-            previous: before.map { (label: label(of: $0), loadLb: $0.loadLb, reps: $0.reps) },
-            asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete),
-            gym: isBarbell(set) ? athlete?.defaultGym?.input ?? .standard : nil
-        )
-    }
-
-    private var showsLastTime: Bool { athlete?.preferences?.showLastTime ?? true }
-
-    private func isBarbell(_ set: WorkoutSet) -> Bool {
-        set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.loadingType == .barbell
-    }
-
     func rate(_ rpe: Double?) {
         if let set = rpeSet, let rpe { log.rate(set, rpe: rpe) }
         rpeSet = nil
@@ -160,16 +135,27 @@ extension LiveWorkoutScreen {
         onDiscarded()
     }
 
-    /// Shows the rest in the dock until it reaches zero, then taps the lifter
-    /// on the wrist and brings the Log button back.
+    /// Shows the rest in the dock until it reaches zero, with a light tap at
+    /// 3, 2 and 1; then a strong one, and the dock turns into "Go" with the
+    /// next set's Log button until a set is logged, it's closed, or five
+    /// minutes pass.
     func waitForRestToEnd() async {
         let remaining = workout.restEndsAt?.timeIntervalSinceNow ?? 0
         resting = remaining > 0
         guard remaining > 0 else { return }
-        try? await Task.sleep(for: .seconds(remaining))
-        guard !Task.isCancelled else { return }
+        restOverAt = nil
+        for mark in RestPolicy.countdownMarks(remaining: remaining) {
+            let wait = (workout.restEndsAt?.timeIntervalSinceNow ?? 0) - mark
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard !Task.isCancelled else { return }
+            if mark > 0 { restCountTick += 1 }
+        }
         resting = false
         restOverTick += 1
+        let over = Date.now
+        restOverAt = over
+        try? await Task.sleep(for: .seconds(RestDock.overLimit))
+        if !Task.isCancelled, restOverAt == over { restOverAt = nil }
     }
 
     @ViewBuilder
@@ -192,6 +178,14 @@ extension LiveWorkoutScreen {
             NoteSheet(initial: exercise.note ?? "", prompt: String(localized: "How did \(exercise.name) feel?")) {
                 log.saveNote($0, on: exercise)
             }
+        case .rest:
+            RestTimerSheet(
+                workout: workout,
+                exercise: restExercise,
+                upNext: WorkoutProgress(workout).current.map(upNext),
+                onAdjust: { log.adjustRest(of: workout, by: $0) },
+                onSkip: { log.endRest(of: workout) }
+            )
         case .picker:
             ExercisePicker { exercise in
                 let added = log.add(exercise, to: workout, for: athlete)

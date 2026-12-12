@@ -50,4 +50,15 @@ struct PrefillTests {
         #expect(Prefill.lastTimeText(sets) == "185 × 8, 8, 7 @ 9")
         #expect(Prefill.lastTimeText([]) == nil)
     }
+
+    @Test("last time gives each weight its own run when the weight changed")
+    func lastTimeMixedLoads() {
+        let sets = [
+            SetInput(type: .working, loadLb: 240, reps: 4, rpe: nil),
+            SetInput(type: .working, loadLb: 235, reps: 4, rpe: nil),
+            SetInput(type: .working, loadLb: 235, reps: 4, rpe: nil),
+            SetInput(type: .working, loadLb: 235, reps: 4, rpe: nil),
+        ]
+        #expect(Prefill.lastTimeText(sets) == "240 × 4 · 235 × 4, 4, 4")
+    }
 }

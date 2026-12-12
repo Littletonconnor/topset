@@ -40,7 +40,7 @@ struct WorkoutProgressTests {
         #expect(sets.map { WorkoutProgress.label(of: $0, in: sets) } == ["W", "1", "2", "3"])
     }
 
-    @Test("a set's figure reads load × reps, with a dash for a blank")
+    @Test("a set's figure reads load × reps, or just reps before it has a weight")
     func figure() throws {
         let workout = log.start()
         let bench = try #require(Catalog.exercise("barbell-bench-press"))
@@ -48,7 +48,7 @@ struct WorkoutProgressTests {
         log.update(set, loadLb: 185, reps: 8)
         #expect(WorkoutProgress.figure(of: set) == "185 × 8")
         log.update(set, loadLb: nil, reps: 8)
-        #expect(WorkoutProgress.figure(of: set) == "– × 8")
+        #expect(WorkoutProgress.figure(of: set) == "8 reps")
     }
 
     @Test("the next set's exercise opens, and the next open lift skips finished ones")

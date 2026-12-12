@@ -99,6 +99,9 @@ public struct HomeScreen: View {
                     planned: snapshot.planned)
             }
             todaySection(today)
+            if running.isEmpty, !isDone(today), !isToday(today) {
+                SecondaryButton("Start an empty workout", systemImage: "plus") { onRoute(.startWorkout) }
+            }
             if let report = newReports.first {
                 ReportCard(report: report) { onRoute(.report(id: report.id)) }
             }
@@ -142,19 +145,22 @@ public struct HomeScreen: View {
     }
 
     /// "14 – 20 Dec".
-    /// Start today's day; on any other day an empty workout, in grey, for
-    /// days you train anyway. No button while a workout is open or once today is done.
+    /// Start today's day, solid volt over the thumb. On any other day the
+    /// empty workout sits in the page under Up next instead, so nothing
+    /// translucent floats over the cards. No button while a workout is open
+    /// or once today is done.
     @ViewBuilder
     private func dock(_ today: HomeToday) -> some View {
-        Group {
-            if running.isEmpty, case .today(let day, _) = today {
-                PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
-            } else if running.isEmpty, !isDone(today) {
-                SecondaryButton("Start an empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-            }
+        if running.isEmpty, case .today(let day, _) = today {
+            PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
         }
-        .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s2)
+    }
+
+    private func isToday(_ today: HomeToday) -> Bool {
+        if case .today = today { return true }
+        return false
     }
 
     private func isDone(_ today: HomeToday) -> Bool {

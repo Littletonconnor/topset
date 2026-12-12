@@ -2,7 +2,9 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
+import Training
 
 /// The day to train: when, how long, its name, and its first three
 /// exercises with what each asks for, so the plan is readable before Start.
@@ -13,6 +15,10 @@ struct UpNextCard: View {
     /// The last row: "1 more exercise", or the program's name.
     let footer: String?
     let onOpen: () -> Void
+
+    /// Each lift's next load from the progression rule, which is what Start
+    /// pre-fills; the program's starting load is only the first one.
+    @Query private var stats: [ExerciseStats]
 
     var body: some View {
         Button(action: onOpen) {
@@ -55,11 +61,21 @@ struct UpNextCard: View {
             title: Catalog.exercise(prescription.exerciseID)?.name ?? prescription.exerciseID,
             detail: PlanText.setsAndReps(prescription),
             trailing: {
-                if let load = PlanText.load(prescription) {
+                if let load = load(prescription) {
                     Text(verbatim: load).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
                 }
             }
         )
+    }
+
+    /// "250 lb" from the rule once the lift has been done, else the plan's own target.
+    private func load(_ prescription: Prescription) -> String? {
+        if case .load = prescription.target,
+            let next = stats.first(where: { $0.exerciseID == prescription.exerciseID })?.nextLoadLb
+        {
+            return "\(poundsText(next)) lb"
+        }
+        return PlanText.load(prescription)
     }
 
     /// "1 more exercise", or nil when the card already shows them all.
