@@ -92,12 +92,15 @@ public struct HistoryImporter {
             source: file.source, fileName: fileName, summary: file.keeping(plan.fresh).summary(), at: date)
         context.insert(batch)
         let written = Self.write(plan, into: batch, in: context)
+        Catalog.register(written.made)
+        WorkoutLog(context: context).rebuildStats(for: written.touched)
         return finish(written, plan: plan, source: file.source)
     }
 
     /// The same import with the planning and writing off the main thread: a
     /// background model actor writes the batch, then the main actor registers
-    /// the new exercises and works out the touched lifts' figures again.
+    /// the new exercises and works out the touched lifts' figures again, one
+    /// lift at a time with a yield between, so the screen keeps drawing.
     public func importInBackground(
         _ file: HistoryFile, fileName: String, resolutions: [String: String] = [:], at date: Date = .now
     ) async -> ImportBatch? {
@@ -109,12 +112,16 @@ public struct HistoryImporter {
         guard !plan.fresh.isEmpty else { return nil }
         let writer = ImportWriter(modelContainer: context.container)
         let written = await writer.write(plan, from: file, fileName: fileName, at: date)
+        Catalog.register(written.made)
+        let log = WorkoutLog(context: context)
+        for id in written.touched.sorted() {
+            log.rebuildStats(for: [id])
+            await Task.yield()
+        }
         return finish(written, plan: plan, source: file.source)
     }
 
     private func finish(_ written: Written, plan: Plan, source: HistoryFile.Source) -> ImportBatch? {
-        Catalog.register(written.made)
-        WorkoutLog(context: context).rebuildStats(for: written.touched)
         save()
         Diagnostics.note(
             "history imported", area: "import",
@@ -152,17 +159,23 @@ public struct HistoryImporter {
     private func removeUnused(madeAt date: Date) {
         let made = (try? context.fetch(FetchDescriptor<CustomExercise>(predicate: #Predicate { $0.createdAt == date })))
         guard let made, !made.isEmpty else { return }
-        let logged = ((try? context.fetch(FetchDescriptor<WorkoutExercise>())) ?? []).map(\.exerciseID)
-        let planned = ((try? context.fetch(FetchDescriptor<ProgramVersion>())) ?? []).flatMap { version in
-            version.plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }
-        }
-        let used = Set(logged + planned)
-        let unused = made.filter { !used.contains($0.id) }
+        let planned = Set(
+            ((try? context.fetch(FetchDescriptor<ProgramVersion>())) ?? []).flatMap { version in
+                version.plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }
+            })
+        let unused = made.filter { !planned.contains($0.id) && !isLogged($0.id) }
         for exercise in unused {
             Outbox.enqueue(.deleteExercise, recordID: exercise.id, in: context)
             context.delete(exercise)
         }
         Catalog.unregister(Set(unused.map(\.id)))
+    }
+
+    /// Whether any workout still names the exercise: one counted query, not a
+    /// read of every logged exercise.
+    private func isLogged(_ exerciseID: String) -> Bool {
+        let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
+        return ((try? context.fetchCount(descriptor)) ?? 0) > 0
     }
 
     /// Imports, newest first: what Settings › Import history lists.
