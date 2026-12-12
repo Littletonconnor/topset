@@ -1,10 +1,14 @@
 name: iOS
 
-# Builds the iPhone app and runs every TopsetKit test on a GitHub-hosted macOS
-# runner, then screenshots the app in light and dark mode and shows the
-# screenshots on the pull request. It needs no Apple account or secrets: the
-# app is built for the simulator, unsigned. Linux CI cannot build SwiftUI, so
-# this job is where a Swift change is proven.
+# Builds the iPhone app and runs every TopsetKit test, in two jobs side by
+# side on GitHub-hosted macOS runners. It needs no Apple account or secrets:
+# the app is built for the simulator, unsigned. Linux CI cannot build
+# SwiftUI, so this is where a Swift change is proven.
+#
+# Screenshots are opt-in, so they never hold up the check: a pull request
+# with the `screenshots` label gets light and dark first-run screenshots in a
+# comment, on every push while the label is on. Run the workflow by hand to
+# screenshot any branch.
 #
 # It runs only when something the app is built from changed: the app, the
 # shared schema, tokens and training packages, the pinned Xcode, or this file.
@@ -12,6 +16,7 @@ name: iOS
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "apps/ios/**"
       - "packages/schema/**"
@@ -36,21 +41,26 @@ on:
       - "!**/*.md"
   workflow_dispatch:
 
+# Adding a label starts its own run, which must not cancel the check.
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ github.event.action == 'labeled' && 'labeled' || 'check' }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  # Runs every TopsetKit test. The app builds beside it in its own job, so the
+  # check takes as long as the slower of the two, not both.
+  test:
+    if: github.event.action != 'labeled'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
 
-      - name: Show the toolchain
+      - &toolchain
+        name: Show the toolchain
         run: |
           xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
           if [[ ! -d "$xcode" ]]; then
@@ -63,13 +73,15 @@ jobs:
           DEVELOPER_DIR="$xcode/Contents/Developer" swift --version
 
       # A cold simulator takes about three minutes to boot on this runner, so
-      # it boots in the background while the tests compile. The test and
-      # screenshot steps wait for it.
-      - name: Boot the simulator
+      # it boots in the background while the tests compile, which never wait
+      # for it. Running the tests waits for it.
+      - &boot
+        name: Boot the simulator
         run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       # Resolved packages, keyed on the manifest and its lock file.
-      - uses: actions/cache@v6
+      - &packages
+        uses: actions/cache@v6
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
@@ -77,25 +89,54 @@ jobs:
       # Xcode's compilation cache: compiler outputs keyed by their inputs, so
       # files unchanged since the last run on this branch or on main are not
       # compiled again. Every run saves its own copy; restore takes the newest.
+      # Each job keeps its own, because the two compile different things.
       - uses: actions/cache@v6
         with:
           path: apps/ios/build/DerivedData/CompilationCache.noindex
-          key: xcode-compile-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
-          restore-keys: xcode-compile-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
+          key: xcode-compile-test-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
+          restore-keys: xcode-compile-test-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
 
       - name: Test TopsetKit
         run: apps/ios/scripts/xcode.sh test
 
+  # Builds the app and its widget extension. Screenshots are opt-in, so they
+  # never hold up the check: with the `screenshots` label on the pull request
+  # (or when the workflow runs by hand) this job also takes them. Adding the
+  # label starts a run with only this job.
+  build:
+    if: >-
+      github.event.action != 'labeled' || github.event.label.name == 'screenshots'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      SCREENSHOTS: >-
+        ${{ github.event_name == 'workflow_dispatch' ||
+            contains(github.event.pull_request.labels.*.name, 'screenshots') }}
+    steps:
+      - uses: actions/checkout@v6
+      - *toolchain
+
+      - name: Boot the simulator
+        if: env.SCREENSHOTS == 'true'
+        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
+
+      - *packages
+
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/build/DerivedData/CompilationCache.noindex
+          key: xcode-compile-app-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-${{ github.sha }}
+          restore-keys: xcode-compile-app-${{ runner.os }}-${{ hashFiles('.xcode-version') }}-
+
       - name: Build the app
-        if: success() || failure()
         run: apps/ios/scripts/xcode.sh build
 
       - name: Screenshot the app
-        id: screenshots
+        if: env.SCREENSHOTS == 'true'
         run: apps/ios/scripts/xcode.sh screenshots
 
       - uses: actions/upload-artifact@v6
-        if: steps.screenshots.outcome == 'success'
+        if: env.SCREENSHOTS == 'true'
         with:
           name: screenshots
           path: apps/ios/build/screenshots/
@@ -105,9 +146,10 @@ jobs:
   # nothing else, and the comment links them. Pull requests from forks skip
   # this, because their workflows cannot write to the repository.
   screenshots:
-    needs: build-and-test
+    needs: build
     if: >-
       github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'screenshots') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5

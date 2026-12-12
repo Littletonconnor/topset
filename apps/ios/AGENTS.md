@@ -11,8 +11,9 @@ cards, glass only on floating controls). Layout and import rules come from
 generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
 on a Mac every TopsetKit test on an iPhone simulator with warnings as errors
 and a build of the app. Without Xcode the last two print a skip line, so a
-change to a UI target is proven only by the iOS workflow in macOS CI, which
-also posts first-run screenshots on the pull request.
+change to a UI target is proven only by the iOS workflow in macOS CI. Add
+the `screenshots` label to a pull request to get first-run screenshots
+posted on it.
 
 - `pnpm --filter @topset/ios test`: TopsetKit tests only (Swift Testing).
 - `pnpm --filter @topset/ios build`: the app.
