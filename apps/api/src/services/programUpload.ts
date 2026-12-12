@@ -101,7 +101,7 @@ async function writeProgramRow(write: Write, upload: ProgramUpload, current: Sto
     .values({ id: upload.id, ...writeMeta(caller, now), ...fields })
     .onConflictDoUpdate({
       target: [programs.athleteId, programs.id],
-      set: { ...fields, updatedAt: now, updatedBy: caller.actor, deletedAt: null, rev: sql`${programs.rev} + 1` },
+      set: { ...fields, updatedAt: now, updatedBy: caller.actor, rev: sql`${programs.rev} + 1` },
     });
 }
 
@@ -143,10 +143,14 @@ export async function saveProgram(deps: Deps, caller: Caller, upload: ProgramUpl
       });
     }
     const [existing] = await tx
-      .select({ status: programs.status })
+      .select({ status: programs.status, deletedAt: programs.deletedAt })
       .from(programs)
       .where(and(eq(programs.athleteId, caller.athleteId), eq(programs.id, upload.id)))
       .for("update");
+    if (existing?.deletedAt !== null && existing?.deletedAt !== undefined) {
+      // Deleted on a phone: an upload sent before, retried after or from another phone leaves it deleted.
+      return null;
+    }
     if (existing?.status === "draft") {
       return conflict("This program is an AI's draft that hasn't been accepted.");
     }

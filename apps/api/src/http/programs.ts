@@ -2,7 +2,9 @@
 // whole, and read back when a phone restores. Thin: parse, call a service.
 import { Hono } from "hono";
 import { CustomExerciseSpec } from "@topset/schema/exercise.ts";
+import { ProgramID } from "@topset/schema/ids.ts";
 import { ProgramUpload } from "@topset/schema/programSync.ts";
+import { deleteProgram } from "../services/deleteProgram.ts";
 import { listCustomExercises, saveCustomExercise } from "../services/customExercises.ts";
 import { listPrograms } from "../services/programList.ts";
 import { saveProgram } from "../services/programUpload.ts";
@@ -28,6 +30,11 @@ export function programRoutes(options: Pick<HttpOptions, "deps">) {
         return c.json({ error: refused.error.code, message: refused.error.message }, failureStatus(refused));
       }
       return c.body(null, 204);
+    })
+    .delete("/:id", async (c) => {
+      const id = ProgramID.safeParse(c.req.param("id"));
+      const deleted = id.success && (await deleteProgram(deps, c.get("caller"), id.data));
+      return deleted ? c.body(null, 204) : c.json({ error: "not_found" }, 404);
     });
 }
 

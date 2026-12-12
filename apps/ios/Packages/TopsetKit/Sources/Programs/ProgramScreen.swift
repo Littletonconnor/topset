@@ -12,16 +12,22 @@ import Training
 struct ProgramScreen: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
+    /// Leaves this screen, then deletes the program.
+    let onDelete: (Program) -> Void
+
+    @Environment(\.modelContext) private var context
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query private var workouts: [Workout]
     @State private var week = 1
     @State private var editing = false
+    @State private var confirmingDelete = false
 
-    init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void) {
+    init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void) {
         self.program = program
         self.onRoute = onRoute
+        self.onDelete = onDelete
         let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
         _workouts = Query(WorkoutQuery.completed(in: span))
     }
@@ -58,6 +64,22 @@ struct ProgramScreen: View {
             if isActive {
                 Button("Edit") { editing = true }
             }
+            Menu("More", systemImage: "ellipsis") {
+                if !isActive || calendar?.hasStarted() != true {
+                    Button("Start this week", systemImage: "play") {
+                        ProgramBook(context: context).startThisWeek(program)
+                        week = program.calendar?.currentWeek() ?? 1
+                    }
+                }
+                Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            }
+        }
+        .confirmationDialog(
+            Text(verbatim: "Delete \(program.name)?"), isPresented: $confirmingDelete, titleVisibility: .visible
+        ) {
+            Button("Delete program", role: .destructive) { onDelete(program) }
+        } message: {
+            Text("Its versions go too. Workouts you logged on it stay in History.")
         }
         .safeAreaBar(edge: .bottom) {
             if isActive, let next = nextDay {
@@ -177,27 +199,5 @@ extension ProgramScreen {
     fileprivate func line(_ version: ProgramVersion) -> String {
         let summary = version.summary.prefix(1).lowercased() + version.summary.dropFirst()
         return "\(version.authorName == "You" ? "You" : version.authorName): \(summary)"
-    }
-}
-
-/// A change from your AI to this program, waiting for a decision.
-private struct WaitingChange: View {
-    let proposal: Proposal
-    let onReview: () -> Void
-
-    var body: some View {
-        HStack(alignment: .center, spacing: Space.s3) {
-            Image(systemName: "sparkles").foregroundStyle(Palette.accentText)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Change from \(proposal.authorName)").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: proposal.title).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
-            }
-            Spacer(minLength: Space.s2)
-            Button("Review", action: onReview)
-                .buttonStyle(.pillProminent)
-        }
-        .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(Palette.accentRing))
     }
 }

@@ -24,6 +24,11 @@ extension TopsetAPI {
         try await send(.putProgram(id: upload.id.rawValue), body: upload)
     }
 
+    /// Deletes a program. One the server never saw counts as deleted.
+    public func deleteProgram(_ id: ProgramID) async throws {
+        try await send(.deleteProgram(id: id.rawValue), alsoAccepting: [404])
+    }
+
     /// The lifter's custom exercises.
     public func customExercises() async throws -> [CustomExerciseRecord] {
         try await fetch(.listExercises, as: CustomExerciseList.self).exercises
