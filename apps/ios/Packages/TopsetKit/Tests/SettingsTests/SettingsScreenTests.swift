@@ -1,4 +1,5 @@
 import Contracts
+import Foundation
 import Store
 import Testing
 import Training
@@ -13,6 +14,24 @@ struct SettingsScreenTests {
         #expect(SettingsScreen.text(for: .waitingForAccount) == "On this phone only")
         #expect(SettingsScreen.text(for: .upToDate) == "Up to date")
         #expect(SettingsScreen.text(for: .pending(3)) == "3 changes waiting")
+        let now = Date.now
+        #expect(
+            SettingsScreen.text(for: .upToDate, syncedAt: now.addingTimeInterval(-20), now: now) == "Synced just now")
+        #expect(
+            SettingsScreen.text(for: .upToDate, syncedAt: now.addingTimeInterval(-600), now: now).hasPrefix("Synced "))
+    }
+
+    @Test("the notifications row lists what is on, or says Off")
+    func notificationsSummary() {
+        #expect(
+            SettingsScreen.notificationsSummary(restDone: true, drafts: true, reminders: false, weekly: false)
+                == "Rest done, drafts")
+        #expect(
+            SettingsScreen.notificationsSummary(restDone: false, drafts: false, reminders: true, weekly: true)
+                == "Reminders, weekly summary")
+        #expect(
+            SettingsScreen.notificationsSummary(restDone: false, drafts: false, reminders: false, weekly: false)
+                == "Off")
     }
 
     @Test("the profile row reads the goal, experience and training days")
@@ -41,6 +60,6 @@ struct SettingsScreenTests {
     func connectionsSummary() {
         #expect(SettingsScreen.connectionsSummary([]) == "None yet")
         let names = SettingsScreen.connectionsSummary([AIConnection(client: .claude), AIConnection(client: .chatgpt)])
-        #expect(names == "Claude and ChatGPT")
+        #expect(names == "Claude and ChatGPT connected")
     }
 }

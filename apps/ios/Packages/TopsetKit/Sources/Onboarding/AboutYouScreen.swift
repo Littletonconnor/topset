@@ -16,16 +16,16 @@ struct AboutYouScreen: View {
 
     var body: some View {
         Form {
+            SetupTitle(
+                title: Text("About you"),
+                subtitle: Text("Two quick answers so your AI and your starting weights make sense.")
+            )
             Section {
                 TextField("Name", text: $form.name)
                     .textContentType(.name)
                     .submitLabel(.done)
             } header: {
-                Text("Two quick answers so your AI and your starting weights make sense.")
-                    .textCase(nil)
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.ink2)
-                    .padding(.bottom, Space.s2)
+                SectionLabel("Name")
             } footer: {
                 Text("Optional. Your AI uses it in reports.")
             }
@@ -51,7 +51,7 @@ struct AboutYouScreen: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("About you")
+        .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
             PrimaryButton("Continue") { onContinue(form) }
                 .disabled(!form.canContinue)

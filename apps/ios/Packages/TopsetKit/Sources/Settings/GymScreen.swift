@@ -4,9 +4,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One gym: its name, bar, plates, dumbbells, machine steps and equipment,
-/// as plain grouped rows. Numbers are typed, not stepped. Changes save as
-/// they are made.
+/// One gym: its name, equipment, bar and plates, and dumbbell range, as
+/// plain grouped rows. Numbers are typed, not stepped. Changes save as they
+/// are made.
 struct GymScreen: View {
     @Bindable var gym: Gym
     let athlete: Athlete
@@ -14,23 +14,23 @@ struct GymScreen: View {
     @Environment(\.modelContext) private var context
 
     static let bars: [Double] = [45, 35, 33, 25, 15]
-    static let plates: [Double] = [45, 35, 25, 10, 5, 2.5, 1.25]
+    static let plates: [Double] = [45, 35, 25, 10, 5, 2.5]
 
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $gym.name)
-                if !gym.isDefault {
-                    Button("Make this the default gym") { Profile(context: context).makeDefault(gym, for: athlete) }
+                LabeledContent("Name") {
+                    TextField("Name", text: $gym.name)
+                        .multilineTextAlignment(.trailing)
+                        .foregroundStyle(Palette.ink2)
                 }
             }
-            Section(label: "Barbell") {
-                Picker("Bar", selection: $gym.barLb) {
-                    ForEach(Self.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+            Section(label: "Equipment") {
+                ForEach(GymKit.allCases, id: \.self) { kit in
+                    Toggle(kit.title, isOn: has(kit))
                 }
-                .tint(Palette.ink2)
             }
-            platesSection
+            barbellSection
             Section(label: "Dumbbells") {
                 NumberField("Lightest", value: $gym.dumbbellMinLb, in: 1...250)
                 NumberField("Heaviest", value: $gym.dumbbellMaxLb, in: 1...250)
@@ -39,8 +39,7 @@ struct GymScreen: View {
                 }
                 .tint(Palette.ink2)
             }
-            machinesSection
-            equipmentSection
+            defaultSection
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -58,49 +57,54 @@ struct GymScreen: View {
         .onChange(of: gym.dumbbellMinLb) { save() }
         .onChange(of: gym.dumbbellMaxLb) { save() }
         .onChange(of: gym.dumbbellStepLb) { save() }
-        .onChange(of: gym.machineStepLb) { save() }
     }
 
-    /// Every plate size as a row; a check marks the ones you own in pairs.
-    private var platesSection: some View {
+    /// The bar, and the plates owned in pairs as a strip of sizes to tap.
+    private var barbellSection: some View {
         Section {
-            CheckRows(Self.plates, selected: plates) { "\(poundsText($0)) lb" }
+            Picker("Bar", selection: $gym.barLb) {
+                ForEach(Self.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+            }
+            .tint(Palette.ink2)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Plates").foregroundStyle(Palette.ink)
+                ToggleStrip(
+                    items: Self.plates, selected: Self.plates.filter { gym.platesLb.contains($0) },
+                    letter: { poundsText($0) }, name: { String(localized: "\(poundsText($0)) pound plates") }
+                ) { plates in
+                    // Sizes the strip doesn't show, such as 1.25 lb, stay as they were.
+                    let unshown = gym.platesLb.filter { !Self.plates.contains($0) }
+                    gym.platesLb = (plates + unshown).sorted(by: >)
+                }
+            }
+            .padding(.vertical, Space.s1)
         } header: {
-            SectionLabel("Plates")
+            SectionLabel("Barbell")
         } footer: {
             Text("Plates you own in pairs. Used for plate math and for rounding suggested weights.")
         }
     }
 
-    /// The gym's plates, heaviest first.
-    private var plates: Binding<[Double]> {
-        Binding(get: { Self.plates.filter { gym.platesLb.contains($0) } }, set: { gym.platesLb = $0 })
-    }
-
-    private var machinesSection: some View {
+    /// Make this the default, or a note once it is.
+    @ViewBuilder
+    private var defaultSection: some View {
         Section {
-            Picker("Smallest jump", selection: $gym.machineStepLb) {
-                ForEach([2.5, 5.0, 10.0, 15.0, 20.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
-            }
-            .tint(Palette.ink2)
-        } header: {
-            SectionLabel("Machines and cables")
-        }
-    }
-
-    private var equipmentSection: some View {
-        Section(label: "Equipment") {
-            ForEach(GymEquipment.allCases, id: \.self) { item in
-                Toggle(item.title, isOn: has(item))
+            if gym.isDefault {
+                Label("This is the default gym", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(Palette.ink2)
+            } else {
+                Button("Make this the default gym") { Profile(context: context).makeDefault(gym, for: athlete) }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Palette.accentText)
             }
         }
     }
 
-    private func has(_ item: GymEquipment) -> Binding<Bool> {
+    private func has(_ kit: GymKit) -> Binding<Bool> {
         Binding(
-            get: { gym.equipment.contains(item) },
+            get: { kit.isOn(in: gym.equipment) },
             set: { on in
-                if on { gym.equipment.insert(item) } else { gym.equipment.remove(item) }
+                gym.equipment = kit.set(on, in: gym.equipment)
                 save()
             }
         )
@@ -110,8 +114,8 @@ struct GymScreen: View {
         Profile(context: context).save()
     }
 
-    /// "45 lb bar · dumbbells 5–100 lb".
+    /// "Commercial · up to 100 lb dumbbells".
     static func summary(_ gym: Gym) -> String {
-        "\(poundsText(gym.barLb)) lb bar · dumbbells \(poundsText(gym.dumbbellMinLb))–\(poundsText(gym.dumbbellMaxLb)) lb"
+        String(localized: "\(gym.kind.shortTitle) · up to \(poundsText(gym.dumbbellMaxLb)) lb dumbbells")
     }
 }

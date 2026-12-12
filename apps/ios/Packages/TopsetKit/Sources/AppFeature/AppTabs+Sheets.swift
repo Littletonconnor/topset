@@ -3,6 +3,7 @@ import History
 import Onboarding
 import Programs
 import Proposals
+import Store
 import SwiftUI
 
 extension AppTabs {
@@ -14,6 +15,7 @@ extension AppTabs {
         case .review(let id): ProposalReviewScreen(proposalID: id, onRoute: open)
         case .editProposal(let id): ProposalEditorScreen(proposalID: id)
         case .connectAI: ConnectAIFlow()
+        case .connectApp(let client): ConnectAIFlow(client: client)
         case .importHistory: ImportHistoryFlow()
         case .importFile(let url): ImportHistoryFlow(file: url)
         case .reports: closable(ReportsScreen())
@@ -58,6 +60,8 @@ enum AppSheet: Identifiable, Hashable {
     case editProposal(String)
     case exercise(String)
     case connectAI
+    /// Connect your AI, opened on one app's steps.
+    case connectApp(AIClient)
     case importHistory
     /// An export shared to Topset from another app.
     case importFile(URL)

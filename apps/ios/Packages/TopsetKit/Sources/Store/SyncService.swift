@@ -39,6 +39,8 @@ public final class SyncService {
     }
 
     public private(set) var status: Status = .waitingForAccount
+    /// When the last pass left nothing waiting, for "Synced just now".
+    public private(set) var syncedAt: Date?
     public var configuration: SyncConfiguration? {
         didSet { schedule() }
     }
@@ -129,6 +131,7 @@ public final class SyncService {
             Diagnostics.note("sync stopped for sign-in", area: "sync")
         case .sent(let sent, let remaining):
             status = remaining == 0 ? .upToDate : .pending(remaining)
+            if remaining == 0 { syncedAt = .now }
             Diagnostics.note("sync finished", area: "sync", ["sent": .int(sent), "remaining": .int(remaining)])
             // Entries that failed wait for their backoff; look again then.
             if remaining > 0 { schedule(after: .seconds(60)) }

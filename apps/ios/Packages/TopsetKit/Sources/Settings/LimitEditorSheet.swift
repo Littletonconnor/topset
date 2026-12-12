@@ -2,44 +2,84 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Add or edit one limit: where, and what to avoid.
+/// Add or edit one limit: where, and what to avoid. Close on the left, Save
+/// in blue on the right; an existing limit can also be removed.
 struct LimitEditorSheet: View {
     let original: TrainingLimit?
     let onSave: (TrainingLimit) -> Void
+    var onRemove: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @State private var area: String
     @State private var note: String
+    @FocusState private var focused: Field?
 
-    init(limit: TrainingLimit?, onSave: @escaping (TrainingLimit) -> Void) {
+    private enum Field {
+        case area
+        case note
+    }
+
+    init(limit: TrainingLimit?, onSave: @escaping (TrainingLimit) -> Void, onRemove: (() -> Void)? = nil) {
         original = limit
         self.onSave = onSave
+        self.onRemove = onRemove
         _area = State(initialValue: limit?.area ?? "")
         _note = State(initialValue: limit?.note ?? "")
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Where", text: $area, prompt: Text("Left shoulder"))
-                    TextField("What to avoid", text: $note, prompt: Text("No overhead pressing"), axis: .vertical)
-                } footer: {
-                    Text("Your AI reads this before suggesting exercises.")
+            fields
+                .scrollContentBackground(.hidden)
+                .background(Palette.bg)
+                .navigationTitle("Limit")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) {
+                            dismiss()
+                        } label: {
+                            Label("Close", systemImage: "xmark")
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm, action: save) { Text("Save") }
+                            .disabled(trimmed(area).isEmpty)
+                    }
                 }
+                .onAppear { focused = original == nil ? .area : .note }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private var fields: some View {
+        Form {
+            Section {
+                TextField("Where", text: $area, prompt: Text("Left shoulder"))
+                    .focused($focused, equals: .area)
+                    .submitLabel(.next)
+                    .onSubmit { focused = .note }
             }
-            .navigationTitle(original == nil ? "Add a limit" : "Edit limit")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save).disabled(trimmed(area).isEmpty)
+            Section {
+                TextField("What to avoid", text: $note, prompt: Text("No overhead pressing"), axis: .vertical)
+                    .focused($focused, equals: .note)
+            } footer: {
+                Text("Your AI reads this before suggesting exercises.")
+            }
+            if original != nil, let onRemove {
+                Section {
+                    Button(role: .destructive) {
+                        onRemove()
+                        dismiss()
+                    } label: {
+                        Label("Remove", systemImage: "trash")
+                            .font(.topsetHeadline)
+                            .foregroundStyle(Palette.alert)
+                            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                    }
                 }
             }
         }
-        .presentationDetents([.medium])
     }
 
     private func trimmed(_ text: String) -> String {

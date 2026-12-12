@@ -11,9 +11,11 @@ struct DataScreen: View {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "export")
 
     let syncStatus: SyncService.Status
+    var syncedAt: Date?
     let onImport: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Query(HistoryImporter.history) private var batches: [ImportBatch]
     @State private var export: (document: ExportDocument, name: String)?
     @State private var exportFailed = false
 
@@ -21,7 +23,7 @@ struct DataScreen: View {
         Form {
             Section {
                 LabeledContent {
-                    Text(verbatim: SettingsScreen.text(for: syncStatus))
+                    Text(verbatim: SettingsScreen.text(for: syncStatus, syncedAt: syncedAt))
                         .foregroundStyle(syncStatus == .upToDate ? Palette.ready : Palette.ink2)
                 } label: {
                     SettingsLabel("Sync", symbol: "externaldrive.badge.checkmark")
@@ -55,7 +57,7 @@ struct DataScreen: View {
                     ImportHistoryScreen(onImport: onImport)
                 } label: {
                     SettingsLabel(
-                        "Import history", detail: "From MacroFactor, Strong, Hevy or Fitbod, with Undo",
+                        "Import history", verbatimDetail: Self.importDetail(batches.first),
                         symbol: "square.and.arrow.down")
                 }
             }
@@ -70,6 +72,12 @@ struct DataScreen: View {
             contentType: export?.document.contentType ?? .json,
             defaultFilename: export?.name
         ) { _ in export = nil }
+    }
+
+    /// The latest import, "Strong · 214 workouts", or where imports come from.
+    static func importDetail(_ latest: ImportBatch?) -> String {
+        guard let latest else { return String(localized: "From MacroFactor, Strong, Hevy or Fitbod") }
+        return String(localized: "\(latest.source.title) · \(latest.workoutCount) workouts")
     }
 
     private func exportJSON() {
