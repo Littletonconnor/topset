@@ -27,4 +27,12 @@ struct WorkoutActivityAttributesTests {
         #expect(data.count < 1024)
         #expect(state(restEndsAt: nil).progressText == "4 of 15 sets")
     }
+
+    @Test("a workout with no exercises yet is empty, not finished")
+    func empty() {
+        let quickStart = WorkoutActivityAttributes.ContentState(
+            name: "Workout", setsDone: 0, setsTotal: 0, next: nil, nextExerciseID: nil, restEndsAt: nil, restSeconds: 0)
+        #expect(quickStart.isEmpty)
+        #expect(!state(restEndsAt: nil).isEmpty)
+    }
 }

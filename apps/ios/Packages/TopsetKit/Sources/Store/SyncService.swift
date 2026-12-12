@@ -45,6 +45,8 @@ public final class SyncService {
 
     private let engine: SyncEngine
     private var pass: Task<Void, Never>?
+    /// Counts passes, so a finished one clears `pass` only if no newer one replaced it.
+    private var passes = 0
 
     public init(container: ModelContainer, configuration: SyncConfiguration? = nil) {
         engine = SyncEngine(modelContainer: container)
@@ -59,7 +61,10 @@ public final class SyncService {
             return
         }
         pass?.cancel()
+        passes += 1
+        let number = passes
         pass = Task { [engine] in
+            defer { if self.passes == number { self.pass = nil } }
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             let api: TopsetAPI
@@ -71,6 +76,19 @@ public final class SyncService {
             }
             let outcome = await engine.drain(using: api, athleteID: configuration.athleteID)
             self.record(outcome)
+        }
+    }
+
+    /// Runs a sync pass now and then every `interval` for as long as the
+    /// calling task runs, so a draft an AI sends while the app is open shows
+    /// up without a relaunch. Run it from a `.task` tied to the app being
+    /// active, which ends it when the app goes to the background.
+    public func keepFresh(every interval: Duration = .seconds(60)) async {
+        schedule(after: .zero)
+        while !Task.isCancelled {
+            try? await Task.sleep(for: interval)
+            // A pass already waiting or running reads the server too; don't cut it short.
+            if pass == nil, !Task.isCancelled { schedule(after: .zero) }
         }
     }
 

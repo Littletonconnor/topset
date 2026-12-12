@@ -51,16 +51,23 @@ public actor SyncEngine {
                     "Sync of \(entry.key, privacy: .public) failed: \(entry.lastError ?? "", privacy: .public)")
             }
         }
-        do {
-            try await pullProposals(using: api)
-            try await pullConnections(using: api, now: now)
-            try await pullReports(using: api)
-            try await pullLibrary(using: api, now: now)
-        } catch APIError.unauthorized {
-            save()
-            return .needsSignIn
-        } catch {
-            Self.log.error("Could not read proposals: \(String(describing: error), privacy: .public)")
+        // Each read stands alone, so drafts still arrive when, say, reports fail.
+        let reads: [(String, () async throws -> Void)] = [
+            ("proposals", { try await self.pullProposals(using: api) }),
+            ("connections", { try await self.pullConnections(using: api, now: now) }),
+            ("reports", { try await self.pullReports(using: api) }),
+            ("programs", { try await self.pullLibrary(using: api, now: now) }),
+        ]
+        for (name, read) in reads {
+            do {
+                try await read()
+            } catch APIError.unauthorized {
+                save()
+                return .needsSignIn
+            } catch {
+                Self.log.error(
+                    "Could not read \(name, privacy: .public): \(String(describing: error), privacy: .public)")
+            }
         }
         save()
         let remaining = (try? modelContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? 0

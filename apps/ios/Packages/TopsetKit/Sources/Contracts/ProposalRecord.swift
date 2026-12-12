@@ -207,12 +207,3 @@ public struct ProposalRecord: Codable, Hashable, Sendable, Identifiable {
         }
     }
 }
-
-/// GET /v1/proposals: `{ "proposals": [...] }`.
-public struct ProposalList: Codable, Sendable {
-    public var proposals: [ProposalRecord]
-
-    public init(proposals: [ProposalRecord]) {
-        self.proposals = proposals
-    }
-}
