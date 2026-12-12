@@ -14,8 +14,9 @@ struct SetRow: View {
     let set: WorkoutSet
     let label: String
     let phase: Phase
-    /// "185 × 10 @ 8": the same set last time.
-    let last: String?
+    /// "185 × 10 @ 8": the same set last time. Nil hides the column, as on
+    /// a lift with no history; `.some(nil)` shows a dash for a set past the end.
+    let last: String??
     let timed: Bool
     let onCheck: () -> Void
     let onEdit: (SetEntry.Field) -> Void
@@ -27,11 +28,15 @@ struct SetRow: View {
                 .font(.topsetCallout.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(label == "W" ? Palette.caution : Palette.ink2)
                 .frame(width: SetTable.set)
-            Text(verbatim: last ?? "–")
-                .font(.topsetFootnote).monospacedDigit()
-                .foregroundStyle(Palette.ink3)
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if let last {
+                Text(verbatim: last ?? "–")
+                    .font(.topsetFootnote).monospacedDigit()
+                    .foregroundStyle(Palette.ink3)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Spacer(minLength: 0)
+            }
             if timed {
                 cell(set.reps.map { "\($0) s" } ?? "–", field: .reps).frame(width: SetTable.load + SetTable.reps)
             } else {

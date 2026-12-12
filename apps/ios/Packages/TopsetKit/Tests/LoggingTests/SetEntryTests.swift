@@ -104,4 +104,26 @@ struct SetEntryTests {
         entry.pick(rpe: 8)
         #expect(entry.rpe == nil)
     }
+
+    @Test("Next moves weight, reps, then RPE when it's asked")
+    func nextField() {
+        #expect(SetEntry.next(after: .weight, asksRPE: true) == .reps)
+        #expect(SetEntry.next(after: .reps, asksRPE: true) == .rpe)
+        #expect(SetEntry.next(after: .reps, asksRPE: false) == nil)
+        #expect(SetEntry.next(after: .rpe, asksRPE: true) == nil)
+    }
+
+    @Test("a chip fills the focused field and Clear empties it")
+    func chipsAndClear() {
+        var entry = SetEntry(loadLb: 235, reps: 4)
+        entry.set(240)
+        #expect(entry.loadLb == 240)
+        entry.press(.digit(5))
+        #expect(entry.weight == "5")
+        entry.clear()
+        #expect(entry.weight.isEmpty)
+        entry.focus(.reps)
+        entry.set(6)
+        #expect(entry.repCount == 6)
+    }
 }

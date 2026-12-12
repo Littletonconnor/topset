@@ -93,19 +93,32 @@ public struct ExerciseHistory: Hashable, Sendable {
         return last.value - first.value
     }
 
-    /// The heaviest load for at least 1, 3, 5, 8, 10 and 12 reps.
-    public func repMaxes(_ targets: [Int] = [1, 3, 5, 8, 10, 12]) -> [RepMax] {
-        targets.compactMap { target in
-            var best: RepMax?
-            for session in sessions {
-                for set in session.sets where set.type != .warmup {
-                    guard let reps = set.reps, reps >= target, let load = set.loadLb else { continue }
-                    if best.map({ load > $0.loadLb }) ?? true {
-                        best = RepMax(reps: target, loadLb: load, date: session.date)
-                    }
-                }
+    /// The heaviest load for each rep count actually done, warm-ups aside.
+    /// A heavier set for more reps also counts for fewer, and a count whose
+    /// best a higher count matches is left out: 250 × 4 shows as "4 reps
+    /// 250", never as a 1-rep max nobody lifted. At most `limit`, fewest
+    /// reps first.
+    public func repMaxes(limit: Int = 6) -> [RepMax] {
+        let work = sessions.flatMap { session in
+            session.sets.filter { $0.type != .warmup }.compactMap { set -> RepMax? in
+                guard let reps = set.reps, reps > 0, let load = set.loadLb, load > 0 else { return nil }
+                return RepMax(reps: reps, loadLb: load, date: session.date)
             }
-            return best
         }
+        let counts = Set(work.map(\.reps)).sorted()
+        let bests = counts.compactMap { count in
+            work.filter { $0.reps >= count }
+                .max { $0.loadLb == $1.loadLb ? $0.date > $1.date : $0.loadLb < $1.loadLb }
+                .map { RepMax(reps: count, loadLb: $0.loadLb, date: $0.date) }
+        }
+        let kept = bests.enumerated().filter { index, best in
+            !bests[(index + 1)...].contains { $0.loadLb >= best.loadLb }
+        }
+        return Array(kept.map(\.element).prefix(limit))
+    }
+
+    /// The first point in the window, for "since Oct 3".
+    public func firstPoint(_ metric: Metric, since start: Date) -> Point? {
+        points(metric, since: start).first
     }
 }

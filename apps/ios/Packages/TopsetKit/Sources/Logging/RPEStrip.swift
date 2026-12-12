@@ -2,49 +2,44 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// True RPE, asked once after a working set: eight pills in two rows, each
-/// with the reps left in reserve. Always skippable; it never blocks the next set.
+/// True RPE for a set just logged with its check: one row of five keys
+/// riding on top of the rest bar, reps left under each. One tap, or ignore
+/// it; it goes when the next set is logged or rest ends. A set logged from
+/// the keypad already had its RPE field, so it is never asked twice.
 struct RPEStrip: View {
     let setLabel: String
     let onPick: (Double) -> Void
-    let onSkip: () -> Void
-
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 4)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("RPE").font(.topsetHeadline)
-                Text("Set \(setLabel) · reps left in the tank")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                Spacer()
-                Button("Skip", action: onSkip)
-                    .font(.topsetCallout)
-                    .foregroundStyle(Palette.ink2)
-                    .frame(minHeight: HitTarget.min)
+        HStack(spacing: Space.s1) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("RPE").font(.topsetFootnote.weight(.bold)).foregroundStyle(Palette.ink)
+                Text("set \(setLabel)").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2)
             }
-            LazyVGrid(columns: columns, spacing: Space.s2) {
-                ForEach(RPE.values, id: \.self) { value in
-                    pill(value)
-                }
+            .frame(width: 52, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            ForEach(RPE.values, id: \.self) { value in
+                pill(value)
             }
         }
+        .padding(.leading, Space.s2)
     }
 
     private func pill(_ value: Double) -> some View {
         Button {
             onPick(value)
         } label: {
-            VStack(spacing: 2) {
-                Text(verbatim: decimalText(value)).numberStyle(.sm)
+            VStack(spacing: 0) {
+                Text(verbatim: decimalText(value)).font(.system(.headline, weight: .semibold)).monospacedDigit()
                 Text(verbatim: RPE.reserveLabel(value))
-                    .font(.caption2.weight(.semibold))
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(Palette.ink2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(Palette.ink)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.gym)
-            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
+            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("RPE \(decimalText(value)), \(RPE.reserveLabel(value))")

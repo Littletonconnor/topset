@@ -1,19 +1,33 @@
 import DesignSystem
 import SwiftUI
 
-/// The keypad on the set sheet: 1 to 9, a decimal point for 2.5 lb plates, 0
-/// and delete. Big keys, because hands are chalky and the phone is on the
-/// floor. Each key ticks a light haptic.
+/// The digits on the set keypad: 1 to 9, then a decimal point for 2.5 lb
+/// plates, 0 and Clear. Big keys, because hands are chalky and the phone is
+/// on the floor. Delete, Next and Log sit beside it on the sheet.
 struct NumberPad: View {
+    enum Key: Equatable {
+        case digit(Int)
+        case point
+        case clear
+
+        var entryKey: SetEntry.Key? {
+            switch self {
+            case .digit(let digit): .digit(digit)
+            case .point: .point
+            case .clear: nil
+            }
+        }
+    }
+
     /// False hides the decimal point, as reps are whole numbers.
     let allowsPoint: Bool
-    let onKey: (SetEntry.Key) -> Void
+    let keyHeight: CGFloat
+    let onKey: (Key) -> Void
 
-    @State private var taps = 0
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s1 + 2), count: 3)
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: Space.s2) {
+        LazyVGrid(columns: columns, spacing: Space.s1 + 2) {
             ForEach(1...9, id: \.self) { digit in
                 key(.digit(digit)) { Text(verbatim: "\(digit)") }
             }
@@ -21,28 +35,24 @@ struct NumberPad: View {
                 key(.point, plain: true) { Text(verbatim: ".") }
                     .accessibilityLabel("Point")
             } else {
-                Color.clear.frame(height: HitTarget.gym)
+                Color.clear.frame(height: keyHeight)
             }
             key(.digit(0)) { Text(verbatim: "0") }
-            key(.delete, plain: true) { Image(systemName: "delete.left") }
-                .accessibilityLabel("Delete")
+            key(.clear, plain: true) { Text("Clear").font(.system(.callout, weight: .semibold)) }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: taps)
     }
 
-    private func key(_ key: SetEntry.Key, plain: Bool = false, @ViewBuilder label: () -> some View) -> some View {
+    private func key(_ key: Key, plain: Bool = false, @ViewBuilder label: () -> some View) -> some View {
         Button {
-            taps += 1
             onKey(key)
         } label: {
             label()
-                .font(.system(.title, design: .rounded, weight: .medium))
+                .font(.system(.title, weight: .regular))
                 .foregroundStyle(plain ? Palette.ink2 : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.gym)
-                .background(plain ? Color.clear : Palette.fillControl, in: .rect(cornerRadius: Radius.md))
+                .frame(maxWidth: .infinity, minHeight: keyHeight)
+                .background(plain ? Color.clear : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .buttonRepeatBehavior(key == .delete ? .enabled : .disabled)
     }
 }

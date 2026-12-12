@@ -3,8 +3,9 @@ import Store
 import SwiftUI
 
 /// The glass dock under the thumb. It appears only when it has something to
-/// say: the RPE pills after a working set, the rest timer between sets, Add
-/// an exercise on an empty workout, Finish once every set is logged. Sets
+/// say: the RPE keys after a set logged with its check, the rest bar between
+/// sets (then "Go" and the next set's Log button once rest is up), Add an
+/// exercise on an empty workout, Finish once every set is logged. Sets
 /// themselves are logged in their rows.
 extension LiveWorkoutScreen {
     @ViewBuilder
@@ -13,12 +14,23 @@ extension LiveWorkoutScreen {
         let rest = rest(progress)
         if action != nil || rest != nil || rpeSet != nil {
             WorkoutDock(
-                action: action,
+                action: rest == nil ? action : nil,
                 rest: rest,
                 rpe: rpeSet.map { (label: label(of: $0), onPick: rate) },
-                onAction: { perform(action) },
-                onAdjustRest: { log.adjustRest(of: workout, by: $0) },
-                onSkipRest: { log.endRest(of: workout) }
+                handlers: .init(
+                    action: { perform(action) },
+                    adjustRest: { log.adjustRest(of: workout, by: $0) },
+                    skipRest: {
+                        restOverAt = nil
+                        log.endRest(of: workout)
+                    },
+                    openRest: { sheet = .rest },
+                    logNext: {
+                        restOverAt = nil
+                        if let next = progress.current { toggle(next, via: .dock) }
+                    },
+                    dismissRest: { restOverAt = nil }
+                )
             )
         }
     }
@@ -37,13 +49,26 @@ extension LiveWorkoutScreen {
     }
 
     private func rest(_ progress: WorkoutProgress) -> WorkoutDock.Rest? {
-        guard resting, let endsAt = workout.restEndsAt else { return nil }
-        let upNext = progress.current.map { set in
-            let label = label(of: set)
-            let which = label == "W" ? String(localized: "warm-up") : String(localized: "set \(label)")
-            let name = set.exercise?.name ?? ""
-            return String(localized: "Next: \(name) \(which) · \(WorkoutProgress.figure(of: set))")
+        let next = progress.current
+        if resting, let endsAt = workout.restEndsAt {
+            return WorkoutDock.Rest(
+                phase: .resting(endsAt: endsAt, totalSeconds: workout.restTotalSeconds),
+                upNext: next.map(upNext),
+                logTitle: nil)
         }
-        return WorkoutDock.Rest(endsAt: endsAt, totalSeconds: workout.restTotalSeconds, upNext: upNext)
+        guard let since = restOverAt, let next else { return nil }
+        return WorkoutDock.Rest(
+            phase: .over(since: since),
+            upNext: upNext(next),
+            logTitle: label(of: next) == "W"
+                ? String(localized: "Log warm-up") : String(localized: "Log set \(label(of: next))"))
+    }
+
+    /// "Back Squat · set 2 · 240 × 4".
+    func upNext(_ set: WorkoutSet) -> String {
+        let label = label(of: set)
+        let which = label == "W" ? String(localized: "warm-up") : String(localized: "set \(label)")
+        let name = set.exercise?.name ?? ""
+        return "\(name) · \(which) · \(WorkoutProgress.figure(of: set))"
     }
 }

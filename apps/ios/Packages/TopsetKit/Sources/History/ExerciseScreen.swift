@@ -83,6 +83,7 @@ public struct ExerciseScreen: View {
         let latest = history.latest
         let isBest = latest?.e1rmLb != nil && latest?.e1rmLb == history.bestE1RMLb && history.sessions.count > 1
         let change = history.change(.e1rm, since: period.start())
+        let since = history.firstPoint(.e1rm, since: period.start())?.date
         return VStack(alignment: .leading, spacing: Space.s1) {
             if let latest {
                 SectionLabel(verbatim: "Est. 1RM · \(latest.date.formatted(.dateTime.day().month(.abbreviated)))")
@@ -97,8 +98,10 @@ public struct ExerciseScreen: View {
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(verbatim: "\(change >= 0 ? "+" : "−")\(poundsText(abs(change)))")
                                 .numberStyle(.sm).foregroundStyle(change >= 0 ? Palette.accentText : Palette.ink2)
-                            Text(verbatim: period == .year ? "1 year" : "\(period.months) months")
-                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            if let since {
+                                Text("since \(since.formatted(.dateTime.day().month(.abbreviated)))")
+                                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
                         }
                     }
                 }
@@ -126,6 +129,11 @@ public struct ExerciseScreen: View {
         }
     }
 
+    /// True when another session fell on the same day, so its row shows the time too.
+    private func sharesDay(_ session: ExerciseHistory.Session, in history: ExerciseHistory) -> Bool {
+        history.sessions.contains { $0.id != session.id && Calendar.current.isDate($0.date, inSameDayAs: session.date) }
+    }
+
     private func sessions(_ history: ExerciseHistory) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
@@ -133,9 +141,15 @@ public struct ExerciseScreen: View {
                 ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
                     if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
                     HStack(spacing: Space.s3) {
-                        Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                            .frame(width: 56, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
+                            if sharesDay(session, in: history) {
+                                Text(verbatim: session.date.formatted(date: .omitted, time: .shortened))
+                                    .font(.caption2)
+                            }
+                        }
+                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        .frame(width: 64, alignment: .leading)
                         Text(verbatim: session.text).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
                         if let e1rm = session.e1rmLb {

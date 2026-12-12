@@ -39,14 +39,26 @@ public enum Prefill {
         return last
     }
 
-    /// "185 × 8, 8, 7 @ 9": last time's working sets, for the exercise subtitle.
+    /// "185 × 8, 8, 7 @ 9": last time's working sets, for the exercise
+    /// subtitle. When the weight changed, each weight leads its own run:
+    /// "240 × 4 · 235 × 4, 4, 4".
     public static func lastTimeText(_ sets: [SetInput]) -> String? {
         let work = sets.filter { $0.type != .warmup && $0.reps != nil }
-        guard let first = work.first, let load = first.loadLb else { return nil }
-        let reps = work.compactMap(\.reps).map(String.init).joined(separator: ", ")
+        guard work.first?.loadLb != nil else { return nil }
+        var runs: [(loadLb: Double?, reps: [Int])] = []
+        for set in work {
+            guard let reps = set.reps else { continue }
+            if let last = runs.last, last.loadLb == set.loadLb {
+                runs[runs.count - 1].reps.append(reps)
+            } else {
+                runs.append((set.loadLb, [reps]))
+            }
+        }
+        let text = runs.map { run in
+            let reps = run.reps.map(String.init).joined(separator: ", ")
+            return run.loadLb.map { "\(poundsText($0)) × \(reps)" } ?? reps
+        }
         let hardest = work.compactMap { $0.rpe.flatMap(RPE.whole) }.max().map { " @ \(decimalText($0))" } ?? ""
-        let sameLoad = work.allSatisfy { $0.loadLb == load }
-        let loadText = sameLoad ? poundsText(load) : poundsText(work.compactMap(\.loadLb).max() ?? load)
-        return "\(loadText) × \(reps)\(hardest)"
+        return text.joined(separator: " · ") + hardest
     }
 }

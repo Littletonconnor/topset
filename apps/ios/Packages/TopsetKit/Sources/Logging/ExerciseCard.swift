@@ -54,7 +54,7 @@ struct ExerciseCard: View {
                     set: set,
                     label: WorkoutProgress.label(of: set, in: sets),
                     phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
-                    last: index.flatMap { ExerciseReadout.last($0, of: lastSets) },
+                    last: lastSets.isEmpty ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: lastSets) }),
                     timed: timed,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
@@ -87,10 +87,18 @@ struct ExerciseCard: View {
         return stats.lastSets
     }
 
-    /// "Last time 185 × 10 · 10 · 9", or the target when there's no history.
+    /// "Last time 185 × 10 · 10 · 9". With no history: that it's the first
+    /// time and, for a lift planned by effort, what the RPE means for the weight.
     private var cue: String? {
         if let line = ExerciseReadout.line(lastSets) { return String(localized: "Last time \(line)") }
-        return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
+        guard showsLastTime, stats.isEmpty else {
+            return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
+        }
+        let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && catalog?.tracking != .reps && !timed
+        if needsWeight, let rpe = exercise.rpeRange {
+            return String(localized: "First time on this lift. \(ExerciseReadout.effortHint(rpe: rpe)).")
+        }
+        return String(localized: "First time on this lift.")
     }
 
     private var header: some View {
@@ -142,7 +150,11 @@ struct ExerciseCard: View {
     private var tableHeader: some View {
         HStack(spacing: Space.s1) {
             column("Set").frame(width: SetTable.set)
-            column("Last time").frame(maxWidth: .infinity, alignment: .leading)
+            if lastSets.isEmpty {
+                Spacer(minLength: 0)
+            } else {
+                column("Last time").frame(maxWidth: .infinity, alignment: .leading)
+            }
             if timed {
                 column("Time").frame(width: SetTable.load + SetTable.reps)
             } else {

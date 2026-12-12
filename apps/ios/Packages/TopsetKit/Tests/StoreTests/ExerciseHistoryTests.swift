@@ -41,10 +41,20 @@ struct ExerciseHistoryTests {
         #expect(history.change(.topSet, since: day(14)) == nil)
     }
 
-    @Test("rep maxes take the heaviest load for at least that many reps, warm-ups aside")
+    @Test("rep maxes are the counts actually done; a heavier set for more reps hides fewer")
     func repMaxes() {
-        let maxes = history.repMaxes([1, 8, 10, 12])
-        #expect(maxes.map(\.loadLb) == [185, 185, 180])
-        #expect(maxes.map(\.reps) == [1, 8, 10])
+        let maxes = history.repMaxes()
+        // Done: 10, 9 at 180; 7, 8 at 185. 185 × 8 covers 7; 180 × 10 covers 9.
+        #expect(maxes.map(\.reps) == [8, 10])
+        #expect(maxes.map(\.loadLb) == [185, 180])
+    }
+
+    @Test("four-rep sets never show as a one-rep max")
+    func noInventedMaxes() {
+        let today = ExerciseHistory(
+            [(id: "a", date: day(0), sets: [set(250, 4), set(250, 4)]), (id: "b", date: day(0), sets: [set(240, 4)])],
+            traits: traits)
+        #expect(today.repMaxes().map(\.reps) == [4])
+        #expect(today.repMaxes().map(\.loadLb) == [250])
     }
 }

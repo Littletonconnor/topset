@@ -26,6 +26,10 @@ struct LiveWorkoutScreen: View {
     @State var removing: WorkoutExercise?
     @State var logTick = 0
     @State var restOverTick = 0
+    /// Light taps at 3, 2 and 1 seconds of rest left.
+    @State var restCountTick = 0
+    /// When the last rest ran out, while the dock shows "Go" and the next set's Log button.
+    @State var restOverAt: Date?
     /// The open exercise's id; nil folds every lift.
     @State var open: String?
     /// False until the screen has opened the first lift, so folding all stays folded.
@@ -76,14 +80,6 @@ struct LiveWorkoutScreen: View {
             Text("Nothing is logged yet, so there is nothing to keep.")
         }
         .confirmationDialog(
-            Text("Finish \(workout.name)?"), isPresented: $confirmingFinish, titleVisibility: .visible
-        ) {
-            Button("Finish and save", action: finish)
-            Button("Keep going", role: .cancel) {}
-        } message: {
-            Text(finishMessage)
-        }
-        .confirmationDialog(
             Text(removing.map { "Remove \($0.name)?" } ?? ""),
             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
             titleVisibility: .visible,
@@ -98,6 +94,7 @@ struct LiveWorkoutScreen: View {
         }
         .sensoryFeedback(.success, trigger: logTick)
         .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
+        .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
         .task(id: workout.restEndsAt) { await waitForRestToEnd() }
         .onChange(of: activityKey, initial: true) {
             WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
@@ -143,6 +140,15 @@ struct LiveWorkoutScreen: View {
             Button("Finish", action: askToFinish)
                 .fontWeight(.bold)
                 .foregroundStyle(Palette.accentText)
+                .confirmationDialog(
+                    Text("Finish \(workout.name)?"), isPresented: $confirmingFinish, titleVisibility: .visible
+                ) {
+                    Button("Finish and save", action: finish)
+                    Button("Discard workout", role: .destructive, action: discard)
+                    Button("Keep going", role: .cancel) {}
+                } message: {
+                    Text(finishMessage)
+                }
         }
     }
 

@@ -26,35 +26,17 @@ struct HealthScreen: View {
 
     var body: some View {
         Form {
-            Section(label: "Topset saves") {
+            // No header on the first group: under the inline title a small caps
+            // header reads as a ghost behind the bar's blur once it scrolls.
+            Section {
                 SettingsLabel(
                     "Workouts", detail: "Strength training, time and calories",
                     symbol: "figure.strengthtraining.traditional")
-            }
-            Section {
-                reading("Bodyweight", .bodyweightLb, symbol: "scalemass")
-                reading("Resting heart rate", .restingHrBpm, symbol: "heart")
-                reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
-                reading("Sleep", .sleepMin, symbol: "bed.double")
-            } header: {
-                SectionLabel("Topset reads")
             } footer: {
-                Text("Readiness starts after 14 days of data.")
+                Text("Topset saves each finished workout to Apple Health.")
             }
-            Section {
-                Button("Choose what Topset can use") {
-                    Task { await permissions.requestHealth() }
-                }
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.accentText)
-                Button("Open the Health app") {
-                    if let url = URL(string: "x-apple-health://") { openURL(url) }
-                }
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.accentText)
-            } footer: {
-                Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
-            }
+            readings
+            access
             if !connections.isEmpty {
                 Section {
                     ForEach(connections) { connection in
@@ -71,6 +53,36 @@ struct HealthScreen: View {
         .background(Palette.bg)
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var readings: some View {
+        Section {
+            reading("Bodyweight", .bodyweightLb, symbol: "scalemass")
+            reading("Resting heart rate", .restingHrBpm, symbol: "heart")
+            reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
+            reading("Sleep", .sleepMin, symbol: "bed.double")
+        } header: {
+            SectionLabel("Topset reads")
+        } footer: {
+            Text("Readiness starts after 14 days of data.")
+        }
+    }
+
+    private var access: some View {
+        Section {
+            Button("Choose what Topset can use") {
+                Task { await permissions.requestHealth() }
+            }
+            .fontWeight(.semibold)
+            .foregroundStyle(Palette.accentText)
+            Button("Open the Health app") {
+                if let url = URL(string: "x-apple-health://") { openURL(url) }
+            }
+            .fontWeight(.semibold)
+            .foregroundStyle(Palette.accentText)
+        } footer: {
+            Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
+        }
     }
 
     private func reading(_ title: LocalizedStringKey, _ kind: MetricKind, symbol: String) -> some View {
