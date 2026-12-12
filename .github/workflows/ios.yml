@@ -112,6 +112,16 @@ jobs:
       - name: Test TopsetKit
         run: apps/ios/scripts/xcode.sh test
 
+      # A component that no longer matches its baseline leaves its new render
+      # beside it as *.actual.png; keep them so the reviewed image can be
+      # committed without a Mac.
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: component-renders
+          path: apps/ios/Packages/TopsetKit/Tests/DesignSystemTests/Baselines/*.actual.png
+          if-no-files-found: ignore
+
       - name: Build the app
         if: success() || failure()
         run: apps/ios/scripts/xcode.sh build
