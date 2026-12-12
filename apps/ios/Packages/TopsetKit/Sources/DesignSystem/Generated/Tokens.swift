@@ -56,6 +56,8 @@ public enum Space {
 /// Corner radii grow with the size of the thing they round, so nested shapes stay concentric with
 /// the phone's corner.
 public enum Radius {
+    /// The 30 pt icon tile at the start of a settings row, as in iOS Settings.
+    public static let xs: CGFloat = 8
     /// Icon tiles, small chips, week-strip days.
     public static let sm: CGFloat = 12
     /// RPE pills, stat tiles.

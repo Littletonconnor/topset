@@ -90,13 +90,12 @@ public struct SettingsScreen: View {
 
     private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
         NavigationLink(value: page) {
-            Label {
+            HStack(spacing: Space.s3) {
+                RowIcon(symbol)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(Palette.ink)
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(Palette.accentText)
             }
         }
     }
@@ -148,9 +147,10 @@ public struct SettingsScreen: View {
     }
 
     /// "Muscle · 4 days a week".
-    static func profileSummary(goal: Goal, days: Int) -> String {
-        guard days > 0 else { return goal.title }
-        return "\(goal.title) · \(days) day\(days == 1 ? "" : "s") a week"
+    /// "Strength · 1–3 years · 4 days a week".
+    static func profileSummary(goal: Goal, experience: Experience, days: Int) -> String {
+        let parts = [goal.title, experience.title] + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
+        return parts.joined(separator: " · ")
     }
 
     /// "Pounds · 45 lb bar · 2 gyms".
@@ -202,34 +202,6 @@ enum SettingsPage: String, Hashable {
 }
 
 /// The first row: an initial, the name, and the goal with training days.
-private struct ProfileHeader: View {
-    let athlete: Athlete
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            Text(verbatim: initial)
-                .font(.topsetTitle2)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 52, height: 52)
-                .background(Palette.accent, in: .circle)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName)
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.ink)
-                Text(verbatim: SettingsScreen.profileSummary(goal: athlete.goal, days: athlete.trainingDays.count))
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            }
-        }
-        .padding(.vertical, Space.s1)
-    }
-
-    private var initial: String {
-        athlete.displayName.first.map { String($0).uppercased() } ?? "T"
-    }
-}
-
 #Preview {
     SettingsScreen(version: "1.0 (1)", syncStatus: .waitingForAccount, permissions: .none) { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)

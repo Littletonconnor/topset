@@ -72,7 +72,8 @@ public enum DemoSeed {
                 let ended = date.addingTimeInterval(58 * 60).formatted(.iso8601)
                 for (exercise, load, reps) in day.lifts {
                     let weekLoad = HistoryExport.number(load + Double(week * 5))
-                    lines.append("\(started),\(ended),\(day.name),\(exercise),warmup,\(HistoryExport.number(load / 2)),5,")
+                    lines.append(
+                        "\(started),\(ended),\(day.name),\(exercise),warmup,\(HistoryExport.number(load / 2)),5,")
                     for rpe in ["7", "8", "8.5"] {
                         lines.append("\(started),\(ended),\(day.name),\(exercise),working,\(weekLoad),\(reps),\(rpe)")
                     }
