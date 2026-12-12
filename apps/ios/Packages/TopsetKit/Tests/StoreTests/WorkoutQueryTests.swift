@@ -1,0 +1,41 @@
+import Foundation
+import Store
+import SwiftData
+import Testing
+
+@MainActor
+@Suite("Workout queries")
+struct WorkoutQueryTests {
+    let container: ModelContainer
+    let log: WorkoutLog
+
+    init() throws {
+        container = try TopsetStore.makeContainer(inMemory: true)
+        log = WorkoutLog(context: container.mainContext)
+    }
+
+    /// A workout with one logged bench set, finished a minute after it starts.
+    private func finished(_ name: String, at start: Date) throws -> Workout {
+        let bench = try #require(Catalog.exercise("barbell-bench-press"))
+        let workout = log.start(name: name, at: start)
+        let entry = log.add(bench, to: workout, for: nil)
+        let set = try #require(entry.orderedSets.first)
+        log.update(set, loadLb: 135, reps: 8)
+        log.log(set, via: .row, restSeconds: 0, at: start)
+        _ = log.finish(workout, at: start.addingTimeInterval(60))
+        return workout
+    }
+
+    @Test("one day's finished workouts come earliest first, without the running one")
+    func onDay() throws {
+        let morning = Date(timeIntervalSince1970: 1_797_000_000)
+        let first = try finished("Squat", at: morning)
+        let second = try finished("Squat", at: morning.addingTimeInterval(600))
+        _ = log.start(name: "Upper", at: morning.addingTimeInterval(1200))
+
+        let day = LocalDate.string(for: morning)
+        let found = try container.mainContext.fetch(WorkoutQuery.completed(onDay: day))
+        #expect(found.map(\.id) == [first.id, second.id])
+        #expect(try container.mainContext.fetch(WorkoutQuery.completed(onDay: "1999-01-01")).isEmpty)
+    }
+}

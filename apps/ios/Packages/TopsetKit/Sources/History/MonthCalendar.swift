@@ -1,12 +1,15 @@
 import DesignSystem
 import SwiftUI
 
-/// The month grid: trained days on a volt disc, today ringed, days still to
-/// come dimmed. Chevrons move a month at a time.
+/// The month grid: trained days on a volt disc, a dot under the number when
+/// there were two workouts or more, today ringed, days still to come dimmed.
+/// Trained days are buttons that open the day. Chevrons move a month at a time.
 struct MonthCalendar: View {
     let grid: MonthGrid
-    let trained: Set<String>
+    /// Workouts finished on each day, by its `localDate` key.
+    let trained: [String: Int]
     let onMove: (Int) -> Void
+    let onSelect: (MonthGrid.Cell) -> Void
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s1), count: 7)
 
@@ -16,6 +19,7 @@ struct MonthCalendar: View {
                 Text(grid.interval.start, format: .dateTime.month(.wide).year())
                     .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("Previous month", systemImage: "chevron.left") { onMove(-1) }
                 Button("Next month", systemImage: "chevron.right") { onMove(1) }
@@ -25,9 +29,11 @@ struct MonthCalendar: View {
             .buttonStyle(.borderless)
             .fontWeight(.semibold)
             .foregroundStyle(Palette.accentText)
+            .padding(.horizontal, Space.s2)
             LazyVGrid(columns: columns, spacing: Space.s1) {
                 ForEach(Array(grid.weekdayLetters.enumerated()), id: \.offset) { _, letter in
                     Text(verbatim: letter).font(.topsetLabel).foregroundStyle(Palette.ink3)
+                        .accessibilityHidden(true)
                 }
                 ForEach(grid.cells) { cell in
                     day(cell)
@@ -36,30 +42,54 @@ struct MonthCalendar: View {
         }
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
         .sensoryFeedback(.selection, trigger: grid.interval)
     }
 
     @ViewBuilder
     private func day(_ cell: MonthGrid.Cell) -> some View {
         if let number = cell.number, let date = cell.date {
-            let didTrain = cell.key.map(trained.contains) ?? false
-            let isToday = Calendar.current.isDateInToday(date)
-            Text(number.formatted())
-                .font(.system(.callout, design: .default, weight: didTrain ? .bold : .semibold))
-                .monospacedDigit()
-                .foregroundStyle(didTrain ? Palette.onAccent : date > .now ? Palette.ink3 : Palette.ink)
-                .frame(width: 38, height: 38)
-                .background(didTrain ? Palette.accent : .clear, in: .circle)
-                .overlay {
-                    if isToday { Circle().strokeBorder(Palette.accentText, lineWidth: 2) }
+            let count = cell.key.flatMap { trained[$0] } ?? 0
+            let label = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
+            if count > 0 {
+                Button {
+                    onSelect(cell)
+                } label: {
+                    disc(number, date: date, count: count)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide)))
-                .accessibilityValue(didTrain ? Text("Trained") : Text(verbatim: ""))
+                .buttonStyle(.plain)
+                .accessibilityLabel(label)
+                .accessibilityValue(count > 1 ? Text("\(count) workouts") : Text("Trained"))
+            } else {
+                disc(number, date: date, count: 0)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(label)
+            }
         } else {
             Color.clear.frame(minHeight: 44).accessibilityHidden(true)
         }
+    }
+
+    private func disc(_ number: Int, date: Date, count: Int) -> some View {
+        let didTrain = count > 0
+        return Text(number.formatted())
+            .font(.system(.callout, design: .rounded, weight: didTrain ? .bold : .semibold))
+            .monospacedDigit()
+            .foregroundStyle(didTrain ? Palette.onAccent : date > .now ? Palette.ink3 : Palette.ink)
+            .frame(width: 38, height: 38)
+            .background(didTrain ? Palette.accent : .clear, in: .circle)
+            .overlay(alignment: .bottom) {
+                if count > 1 {
+                    Circle().fill(Palette.onAccent.opacity(0.6)).frame(width: 4, height: 4).padding(.bottom, 4)
+                }
+            }
+            .overlay {
+                if Calendar.current.isDateInToday(date) {
+                    Circle().strokeBorder(Palette.accentText, lineWidth: 2)
+                        .padding(didTrain ? -3 : 0)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
     }
 }
