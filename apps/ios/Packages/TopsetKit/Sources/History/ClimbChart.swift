@@ -19,8 +19,7 @@ struct ClimbChart: View {
             steps.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
         }
         let gaps = ExerciseHistory.gaps(steps.map(\.date))
-        let low = (steps.map(\.e1rmLb).min() ?? 0) - 8
-        let high = max(milestone.loadLb, steps.map(\.e1rmLb).max() ?? 0) + 6
+        let domain = Self.domain(steps, milestone: milestone)
         let span = (steps.last?.date ?? .now).timeIntervalSince(steps.first?.date ?? .now)
         let long = span > 60 * 86_400
         return Chart {
@@ -56,7 +55,7 @@ struct ClimbChart: View {
             }
         }
         .chartXSelection(value: $selected)
-        .chartYScale(domain: low...high)
+        .chartYScale(domain: domain)
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine().foregroundStyle(Palette.separator)
@@ -73,6 +72,14 @@ struct ClimbChart: View {
         .sensoryFeedback(.selection, trigger: picked?.date)
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: summary))
+    }
+
+    /// Room for every session, the best so far (which may come from before
+    /// the window) and the milestone.
+    static func domain(_ steps: [ExerciseHistory.Step], milestone: Milestone) -> ClosedRange<Double> {
+        let low = (steps.map(\.e1rmLb).min() ?? 0) - 8
+        let high = max(milestone.loadLb, steps.map(\.bestLb).max() ?? 0) + 6
+        return low...high
     }
 
     /// Grey for a session, ringed for a new best, filled volt for the latest.

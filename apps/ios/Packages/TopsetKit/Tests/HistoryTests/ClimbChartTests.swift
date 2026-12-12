@@ -1,0 +1,30 @@
+import Foundation
+import Store
+import Testing
+import Training
+
+@testable import History
+
+@MainActor
+@Suite("Climb chart")
+struct ClimbChartTests {
+    func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
+
+    @Test("a best from before the window stays inside the chart")
+    func bestBeforeWindow() {
+        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let loads: [Double] = [300, 260, 262, 264]
+        let history = ExerciseHistory(
+            loads.enumerated().map { index, load in
+                let input = SetInput(type: .working, loadLb: load, reps: 1, rpe: nil)
+                return (id: "s\(index)", date: day(index * 7), sets: [input])
+            }, traits: traits)
+        let steps = history.steps(since: day(5))
+        let milestone = Milestone.next(above: 264, loading: .barbell)
+        let domain = ClimbChart.domain(steps, milestone: milestone)
+        #expect(steps.allSatisfy { $0.bestLb == 300 })
+        #expect(domain.contains(300))
+        #expect(domain.contains(315))
+        #expect(domain.contains(260))
+    }
+}
