@@ -27,9 +27,14 @@ public struct NumberField: View {
     public init(_ title: LocalizedStringKey, count: Binding<Int>, unit: String? = nil, in range: ClosedRange<Int>) {
         self.title = title
         self.unit = unit
-        self.range = Double(range.lowerBound)...Double(range.upperBound)
+        let bounds = Double(range.lowerBound)...Double(range.upperBound)
+        self.range = bounds
         decimals = false
-        _value = Binding(get: { Double(count.wrappedValue) }, set: { count.wrappedValue = Int($0) })
+        // Clamped as it is typed, so a long run of digits can't overflow Int.
+        _value = Binding(
+            get: { Double(count.wrappedValue) },
+            set: { count.wrappedValue = Int(min(max($0.isFinite ? $0 : 0, bounds.lowerBound), bounds.upperBound)) }
+        )
     }
 
     public var body: some View {
