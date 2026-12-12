@@ -761,7 +761,7 @@
       },
       "delete": {
         "operationId": "deleteProgram",
-        "summary": "Deletes a program, its versions and its overrides. Workouts logged on it stay.",
+        "summary": "Deletes a program: it leaves every list and read, versions and overrides with it. Workouts logged on it stay.",
         "parameters": [
           {
             "name": "id",

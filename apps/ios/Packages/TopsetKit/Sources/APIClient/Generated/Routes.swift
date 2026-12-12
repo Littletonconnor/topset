@@ -24,7 +24,7 @@ enum Route: Sendable {
     case listPrograms
     /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
     case putProgram(id: String)
-    /// Deletes a program, its versions and its overrides. Workouts logged on it stay.
+    /// Deletes a program: it leaves every list and read, versions and overrides with it. Workouts logged on it stay.
     case deleteProgram(id: String)
     /// The lifter's custom exercises. The catalog ships with the app.
     case listExercises

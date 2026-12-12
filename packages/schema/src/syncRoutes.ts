@@ -49,7 +49,8 @@ export const SYNC_ROUTES: readonly Route[] = [
     operationId: "deleteProgram",
     method: "delete",
     path: "/v1/programs/{id}",
-    summary: "Deletes a program, its versions and its overrides. Workouts logged on it stay.",
+    summary:
+      "Deletes a program: it leaves every list and read, versions and overrides with it. Workouts logged on it stay.",
     pathParams: { id: "ProgramID" },
     responses: {
       204: { description: "Deleted." },
