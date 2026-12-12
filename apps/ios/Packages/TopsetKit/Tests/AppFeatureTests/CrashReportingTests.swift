@@ -1,6 +1,7 @@
 import Dispatch
 import Sentry
 import Store
+import StoreKit
 import Testing
 
 @testable import AppFeature
@@ -89,5 +90,23 @@ struct CrashReportingTests {
         }
         CrashReporting.queue.sync {}
         #expect(elapsed / count < .microseconds(100), "a note took \(elapsed / count)")
+    }
+
+    @Test("App Store, TestFlight and Xcode builds report under their own environments")
+    func environments() {
+        #expect(CrashReporting.name(for: .production) == "production")
+        #expect(CrashReporting.name(for: .sandbox) == "testflight")
+        #expect(CrashReporting.name(for: .xcode) == "development")
+    }
+
+    @Test("a launch note's duration reads in milliseconds")
+    func milliseconds() {
+        #expect(CrashReporting.milliseconds(.milliseconds(12)) == 12)
+        #expect(CrashReporting.milliseconds(.microseconds(1_500)) == 1.5)
+    }
+
+    @Test("the reporter can end the app for a test crash")
+    func testCrash() {
+        #expect(CrashReporting.sink.crash != nil)
     }
 }

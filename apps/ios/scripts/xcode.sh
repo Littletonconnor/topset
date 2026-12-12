@@ -5,7 +5,9 @@
 #   scripts/xcode.sh boot          boot the simulator; CI runs it in the
 #                                  background so the boot overlaps the compile
 #   scripts/xcode.sh build         build the Topset app, warnings as errors
-#   scripts/xcode.sh test          run every TopsetKit test, warnings as errors
+#   scripts/xcode.sh test          run the TopsetKit tests, warnings as errors:
+#                                  every one, or the targets ONLY_TESTING names
+#                                  (from scripts/swiftTests.ts; "none" skips)
 #   scripts/xcode.sh screenshots   launch the built app onto each screen and
 #                                  save light and dark screenshots of every
 #                                  one to build/screenshots
@@ -14,6 +16,10 @@
 #                                  simulator, optionally with a seeded lifter
 #   scripts/xcode.sh logs          stream the app's log (subsystem
 #                                  app.topset.Topset) from the simulator
+#   scripts/xcode.sh slowest       build TopsetKit from clean with the
+#                                  compiler's type-checking timers on, and
+#                                  print the slowest function bodies and
+#                                  expressions (build/slowest.log keeps all)
 #
 # The Xcode named in the repo's .xcode-version is used when it is installed
 # as /Applications/Xcode_<version>.app (as on GitHub's macOS runners);
@@ -109,6 +115,20 @@ case "${1:-}" in
     ;;
   test)
     cd Packages/TopsetKit
+    # Pull requests build and run only the test targets their change can
+    # reach (scripts/swiftTests.ts); main and local runs take every one.
+    only=()
+    case "${ONLY_TESTING:-all}" in
+      all) ;;
+      none)
+        echo "ios: no TopsetKit test target can see this change; tests skipped."
+        exit 0
+        ;;
+      *)
+        for target in $ONLY_TESTING; do only+=("-only-testing:$target"); done
+        echo "ios: testing only $ONLY_TESTING"
+        ;;
+    esac
     # Xcode names the scheme that holds every test target of a package with
     # more than one target "<package>-Package". Naming it here saves the
     # half-minute `xcodebuild -list` takes to resolve packages first.
@@ -121,7 +141,7 @@ case "${1:-}" in
       -scheme TopsetKit-Package \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
       -IDEBuildingContinueBuildingAfterErrors=YES \
-      "${settings[@]}"
+      ${only[@]+"${only[@]}"} "${settings[@]}"
     echo "ios: tests compiled, ${SECONDS}s in"
     find_simulator
     results="$derived_data/../TestResults.xcresult"
@@ -131,7 +151,7 @@ case "${1:-}" in
       -destination "$destination" -derivedDataPath "$derived_data" \
       -resultBundlePath "$results" \
       -parallel-testing-enabled NO \
-      "${settings[@]}"; then
+      ${only[@]+"${only[@]}"} "${settings[@]}"; then
       xcrun xcresulttool get test-results summary --path "$results" --compact || true
       exit 65
     fi
@@ -237,8 +257,25 @@ PY
     xcrun simctl spawn "$simulator_id" log stream --level debug --style compact \
       --predicate 'subsystem == "app.topset.Topset"'
     ;;
+  slowest)
+    # A clean build into its own folder, so every file is type-checked and
+    # the timers never reach the normal build's compilation cache. The
+    # timings are compiler output, not warnings, so they can't fail the build.
+    log="$PWD/build/slowest.log"
+    rm -rf "$PWD/build/SlowestData"
+    (cd Packages/TopsetKit && xcodebuild build-for-testing \
+      -scheme TopsetKit-Package \
+      -destination "$build_destination" -derivedDataPath "$PWD/../../build/SlowestData" \
+      ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILATION_CACHE_ENABLE_CACHING=NO COMPILER_INDEX_STORE_ENABLE=NO \
+      OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -debug-time-function-bodies -Xfrontend -debug-time-expression-type-checking') \
+      >"$log" 2>&1 || {
+      tail -40 "$log"
+      exit 65
+    }
+    node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
+    ;;
   *)
-    echo "usage: scripts/xcode.sh boot|build|test|screenshots|run [--seed name]|logs" >&2
+    echo "usage: scripts/xcode.sh boot|build|test|screenshots|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

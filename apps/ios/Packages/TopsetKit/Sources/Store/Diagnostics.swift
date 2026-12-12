@@ -77,11 +77,36 @@ public enum Diagnostics {
     public struct Sink: Sendable {
         public var issue: @Sendable (Issue) -> Void
         public var note: @Sendable (Note) -> Void
+        /// Ends the app on purpose, so a tester can see a crash arrive in the report.
+        public var crash: (@Sendable () -> Void)?
 
-        public init(issue: @escaping @Sendable (Issue) -> Void, note: @escaping @Sendable (Note) -> Void) {
+        public init(
+            issue: @escaping @Sendable (Issue) -> Void, note: @escaping @Sendable (Note) -> Void,
+            crash: (@Sendable () -> Void)? = nil
+        ) {
             self.issue = issue
             self.note = note
+            self.crash = crash
         }
+    }
+
+    /// Where the build came from, once the App Store has said: "testflight",
+    /// "production" or "development". Nil until the first launch has asked.
+    public static var distribution: String? {
+        UserDefaults.standard.string(forKey: distributionKey)
+    }
+
+    /// The key the launch writes `distribution` under.
+    public static let distributionKey = "app.topset.distribution"
+
+    /// True in a TestFlight build that reports crashes: the one place a test crash is offered.
+    public static var canCrashForTest: Bool {
+        distribution == "testflight" && state.withLock { $0.sink?.crash } != nil
+    }
+
+    /// Ends the app through the crash reporter, when it offers that.
+    public static func crashForTest() {
+        state.withLock { $0.sink?.crash }?()
     }
 
     private struct State {
