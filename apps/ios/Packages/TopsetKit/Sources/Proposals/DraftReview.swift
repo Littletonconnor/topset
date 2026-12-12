@@ -23,7 +23,7 @@ struct DraftReview {
     /// - Parameters:
     ///   - before: the program the change applies to; nil for a new program.
     ///   - after: the plan the draft makes; nil when it no longer applies.
-    ///   - running: the program running now, to compare a new program with.
+    ///   - running: the program running now, which keeps going until a new one starts.
     init(proposal: Proposal, record: ProposalRecord, before: ProgramSpec?, after: ProgramSpec?, running: ProgramSpec?) {
         let input: (String) -> ExerciseInput? = { Catalog.exercise($0)?.input }
         let time = proposal.createdAt.formatted(.relative(presentation: .named, unitsStyle: .wide))
@@ -34,10 +34,10 @@ struct DraftReview {
             let day = start.formatted(.dateTime.month(.abbreviated).day())
             title = spec.name
             when = "New program · \(time)"
-            subtitle =
-                "\(PlanText.starts(on: start).prefix(1).uppercased())\(PlanText.starts(on: start).dropFirst()). "
-                + "\(spec.weeks) weeks, \(spec.days.count) days a week."
-            review = after.map { PlanReview(from: running, to: $0, exercise: input) }
+            // The three figures say the length, days and start, so no line repeats them.
+            subtitle = nil
+            // A new program stands on its own: its weekly sets have no before.
+            review = after.map { PlanReview(from: nil, to: $0, exercise: input) }
             summary = [
                 ReviewSummary.Cell("Weeks", value: "\(spec.weeks)"),
                 ReviewSummary.Cell("Days a week", value: "\(spec.days.count)"),

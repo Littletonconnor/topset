@@ -25,6 +25,7 @@ Changing training
 - Use exercise ids from search_exercises.
 - Check programs with validate_program before proposing.
 - Every write needs a reason of 140 characters or less, which the lifter reads on their phone, and an idempotency_key.
+- A new program's reason is its overview: what the block is for and what to focus on, in plain sentences. Write words in full and never mention tools or Topset.
 - Proposals wait for the lifter to accept. Tell them to review it in the app; never say it's done.
 - At most 2 proposed changes per check-in.
 - You can't edit sets the lifter logged.

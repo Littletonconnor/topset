@@ -33,6 +33,22 @@ public enum PlanText {
         }
     }
 
+    /// Where an exercise's first workout starts, as a review lists it:
+    /// "185 lb" from the lifter's own sets when there are some, else the
+    /// plan's load; "BW + 25 lb"; "@ 8" when the lifter picks a weight that
+    /// lands that RPE; nil for timed work or when nothing is set.
+    /// - Parameter lastLb: the next load the lifter's history gives, which a
+    ///   workout pre-fills before the plan's own.
+    public static func start(_ prescription: Prescription, lastLb: Double?) -> String? {
+        switch prescription.target {
+        case .time: return nil
+        case .bodyweight: return load(prescription)
+        case .load, .percentOfE1RM, .rpe:
+            if let lb = lastLb ?? prescription.target.loadLb { return "\(poundsText(lb)) lb" }
+            return rpe(prescription.rpe)
+        }
+    }
+
     /// "3 × 6–8 · 185 lb".
     public static func line(_ prescription: Prescription) -> String {
         [setsAndReps(prescription), load(prescription)].compactMap { $0 }.joined(separator: " · ")

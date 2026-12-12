@@ -6,60 +6,56 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// A new program's week and starting weights.
+/// A new program's week: every day with every exercise, its sets and reps,
+/// and where its first workout starts, so the whole program can be read
+/// before accepting.
 struct NewProgramSummary: View {
     let plan: ProgramSpec
+    /// The AI that drafted it: "Claude".
+    let author: String
+
+    @Environment(\.modelContext) private var context
+    /// The next load your own sets give each exercise, read once in one
+    /// fetch rather than on every render.
+    @State private var lastLb: [String: Double] = [:]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s6) {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                Text("Each week").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                VStack(spacing: Space.s2) {
-                    ForEach(plan.days) { day in
-                        DraftDayCard(day: day)
-                    }
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text("Each week").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            VStack(spacing: Space.s2) {
+                ForEach(plan.days) { day in
+                    DraftDayCard(day: day, lastLb: lastLb)
                 }
             }
-            if !starting.isEmpty {
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Text("Starting weights").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                    VStack(spacing: 0) {
-                        ForEach(starting) { prescription in
-                            HStack(spacing: Space.s3) {
-                                ExerciseIcon(prescription.exerciseID, size: 32)
-                                Text(verbatim: Catalog.name(prescription.exerciseID))
-                                    .font(.topsetCallout).foregroundStyle(Palette.ink).lineLimit(1)
-                                Spacer(minLength: Space.s2)
-                                Text(verbatim: PlanText.line(prescription))
-                                    .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                            }
-                            .padding(.horizontal, Space.s4)
-                            .padding(.vertical, Space.s3)
-                        }
-                    }
-                    .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
-                    Text("Picked from your recent sets. Change any of them before accepting.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
+            Text(verbatim: note)
+                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .task(id: exerciseIDs) {
+            lastLb = ExerciseStatsQuery.nextLoads(for: exerciseIDs, in: context)
         }
     }
 
-    /// The first loaded exercise of each day: the big lifts.
-    private var starting: [Prescription] {
-        plan.days.compactMap { day in day.prescriptions.first { $0.target.loadLb != nil } }
+    private var exerciseIDs: Set<String> { Set(plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }) }
+
+    /// Where the weights come from, in one line under the days.
+    private var note: String {
+        "Weights are where your first workout starts: your own recent sets where you have them, "
+            + "otherwise \(author)’s pick. A lift with only an RPE starts where you choose on the day."
     }
 }
 
-/// One day of a draft: its weekday and name, then every exercise with its
-/// sets and reps, so the whole week can be read before accepting.
+/// One day of a draft: its name and weekday, then each exercise with its
+/// sets and reps and, under them, its starting weight.
 private struct DraftDayCard: View {
     let day: ProgramDay
+    let lastLb: [String: Double]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: day.name).font(.topsetTitle3).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
                 if let weekday = day.weekday {
                     Text(verbatim: weekday.name).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -67,12 +63,24 @@ private struct DraftDayCard: View {
             }
             ForEach(day.prescriptions) { prescription in
                 HStack(spacing: Space.s3) {
-                    ExerciseIcon(prescription.exerciseID, size: 32)
+                    ExerciseIcon(prescription.exerciseID, size: 36)
                     Text(verbatim: Catalog.name(prescription.exerciseID))
-                        .font(.topsetCallout).foregroundStyle(Palette.ink).lineLimit(1)
+                        .font(.topsetCallout).foregroundStyle(Palette.ink)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: Space.s2)
-                    Text(verbatim: PlanText.setsAndReps(prescription))
-                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(verbatim: PlanText.setsAndReps(prescription))
+                            .font(.system(.callout, design: .rounded, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                        if let start = PlanText.start(prescription, lastLb: lastLb[prescription.exerciseID]) {
+                            Text(verbatim: start)
+                                .font(.system(.footnote, design: .rounded, weight: .medium))
+                                .foregroundStyle(Palette.ink2)
+                        }
+                    }
+                    .monospacedDigit()
+                    .fixedSize()
                 }
                 .accessibilityElement(children: .combine)
             }

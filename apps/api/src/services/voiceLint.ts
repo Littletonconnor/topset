@@ -1,5 +1,6 @@
 // The voice rules for words an AI writes into the app (Voice & MCP spec):
-// pounds only, true RPE 6–10, no hype, emoji or exclamation marks. A reason,
+// pounds only, true RPE 6–10, no hype, emoji or exclamation marks, words in
+// full, and about the lifter's training rather than the app. A reason,
 // note or report that breaks one comes back as lint_failed with the spans.
 import { RPE_VALUES } from "@topset/schema/primitives.ts";
 import { failure } from "./failures.ts";
@@ -10,7 +11,15 @@ export interface LintSpan {
   readonly start: number;
   readonly end: number;
   readonly text: string;
-  readonly rule: "pounds_only" | "hype" | "emoji" | "exclamation" | "rpe_range" | "difficulty";
+  readonly rule:
+    | "pounds_only"
+    | "hype"
+    | "emoji"
+    | "exclamation"
+    | "rpe_range"
+    | "difficulty"
+    | "shorthand"
+    | "app_name";
   readonly message: string;
 }
 
@@ -47,6 +56,17 @@ const RULES: readonly Rule[] = [
   { rule: "emoji", pattern: /\p{Extended_Pictographic}/gu, message: "No emoji." },
   { rule: "exclamation", pattern: /!/g, message: "No exclamation marks." },
   { rule: "difficulty", pattern: /\bdifficulty\b/gi, message: "RPE is reps in reserve. Call it RPE, not difficulty." },
+  {
+    rule: "shorthand",
+    pattern: /\bwk(?:s|\d+)?\b/gi,
+    message: "Write week in full.",
+  },
+  {
+    rule: "app_name",
+    pattern: /\btopset\b/gi,
+    message:
+      "The lifter is already in Topset. Talk about their training, and say where a number comes from in plain words.",
+  },
 ];
 
 const RPE_MENTION = /(?:\bRPE\s*|@\s*)(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?/gi;

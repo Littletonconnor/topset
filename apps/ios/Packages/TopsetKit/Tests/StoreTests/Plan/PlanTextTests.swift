@@ -15,6 +15,20 @@ struct PlanTextTests {
         #expect(PlanText.rpe(WireRange(min: 7, max: 8)) == "@ 7–8")
     }
 
+    @Test("a starting weight comes from your own sets first, then the plan, then the RPE to aim for")
+    func start() {
+        let loaded = PlanFixtures.slot("a.1", "x", load: 185)
+        #expect(PlanText.start(loaded, lastLb: 195) == "195 lb")
+        #expect(PlanText.start(loaded, lastLb: nil) == "185 lb")
+        let byEffort = Prescription(
+            slotKey: "a.2", exerciseID: "x", sets: 3, reps: WireRange(min: 8, max: 10), target: .rpe,
+            rpe: WireRange(min: 8, max: 8))
+        #expect(PlanText.start(byEffort, lastLb: nil) == "@ 8")
+        #expect(PlanText.start(byEffort, lastLb: 135) == "135 lb")
+        let timed = Prescription(slotKey: "a.3", exerciseID: "plank", sets: 3, reps: nil, target: .time(seconds: 45))
+        #expect(PlanText.start(timed, lastLb: 20) == nil)
+    }
+
     @Test("a day's summary counts exercises, sets and minutes")
     func summary() {
         let day = PlanFixtures.plan.days[0]

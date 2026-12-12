@@ -8,6 +8,8 @@ import SwiftUI
 /// Home, Remove); in edit mode items jiggle and show a remove badge.
 struct HomeGrid: View {
     let items: [HomeItemRecord]
+    /// Outlines of widgets still to come, after the lifter's own.
+    var upcoming: [WidgetType] = []
     let data: HomeData
     let content: HomeGridContent
     let editing: Bool
@@ -15,15 +17,32 @@ struct HomeGrid: View {
 
     var body: some View {
         VStack(spacing: Space.s3) {
-            ForEach(HomeGridRows.rows(items)) { row in
+            ForEach(HomeGridRows.rows(items + outlines)) { row in
                 HStack(spacing: Space.s3) {
-                    ForEach(row.items) { item in cell(item) }
+                    ForEach(row.items) { item in
+                        if let type = outlined[item.id] {
+                            UpcomingTile(type: type, facts: data.facts)
+                        } else {
+                            cell(item)
+                        }
+                    }
                     if row.items.count == 1, row.items.first?.size == .small {
                         Color.clear.frame(maxWidth: .infinity)
                     }
                 }
             }
         }
+    }
+
+    private var outlines: [HomeItemRecord] {
+        editing ? [] : upcoming.map { .widget(id: "upcoming-\($0.rawValue)", size: .small, widget: .init(type: $0)) }
+    }
+
+    private var outlined: [String: WidgetType] {
+        Dictionary(
+            uniqueKeysWithValues: outlines.compactMap { item in
+                HomeStarter.widgetTypes(item).first.map { (item.id, $0) }
+            })
     }
 
     private func cell(_ item: HomeItemRecord) -> some View {
@@ -156,16 +175,22 @@ extension HomeItemRecord {
     }
 }
 
-/// The edit-mode wiggle, off when Reduce Motion is on.
+/// The edit-mode wiggle, off when Reduce Motion is on. The angle comes from
+/// the clock only while editing, so nothing moves on load and Done stops
+/// every widget at once; the view's identity never changes, so widgets keep
+/// their state.
 struct Jiggle: ViewModifier {
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var tilted = false
+
+    /// One full wiggle, left and back, in seconds.
+    private static let period = 0.28
 
     func body(content: Content) -> some View {
-        content
-            .rotationEffect(.degrees(active && !reduceMotion ? (tilted ? 1.2 : -1.2) : 0))
-            .animation(active && !reduceMotion ? .easeInOut(duration: 0.14).repeatForever() : .default, value: tilted)
-            .onChange(of: active, initial: true) { tilted = active }
+        let moving = active && !reduceMotion
+        TimelineView(.animation(minimumInterval: nil, paused: !moving)) { context in
+            let phase = context.date.timeIntervalSinceReferenceDate / Self.period * 2 * .pi
+            content.rotationEffect(.degrees(moving ? sin(phase) * 1.2 : 0))
+        }
     }
 }

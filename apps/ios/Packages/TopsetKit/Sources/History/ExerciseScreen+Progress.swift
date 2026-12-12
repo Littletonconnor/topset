@@ -47,13 +47,21 @@ extension ExerciseScreen {
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
     }
 
-    /// "Your chart starts next session. Beat today with 250 × 5."
+    /// "Your chart starts next session. To beat Dec 11, try 250 × 6." One
+    /// more rep on the set the estimate came from, at the same RPE, always
+    /// raises the estimate.
     func nextTimeText(_ history: ExerciseHistory) -> String {
-        let working = history.latest?.sets.filter { $0.type != .warmup } ?? []
-        guard let top = working.max(by: { ($0.loadLb ?? 0) < ($1.loadLb ?? 0) }),
-            let load = top.loadLb, let reps = top.reps
-        else { return "Your chart starts next session." }
-        return "Your chart starts next session. Beat today with \(poundsText(load)) × \(reps + 1)."
+        Self.nextTimeText(history.latest)
+    }
+
+    static func nextTimeText(_ latest: ExerciseHistory.Session?) -> String {
+        guard let latest, let set = latest.bestSet, let reps = set.reps else {
+            return "Your chart starts next session."
+        }
+        var more = set
+        more.reps = reps + 1
+        let day = latest.date.formatted(.dateTime.day().month(.abbreviated))
+        return "Your chart starts next session. To beat \(day), try \(PersonalBest.setText(more))."
     }
 
     /// Working weight and reps per set, once there are three sessions to compare.

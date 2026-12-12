@@ -10,6 +10,8 @@ struct WidgetTile<Content: View>: View {
     let systemImage: String
     let tint: Color
     let size: WidgetSizeClass
+    /// Quiet context on the label's line: "Dec 7–13", "Est. 1RM".
+    var corner: String?
     var verdict: Verdict?
     /// Gold for 24 hours after a record, a goal reached or a block done.
     var event = false
@@ -20,6 +22,11 @@ struct WidgetTile<Content: View>: View {
             HStack(spacing: 5) {
                 Image(systemName: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1)
+                if let corner {
+                    Spacer(minLength: Space.s1)
+                    Text(verbatim: corner).font(.caption.weight(.medium)).foregroundStyle(Palette.ink3).lineLimit(1)
+                        .layoutPriority(-1)
+                }
             }
             .foregroundStyle(event ? Palette.onRecord : tint)
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

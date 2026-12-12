@@ -53,6 +53,9 @@ export const ProposeProgramInput = z.object({
   /** The card title. Defaults to "{name}, {weeks} weeks". */
   title: z.string().min(1).max(80).optional(),
   ...writeInput,
+  reason: Reason.describe(
+    'The overview the lifter reads first: what this program is for and what to focus on, in one or two plain sentences to them. Words in full, no shorthand, nothing about tools or the app. E.g. "Eight weeks to build your squat and press. Stop each set with 2 to 3 reps left, and add weight once you reach the top of the range."',
+  ),
 });
 
 export const ProposeProgramOutput = z.object({ ...writeResult, proposal: ProposalRef });

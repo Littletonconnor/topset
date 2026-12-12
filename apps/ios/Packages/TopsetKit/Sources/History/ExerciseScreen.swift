@@ -35,6 +35,8 @@ public struct ExerciseScreen: View {
     /// The sessions on the day the screen was opened from, oldest first.
     @State var daySessions: [ExerciseHistory.Session] = []
     @State var dayIDs: Set<String> = []
+    /// The default gym's bar and plates, which the estimate is drawn on.
+    @State var gym = GymInput.standard
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
@@ -53,7 +55,9 @@ public struct ExerciseScreen: View {
                     } else {
                         let milestone = Self.milestone(figures, loading: loading)
                         ExerciseDayCard(sessions: daySessions)
-                        ProgressHero(history: history, figures: figures, milestone: milestone, loading: loading)
+                        ProgressHero(
+                            history: history, figures: figures, milestone: milestone, loading: loading,
+                            gym: Self.barGym(history, gym: gym, loading: loading))
                         if figures.steps.count > 1 { stats(figures.steps) }
                         climb(history, steps: figures.steps, milestone: milestone)
                         weightAndReps(figures.work)
@@ -68,6 +72,7 @@ public struct ExerciseScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
+            gym = Profile(context: context).current()?.defaultGym?.input ?? .standard
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
             let onDay = Array(loaded.sessions.filter { Self.isOn(day, $0) }.reversed())
             let asked = period
@@ -97,6 +102,17 @@ public struct ExerciseScreen: View {
     /// already passed.
     static func milestone(_ figures: ExerciseHistory.Figures, loading: LoadingType) -> Milestone {
         Milestone.next(above: figures.bestLb ?? 0, loading: loading)
+    }
+
+    /// The gym to draw the estimate on, or nil when there is no honest bar to
+    /// draw: not a barbell lift, or a working set lighter than the empty bar,
+    /// so the lifter uses some other bar.
+    static func barGym(_ history: ExerciseHistory, gym: GymInput, loading: LoadingType) -> GymInput? {
+        guard loading == .barbell else { return nil }
+        let underBar = history.sessions.contains { session in
+            session.sets.contains { $0.type != .warmup && ($0.loadLb ?? gym.barLb) < gym.barLb }
+        }
+        return underBar ? nil : gym
     }
 
     private var header: some View {

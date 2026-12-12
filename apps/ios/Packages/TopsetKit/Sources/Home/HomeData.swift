@@ -40,6 +40,8 @@ nonisolated struct HomeData: Equatable, Sendable {
         let name: String
         let week: Int
         let weeks: Int
+        /// The day the program begins, while that is still ahead.
+        var startsOn: Date?
     }
 
     var now = Date.now
@@ -47,6 +49,9 @@ nonisolated struct HomeData: Equatable, Sendable {
     var liftedOn: Set<String> = []
     /// Weekdays the program trains, 1 for Monday.
     var plannedWeekdays: Set<Int> = []
+    /// "Dec 7–13" for this week and each of the 11 before it, newest first,
+    /// formatted once here so widget bodies only read them.
+    var weekRanges: [String] = []
     var sessionsThisWeek = 0
     var plannedThisWeek: Int?
     var workouts = 0

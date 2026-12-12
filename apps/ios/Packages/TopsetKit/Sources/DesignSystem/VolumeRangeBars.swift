@@ -2,8 +2,10 @@ import SwiftUI
 
 /// Weekly hard sets per muscle against the range most lifters grow on: a
 /// shaded band for the range, a tick where it was, the bar where it goes,
-/// and anything past the range in the caution colour. Every row says In range,
-/// Above range or Below range in words, so colour is never the only signal.
+/// and anything past the range in the caution colour. A row outside the range
+/// says so in words ("Over 20", "Under 10"), so colour is never the only
+/// signal. A row whose sets didn't move (a new program, a week plan) draws no
+/// tick and no arrow, and the key drops "Before" when no row has one.
 public struct VolumeRangeBars: View {
     public struct Row: Hashable, Sendable, Identifiable {
         let name: String
@@ -29,6 +31,9 @@ public struct VolumeRangeBars: View {
         self.framed = framed
     }
 
+    /// Whether any row moved, so the key explains the before tick.
+    private var compares: Bool { rows.contains { $0.before != $0.after } }
+
     private var top: Double {
         let most = rows.map { max($0.before, $0.after) }.max() ?? 0
         return max(range.upperBound * 1.5, (most / 5).rounded(.up) * 5)
@@ -41,9 +46,11 @@ public struct VolumeRangeBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                         Text(verbatim: row.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
-                        Text(verbatim: status(row.after).text)
-                            .font(.topsetFootnote.weight(.semibold))
-                            .foregroundStyle(status(row.after).inRange ? Palette.ink3 : Palette.caution)
+                        if let flag = flag(row.after) {
+                            Text(verbatim: flag)
+                                .font(.topsetFootnote.weight(.semibold))
+                                .foregroundStyle(Palette.caution)
+                        }
                         value(row)
                     }
                     track(row).frame(height: 10)
@@ -54,14 +61,16 @@ public struct VolumeRangeBars: View {
             scale
             HStack(spacing: Space.s4) {
                 Label {
-                    Text(verbatim: "\(decimalString(range.lowerBound))–\(decimalString(range.upperBound)) range")
+                    Text(verbatim: "\(decimalString(range.lowerBound))–\(decimalString(range.upperBound)) a week")
                 } icon: {
                     RoundedRectangle(cornerRadius: 3).fill(Palette.fillControlStrong).frame(width: 18, height: 10)
                 }
-                Label {
-                    Text("Before")
-                } icon: {
-                    Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 14)
+                if compares {
+                    Label {
+                        Text("Before")
+                    } icon: {
+                        Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 14)
+                    }
                 }
             }
             .font(.topsetFootnote)
@@ -123,14 +132,17 @@ public struct VolumeRangeBars: View {
         .accessibilityHidden(true)
     }
 
-    private func status(_ sets: Double) -> (text: String, inRange: Bool) {
-        if sets > range.upperBound { return ("Above range", false) }
-        if sets < range.lowerBound { return ("Below range", false) }
-        return ("In range", true)
+    /// "Over 20" or "Under 10"; nil inside the range, which needs no word.
+    private func flag(_ sets: Double) -> String? {
+        if sets > range.upperBound { return "Over \(decimalString(range.upperBound))" }
+        if sets < range.lowerBound { return "Under \(decimalString(range.lowerBound))" }
+        return nil
     }
 
     private func accessibility(_ row: Row) -> String {
-        let now = "\(row.name), \(decimalString(row.after)) sets a week, \(status(row.after).text.lowercased())"
+        let band = "\(decimalString(range.lowerBound)) to \(decimalString(range.upperBound))"
+        let place = flag(row.after)?.lowercased() ?? "in the \(band) range"
+        let now = "\(row.name), \(decimalString(row.after)) sets a week, \(place)"
         return row.before == row.after ? now : "\(now), was \(decimalString(row.before))"
     }
 

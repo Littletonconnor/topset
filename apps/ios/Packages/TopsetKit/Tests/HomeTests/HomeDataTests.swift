@@ -44,6 +44,14 @@ struct HomeDataTests {
         #expect(data.sessionsThisWeek == 1)
     }
 
+    @Test("week labels are formatted once per load, this week first")
+    func weekRanges() async {
+        let data = await HomeData.load(from: container, now: now)
+        #expect(data.weekRanges.count == 12)
+        #expect(data.weekRanges.first == DayRange.week(containing: now))
+        #expect(data.weekRanges.allSatisfy { $0.contains("–") })
+    }
+
     @Test("Strength shows each lift's estimated max and its change over the window")
     func strengthChange() async throws {
         try workout(["barbell-bench-press"], load: 185, daysAgo: 20)
