@@ -17,7 +17,7 @@ struct HomeGrid: View {
 
     var body: some View {
         VStack(spacing: Space.s3) {
-            ForEach(HomeGridRows.rows(items + outlines)) { row in
+            ForEach(rows) { row in
                 HStack(spacing: Space.s3) {
                     ForEach(row.items) { item in
                         if let type = outlined[item.id] {
@@ -34,8 +34,13 @@ struct HomeGrid: View {
         }
     }
 
+    private var rows: [HomeGridRows.Row] { HomeGridRows.rows(items + outlines) }
+
     private var outlines: [HomeItemRecord] {
-        editing ? [] : upcoming.map { .widget(id: "upcoming-\($0.rawValue)", size: .small, widget: .init(type: $0)) }
+        guard !editing else { return [] }
+        return upcoming.map { type in
+            HomeItemRecord.widget(id: "upcoming-\(type.rawValue)", size: .small, widget: BuiltInWidget(type: type))
+        }
     }
 
     private var outlined: [String: WidgetType] {
