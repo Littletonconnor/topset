@@ -35,6 +35,16 @@ public enum WorkoutQuery {
         )
     }
 
+    /// Finished workouts on one local day ("2026-12-12"), earliest first, for
+    /// History's day sheet.
+    public static func completed(onDay localDate: String) -> FetchDescriptor<Workout> {
+        let status = Workout.Status.completed.rawValue
+        return FetchDescriptor<Workout>(
+            predicate: #Predicate { $0.statusRaw == status && $0.localDate == localDate },
+            sortBy: [SortDescriptor(\.startedAt)]
+        )
+    }
+
     /// Time and working sets for a workout's logged sets.
     public static func figures(of workout: Workout) -> WorkoutFigures {
         // A running workout counts up to now; an imported one with no end time has no length.

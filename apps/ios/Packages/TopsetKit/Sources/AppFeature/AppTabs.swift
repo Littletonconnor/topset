@@ -154,6 +154,8 @@ struct AppTabs: View {
             selection = .you
         } else if ScreenTour.page(in: "programs") != nil {
             selection = .programs
+        } else if ScreenTour.page(in: "history") != nil {
+            selection = .history
         } else if screen.hasPrefix("workout"), workout == nil {
             let day = ProgramBook(context: context).activeProgram()?.current?.plan.days.first
             let log = WorkoutLog(context: context)

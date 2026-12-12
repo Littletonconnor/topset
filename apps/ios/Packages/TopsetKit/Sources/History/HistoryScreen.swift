@@ -3,9 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The History tab: a month calendar of finished workouts, the month's
-/// figures, and every workout in it. Tap one for the full record; long-press
-/// to delete it.
+/// The History tab: workouts this week, month and year, then a month
+/// calendar. Tap a trained day for what you lifted; tap a lift for its history.
 public struct HistoryScreen: View {
     @State private var month = Date.now
     private let calendar = Calendar.current
@@ -14,12 +13,17 @@ public struct HistoryScreen: View {
 
     public var body: some View {
         NavigationStack {
-            MonthView(month: month, onMove: move)
-                .id(calendar.dateInterval(of: .month, for: month)?.start)
-                .background(Palette.bg)
-                .navigationTitle("History")
-                .navigationDestination(for: Workout.self) { WorkoutDetailScreen(workout: $0) }
-                .navigationDestination(for: ExerciseScreen.Route.self) { ExerciseScreen(exerciseID: $0.exerciseID) }
+            ScrollView {
+                VStack(spacing: Space.s5) {
+                    CountsCard()
+                    MonthView(month: month, onMove: move)
+                        .id(calendar.dateInterval(of: .month, for: month)?.start)
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
+            }
+            .background(Palette.bg)
+            .navigationTitle("History")
         }
     }
 

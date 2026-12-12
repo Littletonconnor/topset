@@ -26,11 +26,4 @@ struct MonthGridTests {
         #expect(grid.cells.count == 1 + 31)
         #expect(grid.cells.last?.key == "2026-12-31")
     }
-
-    @Test("per week counts only the weeks that have happened")
-    func perWeek() {
-        let grid = MonthGrid(month: date(12, 1), calendar: calendar)
-        #expect(MonthGrid.perWeek(sessions: 6, in: grid.interval, now: date(12, 15)) == 2.9)
-        #expect(MonthGrid.perWeek(sessions: 2, in: grid.interval, now: date(12, 2)) == 2)
-    }
 }

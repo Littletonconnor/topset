@@ -7,24 +7,32 @@ import SwiftUI
 import Training
 
 /// One exercise across time: the latest estimated one-rep max, a chart of
-/// e1RM or top set you can scrub, rep maxes, and every session.
+/// e1RM or top set you can scrub, rep maxes, and every session. Opened from
+/// a day in History, that day's sets lead and its session is marked.
 /// The figures load off the main thread; the screen draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.
     public struct Route: Hashable, Sendable {
         public let exerciseID: String
-        public init(_ exerciseID: String) { self.exerciseID = exerciseID }
+        /// The local day it was opened from, "2026-12-11".
+        public let day: String?
+        public init(_ exerciseID: String, day: String? = nil) {
+            self.exerciseID = exerciseID
+            self.day = day
+        }
     }
 
     private let exerciseID: String
+    private let day: String?
 
     @Environment(\.modelContext) private var context
     @State private var history: ExerciseHistory?
     @State private var metric: ExerciseHistory.Metric = .e1rm
     @State private var period: Period = .sixMonths
 
-    public init(exerciseID: String) {
+    public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
+        self.day = day
     }
 
     public var body: some View {
@@ -37,6 +45,7 @@ public struct ExerciseScreen: View {
                             "Not logged yet", systemImage: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
+                        dayCard(history)
                         VStack(alignment: .leading, spacing: Space.s4) {
                             headline(history)
                             ExerciseChart(history: history, metric: $metric, period: $period)
@@ -110,6 +119,30 @@ public struct ExerciseScreen: View {
         .accessibilityElement(children: .combine)
     }
 
+    private func isOnDay(_ session: ExerciseHistory.Session) -> Bool {
+        day != nil && LocalDate.string(for: session.date) == day
+    }
+
+    /// The day History opened this from, with every set done that day.
+    @ViewBuilder
+    private func dayCard(_ history: ExerciseHistory) -> some View {
+        let sessions = Array(history.sessions.filter { isOnDay($0) }.reversed())
+        if let first = sessions.first {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text(first.date, format: .dateTime.weekday(.wide).month(.wide).day())
+                    .font(.topsetFootnote.weight(.semibold))
+                    .foregroundStyle(Palette.accentText)
+                ForEach(sessions) { session in
+                    SetChips(chips: DaySummary.chips(session.sets))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Space.s4)
+            .background(Palette.accentText.opacity(0.12), in: .rect(cornerRadius: Radius.xl))
+            .accessibilityElement(children: .combine)
+        }
+    }
+
     private func repMaxes(_ history: ExerciseHistory) -> some View {
         let maxes = history.repMaxes()
         return VStack(alignment: .leading, spacing: Space.s2) {
@@ -145,10 +178,12 @@ public struct ExerciseScreen: View {
                     }
                     .padding(.horizontal, Space.s4)
                     .padding(.vertical, Space.s3)
+                    .background(isOnDay(session) ? Palette.accentText.opacity(0.12) : .clear)
                     .accessibilityElement(children: .combine)
                 }
             }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+            .background(Palette.surface1)
+            .clipShape(.rect(cornerRadius: Radius.lg))
         }
     }
 }
