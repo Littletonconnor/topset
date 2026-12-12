@@ -1,6 +1,6 @@
 # RFC 0017: History import
 
-Status: Proposed.
+Status: Accepted (2026-12-12).
 
 ## Summary
 

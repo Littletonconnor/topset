@@ -17,6 +17,22 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
+## Import from other apps
+
+Bring history in from MacroFactor, Strong, Hevy and Fitbod with no questions
+the file can answer ([RFC 0017](rfc/0017-history-import.md)). **Done when a
+MacroFactor export shared from the Files app opens Topset's import and lands
+with its starting numbers.**
+
+- [ ] 🤖 Topset opens CSV files from the share sheet, from anywhere in the app.
+- [ ] 🤖 MacroFactor and Fitbod readers, with fixtures for every source.
+- [ ] 🤖 Unit read from kilogram-only loads or the lifter's own history.
+- [ ] 🤖 Exercise names matched in three bands, answers saved per app.
+- [ ] 🤖 Duplicates by date and sets, across apps.
+- [ ] 🤖 Preview with starting e1RMs, Check names, Done; written off the main
+      thread.
+- [ ] 🙋 Share a real MacroFactor export from your phone to check the reader.
+
 ## Progress reports
 
 Your AI writes weekly check-ins and block reviews; Topset adds the figures
