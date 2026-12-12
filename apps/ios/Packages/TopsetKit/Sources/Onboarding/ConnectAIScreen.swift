@@ -49,8 +49,7 @@ struct ConnectAIScreen: View {
     }
 
     private func appRow(_ client: AIClient) -> some View {
-        HStack(spacing: Space.s3) {
-            AppTile(client.rawValue)
+        HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: client.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: client.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
