@@ -1,27 +1,38 @@
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 import UIKit
 
 /// Ask your AI: there is no chatbot in Topset. You ask the AI you already use,
 /// it reads your history through its Topset connection, and its program
-/// arrives here as a draft to review.
+/// arrives here as a draft to review. The sheet names the AIs you connected:
+/// none points to connecting one, one is asked by name, and with several an
+/// Ask in list picks which.
 struct AskAIScreen: View {
     let athlete: Athlete?
+    /// Closes the sheet and opens Connect your AI.
+    let onConnect: () -> Void
 
     @Environment(\.openURL) private var openURL
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
+    private var connections: [AIConnection]
+    @AppStorage("askAI.client") private var remembered: String?
     @State private var copied = 0
+    /// Worked out when the connections or the pick change, never in `body`.
+    @State private var choice = AskAIChoice(connections: [], remembered: nil)
 
     var body: some View {
         List {
-            stepsSection
-            promptSection
-            Section {
-                Button("Open ChatGPT", systemImage: "arrow.up.forward.app") { open("https://chatgpt.com/?q=") }
-                    .listRowBackground(Palette.surface1)
+            if choice.entries.count > 1 { picker(choice) }
+            if let client = choice.selected {
+                stepsSection(client, choice: choice)
+            } else {
+                connectSteps(choice)
             }
+            promptSection(connected: choice.selected != nil)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -29,88 +40,98 @@ struct AskAIScreen: View {
         .navigationTitle("Ask your AI")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: copied)
+        .onChange(of: connections, initial: true) { updateChoice() }
+        .onChange(of: remembered) { updateChoice() }
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton("Open Claude", systemImage: "arrow.up.forward.app") { open("https://claude.ai/new?q=") }
+            actionButton(choice.selected)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
     }
 
-    private var stepsSection: some View {
+    // MARK: Sections
+
+    /// One row per connected app; the checkmark is the one asked.
+    private func picker(_ choice: AskAIChoice) -> some View {
         Section {
-            step(
-                1, "Ask in Claude or ChatGPT",
-                "Use the prompt below, or say it your own way. Mention your goal, days and any injuries.")
-            step(
-                2, "It reads your history",
-                "Through its Topset connection it sees your past workouts, bests and RPE. Nothing else.")
-            step(
-                3, "A draft shows up here",
-                "Review the whole plan, edit anything, then accept. Until then nothing changes.")
-        } header: {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text("Have your AI build it").font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-                Text(
-                    "There's no chatbot in this app. You talk to the AI you already use, and it builds the program here."
-                )
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
+            ForEach(choice.entries) { entry in
+                Button {
+                    remembered = entry.client.rawValue
+                } label: {
+                    HStack(spacing: Space.s3) {
+                        AIMark(client: entry.client.rawValue, size: 30)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: entry.client.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                            Text(verbatim: entry.detail)
+                                .font(.topsetFootnote)
+                                .foregroundStyle(Palette.ink2)
+                        }
+                        Spacer(minLength: 0)
+                        if entry.client == choice.selected {
+                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                        }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Palette.surface1)
+                .accessibilityAddTraits(entry.client == choice.selected ? .isSelected : [])
             }
-            .padding(.bottom, Space.s2)
-            .listRowInsets(EdgeInsets())
+        } header: {
+            titleHeader(choice, label: "Ask in")
+        } footer: {
+            Text("Topset remembers your pick.")
         }
+        .sensoryFeedback(.selection, trigger: remembered)
     }
 
-    private var promptSection: some View {
+    private func promptSection(connected: Bool) -> some View {
         Section {
             Text(verbatim: "“\(prompt)”")
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink)
                 .textSelection(.enabled)
                 .listRowBackground(Palette.surface1)
-            Button("Copy prompt", systemImage: "doc.on.doc") {
-                UIPasteboard.general.string = prompt
-                copied += 1
-            }
-            .listRowBackground(Palette.surface1)
+            Button("Copy prompt", systemImage: "doc.on.doc", action: copy)
+                .listRowBackground(Palette.surface1)
         } header: {
             SectionLabel("Suggested prompt")
         } footer: {
-            Text("Your AI needs its Topset connection to read your history.")
+            if !connected {
+                Text("Copy it now, or find it here again once you're connected.")
+            }
         }
     }
 
-    /// "Using my Topset history, build me an 8-week program for muscle, 4 days a week…"
-    private var prompt: String {
-        let goal =
-            switch athlete?.goal ?? .general {
-            case .strength: "strength"
-            case .muscle: "muscle"
-            case .general: "general fitness"
+    // MARK: The button
+
+    @ViewBuilder
+    private func actionButton(_ client: AIClient?) -> some View {
+        if let client {
+            switch client.askStyle {
+            case .prefilled, .copyAndOpen:
+                PrimaryButton(Self.askTitle(client), detail: nil) { ask(client) }
+                    .leading(AIMark(client: client.rawValue, size: 24))
+            case .copyOnly:
+                PrimaryButton("Copy prompt", systemImage: "doc.on.doc", action: copy)
             }
-        return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, about an hour each. "
-            + "Keep the lifts I'm progressing on."
+        } else {
+            PrimaryButton("Connect your AI", systemImage: "link", action: onConnect)
+        }
     }
 
-    private func open(_ base: String) {
+    private func updateChoice() {
+        choice = AskAIChoice(connections: connections, remembered: remembered)
+    }
+
+    /// Copies the prompt in case the app drops it, then opens the app.
+    private func ask(_ client: AIClient) {
+        copy()
+        if let url = client.askURL(prompt: prompt) { openURL(url) }
+    }
+
+    private func copy() {
         UIPasteboard.general.string = prompt
-        let query = prompt.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        if let url = URL(string: base + query) { openURL(url) }
-    }
-
-    private func step(_ number: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            Text(verbatim: "\(number)")
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 28, height: 28)
-                .background(Palette.accent, in: .circle)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-        }
-        .padding(.vertical, Space.s1)
-        .listRowBackground(Palette.surface1)
-        .accessibilityElement(children: .combine)
+        copied += 1
     }
 }

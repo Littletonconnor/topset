@@ -6,7 +6,7 @@ Status: Accepted (11 Dec 2026).
 
 The API and MCP server have to be reachable at one stable HTTPS address, stay up between workouts, hold streaming connections open for AI clients, and redeploy from `main` without anyone running a command. They also have to answer reads within the budget in [RFC 0008](0008-instant.md), which puts a ceiling on how far the server may sit from the database.
 
-This RFC runs the API as one long-running Node 24 container on Railway, deployed from the GitHub repository on every merge to `main` once CI has passed, and placed in the same cloud region as the Supabase database ([RFC 0010](0010-supabase.md)). The service's settings live in the repository as Railway's TypeScript infrastructure file, so an agent can read and change them in a pull request. A health check gates each deploy, and a scheduled probe watches the live server, because Railway checks health only while deploying.
+This RFC runs the API as one long-running Node 24 container on Railway, deployed from the GitHub repository on every merge to `main` that changes the server, once CI has passed, and placed in the same cloud region as the Supabase database ([RFC 0010](0010-supabase.md)). The service's settings live in the repository as Railway's TypeScript infrastructure file, so an agent can read and change them in a pull request. A health check gates each deploy, and a scheduled probe watches the live server, because Railway checks health only while deploying.
 
 ## Problem
 
@@ -25,7 +25,7 @@ A new version that crashes on start, or cannot reach the database, replaces a wo
 ## Goals
 
 1. **Always on, one address.** The API answers on its Railway address, and later `mcp.gettopset.app`, with no cold start. Checked by the production probe's latency.
-2. **Every merge to `main` deploys, and nothing else does.** A deploy starts only from `main` after CI passes. Checked in the service's deploy history.
+2. **Every merge to `main` that changes the server deploys, and nothing else does.** A deploy starts only from `main` after CI passes, and only when the merge touches what the server runs. A merge that changes only the iPhone app, tests or docs does not deploy. Checked in the service's deploy history.
 3. **A broken build never takes traffic.** The health route checks the process and the database; a deploy that fails it is not promoted. Checked by the deploy history and by a deliberate failing deploy during setup.
 4. **Settings are code.** Build and start commands, the health route, the region and the list of variable names live in `.railway/railway.ts`. Checked by `railway config plan`, which shows no drift.
 5. **Reads stay within budget.** API and database share a region, so a read's p95 stays at or under 300 ms ([RFC 0008](0008-instant.md)). Checked by the tool sweep against the deployed service.
@@ -43,6 +43,8 @@ The service runs in the same cloud region as the Supabase project, because every
 ### 2. Deploys from `main`, gated by CI and a health check
 
 The service is connected to the GitHub repository and deploys `main`. With Railway's "Wait for CI" setting it builds only after the repository's GitHub checks pass [[8]](#sources), so a merge that breaks `pnpm verify` never deploys. Migrations run as the pre-deploy command, before the new version takes traffic.
+
+Most merges change only the iPhone app, tests or docs, and a deploy of an unchanged server costs a build, a migration run and a minute of two containers for nothing. Railway's watch paths skip a deploy when no changed file matches them; they are gitignore-style patterns, and a later `!` pattern excludes what an earlier one included [[8]](#sources). The service watches the API's folder, each workspace package the API imports at run time, and the install inputs (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`), and then excludes tests, fixtures, screenshots and Markdown. A package missing from the list would merge without ever reaching the server, so `pnpm check:repo` follows the API's `workspace:*` dependencies and fails when one has no pattern.
 
 The API serves `GET /healthz`, which returns 200 only when the process is up and a trivial database query succeeds. Railway polls it during each deploy, by default for up to five minutes, and promotes the new version only on success; the old version keeps serving until then [[2]](#sources). Because Railway does not check health after that, the scheduled probe that signs in as a test athlete and reads a program is the live monitor.
 

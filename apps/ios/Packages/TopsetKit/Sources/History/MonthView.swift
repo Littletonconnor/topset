@@ -2,19 +2,25 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
-import Training
 
-/// One month of History. Its query is fixed to the month, so moving months
-/// makes a new view with a new query.
+/// One month of History: the calendar, and the day sheet a trained day opens.
+/// Its query is fixed to the month, so moving months makes a new view with a
+/// new query.
 struct MonthView: View {
+    /// A day that was tapped, for the sheet.
+    struct Day: Identifiable, Hashable {
+        let key: String
+        let date: Date
+        var id: String { key }
+    }
+
     let grid: MonthGrid
     let onMove: (Int) -> Void
 
-    @Environment(\.modelContext) private var context
     @Query private var workouts: [Workout]
-    @State private var deleting: Workout?
-    /// The month's totals and rows, made when its workouts change.
-    @State private var summary = MonthSummary()
+    @State private var day: Day?
+    /// Workouts finished on each day of the month, rebuilt when they change.
+    @State private var trained: [String: Int] = [:]
 
     init(month: Date, onMove: @escaping (Int) -> Void) {
         grid = MonthGrid(month: month)
@@ -23,105 +29,46 @@ struct MonthView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
-                MonthCalendar(grid: grid, trained: Set(workouts.map(\.localDate)), onMove: onMove)
-                stats
-                list
+        VStack(spacing: Space.s4) {
+            MonthCalendar(grid: grid, trained: trained, onMove: onMove) { cell in
+                if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+            footer
         }
-        .onChange(of: MonthSummary.key(workouts), initial: true) {
-            summary = MonthSummary(workouts, interval: grid.interval, now: .now)
+        .sheet(item: $day) { day in
+            DaySheet(key: day.key, date: day.date)
         }
-        .confirmationDialog(
-            "Delete this workout?",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible,
-            presenting: deleting
-        ) { workout in
-            Button("Delete workout", role: .destructive) { WorkoutLog(context: context).delete(workout) }
-        } message: { _ in
-            Text("Its sets leave your history and your AI's record. This can't be undone.")
+        .onChange(of: workouts.map(\.id), initial: true) {
+            trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
         }
-    }
-
-    /// The month in three numbers, under a title that says what they count.
-    @ViewBuilder
-    private var stats: some View {
-        if summary.workouts > 0 {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("This month").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: Space.s2)
-                    if let perWeek = summary.perWeek {
-                        Text(verbatim: perWeek).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                }
-                HStack(spacing: Space.s2) {
-                    StatTile("Workouts", value: summary.workouts.formatted())
-                    StatTile("Working sets", value: summary.workingSets.formatted())
-                }
-            }
-        }
+        .onAppear(perform: openTour)
     }
 
     @ViewBuilder
-    private var list: some View {
-        if summary.rows.isEmpty {
+    private var footer: some View {
+        if !workouts.isEmpty {
+            Text("Tap a day to see what you lifted.")
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink3)
+                .frame(maxWidth: .infinity)
+        } else if grid.interval.contains(.now) {
             ContentUnavailableView {
-                Label("No workouts this month", systemImage: "calendar")
+                Label("Nothing logged this month", systemImage: "calendar")
             } description: {
-                Text("Every workout you finish lands on this calendar.")
+                Text("Every workout you finish lands on this calendar. Tap a day to see its lifts.")
             }
         } else {
-            VStack(spacing: 0) {
-                ForEach(summary.rows) { row in
-                    if row.id != summary.rows.first?.id {
-                        Divider().padding(.leading, Space.s4 + 40 + Space.s3)
-                    }
-                    NavigationLink(value: row.workout) { WorkoutRow(row: row) }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button("Delete workout", systemImage: "trash", role: .destructive) {
-                                deleting = row.workout
-                            }
-                        }
-                }
-            }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            Text("No workouts in \(grid.interval.start.formatted(.dateTime.month(.wide)))")
+                .font(.topsetHeadline)
+                .foregroundStyle(Palette.ink2)
+                .frame(maxWidth: .infinity)
+                .padding(.top, Space.s4)
         }
     }
-}
 
-/// A finished workout: its date, name, length and sets, and its top set.
-private struct WorkoutRow: View {
-    let row: MonthSummary.Row
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            DateTile(date: row.date)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: row.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(verbatim: row.detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                if let top = row.topSet {
-                    Label {
-                        Text(verbatim: top).monospacedDigit().lineLimit(1)
-                    } icon: {
-                        Image(systemName: "trophy.fill").foregroundStyle(Palette.accentText)
-                    }
-                    .font(.topsetFootnote.weight(.medium))
-                    .foregroundStyle(Palette.ink)
-                    .labelStyle(.titleAndIcon)
-                }
-            }
-            Spacer(minLength: Space.s2)
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .contentShape(.rect)
+    /// Debug builds launched with `-TopsetScreen history-day` open the latest day.
+    private func openTour() {
+        guard ScreenTour.page(in: "history") == "day", day == nil, let latest = workouts.first else { return }
+        day = Day(key: latest.localDate, date: latest.startedAt)
     }
 }

@@ -8,6 +8,8 @@ public enum ProgramsRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
+    /// Connect an AI, from Ask your AI before one is connected.
+    case connectAI
     /// Start a workout from a program day.
     case startDay(ProgramDay)
 }

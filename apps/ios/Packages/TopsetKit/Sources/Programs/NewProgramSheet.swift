@@ -17,6 +17,8 @@ struct NewProgramSheet: View {
     }
 
     let start: ProgramStart
+    /// Ask your AI with nothing connected: close and open Connect your AI.
+    var onConnect: () -> Void = {}
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -29,7 +31,7 @@ struct NewProgramSheet: View {
             Group {
                 switch start {
                 case .ask:
-                    AskAIScreen(athlete: athletes.first)
+                    AskAIScreen(athlete: athletes.first, onConnect: onConnect)
                 case .build:
                     if let draft {
                         BasicsForm(draft: draft) { path.append(.week) }
