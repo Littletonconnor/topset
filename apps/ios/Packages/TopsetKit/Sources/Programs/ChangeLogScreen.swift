@@ -19,6 +19,7 @@ public struct ChangeLogScreen: View {
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @State private var confirming: ChangeEntry?
     @State private var toast: UndoToast.Message?
+    @State private var data: ChangeLogData?
 
     /// - Parameter onReview: opens a waiting draft's review.
     public init(onReview: ((String) -> Void)? = nil) {
@@ -30,10 +31,8 @@ public struct ChangeLogScreen: View {
             VStack(alignment: .leading, spacing: Space.s6) {
                 Text("Every version of your programs, who made it, and why.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                if isEmpty {
-                    empty
-                } else {
-                    sections
+                if let data {
+                    if data.isEmpty { empty } else { sections(data) }
                 }
             }
             .padding(.horizontal, Space.s5)
@@ -73,28 +72,31 @@ public struct ChangeLogScreen: View {
             }
         }
         .animation(.snappy, value: toast)
+        .onChange(of: ChangeLogData.key(programs: programs, changes: changes, proposals: proposals), initial: true) {
+            data = ChangeLogData(programs: programs, changes: changes, proposals: proposals)
+        }
     }
 
     @ViewBuilder
-    private var sections: some View {
-        if !waiting.isEmpty {
+    private func sections(_ data: ChangeLogData) -> some View {
+        if !data.waiting.isEmpty {
             group("Waiting for you") {
                 VStack(spacing: Space.s2) {
-                    ForEach(waiting) { proposal in waitingRow(proposal) }
+                    ForEach(data.waiting) { proposal in waitingRow(proposal) }
                 }
             }
         }
-        if let active {
+        if let active = data.active {
             group("Current program") {
-                TimelineCard(program: active, rows: ProgramTimeline(program: active, entries: changes).rows) {
+                TimelineCard(program: active, rows: data.timeline) {
                     entryID in
                     if let entry = changes.first(where: { $0.id == entryID }), entry.isUndoable { confirming = entry }
                 }
             }
         }
-        if !rejected.isEmpty {
+        if !data.rejected.isEmpty {
             group("Decisions") {
-                card(rejected) { entry in
+                card(data.rejected) { entry in
                     Button {
                         if entry.isUndoable { confirming = entry }
                     } label: {
@@ -108,9 +110,9 @@ public struct ChangeLogScreen: View {
                 }
             }
         }
-        if !earlier.isEmpty {
+        if !data.earlier.isEmpty {
             group("Earlier programs") {
-                card(earlier) { program in
+                card(data.earlier) { program in
                     NavigationLink(value: ChangeLogStep.program(program.id)) {
                         LogLinkRow(symbol: "list.bullet", title: program.name, detail: earlierDetail(program))
                     }
@@ -151,16 +153,6 @@ public struct ChangeLogScreen: View {
     }
 
     // MARK: Data
-
-    private var active: Program? { programs.first { $0.status == .active } }
-    private var earlier: [Program] {
-        programs.filter { $0.status != .active }.sorted { ($0.endedAt ?? $0.updatedAt) > ($1.endedAt ?? $1.updatedAt) }
-    }
-    private var waiting: [Proposal] { proposals.filter { $0.isPending(now: .now) } }
-    private var rejected: [ChangeEntry] {
-        Array(changes.filter { $0.action == .proposalRejected && $0.revertedAt == nil }.prefix(10))
-    }
-    private var isEmpty: Bool { programs.isEmpty && waiting.isEmpty && rejected.isEmpty }
 
     private var confirmingShown: Binding<Bool> {
         Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } })
