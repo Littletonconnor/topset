@@ -85,8 +85,10 @@ extension LiveWorkoutScreen {
     func removeMessage(_ exercise: WorkoutExercise) -> String {
         let logged = exercise.sets.count(where: \.isLogged)
         guard logged > 0 else { return String(localized: "Only today changes. Your program stays the same.") }
-        return String(
-            localized: "\(logged) logged sets go with it. Only today changes. Your program stays the same.")
+        guard logged != 1 else {
+            return String(localized: "The logged set goes with it. Only today changes. Your program stays the same.")
+        }
+        return String(localized: "\(logged) logged sets go with it. Only today changes. Your program stays the same.")
     }
 
     /// Finish straight away when every set is logged; otherwise say what's left first.
@@ -101,6 +103,9 @@ extension LiveWorkoutScreen {
 
     var finishMessage: String {
         let left = WorkoutLog.setsLeft(in: workout)
+        guard left != 1 else {
+            return String(localized: "1 set isn't logged. It's left out of the workout you save.")
+        }
         return String(localized: "\(left) sets aren't logged. They're left out of the workout you save.")
     }
 

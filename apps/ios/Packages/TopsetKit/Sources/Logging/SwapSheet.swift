@@ -47,6 +47,9 @@ struct SwapSheet: View {
     private var footer: String {
         let logged = exercise.sets.count(where: \.isLogged)
         guard logged > 0 else { return String(localized: "Today only. Your program stays the same.") }
+        guard logged != 1 else {
+            return String(localized: "Today only. Your logged set stays under \(exercise.name); the sets left move.")
+        }
         return String(
             localized: "Today only. Your \(logged) logged sets stay under \(exercise.name); the sets left move.")
     }
