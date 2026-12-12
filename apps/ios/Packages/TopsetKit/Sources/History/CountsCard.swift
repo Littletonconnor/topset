@@ -7,6 +7,8 @@ import SwiftUI
 struct CountsCard: View {
     @Query private var workouts: [Workout]
     private let now: Date
+    /// Counted when the workouts change, so drawing only reads.
+    @State private var counts = HistoryCounts()
 
     init(now: Date = .now) {
         self.now = now
@@ -14,7 +16,6 @@ struct CountsCard: View {
     }
 
     var body: some View {
-        let counts = HistoryCounts(workouts.map(\.startedAt), now: now)
         HStack(spacing: 0) {
             cell(counts.week, "This week")
             Divider().overlay(Palette.separator)
@@ -24,6 +25,9 @@ struct CountsCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .onChange(of: workouts.map(\.id), initial: true) {
+            counts = HistoryCounts(workouts.map(\.startedAt), now: now)
+        }
     }
 
     private func cell(_ count: Int, _ label: LocalizedStringKey) -> some View {

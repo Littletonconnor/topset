@@ -18,8 +18,11 @@ struct DaySheet: View {
     @State private var path: [ExerciseScreen.Route] = []
     @State private var detent: PresentationDetent = .medium
     @State private var deleting: Workout?
-    @State private var editingNote = false
+    /// The workout whose note is being typed.
+    @State private var noting: Workout?
     @State private var note = ""
+    /// Made when the day's workouts change, so drawing only reads.
+    @State private var summary = DaySummary([])
 
     init(key: String, date: Date) {
         self.key = key
@@ -32,11 +35,10 @@ struct DaySheet: View {
     }
 
     private var content: some View {
-        let summary = DaySummary(workouts.map(DaySummary.Entry.init))
-        return NavigationStack(path: $path) {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    lifts(summary)
+                    lifts
                     notes
                 }
                 .padding(.horizontal, Space.s4)
@@ -64,6 +66,9 @@ struct DaySheet: View {
         .onChange(of: workouts.isEmpty) { _, isEmpty in
             if isEmpty { dismiss() }
         }
+        .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
+            summary = DaySummary(workouts.map(DaySummary.Entry.init))
+        }
     }
 
     /// Delete asks first; the note is typed in an alert.
@@ -79,11 +84,13 @@ struct DaySheet: View {
             } message: { _ in
                 Text("Its sets leave your history and your AI's record. This can't be undone.")
             }
-            .alert(firstNote == nil ? "Add a note" : "Edit note", isPresented: $editingNote) {
+            .alert(
+                noting?.note == nil ? "Add a note" : "Edit note",
+                isPresented: Binding(get: { noting != nil }, set: { if !$0 { noting = nil } }),
+                presenting: noting
+            ) { workout in
                 TextField("Note", text: $note, axis: .vertical)
-                Button("Save") {
-                    if let first = workouts.first { WorkoutLog(context: context).saveNote(note, on: first) }
-                }
+                Button("Save") { WorkoutLog(context: context).saveNote(note, on: workout) }
                 Button("Cancel", role: .cancel) {}
             }
     }
@@ -101,9 +108,7 @@ struct DaySheet: View {
         Set(stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }.map(\.exerciseID))
     }
 
-    private var firstNote: String? { workouts.first?.note }
-
-    private func lifts(_ summary: DaySummary) -> some View {
+    private var lifts: some View {
         let best = self.bests
         return VStack(spacing: 0) {
             ForEach(summary.lifts) { lift in
@@ -142,9 +147,18 @@ struct DaySheet: View {
 
     private var menu: some View {
         Menu("More", systemImage: "ellipsis") {
-            Button(firstNote == nil ? "Add a note" : "Edit note", systemImage: "square.and.pencil") {
-                note = firstNote ?? ""
-                editingNote = true
+            ForEach(workouts) { workout in
+                Button {
+                    note = workout.note ?? ""
+                    noting = workout
+                } label: {
+                    Label {
+                        Text(workout.note == nil ? "Add a note" : "Edit note")
+                        if workouts.count > 1 { Text("\(workout.name) · \(time(workout))") }
+                    } icon: {
+                        Image(systemName: "square.and.pencil")
+                    }
+                }
             }
             Section {
                 ForEach(workouts) { workout in
