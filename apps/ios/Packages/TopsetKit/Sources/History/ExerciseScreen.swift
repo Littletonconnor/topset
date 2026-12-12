@@ -20,6 +20,8 @@ public struct ExerciseScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var history: ExerciseHistory?
+    /// Worked out once when the history loads, not on every render.
+    @State private var maxes: [ExerciseHistory.RepMax] = []
     @State private var metric: ExerciseHistory.Metric = .e1rm
     @State private var period: Period = .sixMonths
 
@@ -43,7 +45,7 @@ public struct ExerciseScreen: View {
                         }
                         .padding(Space.s4)
                         .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-                        repMaxes(history)
+                        if !maxes.isEmpty { repMaxSection }
                         sessions(history)
                     }
                 }
@@ -54,7 +56,9 @@ public struct ExerciseScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
-            history = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+            let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+            maxes = loaded.repMaxes()
+            history = loaded
         }
     }
 
@@ -113,9 +117,8 @@ public struct ExerciseScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func repMaxes(_ history: ExerciseHistory) -> some View {
-        let maxes = history.repMaxes()
-        return VStack(alignment: .leading, spacing: Space.s2) {
+    private var repMaxSection: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Rep maxes")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 3), spacing: Space.s2)
             {

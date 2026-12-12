@@ -18,6 +18,17 @@ extension LiveWorkoutScreen {
         rpeSet = nil
     }
 
+    /// Last session's sets for every lift in the workout, read once when the
+    /// lifts change, so opening the keypad never waits on a fetch.
+    func loadLastSessions() {
+        let ids = Array(Set(workout.exercises.map(\.exerciseID)))
+        let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
+        let stats = (try? context.fetch(descriptor)) ?? []
+        lastSessions = Dictionary(
+            stats.map { ($0.exerciseID, (performedAt: $0.lastPerformedAt, sets: $0.lastSets)) },
+            uniquingKeysWith: { first, _ in first })
+    }
+
     /// A weight typed on a set fills the same kind of sets after it that
     /// have none yet, so a first time on a lift is one weight, then checks.
     private func carry(_ loadLb: Double, after set: WorkoutSet) {
@@ -47,11 +58,9 @@ extension LiveWorkoutScreen {
         guard set.type != .warmup, let exercise = set.exercise, let started = exercise.workout?.startedAt else {
             return nil
         }
-        let exerciseID = exercise.exerciseID
-        let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.exerciseID == exerciseID })
-        guard let stats = try? context.fetch(descriptor).first, stats.lastPerformedAt < started else { return nil }
+        guard let stats = lastSessions[exercise.exerciseID], stats.performedAt < started else { return nil }
         let index = exercise.orderedSets.filter { $0.type != .warmup }.firstIndex { $0.id == set.id } ?? 0
-        let last = stats.lastSets.filter { $0.type != .warmup }
+        let last = stats.sets.filter { $0.type != .warmup }
         guard index < last.count else { return nil }
         return (loadLb: last[index].loadLb, reps: last[index].reps)
     }

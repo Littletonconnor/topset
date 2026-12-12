@@ -97,24 +97,25 @@ public struct ExerciseHistory: Hashable, Sendable {
     /// A heavier set for more reps also counts for fewer, and a count whose
     /// best a higher count matches is left out: 250 × 4 shows as "4 reps
     /// 250", never as a 1-rep max nobody lifted. At most `limit`, fewest
-    /// reps first.
+    /// reps first. One pass over the sets, then one over the counts.
     public func repMaxes(limit: Int = 6) -> [RepMax] {
-        let work = sessions.flatMap { session in
-            session.sets.filter { $0.type != .warmup }.compactMap { set -> RepMax? in
-                guard let reps = set.reps, reps > 0, let load = set.loadLb, load > 0 else { return nil }
-                return RepMax(reps: reps, loadLb: load, date: session.date)
+        var best: [Int: RepMax] = [:]
+        for session in sessions {
+            for set in session.sets where set.type != .warmup {
+                guard let reps = set.reps, reps > 0, let load = set.loadLb, load > 0 else { continue }
+                if best[reps].map({ load > $0.loadLb }) ?? true {
+                    best[reps] = RepMax(reps: reps, loadLb: load, date: session.date)
+                }
             }
         }
-        let counts = Set(work.map(\.reps)).sorted()
-        let bests = counts.compactMap { count in
-            work.filter { $0.reps >= count }
-                .max { $0.loadLb == $1.loadLb ? $0.date > $1.date : $0.loadLb < $1.loadLb }
-                .map { RepMax(reps: count, loadLb: $0.loadLb, date: $0.date) }
+        var kept: [RepMax] = []
+        var heaviestAbove = 0.0
+        for reps in best.keys.sorted(by: >) {
+            guard let max = best[reps], max.loadLb > heaviestAbove else { continue }
+            heaviestAbove = max.loadLb
+            kept.append(max)
         }
-        let kept = bests.enumerated().filter { index, best in
-            !bests[(index + 1)...].contains { $0.loadLb >= best.loadLb }
-        }
-        return Array(kept.map(\.element).prefix(limit))
+        return Array(kept.reversed().prefix(limit))
     }
 
     /// Sessions that share their day with another, whose rows show the time too.

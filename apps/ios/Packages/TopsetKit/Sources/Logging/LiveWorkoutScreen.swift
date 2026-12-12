@@ -30,6 +30,8 @@ struct LiveWorkoutScreen: View {
     @State var restCountTick = 0
     /// When the last rest ran out, while the dock shows "Go" and the next set's Log button.
     @State var restOverAt: Date?
+    /// Each lift's last session, for the keypad; see `loadLastSessions`.
+    @State var lastSessions: [String: (performedAt: Date, sets: [SetInput])] = [:]
     /// The open exercise's id; nil folds every lift.
     @State var open: String?
     /// False until the screen has opened the first lift, so folding all stays folded.
@@ -103,6 +105,7 @@ struct LiveWorkoutScreen: View {
                 didOpen = true
             }
         }
+        .onChange(of: workout.exercises.map(\.exerciseID).sorted(), initial: true) { loadLastSessions() }
         .onChange(of: workout.restEndsAt, initial: true) { _, ends in
             RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
         }
