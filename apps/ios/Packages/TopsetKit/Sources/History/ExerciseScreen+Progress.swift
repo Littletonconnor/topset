@@ -10,7 +10,7 @@ extension ExerciseScreen {
     func stats(_ steps: [ExerciseHistory.Step]) -> some View {
         let change = ((steps.last?.e1rmLb ?? 0) - (steps.first?.e1rmLb ?? 0)).rounded()
         let since = steps.first?.date.formatted(.dateTime.day().month(.abbreviated)) ?? ""
-        let prs = steps.dropFirst().filter(\.isPR).count
+        let prs = steps.filter(\.isPR).count
         return StatCells(cells: [
             .init(
                 value: change == 0 ? "0" : "\(change > 0 ? "+" : "−")\(poundsText(abs(change)))",
