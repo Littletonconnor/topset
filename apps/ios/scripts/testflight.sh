@@ -90,7 +90,8 @@ done
 shopt -u nullglob
 adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" ""
 adhoc_sign "$app" "$bundle_id" \
-  "<key>com.apple.developer.applesignin</key><array><string>Default</string></array>
+  "<key>com.apple.developer.associated-domains</key><array><string>applinks:mcp.gettopset.app</string></array>
+  <key>com.apple.developer.applesignin</key><array><string>Default</string></array>
   <key>com.apple.developer.healthkit</key><true/><key>com.apple.developer.healthkit.access</key><array/>"
 
 # destination=upload sends the signed build straight to App Store Connect,

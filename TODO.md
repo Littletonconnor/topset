@@ -37,11 +37,12 @@ the app from their link.**
       `https://mcp.gettopset.app/open/<proposals|reports>/<id>`; the API
       serves the `apple-app-site-association` file for them and a page with
       an "Open in Topset" button, and the app reads them.
+- [x] 🤖 The app claims `applinks:mcp.gettopset.app` (entitlements and
+      `testflight.sh`), so an AI's link opens the app on the draft.
 - [ ] 🙋 Turn on Associated Domains for the App ID `app.topset.Topset`
-      (developer.apple.com › Identifiers), then tell a thread to add
-      `applinks:mcp.gettopset.app` to the app's entitlements and to
-      `testflight.sh`. Until then a link opens the page, whose button opens
-      the app.
+      (developer.apple.com › Identifiers), if a TestFlight build says the
+      profile lacks it. Links tapped inside a chat app's own browser still
+      open the page; its "Open in Topset" button opens the app.
 - [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
       in the same sitting as the sign-in test.
 
