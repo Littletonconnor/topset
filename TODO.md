@@ -31,6 +31,8 @@ with its starting numbers.**
 - [x] 🤖 Duplicates by date and sets, across apps.
 - [x] 🤖 Preview with starting e1RMs, Check names, Done.
 - [x] 🤖 Write the import on a background model actor.
+- [ ] 🤖 Perf budget for importing a multi-year file (main-thread time, no hang of
+      250 ms or more), measured by `pnpm ios:perf`.
 - [ ] 🤖 Per-app name mapping tables in `packages/catalog`, with each app's most
       logged names as fixtures.
 - [x] 🤖 Undo also removes exercises only that import created.
