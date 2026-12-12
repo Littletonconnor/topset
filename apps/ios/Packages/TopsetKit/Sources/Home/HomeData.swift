@@ -40,6 +40,8 @@ nonisolated struct HomeData: Equatable, Sendable {
         let name: String
         let week: Int
         let weeks: Int
+        /// The day the program begins, while that is still ahead.
+        var startsOn: Date?
     }
 
     var now = Date.now

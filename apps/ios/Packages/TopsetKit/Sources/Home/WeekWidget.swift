@@ -2,29 +2,37 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Am I training enough? This week's sessions against the plan, as discs:
-/// filled for a day lifted, a ring for a day planned, today marked.
+/// Am I training enough? This week's sessions against the plan, as day
+/// discs: filled for a day lifted, a ring for a day still planned, today
+/// marked inside its own column. Before the program starts it counts
+/// sessions only, so it never shows a plan that isn't running yet.
 struct WeekWidget: View {
     let data: HomeData
     let size: WidgetSizeClass
 
     var body: some View {
-        WidgetTile(label: "This week", systemImage: "calendar", tint: Palette.accentText, size: size, verdict: verdict)
-        {
-            VStack(alignment: .leading, spacing: Space.s3) {
+        WidgetTile(
+            label: "This week", systemImage: "calendar", tint: Palette.accentText, size: size,
+            corner: DayRange.week(containing: data.now), verdict: verdict
+        ) {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                WeekDiscs(data: data, offset: 0, diameter: size == .small ? 16 : 22)
+                    .frame(maxHeight: .infinity)
                 if let planned = data.plannedThisWeek {
-                    WidgetNumber(value: "\(data.sessionsThisWeek) of \(planned)")
+                    WidgetNumber(value: "\(data.sessionsThisWeek)", unit: "of \(planned)")
                 } else {
                     WidgetNumber(
                         value: "\(data.sessionsThisWeek)", unit: data.sessionsThisWeek == 1 ? "session" : "sessions")
                 }
-                WeekDiscs(data: data, offset: 0, letters: size != .small)
             }
         }
     }
 
     private var verdict: Verdict {
-        guard let planned = data.plannedThisWeek, planned > 0 else { return .neutral("This week") }
+        if let starts = data.program?.startsOn {
+            return .neutral("Plan starts \(starts.formatted(.dateTime.weekday(.abbreviated)))")
+        }
+        guard let planned = data.plannedThisWeek, planned > 0 else { return .neutral("Lifted this week") }
         let left = planned - data.sessionsThisWeek
         return left <= 0 ? .up("Week done") : .neutral("\(left) to go")
     }
@@ -39,67 +47,121 @@ struct CalendarWidget: View {
     @State private var offset = 0
 
     var body: some View {
-        WidgetTile(label: title, systemImage: "calendar", tint: Palette.accentText, size: size) {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                if size != .small { pager }
+        WidgetTile(
+            label: title, systemImage: "calendar", tint: Palette.accentText, size: size,
+            corner: size == .small ? DayRange.week(containing: shown) : nil, verdict: verdict
+        ) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 if size == .large {
                     ForEach((0..<4).reversed(), id: \.self) { back in
-                        WeekDiscs(data: data, offset: offset - back, letters: back == 3)
+                        WeekDiscs(data: data, offset: offset - back, diameter: 30, letters: back == 3, numbers: true)
                     }
                 } else {
-                    WeekDiscs(data: data, offset: offset, letters: size != .small)
+                    WeekDiscs(data: data, offset: offset, diameter: size == .small ? 16 : 34, numbers: size != .small)
                 }
             }
+            .frame(maxHeight: .infinity)
             .contentShape(.rect)
             .onTapGesture(perform: onOpen)
         }
+        .overlay(alignment: .topTrailing) { if size != .small { pager } }
     }
 
-    private var title: String { offset == 0 ? "This week" : "\(-offset) wk ago" }
+    private var shown: Date { Calendar.iso.date(byAdding: .weekOfYear, value: offset, to: data.now) ?? data.now }
+
+    private var title: String { offset == 0 ? "This week" : DayRange.week(containing: shown) }
+
+    private var verdict: Verdict {
+        let week = WeekDays(containing: shown, trainedOn: data.liftedOn)
+        let lifted = week.days.count(where: \.trained)
+        return .neutral(lifted == 1 ? "1 day lifted" : "\(lifted) days lifted")
+    }
 
     private var pager: some View {
-        HStack {
+        HStack(spacing: Space.s2) {
             Button("Earlier week", systemImage: "chevron.left") { offset -= 1 }.disabled(offset <= -11)
-            Spacer()
             Button("Later week", systemImage: "chevron.right") { offset += 1 }.disabled(offset >= 0)
         }
         .labelStyle(.iconOnly)
-        .font(.callout.weight(.semibold))
+        .buttonStyle(.plain)
+        .font(.caption.weight(.bold))
         .foregroundStyle(Palette.ink2)
-        .frame(minHeight: 28)
+        .frame(width: 26, height: 26)
+        .padding(.top, Space.s3)
+        .padding(.trailing, Space.s3)
+        .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .topTrailing)
     }
 }
 
 /// Seven discs, Monday first, for the week `offset` weeks from this one.
+/// Each column is a seventh of the width and the disc never outgrows it, so
+/// seven always fit, today's ring included.
 struct WeekDiscs: View {
     let data: HomeData
     let offset: Int
+    var diameter: CGFloat = 16
     var letters = true
+    /// The day of the month inside each disc, for medium and large.
+    var numbers = false
 
     var body: some View {
         let now = Calendar.iso.date(byAdding: .weekOfYear, value: offset, to: data.now) ?? data.now
         let week = WeekDays(containing: now, trainedOn: data.liftedOn)
+        let today = Calendar.iso.startOfDay(for: data.now)
         HStack(spacing: 0) {
             ForEach(Array(week.days.enumerated()), id: \.element.id) { index, day in
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     if letters { Text(day.letter).font(.topsetMicro).foregroundStyle(Palette.ink3) }
-                    disc(day, planned: offset == 0 && data.plannedWeekdays.contains(index + 1))
+                    WeekDisc(
+                        day: day, diameter: diameter, number: numbers,
+                        planned: data.plannedWeekdays.contains(index + 1) && day.date >= today)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide)))
+                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).day()))
                 .accessibilityValue(day.trained ? "Lifted" : "No workout")
             }
         }
     }
+}
 
-    private func disc(_ day: WeekDays.Day, planned: Bool) -> some View {
-        Circle()
-            .fill(day.trained ? Palette.accent : Palette.track)
-            .overlay {
-                if planned, !day.trained { Circle().strokeBorder(Palette.accentText, lineWidth: 2) }
-                if day.isToday { Circle().strokeBorder(Palette.ink, lineWidth: 2).padding(-3) }
+/// One day: filled with a check when lifted, a blue ring when still planned,
+/// a faint ring otherwise. Today gets a ring of its own.
+private struct WeekDisc: View {
+    let day: WeekDays.Day
+    let diameter: CGFloat
+    let number: Bool
+    let planned: Bool
+
+    var body: some View {
+        ZStack {
+            Circle().fill(day.trained ? Palette.accent : Color.clear)
+            if !day.trained {
+                Circle().strokeBorder(
+                    day.isToday || planned ? Palette.accentText : Palette.track, lineWidth: day.isToday ? 2.25 : 1.75)
             }
-            .frame(width: 18, height: 18)
+            if number {
+                Text(verbatim: "\(day.number)")
+                    .font((diameter > 30 ? Font.callout : Font.caption).weight(day.isToday ? .heavy : .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(day.trained ? Palette.onAccent : (day.isToday ? Palette.ink : Palette.ink2))
+            } else if day.trained {
+                Image(systemName: "checkmark").font(.caption2.weight(.heavy)).imageScale(.small)
+                    .foregroundStyle(Palette.onAccent)
+            }
+        }
+        .frame(width: diameter, height: diameter)
+        .overlay {
+            if day.isToday, day.trained { Circle().strokeBorder(Palette.accentText, lineWidth: 1.5).padding(-3) }
+        }
+    }
+}
+
+/// "Dec 7–13": the Monday-to-Sunday week holding a date.
+enum DayRange {
+    static func week(containing date: Date) -> String {
+        let interval = WeekDays(containing: date).interval
+        DateRangeText.days(from: interval.start, to: interval.end.addingTimeInterval(-1))
+            .replacingOccurrences(of: " – ", with: "–")
     }
 }
