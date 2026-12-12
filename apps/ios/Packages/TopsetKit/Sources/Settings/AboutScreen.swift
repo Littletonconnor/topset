@@ -49,6 +49,11 @@ struct AboutScreen: View {
             } footer: {
                 Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
             }
+            Section {
+                Link(destination: Self.privacyURL) { linkRow("Privacy") }
+                Link(destination: Self.termsURL) { linkRow("Terms") }
+                NavigationLink("Acknowledgements") { AcknowledgementsScreen() }
+            }
             testCrash
         }
         .scrollContentBackground(.hidden)
@@ -60,6 +65,18 @@ struct AboutScreen: View {
         } message: {
             Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
         }
+    }
+
+    static let privacyURL = URL(string: "https://gettopset.app/privacy") ?? URL(fileURLWithPath: "/")
+    static let termsURL = URL(string: "https://gettopset.app/terms") ?? URL(fileURLWithPath: "/")
+
+    private func linkRow(_ title: LocalizedStringKey) -> some View {
+        HStack {
+            Text(title).foregroundStyle(Palette.ink)
+            Spacer(minLength: 0)
+            Chevron()
+        }
+        .contentShape(.rect)
     }
 
     /// TestFlight builds only: proves a crash reaches the report, with Topset's file and line.
@@ -78,6 +95,29 @@ struct AboutScreen: View {
                 Text("Nothing is lost. Open Topset again to send the report.")
             }
         }
+    }
+}
+
+/// The open-source code Topset is built with, and its licences.
+private struct AcknowledgementsScreen: View {
+    private let packages: [(name: String, licence: String)] = [
+        ("Swift OpenAPI Runtime", "Apache License 2.0"),
+        ("Swift HTTP Types", "Apache License 2.0"),
+        ("Sentry Cocoa SDK", "MIT License"),
+    ]
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(packages, id: \.name) { package in
+                    LabeledContent(package.name, value: package.licence)
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle("Acknowledgements")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

@@ -3,8 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The first screen: a stack of logged sets shaped like the icon, the
-/// tagline, and the two ways in. Sign in with Apple is the main path; email
+/// The first screen, pared back: three logged sets stacked into the icon,
+/// the tagline, and the two ways in. Sign in with Apple is the main path; email
 /// with a 6-digit code is the fallback. Both create an account or open one, so
 /// there is no separate sign-up.
 struct WelcomeScreen: View {
@@ -19,12 +19,14 @@ struct WelcomeScreen: View {
     @State private var nonce = AppleNonce()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            WelcomeHero()
-                .padding(.bottom, Space.s6)
-            brand
-                .padding(.horizontal, Space.s6)
+        VStack(spacing: 0) {
             Spacer(minLength: Space.s6)
+            WelcomeHero()
+                .padding(.horizontal, Space.s4)
+            Spacer(minLength: Space.s6)
+            headline
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
             buttons
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
@@ -34,26 +36,18 @@ struct WelcomeScreen: View {
         .sensoryFeedback(.error, trigger: problem)
     }
 
-    private var brand: some View {
-        VStack(alignment: .leading, spacing: Space.s4) {
-            HStack(spacing: 10) {
-                StackMark(size: 30)
-                Text(verbatim: "topset")
-                    .font(.topsetWordmark)
-                    .tracking(-1.2)
-                    .foregroundStyle(Palette.ink)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "Topset"))
-            .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Log the set.").foregroundStyle(Palette.ink)
-                Text("Your AI does the rest.").foregroundStyle(Palette.ink2)
-            }
-            .font(.system(.largeTitle, weight: .heavy))
-            .tracking(-0.8)
-            .accessibilityElement(children: .combine)
+    private var headline: some View {
+        VStack(spacing: 0) {
+            Text("Log the set.").foregroundStyle(Palette.ink)
+            Text("Your AI does the rest.").foregroundStyle(Palette.ink2)
         }
+        .font(.system(.largeTitle, weight: .heavy))
+        .tracking(-0.8)
+        .multilineTextAlignment(.center)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var buttons: some View {
@@ -62,7 +56,7 @@ struct WelcomeScreen: View {
                 Label(problem.title, systemImage: problem.symbol)
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity)
             }
             ZStack {
                 SignInWithAppleButton(.signIn, onRequest: request, onCompletion: complete)

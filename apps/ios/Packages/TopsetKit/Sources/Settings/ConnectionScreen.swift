@@ -4,9 +4,11 @@ import SwiftData
 import SwiftUI
 
 /// One AI connection: since when, what it may do on its own, whether it sees
-/// health data, and Disconnect. What it already did stays attributed to it.
+/// health data, its change log, and Disconnect. What it already did stays
+/// attributed to it.
 struct ConnectionScreen: View {
     @Bindable var connection: AIConnection
+    let onChangeLog: () -> Void
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -33,8 +35,25 @@ struct ConnectionScreen: View {
                 }
             }
             Section {
-                Button("Disconnect \(connection.displayName)", role: .destructive) { confirming = true }
-                    .foregroundStyle(Palette.alert)
+                Button(action: onChangeLog) {
+                    HStack {
+                        SettingsLabel("Change log", symbol: "clock.arrow.circlepath")
+                        Spacer(minLength: 0)
+                        Chevron()
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            Section {
+                Button(role: .destructive) {
+                    confirming = true
+                } label: {
+                    Text(verbatim: String(localized: "Disconnect \(connection.displayName)"))
+                        .font(.topsetHeadline)
+                        .foregroundStyle(Palette.alert)
+                        .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                }
             }
         }
         .scrollContentBackground(.hidden)
@@ -53,7 +72,7 @@ struct ConnectionScreen: View {
         } message: {
             Text(
                 verbatim:
-                    "\(connection.displayName) stops reading your training. What it already did stays in your change log."
+                    "\(connection.displayName) stops reading your training. Programs it made stay, and you can connect again any time."
             )
         }
     }
@@ -83,10 +102,24 @@ struct ConnectionScreen: View {
         }
     }
 
-    /// "Connected 2 Dec · last used 2 hours ago".
-    static func since(_ connection: AIConnection) -> String {
-        let connected = connection.connectedAt.formatted(.dateTime.day().month(.abbreviated))
-        guard let used = connection.lastUsedAt else { return "Connected \(connected) · not used yet" }
-        return "Connected \(connected) · last used \(used.formatted(.relative(presentation: .named)))"
+    /// "Connected 2 December · last used today 07:42".
+    static func since(_ connection: AIConnection, now: Date = .now, calendar: Calendar = .current) -> String {
+        let connected = connection.connectedAt.formatted(.dateTime.day().month(.wide))
+        guard let used = connection.lastUsedAt else {
+            return String(localized: "Connected \(connected) · not used yet")
+        }
+        return String(localized: "Connected \(connected) · last used \(when(used, now: now, calendar: calendar))")
+    }
+
+    /// "today 07:42", "yesterday 18:10", or "2 December".
+    static func when(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+        let time = date.formatted(date: .omitted, time: .shortened)
+        if calendar.isDate(date, inSameDayAs: now) { return String(localized: "today \(time)") }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+            calendar.isDate(date, inSameDayAs: yesterday)
+        {
+            return String(localized: "yesterday \(time)")
+        }
+        return date.formatted(.dateTime.day().month(.wide))
     }
 }

@@ -7,11 +7,22 @@ import Testing
 @MainActor
 @Suite("AI connections")
 struct ConnectionsScreenTests {
-    @Test("a connection reads its access and when it was last used")
+    @Test("a connection reads when it was last used and whether it auto-accepts")
     func detail() {
         let claude = AIConnection(client: .claude)
-        #expect(ConnectionsScreen.detail(claude, now: .now) == "Read and propose · not used yet")
+        #expect(ConnectionsScreen.detail(claude, now: .now) == "Not used yet · auto-accept off")
         claude.autoAcceptSessionTweaks = true
-        #expect(ConnectionsScreen.detail(claude, now: .now).hasPrefix("Read, propose, small tweaks automatic · "))
+        let now = Date.now
+        claude.lastUsedAt = now
+        let detail = ConnectionsScreen.detail(claude, now: now)
+        #expect(detail.hasPrefix("Last used today "))
+        #expect(detail.hasSuffix(" · auto-accept on"))
+    }
+
+    @Test("Connect another lists the apps not connected, and always Another app")
+    func unconnected() {
+        let clients = ConnectionsScreen.unconnected([AIConnection(client: .claude)])
+        #expect(clients == [.chatgpt, .gemini, .cursor, .other])
+        #expect(ConnectionsScreen.unconnected([]) == AIClient.allCases)
     }
 }

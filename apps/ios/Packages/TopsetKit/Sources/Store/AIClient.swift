@@ -40,7 +40,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         case .chatgpt: "Add on chatgpt.com on a computer"
         case .gemini: "Add on gemini.google.com · US personal accounts"
         case .cursor: "Formerly Cursor · desktop app"
-        case .other: "Anything that supports remote MCP"
+        case .other: "Any app that adds MCP connectors"
         }
     }
 

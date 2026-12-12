@@ -1,0 +1,75 @@
+import Contracts
+import Foundation
+import Store
+import Training
+
+/// The one-line values under each row of You.
+extension SettingsScreen {
+    /// "Rest done, drafts", "Reminders, weekly summary", or "Off".
+    static func notificationsSummary(restDone: Bool, drafts: Bool, reminders: Bool, weekly: Bool) -> String {
+        let on = [
+            restDone ? String(localized: "rest done") : nil,
+            drafts ? String(localized: "drafts") : nil,
+            reminders ? String(localized: "reminders") : nil,
+            weekly ? String(localized: "weekly summary") : nil,
+        ].compactMap { $0 }
+        guard let first = on.first else { return String(localized: "Off") }
+        return ([first.prefix(1).uppercased() + first.dropFirst()] + on.dropFirst()).joined(separator: ", ")
+    }
+
+    /// "Synced just now", "Synced 5 minutes ago", "2 changes waiting".
+    static func text(for status: SyncService.Status, syncedAt: Date? = nil, now: Date = .now) -> String {
+        switch status {
+        case .waitingForAccount: String(localized: "On this phone only")
+        case .upToDate:
+            if let syncedAt {
+                now.timeIntervalSince(syncedAt) < 60
+                    ? String(localized: "Synced just now")
+                    : String(
+                        localized: "Synced \(syncedAt.formatted(.relative(presentation: .named, unitsStyle: .wide)))")
+            } else {
+                String(localized: "Up to date")
+            }
+        case .pending(let count): String(localized: "\(count) changes waiting")
+        case .needsSignIn: String(localized: "Sign in again")
+        }
+    }
+
+    /// "Strength · 1–3 years · 4 days a week".
+    static func profileSummary(goal: Goal, experience: Experience, days: Int) -> String {
+        let parts = [goal.title, experience.title] + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
+        return parts.joined(separator: " · ")
+    }
+
+    /// "Pounds · Downtown Gym".
+    static func unitsSummary(_ athlete: Athlete) -> String {
+        let gym = athlete.defaultGym?.name.trimmingCharacters(in: .whitespaces) ?? ""
+        return ([String(localized: "Pounds")] + (gym.isEmpty ? [] : [gym])).joined(separator: " · ")
+    }
+
+    /// "Double progression · RPE on working sets".
+    static func trainingSummary(_ preferences: Preferences?) -> String {
+        let progression = (preferences?.progression ?? .double).title
+        let rpe: String =
+            switch preferences?.rpePrompt ?? .working {
+            case .never: "no RPE"
+            case .working: "RPE on working sets"
+            case .every: "RPE on every set"
+            }
+        return "\(progression) · \(rpe)"
+    }
+
+    /// "Claude connected", "Claude and ChatGPT connected", or "None yet".
+    static func connectionsSummary(_ connections: [AIConnection]) -> String {
+        connections.isEmpty
+            ? String(localized: "None yet")
+            : String(localized: "\(connections.map(\.displayName).formatted(.list(type: .and))) connected")
+    }
+
+    static func accountSummary(_ athlete: Athlete) -> String {
+        switch athlete.signIn {
+        case .apple: String(localized: "Signed in with Apple")
+        case .email: athlete.email ?? String(localized: "Signed in with email")
+        }
+    }
+}
