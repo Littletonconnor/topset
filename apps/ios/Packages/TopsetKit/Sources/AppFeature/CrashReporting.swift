@@ -10,7 +10,7 @@ import Sentry
 enum CrashReporting {
     /// The Sentry project's client key. It is built to ship inside apps: it
     /// can send events to the project and read nothing. Empty turns reporting off.
-    static let dsn = ""
+    static let dsn = "https://90b5f7baa66ef59b5ea982d6a79436ce@o297905.ingest.us.sentry.io/4512587342479360"
 
     /// Every release build goes to TestFlight until the app is on the App Store.
     static let environment = "testflight"
