@@ -5,6 +5,13 @@ import SwiftUI
 /// One exercise on the live workout's page: the open card for the lift
 /// you're on, a folded line for the rest, each with the same ⋯ menu.
 extension LiveWorkoutScreen {
+    /// One lift in the list, with the id the list scrolls to. A function of
+    /// its own so the body's ForEach type-checks quickly.
+    func row(_ pair: (offset: Int, element: WorkoutProgress.Entry), count: Int) -> some View {
+        exercise(pair.element, index: pair.offset, count: count)
+            .id(pair.element.exercise.id)
+    }
+
     @ViewBuilder
     func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
         let item = entry.exercise
