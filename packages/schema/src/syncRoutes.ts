@@ -46,6 +46,18 @@ export const SYNC_ROUTES: readonly Route[] = [
     },
   },
   {
+    operationId: "deleteProgram",
+    method: "delete",
+    path: "/v1/programs/{id}",
+    summary: "Deletes a program, its versions and its overrides. Workouts logged on it stay.",
+    pathParams: { id: "ProgramID" },
+    responses: {
+      204: { description: "Deleted." },
+      404: { description: "No such program; the app counts it as deleted.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
     operationId: "listExercises",
     method: "get",
     path: "/v1/exercises",

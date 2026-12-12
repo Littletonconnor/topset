@@ -5,12 +5,12 @@ import { Athlete } from "@topset/schema/athlete.ts";
 import { Proposal } from "@topset/schema/audit.ts";
 import { SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
-import { CustomExerciseList, ProgramList, UndoResult } from "@topset/schema/syncRoutes.ts";
-import { userCaller } from "../src/services/caller.ts";
+import { CustomExerciseList, UndoResult } from "@topset/schema/syncRoutes.ts";
 import { z } from "zod";
 import { newId } from "../src/services/ids.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
-import { customExercise, newProgramUpload, seededDays } from "./programUploads.ts";
+import { customExercise } from "./programUploads.ts";
+import { PROGRAM_ROUTE_CASES } from "./sweepProgramRoutes.ts";
 import { aiNoteChange, pendingAdjustment } from "./sweepSetup.ts";
 
 export interface RouteCase {
@@ -163,23 +163,7 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
       return new Request(`${ctx.url}/v1/changes/${id}/undo`, { method: "POST", headers: ctx.headers });
     },
   },
-  "GET /v1/programs": {
-    budget: "mcp_read",
-    status: 200,
-    output: ProgramList.extend({ programs: ProgramList.shape.programs.min(1) }),
-    signedIn: true,
-    make: (ctx) => new Request(`${ctx.url}/v1/programs`, { headers: ctx.headers }),
-  },
-  "PUT /v1/programs/:id": {
-    budget: "sync_push",
-    status: 204,
-    signedIn: true,
-    make: async (ctx) => {
-      const upload = newProgramUpload(await seededDays(ctx.deps, userCaller(ctx.athleteId)));
-      const body = JSON.stringify(upload);
-      return new Request(`${ctx.url}/v1/programs/${upload.id}`, { method: "PUT", headers: json(ctx), body });
-    },
-  },
+  ...PROGRAM_ROUTE_CASES,
   "GET /v1/exercises": {
     budget: "mcp_read",
     status: 200,

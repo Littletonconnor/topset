@@ -12,16 +12,22 @@ import Training
 struct ProgramScreen: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
+    /// Leaves this screen, then deletes the program.
+    let onDelete: (Program) -> Void
+
+    @Environment(\.modelContext) private var context
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query private var workouts: [Workout]
     @State private var week = 1
     @State private var editing = false
+    @State private var confirmingDelete = false
 
-    init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void) {
+    init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void) {
         self.program = program
         self.onRoute = onRoute
+        self.onDelete = onDelete
         let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
         _workouts = Query(WorkoutQuery.completed(in: span))
     }
@@ -58,6 +64,22 @@ struct ProgramScreen: View {
             if isActive {
                 Button("Edit") { editing = true }
             }
+            Menu("More", systemImage: "ellipsis") {
+                if !isActive || calendar?.hasStarted() != true {
+                    Button("Start this week", systemImage: "play") {
+                        ProgramBook(context: context).startThisWeek(program)
+                        week = program.calendar?.currentWeek() ?? 1
+                    }
+                }
+                Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            }
+        }
+        .confirmationDialog(
+            Text(verbatim: "Delete \(program.name)?"), isPresented: $confirmingDelete, titleVisibility: .visible
+        ) {
+            Button("Delete program", role: .destructive) { onDelete(program) }
+        } message: {
+            Text("Its versions go too. Workouts you logged on it stay in History.")
         }
         .safeAreaBar(edge: .bottom) {
             if isActive, let next = nextDay {
