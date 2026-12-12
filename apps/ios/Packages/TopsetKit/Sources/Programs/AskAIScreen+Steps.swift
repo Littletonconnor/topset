@@ -45,6 +45,13 @@ extension AskAIScreen {
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             titleHeader(choice)
+        } footer: {
+            // The button connects, so the prompt is copied from here for
+            // later, or for an AI already connected somewhere else.
+            Button("Copy the prompt for later", systemImage: "doc.on.doc", action: copy)
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.accentText)
+                .padding(.top, Space.s1)
         }
     }
 
@@ -98,7 +105,7 @@ extension AskAIScreen {
     static func firstStepDetail(_ client: AIClient) -> String {
         switch client.askStyle {
         case .prefilled:
-            String(localized: "\(client.name) opens with the prompt below typed in. Add your own words, then send.")
+            String(localized: "\(client.name) opens with a prompt already typed in. Add your own words, then send.")
         case .copyAndOpen:
             String(localized: "\(client.name) opens and the prompt is copied. Paste it, add your own words, then send.")
         case .copyOnly:
