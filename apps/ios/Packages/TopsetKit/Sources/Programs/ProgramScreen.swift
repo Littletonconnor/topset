@@ -186,8 +186,7 @@ private struct WaitingChange: View {
             }
             Spacer(minLength: Space.s2)
             Button("Review", action: onReview)
-                .buttonStyle(.bordered)
-                .tint(Palette.accentText)
+                .buttonStyle(.pillProminent)
         }
         .padding(Space.s4)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))

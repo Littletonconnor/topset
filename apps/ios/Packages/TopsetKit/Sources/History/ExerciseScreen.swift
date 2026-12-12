@@ -90,11 +90,7 @@ public struct ExerciseScreen: View {
                     Text(verbatim: latest.e1rmLb.map(poundsText) ?? "–").numberStyle(.xl).foregroundStyle(Palette.ink)
                     Text("lb").font(.topsetHeadline).foregroundStyle(Palette.ink2)
                     if isBest {
-                        Text("PR")
-                            .font(.topsetLabel)
-                            .foregroundStyle(Palette.onAccent)
-                            .padding(.horizontal, Space.s2).padding(.vertical, 2)
-                            .background(Palette.accent, in: .capsule)
+                        Badge(verbatim: "PR", prominent: true)
                     }
                     Spacer(minLength: 0)
                     if let change {

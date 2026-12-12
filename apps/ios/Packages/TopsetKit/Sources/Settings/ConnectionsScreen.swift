@@ -57,8 +57,7 @@ struct ConnectionsScreen: View {
                     UIPasteboard.general.string = AIClient.serverURL
                     copied += 1
                 }
-                .buttonStyle(.bordered)
-                .tint(Palette.accentText)
+                .buttonStyle(.pill)
             }
         } header: {
             SectionLabel("Address")

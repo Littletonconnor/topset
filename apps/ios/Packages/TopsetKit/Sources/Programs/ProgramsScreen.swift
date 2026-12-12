@@ -167,8 +167,7 @@ struct ProposalRow: View {
             Text(verbatim: proposal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
             Text(verbatim: proposal.reason).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
             Button("Review", action: onReview)
-                .buttonStyle(.bordered)
-                .tint(Palette.accentText)
+                .buttonStyle(.pillProminent)
         }
         .padding(.vertical, Space.s2)
     }
