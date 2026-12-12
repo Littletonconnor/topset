@@ -65,33 +65,9 @@ public struct HomeScreen: View {
         let today = snapshot.today
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.s6) {
-                    header
-                    banners
-                    if snapshot.tally != nil {
-                        WeekStrip(
-                            days: WeekDays(containing: now, trainedOn: snapshot.trainedOn).days,
-                            planned: snapshot.planned)
-                    }
-                    todaySection(today)
-                    if let report = newReports.first {
-                        ReportCard(report: report) { onRoute(.report(id: report.id)) }
-                    }
-                    if let lastNight { LastNightSection(lastNight: lastNight) }
-                    if let tally = snapshot.tally {
-                        ThisWeekSection(tally: tally, range: weekRange)
-                    }
-                    if lastNight == nil, offersHealth, !dismissedHealth {
-                        HealthOfferRow {
-                            onRoute(.connectHealth)
-                        } onDismiss: {
-                            dismissedHealth = true
-                        }
-                    }
-                    liftsSection
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s6)
+                sections(today)
+                    .padding(.horizontal, Space.s4)
+                    .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
@@ -106,6 +82,34 @@ public struct HomeScreen: View {
                 }
                 lastNight = LastNight(days, today: LocalDate.string(for: now))
             }
+        }
+    }
+
+    private func sections(_ today: HomeToday) -> some View {
+        VStack(alignment: .leading, spacing: Space.s6) {
+            header
+            banners
+            if snapshot.tally != nil {
+                WeekStrip(
+                    days: WeekDays(containing: now, trainedOn: snapshot.trainedOn).days,
+                    planned: snapshot.planned)
+            }
+            todaySection(today)
+            if let report = newReports.first {
+                ReportCard(report: report) { onRoute(.report(id: report.id)) }
+            }
+            if let lastNight { LastNightSection(lastNight: lastNight) }
+            if let tally = snapshot.tally {
+                ThisWeekSection(tally: tally, range: weekRange)
+            }
+            if lastNight == nil, offersHealth, !dismissedHealth {
+                HealthOfferRow {
+                    onRoute(.connectHealth)
+                } onDismiss: {
+                    dismissedHealth = true
+                }
+            }
+            liftsSection
         }
     }
 
