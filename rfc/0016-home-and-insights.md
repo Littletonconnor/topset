@@ -41,6 +41,7 @@ On iPhone, a long press opens a widget's menu with Edit Widget, its sizes and Re
 5. **Home grows with the lifter.** For each stage fixture (new, first workout, first week, established, AI connected) the default layout matches the table in part 2. Checked by unit tests of eligibility.
 6. **Silence is cheap.** When nothing is due, one `get_home_context` call ends the AI's run, inside the 300 ms MCP read budget ([RFC 0008](0008-instant.md)).
 7. **Editing works without dragging.** Every edit-mode action is reachable from a menu and from VoiceOver actions. Checked by `pnpm ios:sweep` on edit mode.
+8. **Home stays inside the Instant budgets.** Home with 20 items reaches a usable first frame within 600 ms of a cold launch, a drag or resize in edit mode keeps main-thread work under 8 ms per frame, and `publish_insight` answers within the 500 ms MCP write budget ([RFC 0008](0008-instant.md)). Widget figures (e1RM series, set counts, heatmaps) are computed once into Home's snapshot when the data changes, never in a view's `body`. Checked by new rows in `perf-budgets.json`, measured by `pnpm ios:perf` and the API's MCP timing tests.
 
 ## Proposal
 
@@ -91,6 +92,16 @@ const HomeLayout = z.object({
   cadences: z.array(Cadence),
 });
 
+const Goal = z.object({
+  id,
+  ...rowMeta,
+  target: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("e1rm"), exercise_id: ExerciseID, load: Pounds }),
+    z.object({ kind: z.literal("bodyweight"), load: Pounds }),
+  ]),
+  status: z.enum(["active", "reached", "removed"]),
+});
+
 const Insight = z.object({
   id: InsightID,
   ...rowMeta, // author connection, created and updated times
@@ -106,7 +117,7 @@ const Insight = z.object({
 });
 ```
 
-The layout is written only by the lifter, on the phone, and stored on the server so `get_home_context` can tell an AI what the lifter keeps. Insights are written only through MCP tools. Lifter actions on insights (seen, opened, pinned, dismissed, show less, answered) are events that arrive through the outbox, and dismissals become suppressions with an end date.
+Goals are created by the lifter, or by the lifter tapping a Milestone insight's Track milestone action, never by an AI directly; Topset marks a goal reached from the log. The layout is written only by the lifter, on the phone, and stored on the server so `get_home_context` can tell an AI what the lifter keeps. Insights are written only through MCP tools. Lifter actions on insights (seen, opened, pinned, dismissed, show less, answered) are events that arrive through the outbox, and dismissals become suppressions with an end date.
 
 ### 4. AI insights: templates, lifecycles and ownership
 
@@ -126,7 +137,7 @@ The layout is written only by the lifter, on the phone, and stored on the server
 
 A figure reference names a metric Topset already computes (`e1rm`, `hard_sets`, `sessions`, `records`, `sleep`, `hrv`, `bodyweight`), its subject and a period, such as `{ metric: "hard_sets", muscle_group: "back", period: "this_week", compare: "last_week" }`.
 
-**Validation.** Inputs are strict, as for every tool. References must resolve with enough data for their caveats (a trend needs three exposures). Text passes the existing note linter (pounds only, no hype words). Every number followed by `lb`, `reps` or `sets` in the headline or body must appear in the frozen figures, or the call fails with `unsupported_number`. A Recommendation must carry a pending proposal from the same connection, and its button opens that proposal's review: an insight never changes training, and every change still goes through `propose_*` and the lifter's acceptance.
+**Validation.** Inputs are strict, as for every tool. References must resolve with enough data for their caveats (a trend needs three exposures). Text passes the existing note linter (pounds only, no hype words). Every quantity in the headline or body must appear in the frozen figures, or the call fails with `unsupported_number`. The check parses the house notation (`225 × 5 @ 8`, with `×` or `x`, and `sets × reps` prescriptions), any number followed by `lb`, `pounds`, `reps`, `sets` or `%`, and any number next to `e1RM`, `max`, `RPE` or `@`. Counts of weeks or sessions are compared against the figures' periods. A Recommendation must carry a pending proposal from the same connection, and its button opens that proposal's review: an insight never changes training, and every change still goes through `propose_*` and the lifter's acceptance.
 
 **Lifecycles.** A **temporary** insight carries an end date at most seven days away and expires at its local end. A **recurring** insight belongs to a series (`weekly_check_in`, `before_training`) and each update replaces it in place, keeping its position; if a period passes with no update it leaves the stack, and a pinned one says when it was last updated. A **persistent** insight stays until the AI resolves it, Topset resolves it (a milestone reached), or the lifter removes it; unpinned, it leaves the stack after 28 days without an update. Saving a weekly report with `save_report` updates the author's check-in series by itself, so the existing weekly prompt needs no new call.
 
@@ -159,11 +170,11 @@ The lifter chooses cadences in Settings › Home › Your AI: before training, a
 
 A new MCP prompt, `home_check`, carries the instructions for one run. The lifter schedules it once a day in their AI's app, in the morning; one daily run covers every cadence because Topset, not the schedule, decides what is due. The server instructions also tell any conversation to call `get_home_context` once and offer whatever is due. The app's setup sheet shows the steps for each connected AI, with the prompt to copy.
 
-| AI app  | Scheduled runs                                                    | Can a run use Topset?                                                                   |
-| ------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Claude  | Hourly, daily or weekly; run remotely; paid plans [[6]](#sources) | Yes: scheduled tasks use the lifter's connectors                                        |
-| ChatGPT | Up to hourly; 3 to 15 active tasks by plan [[7]](#sources)        | Supported apps are listed as Gmail, Slack and GitHub; a custom connector must be tested |
-| Gemini  | Up to 10 schedules [[8]](#sources)                                | Only connected Google apps; insights arrive when the lifter chats                       |
+| AI app  | Scheduled runs                                                    | Can a run use Topset?                                                                                            |
+| ------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Claude  | Hourly, daily or weekly; run remotely; paid plans [[6]](#sources) | Yes: scheduled tasks use the lifter's connectors                                                                 |
+| ChatGPT | Up to hourly; 3 to 15 active tasks by plan [[7]](#sources)        | Not documented for custom connectors; the setup sheet marks it unverified and offers the prompt to run in a chat |
+| Gemini  | Up to 10 schedules [[8]](#sources)                                | Only connected Google apps; insights arrive when the lifter chats                                                |
 
 After training is the one cadence a daily run serves late. The workout summary's Ask your AI button runs the same check in the chat at once.
 
@@ -180,7 +191,7 @@ Every edit writes the layout to the phone's database and the screen updates from
 
 ### 8. Where the code lives
 
-The `Home` target holds the layout, the widget and insight views, edit mode, the gallery and the insight detail screen. `Store` gains `HomeLayout`, `Insight` and `Goal` models and three outbox kinds. The schema gains the records above in `packages/schema/src/home.ts`. The API gains `home_layouts` (one row per athlete), `insights`, `insight_events` and `suppressions`, the routes `GET` and `PUT /v1/home/layout`, `GET /v1/insights` and `POST /v1/insights/{id}/events`, and the four tools. No new Swift target, package or dependency: widget views move to `DesignSystem` when the `Widgets` target first reuses one ([RFC 0002](0002-architecture.md)).
+The `Home` target holds the layout, the widget and insight views, edit mode, the gallery and the insight detail screen. `Store` gains `HomeLayout`, `Insight` and `Goal` models and four outbox kinds. The schema gains the records above in `packages/schema/src/home.ts`. The API gains `home_layouts` (one row per athlete), `goals`, `insights`, `insight_events` and `suppressions`, the routes `GET` and `PUT /v1/home/layout`, `GET /v1/goals` and `PUT /v1/goals/{id}`, `GET /v1/insights` and `POST /v1/insights/{id}/events`, and the four tools. `get_home_context` lists active goals so an AI can write Milestones against them. No new Swift target, package or dependency: widget views move to `DesignSystem` when the `Widgets` target first reuses one ([RFC 0002](0002-architecture.md)).
 
 ## Research
 
@@ -206,7 +217,7 @@ The `Home` target holds the layout, the widget and insight views, edit mode, the
 2. Efficient dismissal and correction, cautious adaptation and memory of what was dismissed are the guidelines AI products most often break [[2]](#sources) [[3]](#sources). Suppressions make that memory the server's job.
 3. Content judged unimportant is dismissed, and interruptions mid-task disrupt most [[11]](#sources). The stack limit and the focused workout form follow from this. The study is small and self-reported.
 4. A server cannot start an AI completion on its own [[5]](#sources). Scheduling has to live in the AI's app or in a model Topset runs itself.
-5. Claude's scheduled tasks use connectors and run with the computer off [[6]](#sources). ChatGPT's documentation lists only first-party apps for tasks [[7]](#sources), and Gemini's schedules use only connected Google apps [[8]](#sources). Sources disagree in coverage, so ChatGPT is tested before its setup sheet ships.
+5. Claude's scheduled tasks use connectors and run with the computer off [[6]](#sources). ChatGPT's documentation lists only first-party apps for tasks [[7]](#sources), and Gemini's schedules use only connected Google apps [[8]](#sources). Because ChatGPT's documentation does not cover custom connectors in tasks, its setup sheet marks the scheduled path as unverified and offers the prompt to run in a chat; a verified scheduled run changes that sheet's copy, not this design.
 6. Long press, edit mode, a resize handle, stacks by drop and a gallery with previews are the Home Screen's editing model [[9]](#sources) [[10]](#sources). SwiftUI's reorder modifiers arrived in iOS 27 [[12]](#sources) [[13]](#sources), so iOS 26 needs the older drag-and-drop path.
 
 ## Alternatives considered
