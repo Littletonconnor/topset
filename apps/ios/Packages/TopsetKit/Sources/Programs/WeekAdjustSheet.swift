@@ -19,6 +19,11 @@ struct WeekAdjustSheet: View {
         NavigationStack {
             Form {
                 Section {
+                    SlotHeader(prescription: prescription, line: "Now \(PlanText.line(prescription))")
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                Section {
                     Stepper(value: $setsDelta, in: -min(3, prescription.sets - 1)...2) {
                         LabeledContent("Sets", value: "\(prescription.sets + setsDelta)")
                     }
@@ -30,7 +35,7 @@ struct WeekAdjustSheet: View {
                     Text(verbatim: "Week \(week) only. Next week goes back to \(PlanText.setsAndReps(prescription)).")
                 }
             }
-            .navigationTitle(Text(verbatim: Catalog.name(prescription.exerciseID)))
+            .navigationTitle("This week only")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

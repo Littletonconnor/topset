@@ -15,6 +15,19 @@ public struct WeekReport: Identifiable, Hashable, Sendable {
     public var checkInID: String?
     public var checkInHeadline: String?
 
+    public init(
+        id: String, start: Date, end: Date, workouts: Int, workingSets: Int, checkInID: String? = nil,
+        checkInHeadline: String? = nil
+    ) {
+        self.id = id
+        self.start = start
+        self.end = end
+        self.workouts = workouts
+        self.workingSets = workingSets
+        self.checkInID = checkInID
+        self.checkInHeadline = checkInHeadline
+    }
+
     /// "Dec 7–13".
     public var label: String {
         let last = end.addingTimeInterval(-1)
