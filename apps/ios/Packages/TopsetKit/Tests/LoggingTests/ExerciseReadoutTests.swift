@@ -57,6 +57,12 @@ struct ExerciseReadoutTests {
         #expect(top?.reps == 4)
     }
 
+    @Test("a warm-up's card says Warm-up, not Set 1")
+    func cardLabel() {
+        #expect(ExerciseReadout.cardLabel(index: 1, of: 4) == "Set 2 of 4")
+        #expect(ExerciseReadout.cardLabel(index: nil, of: 4) == "Warm-up")
+    }
+
     @Test("effort spans the rated sets")
     func effort() {
         #expect(ExerciseReadout.effort([set(230, 6, rpe: 8), set(230, 5, rpe: 9)]) == "RPE 8–9")

@@ -13,6 +13,13 @@ enum ExerciseReadout {
     }
 
     /// "Target 4–6 reps @ 8", "Target 8–10 reps @ 7–8", or nil with no plan.
+    /// The set card's label: "Set 2 of 4" for a working set, "Warm-up" for a
+    /// set that is not among the working sets.
+    static func cardLabel(index: Int?, of count: Int) -> String {
+        guard let index else { return "Warm-up" }
+        return "Set \(index + 1) of \(count)"
+    }
+
     static func target(reps: Bounds?, rpe: Bounds?) -> String? {
         guard let reps else { return rpe.map { "Target \(Self.rpe($0))" } }
         let range = range(reps)

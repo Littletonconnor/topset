@@ -7,8 +7,8 @@ import Training
 /// target, then weight and reps you tap to type, and the plates per side.
 struct SetCard: View {
     let set: WorkoutSet
-    let number: Int
-    let of: Int
+    /// "Set 2 of 4", or "Warm-up".
+    let label: String
     /// "Target 4–6 reps @ 8".
     let target: String?
     /// The plates line for a barbell, or the effort hint for an RPE set.
@@ -20,7 +20,7 @@ struct SetCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "Set \(number) of \(of)")
+                Text(verbatim: label)
                     .font(.topsetLabel).textCase(.uppercase).tracking(0.8)
                     .foregroundStyle(Palette.accentText)
                 Spacer(minLength: Space.s2)

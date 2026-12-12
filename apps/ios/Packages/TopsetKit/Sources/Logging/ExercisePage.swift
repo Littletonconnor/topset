@@ -111,9 +111,8 @@ struct ExercisePage: View {
         if let next = sets.first(where: { !$0.isLogged }) {
             SetCard(
                 set: next,
-                number: (working.firstIndex { $0.id == next.id } ?? 0) + 1,
-                of: working.count,
-                target: next.type == .warmup ? "Warm-up" : target,
+                label: ExerciseReadout.cardLabel(index: working.firstIndex { $0.id == next.id }, of: working.count),
+                target: next.type == .warmup ? nil : target,
                 hint: hint(for: next),
                 loadsWeight: SetEntrySheet.loadsWeight(next),
                 timed: timed
