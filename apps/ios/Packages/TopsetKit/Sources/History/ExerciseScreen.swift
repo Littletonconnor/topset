@@ -45,7 +45,7 @@ public struct ExerciseScreen: View {
                             "Not logged yet", systemImage: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
-                        dayCard(history)
+                        ExerciseDayCard(sessions: Array(history.sessions.filter { isOnDay($0) }.reversed()))
                         VStack(alignment: .leading, spacing: Space.s4) {
                             headline(history)
                             ExerciseChart(history: history, metric: $metric, period: $period)
@@ -121,26 +121,6 @@ public struct ExerciseScreen: View {
 
     private func isOnDay(_ session: ExerciseHistory.Session) -> Bool {
         day != nil && LocalDate.string(for: session.date) == day
-    }
-
-    /// The day History opened this from, with every set done that day.
-    @ViewBuilder
-    private func dayCard(_ history: ExerciseHistory) -> some View {
-        let sessions = Array(history.sessions.filter { isOnDay($0) }.reversed())
-        if let first = sessions.first {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                Text(first.date, format: .dateTime.weekday(.wide).month(.wide).day())
-                    .font(.topsetFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.accentText)
-                ForEach(sessions) { session in
-                    SetChips(chips: DaySummary.chips(session.sets))
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.s4)
-            .background(Palette.accentText.opacity(0.12), in: .rect(cornerRadius: Radius.xl))
-            .accessibilityElement(children: .combine)
-        }
     }
 
     private func repMaxes(_ history: ExerciseHistory) -> some View {

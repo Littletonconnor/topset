@@ -23,6 +23,8 @@ struct DaySheet: View {
     @State private var note = ""
     /// Made when the day's workouts change, so drawing only reads.
     @State private var summary = DaySummary([])
+    /// Exercises whose best estimated max ever was set on this day.
+    @State private var bests: Set<String> = []
 
     init(key: String, date: Date) {
         self.key = key
@@ -69,6 +71,10 @@ struct DaySheet: View {
         .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
             summary = DaySummary(workouts.map(DaySummary.Entry.init))
         }
+        .onChange(of: stats.map(\.bestAt), initial: true) {
+            let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
+            bests = Set(onDay.map(\.exerciseID))
+        }
     }
 
     /// Delete asks first; the note is typed in an alert.
@@ -103,18 +109,12 @@ struct DaySheet: View {
         return date.formatted(.dateTime.weekday(.wide).month(.wide).day())
     }
 
-    /// Exercises whose best estimated max ever was set on this day.
-    private var bests: Set<String> {
-        Set(stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }.map(\.exerciseID))
-    }
-
     private var lifts: some View {
-        let best = self.bests
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             ForEach(summary.lifts) { lift in
                 if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 74) }
                 NavigationLink(value: ExerciseScreen.Route(lift.id, day: key)) {
-                    LiftRow(lift: lift, isBest: best.contains(lift.id))
+                    LiftRow(lift: lift, isBest: bests.contains(lift.id))
                 }
                 .buttonStyle(.plain)
                 .contextMenu {

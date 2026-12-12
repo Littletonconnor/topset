@@ -6,12 +6,10 @@ import SwiftUI
 /// Three counts in one card: finished workouts this week, this month, this year.
 struct CountsCard: View {
     @Query private var workouts: [Workout]
-    private let now: Date
     /// Counted when the workouts change, so drawing only reads.
     @State private var counts = HistoryCounts()
 
     init(now: Date = .now) {
-        self.now = now
         _workouts = Query(WorkoutQuery.completed(in: HistoryCounts.interval(now: now)))
     }
 
@@ -25,9 +23,14 @@ struct CountsCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
-        .onChange(of: workouts.map(\.id), initial: true) {
-            counts = HistoryCounts(workouts.map(\.startedAt), now: now)
-        }
+        .onChange(of: workouts.map(\.id), initial: true) { recount() }
+        .onAppear { recount() }
+    }
+
+    /// Counts from this moment, so a screen left open past midnight or into
+    /// a new week catches up when it appears again.
+    private func recount() {
+        counts = HistoryCounts(workouts.map(\.startedAt), now: .now)
     }
 
     private func cell(_ count: Int, _ label: LocalizedStringKey) -> some View {

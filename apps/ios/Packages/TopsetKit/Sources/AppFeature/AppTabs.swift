@@ -148,14 +148,11 @@ struct AppTabs: View {
     /// live workout, for CI screenshots.
     private func openTour() {
         guard let screen = ScreenTour.current else { return }
-        if let tab = AppTab(rawValue: screen) {
+        // "history-day" opens the History tab, "programs-program" Programs.
+        if let tab = AppTab(rawValue: String(screen.prefix { $0 != "-" })) {
             selection = tab
         } else if ScreenTour.page(in: "settings") != nil {
             selection = .you
-        } else if ScreenTour.page(in: "programs") != nil {
-            selection = .programs
-        } else if ScreenTour.page(in: "history") != nil {
-            selection = .history
         } else if screen.hasPrefix("workout"), workout == nil {
             let day = ProgramBook(context: context).activeProgram()?.current?.plan.days.first
             let log = WorkoutLog(context: context)
