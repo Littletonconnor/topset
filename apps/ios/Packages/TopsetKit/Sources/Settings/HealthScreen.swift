@@ -26,28 +26,36 @@ struct HealthScreen: View {
 
     var body: some View {
         Form {
-            // No header on the first group: under the inline title a small caps
-            // header reads as a ghost behind the bar's blur once it scrolls.
-            Section {
+            Section(label: "Topset saves") {
                 SettingsLabel(
                     "Workouts", detail: "Strength training, time and calories",
                     symbol: "figure.strengthtraining.traditional")
+            }
+            Section {
+                reading("Bodyweight", .bodyweightLb, symbol: "scalemass")
+                reading("Resting heart rate", .restingHrBpm, symbol: "heart")
+                reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
+                reading("Sleep", .sleepMin, symbol: "bed.double")
+            } header: {
+                SectionLabel("Topset reads")
             } footer: {
-                Text("Topset saves each finished workout to Apple Health.")
+                Text("Readiness starts after 14 days of data.")
             }
-            readings
-            access
-            if !connections.isEmpty {
-                Section {
-                    ForEach(connections) { connection in
-                        Toggle(connection.displayName, isOn: shares(connection))
-                    }
-                } header: {
-                    SectionLabel("Shared with your AI")
-                } footer: {
-                    Text("Health data reaches an AI only if you turn it on here.")
+            Section {
+                Button("Choose what Topset can use") {
+                    Task { await permissions.requestHealth() }
                 }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
+                Button("Open the Health app") {
+                    if let url = URL(string: "x-apple-health://") { openURL(url) }
+                }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
+            } footer: {
+                Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
             }
+            if !connections.isEmpty { sharedSection }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -55,33 +63,21 @@ struct HealthScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var readings: some View {
+    /// One switch per connected AI, with its tile.
+    private var sharedSection: some View {
         Section {
-            reading("Bodyweight", .bodyweightLb, symbol: "scalemass")
-            reading("Resting heart rate", .restingHrBpm, symbol: "heart")
-            reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
-            reading("Sleep", .sleepMin, symbol: "bed.double")
+            ForEach(connections) { connection in
+                Toggle(isOn: shares(connection)) {
+                    HStack(spacing: Space.s3) {
+                        AIMark(client: connection.client.rawValue, size: 30)
+                        Text(verbatim: connection.displayName)
+                    }
+                }
+            }
         } header: {
-            SectionLabel("Topset reads")
+            SectionLabel("Shared with your AI")
         } footer: {
-            Text("Readiness starts after 14 days of data.")
-        }
-    }
-
-    private var access: some View {
-        Section {
-            Button("Choose what Topset can use") {
-                Task { await permissions.requestHealth() }
-            }
-            .fontWeight(.semibold)
-            .foregroundStyle(Palette.accentText)
-            Button("Open the Health app") {
-                if let url = URL(string: "x-apple-health://") { openURL(url) }
-            }
-            .fontWeight(.semibold)
-            .foregroundStyle(Palette.accentText)
-        } footer: {
-            Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
+            Text("Health data reaches an AI only if you turn it on here.")
         }
     }
 

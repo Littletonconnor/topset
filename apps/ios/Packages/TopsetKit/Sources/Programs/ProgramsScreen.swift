@@ -12,8 +12,13 @@ public struct ProgramsScreen: View {
 
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @Binding private var newProgram: ProgramStart?
     @State private var path = NavigationPath()
+    /// Ask your AI asked for Connect your AI; it opens once the sheet is gone.
+    @State private var connectAfterClose = false
+    /// Which AIs Ask your AI names, worked out when the connections change.
+    @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
     @Environment(\.modelContext) private var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
@@ -44,11 +49,17 @@ public struct ProgramsScreen: View {
                         Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
                     }
                 }
-                .sheet(item: $newProgram) { start in
-                    NewProgramSheet(start: start)
+                .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
+                    NewProgramSheet(start: start) {
+                        connectAfterClose = true
+                        newProgram = nil
+                    }
                 }
         }
         .onAppear(perform: openTour)
+        .onChange(of: connections, initial: true) {
+            askChoice = AskAIChoice(connections: connections, remembered: nil)
+        }
     }
 
     /// Goes back to the list without animation, then deletes the program, so
@@ -61,6 +72,12 @@ public struct ProgramsScreen: View {
             await Task.yield()
             ProgramBook(context: context).delete(program)
         }
+    }
+
+    private func openConnectIfAsked() {
+        guard connectAfterClose else { return }
+        connectAfterClose = false
+        onRoute(.connectAI)
     }
 
     /// Debug builds launched with -TopsetScreen programs-<page> open that page.
@@ -91,10 +108,11 @@ public struct ProgramsScreen: View {
             }
             Section(label: "Start a new program") {
                 startRow(
-                    "Build it yourself", detail: "Pick days and exercises", systemImage: "square.and.pencil",
+                    "Build it yourself", detail: String(localized: "Pick days and exercises"),
+                    systemImage: "square.and.pencil",
                     start: .build)
                 startRow(
-                    "Ask your AI", detail: "Claude or ChatGPT builds it", systemImage: "sparkles", start: .ask)
+                    "Ask your AI", detail: askChoice.buildsDetail, systemImage: "sparkles", start: .ask)
             }
             if !past.isEmpty {
                 Section(label: "Your programs") {
@@ -138,7 +156,7 @@ public struct ProgramsScreen: View {
     }
 
     private func startRow(
-        _ title: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String, start: ProgramStart
+        _ title: LocalizedStringKey, detail: String, systemImage: String, start: ProgramStart
     ) -> some View {
         Button {
             newProgram = start
@@ -146,7 +164,7 @@ public struct ProgramsScreen: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             } icon: {
                 RowIcon(systemImage)

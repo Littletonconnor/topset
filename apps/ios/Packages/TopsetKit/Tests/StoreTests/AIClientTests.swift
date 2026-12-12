@@ -26,4 +26,20 @@ struct AIClientTests {
         #expect(AIClient.chatgpt.openURL == nil)
         #expect(AIClient.gemini.openURL == nil)
     }
+
+    @Test("Claude and ChatGPT open with the prompt typed in; Gemini opens to paste; desktop apps open nothing")
+    func askLinks() throws {
+        let claude = try #require(AIClient.claude.askURL(prompt: "Build me a program & keep squats"))
+        #expect(claude.host == "claude.ai")
+        #expect(claude.path == "/new")
+        let query = URLComponents(url: claude, resolvingAgainstBaseURL: false)?.queryItems
+        #expect(query == [URLQueryItem(name: "q", value: "Build me a program & keep squats")])
+        #expect(AIClient.chatgpt.askURL(prompt: "Hi")?.host == "chatgpt.com")
+        #expect(AIClient.gemini.askURL(prompt: "Hi")?.absoluteString == "https://gemini.google.com/app")
+        #expect(AIClient.cursor.askURL(prompt: "Hi") == nil)
+        #expect(AIClient.other.askURL(prompt: "Hi") == nil)
+        #expect(AIClient.chatgpt.askStyle == .prefilled)
+        #expect(AIClient.gemini.askStyle == .copyAndOpen)
+        #expect(AIClient.cursor.askStyle == .copyOnly)
+    }
 }
