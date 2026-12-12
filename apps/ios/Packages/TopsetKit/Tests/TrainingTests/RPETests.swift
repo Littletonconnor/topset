@@ -4,10 +4,18 @@ import Testing
 
 @Suite("RPE")
 struct RPETests {
-    @Test("the scale is 6, then half steps from 7 to 10")
+    @Test("the scale is whole numbers from 6 to 10")
     func scale() {
-        #expect(RPE.values == [6, 7, 7.5, 8, 8.5, 9, 9.5, 10])
-        #expect(!RPE.isValid(6.5))
+        #expect(RPE.values == [6, 7, 8, 9, 10])
+        #expect(!RPE.isValid(8.5))
+    }
+
+    @Test("an old half step rounds up onto the scale")
+    func whole() {
+        #expect(RPE.whole(8.5) == 9)
+        #expect(RPE.whole(7) == 7)
+        #expect(RPE.whole(5) == nil)
+        #expect(RPE.whole(10.5) == nil)
     }
 
     @Test("RPE 8 means two reps were left")

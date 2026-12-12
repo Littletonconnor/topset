@@ -60,7 +60,7 @@ struct ExerciseReadoutTests {
     @Test("effort spans the rated sets")
     func effort() {
         #expect(ExerciseReadout.effort([set(230, 6, rpe: 8), set(230, 5, rpe: 9)]) == "RPE 8–9")
-        #expect(ExerciseReadout.effort([set(230, 6, rpe: 8.5)]) == "RPE 8.5")
+        #expect(ExerciseReadout.effort([set(230, 6, rpe: 8.5)]) == "RPE 9")
         #expect(ExerciseReadout.effort([set(230, 6)]) == nil)
     }
 }

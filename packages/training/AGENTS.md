@@ -5,7 +5,7 @@ Pure training math for Topset. Read README.md for what each formula does and why
 ## Rules
 
 - Pure functions only. No I/O, no clocks, no randomness, no dependencies. Inputs in, numbers out.
-- Pounds only. RPE is 6, 7, 7.5 … 10. Never write "kg".
+- Pounds only. RPE is a whole number from 6 to 10. Never write "kg".
 - Field names match packages/schema (the Zod contract). Inputs take only the fields the math reads.
 - Every behaviour change starts as a case in `fixtures/*.json`, worked by hand. The Swift port runs the same files, so a fixture change is a contract change.
 - Keep the speed budgets in `test/perf.test.ts` green. Do work once and cache by input (see `barbellLoads`, `muscleCredits`).

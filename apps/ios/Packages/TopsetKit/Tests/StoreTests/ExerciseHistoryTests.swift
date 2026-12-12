@@ -18,7 +18,7 @@ struct ExerciseHistoryTests {
         ExerciseHistory(
             [
                 (id: "a", date: day(0), sets: [set(95, 5, warmup: true), set(180, 10, rpe: 9), set(180, 9, rpe: 9)]),
-                (id: "b", date: day(7), sets: [set(185, 7, rpe: 8.5), set(185, 7, rpe: 8.5)]),
+                (id: "b", date: day(7), sets: [set(185, 7, rpe: 9), set(185, 7, rpe: 9)]),
                 (id: "c", date: day(14), sets: [set(185, 8, rpe: 8), set(185, 8, rpe: 8), set(185, 8, rpe: 8)]),
             ], traits: traits)
     }

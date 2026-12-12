@@ -8,13 +8,13 @@ export const Lb = z.number().min(0).max(2000).multipleOf(0.25);
 /** A signed change in pounds, such as an e1RM delta. */
 export const LbDelta = z.number().multipleOf(0.25);
 
-/** The values true RPE can take: 6, then half steps from 7 to 10. */
-export const RPE_VALUES = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10] as const;
+/** The values true RPE can take: whole numbers from 6 to 10. */
+export const RPE_VALUES = [6, 7, 8, 9, 10] as const;
 
 /** True RPE. RIR = 10 − RPE. null at the use site means not logged. */
 export const Rpe = z.union(
   RPE_VALUES.map((value) => z.literal(value)),
-  { error: "RPE is 6, or 7 to 10 in half steps" },
+  { error: "RPE is a whole number from 6 to 10" },
 );
 
 /** A local calendar date, "2026-12-02". */

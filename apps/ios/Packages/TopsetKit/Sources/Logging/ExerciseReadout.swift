@@ -61,7 +61,7 @@ enum ExerciseReadout {
 
     /// "RPE 8–9" across a session's rated sets, or nil when none were rated.
     static func effort(_ sets: [SetInput]) -> String? {
-        let rated = sets.compactMap(\.rpe)
+        let rated = sets.compactMap { $0.rpe.flatMap(RPE.whole) }
         guard let low = rated.min(), let high = rated.max() else { return nil }
         return low == high ? "RPE \(decimalText(low))" : "RPE \(decimalText(low))–\(decimalText(high))"
     }

@@ -3,7 +3,7 @@
 // math reads, so callers can pass a full LoggedSet or a slimmed-down row.
 // All weights are pounds. All dates are local "YYYY-MM-DD" strings.
 
-export type Rpe = 6 | 7 | 7.5 | 8 | 8.5 | 9 | 9.5 | 10;
+export type Rpe = 6 | 7 | 8 | 9 | 10;
 
 export type SetType = "warmup" | "working" | "drop" | "failure";
 

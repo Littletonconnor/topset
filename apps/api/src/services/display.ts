@@ -21,7 +21,7 @@ export function range(value: Range): string {
 /** "315 × 5 @ 8", "315 × 5", "× 12" with no load: packages/training's notation. */
 export const setLine = formatSet;
 
-/** Working sets in one line: "185 × 8, 8, 7 @ 7.5–8.5" when the load holds, else each set. */
+/** Working sets in one line: "185 × 8, 8, 7 @ 8–9" when the load holds, else each set. */
 export function setsLine(sets: readonly { load_lb: number | null; reps: number | null; rpe: number | null }[]): string {
   const first = sets[0];
   if (first === undefined) {

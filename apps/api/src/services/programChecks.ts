@@ -32,7 +32,7 @@ const RULES: readonly ((item: Prescription, exercise: Row) => Hit | null)[] = [
       : null,
   (item) =>
     item.rpe !== null && !(isRpe(item.rpe.min) && isRpe(item.rpe.max))
-      ? { code: "rpe_out_of_range", field: "rpe", message: "RPE is 6, or 7 to 10 in half steps." }
+      ? { code: "rpe_out_of_range", field: "rpe", message: "RPE is a whole number from 6 to 10." }
       : null,
 ];
 

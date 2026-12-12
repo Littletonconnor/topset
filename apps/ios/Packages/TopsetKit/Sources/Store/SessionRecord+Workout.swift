@@ -79,7 +79,7 @@ extension LoggedSetRecord {
             type: SetType(rawValue: set.type.rawValue) ?? .working,
             loadLb: set.loadLb,
             reps: set.reps,
-            rpe: set.rpe,
+            rpe: set.rpe.flatMap(RPE.whole),
             completedAt: completedAt,
             loggedVia: LoggedSetRecord.LoggedVia(rawValue: set.via.rawValue) ?? .row,
             planned: planned.loadLb == nil && planned.reps == nil ? nil : planned,

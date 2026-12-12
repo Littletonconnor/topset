@@ -110,7 +110,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 8,
-        "rpe": 8.5
+        "rpe": 9
        },
        {
         "type": "working",
@@ -354,7 +354,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -441,7 +441,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -464,7 +464,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -528,7 +528,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -551,7 +551,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -615,7 +615,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -702,7 +702,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -743,7 +743,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -807,7 +807,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -830,7 +830,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -853,7 +853,7 @@
         "type": "working",
         "load_lb": 185,
         "reps": 6,
-        "rpe": 9.5
+        "rpe": 10
        },
        {
         "type": "working",
@@ -1295,7 +1295,7 @@
         "type": "working",
         "load_lb": 205,
         "reps": 5,
-        "rpe": 9.5
+        "rpe": 10
        }
       ]
      }

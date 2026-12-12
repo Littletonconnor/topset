@@ -45,7 +45,7 @@ struct HistoryFileTests {
         let squat = try #require(file.workouts.first?.exercises.first)
         #expect(squat.name == "Squat (Barbell)")
         #expect(squat.sets.map(\.loadLb) == [135, 225])
-        #expect(squat.sets.map(\.rpe) == [nil, 8.5])
+        #expect(squat.sets.map(\.rpe) == [nil, 8])
         #expect(file.workouts.first?.endedAt == file.workouts.first?.startedAt.addingTimeInterval(3540))
     }
 
@@ -76,11 +76,12 @@ struct HistoryFileTests {
         #expect(throws: HistoryFile.Problem.empty) { try HistoryFile.read("") }
     }
 
-    @Test("RPE: below 6 dropped, 6.5 kept as 6, above 10 dropped")
+    @Test("RPE: whole numbers, a half step rounds up, outside 6 to 10 dropped")
     func rpe() {
         #expect(HistoryFile.Builder.rpe(5) == nil)
-        #expect(HistoryFile.Builder.rpe(6.5) == 6)
-        #expect(HistoryFile.Builder.rpe(9.4) == 9.5)
+        #expect(HistoryFile.Builder.rpe(6.5) == 7)
+        #expect(HistoryFile.Builder.rpe(8.5) == 9)
+        #expect(HistoryFile.Builder.rpe(9.4) == 9)
         #expect(HistoryFile.Builder.rpe(11) == nil)
     }
 }

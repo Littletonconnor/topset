@@ -66,7 +66,7 @@ describe("exerciseVolume", () => {
         sets: [
           { type: "warmup", load_lb: 135, reps: 5, rpe: null },
           { type: "working", load_lb: 185, reps: 8, rpe: 8 },
-          { type: "working", load_lb: 185, reps: 8, rpe: 8.5 },
+          { type: "working", load_lb: 185, reps: 8, rpe: 9 },
           { type: "working", load_lb: 185, reps: 7, rpe: 9 },
           { type: "drop", load_lb: 135, reps: 10, rpe: 6 },
         ],

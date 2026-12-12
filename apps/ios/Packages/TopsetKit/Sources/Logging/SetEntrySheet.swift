@@ -115,7 +115,7 @@ struct SetEntrySheet: View {
     private var rpeRow: some View {
         HStack(spacing: Space.s1) {
             Text("RPE").font(.topsetLabel).foregroundStyle(Palette.ink2).frame(width: 34, alignment: .leading)
-            ForEach(RPE.values.filter { $0 >= 7 }, id: \.self) { value in
+            ForEach(RPE.values, id: \.self) { value in
                 Button {
                     rpe = rpe == value ? nil : value
                 } label: {
