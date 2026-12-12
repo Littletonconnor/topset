@@ -7,7 +7,7 @@ struct StatCells: View {
     struct Cell: Hashable {
         let value: String
         let label: String
-        /// Volt as text, for a gain.
+        /// Blue as text, for a gain.
         var accent = false
     }
 

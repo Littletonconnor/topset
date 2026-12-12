@@ -24,14 +24,15 @@ public enum Palette {
     public static let ink2 = dynamic(dark: (0xEBEBF5, 0.62), light: (0x3C3C43, 0.78))
     /// Icons of upcoming items and chevrons. Never text.
     public static let ink3 = dynamic(dark: (0xEBEBF5, 0.45), light: (0x3C3C43, 0.5))
-    /// Volt. A fill, never text: always pair it with `onAccent`.
-    public static let accent = dynamic(dark: (0xC8FF3D, 1), light: (0xC8FF3D, 1))
+    /// iOS blue. A fill, never text: always pair it with `onAccent`. A touch deeper than system
+    /// blue so white labels pass 4.5:1.
+    public static let accent = dynamic(dark: (0x0071E3, 1), light: (0x0071E3, 1))
     /// Ink on an `accent` fill.
-    public static let onAccent = dynamic(dark: (0x0A0A0A, 1), light: (0x0A0A0A, 1))
-    /// Accent as text or a line; darkens to olive in light mode for 4.5:1.
-    public static let accentText = dynamic(dark: (0xC8FF3D, 1), light: (0x3F5C00, 1))
+    public static let onAccent = dynamic(dark: (0xFFFFFF, 1), light: (0xFFFFFF, 1))
+    /// Accent as text or a line: system blue in dark mode, a deeper blue in light mode for 4.5:1.
+    public static let accentText = dynamic(dark: (0x0A84FF, 1), light: (0x0066CC, 1))
     /// Inset outline on the current set row.
-    public static let accentRing = dynamic(dark: (0xC8FF3D, 0.35), light: (0x3F5C00, 0.35))
+    public static let accentRing = dynamic(dark: (0x0A84FF, 0.35), light: (0x0066CC, 0.35))
     /// Readiness and status only, always next to a word.
     public static let ready = dynamic(dark: (0x34C759, 1), light: (0x248A3D, 1))
     /// Readiness and status only, always next to a word.

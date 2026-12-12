@@ -157,7 +157,7 @@ struct LiveButtons: View {
     }
 }
 
-/// The next exercise's drawing on a volt tile, or the Stack mark.
+/// The next exercise's drawing on a blue tile, or the Stack mark.
 struct LiveIcon: View {
     let exerciseID: String?
     let size: CGFloat

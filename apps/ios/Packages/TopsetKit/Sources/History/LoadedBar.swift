@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// A barbell seen from the side, loaded to a weight: 45s in volt, smaller
+/// A barbell seen from the side, loaded to a weight: 45s in blue, smaller
 /// plates in ink, mirrored on both sleeves. One picture of the lifter's
 /// estimated max, read by VoiceOver as the plates a side.
 struct LoadedBar: View {

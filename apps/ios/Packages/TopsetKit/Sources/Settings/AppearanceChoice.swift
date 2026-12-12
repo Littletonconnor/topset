@@ -62,7 +62,7 @@ struct AppearanceChoice: View {
     }
 }
 
-/// A title bar, two cards and the volt action, in whichever scheme the
+/// A title bar, two cards and the blue action, in whichever scheme the
 /// environment sets.
 private struct MiniScreen: View {
     @Environment(\.colorScheme) private var scheme

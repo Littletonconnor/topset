@@ -4,7 +4,7 @@ import SwiftUI
 import Training
 
 /// Type the set you did. Weight, reps and RPE side by side, the field you
-/// tapped ringed in volt; under them, one line of help (plates, last time)
+/// tapped ringed in blue; under them, one line of help (plates, last time)
 /// and chips with real numbers to tap. The keypad's Next moves weight →
 /// reps → RPE; on RPE the digits give way to five big keys. Log says what it
 /// logs. No minus and plus buttons; 240 is three taps.

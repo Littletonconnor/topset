@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The small capsule action inside a card or row: "Review", "Connect",
-/// "Undo". Neutral on the control fill, or tinted volt for the one a card
+/// "Undo". Neutral on the control fill, or tinted blue for the one a card
 /// is about. It draws 36 pt tall and takes taps across the full 44 pt.
 public struct PillButtonStyle: ButtonStyle {
     private let prominent: Bool
@@ -37,7 +37,7 @@ private struct PillLabelStyle: LabelStyle {
 extension ButtonStyle where Self == PillButtonStyle {
     /// A neutral capsule action.
     public static var pill: PillButtonStyle { PillButtonStyle() }
-    /// The capsule action tinted volt.
+    /// The capsule action tinted blue.
     public static var pillProminent: PillButtonStyle { PillButtonStyle(prominent: true) }
 }
 

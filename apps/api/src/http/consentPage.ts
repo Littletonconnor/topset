@@ -20,7 +20,7 @@ const CHOICES = [
 ] as const;
 
 const STYLE = `
-:root{color-scheme:dark light;--bg:#000;--card:#141414;--ink:#fff;--ink2:rgba(235,235,245,.62);--line:rgba(255,255,255,.1);--accent:#C8FF3D;--on:#0A0A0A;--alert:#FF453A}
+:root{color-scheme:dark light;--bg:#000;--card:#141414;--ink:#fff;--ink2:rgba(235,235,245,.62);--line:rgba(255,255,255,.1);--accent:#0071E3;--on:#FFFFFF;--alert:#FF453A}
 @media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--card:#fff;--ink:#000;--ink2:rgba(60,60,67,.78);--line:rgba(0,0,0,.08);--alert:#D70015}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 main{max-width:420px;margin:0 auto;padding:48px 20px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 16px;color:var(--ink2)}

@@ -10,7 +10,7 @@ public struct ExerciseIcon: View {
         case plain
         /// On a rounded surface-2 tile, for lists.
         case tile
-        /// On a volt tile, for the exercise being logged now.
+        /// On a blue tile, for the exercise being logged now.
         case current
     }
 

@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Monday to Sunday as seven discs: volt for a trained day, a ring for today,
+/// Monday to Sunday as seven discs: blue for a trained day, a ring for today,
 /// faint for a day the program rests.
 struct WeekStrip: View {
     let days: [WeekDays.Day]

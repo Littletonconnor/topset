@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// A lift's trend as one volt line with its latest point marked. Decorative:
+/// A lift's trend as one blue line with its latest point marked. Decorative:
 /// the number beside it carries the meaning.
 struct Sparkline: View {
     let values: [Double]

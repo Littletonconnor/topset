@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// One number on the set keypad: a small caps label with the target range
-/// on its right, over the value. Ringed in volt, with a caret, while the
+/// on its right, over the value. Ringed in blue, with a caret, while the
 /// keypad types into it.
 struct EntryField: View {
     let title: LocalizedStringKey

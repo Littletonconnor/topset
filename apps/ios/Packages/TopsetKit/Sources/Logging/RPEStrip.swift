@@ -3,7 +3,7 @@ import SwiftUI
 import Training
 
 /// True RPE for a set just logged with its check, asked in that set's own
-/// row: its RPE cell shows a volt "RPE" tag, and tapping it opens these five
+/// row: its RPE cell shows a blue "RPE" tag, and tapping it opens these five
 /// keys right there, reps left under each. One tap, or ignore it; the tag
 /// goes when the next set is logged. A set logged from the keypad already
 /// had its RPE field, so it is never asked twice.

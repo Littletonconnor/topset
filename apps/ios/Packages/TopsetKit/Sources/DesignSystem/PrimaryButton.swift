@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The one volt action on a screen (Start workout, Log set, Accept): solid
-/// volt, full width and `HitTarget.primary` tall, so it reads at full
-/// strength over anything scrolling behind it. (A volt-tinted glass button
+/// The one blue action on a screen (Start workout, Log set, Accept): solid
+/// blue, full width and `HitTarget.primary` tall, so it reads at full
+/// strength over anything scrolling behind it. (A blue-tinted glass button
 /// washes out over content.) Use it once per screen, in the bottom third.
 public struct PrimaryButton: View {
     private let title: Text
@@ -70,7 +70,7 @@ public struct PrimaryButton: View {
     }
 }
 
-/// Solid volt with a soft shadow that lifts it off content behind it; it
+/// Solid blue with a soft shadow that lifts it off content behind it; it
 /// dims and shrinks a little while pressed, as system buttons do.
 private struct SolidAccentStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -87,7 +87,7 @@ private struct SolidAccentStyle: ButtonStyle {
 }
 
 /// A plain action beside the primary one, such as "Add a note": a solid
-/// control fill, never volt.
+/// control fill, never blue.
 public struct SecondaryButton: View {
     private let title: LocalizedStringKey
     private let systemImage: String?
