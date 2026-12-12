@@ -14,18 +14,49 @@ public enum WorkoutActivity {
     /// What the activity shows for a workout as it stands.
     static func state(of workout: Workout) -> WorkoutActivityAttributes.ContentState {
         let progress = WorkoutProgress(workout)
-        let next = progress.current.map { set in
-            "\(set.exercise?.name ?? "Next set") \(WorkoutProgress.figure(of: set))"
-        }
         return .init(
             name: workout.name,
             setsDone: progress.loggedCount,
             setsTotal: progress.totalCount,
-            next: next,
-            nextExerciseID: progress.current?.exercise?.exerciseID,
+            next: progress.current.map { nextSet($0, in: progress) },
+            finished: finished(before: progress),
             restEndsAt: workout.restEndsAt,
             restSeconds: workout.restTotalSeconds
         )
+    }
+
+    /// The set the Log button writes, read the way the workout page reads it.
+    static func nextSet(_ set: WorkoutSet, in progress: WorkoutProgress) -> WorkoutActivityAttributes.NextSet {
+        let exercise = set.exercise
+        let sets = progress.entry(exercise?.id)?.sets ?? [set]
+        let working = sets.filter { $0.type != .warmup }
+        let timed = exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
+        let number = set.type == .warmup ? nil : (working.firstIndex { $0.id == set.id } ?? 0) + 1
+        return .init(
+            exercise: exercise?.name ?? String(localized: "Next set"),
+            exerciseID: exercise?.exerciseID ?? "",
+            number: number,
+            count: working.count,
+            figure: ExerciseReadout.set(loadLb: set.loadLb, reps: set.reps, timed: timed),
+            target: exercise.flatMap { SetEntrySheet.target($0) },
+            lastTime: exercise?.lastTime
+        )
+    }
+
+    /// "Deadlift done · top set 315 × 5" when the next set opens a new
+    /// exercise right after the last one was finished; nil otherwise.
+    static func finished(before progress: WorkoutProgress) -> String? {
+        guard let current = progress.current,
+            let index = progress.entries.firstIndex(where: { $0.exercise.id == current.exercise?.id }), index > 0,
+            progress.entries[index].loggedCount == 0
+        else { return nil }
+        let done = progress.entries[index - 1]
+        guard done.isDone else { return nil }
+        let working = done.sets.filter { $0.type != .warmup }
+        let top = working.max { ($0.loadLb ?? 0, $0.reps ?? 0) < ($1.loadLb ?? 0, $1.reps ?? 0) }
+        guard let top, top.loadLb != nil else { return String(localized: "\(done.exercise.name) done") }
+        let figure = ExerciseReadout.set(loadLb: top.loadLb, reps: top.reps)
+        return String(localized: "\(done.exercise.name) done · top set \(figure)")
     }
 
     /// Starts the activity for a running workout, or brings it up to date.
@@ -36,7 +67,8 @@ public enum WorkoutActivity {
             end(workoutID: workout.id)
             return
         }
-        let content = ActivityContent(state: state(of: workout), staleDate: nil)
+        let current = state(of: workout)
+        let content = ActivityContent(state: current, staleDate: current.staleDate(at: .now))
         let id = workout.id
         Task { await endActivities { $0 != id } }
         if Activity<WorkoutActivityAttributes>.activities.contains(where: { $0.attributes.workoutID == id }) {

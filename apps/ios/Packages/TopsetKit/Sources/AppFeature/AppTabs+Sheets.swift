@@ -1,3 +1,4 @@
+import Activities
 import History
 import Onboarding
 import Programs
@@ -14,6 +15,7 @@ extension AppTabs {
         case .editProposal(let id): ProposalEditorScreen(proposalID: id)
         case .connectAI: ConnectAIFlow()
         case .importHistory: ImportHistoryFlow()
+        case .importFile(let url): ImportHistoryFlow(file: url)
         case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
@@ -26,6 +28,16 @@ extension AppTabs {
                         }
                     }
             }
+        }
+    }
+
+    /// A `topset://` link, or a file shared to Topset (an export from another
+    /// app), which opens the import.
+    func openURL(_ url: URL) {
+        if url.isFileURL {
+            sheet = .importFile(url)
+        } else if let link = DeepLink(url: url) {
+            open(link)
         }
     }
 
@@ -47,6 +59,8 @@ enum AppSheet: Identifiable, Hashable {
     case exercise(String)
     case connectAI
     case importHistory
+    /// An export shared to Topset from another app.
+    case importFile(URL)
     case changeLog
     case reports
     case report(String)

@@ -10,24 +10,27 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         public var name: String
         public var setsDone: Int
         public var setsTotal: Int
-        /// The next set to log, such as "Bench 185 × 8"; nil when every set is done.
-        public var next: String?
-        /// The next set's exercise, for its drawing.
-        public var nextExerciseID: String?
-        /// When the rest timer reaches zero; nil when no timer runs.
+        /// The next set to log; nil when every set is done.
+        public var next: NextSet?
+        /// "Deadlift done · top set 315 × 5", while the next set opens another
+        /// exercise; nil mid-exercise.
+        public var finished: String?
+        /// When the rest timer reaches zero; nil when no timer runs. It stays
+        /// set after zero until the next set, so the Lock Screen can say how
+        /// long the rest has run over.
         public var restEndsAt: Date?
         /// The length the running rest timer started with.
         public var restSeconds: Int
 
         public init(
-            name: String, setsDone: Int, setsTotal: Int, next: String?, nextExerciseID: String?, restEndsAt: Date?,
+            name: String, setsDone: Int, setsTotal: Int, next: NextSet?, finished: String? = nil, restEndsAt: Date?,
             restSeconds: Int
         ) {
             self.name = name
             self.setsDone = setsDone
             self.setsTotal = setsTotal
             self.next = next
-            self.nextExerciseID = nextExerciseID
+            self.finished = finished
             self.restEndsAt = restEndsAt
             self.restSeconds = restSeconds
         }
@@ -38,11 +41,99 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
             return restEndsAt.addingTimeInterval(-TimeInterval(max(restSeconds, 1)))...restEndsAt
         }
 
+        /// What the activity is showing at `now`. The view asks again when the
+        /// system redraws it at the stale date, which is the end of the rest.
+        public func phase(at now: Date) -> Phase {
+            if isEmpty { return .empty }
+            guard next != nil else { return .allLogged }
+            if let span = rest(at: now) { return .resting(span) }
+            if let restEndsAt, now.timeIntervalSince(restEndsAt) < Self.restOverLimit {
+                return .restOver(since: restEndsAt)
+            }
+            return .ready
+        }
+
+        /// How long "Rest over" stays up, as on the workout screen's dock.
+        public static let restOverLimit: TimeInterval = 300
+
+        /// When the system should redraw the activity on its own: the end of
+        /// the rest, so it turns into "Rest over" without the app running.
+        public func staleDate(at now: Date) -> Date? {
+            rest(at: now)?.upperBound
+        }
+
         /// A workout with no exercises yet, such as a quick start.
         public var isEmpty: Bool { setsTotal == 0 }
 
         /// "4 of 15 sets".
         public var progressText: String { "\(setsDone) of \(setsTotal) sets" }
+
+        /// "Deadlift · 4 of 13 sets": the line above the headline.
+        public var eyebrow: String {
+            if let finished { return finished }
+            guard let next else { return "\(name) · \(progressText)" }
+            return "\(next.exercise) · \(progressText)"
+        }
+
+        /// "Log set 2", or "Log warm-up".
+        public var logTitle: String {
+            guard let number = next?.number else { return "Log warm-up" }
+            return "Log set \(number)"
+        }
+    }
+
+    /// The set the Log button writes, as the workout page shows it.
+    public nonisolated struct NextSet: Codable, Hashable, Sendable {
+        /// "Deadlift".
+        public var exercise: String
+        /// Its catalog id, for the drawing.
+        public var exerciseID: String
+        /// The working set's number from 1; nil for a warm-up.
+        public var number: Int?
+        /// The exercise's working sets.
+        public var count: Int
+        /// "315 × 5", "8 reps" or "45 s".
+        public var figure: String
+        /// "Target 3–5 reps @ 8"; nil with no plan.
+        public var target: String?
+        /// "305 × 5 · 5 · 4"; nil the first time.
+        public var lastTime: String?
+
+        public init(
+            exercise: String, exerciseID: String, number: Int?, count: Int, figure: String, target: String?,
+            lastTime: String?
+        ) {
+            self.exercise = exercise
+            self.exerciseID = exerciseID
+            self.number = number
+            self.count = count
+            self.figure = figure
+            self.target = target
+            self.lastTime = lastTime
+        }
+
+        /// "set 2 of 3", or "warm-up".
+        public var place: String {
+            guard let number else { return "warm-up" }
+            return "set \(number) of \(count)"
+        }
+
+        /// "Deadlift · set 2 of 3".
+        public var title: String { "\(exercise) · \(place)" }
+    }
+
+    /// The five ways the activity looks.
+    public nonisolated enum Phase: Hashable, Sendable {
+        /// No exercises yet: Add an exercise.
+        case empty
+        /// A set to log and no rest running.
+        case ready
+        /// The rest counting down; the span drives the draining bar.
+        case resting(ClosedRange<Date>)
+        /// The rest reached zero at this time and no set has been logged since.
+        case restOver(since: Date)
+        /// Every set logged: Finish in Topset.
+        case allLogged
     }
 
     /// "ses_…": the workout this activity follows.
