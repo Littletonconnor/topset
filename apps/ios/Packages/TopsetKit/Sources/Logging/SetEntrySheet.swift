@@ -26,7 +26,6 @@ struct SetEntrySheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var entry: SetEntry
-    @State private var rpe: Double?
     /// The content's height, so the sheet is exactly as tall as the keypad needs.
     @State private var height: CGFloat = 640
     private let loadsWeight: Bool
@@ -39,9 +38,8 @@ struct SetEntrySheet: View {
         timed = context.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
         _entry = State(
             initialValue: SetEntry(
-                loadLb: context.set.loadLb, reps: context.set.reps, field: loadsWeight ? field : .reps,
-                timed: timed))
-        _rpe = State(initialValue: context.set.rpe)
+                loadLb: context.set.loadLb, reps: context.set.reps, rpe: context.set.rpe,
+                field: Self.opening(field, loadsWeight: loadsWeight, asksRPE: context.asksRPE), timed: timed))
     }
 
     var body: some View {
@@ -114,21 +112,37 @@ struct SetEntrySheet: View {
 
     private var rpeRow: some View {
         HStack(spacing: Space.s1) {
-            Text("RPE").font(.topsetLabel).foregroundStyle(Palette.ink2).frame(width: 34, alignment: .leading)
+            Button {
+                entry.focus(.rpe)
+            } label: {
+                Text("RPE").font(.topsetLabel)
+                    .foregroundStyle(entry.field == .rpe ? Palette.accentText : Palette.ink2)
+                    .frame(width: 34, alignment: .leading)
+                    .frame(minHeight: HitTarget.min)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Type the RPE")
             ForEach(RPE.values, id: \.self) { value in
                 Button {
-                    rpe = rpe == value ? nil : value
+                    entry.pick(rpe: value)
                 } label: {
                     Text(verbatim: decimalText(value))
                         .numberStyle(.sm)
-                        .foregroundStyle(rpe == value ? Palette.onAccent : Palette.ink)
+                        .foregroundStyle(entry.rpe == value ? Palette.onAccent : Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                         .background(
-                            rpe == value ? Palette.accent : Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
+                            entry.rpe == value ? Palette.accent : Palette.fillControl,
+                            in: .rect(cornerRadius: Radius.sm))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
-                .accessibilityAddTraits(rpe == value ? .isSelected : [])
+                .accessibilityAddTraits(entry.rpe == value ? .isSelected : [])
+            }
+        }
+        .padding(Space.s1)
+        .overlay {
+            if entry.field == .rpe {
+                RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.accentText, lineWidth: 1.5)
             }
         }
     }
@@ -151,12 +165,24 @@ struct SetEntrySheet: View {
 
     private func commit() {
         onCommit(
-            loadsWeight ? entry.loadLb : context.set.loadLb, entry.repCount, context.asksRPE ? rpe : context.set.rpe)
+            loadsWeight ? entry.loadLb : context.set.loadLb,
+            entry.repCount,
+            context.asksRPE ? entry.rpe : context.set.rpe)
         dismiss()
     }
 }
 
 extension SetEntrySheet {
+    /// The field the keypad opens on: the one tapped, unless the set has no
+    /// weight (then reps) or takes no RPE, as on a warm-up (then reps).
+    static func opening(_ field: SetEntry.Field, loadsWeight: Bool, asksRPE: Bool) -> SetEntry.Field {
+        switch field {
+        case .weight: loadsWeight ? .weight : .reps
+        case .rpe: asksRPE ? .rpe : .reps
+        case .reps: .reps
+        }
+    }
+
     /// False for sets counted in reps or seconds alone, such as pull-ups or a plank.
     static func loadsWeight(_ set: WorkoutSet) -> Bool {
         guard let exercise = set.exercise.flatMap({ Catalog.exercise($0.exerciseID) }) else { return true }

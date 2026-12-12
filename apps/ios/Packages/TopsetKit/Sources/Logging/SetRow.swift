@@ -38,7 +38,7 @@ struct SetRow: View {
                 cell(set.loadLb.map(poundsText) ?? "–", field: .weight).frame(width: SetTable.load)
                 cell(set.reps.map(String.init) ?? "–", field: .reps).frame(width: SetTable.reps)
             }
-            cell(set.rpe.map(decimalText) ?? "–", field: .reps).frame(width: SetTable.rpe)
+            cell(set.rpe.map(decimalText) ?? "–", field: .rpe).frame(width: SetTable.rpe)
             check
         }
         .padding(.horizontal, Space.s1)

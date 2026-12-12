@@ -79,4 +79,29 @@ struct SetEntryTests {
         #expect(!SetEntry(loadLb: 135, reps: 0).isComplete(needsWeight: true))
         #expect(SetEntry(loadLb: 135, reps: 5).isComplete(needsWeight: true))
     }
+
+    @Test("on RPE the keys type the RPE, and only a whole 6 to 10 counts")
+    func typesRPE() {
+        var entry = SetEntry(loadLb: 235, reps: 6, rpe: 7, field: .rpe)
+        entry.press(.digit(9))
+        #expect(entry.rpe == 9)
+        entry.focus(.rpe)
+        entry.press(.digit(1))
+        #expect(entry.rpe == nil)
+        entry.press(.digit(0))
+        #expect(entry.rpe == 10)
+        entry.press(.digit(1))
+        #expect(entry.rpe == 10)
+        #expect(entry.loadLb == 235)
+        #expect(entry.repCount == 6)
+    }
+
+    @Test("tapping the picked RPE chip clears it")
+    func pickRPE() {
+        var entry = SetEntry(loadLb: 235, reps: 6)
+        entry.pick(rpe: 8)
+        #expect(entry.rpe == 8)
+        entry.pick(rpe: 8)
+        #expect(entry.rpe == nil)
+    }
 }
