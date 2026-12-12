@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the debug app's `PerfProbe` wrote: milliseconds from process start
-/// to each mark, and every frame that came late, stamped with the wall clock
+/// to each mark, every frame that came late and every long turn of the main
+/// thread, stamped with the wall clock
 /// so a test can pick the frames inside its own window.
 struct PerfReport {
     struct LateFrame {
@@ -13,7 +14,14 @@ struct PerfReport {
         let durationMilliseconds: Double
     }
 
+    /// One turn of the main run loop that took 2 ms or more.
+    struct BusyTurn {
+        let at: TimeInterval
+        let milliseconds: Double
+    }
+
     let marks: [String: Double]
+    let busyTurns: [BusyTurn]
     let lateFrames: [LateFrame]
     /// One frame at the simulator's refresh rate.
     let frameMilliseconds: Double
@@ -28,12 +36,20 @@ struct PerfReport {
         lateFrames = rows.compactMap { row in
             row.count == 3 ? LateFrame(at: row[0], hitchMilliseconds: row[1], durationMilliseconds: row[2]) : nil
         }
+        let busy = json["main_thread_busy"] as? [[Double]] ?? []
+        busyTurns = busy.compactMap { $0.count == 2 ? BusyTurn(at: $0[0], milliseconds: $0[1]) : nil }
         frameMilliseconds = json["frame_ms"] as? Double ?? 1000 / 60
     }
 
     /// The late frames shown between two wall-clock times.
     func frames(from start: Date, to end: Date) -> [LateFrame] {
         lateFrames.filter { $0.at >= start.timeIntervalSince1970 && $0.at <= end.timeIntervalSince1970 }
+    }
+
+    /// The longest turn of the main thread that ended between two wall-clock times.
+    func longestTurn(from start: Date, to end: Date) -> Double {
+        busyTurns.filter { $0.at >= start.timeIntervalSince1970 && $0.at <= end.timeIntervalSince1970 }
+            .map(\.milliseconds).max() ?? 0
     }
 }
 

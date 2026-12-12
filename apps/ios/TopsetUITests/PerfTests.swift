@@ -45,27 +45,28 @@ final class PerfTests: XCTestCase {
         expect(resume, within: "resume_workout")
     }
 
-    /// "tap_handler" and "open_screen": switching tabs, each tap's frame may
-    /// be late by no more than the main-thread budget, and no screen drops
-    /// more frames than its budget while it opens.
+    /// "tap_handler" and "open_screen": switching tabs, no turn of the main
+    /// thread (the tap, the view updates and the render commit it causes)
+    /// takes longer than the tap budget, and no screen drops more frames than
+    /// its budget while it opens.
     @MainActor func testTabSwitches() {
         let app = Launch.app(.init(perfFile: file))
         Launch.settle(2)
-        var worstHitch: [Double] = []
+        var worstTurn: [Double] = []
         var worstDropped: [Double] = []
         for _ in 0..<runs {
-            let frames = window {
+            let seen = window {
                 for tab in ["Programs", "History", "You", "Home"] {
                     app.tabBars.buttons[tab].tap()
                     Launch.settle(0.5)
                 }
             }
             let frameTime = report()?.frameMilliseconds ?? 1000 / 60
-            worstHitch.append(frames.map(\.hitchMilliseconds).max() ?? 0)
-            worstDropped.append(frames.map { ($0.hitchMilliseconds / frameTime).rounded(.up) }.max() ?? 0)
+            worstTurn.append(seen.longestTurn)
+            worstDropped.append(seen.frames.map { ($0.hitchMilliseconds / frameTime).rounded(.up) }.max() ?? 0)
         }
         app.terminate()
-        expect(worstHitch, within: "tap_handler")
+        expect(worstTurn, within: "tap_handler")
         expect(worstDropped, within: "open_screen")
     }
 
@@ -80,33 +81,34 @@ final class PerfTests: XCTestCase {
                 // The swipes and the half second the list keeps gliding after
                 // them, as Apple's scroll metric counts scrolling and deceleration.
                 let started = Date()
-                let frames = window {
+                let seen = window {
                     app.swipeUp(velocity: .fast)
                     app.swipeDown(velocity: .fast)
                     Launch.settle(0.5)
                 }
                 let seconds = Date().timeIntervalSince(started)
                 Launch.settle(1)
-                ratios.append(frames.map(\.hitchMilliseconds).reduce(0, +) / seconds)
+                ratios.append(seen.frames.map(\.hitchMilliseconds).reduce(0, +) / seconds)
             }
             app.terminate()
         }
         expect(ratios, within: "scroll_hitches")
     }
 
-    /// "hangs": no frame in the logging flow takes the budget or longer.
+    /// "hangs": no turn of the main thread in the logging flow takes the
+    /// budget or longer.
     /// MetricKit and Sentry watch the same in the field.
     @MainActor func testNoHangsInWorkout() {
         var longest: [Double] = []
         for _ in 0..<runs {
             var app = XCUIApplication()
-            let frames = window {
+            let seen = window {
                 app = Launch.app(.init(screen: "workout", perfFile: file))
                 Launch.settle(2)
                 app.swipeUp()
                 Launch.settle(1)
             }
-            longest.append(frames.map(\.durationMilliseconds).max() ?? 0)
+            longest.append(seen.longestTurn)
             app.terminate()
         }
         expect(longest, within: "hangs", inclusive: false)
@@ -128,14 +130,15 @@ final class PerfTests: XCTestCase {
         return report()?.marks ?? [:]
     }
 
-    /// Runs `body` and returns the late frames shown while it ran, once the
-    /// probe has written them.
-    @MainActor private func window(_ body: () -> Void) -> [PerfReport.LateFrame] {
+    /// Runs `body` and returns the late frames and the longest main-thread
+    /// turn seen while it ran, once the probe has written them.
+    @MainActor private func window(_ body: () -> Void) -> (frames: [PerfReport.LateFrame], longestTurn: Double) {
         let start = Date()
         body()
         let end = Date()
         Launch.settle(0.7)
-        return report()?.frames(from: start, to: end) ?? []
+        guard let report = report() else { return ([], 0) }
+        return (report.frames(from: start, to: end), report.longestTurn(from: start, to: end))
     }
 
     /// Fails when the median of `values` passes the budget named `id`.

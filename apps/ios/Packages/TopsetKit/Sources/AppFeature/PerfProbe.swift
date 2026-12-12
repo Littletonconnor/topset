@@ -4,7 +4,8 @@ import UIKit
 import os
 
 /// What the performance tests read from a debug build: milliseconds from
-/// process start to each critical moment, and every frame that came late. It runs
+/// process start to each critical moment, every frame that came late, and
+/// every long turn of the main thread (`MainThreadWatch`). It runs
 /// only when a UI test names a file in the `TOPSET_PERF_FILE` environment
 /// variable; release builds and normal launches never start it. Each moment
 /// is also a signpost, so Instruments shows the same marks.
@@ -15,6 +16,7 @@ enum PerfProbe {
         private static var file: URL?
         private static var marks: [String: Double] = [:]
         private static let frames = FrameWatch()
+        private static let mainThread = MainThreadWatch()
     #endif
 
     /// Starts watching frames when a test asked for it.
@@ -22,6 +24,7 @@ enum PerfProbe {
         #if DEBUG
             guard let path = ProcessInfo.processInfo.environment["TOPSET_PERF_FILE"] else { return }
             file = URL(filePath: path)
+            mainThread.start()
             frames.start { write() }
         #endif
     }
@@ -45,8 +48,11 @@ enum PerfProbe {
             let marks = marks
             let late = frames.late
             let frame = frames.frameMilliseconds
+            let busy = mainThread.busy
             Task.detached(priority: .utility) {
-                let report: [String: Any] = ["marks": marks, "late_frames": late, "frame_ms": frame]
+                let report: [String: Any] = [
+                    "marks": marks, "late_frames": late, "frame_ms": frame, "main_thread_busy": busy,
+                ]
                 guard let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]) else {
                     return
                 }

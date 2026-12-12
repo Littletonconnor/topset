@@ -7,7 +7,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the latest frame while switching tabs (PerfProbe)",
+      "measuredBy": "the longest main-thread run-loop turn while switching tabs: the tap, its view updates and render commit (PerfProbe)",
       "reason": "One frame at 120 Hz; Apple reports hangs from 50 to 100 ms.",
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
@@ -77,7 +77,7 @@
       "limit": 250,
       "unit": "ms, none at or over",
       "platform": "ios",
-      "measuredBy": "the longest frame opening the workout (PerfProbe); MetricKit and Sentry in the field",
+      "measuredBy": "the longest main-thread run-loop turn opening the workout (PerfProbe); MetricKit and Sentry in the field",
       "reason": "Where Apple's tools start reporting hangs.",
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
