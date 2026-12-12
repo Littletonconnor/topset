@@ -14,7 +14,7 @@ People act on information they asked for and arranged themselves more readily th
 
 ### A fixed Home cannot grow with the lifter
 
-`apps/ios/Packages/TopsetKit/Sources/Home/` holds 20 Swift files that draw one fixed column: the state of today (`HomeToday.swift`, six cases from no program to rest day), the week, last night's sleep and a lift. A first-week lifter and a two-year lifter see the same pieces, so one sees empty charts and the other sees too little. Apple's guidance for widgets is that sparse layouts make a widget look unnecessary and dense ones stop being glanceable [[4]](#sources). The fix is to add a piece only when it has enough data to answer its question, and to let the lifter choose among the pieces that qualify.
+`apps/ios/Packages/TopsetKit/Sources/Home/` holds 19 Swift files that draw one fixed column: the state of today (`HomeToday.swift`, six cases from no program to rest day), the week, last night's sleep and a lift. A first-week lifter and a two-year lifter see the same pieces, so one sees empty charts and the other sees too little. The platform's widget guidelines say that sparse layouts make a widget look unnecessary and dense ones stop being glanceable [[4]](#sources). The fix is to add a piece only when it has enough data to answer its question, and to let the lifter choose among the pieces that qualify.
 
 ### Who controls a widget is unclear once an AI can write to Home
 
@@ -22,7 +22,7 @@ The AI already writes proposals, notes and reports, and each is attributed and r
 
 ### An AI only acts when something wakes it
 
-Topset's AI is the lifter's own Claude, ChatGPT or Gemini, connected over MCP. The protocol lets a server ask the AI for a completion only inside a request the AI made, and a final specification change forbids a server from starting one on its own [[5]](#sources). Topset therefore never starts a check-in: the lifter runs the prompt, or schedules it in their AI's app. Each app's scheduler differs in plans, limits and which connectors a scheduled run can use [[6]](#sources) [[7]](#sources) [[8]](#sources). Daily, weekly and monthly insights need a design that works with that, and that treats silence as a correct outcome when nothing changed.
+Topset's AI is the lifter's own AI chat app, connected over MCP. The protocol lets a server ask the AI for a completion only inside a request the AI made, and a final specification change forbids a server from starting one on its own [[5]](#sources). Topset therefore never starts a check-in: the lifter runs the prompt, or schedules it in their AI's app. Each app's scheduler differs in plans, limits and which connectors a scheduled run can use [[6]](#sources) [[7]](#sources) [[8]](#sources). Daily, weekly and monthly insights need a design that works with that, and that treats silence as a correct outcome when nothing changed.
 
 ### Every number must still be Topset's
 
@@ -162,7 +162,7 @@ A figure reference names a metric Topset already computes (`e1rm`, `hard_sets`, 
 | `update_insight`   | Write | Replaces an insight's words and figures, or the current one in a series                                                                                                                              |
 | `resolve_insight`  | Write | Ends an insight with an outcome of 140 characters or less                                                                                                                                            |
 
-The templates, their fields and limits are a resource, `topset://insight-templates`, and the tool descriptions, because a model reads tool descriptions on every call and a separate listing tool adds a round trip for fixed content. Feedback is part of `get_home_context` rather than its own tool so that one read precedes every write. Writes need a new scope, `home:write` ("Post findings to your Home"), offered on the existing consent screen and off for connections made before it existed. The word "insight" keeps these apart from the lifter's widgets and from the Home Screen widgets of [RFC 0014](0014-health-and-glances.md).
+The templates, their fields and limits are a resource, `topset://insight-templates`, and the tool descriptions, because a model reads tool descriptions on every call and a separate listing tool adds a round trip for fixed content. Feedback is part of `get_home_context` rather than its own tool so that one read precedes every write. Writes need a new scope, `home:write` ("Post findings to your Home"), offered on the existing consent screen; a connection without it can read Home but not post to it. The word "insight" keeps these apart from the lifter's widgets and from the Home Screen widgets of [RFC 0014](0014-health-and-glances.md).
 
 ### 6. Topset decides what is due; the AI's app wakes the AI
 
@@ -175,6 +175,8 @@ A new MCP prompt, `home_check`, carries the instructions for one run. The lifter
 | Claude  | Hourly, daily or weekly; run remotely; paid plans [[6]](#sources) | Yes: scheduled tasks use the lifter's connectors                                                                 |
 | ChatGPT | Up to hourly; 3 to 15 active tasks by plan [[7]](#sources)        | Not documented for custom connectors; the setup sheet marks it unverified and offers the prompt to run in a chat |
 | Gemini  | Up to 10 schedules [[8]](#sources)                                | Only connected Google apps; insights arrive when the lifter chats                                                |
+
+The table names the three AI apps that connect to Topset today, because whether a scheduled run can reach Topset differs by app and decides what each setup sheet offers.
 
 After training is the one cadence a daily run serves late. The workout summary's Ask your AI button runs the same check in the chat at once.
 
@@ -238,9 +240,9 @@ The `Home` target holds the layout, the widget and insight views, edit mode, the
 
 ## Tradeoffs and risks
 
-- **Scheduling depends on the AI's app.** Gemini users and some ChatGPT users get insights only when they chat. The setup sheet says so per app. Revisit with the Topset-run model if fewer than half of connected lifters keep a schedule.
+- **Scheduling depends on the AI's app.** Lifters whose app cannot run a scheduled task with Topset get insights only when they chat. The setup sheet says so per app. Revisit with the Topset-run model if fewer than half of connected lifters keep a schedule.
 - **The number check is strict.** It rejects any quoted load or count that is not in the figures, which may reject a correct sentence that cites a number the AI read elsewhere. The error names the number, so the AI can drop it or add the figure.
-- **The layout engine is real work.** A two-column grid with three sizes, stacks and drag on two iOS versions is the largest piece of SwiftUI in the app. It ships with the gallery and menu paths first and drag second.
+- **The layout engine is real work.** A two-column grid with three sizes, stacks and drag on two iOS versions is the largest piece of SwiftUI in the app. Every edit has a menu path, so the design does not depend on drag working perfectly on iOS 26.
 - **Question answers are personal.** Each Question says which AI will see the answer before it is sent, and answers reach only connections that can read notes.
 - **More tools in every chat.** Four tools grow the tool list each model reads. They are hidden from connections without `home:write`, except `get_home_context`.
 - **Revisit** if lifters dismiss most insights, if three active insights proves too few or too many, or if the Home Screen's own editing model changes.
