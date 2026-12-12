@@ -57,8 +57,10 @@ export function isLive(row: InsightRow, now: Date): boolean {
   );
 }
 
-/** Active rows for the caller's lifter, from every AI, filtered to what still shows. */
-/** Active, unexpired insights, newest first. Pass a transaction to read inside it. */
+/**
+ * The caller's lifter's insights that still show, from every AI, newest first.
+ * Pass a transaction to read inside it.
+ */
 export async function liveInsights(deps: Deps, caller: Caller, db: Reader = deps.db): Promise<InsightRow[]> {
   const rows = await db
     .select()
