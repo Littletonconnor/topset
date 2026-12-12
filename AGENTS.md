@@ -43,7 +43,9 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 
 A change is finished when `pnpm verify` passes from the repo root with no
 errors and no warnings. A Swift change is proven only on a Mac or in macOS
-CI; say so when you could not run it.
+CI; say so when you could not run it. Run one whole `pnpm verify` on the
+exact commit you push, and change nothing after it, not even a repo-wide
+format: CI must never be the first to see a failure.
 
 ## Layout
 

@@ -106,6 +106,7 @@ struct AppTabs: View {
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
         case .report(let id): sheet = .report(id)
+        case .history: selection = .history
         }
     }
 

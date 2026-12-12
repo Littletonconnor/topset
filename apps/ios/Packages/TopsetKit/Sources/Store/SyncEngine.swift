@@ -57,6 +57,7 @@ public actor SyncEngine {
             ("proposals", { try await self.pullProposals(using: api) }),
             ("connections", { try await self.pullConnections(using: api, now: now) }),
             ("reports", { try await self.pullReports(using: api) }),
+            ("home", { try await self.pullHome(using: api, now: now) }),
             ("programs", { try await self.pullLibrary(using: api, now: now) }),
         ]
         for (name, read) in reads {
@@ -113,6 +114,8 @@ public actor SyncEngine {
             guard let message = fetchOne(FeedbackMessage.self, id: entry.recordID), let record = message.record
             else { return }
             try await api.putFeedback(record)
+        case .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression:
+            try await sendHome(entry, using: api)
         }
     }
 

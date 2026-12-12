@@ -31,6 +31,11 @@ public final class OutboxEntry {
         case deleteConnection = "delete_connection"
         /// One message from Settings › Send feedback.
         case putFeedback = "put_feedback"
+        /// Home: the layout and goals sent whole, a tap on an insight, and a dismissal lifted early.
+        case putHomeLayout = "put_home_layout"
+        case putGoal = "put_goal"
+        case postInsightEvent = "post_insight_event"
+        case deleteSuppression = "delete_suppression"
 
         /// Sends go in this order, oldest first within each: an exercise before
         /// the program naming it, and a decision before the program upload that
@@ -39,7 +44,7 @@ public final class OutboxEntry {
         var order: Int {
             switch self {
             case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
-                .putFeedback:
+                .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression:
                 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram, .deleteProgram, .deleteExercise: 2

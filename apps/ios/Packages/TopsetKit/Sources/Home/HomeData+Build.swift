@@ -1,0 +1,110 @@
+import Contracts
+import Foundation
+import Store
+import Training
+
+extension HomeData {
+    /// What the builder reads: the last 12 weeks of workouts, every lift's
+    /// stats, the active program, Health days and the lifter's goals.
+    struct Inputs {
+        var workouts: [Workout]
+        var totalWorkouts: Int
+        var firstWorkoutAt: Date?
+        var stats: [ExerciseStats]
+        var program: Store.Program?
+        var health: [BodyMetric]
+        var goals: [LifterGoal]
+    }
+
+    /// Hard sets a muscle group aims for each week, until the program says otherwise.
+    static let weeklySetTarget = 10.0
+
+    init(_ inputs: Inputs, now: Date) {
+        self.now = now
+        workouts = inputs.totalWorkouts
+        firstWorkoutAt = inputs.firstWorkoutAt
+        liftedOn = Set(inputs.workouts.map(\.localDate))
+        let week = WeekDays(containing: now).interval
+        let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
+        sessionsThisWeek = thisWeek.count
+        if let plan = inputs.program?.current?.plan, let calendar = inputs.program?.calendar {
+            let days = plan.days.compactMap { $0.weekday?.number }
+            plannedWeekdays = Set(days)
+            plannedThisWeek = days.count
+            program = Program(name: plan.name, week: calendar.currentWeek(now: now), weeks: calendar.weeks)
+        }
+        lifts = Self.lifts(inputs.workouts)
+        mainLift = Self.mainLift(inputs.workouts)
+        volume = Self.volume(thisWeek)
+        latestRecord = Self.latestRecord(inputs.stats)
+        recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
+        let days = inputs.health.compactMap { day in
+            day.kind.map { (kind: $0, value: day.value, localDate: day.localDate) }
+        }
+        lastNight = LastNight(days, today: LocalDate.string(for: now))
+        sleepNights = days.count { $0.kind == .sleepMin }
+        weighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12).map(
+            \.value)
+        goals = inputs.goals.filter { $0.status != .removed }.map { goal in
+            let current =
+                goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weighIns.last : nil)
+            let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Bodyweight")
+            return GoalProgress(
+                id: goal.id, title: "\(name) \(Int(goal.loadLb))", currentLb: current, targetLb: goal.loadLb,
+                reached: goal.status == .reached)
+        }
+    }
+
+    /// Each lift's estimated max per session, oldest first.
+    static func lifts(_ workouts: [Workout]) -> [String: Lift] {
+        var sessions: [String: [(id: String, date: Date, sets: [SetInput])]] = [:]
+        var names: [String: String] = [:]
+        for workout in workouts {
+            for exercise in workout.exercises {
+                let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+                guard !sets.isEmpty else { continue }
+                sessions[exercise.exerciseID, default: []].append((workout.id, workout.startedAt, sets))
+                names[exercise.exerciseID] = exercise.name
+            }
+        }
+        return sessions.reduce(into: [String: Lift]()) { result, entry in
+            guard let traits = Catalog.exercise(entry.key)?.traits else { return }
+            let history = ExerciseHistory(entry.value, traits: traits)
+            let points = history.sessions.reversed().compactMap { session in session.e1rmLb.map { (session.date, $0) } }
+            guard let last = points.last, let first = points.first else { return }
+            result[entry.key] = Lift(
+                exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key), e1rmLb: last.1,
+                changeLb: points.count > 1 ? last.1 - first.1 : nil, points: points.map(\.1), asOf: last.0)
+        }
+    }
+
+    /// The lift logged in the most workouts.
+    static func mainLift(_ workouts: [Workout]) -> String? {
+        let counts = workouts.flatMap { Set($0.exercises.map(\.exerciseID)) }.reduce(into: [String: Int]()) {
+            $0[$1, default: 0] += 1
+        }
+        return counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+    }
+
+    /// Hard sets this week per primary muscle group; a secondary muscle counts half.
+    static func volume(_ thisWeek: [Workout]) -> [Volume] {
+        var sets: [String: Double] = [:]
+        for exercise in thisWeek.flatMap(\.exercises) {
+            let done = Double(exercise.sets.count { $0.isLogged && $0.type == .working })
+            guard done > 0, let catalog = Catalog.exercise(exercise.exerciseID) else { continue }
+            for muscle in catalog.primaryMuscles { sets[muscle, default: 0] += done }
+            for muscle in catalog.secondaryMuscles { sets[muscle, default: 0] += done / 2 }
+        }
+        return sets.sorted { $0.value > $1.value }.map {
+            Volume(
+                group: $0.key.replacingOccurrences(of: "_", with: " ").capitalized, sets: $0.value,
+                target: weeklySetTarget)
+        }
+    }
+
+    static func latestRecord(_ stats: [ExerciseStats]) -> Record? {
+        let latest = stats.filter { $0.bestAt != nil }.max { ($0.bestAt ?? .distantPast) < ($1.bestAt ?? .distantPast) }
+        guard let latest, let date = latest.bestAt else { return nil }
+        return Record(name: latest.name, setText: latest.bestSetText ?? "", date: date)
+    }
+}

@@ -53,6 +53,9 @@ public enum SettingsKind: IDKind { public static let prefix = "stg" }
 public enum GymKind: IDKind { public static let prefix = "gym" }
 public enum ConnectionKind: IDKind { public static let prefix = "con" }
 public enum FeedbackKind: IDKind { public static let prefix = "fbk" }
+public enum InsightKind: IDKind { public static let prefix = "ins" }
+public enum LifterGoalKind: IDKind { public static let prefix = "gol" }
+public enum SuppressionKind: IDKind { public static let prefix = "sup" }
 
 public typealias AthleteID = TypedID<AthleteKind>
 public typealias SessionID = TypedID<SessionKind>
@@ -68,3 +71,6 @@ public typealias SettingsID = TypedID<SettingsKind>
 public typealias GymID = TypedID<GymKind>
 public typealias ConnectionID = TypedID<ConnectionKind>
 public typealias FeedbackID = TypedID<FeedbackKind>
+public typealias InsightID = TypedID<InsightKind>
+public typealias LifterGoalID = TypedID<LifterGoalKind>
+public typealias SuppressionID = TypedID<SuppressionKind>

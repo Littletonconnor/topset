@@ -1,0 +1,96 @@
+import Contracts
+import Foundation
+import Store
+import Training
+
+/// Everything Home's widgets draw, worked out once when the log changes and
+/// kept in state, so `body` only reads. Each widget reads its own part and
+/// shows its empty state when that part is missing.
+struct HomeData: Equatable {
+    /// One lift's estimated max over the last 12 weeks, for Strength.
+    struct Lift: Equatable {
+        let exerciseID: String
+        let name: String
+        let e1rmLb: Double
+        /// Change since the first session in the window.
+        let changeLb: Double?
+        /// Oldest first.
+        let points: [Double]
+        /// "Dec 14".
+        let asOf: Date
+    }
+
+    /// The newest record, for Records.
+    struct Record: Equatable {
+        let name: String
+        /// "245 × 5".
+        let setText: String
+        let date: Date
+    }
+
+    /// One muscle group's hard sets this week against its target.
+    struct Volume: Equatable, Identifiable {
+        let group: String
+        let sets: Double
+        let target: Double
+        var id: String { group }
+    }
+
+    struct Program: Equatable {
+        let name: String
+        let week: Int
+        let weeks: Int
+    }
+
+    var now = Date.now
+    /// "2026-12-14" for each day lifted in the last 12 weeks.
+    var liftedOn: Set<String> = []
+    /// Weekdays the program trains, 1 for Monday.
+    var plannedWeekdays: Set<Int> = []
+    var sessionsThisWeek = 0
+    var plannedThisWeek: Int?
+    var workouts = 0
+    var firstWorkoutAt: Date?
+    var lifts: [String: Lift] = [:]
+    /// The lift with the most sessions in the window.
+    var mainLift: String?
+    var latestRecord: Record?
+    var recordsThisMonth = 0
+    var volume: [Volume] = []
+    var program: Program?
+    var lastNight: LastNight?
+    var sleepNights = 0
+    /// Oldest first, the last 12 weigh-ins.
+    var weighIns: [Double] = []
+    var goals: [GoalProgress] = []
+
+    /// What `HomeStarter` needs to choose and grow widgets.
+    var facts: HomeStarter.Facts {
+        var facts = HomeStarter.Facts()
+        facts.workouts = workouts
+        facts.daysTraining = daysTraining
+        facts.hasProgram = program != nil
+        facts.records = latestRecord == nil ? 0 : 1
+        facts.mainLift = mainLift
+        facts.sleepNights = sleepNights
+        facts.weighIns = weighIns.count
+        facts.goals = goals.count
+        return facts
+    }
+
+    /// Days since the first workout in the window.
+    var daysTraining: Int {
+        guard let firstWorkoutAt else { return 0 }
+        return Calendar.current.dateComponents([.day], from: firstWorkoutAt, to: now).day ?? 0
+    }
+}
+
+/// How far a goal is: the lift's current estimated max against the target.
+struct GoalProgress: Equatable, Identifiable {
+    let id: String
+    /// "Deadlift 315", "Bodyweight 185".
+    let title: String
+    let currentLb: Double?
+    let targetLb: Double
+    let reached: Bool
+}
