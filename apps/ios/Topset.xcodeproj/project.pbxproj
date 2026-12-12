@@ -50,6 +50,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A10000000000000000000031 /* Exceptions for "Topset" folder in "Topset" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A10000000000000000000070 /* Topset */;
+		};
 		A10000000000000000000131 /* Exceptions for "TopsetWidgets" folder in "TopsetWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -62,6 +69,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000030 /* Topset */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A10000000000000000000031 /* Exceptions for "Topset" folder in "Topset" target */,
+			);
 			path = Topset;
 			sourceTree = "<group>";
 		};
@@ -380,6 +390,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Topset/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Topset;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads HRV, resting heart rate, sleep and bodyweight to show how recovered you are and to give your AI the full picture of your training.";
@@ -415,6 +426,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Topset/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Topset;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads HRV, resting heart rate, sleep and bodyweight to show how recovered you are and to give your AI the full picture of your training.";

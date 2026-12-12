@@ -5,9 +5,7 @@ import Training
 
 extension HistoryImporter {
     /// Writes one imported workout as a finished workout.
-    func insert(_ imported: HistoryFile.Workout, batch: String, match: inout ExerciseMatch, at date: Date)
-        -> Workout
-    {
+    func insert(_ imported: HistoryFile.Workout, batch: String, plan: inout Plan, at date: Date) -> Workout {
         let zone = TimeZone.current
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
@@ -20,7 +18,7 @@ extension HistoryImporter {
         workout.updatedAt = date
         context.insert(workout)
         for (index, item) in imported.exercises.enumerated() {
-            let exercise = catalogExercise(for: item, match: &match, at: date)
+            let exercise = catalogExercise(for: item, plan: &plan, at: date)
             let entry = WorkoutExercise(
                 exercise: exercise, position: index + 1, plan: Self.plan(of: item), targetLoadLb: nil, lastTime: nil)
             entry.workout = workout
@@ -34,19 +32,15 @@ extension HistoryImporter {
         return workout
     }
 
-    /// The catalog exercise the file means, or a new exercise of the lifter's own.
-    func catalogExercise(for item: HistoryFile.Exercise, match: inout ExerciseMatch, at date: Date)
-        -> CatalogExercise
-    {
-        if let found = resolve(item, using: match) { return found }
-        let made = ExerciseBook(context: context).create(Self.draft(for: item.name), at: date)
-        match = ExerciseMatch(knownExercises)
-        return made
-    }
-
-    func resolve(_ item: HistoryFile.Exercise, using match: ExerciseMatch) -> CatalogExercise? {
-        if let id = item.exerciseID, let known = Catalog.exercise(id) { return known }
-        return match.exercise(named: item.name)
+    /// The exercise the plan chose for a name, or a new exercise of the
+    /// lifter's own, made once per name in an import.
+    func catalogExercise(for item: HistoryFile.Exercise, plan: inout Plan, at date: Date) -> CatalogExercise {
+        if let found = plan.exercise(for: item) { return found }
+        let key = ExerciseMatch.normalized(item.name)
+        if let earlier = plan.made[key] { return earlier }
+        let exercise = ExerciseBook(context: context).create(Self.draft(for: item.name), at: date)
+        plan.made[key] = exercise
+        return exercise
     }
 
     /// What was done, read back as the plan: working sets and their rep range.

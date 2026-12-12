@@ -14,6 +14,7 @@ extension LiveWorkoutScreen {
             isLast: index == count - 1,
             canSkip: entry.loggedCount > 0 && !entry.isDone,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
+            inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             actions: menuActions(item)
         )
         if item.id == open {

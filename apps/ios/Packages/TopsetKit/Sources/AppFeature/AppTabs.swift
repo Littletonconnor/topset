@@ -36,6 +36,8 @@ struct AppTabs: View {
     @State var minimized: Workout?
     @State var sheet: AppSheet?
     @State private var programStart: ProgramStart?
+    /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.
+    @State var connectAfterWorkout = false
 
     var body: some View {
         TabView(selection: $selection) {
@@ -54,8 +56,8 @@ struct AppTabs: View {
         }
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
         .sheet(item: $sheet) { content(for: $0) }
-        .fullScreenCover(item: $workout) { workout in
-            WorkoutFlow(workout: workout, athlete: athlete) { close() }
+        .fullScreenCover(item: $workout, onDismiss: openConnectAfterWorkout) { workout in
+            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks) { close() }
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
         .onAppear {
@@ -82,9 +84,7 @@ struct AppTabs: View {
             // Back in the app: read what the AI sent meanwhile, then keep reading while it's open.
             if scenePhase == .active { await sync.keepFresh() }
         }
-        .onOpenURL { url in
-            if let link = DeepLink(url: url) { open(link) }
-        }
+        .onOpenURL { url in openURL(url) }
         .onChange(of: notifications?.link) {
             guard let link = notifications?.link else { return }
             notifications?.link = nil
@@ -179,6 +179,9 @@ struct AppTabs: View {
         workout = minimized
         minimized = nil
     }
+
+    /// Closes the workout to the bar above the tabs; it keeps running.
+    func minimizeWorkout() { close() }
 
     private func close() {
         minimized = WorkoutLog(context: context).activeWorkout()

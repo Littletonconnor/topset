@@ -14,8 +14,10 @@ extension WorkoutLog {
         let workout = Workout(name: day.name, startedAt: date)
         context.insert(workout)
         let book = ProgramBook(context: context)
-        let plan =
-            book.activeProgram().map { book.thisWeek(day, in: $0, at: date) } ?? SessionPlan(day: day, changes: [])
+        let program = book.activeProgram()
+        workout.programID = program?.id
+        workout.dayKey = program == nil ? nil : day.dayKey
+        let plan = program.map { book.thisWeek(day, in: $0, at: date) } ?? SessionPlan(day: day, changes: [])
         for (index, slot) in plan.slots.enumerated() {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             add(exercise, to: workout, slot: slot, position: index + 1)
@@ -47,6 +49,7 @@ extension WorkoutLog {
         )
         entry.workout = workout
         entry.note = prescription.note
+        entry.slotKey = prescription.slotKey
         context.insert(entry)
         let rows = Prefill.workingSets(sets: plan.sets, reps: reps, loadLb: load, last: stats?.lastSets ?? [])
         for (index, row) in rows.enumerated() {
