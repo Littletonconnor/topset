@@ -47,13 +47,25 @@ struct ReportQueryTests {
             try finished(on: LocalDate.string(for: date, calendar: calendar))
         }
         let now = try #require(ProgramBook.date(from: "2026-12-20", calendar: calendar))
+        let limit = try Self.budget("open_report")
         let runs = 20
         let elapsed = ContinuousClock().measure {
             for _ in 0..<runs {
                 _ = ReportQuery.weeks(in: container.mainContext, from: "2026-12-07", to: "2026-12-13", now: now)
             }
         }
-        // A tap may do at most 8 ms of main-thread work; this keeps a margin.
-        #expect(elapsed / runs < .milliseconds(6))
+        #expect(elapsed / runs < .milliseconds(limit), "open_report took \(elapsed / runs), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/ReportQueryTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
     }
 }

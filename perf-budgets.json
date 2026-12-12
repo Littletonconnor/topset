@@ -42,6 +42,16 @@
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
+      "id": "open_report",
+      "path": "Open a report: its figures read from the logged workouts",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the mean of twenty reads of one week's figures with three years of workouts in the store",
+      "reason": "It runs on the tap that opens the report, so it shares the tap's one-frame budget.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ReportQueryTests.swift"
+    },
+    {
       "id": "resume_workout",
       "path": "Resume a workout, back to the current set",
       "limit": 150,
