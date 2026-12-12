@@ -71,24 +71,6 @@ struct ImportHistoryScreen: View {
         let when =
             calendar.isDate(batch.importedAt, inSameDayAs: now)
             ? String(localized: "Today") : batch.importedAt.formatted(.dateTime.day().month(.abbreviated))
-        return "\(when) · \(span(first: batch.firstDate, last: batch.lastDate))"
-    }
-
-    /// "2024-01-08" and "2026-12-11" as "Jan 2024 to Dec 2026"; one month reads once.
-    static func span(first: String, last: String) -> String {
-        let from = monthYear(first)
-        let to = monthYear(last)
-        return from == to ? from : String(localized: "\(from) to \(to)")
-    }
-
-    private static func monthYear(_ day: String) -> String {
-        let parser = DateFormatter()
-        parser.locale = Locale(identifier: "en_US_POSIX")
-        parser.timeZone = TimeZone(identifier: "UTC")
-        parser.dateFormat = "yyyy-MM-dd"
-        guard let date = parser.date(from: day) else { return day }
-        var style = Date.FormatStyle.dateTime.month(.abbreviated).year()
-        style.timeZone = TimeZone(identifier: "UTC") ?? .current
-        return date.formatted(style)
+        return "\(when) · \(HistoryFile.monthSpan(first: batch.firstDate, last: batch.lastDate))"
     }
 }
