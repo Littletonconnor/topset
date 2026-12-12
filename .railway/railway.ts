@@ -11,7 +11,26 @@ export default defineRailway((_ctx, project) => {
       // Railpack reads Node from .nvmrc and pnpm from packageManager, then installs with the lockfile.
       // TypeScript runs as is, so installing is the whole build.
       builder: "RAILPACK",
-      watchPatterns: ["apps/api/**", "packages/**", "package.json", "pnpm-lock.yaml", ".nvmrc", ".railway/**"],
+      // A merge deploys only when it changes what the server runs: the API, the packages it imports
+      // (pnpm check:repo keeps this list in step with apps/api/package.json), and the install inputs.
+      // Tests, fixtures and docs never deploy; later "!" patterns win over earlier ones.
+      watchPatterns: [
+        "/apps/api/**",
+        "/packages/catalog/**",
+        "/packages/report-app/**",
+        "/packages/schema/**",
+        "/packages/training/**",
+        "/package.json",
+        "/pnpm-lock.yaml",
+        "/pnpm-workspace.yaml",
+        "/.nvmrc",
+        "/.railway/**",
+        "!**/test/**",
+        "!**/fixtures/**",
+        "!**/screenshots/**",
+        "!**/*.test.ts",
+        "!**/*.md",
+      ],
     },
     preDeploy: "node apps/api/scripts/migrate.ts",
     start: "node apps/api/src/main.ts",
