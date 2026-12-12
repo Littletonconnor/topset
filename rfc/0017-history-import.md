@@ -58,7 +58,7 @@ The Import screen lists the export path for each app in that app's words, so the
 
 `HistoryFile` gains a format registry: each source is a value with a header fingerprint, a column map and its own rules, in its own file. Detection reads the header, normalized, and picks the source whose required columns are all present, most specific first.
 
-- **MacroFactor.** Repair double-encoded text when the byte-order mark appears as `ï»¿`, and only then. A workout is a run of rows sharing date, duration and workout name. The load is `Weight` plus `Exercise Base Weight`. RPE is `10 − RIR`, kept as a whole number from 6 to 10. The start time is unknown, so the workout is placed at noon local time and marked as having no time. The title is the day name in brackets, `Push/Pull/Legs (Push)` becoming `Push`.
+- **MacroFactor.** Repair double-encoded text when the byte-order mark appears as `ï»¿`, and only then. A workout is a run of rows sharing date, duration and workout name. The load is `Weight` plus `Exercise Base Weight`. RPE is `10 − RIR`, rounded to a whole number; an RIR of 4 or more maps to RPE 6, Topset's floor, which already means four or more reps left. Loads of exercises done with two dumbbells are halved, because the export records both dumbbells together [[10]](#sources) and Topset logs one dumbbell's weight. The start time is unknown, so the workout is placed at noon local time and marked as having no time. The title is the day name in brackets, `Push/Pull/Legs (Push)` becoming `Push`.
 - **Fitbod.** Kilograms always; `isWarmup` marks warm-ups; dates carry their own offset.
 - **Strong, Hevy, Topset.** As today.
 - **Any CSV.** As today, by column synonyms.
@@ -67,17 +67,21 @@ Every source maps its set types the same way: warm-up sets stay warm-ups; failur
 
 ### 3. Units
 
-Topset stores pounds. A header that names its unit wins. Otherwise the reader scores the loads: the share that are 2.5 kg steps with no whole-pound meaning (a fractional part of .5 or .25 on loads above 10) against the share that are common pound plate totals (45, 95, 135, 185, 225, 275, 315, 405). A clear lead sets the unit and the review shows it as a filled choice the lifter can change; no lead asks, as today. Kilograms convert at 2.2046226218 and round to 0.1 lb.
+Topset stores pounds. A header that names its unit wins. Otherwise the reader looks only for loads that are evidence of kilograms, because round pound loads are also common kilogram loads and the reverse: 45, 135 and 225 are ordinary in both, and 2.5 lb plates make 102.5 lb as easy as 102.5 kg. Loads that are multiples of 2.5 therefore count for neither side. Two kinds of load count for kilograms: a fractional part of .25 or .75, which needs 1.25 kg plates, and a whole number below 60 that is even but not a multiple of 5 (12, 14, 16, 18, 22, 24, 26, 28), which matches the 2 kg steps of metric dumbbells and not the 5 lb steps of imperial ones.
+
+A file with at least 30 weighted sets in which at least 10 percent of loads are kilogram evidence is read as kilograms, and the review shows the unit as a filled choice the lifter can change. When the lifter already has workouts in Topset, the reader also compares the file's best sets on lifts both share with the phone's: a median ratio between 0.85 and 1.15 reads as pounds, between 0.40 and 0.50 as kilograms. Any other file asks, with no unit preselected, because a wrong default multiplies or divides every load by 2.2. Kilograms convert at 2.2046226218 and round to 0.1 lb.
 
 ### 4. Exercise matching in three bands
 
 Each imported name is scored against the catalog and the lifter's own exercises, and lands in one of three bands [[7]](#sources):
 
 - **Sure.** An exact name or alias, a name from the source's mapping table, or a name the lifter already resolved for that source. Matched with no review.
-- **Possible.** The best candidate scores above the lower threshold but not the upper, or two candidates score within a small margin of each other. Listed on the review step with the best candidate filled in, so one tap confirms.
+- **Possible.** The best candidate scores above the lower threshold but not the upper, or the top two candidates score within 0.05 of each other. Listed on the review step with the best candidate filled in, so one tap confirms.
 - **None.** Nothing scores above the lower threshold. Becomes the lifter's own exercise, as today, and is listed so the lifter can point it at a catalog exercise instead.
 
 The score works on words, not characters: names are lowercased, punctuation removed, abbreviations expanded (`db` dumbbell, `bb` barbell, `ohp` overhead press, `rdl` Romanian deadlift), and equipment in brackets read as equipment. Each name's words are compared with each candidate's using a character-level similarity inside a word-level weighting that counts rare words more than common ones [[8]](#sources). An equipment mismatch, such as barbell against dumbbell, caps the score below Sure.
+
+Scores run from 0 to 1. The starting cut-offs are 0.92 for Sure and 0.60 for Possible; the inner character-level match counts two words as the same above 0.90, the value the comparative study used [[8]](#sources). The rule and its three bands are fixed; only these numbers are tuned, against each source's mapping-table fixtures, so that every fixture name lands Sure and no wrong pair scores above 0.60.
 
 Each source has a mapping table in `packages/catalog`, the same way the catalog's aliases are kept, covering that app's most-logged exercise names. The lifter's own answers are saved per source and name, so a second file from the same app never asks again.
 
@@ -91,7 +95,7 @@ Before anything is written, the review shows what the import brings: the source,
 
 ### 7. Writing and undo
 
-The import is written by a background model actor, a SwiftData context that runs off the main thread (comparable to a web worker with its own database connection), as one `ImportBatch`. Every workout is a finished session with source `import`, so it syncs, counts toward progress, appears in History, and reads to the AI as imported history. Undo in Settings › Import history removes the batch's workouts, here and on the server, and the exercises the batch created that nothing else uses. Saved name answers stay, because they remain correct.
+The import is written by a background model actor, a SwiftData context that runs off the main thread (comparable to a web worker with its own database connection), as one `ImportBatch`. Every workout is a finished session with source `import`, so it syncs, counts toward progress, appears in History, and reads to the AI as imported history. Undo in Settings › Import history removes the batch's workouts and the exercises the batch created that nothing else uses. The batch itself lives only on the phone; each of its workouts carries the batch id there, and undo queues one session delete per workout in the outbox, the same delete the app already sends when a lifter deletes a workout. The server, and so the AI, loses them on the next sync. No schema or route change is needed. Saved name answers stay, because they remain correct.
 
 ### Out of scope
 
@@ -142,7 +146,8 @@ Sources 10 and 11 are read from code and notes, not from the apps' own documenta
 ## Tradeoffs and risks
 
 - **Undocumented formats change.** MacroFactor and Fitbod do not publish their layouts. Detection fails closed: an unrecognised header falls back to the generic reader or the "isn't one of those" message, never to a wrong reading. Fixture tests pin each layout, and a changed layout reported by a lifter is a fixture and a column map.
-- **Dumbbell loads.** Topset logs one dumbbell's weight. If MacroFactor exports the total of both, its two-dumbbell loads are halved on import. This rests on one source and is checked against a real export before the reader ships.
+- **Dumbbell loads.** Halving MacroFactor's two-dumbbell loads rests on one source [[10]](#sources). A fixture from a real export pins it; if a real export shows one dumbbell's weight, the halving is removed.
+- **Undo after reinstalling.** The batch record is phone-only, so after a reinstall imported workouts can be deleted one by one but not as a batch.
 - **Unit inference can be wrong** on a short file of round numbers. The inferred unit is shown and changeable before import, and the import can be undone.
-- **Thresholds need tuning.** The Sure and Possible cut-offs are set from the mapping-table fixtures and revisited if lifters often change a Sure match.
+- **Thresholds need tuning.** The starting cut-offs are revisited if lifters often change a Possible guess or report a wrong Sure match.
 - **Large imports and sync.** Each imported workout syncs as a session through the outbox. If a large import takes more than a minute to reach the server, a bulk route is the next step.
