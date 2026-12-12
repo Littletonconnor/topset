@@ -1,40 +1,33 @@
 name: TestFlight
 
-# Uploads a pull request's iPhone build to TestFlight once both CI and the
-# Claude review have passed on its latest commit, and uploads main after CI
-# passes on each push to it, so a pull request merged before its own build
-# still reaches TestFlight. When Apple has processed the
-# build, it sets the build's TestFlight "What to Test" note to the pull
-# request's title and comments on the pull request with the build number.
-# Each of CI and the review triggers this workflow when it finishes; whichever
-# finishes second finds both green and builds.
+# Uploads an iPhone build to TestFlight only when asked, so no macOS runner is
+# spent on builds nobody installs and the iOS check never waits behind one:
+#
+# - Add the `testflight` label to a pull request to upload its latest commit.
+#   When Apple has processed the build, its TestFlight "What to Test" note
+#   names the pull request, the pull request gets a comment with the build
+#   number, and the label comes off, so adding it again uploads again.
+# - Actions › TestFlight › Run workflow uploads any branch, main included,
+#   with no pull request comment.
+# - Pushing a tag such as v0.2.0 uploads that commit as version 0.2.0, once
+#   CI has passed on it. Any other tag fails the gate.
 #
 # Only pull requests from branches in this repository build: a fork's code
-# would run with the App Store Connect key. Draft pull requests never build,
-# because the Claude review skips drafts. Pull requests that touch neither
-# apps/ios nor packages/ skip the macOS job, to save macOS minutes.
+# would run with the App Store Connect key.
 #
 # Secrets (Settings › Secrets and variables › Actions): APPLE_TEAM_ID,
 # ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY, and SENTRY_AUTH_TOKEN for
 # readable crash reports. See apps/ios/scripts/testflight.sh.
-#
-# Pushing a tag such as v0.2.0 uploads that commit as version 0.2.0, once
-# CI has passed on it. Any other tag fails the gate.
-#
-# workflow_run only fires for workflows on the default branch, so this file
-# takes effect for pull requests opened or updated after it merges.
 
 on:
-  workflow_run:
-    workflows: [CI, Claude Code Review]
-    types: [completed]
-  # Run by hand to upload any branch, with no pull request comment.
+  pull_request:
+    types: [labeled]
   workflow_dispatch:
   push:
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
 
 concurrency:
-  group: testflight-${{ github.event.workflow_run.head_sha || github.sha }}
+  group: testflight-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 permissions:
@@ -45,15 +38,9 @@ permissions:
 jobs:
   gate:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'push' ||
-      (github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository) ||
-      (github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.name == 'CI' &&
-       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
-       github.event.workflow_run.conclusion == 'success')
+      github.event_name != 'pull_request' ||
+      (github.event.label.name == 'testflight' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -66,19 +53,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
-          RUN_EVENT: ${{ github.event.workflow_run.event }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT" == "workflow_dispatch" ]]; then
-            echo "go=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
 
           # A release tag: only a plain version (v1.2.3), on a commit CI passed on.
           if [[ "$EVENT" == "push" ]]; then
@@ -92,76 +73,6 @@ jobs:
               echo "::error::CI has not passed on $SHA; push the tag on a commit whose CI is green."
               exit 1
             fi
-            echo "go=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # A push to main: upload when main changed the app or a shared
-          # package since the last commit CI passed on, unless an earlier
-          # attempt of this CI run already passed and uploaded the same commit.
-          if [[ "$RUN_EVENT" == "push" ]]; then
-            if (( RUN_ATTEMPT > 1 )); then
-              earlier=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$((RUN_ATTEMPT - 1))" --jq .conclusion)
-              if [[ "$earlier" == "success" ]]; then
-                echo "An earlier attempt already passed and uploaded $SHA."
-                echo "go=false" >> "$GITHUB_OUTPUT"
-                exit 0
-              fi
-            fi
-            # Compare with the last main commit CI passed on, not just the
-            # parent: CI cancels a push run when a newer push arrives, so an
-            # app change in a cancelled push must still count here.
-            base=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=20" \
-              --jq '[.workflow_runs[] | select(.head_sha != env.SHA)][0].head_sha // empty')
-            if [[ -z "$base" ]]; then
-              base=$(gh api "repos/$REPO/commits/$SHA" --jq '.parents[0].sha')
-            fi
-            files=$(gh api "repos/$REPO/compare/$base...$SHA?per_page=300" --jq '.files[].filename')
-            if ! grep -qE '^(apps/ios/|packages/|\.github/workflows/testflight\.yml$)' <<<"$files"; then
-              echo "No iOS or shared package changes on main; skipping."
-              echo "go=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "go=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ -z "$PR" ]]; then
-            PR=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.state == "open")][0].number // empty')
-          fi
-          if [[ -z "$PR" ]]; then
-            echo "No open pull request for $SHA; nothing to do."
-            echo "go=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "pr=$PR" >> "$GITHUB_OUTPUT"
-
-          # The newest run of each workflow on this commit must have passed.
-          runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=100")
-          for workflow in "CI" "Claude Code Review"; do
-            conclusion=$(jq -r --arg w "$workflow" \
-              '[.workflow_runs[] | select(.name == $w)] | sort_by(.run_number) | last | .conclusion // "missing"' <<<"$runs")
-            echo "$workflow: $conclusion"
-            if [[ "$conclusion" != "success" ]]; then
-              echo "go=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
-
-          # Skip pull requests that cannot change the app.
-          files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
-          if ! grep -qE '^(apps/ios/|packages/|\.github/workflows/testflight\.yml$)' <<<"$files"; then
-            echo "No iOS or shared package changes; skipping."
-            echo "go=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # The other workflow may already have triggered an upload of this commit.
-          marker="<!-- testflight:$SHA -->"
-          if gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[].body' | grep -qF "$marker"; then
-            echo "Already uploaded $SHA."
-            echo "go=false" >> "$GITHUB_OUTPUT"
-            exit 0
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
 
@@ -240,7 +151,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ needs.gate.outputs.pr }}
           SHA: ${{ needs.gate.outputs.sha }}
-          REF: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+          REF: ${{ github.head_ref || github.ref_name }}
           REF_TYPE: ${{ github.event_name == 'push' && github.ref_type || 'branch' }}
           VERSION: ${{ needs.upload.outputs.version }}
           BUILD: ${{ needs.upload.outputs.build }}
@@ -291,3 +202,20 @@ jobs:
         run: |
           gh api "repos/$REPO/issues/$PR/comments" \
             -f body="**Build $BUILD uploaded but did not become ready in TestFlight** for ${SHA:0:7}. [See the run]($RUN_URL)."
+
+  # Takes the `testflight` label off once the upload has finished or failed,
+  # so adding it again uploads the pull request's newest commit.
+  unlabel:
+    needs: [gate, upload, ready]
+    if: always() && needs.gate.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.gate.outputs.pr }}
+        run: gh api -X DELETE "repos/$REPO/issues/$PR/labels/testflight" >/dev/null || true

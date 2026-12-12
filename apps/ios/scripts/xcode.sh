@@ -85,17 +85,16 @@ build_destination="generic/platform=iOS Simulator"
 # One set of settings for the tests and the app build. Xcode builds remote
 # packages with warnings suppressed, a flag the Swift driver refuses next to
 # warnings-as-errors; turning suppression off lets both apply, so Apple's
-# runtime packages must build warning-free too. Compilation caching keeps
-# every compiler output in DerivedData/CompilationCache.noindex keyed by its
-# inputs, so CI can restore that folder and skip unchanged files even after a
-# fresh checkout. The index store only serves Xcode's editor, so
+# runtime packages must build warning-free too. Compilation caching stays
+# off: writing every compiler output to its store costs time, and CI saw no
+# faster compiles from restoring it. The index store only serves Xcode's editor, so
 # command-line builds skip it. Each build ends with Xcode's timing summary:
 # the time spent in each kind of build step, so CI logs show where it goes.
 settings=(
   ARCHS=arm64
   CODE_SIGNING_ALLOWED=NO
   SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
-  COMPILATION_CACHE_ENABLE_CACHING=YES
+  COMPILATION_CACHE_ENABLE_CACHING=NO
   COMPILER_INDEX_STORE_ENABLE=NO
 )
 

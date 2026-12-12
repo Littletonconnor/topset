@@ -172,7 +172,7 @@ on 11 and 12 Dec: the iOS check took 11 to 15 minutes (tests 5 to 8.5, of
 which the tests themselves ran in about a second; app build 1.5 to 2;
 screenshots 3 to 4, almost all of it a second cold simulator boot). Linux CI
 took 2 to 3.5 minutes and the Claude review about 1. The TestFlight archive
-takes 6 minutes after CI and the review pass, then Apple's processing 2 to 3
+takes 6 minutes when one is asked for, then Apple's processing 2 to 3
 more, which no setting changes and which blocks nothing. After the first
 pass (under Done) the iOS check takes about 10.5 to 11 minutes. **Done when an iOS
 pull request's checks finish in under 5 minutes from a cold cache and under 3
@@ -183,8 +183,6 @@ when only a feature target changed, and Linux CI in under 2.**
 - [x] 🤖 Tried the tests and the app build as two jobs side by side:
       compiling the tests took over 13 minutes beside the app build against
       4.6 alone, twice in a row, so they share one job again.
-- [x] 🤖 Screenshots only on request: the `screenshots` label adds them to
-      the job, so they never hold up the check (Connor, 12 Dec).
 - [x] 🤖 Record the timing of the check with both of the above. Main on
       12 Dec: 9m19s (run 48945015073), 11m33s (48937406717) and 13m34s
       (48948579175). Tests compiled in 4 to 8 minutes of that, the app
@@ -194,12 +192,19 @@ when only a feature target changed, and Linux CI in under 2.**
       the TopsetKit test targets in the app's scheme compiled everything in
       3m33s but left `test-without-building` with "no test bundles
       available", so the scheme's references need Xcode's own format.
-- [ ] 🤖 Prove the compilation cache pays for itself. It has grown to 260 to
-      340 MB and restores in 8 seconds to 2.5 minutes; the package cache
-      beside it is 933 MB. Every main run on 12 Dec followed a Swift change,
-      so none shows a warm hit yet. Measure two runs in a row on main with no
-      Swift change, using the timing summary below; drop the cache if it
-      doesn't save more than it costs.
+- [x] 🤖 Dropped the compilation cache. Over 38 runs on 12 Dec, unpacking
+      its 300 to 400 MB took 4 seconds to 3 minutes, runs that restored it
+      compiled the tests no faster (3.5 to 6 minutes either way), and each
+      run's new copy pushed the 933 MB package cache out of the
+      repository's 10 GB, which costs about 3 minutes of package resolution.
+- [x] 🤖 TestFlight uploads only on request: the `testflight` label on a
+      pull request, Run workflow on any branch, or a release tag (Connor,
+      12 Dec). Uploads after every pull request and main merge held up to
+      four macOS runners at once, and the iOS check ran 15 to 24 minutes
+      beside them against 7 to 11 alone.
+- [x] 🤖 No screenshots in pull request runs (Connor, 12 Dec): labelled runs
+      took 19 to 24 minutes. Running the iOS workflow by hand takes them,
+      and the Sweep screenshots every screen nightly.
 - [x] 🤖 Print `-showBuildTimingSummary` after the tests' and the app's
       builds in CI.
 - [x] 🤖 Name the slowest function bodies: `scripts/xcode.sh slowest [ms]`
@@ -213,8 +218,6 @@ when only a feature target changed, and Linux CI in under 2.**
       Xcode version or this workflow run every test; main always does.
 - [ ] 🤖 Check the first Swift-only pull request after it: its log says
       "testing only …", and `build-for-testing` built only those targets.
-- [ ] 🤖 Give the TestFlight archive the compilation cache too, under its own
-      Release key, once the item above shows the cache pays.
 - [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
       cores, $0.102 a minute; standard macOS runners are free on a public
       repository). An agent measures one run on a branch first, so the
@@ -392,9 +395,9 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
       group.
 - [x] 🙋 Create an Admin team API key and add the `APPLE_TEAM_ID`,
       `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` repo secrets.
-- [x] 🤖 Pull requests upload to TestFlight once CI and the Claude review pass,
-      and comment the build number (`.github/workflows/testflight.yml`). First
-      upload 11 Dec.
+- [x] 🤖 Pull requests with the `testflight` label upload to TestFlight and
+      comment the build number (`.github/workflows/testflight.yml`). First
+      upload 11 Dec; automatic uploads after CI ended 12 Dec.
 
 ### Health and widget capabilities
 
