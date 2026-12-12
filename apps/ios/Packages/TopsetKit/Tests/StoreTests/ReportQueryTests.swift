@@ -48,13 +48,14 @@ struct ReportQueryTests {
         }
         let now = try #require(ProgramBook.date(from: "2026-12-20", calendar: calendar))
         let limit = try Self.budget("open_report")
-        let runs = 20
-        let elapsed = ContinuousClock().measure {
-            for _ in 0..<runs {
+        let clock = ContinuousClock()
+        let times = (0..<20).map { _ in
+            clock.measure {
                 _ = ReportQuery.weeks(in: container.mainContext, from: "2026-12-07", to: "2026-12-13", now: now)
             }
         }
-        #expect(elapsed / runs < .milliseconds(limit), "open_report took \(elapsed / runs), budget \(limit) ms")
+        let slowest = try #require(times.max())
+        #expect(slowest < .milliseconds(limit), "open_report took \(slowest), budget \(limit) ms")
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
