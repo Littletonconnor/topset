@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import Training
 
 /// Everything Home works out from the program and this week's workouts,
 /// made once when they change and kept in state, so `body` only reads.

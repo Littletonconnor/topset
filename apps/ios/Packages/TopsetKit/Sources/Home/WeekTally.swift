@@ -1,5 +1,6 @@
 import Contracts
 import Store
+import Training
 
 /// This week in two numbers, from logged sets alone: workouts done against
 /// the program's days, and working sets done against its sets. Works with no

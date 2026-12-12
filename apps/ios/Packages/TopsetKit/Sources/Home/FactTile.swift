@@ -1,4 +1,5 @@
 import DesignSystem
+import Foundation
 import SwiftUI
 
 /// One fact on Home: what it is, a big rounded number with its unit, and

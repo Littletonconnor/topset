@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 /// A form row with a typed number on the right: "Heaviest   100 lb",
