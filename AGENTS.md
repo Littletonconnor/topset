@@ -30,8 +30,8 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   next. `pnpm promote <path> <Target>` moves a Swift file and its test to the
   target a second user needs it in.
 - `pnpm check:repo`: file placement, layer imports, disable comments, pinned
-  versions, shared fixtures, perf budgets, the lint-override ratchet and
-  these instruction files. `pnpm check:agents` runs only the last.
+  versions, shared fixtures, perf budgets, Railway's watch paths, the
+  lint-override ratchet and these instruction files. `pnpm check:agents` runs only the last.
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
   print a skip line. `pnpm ios:run --seed week3` opens the app in the
   Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.

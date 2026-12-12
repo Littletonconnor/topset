@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import lintConfig from "../oxlint.config.ts";
 import { checkAgents } from "./src/agents.ts";
 import { commandChecker } from "./src/commands.ts";
+import { checkDeployWatch } from "./src/deployWatch.ts";
 import { checkDisableComments } from "./src/disableComments.ts";
 import {
   PACKAGE_SWIFT,
@@ -69,6 +70,7 @@ process.exitCode = report("check:repo", [
   ...checkSharedFixtures(repo.files, repo.read),
   ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),
+  ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkBudgetsTighten(mainBudgets, budgets, parseRetired(repo.read(BUDGETS_FILE))),
   ...checkAgents({ ...repo, knownCommand: commandChecker(root) }),
