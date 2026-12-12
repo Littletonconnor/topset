@@ -8,7 +8,7 @@ import SwiftUI
 /// exercises with what each asks for, so the plan is readable before Start.
 struct UpNextCard: View {
     /// "Week 1 of 8 · Wednesday" or "Starts Monday 14 December".
-    let eyebrow: String
+    let eyebrow: Text
     let day: ProgramDay
     /// The last row: "1 more exercise", or the program's name.
     let footer: String?
@@ -19,7 +19,7 @@ struct UpNextCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     HStack {
-                        Text(verbatim: eyebrow)
+                        eyebrow
                         Spacer(minLength: Space.s2)
                         Text(verbatim: "≈ \(PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) })) min")
                             .monospacedDigit()

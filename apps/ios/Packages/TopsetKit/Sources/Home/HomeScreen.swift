@@ -100,7 +100,7 @@ public struct HomeScreen: View {
             }
             if let lastNight { LastNightSection(lastNight: lastNight) }
             if let tally = snapshot.tally {
-                ThisWeekSection(tally: tally, range: weekRange)
+                ThisWeekSection(tally: tally, range: snapshot.weekRange)
             }
             if lastNight == nil, offersHealth, !dismissedHealth {
                 HealthOfferRow {
@@ -138,12 +138,6 @@ public struct HomeScreen: View {
     }
 
     /// "14 – 20 Dec".
-    private var weekRange: String {
-        let interval = WeekDays(containing: now).interval
-        let end = interval.end.addingTimeInterval(-1)
-        return "\(interval.start.formatted(.dateTime.day())) – \(end.formatted(.dateTime.day().month(.abbreviated)))"
-    }
-
     /// Start today's day; on any other day an empty workout, in grey, for
     /// days you train anyway. No button while a workout is open or once today is done.
     @ViewBuilder

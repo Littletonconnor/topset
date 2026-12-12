@@ -19,14 +19,14 @@ extension HomeScreen {
         case .startsLater(let day, let date):
             HomeSection("Up next") {
                 UpNextCard(
-                    eyebrow: "Starts \(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))",
+                    eyebrow: Text("Starts \(date, format: .dateTime.weekday(.wide).day().month(.wide))"),
                     day: day, footer: UpNextCard.more(day)
                 ) { onRoute(.programs) }
             }
         case .today(let day, let week):
             HomeSection("Up next") {
                 UpNextCard(
-                    eyebrow: "Week \(week) · \(now.formatted(.dateTime.weekday(.wide)))",
+                    eyebrow: Text(verbatim: "Week \(week) · \(snapshot.weekday)"),
                     day: day, footer: UpNextCard.more(day)
                 ) { onRoute(.programs) }
             }
