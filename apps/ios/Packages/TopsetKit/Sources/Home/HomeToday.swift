@@ -40,7 +40,7 @@ enum HomeToday: Equatable {
         let weekday = calendar.weekday(of: now)
         let next = next(after: now, days: days, calendar: calendar)
         guard let todays = days.first(where: { $0.weekday == weekday }) else { return .rest(next: next) }
-        if let name = doneToday.first { return .done(name: name, next: next) }
+        if doneToday.contains(todays.name) { return .done(name: todays.name, next: next) }
         return .today(day: todays, week: calendar.currentWeek(now: now))
     }
 

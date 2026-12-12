@@ -58,6 +58,16 @@ struct HomeTodayTests {
         #expect(next?.day.name == "Upper")
     }
 
+    @Test("another workout logged today leaves the planned day to start")
+    func otherWorkout() {
+        let today = HomeToday.resolve(program: plan, calendar: calendar, doneToday: ["Workout"], now: date(16))
+        guard case .today(let day, _) = today else {
+            Issue.record("got \(today)")
+            return
+        }
+        #expect(day.name == "Deadlift")
+    }
+
     @Test("a day off is a rest day with the next session")
     func rest() {
         let today = HomeToday.resolve(program: plan, calendar: calendar, doneToday: [], now: date(17))
