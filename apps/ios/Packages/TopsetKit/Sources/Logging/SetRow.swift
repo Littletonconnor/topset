@@ -15,18 +15,18 @@ struct SetRow: View {
     let label: String
     let state: Phase
     let onCheck: () -> Void
-    let onEdit: () -> Void
+    /// Opens the keypad on the weight or the reps, whichever was tapped.
+    let onEdit: (SetEntry.Field) -> Void
     let onOptions: () -> Void
 
     var body: some View {
         HStack(spacing: Space.s3) {
             numbers
-                .contentShape(.rect)
-                .onTapGesture(perform: onEdit)
                 .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Changes the weight and reps")
+                .accessibilityHint("Type the weight and reps")
+                .accessibilityAction { onEdit(.weight) }
                 .accessibilityAction(named: "Options", onOptions)
             check
         }
@@ -50,6 +50,8 @@ struct SetRow: View {
             Text(verbatim: set.loadLb.map(poundsText) ?? "–")
                 .numberStyle(.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+                .onTapGesture { onEdit(.weight) }
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(verbatim: set.reps.map(String.init) ?? "–").numberStyle(.md)
                 if let rpe = set.rpe {
@@ -59,6 +61,8 @@ struct SetRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture { onEdit(.reps) }
         }
         .foregroundStyle(state == .done ? Palette.ink2 : Palette.ink)
         .opacity(state == .upcoming && set.type == .working ? 0.55 : 1)

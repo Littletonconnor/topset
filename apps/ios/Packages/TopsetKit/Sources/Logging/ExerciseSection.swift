@@ -10,7 +10,7 @@ struct ExerciseSection: View {
     /// Show last time's sets under the name; a setting, on by default.
     let showsLastTime: Bool
     let onCheck: (WorkoutSet) -> Void
-    let onEdit: (WorkoutSet) -> Void
+    let onEdit: (WorkoutSet, SetEntry.Field) -> Void
     let onSetOptions: (WorkoutSet) -> Void
     let onExerciseOptions: () -> Void
 
@@ -24,7 +24,7 @@ struct ExerciseSection: View {
                     label: WorkoutProgress.label(of: set, in: entry.sets),
                     state: phase(of: set),
                     onCheck: { onCheck(set) },
-                    onEdit: { onEdit(set) },
+                    onEdit: { onEdit(set, $0) },
                     onOptions: { onSetOptions(set) }
                 )
             }
