@@ -20,6 +20,8 @@ let served: Served;
 const connor = seededAthleteId(1);
 const ana = seededAthleteId(2);
 const ben = seededAthleteId(3);
+/** Spends the day's limit, so the other tests never run into it, whatever their order. */
+const cal = seededAthleteId(4);
 let serial = 0;
 
 beforeAll(async () => {
@@ -27,6 +29,7 @@ beforeAll(async () => {
   await seedWeek3(database.deps, { id: connor, name: "Connor" });
   await seedWeek3(database.deps, { id: ana, name: "Ana" });
   await seedWeek3(database.deps, { id: ben, name: "Ben" });
+  await seedWeek3(database.deps, { id: cal, name: "Cal" });
   served = await serveApp(database.deps, undefined, { developers: [connor] });
 });
 
@@ -92,7 +95,7 @@ describe("sending feedback", () => {
   it(`takes ${FEEDBACK_PER_DAY} messages a day from one lifter, then answers 429`, async () => {
     // One after another, so each send counts the ones before it.
     const statuses = await Array.from({ length: FEEDBACK_PER_DAY + 1 }, (_, index) => index).reduce<Promise<number[]>>(
-      async (previous, index) => [...(await previous), (await send(ben, message(`Message ${index}`))).status],
+      async (previous, index) => [...(await previous), (await send(cal, message(`Message ${index}`))).status],
       Promise.resolve([]),
     );
     expect(statuses.at(-1)).toBe(429);
@@ -101,6 +104,18 @@ describe("sending feedback", () => {
 });
 
 describe("reading feedback", () => {
+  // Tests run in a shuffled order, so this block sends its own messages.
+  beforeAll(async () => {
+    const sends = [ana, ben, ana, ben, ana, ben, ana, ben, ana, ben, ana, ben].map((athlete, index) => ({
+      athlete,
+      spec: message(`Reading ${index}`),
+    }));
+    const statuses = await Promise.all(sends.map(async ({ athlete, spec }) => (await send(athlete, spec)).status));
+    if (statuses.some((status) => status !== 204)) {
+      throw new Error(`feedback setup sends answered ${statuses.join(", ")}`);
+    }
+  });
+
   it("is for the developer only: other connections are never shown list_feedback, and calling it finds no tool", async () => {
     const caller = await connectAi(database.deps, ana);
     const client = mcpAs(database.deps, caller, { developers: [connor] });
@@ -113,7 +128,7 @@ describe("reading feedback", () => {
   it("lists every lifter's messages to the developer, newest first, and since leaves out what was seen", async () => {
     const first = ListFeedbackOutput.parse((await feedbackAs(connor, { limit: 100 })).structuredContent);
     const lifters = new Set(first.feedback.map((item) => item.athlete_id));
-    expect([...lifters].toSorted()).toEqual([ana, ben].toSorted());
+    expect([...lifters]).toEqual(expect.arrayContaining([ana, ben]));
     const since = first.feedback[0]?.received_at;
     const after = ListFeedbackOutput.parse((await feedbackAs(connor, { since })).structuredContent);
     expect(after.feedback).toEqual([]);
