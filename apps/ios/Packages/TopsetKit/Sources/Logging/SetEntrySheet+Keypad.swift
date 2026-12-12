@@ -9,7 +9,7 @@ extension SetEntrySheet {
     @ViewBuilder
     var chips: some View {
         let shortcuts = shortcuts
-        if !shortcuts.isEmpty {
+        if shortcuts.count > 1 {
             HStack(spacing: Space.s1 + 2) {
                 ForEach(shortcuts, id: \.self) { shortcut in
                     Button {
