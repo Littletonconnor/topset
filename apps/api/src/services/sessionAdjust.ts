@@ -7,7 +7,7 @@ import { snapLoad } from "@topset/training/loads.ts";
 import type { GymInput } from "@topset/training/types.ts";
 import type { z } from "zod";
 import { exerciseById, unknownExercise } from "./catalog.ts";
-import { lb, plural } from "./display.ts";
+import { lb, plural, shortDate } from "./display.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { exerciseName } from "./programDisplay.ts";
@@ -49,6 +49,8 @@ interface Target {
   readonly day: ProgramDay;
   readonly items: readonly Prescription[];
   readonly gym: GymInput;
+  /** The adjustment's date, which a moved day starts from. */
+  readonly date: string;
 }
 
 type OpOf<K extends AdjustOp["op"]> = Extract<AdjustOp, { op: K }>;
@@ -103,18 +105,53 @@ function itemFor(op: AdjustOp, target: Target): Item | Failure {
     case "skip_exercise": {
       return { kind: "skipped", ...base(target), from: exerciseName(target.items[0]?.exercise_id ?? ""), to: null };
     }
+    case "skip_day": {
+      return {
+        kind: "skipped",
+        where: `${target.day.name} · rest day`,
+        slot_key: null,
+        from: target.day.name,
+        to: null,
+      };
+    }
+    case "move_day": {
+      const where = `${target.day.name} · moved`;
+      return { kind: "day_updated", where, slot_key: null, from: shortDate(target.date), to: shortDate(op.to) };
+    }
   }
 }
 
+/** skip_day stands alone, and a day moves once. */
+function wholeDayProblem(ops: readonly AdjustOp[]): Failure | null {
+  if (ops.some((op) => op.op === "skip_day") && ops.length > 1) {
+    return failure("invalid_input", {
+      message: "skip_day makes it a rest day, so nothing else can change that session.",
+      fix: "Send skip_day alone, or leave it out and make the day lighter with scale_load and change_sets.",
+    });
+  }
+  if (ops.filter((op) => op.op === "move_day").length > 1) {
+    return failure("invalid_input", { message: "A session moves once.", fix: "Send one move_day." });
+  }
+  return null;
+}
+
 /** The diff items for an adjustment, or the first op that names a slot the day lacks. */
-export function adjustmentItems(day: ProgramDay, ops: readonly AdjustOp[], gym: GymInput): Item[] | Failure {
+export function adjustmentItems(
+  day: ProgramDay,
+  ops: readonly AdjustOp[],
+  plan: { gym: GymInput; date: string },
+): Item[] | Failure {
+  const problem = wholeDayProblem(ops);
+  if (problem !== null) {
+    return problem;
+  }
   const items: Item[] = [];
   for (const [index, op] of ops.entries()) {
     const slots = slotsFor(day, "slot_key" in op ? op.slot_key : undefined, index);
     if (!Array.isArray(slots)) {
       return slots;
     }
-    const item = itemFor(op, { day, items: slots, gym });
+    const item = itemFor(op, { day, items: slots, gym: plan.gym, date: plan.date });
     if ("error" in item) {
       return item;
     }

@@ -115,6 +115,24 @@ export const GetProgramOutput = z.object({
     .nullable(),
   adherence: z.object({ block: z.string(), sessions: z.string() }),
   days: z.array(z.object({ day_key: DayKey, name: z.string(), weekday: Weekday.nullable(), slots: z.array(Slot) })),
+  /** Dated changes from this week on: rest days, moved days and one-off tweaks. The days above stay as planned. */
+  adjusted: z.array(
+    z.object({
+      week: z.number().int(),
+      day_key: DayKey,
+      name: z.string(),
+      /** The date the program planned it on. */
+      planned_on: LocalDate,
+      /** Where it runs instead: null on a rest day; planned_on when it didn't move. */
+      runs_on: LocalDate.nullable(),
+      /** "Rest day", "Every exercise: load −10%; Every exercise: 1 set fewer". */
+      display: z.string(),
+      /** The lifter's words, as the AI sent them; null for the lifter's own "This week only". */
+      reason: z.string().nullable(),
+      /** "You", "Claude". */
+      by: z.string(),
+    }),
+  ),
   proposals: z.object({
     pending: z.array(
       z.object({

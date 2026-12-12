@@ -54,6 +54,11 @@ extension ProgramBook {
             return "\(name) → \(Catalog.name(exerciseID))"
         case .skipExercise:
             return "Skipped \(name)"
+        case .skipDay:
+            return "Rest day"
+        case .moveDay(let to):
+            let day = date(from: to)?.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+            return "Moved to \(day ?? to)"
         }
     }
 }

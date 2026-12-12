@@ -79,6 +79,10 @@ export const AdjustSwapExerciseOp = z.object({
   exercise_id: ExerciseID,
 });
 export const SkipExerciseOp = z.object({ op: z.literal("skip_exercise"), slot_key: SlotKey });
+/** A rest day: the whole session is not done that week. The only op in its adjustment. */
+export const SkipDayOp = z.object({ op: z.literal("skip_day") });
+/** The session moves to another date in the same program week, today or later. Other ops may join it. */
+export const MoveDayOp = z.object({ op: z.literal("move_day"), to: LocalDate });
 
 export const AdjustOp = z.discriminatedUnion("op", [
   ScaleLoadOp,
@@ -86,6 +90,8 @@ export const AdjustOp = z.discriminatedUnion("op", [
   SetLoadOp,
   AdjustSwapExerciseOp,
   SkipExerciseOp,
+  SkipDayOp,
+  MoveDayOp,
 ]);
 
 /** A one-off tweak to one planned session. No new version; next targets are unaffected. */

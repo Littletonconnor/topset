@@ -1,4 +1,4 @@
-// The five prompts, as the lifter starts them from Claude's or ChatGPT's
+// The eight prompts, as the lifter starts them from Claude's or ChatGPT's
 // prompt menu. Each is one user message that names the tools to read, in
 // order, and the shape of the answer. A prompt is listed only when the
 // connection has the scopes its tools need, and its words adapt to the
@@ -6,11 +6,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
 import type { GetPromptResult } from "@modelcontextprotocol/sdk/types.js";
-import { BuildProgramArgs, PROMPTS, WhyStuckArgs } from "@topset/schema/mcp/prompts.ts";
+import { BuildProgramArgs, EditArgs, PROMPTS, WhyStuckArgs } from "@topset/schema/mcp/prompts.ts";
 import type { PromptContract } from "@topset/schema/mcp/prompts.ts";
 import { hasScope } from "../services/caller.ts";
 import type { Caller } from "../services/caller.ts";
 import { exerciseById, searchCatalog } from "../services/catalog.ts";
+import { adjustToday, changeExercise, changeProgram } from "./editPrompts.ts";
+import type { EditPromptArgs } from "./editPrompts.ts";
 
 const SUGGESTIONS = 10;
 
@@ -137,5 +139,25 @@ export function registerPrompts(server: McpServer, caller: Caller): void {
     server.registerPrompt("why_stuck", { ...stuck.config, argsSchema: WHY_STUCK_ARGS }, ({ lift }) =>
       message(whyStuck(caller, lift), stuck.config.description),
     );
+  }
+  registerEditPrompts(server, caller, listed);
+}
+
+type Listed = (name: string) => { shown: boolean; config: { title: string; description: string } };
+
+/** The three scope prompts, after the rest, each with the same arguments. */
+function registerEditPrompts(server: McpServer, caller: Caller, listed: Listed): void {
+  const edits: readonly [string, (caller: Caller, args: EditPromptArgs) => string][] = [
+    ["adjust_today", adjustToday],
+    ["change_exercise", changeExercise],
+    ["change_program", changeProgram],
+  ];
+  for (const [name, text] of edits) {
+    const { shown, config } = listed(name);
+    if (shown) {
+      server.registerPrompt(name, { ...config, argsSchema: EditArgs }, (args) =>
+        message(text(caller, args), config.description),
+      );
+    }
   }
 }

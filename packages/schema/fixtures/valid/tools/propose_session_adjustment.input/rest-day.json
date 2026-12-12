@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-15",
+  "changes": [{ "op": "skip_day" }],
+  "reason": "Sick today. Rest instead of Lower A.",
+  "idempotency_key": "adj-rest-2026-12-15"
+}

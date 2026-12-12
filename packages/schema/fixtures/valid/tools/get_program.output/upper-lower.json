@@ -155,6 +155,18 @@
       ]
     }
   ],
+  "adjusted": [
+    {
+      "week": 3,
+      "day_key": "lower-a",
+      "name": "Lower A",
+      "planned_on": "2026-12-15",
+      "runs_on": "2026-12-15",
+      "display": "Every exercise: load −10%; Every exercise: 1 set fewer",
+      "reason": "Zero sleep, lighter day.",
+      "by": "Claude"
+    }
+  ],
   "proposals": {
     "pending": [],
     "recent": []

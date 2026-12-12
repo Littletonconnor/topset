@@ -19,6 +19,8 @@ import type { Failure } from "./failures.ts";
 import { loadSessions } from "./history.ts";
 import { blockOf, spanOf } from "./periods.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
+import { loadDayAdjustments } from "./dayAdjustments.ts";
+import type { DayAdjustment } from "./dayAdjustments.ts";
 import { getActiveProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
 import { loadMetrics } from "./readiness.ts";
@@ -40,13 +42,17 @@ function inProgressCaveat(span: Span, today: string): string[] {
 const NO_HEALTH_SCOPE = "Recovery is left out: this connection wasn't granted health:read.";
 
 /** The plan for the period, and for the whole block when series draws its weeks. */
-function plannedFor(active: ActiveProgram | null, block: BlockInput | null, scope: { span: Span; series: boolean }) {
+function plannedFor(
+  active: ActiveProgram | null,
+  block: BlockInput | null,
+  scope: { span: Span; series: boolean; adjustments: readonly DayAdjustment[] },
+) {
   if (active === null || block === null) {
     return [];
   }
-  const { span, series } = scope;
+  const { span, series, adjustments } = scope;
   const from = series && weekStart(block.start) < span.from ? weekStart(block.start) : span.from;
-  return plannedInputs(plannedDays({ version: active.version, block }, { from, to: span.to }));
+  return plannedInputs(plannedDays({ version: active.version, block, adjustments }, { from, to: span.to }));
 }
 
 function programLine(active: ActiveProgram | null, block: BlockInput | null, date: string): Output["program"] {
@@ -88,9 +94,10 @@ export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Inp
     return span;
   }
   const recovery = recoveryWanted(caller, input);
-  const [sessions, metrics] = await Promise.all([
+  const [sessions, metrics, adjustments] = await Promise.all([
     loadSessions(deps, caller, { exerciseIds: null, to: context.today }),
     recovery.load ? loadMetrics(deps, caller, span) : null,
+    active === null ? [] : loadDayAdjustments(deps, caller, active.program.id),
   ]);
   const summary = trainingSummary({
     today: context.today,
@@ -98,7 +105,7 @@ export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Inp
     compare: compareSpan(span, input.compare_to, block),
     sessions,
     catalog: trainingCatalog(),
-    planned: plannedFor(active, block, { span, series: input.series }),
+    planned: plannedFor(active, block, { span, series: input.series, adjustments }),
     block,
     metrics,
     volume_by: input.volume_by,

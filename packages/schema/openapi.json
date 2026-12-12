@@ -4663,6 +4663,37 @@
         ],
         "additionalProperties": false
       },
+      "SkipDayOp": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "skip_day"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "MoveDayOp": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "move_day"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "op",
+          "to"
+        ],
+        "additionalProperties": false
+      },
       "AdjustOp": {
         "oneOf": [
           {
@@ -4679,6 +4710,12 @@
           },
           {
             "$ref": "#/components/schemas/SkipExerciseOp"
+          },
+          {
+            "$ref": "#/components/schemas/SkipDayOp"
+          },
+          {
+            "$ref": "#/components/schemas/MoveDayOp"
           }
         ],
         "discriminator": {
@@ -4688,7 +4725,9 @@
             "change_sets": "#/components/schemas/ChangeSetsOp",
             "set_load": "#/components/schemas/SetLoadOp",
             "swap_exercise": "#/components/schemas/AdjustSwapExerciseOp",
-            "skip_exercise": "#/components/schemas/SkipExerciseOp"
+            "skip_exercise": "#/components/schemas/SkipExerciseOp",
+            "skip_day": "#/components/schemas/SkipDayOp",
+            "move_day": "#/components/schemas/MoveDayOp"
           }
         }
       },

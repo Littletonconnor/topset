@@ -13,6 +13,8 @@ struct AdjustOpTests {
             .setLoad(slotKey: "push-a.2", loadLb: 62.5),
             .swapExercise(slotKey: "push-a.3", exerciseID: "cable-fly"),
             .skipExercise(slotKey: "push-a.4"),
+            .skipDay,
+            .moveDay(to: "2026-12-17"),
         ]
         let again = try WireFormat.decoder().decode([AdjustOp].self, from: WireFormat.encoder().encode(ops))
         #expect(again == ops)
@@ -22,6 +24,14 @@ struct AdjustOpTests {
     func wholeSession() throws {
         let data = try WireFormat.encoder().encode(AdjustOp.scaleLoad(slotKey: nil, pct: -10))
         #expect(String(decoding: data, as: UTF8.self) == #"{"op":"scale_load","pct":-10}"#)
+    }
+
+    @Test("a rest day and a moved day write what the schema reads")
+    func wholeDay() throws {
+        let rest = try WireFormat.encoder().encode(AdjustOp.skipDay)
+        #expect(String(decoding: rest, as: UTF8.self) == #"{"op":"skip_day"}"#)
+        let moved = try WireFormat.encoder().encode(AdjustOp.moveDay(to: "2026-12-17"))
+        #expect(String(decoding: moved, as: UTF8.self) == #"{"op":"move_day","to":"2026-12-17"}"#)
     }
 
     @Test("a session adjustment carries its changes")

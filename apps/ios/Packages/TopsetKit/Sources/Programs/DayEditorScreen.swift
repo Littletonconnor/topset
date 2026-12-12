@@ -18,7 +18,7 @@ struct DayEditorScreen: View {
 
     @State private var editing: Prescription?
     @State private var options: Prescription?
-    @State private var swapping: Prescription?
+    @State private var swapping: SwapRequest?
     @State private var adjusting: Prescription?
     @State private var adding = false
     @State private var reordering = false
@@ -79,12 +79,12 @@ struct DayEditorScreen: View {
                 changeThisWeek(changes)
             }
         }
-        .sheet(item: $swapping) { prescription in
+        .sheet(item: $swapping) { request in
             ExerciseChooser(
-                mode: .swap(replacing: prescription),
-                suggestions: Catalog.alternatives(to: prescription.exerciseID)
+                mode: .swap(replacing: request.prescription),
+                suggestions: Catalog.alternatives(to: request.prescription.exerciseID)
             ) { picked in
-                if let exercise = picked.first { draft.swap(prescription.slotKey, to: exercise) }
+                if let exercise = picked.first { swap(request, to: exercise) }
             }
         }
         .sheet(isPresented: $adding) {
@@ -143,13 +143,14 @@ struct DayEditorScreen: View {
     private func perform(_ action: SlotOptionsSheet.Action, on prescription: Prescription) {
         switch action {
         case .edit: editing = prescription
-        case .swap: swapping = prescription
+        case .swap: swapping = SwapRequest(prescription: prescription, thisWeekOnly: false)
         case .move(let dayKey): withAnimation { draft.moveSlot(prescription.slotKey, toDay: dayKey) }
         case .reorder: withAnimation { reordering = true }
         case .superset: withAnimation { draft.toggleSuperset(prescription.slotKey) }
         case .history: onRoute?(.exercise(id: prescription.exerciseID))
         case .delete: withAnimation { draft.remove(prescription.slotKey) }
         case .adjustThisWeek: adjusting = prescription
+        case .swapThisWeek: swapping = SwapRequest(prescription: prescription, thisWeekOnly: true)
         case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: prescription.slotKey)])
         }
     }

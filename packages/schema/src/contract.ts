@@ -92,6 +92,8 @@ export const NAMED_SCHEMAS = {
   SetLoadOp: changes.SetLoadOp,
   AdjustSwapExerciseOp: changes.AdjustSwapExerciseOp,
   SkipExerciseOp: changes.SkipExerciseOp,
+  SkipDayOp: changes.SkipDayOp,
+  MoveDayOp: changes.MoveDayOp,
   AdjustOp: changes.AdjustOp,
   SessionAdjustment: changes.SessionAdjustment,
   SetType: log.SetType,

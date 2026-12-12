@@ -12,6 +12,8 @@ struct SlotOptionsSheet: View {
         case move(toDay: String)
         /// Sets or weight for this week's session only.
         case adjustThisWeek
+        /// Another exercise in this week's session only.
+        case swapThisWeek
         case skipThisWeek
     }
 
@@ -71,6 +73,9 @@ struct SlotOptionsSheet: View {
                 option(
                     "Change this week only", detail: "Sets or weight, week \(week)", "calendar.badge.clock",
                     .adjustThisWeek)
+                option(
+                    "Swap this week only", detail: "Another exercise, week \(week)", "arrow.triangle.swap",
+                    .swapThisWeek)
             }
         }
     }

@@ -1,0 +1,9 @@
+{
+  "why": "A moved day names the date it moves to.",
+  "input": {
+    "date": "2026-12-15",
+    "changes": [{ "op": "move_day" }],
+    "reason": "Zero sleep. Lower A moves to Thursday.",
+    "idempotency_key": "adj-move-bad"
+  }
+}

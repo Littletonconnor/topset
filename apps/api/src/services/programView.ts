@@ -7,7 +7,7 @@ import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import { exerciseNames } from "./customExercises.ts";
-import { num, signed } from "./display.ts";
+import { num } from "./display.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
@@ -15,7 +15,10 @@ import type { LoggedSession } from "./history.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
+import { loadDayAdjustments } from "./dayAdjustments.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
+import { adjustedDays } from "./programAdjustments.ts";
+import { programHeader } from "./programHeader.ts";
 import type { PlanScope } from "./plan.ts";
 import { programProposals } from "./programProposals.ts";
 import { prescriptionLine, slotNext } from "./programSlots.ts";
@@ -28,28 +31,6 @@ import { getSetup, setupCaveats } from "./setup.ts";
 import type { Setup } from "./setup.ts";
 
 type Output = z.input<typeof GetProgramOutput>;
-
-function originOf({ program }: ActiveProgram): string {
-  if (program.origin === "import") {
-    return "Imported";
-  }
-  return program.origin === "ai" ? `Built by ${program.created_by.name}` : "Built in Topset";
-}
-
-function deloadOf({ version }: ActiveProgram) {
-  const deload = version.deload;
-  if (deload === null) {
-    return null;
-  }
-  const weeks = deload.weeks.join(", ");
-  const parts = [
-    deload.sets_delta === 0
-      ? null
-      : `${signed(deload.sets_delta)} ${Math.abs(deload.sets_delta) === 1 ? "set" : "sets"}`,
-    deload.load_pct === 0 ? null : `${signed(deload.load_pct)}% load`,
-  ].filter((part) => part !== null);
-  return { weeks: deload.weeks, display: `Week ${weeks}: ${parts.join(", ") || "lighter"}` };
-}
 
 /** The next planned session not yet done, within two weeks. */
 function nextSession(scope: PlanScope, sessions: readonly LoggedSession[], today: string) {
@@ -151,9 +132,13 @@ export async function programView(
   if ("error" in found) {
     return found;
   }
-  const [context, setup] = await Promise.all([readContext(deps, caller), getSetup(deps, caller)]);
+  const [context, setup, adjustments] = await Promise.all([
+    readContext(deps, caller),
+    getSetup(deps, caller),
+    loadDayAdjustments(deps, caller, found.program.id),
+  ]);
   const block = blockOf(found);
-  const scope = block === null ? null : { version: found.version, block };
+  const scope = block === null ? null : { version: found.version, block, adjustments };
   const loaded = await programSessions(deps, caller, { found, today: context.today });
   const sessions = loaded.program;
   const lifts = historyOf(loaded.all);
@@ -168,29 +153,22 @@ export async function programView(
     as_of: context.today,
   });
   const exerciseIds = found.version.days.flatMap((day) => day.prescriptions.map((slot) => slot.exercise_id));
-  const names = await exerciseNames(deps, caller, exerciseIds);
+  const swapIds = adjustments.flatMap((a) =>
+    a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
+  );
+  const names = await exerciseNames(deps, caller, [...exerciseIds, ...swapIds]);
   const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, detail: input.detail, names };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week), caveats }),
-    program: {
-      id: found.program.id,
-      name: found.program.name,
-      goal: found.program.goal,
-      status: found.program.status,
-      version: found.version.number,
-      weeks: found.version.weeks,
-      started_on: found.program.started_on,
-      deload: deloadOf(found),
-      progression: found.version.progression.kind,
-      origin: originOf(found),
-    },
+    program: programHeader(found),
     position,
     adherence: {
       block: done.display,
       sessions: `${num(done.sessions_done)} of ${num(done.sessions_planned)}`,
     },
     days: daysOf(found, slots),
+    adjusted: scope === null ? [] : adjustedDays(scope, week ?? 1, names),
     proposals: await programProposals(deps, caller, {
       programId: found.program.id,
       versionId: found.version.id,

@@ -1,5 +1,5 @@
 // What a client gets besides tools: the server instructions at connect, the
-// five prompts, lift completion for "Why am I stuck on…", and the four
+// eight prompts, lift completion for "Why am I stuck on…", and the four
 // resources. Prompts and resources follow the connection's scopes like tools.
 import { REPORT_URI } from "@topset/report-app/resource.ts";
 import type { Scope } from "@topset/schema/audit.ts";
@@ -68,7 +68,7 @@ describe("connecting", () => {
 });
 
 describe("prompts", () => {
-  it("lists all five in order with every scope", async () => {
+  it("lists all eight in order with every scope", async () => {
     const { prompts } = Prompts.parse(await (await as()).rpc("prompts/list"));
     expect(prompts.map((prompt) => prompt.name)).toEqual(PROMPTS.map((prompt) => prompt.name));
     expect(prompts.map((prompt) => prompt.title)).toContain("Build me a program");
@@ -112,6 +112,42 @@ describe("prompts", () => {
     });
     const { completion } = z.object({ completion: z.object({ values: z.array(z.string()) }) }).parse(result);
     expect(completion.values[0]).toBe("Back Squat");
+  });
+});
+
+describe("scope prompts", () => {
+  it("scopes Adjust today to one dated day, in the lifter's words", async () => {
+    const text = await promptText(await as(), "adjust_today", {
+      note: "zero sleep, keep it light",
+      date: "2026-12-15",
+      day_key: "lower-a",
+    });
+    expect(text).toMatch(
+      /^Adjust my session on 2026-12-15, that day only\. In my words: "zero sleep, keep it light"\./,
+    );
+    expect(text).toContain("propose_session_adjustment, date 2026-12-15. Use day_key lower-a.");
+    expect(text).toContain("get_readiness");
+    expect(text).toContain("Don't change the program for one day.");
+  });
+
+  it("asks what happened when the lifter gave no words, and reads no recovery without health:read", async () => {
+    const text = await promptText(await as(["training:read", "program:propose"]), "adjust_today");
+    expect(text).toMatch(/^Adjust my session today, that day only\. Ask me what happened/);
+    expect(text).not.toContain("get_readiness");
+  });
+
+  it("names the exercise for Change this exercise, and the version for Change my program", async () => {
+    const mcp = await as();
+    const exercise = await promptText(mcp, "change_exercise", { exercise_id: "back-squat", note: "knee hurts" });
+    expect(exercise).toMatch(/^Change Back Squat \(back-squat\) in my session today, that day only\./);
+    const program = await promptText(mcp, "change_program", { note: "more back work", program_id: "prg_x" });
+    expect(program).toContain("propose_program_change against the version you read");
+    expect(program).toContain("Use program_id prg_x.");
+  });
+
+  it("leaves the scope prompts out without program:propose", async () => {
+    const { prompts } = Prompts.parse(await (await as(["training:read"])).rpc("prompts/list"));
+    expect(prompts.map((prompt) => prompt.name)).not.toContain("adjust_today");
   });
 });
 
