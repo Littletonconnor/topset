@@ -54,6 +54,39 @@ function isUnexpectedGuard(test: unknown): boolean {
   return isNode(test.argument) && test.argument.type === "BinaryExpression" && test.argument.operator === "instanceof";
 }
 
+const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
+const EXITS = new Set(["ReturnStatement", "BreakStatement", "ContinueStatement"]);
+
+/** Whether control can leave here without reaching the next statement: a return, break or continue, outside nested functions. */
+function canExit(node: unknown): boolean {
+  if (!isNode(node)) {
+    return Array.isArray(node) && node.some(canExit);
+  }
+  if (EXITS.has(node.type)) {
+    return true;
+  }
+  if (FUNCTIONS.has(node.type)) {
+    return false;
+  }
+  return Object.entries(node).some(([key, value]) => key !== "parent" && typeof value === "object" && canExit(value));
+}
+
+/** A block handles the error when a statement does, and nothing before it can leave the block first. */
+function blockHandles(statements: unknown, handling: (statement: unknown) => boolean): boolean {
+  if (!Array.isArray(statements)) {
+    return false;
+  }
+  for (const statement of statements) {
+    if (handling(statement)) {
+      return true;
+    }
+    if (canExit(statement)) {
+      return false;
+    }
+  }
+  return false;
+}
+
 /** Whether this statement throws or logs on every path through it. */
 function handles(statement: unknown): boolean {
   if (!isNode(statement)) {
@@ -66,7 +99,7 @@ function handles(statement: unknown): boolean {
     return isLoggerCall(statement.expression);
   }
   if (statement.type === "BlockStatement") {
-    return Array.isArray(statement.body) && statement.body.some(handles);
+    return blockHandles(statement.body, handles);
   }
   return statement.type === "IfStatement" && handles(statement.consequent) && handles(statement.alternate);
 }
@@ -88,7 +121,7 @@ function bodyHandles(body: unknown): boolean {
   if (body.type !== "BlockStatement") {
     return isLoggerCall(body);
   }
-  return Array.isArray(body.body) && body.body.some((statement) => handles(statement) || guards(statement));
+  return blockHandles(body.body, (statement) => handles(statement) || guards(statement));
 }
 
 export const caughtErrors: Rule = {

@@ -31,6 +31,16 @@ test("caught-errors accepts the valid cases and reports the invalid ones", () =>
     invalid: [
       { code: "try { a(); } catch (error) { return null; }", filename: FILE, errors: [{ message: MESSAGE }] },
       { code: "p.catch((error) => fallback);", filename: FILE, errors: [{ message: MESSAGE }] },
+      {
+        code: "try { a(); } catch (error) { if (x) { return null; } throw error; }",
+        filename: FILE,
+        errors: [{ message: MESSAGE }],
+      },
+      {
+        code: "try { a(); } catch (error) { return null; throw error; }",
+        filename: FILE,
+        errors: [{ message: MESSAGE }],
+      },
       { code: "try { a(); } catch (error) { console.log(error); }", filename: FILE, errors: [{ message: MESSAGE }] },
       { code: "try { a(); } catch (error) { other.log(error); }", filename: FILE, errors: [{ message: MESSAGE }] },
       {
