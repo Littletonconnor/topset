@@ -14,7 +14,7 @@ Integration problems cost more the later they are found, because a later failure
 
 ### Editing after verify
 
-`verify` checks the working tree at the moment it runs. Any edit afterwards, by hand, by a formatter or by an agent tidying up, produces a commit that no run has seen. A repository-wide `oxfmt` after a passing run once reformatted two API files past the line limit, and the commit reached `main` with lint failing. What changes: a passing run records the content it checked, and only that content can be pushed.
+`verify` checks the working tree at the moment it runs. Any edit afterwards, by hand, by a formatter or by an agent tidying up, produces a commit that no run has seen. A formatter can lengthen a file past a lint limit, so even a formatting-only edit after a passing run can turn `verify` red. What changes: a passing run records the content it checked, and only that content can be pushed.
 
 ### Runs that stop at the first failure
 
