@@ -18,9 +18,15 @@ struct SetRow: View {
     /// a lift with no history; `.some(nil)` shows a dash for a set past the end.
     let last: String??
     let timed: Bool
+    /// Logged with its check and its RPE still to ask: the RPE cell shows a
+    /// volt tag that opens the five RPE keys.
+    let asksRPE: Bool
+    let onRate: (Double) -> Void
     let onCheck: () -> Void
     let onEdit: (SetEntry.Field) -> Void
     let onOptions: () -> Void
+
+    @State private var rating = false
 
     var body: some View {
         HStack(spacing: Space.s1) {
@@ -43,7 +49,10 @@ struct SetRow: View {
                 cell(set.loadLb.map(poundsText) ?? "–", field: .weight).frame(width: SetTable.load)
                 cell(set.reps.map(String.init) ?? "–", field: .reps).frame(width: SetTable.reps)
             }
-            cell(set.rpe.map(decimalText) ?? "–", field: .rpe).frame(width: SetTable.rpe)
+            Group {
+                if asksRPE { rpeTag } else { cell(set.rpe.map(decimalText) ?? "–", field: .rpe) }
+            }
+            .frame(width: SetTable.rpe)
             check
         }
         .padding(.horizontal, Space.s1)
@@ -78,6 +87,35 @@ struct SetRow: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+
+    private var rpeTag: some View {
+        Button {
+            rating = true
+        } label: {
+            Text("RPE")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Palette.onAccent)
+                .frame(maxWidth: .infinity, minHeight: 28)
+                .background(Palette.accent, in: .capsule)
+                .frame(minHeight: HitTarget.min)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add RPE for set \(label)")
+        .popover(isPresented: $rating, arrowEdge: .bottom) {
+            RPEStrip(title: rpeTitle) { value in
+                rating = false
+                onRate(value)
+            }
+            .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    /// "Set 1 · 240 × 4".
+    private var rpeTitle: String {
+        let which = label == "W" ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        return "\(which) · \(WorkoutProgress.figure(of: set))"
     }
 
     private var check: some View {

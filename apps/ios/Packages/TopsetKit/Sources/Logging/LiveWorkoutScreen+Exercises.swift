@@ -26,7 +26,9 @@ extension LiveWorkoutScreen {
                     edit: { sheet = .edit($0, $1) },
                     setOptions: { sheet = .setOptions($0) },
                     addSet: { log.addSet(to: item) },
-                    fold: { open = nil }
+                    fold: { open = nil },
+                    asksRPE: rpeSet,
+                    rate: { rate($0) }
                 )
             )
             .transition(.opacity)

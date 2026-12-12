@@ -21,6 +21,9 @@ struct ExerciseCard: View {
         let setOptions: (WorkoutSet) -> Void
         let addSet: () -> Void
         let fold: () -> Void
+        /// The set whose RPE is still to ask, and how to record it.
+        let asksRPE: WorkoutSet?
+        let rate: (Double) -> Void
     }
 
     /// The lift's stats, for last time.
@@ -56,6 +59,8 @@ struct ExerciseCard: View {
                     phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
                     last: lastSets.isEmpty ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: lastSets) }),
                     timed: timed,
+                    asksRPE: actions.asksRPE?.id == set.id,
+                    onRate: actions.rate,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
                     onOptions: { actions.setOptions(set) }
