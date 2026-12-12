@@ -230,8 +230,9 @@ Home becomes three layers: Today (Topset), your widgets (you) and AI insights
 can add, resize, stack and remove widgets on Home, and an insight your AI
 publishes from Claude shows in the AI stack with numbers Topset checked.**
 
-- [ ] 🙋 Pick how your AI is woken for Home (daily task in the AI's app,
-      Topset's own model, or only when you chat).
+- [ ] 🙋 Schedule the daily `home_check` prompt in your AI's app once the
+      tools ship (RFC 0016 part 6), or run it in a chat where it can't be
+      scheduled.
 - [ ] 🤖 Schema and API: `HomeLayout`, `HomeItem`, `Goal`, `Insight`,
       events and suppressions, with their tables, migrations and routes.
 - [ ] 🤖 MCP: `get_home_context`, `publish_insight`, `update_insight`,
@@ -243,6 +244,9 @@ publishes from Claude shows in the AI stack with numbers Topset checked.**
       auto-add until the first edit.
 - [ ] 🤖 iPhone: the AI stack, insight detail, pin, dismiss and "show less",
       and the "Your AI on Home" settings with the cadences.
+- [ ] 🤖 Budgets and tests: usable Home within 600 ms with 20 items, 8 ms
+      per frame while dragging or resizing, `publish_insight` within 500 ms,
+      as rows in `perf-budgets.json` with their tests.
 - [ ] 🤖 Canvas: replace the Home boards with the built design and remove the
       options section.
 
