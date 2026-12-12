@@ -1,4 +1,5 @@
 import DesignSystem
+import Foundation
 import SwiftUI
 
 /// The rest between sets: one slim bar under the thumb. The time is big,

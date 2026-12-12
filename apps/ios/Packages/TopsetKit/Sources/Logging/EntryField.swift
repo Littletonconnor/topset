@@ -35,8 +35,9 @@ struct EntryField: View {
                         Text(verbatim: unit).font(.topsetCallout).foregroundStyle(Palette.ink2)
                     }
                     if focused {
-                        Capsule().fill(Palette.accentText).frame(width: 2.5, height: caret)
-                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - caret * 0.12 }
+                        let height = caret
+                        Capsule().fill(Palette.accentText).frame(width: 2.5, height: height)
+                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - height * 0.12 }
                     }
                 }
                 .lineLimit(1)
