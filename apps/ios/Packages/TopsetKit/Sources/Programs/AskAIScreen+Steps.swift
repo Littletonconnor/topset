@@ -98,7 +98,7 @@ extension AskAIScreen {
     static func firstStepDetail(_ client: AIClient) -> String {
         switch client.askStyle {
         case .prefilled:
-            String(localized: "\(client.name) opens with the prompt below typed in. Add your own words, then send.")
+            String(localized: "\(client.name) opens with a prompt already typed in. Add your own words, then send.")
         case .copyAndOpen:
             String(localized: "\(client.name) opens and the prompt is copied. Paste it, add your own words, then send.")
         case .copyOnly:

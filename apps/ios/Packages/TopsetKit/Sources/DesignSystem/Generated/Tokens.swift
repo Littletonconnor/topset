@@ -20,8 +20,9 @@ public enum Palette {
     public static let fillControlStrong = dynamic(dark: (0xFFFFFF, 0.14), light: (0x000000, 0.1))
     /// Primary text and numbers.
     public static let ink = dynamic(dark: (0xFFFFFF, 1), light: (0x000000, 1))
-    /// Secondary text. Passes 4.5:1 on `bg` and `surface1` in both themes.
-    public static let ink2 = dynamic(dark: (0xEBEBF5, 0.62), light: (0x3C3C43, 0.78))
+    /// Secondary text: row subtitles, statuses and footers. As soft as it can be while it passes
+    /// 4.5:1 on `bg` and `surface1` in both themes.
+    public static let ink2 = dynamic(dark: (0xEBEBF5, 0.55), light: (0x3C3C43, 0.73))
     /// Icons of upcoming items and chevrons. Never text.
     public static let ink3 = dynamic(dark: (0xEBEBF5, 0.45), light: (0x3C3C43, 0.5))
     /// iOS blue. A fill, never text: always pair it with `onAccent`. A touch deeper than system

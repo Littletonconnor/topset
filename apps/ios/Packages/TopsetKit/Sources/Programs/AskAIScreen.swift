@@ -12,7 +12,8 @@ import UIKit
 /// new program, or a change to a day, an exercise or the program. The sheet
 /// names the AIs you connected:
 /// none points to connecting one, one is asked by name, and with several an
-/// Ask in list picks which.
+/// Ask in list picks which. The button carries the prompt: it opens the AI
+/// with it typed in, or copies it where the AI can't take it in a link.
 struct AskAIScreen: View {
     let athlete: Athlete?
     var topic: AskTopic = .newProgram
@@ -35,7 +36,6 @@ struct AskAIScreen: View {
             } else {
                 connectSteps(choice)
             }
-            promptSection(connected: choice.selected != nil)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -86,40 +86,6 @@ struct AskAIScreen: View {
             Text("Topset remembers your pick.")
         }
         .sensoryFeedback(.selection, trigger: remembered)
-    }
-
-    private func promptSection(connected: Bool) -> some View {
-        Section {
-            if topic == .newProgram {
-                Text(verbatim: "“\(prompt)”")
-                    .font(.topsetBody)
-                    .foregroundStyle(Palette.ink)
-                    .textSelection(.enabled)
-                    .listRowBackground(Palette.surface1)
-            } else {
-                // A change prompt carries ids and tool names for the AI: there
-                // to read, folded away so the sheet stays about the lifter.
-                DisclosureGroup {
-                    Text(verbatim: prompt)
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                        .textSelection(.enabled)
-                } label: {
-                    Text(verbatim: topic.promptSummary)
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink)
-                }
-                .listRowBackground(Palette.surface1)
-            }
-            Button("Copy prompt", systemImage: "doc.on.doc", action: copy)
-                .listRowBackground(Palette.surface1)
-        } header: {
-            SectionLabel("Suggested prompt")
-        } footer: {
-            if !connected {
-                Text("Copy it now, or find it here again once you're connected.")
-            }
-        }
     }
 
     // MARK: The button
