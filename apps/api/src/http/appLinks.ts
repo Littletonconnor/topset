@@ -33,7 +33,7 @@ a.go{display:block;text-align:center;text-decoration:none;min-height:50px;line-h
 export function openPage(kind: LinkKind, id: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${TITLES[kind]} · Topset</title><style>${STYLE}</style></head><body><main>
-<h1>${TITLES[kind]}</h1><p>It's waiting in the Topset app on your iPhone.</p>
+<h1>${TITLES[kind]}</h1><p>It's waiting in the Topset app. On your iPhone, tap the button to open it there.</p>
 <a class="go" href="${schemeLink(kind, id)}">Open in Topset</a>
 </main></body></html>`;
 }
