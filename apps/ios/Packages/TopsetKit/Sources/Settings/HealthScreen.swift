@@ -55,22 +55,30 @@ struct HealthScreen: View {
             } footer: {
                 Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
             }
-            if !connections.isEmpty {
-                Section {
-                    ForEach(connections) { connection in
-                        Toggle(connection.displayName, isOn: shares(connection))
-                    }
-                } header: {
-                    SectionLabel("Shared with your AI")
-                } footer: {
-                    Text("Health data reaches an AI only if you turn it on here.")
-                }
-            }
+            if !connections.isEmpty { sharedSection }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// One switch per connected AI, with its tile.
+    private var sharedSection: some View {
+        Section {
+            ForEach(connections) { connection in
+                Toggle(isOn: shares(connection)) {
+                    HStack(spacing: Space.s3) {
+                        AIMark(client: connection.client.rawValue, size: 30)
+                        Text(verbatim: connection.displayName)
+                    }
+                }
+            }
+        } header: {
+            SectionLabel("Shared with your AI")
+        } footer: {
+            Text("Health data reaches an AI only if you turn it on here.")
+        }
     }
 
     private func reading(_ title: LocalizedStringKey, _ kind: MetricKind, symbol: String) -> some View {
