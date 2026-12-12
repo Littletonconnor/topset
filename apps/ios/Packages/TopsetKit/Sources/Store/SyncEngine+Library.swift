@@ -24,9 +24,7 @@ extension SyncEngine {
     private func mergeExercises(_ records: [CustomExerciseRecord]) {
         var local = Set(((try? modelContext.fetch(FetchDescriptor<CustomExercise>())) ?? []).map(\.id))
         // One deleted here whose delete hasn't reached the server yet stays deleted.
-        let deleting = OutboxEntry.Kind.deleteExercise.rawValue
-        let pending = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.kindRaw == deleting })
-        local.formUnion(((try? modelContext.fetch(pending)) ?? []).map(\.recordID))
+        local.formUnion(pendingRecordIDs(.deleteExercise))
         let added = records.filter { !local.contains($0.id.rawValue) }.compactMap { CustomExercise($0) }
         for exercise in added {
             modelContext.insert(exercise)
@@ -34,15 +32,36 @@ extension SyncEngine {
         Catalog.register(added.map(\.exercise))
     }
 
-    private func mergePrograms(_ records: [ProgramRecord], at date: Date) {
-        let local = (try? modelContext.fetch(FetchDescriptor<Program>())) ?? []
+    /// Brings the phone's programs in line with the server's list. One deleted
+    /// here whose delete is still queued stays deleted, and one the server no
+    /// longer lists, after it heard all of it, was deleted and goes here too.
+    func mergePrograms(_ records: [ProgramRecord], at date: Date) {
+        let deleting = pendingRecordIDs(.deleteProgram)
+        let uploading = pendingRecordIDs(.putProgram)
+        let listed = Set(records.map(\.program.id.rawValue))
+        var local = (try? modelContext.fetch(FetchDescriptor<Program>())) ?? []
+        let gone = local.filter { !listed.contains($0.id) && !uploading.contains($0.id) && $0.isAllSent }
+        for program in gone {
+            modelContext.delete(program)
+        }
+        if !gone.isEmpty {
+            Self.log.info("Removed \(gone.count, privacy: .public) programs deleted on the server")
+        }
+        local.removeAll { program in gone.contains { $0.id == program.id } }
         let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
         var hasActive = local.contains { $0.status == .active }
-        for record in records {
+        for record in records where !deleting.contains(record.program.id.rawValue) {
             let program = byID[record.program.id.rawValue] ?? insertProgram(record.program, canBeActive: !hasActive)
             hasActive = hasActive || program.status == .active
             merge(record, into: program, at: date)
         }
+    }
+
+    /// The records with a change of this kind still waiting to be sent.
+    private func pendingRecordIDs(_ kind: OutboxEntry.Kind) -> Set<String> {
+        let raw = kind.rawValue
+        let pending = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.kindRaw == raw })
+        return Set(((try? modelContext.fetch(pending)) ?? []).map(\.recordID))
     }
 
     /// A program this phone has never held. It is active only when the phone has none active.
