@@ -11,16 +11,16 @@ struct DaySheet: View {
     let key: String
     let date: Date
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
-    @Query private var workouts: [Workout]
+    @Query var workouts: [Workout]
     @Query private var stats: [ExerciseStats]
     @State private var path: [ExerciseScreen.Route] = []
     @State private var detent: PresentationDetent = .medium
-    @State private var deleting: Workout?
+    @State var deleting: Workout?
     /// The workout whose note is being typed.
-    @State private var noting: Workout?
-    @State private var note = ""
+    @State var noting: Workout?
+    @State var note = ""
     /// Made when the day's workouts change, so drawing only reads.
     @State private var summary = DaySummary([])
     /// Exercises whose best estimated max ever was set on this day.
@@ -77,30 +77,6 @@ struct DaySheet: View {
         }
     }
 
-    /// Delete asks first; the note is typed in an alert.
-    private func dialogs(on content: some View) -> some View {
-        content
-            .confirmationDialog(
-                deleting.map { "Delete the \($0.name) workout started at \(time($0))?" } ?? "",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { workout in
-                Button("Delete workout", role: .destructive) { WorkoutLog(context: context).delete(workout) }
-            } message: { _ in
-                Text("Its sets leave your history and your AI's record. This can't be undone.")
-            }
-            .alert(
-                noting?.note == nil ? "Add a note" : "Edit note",
-                isPresented: Binding(get: { noting != nil }, set: { if !$0 { noting = nil } }),
-                presenting: noting
-            ) { workout in
-                TextField("Note", text: $note, axis: .vertical)
-                Button("Save") { WorkoutLog(context: context).saveNote(note, on: workout) }
-                Button("Cancel", role: .cancel) {}
-            }
-    }
-
     /// "Today", "Yesterday", else "Friday, December 11".
     private var title: String {
         let calendar = Calendar.current
@@ -143,47 +119,5 @@ struct DaySheet: View {
                 }
             }
         }
-    }
-
-    private var menu: some View {
-        Menu("More", systemImage: "ellipsis") {
-            ForEach(workouts) { workout in
-                Button {
-                    note = workout.note ?? ""
-                    noting = workout
-                } label: {
-                    Label {
-                        Text(workout.note == nil ? "Add a note" : "Edit note")
-                        if workouts.count > 1 { Text("\(workout.name) · \(time(workout))") }
-                    } icon: {
-                        Image(systemName: "square.and.pencil")
-                    }
-                }
-            }
-            Section {
-                ForEach(workouts) { workout in
-                    Button(role: .destructive) {
-                        deleting = workout
-                    } label: {
-                        Label {
-                            Text("Delete \(workout.name)")
-                            Text("Started \(time(workout)) · \(setsText(workout))")
-                        } icon: {
-                            Image(systemName: "trash")
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func time(_ workout: Workout) -> String {
-        workout.startedAt.formatted(date: .omitted, time: .shortened)
-    }
-
-    /// "4 sets": working sets logged in the workout.
-    private func setsText(_ workout: Workout) -> String {
-        let count = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type != .warmup }.count
-        return count == 1 ? "1 set" : "\(count) sets"
     }
 }
