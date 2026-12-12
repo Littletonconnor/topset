@@ -83,6 +83,8 @@ extension HomeScreen {
                 hasAIStack: items.contains(where: Self.isAIStack)
             ) { item in
                 edit(Self.isAIStack(item) ? [item] + items : items + [item])
+            } onRemove: { type in
+                edit(items.filter { HomeStarter.widgetTypes($0) != [type] })
             }
         case .goal:
             GoalSheet(lifts: data.lifts.values.sorted { $0.name < $1.name }) { target in

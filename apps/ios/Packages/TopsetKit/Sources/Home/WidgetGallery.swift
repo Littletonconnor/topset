@@ -4,14 +4,16 @@ import Store
 import SwiftUI
 import UIKit
 
-/// Add a widget: every built-in widget with the question it answers, the
+/// Add widgets: every built-in widget with the question it answers, the
 /// ones already on Home marked, and the ones that have enough data first.
-/// The AI stack can be added back here too.
+/// Each tap adds or removes one at once and the sheet stays open, so several
+/// go on in one visit; Done closes it. The AI stack can be added back here too.
 struct WidgetGallery: View {
     let data: HomeData
     let present: Set<WidgetType>
     let hasAIStack: Bool
     let onAdd: (HomeItemRecord) -> Void
+    let onRemove: (WidgetType) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -23,7 +25,7 @@ struct WidgetGallery: View {
                             title: "Your AI", question: "Findings from Claude, ChatGPT or another AI you connect",
                             image: "sparkles", added: false
                         ) {
-                            add(.aiStack(id: "ai", size: .medium))
+                            onAdd(.aiStack(id: "ai", size: .medium))
                         }
                     }
                 }
@@ -33,18 +35,18 @@ struct WidgetGallery: View {
                             title: type.title, question: type.question, image: type.systemImage,
                             added: present.contains(type)
                         ) {
-                            let widget = BuiltInWidget(type: type, exerciseID: type == .strength ? data.mainLift : nil)
-                            add(
-                                .widget(
-                                    id: "\(type.rawValue)-\(ULID.make())", size: HomeStarter.size(of: type),
-                                    widget: widget))
+                            toggle(type)
                         }
                     }
                 }
             }
-            .navigationTitle("Add a widget")
+            .navigationTitle("Add widgets")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.buttonStyle(.glassProminent)
+                }
+            }
         }
     }
 
@@ -55,9 +57,13 @@ struct WidgetGallery: View {
             + WidgetType.allCases.filter { !HomeStarter.isEligible($0, facts) }
     }
 
-    private func add(_ item: HomeItemRecord) {
-        onAdd(item)
-        dismiss()
+    private func toggle(_ type: WidgetType) {
+        if present.contains(type) {
+            onRemove(type)
+            return
+        }
+        let widget = BuiltInWidget(type: type, exerciseID: type == .strength ? data.mainLift : nil)
+        onAdd(.widget(id: "\(type.rawValue)-\(ULID.make())", size: HomeStarter.size(of: type), widget: widget))
     }
 }
 
@@ -78,11 +84,15 @@ struct GalleryRow: View {
                     Text(question).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer()
-                Image(systemName: added ? "checkmark.circle.fill" : "plus.circle.fill")
-                    .foregroundStyle(added ? Palette.ink3 : Palette.accentText)
+                Image(systemName: added ? "checkmark.circle.fill" : "plus.circle")
+                    .font(.title3)
+                    .foregroundStyle(Palette.accentText)
+                    .contentTransition(.symbolEffect(.replace))
             }
         }
         .accessibilityValue(added ? Text("On Home") : Text(""))
+        .accessibilityHint(added ? Text("Removes it from Home") : Text("Adds it to Home"))
+        .sensoryFeedback(.selection, trigger: added)
     }
 }
 
