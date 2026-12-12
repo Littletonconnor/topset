@@ -103,12 +103,12 @@ public struct HomeScreen: View {
     @ViewBuilder
     private var headerButtons: some View {
         if editing {
-            Button("Add a widget", systemImage: "plus") { sheet = .gallery }
+            Button("Add widgets", systemImage: "plus") { sheet = .gallery }
             Button("Done") { editing = false }.buttonStyle(.glassProminent)
         } else {
             Menu("More", systemImage: "ellipsis") {
                 Button("Edit Home", systemImage: "square.grid.2x2") { editing = true }
-                Button("Add a widget", systemImage: "plus") { sheet = .gallery }
+                Button("Add widgets", systemImage: "plus") { sheet = .gallery }
                 Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
             }
         }

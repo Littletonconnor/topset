@@ -13,7 +13,7 @@ struct WeekWidget: View {
     var body: some View {
         WidgetTile(
             label: "This week", systemImage: "calendar", tint: Palette.accentText, size: size,
-            corner: DayRange.week(containing: data.now), verdict: verdict
+            corner: data.weekRanges.first, verdict: verdict
         ) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 WeekDiscs(data: data, offset: 0, diameter: size == .small ? 16 : 22)
@@ -49,7 +49,7 @@ struct CalendarWidget: View {
     var body: some View {
         WidgetTile(
             label: title, systemImage: "calendar", tint: Palette.accentText, size: size,
-            corner: size == .small ? DayRange.week(containing: shown) : nil, verdict: verdict
+            corner: size == .small ? range : nil, verdict: verdict
         ) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 if size == .large {
@@ -69,7 +69,9 @@ struct CalendarWidget: View {
 
     private var shown: Date { Calendar.iso.date(byAdding: .weekOfYear, value: offset, to: data.now) ?? data.now }
 
-    private var title: String { offset == 0 ? "This week" : DayRange.week(containing: shown) }
+    private var range: String? { data.weekRanges.indices.contains(-offset) ? data.weekRanges[-offset] : nil }
+
+    private var title: String { offset == 0 ? "This week" : range ?? "" }
 
     private var verdict: Verdict {
         let week = WeekDays(containing: shown, trainedOn: data.liftedOn)
@@ -157,11 +159,15 @@ private struct WeekDisc: View {
     }
 }
 
-/// "Dec 7–13": the Monday-to-Sunday week holding a date.
-enum DayRange {
+/// "Dec 7–13": the Monday-to-Sunday week holding a date. `HomeData` formats
+/// these once per load; widget bodies read the stored strings.
+nonisolated enum DayRange {
     static func week(containing date: Date) -> String {
         let interval = WeekDays(containing: date).interval
-        DateRangeText.days(from: interval.start, to: interval.end.addingTimeInterval(-1))
-            .replacingOccurrences(of: " – ", with: "–")
+        let start = interval.start
+        let end = interval.end.addingTimeInterval(-1)
+        let sameMonth = Calendar.iso.isDate(start, equalTo: end, toGranularity: .month)
+        let last = sameMonth ? end.formatted(.dateTime.day()) : end.formatted(.dateTime.month(.abbreviated).day())
+        return "\(start.formatted(.dateTime.month(.abbreviated).day()))–\(last)"
     }
 }

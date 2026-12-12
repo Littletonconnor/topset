@@ -27,6 +27,9 @@ nonisolated extension HomeData {
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count
+        weekRanges = (0..<12).map { back in
+            DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
+        }
         if let plan = inputs.program?.current?.plan, let calendar = inputs.program?.calendar {
             let started = calendar.hasStarted(now: now)
             // A program that starts later plans nothing yet: this week counts sessions alone.

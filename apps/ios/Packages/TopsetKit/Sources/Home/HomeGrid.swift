@@ -175,16 +175,19 @@ extension HomeItemRecord {
     }
 }
 
-/// The edit-mode wiggle, off when Reduce Motion is on.
+/// The edit-mode wiggle, off when Reduce Motion is on. Keyframes stop the
+/// moment `active` turns false, so Done always settles every widget.
 struct Jiggle: ViewModifier {
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var tilted = false
 
     func body(content: Content) -> some View {
-        content
-            .rotationEffect(.degrees(active && !reduceMotion ? (tilted ? 1.2 : -1.2) : 0))
-            .animation(active && !reduceMotion ? .easeInOut(duration: 0.14).repeatForever() : .default, value: tilted)
-            .onChange(of: active, initial: true) { tilted = active }
+        content.keyframeAnimator(initialValue: 0.0, repeating: active && !reduceMotion) { view, degrees in
+            view.rotationEffect(.degrees(degrees))
+        } keyframes: { _ in
+            CubicKeyframe(1.2, duration: 0.14)
+            CubicKeyframe(-1.2, duration: 0.28)
+            CubicKeyframe(0, duration: 0.14)
+        }
     }
 }
