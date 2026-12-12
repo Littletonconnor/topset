@@ -1,3 +1,4 @@
+import Dispatch
 import Sentry
 import Store
 import Testing
@@ -76,5 +77,17 @@ struct CrashReportingTests {
         #expect(crumb.category == "sync")
         #expect(crumb.message == "sync finished")
         #expect(crumb.data?["remaining"] as? Int == 0)
+    }
+
+    @Test("the real sink hands a note off in under 100 µs, so logging a set stays within budget")
+    func sinkCost() {
+        let note = Diagnostics.Note(
+            area: "workout", message: "set logged", attributes: ["via": .name("row"), "rest_seconds": .int(120)])
+        let count = 1_000
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<count { CrashReporting.sink.note(note) }
+        }
+        CrashReporting.queue.sync {}
+        #expect(elapsed / count < .microseconds(100), "a note took \(elapsed / count)")
     }
 }

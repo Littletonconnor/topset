@@ -31,17 +31,27 @@ enum CrashReporting {
     }
 
     /// Sends each issue as an error event and an error log, and each note
-    /// as an info log and a breadcrumb on whatever event comes next.
+    /// as an info log and a breadcrumb on whatever event comes next. The
+    /// Sentry calls run on one serial background queue, in the order they
+    /// were made, so a note on the log-a-set path costs the main thread only
+    /// the hand-off.
     static let sink = Diagnostics.Sink(
         issue: { issue in
-            SentrySDK.capture(event: event(for: issue))
-            SentrySDK.logger.error(String("issue reported"), attributes: attributes(for: issue))
+            queue.async {
+                SentrySDK.capture(event: event(for: issue))
+                SentrySDK.logger.error(String("issue reported"), attributes: attributes(for: issue))
+            }
         },
         note: { note in
-            SentrySDK.logger.info(note.message, attributes: attributes(for: note))
-            SentrySDK.addBreadcrumb(breadcrumb(for: note))
+            queue.async {
+                SentrySDK.logger.info(note.message, attributes: attributes(for: note))
+                SentrySDK.addBreadcrumb(breadcrumb(for: note))
+            }
         }
     )
+
+    /// Where the sink's Sentry calls run.
+    nonisolated static let queue = DispatchQueue(label: "app.topset.crash-reporting", qos: .utility)
 
     /// A note's attributes as Sentry log attributes, with its area.
     nonisolated static func attributes(for note: Diagnostics.Note) -> [String: Any] {
