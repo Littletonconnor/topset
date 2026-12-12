@@ -24,7 +24,7 @@ A new version that crashes on start, or cannot reach the database, replaces a wo
 
 ## Goals
 
-1. **Always on, one address.** The API answers on its Railway address, and later `mcp.topset.app`, with no cold start. Checked by the production probe's latency.
+1. **Always on, one address.** The API answers on its Railway address, and later `mcp.gettopset.app`, with no cold start. Checked by the production probe's latency.
 2. **Every merge to `main` deploys, and nothing else does.** A deploy starts only from `main` after CI passes. Checked in the service's deploy history.
 3. **A broken build never takes traffic.** The health route checks the process and the database; a deploy that fails it is not promoted. Checked by the deploy history and by a deliberate failing deploy during setup.
 4. **Settings are code.** Build and start commands, the health route, the region and the list of variable names live in `.railway/railway.ts`. Checked by `railway config plan`, which shows no drift.

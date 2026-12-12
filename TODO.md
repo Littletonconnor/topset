@@ -19,7 +19,7 @@ so more people can join later without a rewrite.
 
 ## Milestone 2: API and MCP server
 
-No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
+No app yet. **Done when Claude, connected to `mcp.gettopset.app`, writes a
 12-week program for Connor and reads it back.**
 
 ### Local Postgres
@@ -54,26 +54,6 @@ Prove sign-in works from real AI clients before building every tool.
 - [ ] 🙋 Do the same in ChatGPT.
 - [ ] 🤖 If either fails, switch to WorkOS AuthKit and write a new RFC that
       replaces part 5 of RFC 0010.
-
-### Domain on Cloudflare
-
-The MCP address is `mcp.topset.app/v1`. Cloudflare Registrar sells domains at
-cost with no markup, and its DNS works well with Railway.
-
-- [ ] 🙋 Create a Cloudflare account.
-- [ ] 🙋 Buy `topset.app` in Cloudflare › Domain Registration › Register
-      Domains. If it is taken, pick another and tell a thread to update this
-      file and the canvas.
-- [ ] 🙋 In Railway, open the API service › Settings › Networking › Custom
-      Domain, enter `mcp.topset.app`, and keep the CNAME target and TXT record
-      it shows.
-- [ ] 🙋 In Cloudflare › DNS, add the CNAME `mcp` pointing at the Railway
-      target (proxied), and the TXT record Railway gave you.
-- [ ] 🙋 In Cloudflare › SSL/TLS › Overview, set the mode to **Full** (not
-      Full (strict)).
-- [ ] 🤖 Check `https://mcp.topset.app/v1` answers once Railway shows the
-      domain as verified. If MCP streaming or sign-in misbehaves through the
-      proxy, set the record to DNS only.
 
 ### MCP write tools
 
@@ -113,7 +93,7 @@ case (`pnpm new:tool` does it).
 - [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
       result, and build `figures` in the shape of
       `packages/report-app/src/figures.ts`.
-- [ ] 🤖 Once `mcp.topset.app` is live, set `_meta.ui.domain` on the report
+- [ ] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
       resource (ChatGPT needs it to list the app) and send an https link
       that opens the app instead of `topset://`.
 - [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
@@ -121,7 +101,7 @@ case (`pnpm new:tool` does it).
 
 ### Production probe
 
-- [ ] 🤖 A scheduled check that connects to `mcp.topset.app` as a test athlete
+- [ ] 🤖 A scheduled check that connects to `mcp.gettopset.app` as a test athlete
       and reads a program.
 - [ ] 🤖 The same check calls the live Supabase data API with the public key
       and gets nothing back.
@@ -249,6 +229,23 @@ case (`pnpm new:tool` does it).
 ---
 
 ## Done
+
+### Domain on Cloudflare
+
+`topset.app` was taken, so the domain is `gettopset.app` and the MCP address
+is `mcp.gettopset.app/v1`.
+
+- [x] 🙋 Create a Cloudflare account.
+- [x] 🙋 Buy `gettopset.app` in Cloudflare › Domain Registration.
+- [x] 🙋 In Railway, add the custom domain `mcp.gettopset.app` (port 8080) to
+      the API service.
+- [x] 🙋 In Cloudflare › DNS, add the CNAME `mcp` pointing at the Railway
+      target (proxied), and the TXT record `_railway-verify.mcp`.
+- [x] 🙋 In Cloudflare › SSL/TLS › Overview, set the mode to **Full** (not
+      Full (strict)).
+- [x] 🤖 Check `https://mcp.gettopset.app/healthz` answers once Railway shows
+      the domain as verified. If MCP streaming or sign-in misbehaves through
+      the proxy, set the record to DNS only.
 
 ### Railway
 
@@ -525,7 +522,8 @@ See [RFC 0012](rfc/0012-api-stack.md).
 - [x] Onboarding requires only goal and experience; everything else is
       skippable (3 Dec).
 - [x] The API is hosted on Railway (3 Dec).
-- [x] The MCP address is `mcp.topset.app/v1` (3 Dec).
+- [x] The MCP address is `mcp.gettopset.app/v1` (3 Dec; `topset.app` was
+      taken, so the domain is `gettopset.app`, 12 Dec).
 - [x] Dumbbell tonnage counts one hand, as logged (3 Dec).
 - [x] ChatGPT, Cursor and Gemini reuse Claude's three connect screens (3 Dec).
 - [x] "Accept small tweaks automatically" is offered once after connecting,

@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://mcp.topset.app",
+      "url": "https://mcp.gettopset.app",
       "description": "Production"
     }
   ],
