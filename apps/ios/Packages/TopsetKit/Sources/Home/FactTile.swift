@@ -37,7 +37,7 @@ struct LastNightSection: View {
     let lastNight: LastNight
 
     var body: some View {
-        HomeSection("Last night", trailing: { Text("Apple Health") }) {
+        HomeSection("Last night", note: Text("Apple Health")) {
             if lastNight.sleep == nil, lastNight.hrv == nil {
                 Text("No sleep or HRV from last night yet. Health fills it in when your watch syncs.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -71,7 +71,7 @@ struct ThisWeekSection: View {
     let range: String
 
     var body: some View {
-        HomeSection("This week", trailing: { Text(verbatim: range) }) {
+        HomeSection("This week", note: Text(verbatim: range)) {
             HStack(alignment: .top, spacing: Space.s3) {
                 FactTile(
                     title: "Workouts", symbol: "calendar", value: "\(tally.workouts)",

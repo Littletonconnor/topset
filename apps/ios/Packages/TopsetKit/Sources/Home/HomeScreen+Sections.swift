@@ -56,7 +56,7 @@ extension HomeScreen {
                 .homeCard()
             }
         } else {
-            HomeSection("Lifts", trailing: { Text("Tap one for its history") }) {
+            HomeSection("Lifts", note: Text("Tap one for its history")) {
                 VStack(spacing: 0) {
                     ForEach(lifts) { stats in
                         Button {

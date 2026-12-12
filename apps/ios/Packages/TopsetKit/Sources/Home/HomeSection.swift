@@ -3,14 +3,15 @@ import SwiftUI
 
 /// One part of Home: a bold sentence-case title, an optional note or link on
 /// the right, and its content under it.
-struct HomeSection<Content: View, Trailing: View>: View {
+struct HomeSection<Content: View>: View {
     let title: LocalizedStringKey
-    @ViewBuilder let trailing: Trailing
+    /// A short note on the right, such as "Apple Health" or the week's dates.
+    let note: Text?
     @ViewBuilder let content: Content
 
-    init(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> Trailing, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, note: Text? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
-        self.trailing = trailing()
+        self.note = note
         self.content = content()
     }
 
@@ -19,16 +20,10 @@ struct HomeSection<Content: View, Trailing: View>: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
-                trailing.font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                note?.font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             content
         }
-    }
-}
-
-extension HomeSection where Trailing == EmptyView {
-    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
-        self.init(title, trailing: { EmptyView() }, content: content)
     }
 }
 
