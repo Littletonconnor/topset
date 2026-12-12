@@ -19,9 +19,9 @@ struct WidgetGallery: View {
             List {
                 if !hasAIStack {
                     Section {
-                        row(
+                        GalleryRow(
                             title: "Your AI", question: "Findings from Claude, ChatGPT or another AI you connect",
-                            image: "sparkles"
+                            image: "sparkles", added: false
                         ) {
                             add(.aiStack(id: "ai", size: .medium))
                         }
@@ -29,7 +29,7 @@ struct WidgetGallery: View {
                 }
                 Section("Widgets") {
                     ForEach(ordered, id: \.self) { type in
-                        row(
+                        GalleryRow(
                             title: type.title, question: type.question, image: type.systemImage,
                             added: present.contains(type)
                         ) {

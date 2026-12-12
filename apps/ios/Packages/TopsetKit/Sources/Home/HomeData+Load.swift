@@ -11,7 +11,11 @@ nonisolated extension HomeData {
     static func load(from container: ModelContainer, now: Date) async -> HomeData {
         let context = ModelContext(container)
         let window = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
-        let workouts = read { try context.fetch(WorkoutQuery.completed(in: window)) } ?? []
+        var recent = WorkoutQuery.completed(in: window)
+        recent.relationshipKeyPathsForPrefetching = [\.exercises]
+        let workouts = read { try context.fetch(recent) } ?? []
+        // Loads every set of those workouts in one read instead of one per exercise.
+        _ = read { try context.fetch(WorkoutQuery.exercises(in: window)) }
         var oldest = WorkoutQuery.completed()
         oldest.sortBy = [SortDescriptor(\.startedAt)]
         oldest.fetchLimit = 1

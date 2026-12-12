@@ -35,6 +35,21 @@ public enum WorkoutQuery {
         )
     }
 
+    /// The exercises of workouts that started inside an interval, with their
+    /// sets loaded in the same read. Fetch it beside `completed(in:)` so
+    /// walking those workouts' sets needs no read per exercise.
+    public static func exercises(in interval: DateInterval) -> FetchDescriptor<WorkoutExercise> {
+        let start = interval.start
+        let end = interval.end
+        var descriptor = FetchDescriptor<WorkoutExercise>(
+            predicate: #Predicate { exercise in
+                exercise.workout.flatMap { $0.startedAt >= start && $0.startedAt < end } == true
+            }
+        )
+        descriptor.relationshipKeyPathsForPrefetching = [\.sets]
+        return descriptor
+    }
+
     /// Finished workouts on one local day ("2026-12-12"), earliest first, for
     /// History's day sheet.
     public static func completed(onDay localDate: String) -> FetchDescriptor<Workout> {
