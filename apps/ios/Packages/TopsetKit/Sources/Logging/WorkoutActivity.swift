@@ -3,6 +3,7 @@ import ActivityKit
 import Foundation
 import Store
 import SwiftData
+import Training
 import os
 
 /// The running workout on the Lock Screen and in the Dynamic Island. Started

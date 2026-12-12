@@ -4,7 +4,7 @@ import Foundation
 /// The running workout as the Lock Screen and Dynamic Island show it. The app
 /// starts it when a workout opens and updates it on every write; it stays
 /// small (well under ActivityKit's 4 KB) and holds only what the views draw.
-public nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
+public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
     public nonisolated struct ContentState: Codable, Hashable, Sendable {
         /// "Push A".
         public var name: String
