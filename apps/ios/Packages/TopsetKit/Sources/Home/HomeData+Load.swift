@@ -14,8 +14,9 @@ nonisolated extension HomeData {
         var recent = WorkoutQuery.completed(in: window)
         recent.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = read { try context.fetch(recent) } ?? []
-        // Loads every set of those workouts in one read instead of one per exercise.
-        _ = read { try context.fetch(WorkoutQuery.exercises(in: window)) }
+        // Every set of those workouts in one read instead of one per exercise.
+        // Held until the build below, so the context keeps them loaded.
+        let exercises = read { try context.fetch(WorkoutQuery.exercises(in: window)) } ?? []
         var oldest = WorkoutQuery.completed()
         oldest.sortBy = [SortDescriptor(\.startedAt)]
         oldest.fetchLimit = 1
@@ -28,7 +29,7 @@ nonisolated extension HomeData {
             program: programs.first { $0.status == .active },
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [])
-        return HomeData(inputs, now: now)
+        return withExtendedLifetime(exercises) { HomeData(inputs, now: now) }
     }
 
     /// One read, or nil after reporting why it failed: Home then shows that
