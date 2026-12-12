@@ -21,7 +21,7 @@ struct ConnectionsScreen: View {
                         ConnectionScreen(connection: connection)
                     } label: {
                         HStack(spacing: Space.s3) {
-                            RowIcon("sparkles", prominent: true)
+                            AppTile(connection.client.rawValue, size: 30)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: connection.displayName).font(.topsetHeadline).foregroundStyle(
                                     Palette.ink)

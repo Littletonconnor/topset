@@ -40,6 +40,22 @@ public enum Palette {
     public static let alert = dynamic(dark: (0xFF453A, 1), light: (0xD70015, 1))
     /// Hairlines between list rows.
     public static let separator = dynamic(dark: (0xFFFFFF, 0.08), light: (0x3C3C43, 0.16))
+    /// The Claude tile on Connect your AI and AI connections: its brand coral.
+    public static let aiClaude = dynamic(dark: (0xD97757, 1), light: (0xD97757, 1))
+    /// The ChatGPT tile: black in both themes, with a hairline in dark.
+    public static let aiChatGPT = dynamic(dark: (0x000000, 1), light: (0x000000, 1))
+    /// The Gemini tile gradient, top left.
+    public static let aiGeminiStart = dynamic(dark: (0x4285F4, 1), light: (0x4285F4, 1))
+    /// The Gemini tile gradient, middle.
+    public static let aiGeminiMid = dynamic(dark: (0x9B72CB, 1), light: (0x9B72CB, 1))
+    /// The Gemini tile gradient, bottom right.
+    public static let aiGeminiEnd = dynamic(dark: (0xD96570, 1), light: (0xD96570, 1))
+    /// The Grok Build tile: white in both themes, with a hairline in light.
+    public static let aiGrok = dynamic(dark: (0xFFFFFF, 1), light: (0xFFFFFF, 1))
+    /// Letters on the Claude, ChatGPT and Gemini tiles.
+    public static let aiInkWhite = dynamic(dark: (0xFFFFFF, 1), light: (0xFFFFFF, 1))
+    /// Letters on the Grok Build tile.
+    public static let aiInkBlack = dynamic(dark: (0x000000, 1), light: (0x000000, 1))
 }
 
 /// Spacing on a 4 pt base. The screen side margin is `s4`.
