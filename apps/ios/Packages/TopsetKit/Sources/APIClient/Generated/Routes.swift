@@ -52,6 +52,8 @@ enum Route: Sendable {
     case putConnectionPreferences(id: String)
     /// Disconnects an AI: its tokens stop working at once, and its history stays attributed.
     case deleteConnection(id: String)
+    /// Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.
+    case putFeedback(id: String)
 
     /// The HTTP method.
     var method: String {
@@ -81,6 +83,7 @@ enum Route: Sendable {
         case .listConnections: "GET"
         case .putConnectionPreferences: "PUT"
         case .deleteConnection: "DELETE"
+        case .putFeedback: "PUT"
         }
     }
 
@@ -112,6 +115,7 @@ enum Route: Sendable {
         case .listConnections: "v1/connections"
         case .putConnectionPreferences(let id): "v1/connections/\(id)/preferences"
         case .deleteConnection(let id): "v1/connections/\(id)"
+        case .putFeedback(let id): "v1/feedback/\(id)"
         }
     }
 
@@ -143,6 +147,7 @@ enum Route: Sendable {
         case .listConnections: [200]
         case .putConnectionPreferences: [200]
         case .deleteConnection: [204]
+        case .putFeedback: [204]
         }
     }
 }

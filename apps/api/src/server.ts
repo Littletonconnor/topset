@@ -11,7 +11,13 @@ import { supabaseVerifier } from "./services/supabaseTokens.ts";
 
 type ServerEnv = Pick<
   Env,
-  "DATABASE_URL" | "DATABASE_POOL_MAX" | "AUTH_MODE" | "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY" | "PUBLIC_URL"
+  | "DATABASE_URL"
+  | "DATABASE_POOL_MAX"
+  | "AUTH_MODE"
+  | "SUPABASE_URL"
+  | "SUPABASE_PUBLISHABLE_KEY"
+  | "PUBLIC_URL"
+  | "DEVELOPER_ATHLETE_IDS"
 >;
 
 /** Supabase sign-in and the OAuth pieces AI apps use, or dev sign-in. The env parser has checked the values. */
@@ -42,7 +48,7 @@ export function createServer(env: ServerEnv, logger: Logger) {
     deps,
     ...signInOf(env),
     logger,
-    mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev" }),
+    mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev", developers: env.DEVELOPER_ATHLETE_IDS }),
   });
   return { app, deps, close: database.close };
 }

@@ -1,8 +1,12 @@
-// One athlete can never read or change another's profile, settings, gyms or AI
-// connections. Ana and Ben are seeded identically, so they share row ids.
+// One athlete can never read or change another's profile, settings, gyms, AI
+// connections or feedback. Ana and Ben are seeded identically, so they share row ids.
 import { AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { FeedbackID } from "@topset/schema/ids.ts";
+import { ToolError } from "@topset/schema/mcp/envelope.ts";
+import { ListFeedbackOutput } from "@topset/schema/mcp/readFeedback.ts";
 import { getAthlete, saveAthlete } from "../src/services/athletes.ts";
+import { listFeedback, saveFeedback } from "../src/services/feedback.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { listConnections, revokeConnection, setConnectionPreferences } from "../src/services/connectionPreferences.ts";
 import { deleteGym, listGyms, saveGym } from "../src/services/gyms.ts";
@@ -101,5 +105,26 @@ describe("AI connections", () => {
     expect(await revokeConnection(database.deps, ben, id)).toBe(false);
     const still = (await listConnections(database.deps, ana)).find((connection) => connection.id === id);
     expect(still).toMatchObject({ auto_accept: "off", revoked_at: null });
+  });
+});
+
+describe("feedback", () => {
+  it("is stored under the sender even when another lifter already used its id, and only the developer lists it", async () => {
+    const spec = {
+      id: FeedbackID.parse("fbk_01JQ0000000000000000000077"),
+      body: "Same id, two lifters.",
+      app_version: "1.0 (1)",
+      device: "iPhone17,1 · iOS 26.2",
+      screen: null,
+      sent_at: "2026-12-15T19:00:00.000Z",
+    };
+    expect(await saveFeedback(database.deps, ana, spec)).toBeNull();
+    expect(await saveFeedback(database.deps, ben, { ...spec, body: "Ben's words." })).toBeNull();
+    expect(ToolError.parse(await listFeedback(database.deps, ben, { limit: 10 })).error.code).toBe("not_owner");
+    const listed = ListFeedbackOutput.parse(
+      await listFeedback(database.deps, { ...ana, developer: true }, { limit: 10 }),
+    );
+    const bodies = Object.fromEntries(listed.feedback.map((item) => [item.athlete_id, item.body]));
+    expect(bodies).toEqual({ [ana.athleteId]: "Same id, two lifters.", [ben.athleteId]: "Ben's words." });
   });
 });

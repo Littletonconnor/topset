@@ -27,6 +27,8 @@ public final class OutboxEntry {
         /// The switches on one AI connection, and Disconnect, which revokes it on the server.
         case putConnection = "put_connection"
         case deleteConnection = "delete_connection"
+        /// One message from Settings › Send feedback.
+        case putFeedback = "put_feedback"
 
         /// Sends go in this order, oldest first within each: an exercise before
         /// the program naming it, and a decision before the program upload that
@@ -34,7 +36,9 @@ public final class OutboxEntry {
         /// phone's id instead of seeing a stranger.
         var order: Int {
             switch self {
-            case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection: 0
+            case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
+                .putFeedback:
+                0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
             case .putProgram, .deleteProgram: 2
             }

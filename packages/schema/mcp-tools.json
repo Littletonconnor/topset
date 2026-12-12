@@ -6,6 +6,7 @@
       "title": "Lifter profile",
       "description": "Who the lifter is: goal, experience, schedule, injuries and limits to respect, the gym's bar, plates and equipment, and what this connection may do. Call it first in every conversation.",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Lifter profile",
         "readOnlyHint": true,
@@ -361,6 +362,7 @@
       "title": "Training summary",
       "description": "The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags. Start here for \"how is my training going\".",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Training summary",
         "readOnlyHint": true,
@@ -1188,6 +1190,7 @@
       "title": "Workouts",
       "description": "Logged workouts in a period, newest first, one line per exercise. Ask for detail \"sets\" to see every set, or filter to one exercise or muscle. Pages with next_cursor.",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Workouts",
         "readOnlyHint": true,
@@ -1632,6 +1635,7 @@
       "title": "Exercise progress",
       "description": "One exercise over time: best e1RM each week, its trend, rep maxes, all-time PRs, how RPE at familiar loads has moved, and stall flags. Use for \"is my bench going up\".",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Exercise progress",
         "readOnlyHint": true,
@@ -2011,6 +2015,7 @@
       "title": "Readiness",
       "description": "Today's readiness band and score with each input (HRV, resting heart rate, sleep) against the lifter's 30-day baseline, plus recent days. Needs health:read.",
       "scope": "health:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Readiness",
         "readOnlyHint": true,
@@ -2223,6 +2228,7 @@
       "title": "Current program",
       "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, where the lifter is in the block, adherence, and recent proposals. Read it before proposing any change.",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Current program",
         "readOnlyHint": true,
@@ -3104,6 +3110,7 @@
       "title": "Search exercises",
       "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load. Use the ids it returns in every other tool.",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Search exercises",
         "readOnlyHint": true,
@@ -3486,6 +3493,7 @@
       "title": "Change log",
       "description": "The change log, newest first. Rows with yours: true are the ones this connection may revert.",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Change log",
         "readOnlyHint": true,
@@ -3660,6 +3668,7 @@
       "title": "Progress reports",
       "description": "Earlier progress reports, newest first. Ask for one by report_id to get its sections.",
       "scope": "training:read",
+      "audience": "lifter",
       "annotations": {
         "title": "Progress reports",
         "readOnlyHint": true,
@@ -3923,6 +3932,7 @@
       "title": "Check a program",
       "description": "Checks a program without saving it: errors, warnings, hard sets per muscle group, minutes per day, constraints.",
       "scope": "program:propose",
+      "audience": "lifter",
       "annotations": {
         "title": "Check a program",
         "readOnlyHint": true,
@@ -4684,6 +4694,7 @@
       "title": "Propose a program",
       "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app.",
       "scope": "program:propose",
+      "audience": "lifter",
       "annotations": {
         "title": "Propose a program",
         "readOnlyHint": false,
@@ -5311,6 +5322,7 @@
       "title": "Propose a program change",
       "description": "Edits to the current version, addressed by keys from get_program. Accepting writes the next version.",
       "scope": "program:propose",
+      "audience": "lifter",
       "annotations": {
         "title": "Propose a program change",
         "readOnlyHint": false,
@@ -7067,6 +7079,7 @@
       "title": "Propose a session tweak",
       "description": "A one-off change to one planned session, today or later: lighter (scale_load and change_sets with no slot_key), a rest day (skip_day), moved to another date that week (move_day), or one exercise changed. Use it when the lifter says they slept badly, are sick, sore or short on time: one dated day, their words as the reason, never a program change. No new version; next targets are unaffected.",
       "scope": "program:propose",
+      "audience": "lifter",
       "annotations": {
         "title": "Propose a session tweak",
         "readOnlyHint": false,
@@ -7473,6 +7486,7 @@
       "title": "Log a workout",
       "description": "Logs a workout done away from the app. Lands at once, attributed to this connection, with undo.",
       "scope": "log:write",
+      "audience": "lifter",
       "annotations": {
         "title": "Log a workout",
         "readOnlyHint": false,
@@ -7694,6 +7708,7 @@
       "title": "Add a note",
       "description": "A note the lifter sees in the app, on a session, exercise, day, program or the athlete.",
       "scope": "notes:write",
+      "audience": "lifter",
       "annotations": {
         "title": "Add a note",
         "readOnlyHint": false,
@@ -7856,6 +7871,7 @@
       "title": "Save a progress report",
       "description": "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them. Chats with MCP Apps draw the result as a report.",
       "scope": "notes:write",
+      "audience": "lifter",
       "annotations": {
         "title": "Save a progress report",
         "readOnlyHint": false,
@@ -8108,6 +8124,7 @@
       "title": "Withdraw a proposal",
       "description": "Pulls back this connection's own pending proposal.",
       "scope": "program:propose",
+      "audience": "lifter",
       "annotations": {
         "title": "Withdraw a proposal",
         "readOnlyHint": false,
@@ -8177,6 +8194,7 @@
       "title": "Undo a change",
       "description": "Undoes a change this connection made. For a program version, writes a new version with the earlier content.",
       "scope": "original",
+      "audience": "lifter",
       "annotations": {
         "title": "Undo a change",
         "readOnlyHint": false,
@@ -8284,6 +8302,144 @@
           "message",
           "warnings",
           "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_feedback",
+      "title": "Lifter feedback",
+      "description": "Developer only. Feedback lifters sent from Settings › Send feedback, newest first, with app version, device and screen. Pass since to see only what arrived after your last look. Pages with next_cursor.",
+      "scope": "training:read",
+      "audience": "developer",
+      "annotations": {
+        "title": "Lifter feedback",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limit": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "next_cursor from the previous page. Leave out for the first page."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feedback": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^fbk_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "athlete_id": {
+                  "type": "string",
+                  "pattern": "^ath_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "app_version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "screen": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sent_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "received_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "athlete_id",
+                "body",
+                "app_version",
+                "device",
+                "screen",
+                "sent_at",
+                "received_at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "as_of",
+          "tz",
+          "headline",
+          "caveats",
+          "next_cursor",
+          "feedback"
         ],
         "additionalProperties": false
       }

@@ -17,8 +17,18 @@ describe("parseEnv", () => {
       DATABASE_URL,
       DATABASE_POOL_MAX: 5,
       AUTH_MODE: "supabase",
+      DEVELOPER_ATHLETE_IDS: [],
       ...SUPABASE,
     });
+  });
+
+  it("reads the developers as a comma-separated list of athlete ids, and refuses anything else", () => {
+    const ids = ["ath_01JQ0000000000000000000001", "ath_01JQ0000000000000000000002"];
+    const env = parseEnv({ DATABASE_URL, AUTH_MODE: "dev", DEVELOPER_ATHLETE_IDS: ` ${ids[0]}, ${ids[1]} ` });
+    expect(env.DEVELOPER_ATHLETE_IDS).toEqual(ids);
+    expect(() => parseEnv({ DATABASE_URL, AUTH_MODE: "dev", DEVELOPER_ATHLETE_IDS: "connor@example.com" })).toThrow(
+      /DEVELOPER_ATHLETE_IDS/,
+    );
   });
 
   it("needs Supabase's address, its public key and the API's own address for Supabase sign-in", () => {

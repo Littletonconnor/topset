@@ -63,7 +63,7 @@ describe("tools/list", () => {
     expect(listed.map((tool) => tool.name)).toEqual(READS);
     const file = new URL("../../../packages/schema/mcp-tools.json", import.meta.url);
     const generated = Generated.parse(JSON.parse(readFileSync(file, "utf8")));
-    const definitions = generated.tools.map(({ scope: _scope, ...definition }) => definition);
+    const definitions = generated.tools.map(({ scope: _scope, audience: _audience, ...definition }) => definition);
     expect(listed).toEqual(definitions.filter((definition) => READS.includes(definition.name)));
   });
 
