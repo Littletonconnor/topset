@@ -1,0 +1,56 @@
+import Store
+import SwiftUI
+
+extension View {
+    /// Notes what was on screen as it changes, so a crash or runtime issue
+    /// arrives with the steps before it: the app opening and closing, the tab,
+    /// the sheet and whether a workout was open. Names only, never ids.
+    func diagnosticsTrail(tab: AppTab, sheet: AppSheet?, workoutOpen: Bool) -> some View {
+        modifier(DiagnosticsTrail(tab: tab, sheet: sheet, workoutOpen: workoutOpen))
+    }
+}
+
+struct DiagnosticsTrail: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+    let tab: AppTab
+    let sheet: AppSheet?
+    let workoutOpen: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase, initial: true) {
+                switch scenePhase {
+                case .active: Diagnostics.note("app opened", area: "app")
+                case .background: Diagnostics.note("app backgrounded", area: "app")
+                default: break
+                }
+            }
+            .onChange(of: tab) { Diagnostics.note("tab shown", area: "navigation", ["tab": .name("\(tab)")]) }
+            .onChange(of: sheet) {
+                if let sheet { Diagnostics.note("sheet shown", area: "navigation", ["sheet": .name(sheet.trailName)]) }
+            }
+            .onChange(of: workoutOpen) {
+                if workoutOpen {
+                    Diagnostics.note("workout opened", area: "workout")
+                } else {
+                    Diagnostics.note("workout closed", area: "workout")
+                }
+            }
+    }
+}
+
+extension AppSheet {
+    /// The sheet's name without its ids, for the crash-report trail.
+    var trailName: String {
+        switch self {
+        case .review: "review"
+        case .editProposal: "editProposal"
+        case .exercise: "exercise"
+        case .connectAI: "connectAI"
+        case .importHistory: "importHistory"
+        case .changeLog: "changeLog"
+        case .reports: "reports"
+        case .report: "report"
+        }
+    }
+}

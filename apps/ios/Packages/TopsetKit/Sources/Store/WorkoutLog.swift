@@ -33,6 +33,7 @@ public struct WorkoutLog {
         context.insert(workout)
         commit(workout)
         followStillRunning(from: date)
+        Diagnostics.note("workout started", area: "workout", ["plan": .name("freestyle")])
         return workout
     }
 
@@ -85,6 +86,8 @@ public struct WorkoutLog {
         }
         commit(workout, at: date)
         followStillRunning(from: date)
+        Diagnostics.note(
+            "set logged", area: "workout", ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
     }
 
     /// Moves "Workout still running" to hours after the latest set, or takes it back with nil.
@@ -182,6 +185,7 @@ public struct WorkoutLog {
             try context.save()
         } catch {
             Self.log.error("Could not save: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "workout-log.save")
         }
     }
 }

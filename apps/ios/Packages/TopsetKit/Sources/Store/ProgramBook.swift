@@ -174,6 +174,7 @@ public struct ProgramBook {
             try context.save()
         } catch {
             Self.log.error("Could not save: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "program-book.save")
         }
     }
 }

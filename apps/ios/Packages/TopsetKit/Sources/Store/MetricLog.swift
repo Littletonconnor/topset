@@ -38,6 +38,7 @@ public actor MetricLog {
             try modelContext.save()
         } catch {
             Self.log.error("Could not save Health days: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "metrics.save")
         }
         return changed
     }
