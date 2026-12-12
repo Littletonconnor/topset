@@ -64,9 +64,8 @@ struct LiveWorkoutScreen: View {
                     if !progress.entries.isEmpty {
                         WorkoutStats(startedAt: workout.startedAt, progress: progress)
                     }
-                    ForEach(Array(progress.entries.enumerated()), id: \.element.exercise.id) { index, entry in
-                        exercise(entry, index: index, count: progress.entries.count)
-                            .id(entry.exercise.id)
+                    ForEach(Array(progress.entries.enumerated()), id: \.element.exercise.id) {
+                        row($0, count: progress.entries.count)
                     }
                     if !progress.entries.isEmpty {
                         SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }

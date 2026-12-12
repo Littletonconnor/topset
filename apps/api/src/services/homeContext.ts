@@ -22,7 +22,7 @@ import { cadencesOf, listGoals } from "./homeLayout.ts";
 import { activeSuppressions, liveInsights, toInsight } from "./insightRows.ts";
 import { blockOf, localDate } from "./periods.ts";
 import { getActiveProgram } from "./programs.ts";
-import { PUBLISHES_PER_DAY, STACK_SLOTS, publishesToday } from "./publishInsight.ts";
+import { PUBLISHES_PER_DAY, STACK_SLOTS, publishesToday } from "./insightRefusal.ts";
 import { envelope, readContext } from "./readContext.ts";
 
 type Output = z.input<typeof GetHomeContextOutput>;
