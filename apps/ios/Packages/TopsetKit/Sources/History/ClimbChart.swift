@@ -91,7 +91,7 @@ struct ClimbChart: View {
         return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date) ? before : after
     }
 
-    /// Grey for a session, ringed for a new best, filled volt for the latest.
+    /// Grey for a session, ringed for a new best, filled blue for the latest.
     @ViewBuilder
     private func dot(_ step: ExerciseHistory.Step) -> some View {
         if step.id == steps.last?.id {

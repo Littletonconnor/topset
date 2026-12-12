@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// The welcome picture: three logged sets stacked like the Stack icon, widest
-/// at the bottom, with today's top set in volt and a note from your AI above.
+/// at the bottom, with today's top set in blue and a note from your AI above.
 /// It is an example, not the person's data, and reads as one sentence to
 /// VoiceOver.
 struct WelcomeHero: View {
@@ -70,7 +70,7 @@ struct WelcomeHero: View {
         .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.06), radius: 12, y: 4)
     }
 
-    /// A faint training-log grid and a volt glow behind the top set.
+    /// A faint training-log grid and a blue glow behind the top set.
     private var backdrop: some View {
         let line = Palette.ink.opacity(0.05)
         return ZStack {

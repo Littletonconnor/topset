@@ -5,7 +5,7 @@ public struct SectionLabel: View {
     private let title: Text
     private let accent: Bool
 
-    /// - Parameter accent: volt-as-text, for the date eyebrow above a title.
+    /// - Parameter accent: blue-as-text, for the date eyebrow above a title.
     public init(_ title: LocalizedStringKey, accent: Bool = false) {
         self.title = Text(title)
         self.accent = accent

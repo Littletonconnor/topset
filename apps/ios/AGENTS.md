@@ -1,7 +1,7 @@
 # Topset iOS
 
 The iPhone app: SwiftUI, SwiftData, iOS 26 and later, iPhone only. Light and
-dark mode, design direction A "Instrument" (black, one volt accent, solid
+dark mode, design direction A "Instrument" (black, one iOS blue accent, solid
 cards, glass only on floating controls). Layout and import rules come from
 `rfc/0002-architecture.md`; read it before adding a target.
 
@@ -79,8 +79,8 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   `.glassProminent`) before drawing custom ones, because they bring Dynamic
   Type, VoiceOver, dark mode and Liquid Glass for free.
 - Colours, spacing, radii and hit targets come from the generated tokens
-  (`Palette`, `Space`, `Radius`, `HitTarget`) only. Volt (`accent`) is a fill, always with
-  `onAccent` ink; volt as text or a line is `accentText`. One volt action per
+  (`Palette`, `Space`, `Radius`, `HitTarget`) only. Blue (`accent`) is a fill, always with
+  `onAccent` ink; blue as text or a line is `accentText`. One blue action per
   screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - UI targets default to the main actor. Work that must leave it (sync,

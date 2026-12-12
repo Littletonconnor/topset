@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A row of on/off buttons sharing the width: training days ("M T W") in
 /// onboarding, Settings and the program builder, and plate sizes in a gym.
-/// Selected ones are volt.
+/// Selected ones are blue.
 public struct ToggleStrip<Item: Hashable>: View {
     private let items: [Item]
     private let selected: [Item]

@@ -20,7 +20,7 @@ struct PaletteTests {
         #expect(contrast(Palette.accentText, on: Palette.bg, style) >= 4.5)
     }
 
-    @Test("on-accent is readable on a volt fill", arguments: styles)
+    @Test("on-accent is readable on a blue fill", arguments: styles)
     func onAccent(style: UIUserInterfaceStyle) {
         #expect(contrast(Palette.onAccent, on: Palette.accent, style) >= 4.5)
     }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A small uppercase tag: "Week 4 of 8" on the control fill, or "PR" on volt.
+/// A small uppercase tag: "Week 4 of 8" on the control fill, or "PR" on blue.
 public struct Badge: View {
     private let text: String
     private let prominent: Bool

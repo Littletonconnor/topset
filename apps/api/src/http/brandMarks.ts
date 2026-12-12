@@ -14,7 +14,7 @@ export interface BrandMark {
 const letters = (text: string, ink: string, size: number): string =>
   `<b style="color:${ink};font-size:${size}px;font-weight:800">${text}</b>`;
 
-const stack = `<svg viewBox="0 0 24 24"><rect x="8.64" y="6.12" width="6.72" height="3.12" rx="1.56" fill="#C8FF3D"/><rect x="6.72" y="10.44" width="10.56" height="3.12" rx="1.56" fill="#E8E8EA"/><rect x="4.8" y="14.76" width="14.4" height="3.12" rx="1.56" fill="#E8E8EA"/></svg>`;
+const stack = `<svg viewBox="0 0 24 24"><rect x="8.64" y="6.12" width="6.72" height="3.12" rx="1.56" fill="#0A84FF"/><rect x="6.72" y="10.44" width="10.56" height="3.12" rx="1.56" fill="#E8E8EA"/><rect x="4.8" y="14.76" width="14.4" height="3.12" rx="1.56" fill="#E8E8EA"/></svg>`;
 
 /** Keyed by the name the consent service gives a verified client. */
 const byClientName: Readonly<Record<string, BrandMark>> = {

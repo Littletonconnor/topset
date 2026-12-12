@@ -15,9 +15,9 @@
   --mark-2: rgba(60, 60, 67, 0.32);
   --track: rgba(0, 0, 0, 0.055);
   --band: rgba(0, 0, 0, 0.075);
-  --accent: #c8ff3d;
-  --on-accent: #0a0a0a;
-  --accent-text: #3f6a00;
+  --accent: #0071e3;
+  --on-accent: #ffffff;
+  --accent-text: #0066cc;
   --caution-text: #9a5700;
   --rd-green: #248a3d;
   --rd-yellow: #e6a100;
@@ -42,7 +42,7 @@
     --mark-2: rgba(235, 235, 245, 0.3);
     --track: rgba(255, 255, 255, 0.07);
     --band: rgba(255, 255, 255, 0.1);
-    --accent-text: #c8ff3d;
+    --accent-text: #0a84ff;
     --caution-text: #ffcc33;
     --rd-green: #17873a;
     --rd-yellow: #c99000;
@@ -65,7 +65,7 @@
   --mark-2: rgba(235, 235, 245, 0.3);
   --track: rgba(255, 255, 255, 0.07);
   --band: rgba(255, 255, 255, 0.1);
-  --accent-text: #c8ff3d;
+  --accent-text: #0a84ff;
   --caution-text: #ffcc33;
   --rd-green: #17873a;
   --rd-yellow: #c99000;
@@ -594,7 +594,7 @@ p {
   color: var(--ink-3);
 }
 
-/* The action: the one volt fill */
+/* The action: the one blue fill */
 .action {
   display: flex;
   align-items: center;

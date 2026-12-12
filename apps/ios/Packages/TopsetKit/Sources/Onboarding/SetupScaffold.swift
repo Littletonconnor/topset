@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// The shape every setup step shares: a big title and one line on why it is
-/// asked, the step's controls in an inset grouped list, one volt button in
+/// asked, the step's controls in an inset grouped list, one blue button in
 /// the thumb zone, and Skip in the navigation bar when the step can be skipped.
 struct SetupScaffold<Content: View>: View {
     let title: LocalizedStringKey

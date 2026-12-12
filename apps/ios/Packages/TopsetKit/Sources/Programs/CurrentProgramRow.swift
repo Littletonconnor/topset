@@ -39,7 +39,7 @@ struct CurrentProgramRow: View {
         return "\(days) · next: \(next.name)\(today ? " today" : next.weekday.map { " \($0.name)" } ?? "")"
     }
 
-    /// A thin volt bar: how far through the program this week is.
+    /// A thin blue bar: how far through the program this week is.
     private func progress(week: Int, of weeks: Int) -> some View {
         let fraction = weeks > 0 ? min(1, max(0, (Double(week) - 0.5) / Double(weeks))) : 0
         return Capsule()
