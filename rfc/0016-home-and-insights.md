@@ -77,7 +77,7 @@ Home grows by eligibility. Until the lifter edits Home for the first time, Topse
 
 ### 3. The data model
 
-Two records, both synced through the existing outbox and pulled with the rest of the phone's data.
+Three records. The phone pushes the layout, goals and lifter actions on insights through the existing outbox; insights themselves arrive only through MCP. The phone pulls all three with the rest of its data.
 
 ```ts
 const HomeItem = z.discriminatedUnion("kind", [
@@ -146,7 +146,7 @@ A figure reference names a metric Topset already computes (`e1rm`, `hard_sets`, 
 **Ownership.** The lifter's actions are rules the server enforces on every connection:
 
 - **Pin** moves an insight from the stack into the grid. The AI may still update or resolve it, but never move or remove it.
-- **Dismiss** ends this finding and blocks the same template on the same topic for 28 days (`suppressed`, with the date it lifts).
+- **Dismiss** ends this finding and blocks its topic for 28 days, whatever the template (`suppressed`, with the date it lifts). A lifter who dismisses a deadlift Observation does not want a deadlift Trend the next day; narrowing by template is what Show less is for.
 - **Show less like this** blocks the template for that kind of topic, such as comparisons about muscle groups, for 90 days. Both are listed in Settings, where the lifter can lift them early.
 - **Remove** on a recurring insight stops its series; publishing to it fails until the lifter adds the series back from the gallery.
 - **Ask your AI** opens the author's app with a prefilled prompt naming the insight, using the existing Ask your AI links. **View source** opens the workouts behind the figures.
@@ -193,7 +193,7 @@ Every edit writes the layout to the phone's database and the screen updates from
 
 ### 8. Where the code lives
 
-The `Home` target holds the layout, the widget and insight views, edit mode, the gallery and the insight detail screen. `Store` gains `HomeLayout`, `Insight` and `Goal` models and four outbox kinds. The schema gains the records above in `packages/schema/src/home.ts`. The API gains `home_layouts` (one row per athlete), `goals`, `insights`, `insight_events` and `suppressions`, the routes `GET` and `PUT /v1/home/layout`, `GET /v1/goals` and `PUT /v1/goals/{id}`, `GET /v1/insights` and `POST /v1/insights/{id}/events`, and the four tools. `get_home_context` lists active goals so an AI can write Milestones against them. No new Swift target, package or dependency: widget views move to `DesignSystem` when the `Widgets` target first reuses one ([RFC 0002](0002-architecture.md)).
+The `Home` target holds the layout, the widget and insight views, edit mode, the gallery and the insight detail screen. `Store` gains `HomeLayout`, `Insight` and `Goal` models and three outbox kinds (layout, goal, insight event). The schema gains the records above in `packages/schema/src/home.ts`. The API gains `home_layouts` (one row per athlete), `goals`, `insights`, `insight_events` and `suppressions`, the routes `GET` and `PUT /v1/home/layout`, `GET /v1/goals` and `PUT /v1/goals/{id}`, `GET /v1/insights` and `POST /v1/insights/{id}/events`, and the four tools. `get_home_context` lists active goals so an AI can write Milestones against them. No new Swift target, package or dependency: widget views move to `DesignSystem` when the `Widgets` target first reuses one ([RFC 0002](0002-architecture.md)).
 
 ## Research
 
