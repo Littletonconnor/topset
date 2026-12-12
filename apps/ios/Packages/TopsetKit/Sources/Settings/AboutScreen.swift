@@ -11,6 +11,7 @@ struct AboutScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var confirmingReplay = false
+    @State private var confirmingCrash = false
 
     var body: some View {
         Form {
@@ -48,6 +49,7 @@ struct AboutScreen: View {
             } footer: {
                 Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
             }
+            testCrash
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -57,6 +59,24 @@ struct AboutScreen: View {
             Button("Show setup") { Profile(context: context).replaySetup(for: athlete) }
         } message: {
             Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
+        }
+    }
+
+    /// TestFlight builds only: proves a crash reaches the report, with Topset's file and line.
+    @ViewBuilder private var testCrash: some View {
+        if Diagnostics.canCrashForTest {
+            Section {
+                Button("Send a test crash", role: .destructive) { confirmingCrash = true }
+            } footer: {
+                Text("TestFlight builds only. Topset closes at once, and the report is sent when you open it again.")
+            }
+            .confirmationDialog(
+                "Close Topset with a test crash?", isPresented: $confirmingCrash, titleVisibility: .visible
+            ) {
+                Button("Crash now", role: .destructive) { Diagnostics.crashForTest() }
+            } message: {
+                Text("Nothing is lost. Open Topset again to send the report.")
+            }
         }
     }
 }

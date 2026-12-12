@@ -16,8 +16,10 @@ enum CrashReporting {
     /// can send events to the project and read nothing. Empty turns reporting off.
     static let dsn = "https://90b5f7baa66ef59b5ea982d6a79436ce@o297905.ingest.us.sentry.io/4512587342479360"
 
-    /// Every release build goes to TestFlight until the app is on the App Store.
-    static let environment = "testflight"
+    /// What a report is tagged with before the App Store has said where the
+    /// build came from: the last launch's answer, else TestFlight, where every
+    /// release build goes first. `confirmEnvironment()` corrects it.
+    static var environment: String { Diagnostics.distribution ?? "testflight" }
 
     /// Starts reporting. Called first at launch so a crash while the database
     /// opens is caught too. Debug builds never report, so a crash while
@@ -25,8 +27,14 @@ enum CrashReporting {
     static func start() {
         #if !DEBUG
             guard let options = options(dsn: dsn) else { return }
+            let clock = ContinuousClock()
+            let began = clock.now
             SentrySDK.start(options: options)
             Diagnostics.install(sink)
+            // What starting costs the launch, against its 400 ms budget for the first frame.
+            Diagnostics.note(
+                "crash reporting started", area: "launch", ["ms": .double(milliseconds(clock.now - began))])
+            confirmEnvironment()
         #endif
     }
 
@@ -47,7 +55,8 @@ enum CrashReporting {
                 SentrySDK.logger.info(note.message, attributes: attributes(for: note))
                 SentrySDK.addBreadcrumb(breadcrumb(for: note))
             }
-        }
+        },
+        crash: { SentrySDK.crash() }
     )
 
     /// Where the sink's Sentry calls run.

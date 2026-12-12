@@ -144,13 +144,25 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 - [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
       project in `testflight.sh`.
 - [ ] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
-- [ ] 🤖 Prove it: crash a TestFlight build on purpose, check the issue's
-      stack trace, then remove the crash.
+- [x] 🤖 A way to crash a TestFlight build on purpose: About Topset › "Send
+      a test crash" ends the app through Sentry. It shows only in TestFlight
+      builds, so it stays for the next time reporting needs proving.
+- [ ] 🙋 Prove it: on a TestFlight build, tap About Topset › Send a test
+      crash, open Topset again, and check the issue in Sentry names
+      `AboutScreen.swift` and its line (or connect the Sentry connector and
+      ask a thread to check).
 - [ ] 🤖 Measure Sentry's start against the 400 ms cold-launch budget on a
       release build; start it after the first frame if it breaks the budget.
-- [ ] 🤖 Before the App Store release: tell TestFlight and App Store builds
-      apart in the report's environment, and list crash data on the privacy
-      label.
+      Each release launch now sends a `crash reporting started` log with
+      `ms`, beside Sentry's own app-start trace; read them once a TestFlight
+      build has been opened a few times.
+- [x] 🤖 Tell TestFlight and App Store builds apart in the report's
+      environment: StoreKit's `AppTransaction` says which, a moment after
+      launch (`testflight`, `production`, or `development` from Xcode).
+- [ ] 🙋 Before the App Store release, in App Store Connect › App Privacy:
+      add Diagnostics › Crash Data, Performance Data and Other Diagnostic
+      Data, each "not linked to the user", "not used for tracking", for App
+      Functionality.
 
 ## Fast builds
 
@@ -189,13 +201,17 @@ when only a feature target changed, and Linux CI in under 2.**
       doesn't save more than it costs.
 - [x] 🤖 Print `-showBuildTimingSummary` after the tests' and the app's
       builds in CI.
-- [ ] 🤖 Name the slowest function bodies and fix the worst type-checking
-      hot spots. `-warn-long-function-bodies` can't be used as it is: warnings
-      are errors, so it needs `-debug-time-function-bodies` and a script that
-      reads the build log instead.
-- [ ] 🤖 Test only what a change can affect: from the target graph in
-      `Package.swift`, pass `-only-testing` for the changed targets and those
-      that import them; main still runs every test.
+- [x] 🤖 Name the slowest function bodies: `scripts/xcode.sh slowest [ms]`
+      builds TopsetKit from clean with the compiler's type-checking timers
+      and prints the slowest bodies and expressions (needs a Mac).
+- [ ] 🤖 Fix the worst type-checking hot spots it names.
+- [x] 🤖 Test only what a change can affect: `scripts/swiftTests.ts` reads
+      the target graph in `Package.swift` and the pull request's changed
+      files, and CI passes `-only-testing` for the test targets that can see
+      the change. Package.swift, the shared fixtures, the iOS scripts, the
+      Xcode version or this workflow run every test; main always does.
+- [ ] 🤖 Check the first Swift-only pull request after it: its log says
+      "testing only …", and `build-for-testing` built only those targets.
 - [ ] 🤖 Give the TestFlight archive the compilation cache too, under its own
       Release key, once the item above shows the cache pays.
 - [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
