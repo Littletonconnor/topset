@@ -13,7 +13,7 @@ struct NewProgramSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s6) {
             VStack(alignment: .leading, spacing: Space.s2) {
-                SectionLabel(verbatim: "Each week\(deloadText)")
+                Text("Each week").font(.topsetTitle3).foregroundStyle(Palette.ink)
                 VStack(spacing: Space.s2) {
                     ForEach(plan.days) { day in
                         DraftDayCard(day: day)
@@ -22,7 +22,7 @@ struct NewProgramSummary: View {
             }
             if !starting.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    SectionLabel("Starting weights")
+                    Text("Starting weights").font(.topsetTitle3).foregroundStyle(Palette.ink)
                     VStack(spacing: 0) {
                         ForEach(starting) { prescription in
                             HStack(spacing: Space.s3) {
@@ -37,17 +37,12 @@ struct NewProgramSummary: View {
                             .padding(.vertical, Space.s3)
                         }
                     }
-                    .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+                    .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
                     Text("Picked from your recent sets. Change any of them before accepting.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
         }
-    }
-
-    private var deloadText: String {
-        guard let weeks = plan.deload?.weeks, !weeks.isEmpty else { return "" }
-        return " · \(PlanText.deload(plan.deload).lowercased()) is a deload"
     }
 
     /// The first loaded exercise of each day: the big lifts.
@@ -63,11 +58,12 @@ private struct DraftDayCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: day.name).font(.topsetTitle3).foregroundStyle(Palette.ink)
+                Spacer(minLength: Space.s2)
                 if let weekday = day.weekday {
                     Text(verbatim: weekday.name).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
-                Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
             }
             ForEach(day.prescriptions) { prescription in
                 HStack(spacing: Space.s3) {
@@ -83,6 +79,6 @@ private struct DraftDayCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
     }
 }

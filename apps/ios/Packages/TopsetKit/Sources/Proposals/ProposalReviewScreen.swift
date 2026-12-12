@@ -76,18 +76,18 @@ public struct ProposalReviewScreen: View {
 
     private func actions(_ proposal: Proposal, canEdit: Bool) -> some View {
         VStack(spacing: Space.s2) {
+            PrimaryButton(proposal.kind == .newProgram ? "Accept and start" : "Accept", systemImage: "checkmark") {
+                accept(proposal)
+            }
             HStack(spacing: Space.s2) {
+                if canEdit, proposal.kind != .sessionAdjustment {
+                    SecondaryButton("Edit first") { onRoute(.edit(proposalID: proposal.id)) }
+                }
                 SecondaryButton(proposal.kind == .newProgram ? "Decline" : "Reject") {
                     ProgramBook(context: context).reject(proposal)
                     decided += 1
                     dismiss()
                 }
-                if canEdit, proposal.kind != .sessionAdjustment {
-                    SecondaryButton("Edit") { onRoute(.edit(proposalID: proposal.id)) }
-                }
-            }
-            PrimaryButton(proposal.kind == .newProgram ? "Accept and start" : "Accept", systemImage: "checkmark") {
-                accept(proposal)
             }
             Text(footer(proposal))
                 .font(.topsetFootnote)
@@ -122,100 +122,6 @@ public struct ProposalReviewScreen: View {
         case .notPending: "This draft was already decided, withdrawn or has expired."
         case .noProgram: "This change is for a program that isn't active on this phone."
         case .doesNotApply: "This change is for an older version of your program. Ask your AI for a fresh one."
-        }
-    }
-}
-
-/// Kind, author and time, the title, and what it applies to.
-private struct ReviewHeader: View {
-    let proposal: Proposal
-    let record: ProposalRecord
-    let before: ProgramSpec?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(spacing: Space.s2) {
-                Text(verbatim: kind)
-                    .font(.topsetLabel).textCase(.uppercase).tracking(0.96)
-                    .foregroundStyle(Palette.onAccent)
-                    .padding(.horizontal, Space.s2).padding(.vertical, 2)
-                    .background(Palette.accent, in: .capsule)
-                Text(
-                    verbatim:
-                        "\(proposal.authorName) · \(proposal.createdAt.formatted(.dateTime.day().month(.abbreviated).hour().minute()))"
-                )
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            Text(verbatim: headline).font(.topsetTitle2).foregroundStyle(Palette.ink)
-            if let subtitle {
-                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-        }
-        .padding(.top, Space.s2)
-    }
-
-    private var kind: String {
-        switch proposal.kind {
-        case .newProgram: "Draft"
-        case .programChange: "Change"
-        case .sessionAdjustment: "Today"
-        }
-    }
-
-    private var headline: String {
-        if case .newProgram(let spec) = record.payload { return spec.name }
-        return record.title
-    }
-
-    private var subtitle: String? {
-        switch record.payload {
-        case .newProgram(let spec):
-            return "New program · \(spec.weeks) weeks · \(spec.days.count) days a week"
-        case .programChange:
-            guard let before else { return nil }
-            let from = record.diff.fromVersion.map { "version \($0)" }
-            let to = record.diff.toVersion.map { "\($0)" }
-            return [before.name, [from, to].compactMap { $0 }.joined(separator: " → ")]
-                .filter { !$0.isEmpty }.joined(separator: " · ")
-        case .sessionAdjustment(let adjustment):
-            return "One workout only · \(adjustment.date)"
-        }
-    }
-}
-
-/// The AI's reason, in its own words.
-private struct WhyCard: View {
-    let reason: String
-    let isNewProgram: Bool
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                SectionLabel(isNewProgram ? "Why this plan" : "Why", accent: true)
-                Text(verbatim: reason).font(.topsetBody).foregroundStyle(Palette.ink)
-            }
-        }
-    }
-}
-
-/// Why there are no buttons: the draft was decided or ran out.
-private struct StatusNote: View {
-    let proposal: Proposal
-
-    var body: some View {
-        Label(text, systemImage: "info.circle")
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-    }
-
-    private var text: LocalizedStringKey {
-        switch proposal.status {
-        case .accepted: "You accepted this. Undo it from the change log."
-        case .rejected: "You rejected this. Undo it from the change log."
-        case .superseded: "A newer draft from the same AI replaced this one."
-        case .stale: "Your program changed since this was drafted."
-        case .withdrawn: "The AI withdrew this draft."
-        case .expired, .pending: "This draft expired."
         }
     }
 }

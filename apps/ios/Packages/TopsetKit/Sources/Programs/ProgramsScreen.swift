@@ -35,7 +35,6 @@ public struct ProgramsScreen: View {
                 }
                 .navigationDestination(for: ProgramsPath.self) { path in
                     switch path {
-                    case .changeLog: ChangeLogScreen()
                     case .reports: ReportsScreen()
                     }
                 }
@@ -109,7 +108,7 @@ public struct ProgramsScreen: View {
         }
     }
 
-    /// Reports and the change log: the program's record, under its plans.
+    /// Reports: the program's record, under its plans.
     private var records: some View {
         Section {
             NavigationLink(value: ProgramsPath.reports) {
@@ -120,16 +119,8 @@ public struct ProgramsScreen: View {
                 }
             }
             .listRowBackground(Palette.surface1)
-            NavigationLink(value: ProgramsPath.changeLog) {
-                Label {
-                    Text("Change log")
-                } icon: {
-                    RowIcon("clock.arrow.circlepath")
-                }
-            }
-            .listRowBackground(Palette.surface1)
         } footer: {
-            Text("Every week's numbers, your AI's check-ins, and every version, from you or your AI.")
+            Text("Every week's numbers and your AI's check-ins.")
         }
     }
 
@@ -167,7 +158,6 @@ public struct ProgramsScreen: View {
 
 /// Screens pushed from the Programs tab that are not a program.
 enum ProgramsPath: Hashable {
-    case changeLog
     case reports
 }
 

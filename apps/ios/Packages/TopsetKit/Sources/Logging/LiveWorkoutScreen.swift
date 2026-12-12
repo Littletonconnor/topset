@@ -61,7 +61,10 @@ struct LiveWorkoutScreen: View {
         .onChange(of: workout.restEndsAt, initial: true) { _, ends in
             RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
+            if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
+        }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
@@ -70,10 +73,12 @@ struct LiveWorkoutScreen: View {
             entry: entry,
             current: progress.current,
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
-            onCheck: { toggle($0, via: .row) },
-            onEdit: { sheet = .edit($0) },
-            onSetOptions: { sheet = .setOptions($0) },
-            onExerciseOptions: { sheet = .exerciseOptions(entry.exercise) }
+            actions: .init(
+                check: { toggle($0, via: .row) },
+                edit: { sheet = .edit($0, $1) },
+                setOptions: { sheet = .setOptions($0) },
+                exerciseOptions: { sheet = .exerciseOptions(entry.exercise) }
+            )
         )
     }
 

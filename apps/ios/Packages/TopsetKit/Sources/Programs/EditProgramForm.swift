@@ -40,9 +40,7 @@ struct EditProgramForm: View {
         Group {
             Section(label: "Program") {
                 TextField("Name", text: $draft.plan.name)
-                Stepper(value: $draft.plan.weeks, in: max(1, currentWeek)...26) {
-                    LabeledContent("Length", value: "\(draft.plan.weeks) weeks")
-                }
+                NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
                 DeloadPicker(plan: $draft.plan)
             }
             Section(label: "How weights go up") {

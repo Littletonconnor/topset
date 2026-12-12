@@ -1,0 +1,87 @@
+import Foundation
+import Training
+
+/// What the lifter types on the set keypad: weight and reps as text, and which
+/// of the two the keys go to. The first key after a field gains focus replaces
+/// its value, like a calculator, so typing 240 over a pre-filled 235 is three
+/// taps.
+struct SetEntry: Equatable {
+    enum Field: Equatable {
+        case weight, reps
+    }
+
+    enum Key: Equatable {
+        case digit(Int)
+        case point
+        case delete
+    }
+
+    private(set) var weight: String
+    private(set) var reps: String
+    private(set) var field: Field
+    /// True until the first key after focusing a field; that key replaces the value.
+    private(set) var replaces = true
+
+    static let maxWeight = 2000.0
+    /// The most the second field takes: 100 reps, or an hour for a timed set.
+    let maxReps: Int
+
+    init(loadLb: Double?, reps: Int?, field: Field = .weight, timed: Bool = false) {
+        weight = loadLb.map(poundsText) ?? ""
+        self.reps = reps.map(String.init) ?? ""
+        self.field = field
+        maxReps = timed ? 3600 : 100
+    }
+
+    /// True when the set can be logged: reps above zero, and a weight when
+    /// the exercise takes one.
+    func isComplete(needsWeight: Bool) -> Bool {
+        (repCount ?? 0) > 0 && (!needsWeight || loadLb != nil)
+    }
+
+    var loadLb: Double? { Double(weight) }
+    var repCount: Int? { Int(reps) }
+
+    mutating func focus(_ field: Field) {
+        self.field = field
+        replaces = true
+    }
+
+    /// Sets both values at once, as "Same as set 1" does.
+    mutating func fill(loadLb: Double?, reps: Int?) {
+        weight = loadLb.map(poundsText) ?? weight
+        self.reps = reps.map(String.init) ?? self.reps
+        replaces = true
+    }
+
+    mutating func press(_ key: Key) {
+        var text = field == .weight ? weight : reps
+        if replaces, key != .delete { text = "" }
+        replaces = false
+        switch key {
+        case .delete:
+            text = String(text.dropLast())
+        case .point:
+            guard field == .weight, !text.contains(".") else { return }
+            text = text.isEmpty ? "0." : text + "."
+        case .digit(let digit):
+            text = accept(text + String(digit)) ?? text
+        }
+        if field == .weight { weight = text } else { reps = text }
+    }
+
+    /// The new text when it is still a number this field can hold: weight to
+    /// 2000 lb with one decimal place, reps to 100 and seconds to 3600.
+    private func accept(_ text: String) -> String? {
+        let trimmed = text.hasPrefix("0") && !text.hasPrefix("0.") && text.count > 1 ? String(text.dropFirst()) : text
+        switch field {
+        case .weight:
+            if let point = trimmed.firstIndex(of: "."), trimmed.distance(from: point, to: trimmed.endIndex) > 2 {
+                return nil
+            }
+            return (Double(trimmed) ?? 0) <= Self.maxWeight ? trimmed : nil
+        case .reps:
+            return (Int(trimmed) ?? 0) <= maxReps ? trimmed : nil
+        }
+    }
+}

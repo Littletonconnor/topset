@@ -46,15 +46,8 @@ struct YourGymScreen: View {
                 Picker("Bar", selection: $form.barLb) {
                     ForEach(YourGymForm.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
-                ToggleStrip(
-                    items: YourGymForm.plates, selected: form.plates,
-                    letter: { poundsText($0) }, name: { "\(poundsText($0)) pound plates" }
-                ) { form.plates = $0 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-                Stepper(value: $form.dumbbellMaxLb, in: 10...200, step: 5) {
-                    LabeledContent("Heaviest dumbbell", value: "\(poundsText(form.dumbbellMaxLb)) lb")
-                }
+                CheckRows(YourGymForm.plates, selected: $form.plates) { "\(poundsText($0)) lb plates" }
+                NumberField("Heaviest dumbbell", value: $form.dumbbellMaxLb, in: 10...250)
             } header: {
                 SectionLabel("Weights")
             } footer: {

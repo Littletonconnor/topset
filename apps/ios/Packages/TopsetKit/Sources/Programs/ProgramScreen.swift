@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// One program: its weeks, the selected week's days with their dates and
-/// exercises, a waiting change from your AI, and its versions. Edit opens the
+/// exercises, and a waiting change from your AI. Edit opens the
 /// editor; Start begins the next planned day.
 struct ProgramScreen: View {
     let program: Program
@@ -53,7 +53,6 @@ struct ProgramScreen: View {
                 if let plan, let calendar {
                     weekDays(plan, calendar: calendar)
                 }
-                versions
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -155,49 +154,5 @@ struct ProgramScreen: View {
         guard let weekday = day.weekday else { return false }
         let date = LocalDate.string(for: calendar.date(week: week, weekday: weekday))
         return done.contains("\(date) \(day.name)")
-    }
-}
-
-extension ProgramScreen {
-    fileprivate var versions: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("Versions")
-            VStack(spacing: 0) {
-                ForEach(program.history.prefix(4)) { version in
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-                        Text(verbatim: "v\(version.number)")
-                            .font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.accentText)
-                            .frame(width: 36, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: line(version)).font(.topsetCallout).foregroundStyle(Palette.ink)
-                            Text(verbatim: version.createdAt.formatted(.dateTime.day().month(.abbreviated)))
-                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(Space.s4)
-                    .accessibilityElement(children: .combine)
-                    Divider().padding(.leading, Space.s4)
-                }
-                NavigationLink(value: ProgramsPath.changeLog) {
-                    HStack {
-                        Text("Change log").font(.topsetCallout).foregroundStyle(Palette.ink)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(
-                            Palette.ink3)
-                    }
-                    .padding(Space.s4)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-        }
-    }
-
-    /// "Claude added laterals to Push A", "You moved legs to Monday".
-    fileprivate func line(_ version: ProgramVersion) -> String {
-        let summary = version.summary.prefix(1).lowercased() + version.summary.dropFirst()
-        return "\(version.authorName == "You" ? "You" : version.authorName): \(summary)"
     }
 }

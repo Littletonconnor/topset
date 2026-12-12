@@ -14,19 +14,21 @@ struct SetRow: View {
     let set: WorkoutSet
     let label: String
     let state: Phase
+    /// "230 × 6": this set last time, shown faint under the numbers.
+    let previous: String?
     let onCheck: () -> Void
-    let onEdit: () -> Void
+    /// Opens the keypad on the weight or the reps, whichever was tapped.
+    let onEdit: (SetEntry.Field) -> Void
     let onOptions: () -> Void
 
     var body: some View {
         HStack(spacing: Space.s3) {
             numbers
-                .contentShape(.rect)
-                .onTapGesture(perform: onEdit)
                 .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Changes the weight and reps")
+                .accessibilityHint("Type the weight and reps")
+                .accessibilityAction { onEdit(.weight) }
                 .accessibilityAction(named: "Options", onOptions)
             check
         }
@@ -34,11 +36,6 @@ struct SetRow: View {
         .padding(.trailing, Space.s1)
         .padding(.vertical, Space.s1)
         .background(state == .current ? Palette.surface2 : .clear, in: .rect(cornerRadius: Radius.lg))
-        .overlay {
-            if state == .current {
-                RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(Palette.accentRing, lineWidth: 1.5)
-            }
-        }
     }
 
     private var numbers: some View {
@@ -47,11 +44,22 @@ struct SetRow: View {
                 .font(.topsetLabel)
                 .foregroundStyle(state == .current ? Palette.accentText : Palette.ink2)
                 .frame(width: 30, alignment: .leading)
-            Text(verbatim: set.loadLb.map(poundsText) ?? "–")
-                .numberStyle(.md)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(verbatim: set.loadLb.map(poundsText) ?? "–").numberStyle(.md).fontDesign(.rounded)
+                    if set.loadLb != nil {
+                        Text(verbatim: "lb").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
+                    }
+                }
+                if let previous {
+                    Text(verbatim: "Last \(previous)").font(.topsetMicro).foregroundStyle(Palette.ink3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture { onEdit(.weight) }
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(verbatim: set.reps.map(String.init) ?? "–").numberStyle(.md)
+                Text(verbatim: set.reps.map(String.init) ?? "–").numberStyle(.md).fontDesign(.rounded)
                 if let rpe = set.rpe {
                     Text(verbatim: "@\(decimalText(rpe))")
                         .font(.caption.weight(.bold))
@@ -59,6 +67,8 @@ struct SetRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture { onEdit(.reps) }
         }
         .foregroundStyle(state == .done ? Palette.ink2 : Palette.ink)
         .opacity(state == .upcoming && set.type == .working ? 0.55 : 1)
@@ -69,8 +79,10 @@ struct SetRow: View {
             Image(systemName: "checkmark")
                 .font(.title3.weight(.bold))
                 .foregroundStyle(checkInk)
+                .frame(width: HitTarget.min, height: HitTarget.min)
+                .background(checkFill, in: .circle)
                 .frame(width: HitTarget.gym, height: HitTarget.gym)
-                .background(checkFill, in: .rect(cornerRadius: Radius.md))
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(state == .done ? "Logged. Mark set \(label) as not done" : "Log set \(label)")

@@ -162,7 +162,7 @@ case "${1:-}" in
       you settings-profile settings-units settings-training settings-connections
       settings-health settings-notifications settings-appearance settings-data
       settings-account settings-about
-      workout
+      workout workout-keypad
     )
     shoot() {
       local name=$1 appearance=$2

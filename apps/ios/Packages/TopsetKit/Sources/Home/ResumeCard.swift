@@ -12,8 +12,7 @@ struct ResumeCard: View {
         Button(action: onResume) {
             HStack(spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    SectionLabel("In progress", accent: true)
-                    Text(verbatim: workout.name).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                    Text(verbatim: "\(workout.name) is still going").font(.topsetHeadline).foregroundStyle(Palette.ink)
                     HStack(spacing: Space.s1) {
                         Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false)
                             .monospacedDigit()
@@ -23,13 +22,14 @@ struct ResumeCard: View {
                     .foregroundStyle(Palette.ink2)
                 }
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.ink3)
+                Text("Resume").font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, Space.s3).frame(minHeight: 34)
+                    .background(Palette.accent, in: .capsule)
             }
             .padding(Space.s4)
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-            .contentShape(.rect(cornerRadius: Radius.lg))
+            .homeCard()
+            .overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.accentText, lineWidth: 2) }
+            .contentShape(.rect(cornerRadius: Radius.xl))
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens the workout")
