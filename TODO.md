@@ -17,6 +17,22 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
+## Import from other apps
+
+Bring history in from MacroFactor, Strong, Hevy and Fitbod with no questions
+the file can answer ([RFC 0017](rfc/0017-history-import.md)). **Done when a
+MacroFactor export shared from the Files app opens Topset's import and lands
+with its starting numbers.**
+
+- [ ] 🤖 Topset opens CSV files from the share sheet, from anywhere in the app.
+- [ ] 🤖 MacroFactor and Fitbod readers, with fixtures for every source.
+- [ ] 🤖 Unit read from kilogram-only loads or the lifter's own history.
+- [ ] 🤖 Exercise names matched in three bands, answers saved per app.
+- [ ] 🤖 Duplicates by date and sets, across apps.
+- [ ] 🤖 Preview with starting e1RMs, Check names, Done; written off the main
+      thread.
+- [ ] 🙋 Share a real MacroFactor export from your phone to check the reader.
+
 ## Progress reports
 
 Your AI writes weekly check-ins and block reviews; Topset adds the figures
@@ -226,6 +242,33 @@ when only a feature target changed, and Linux CI in under 2.**
       repository). An agent measures one run on a branch first, so the
       choice is minutes saved against dollars a month.
 
+## Home as a training journal
+
+Home becomes three layers: Today (Topset), your widgets (you) and AI insights
+(your AI), per [RFC 0016](rfc/0016-home-and-insights.md). **Done when you
+can add, resize, stack and remove widgets on Home, and an insight your AI
+publishes from Claude shows in the AI stack with numbers Topset checked.**
+
+- [ ] 🙋 Schedule the daily `home_check` prompt in your AI's app once the
+      tools ship (RFC 0016 part 6), or run it in a chat where it can't be
+      scheduled.
+- [ ] 🤖 Schema and API: `HomeLayout`, `HomeItem`, `Goal`, `Insight`,
+      events and suppressions, with their tables, migrations and routes.
+- [ ] 🤖 MCP: `get_home_context`, `publish_insight`, `update_insight`,
+      `resolve_insight`, the `topset://insight-templates` resource, the
+      `home:write` scope and the number check; `save_report` updates the
+      weekly check-in series.
+- [ ] 🤖 iPhone: Home layout with the pinned Today card, the nine built-in
+      widgets, edit mode (drag, resize, stack, remove), the widget gallery and
+      auto-add until the first edit.
+- [ ] 🤖 iPhone: the AI stack, insight detail, pin, dismiss and "show less",
+      and the "Your AI on Home" settings with the cadences.
+- [ ] 🤖 Budgets and tests: usable Home within 600 ms with 20 items, 8 ms
+      per frame while dragging or resizing, `publish_insight` within 500 ms,
+      as rows in `perf-budgets.json` with their tests.
+- [ ] 🤖 Canvas: replace the Home boards with the built design and remove the
+      options section.
+
 ## Milestone 2: API and MCP server
 
 No app yet. **Done when Claude, connected to `mcp.gettopset.app`, writes a
@@ -375,6 +418,20 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 - [ ] 🙋 Privacy policy.
 - [ ] 🤖 Public sign-up.
 - [ ] 🙋 Decide on billing.
+
+### Feedback from lifters
+
+Once other people use the app, they send feedback from it in a few taps, and
+Connor's own AI reads it alongside everything else. Works offline like every
+other write.
+
+- [ ] 🤖 "Send feedback" in Settings: a text box plus the app version,
+      device and current screen, written locally and sent through the outbox.
+- [ ] 🤖 A `feedback` table in Supabase, one row per message, readable only
+      by the developer, never by other lifters.
+- [ ] 🤖 A developer-only MCP tool or resource that lists new feedback, so
+      Connor's AI can pull it in, sort it and turn it into TODO items.
+- [ ] 🙋 Decide whether lifters see a reply or a "thanks, read" state.
 
 ---
 
