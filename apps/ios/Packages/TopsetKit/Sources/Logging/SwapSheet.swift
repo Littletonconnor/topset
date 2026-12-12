@@ -39,7 +39,7 @@ struct SwapSheet: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises")
             .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID) }
             .onChange(of: query) { _, text in
-                results = text.isEmpty ? [] : Catalog.search(text).filter { $0.id != exercise.exerciseID }
+                results = Self.results(text, excluding: exercise.exerciseID)
             }
             .navigationTitle(Text("Swap \(exercise.name)"))
             .navigationBarTitleDisplayMode(.inline)
@@ -76,5 +76,12 @@ struct SwapSheet: View {
             }
         }
         .listRowBackground(Palette.surface1)
+    }
+}
+
+extension SwapSheet {
+    /// Catalog lifts matching the search, without the lift being swapped out.
+    static func results(_ query: String, excluding id: String) -> [CatalogExercise] {
+        query.isEmpty ? [] : Catalog.search(query).filter { $0.id != id }
     }
 }
