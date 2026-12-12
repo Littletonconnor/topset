@@ -17,6 +17,26 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
+## Crash reports
+
+TestFlight builds send crashes, app hangs and out-of-memory kills to Sentry
+with readable stack traces, so an agent can fix them from the report
+([RFC 0015](rfc/0015-crash-reporting.md)). **Done when a deliberate crash in
+a TestFlight build shows up in Sentry with Topset's file and line.**
+
+- [x] 🤖 Start Sentry first at launch in release builds, with nothing about
+      the lifter; upload debug symbols from the TestFlight workflow.
+- [ ] 🙋 Create the Sentry account and iOS project (free Developer plan), and
+      add an organization token as the `SENTRY_AUTH_TOKEN` Actions secret.
+- [ ] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
+      project in `testflight.sh`.
+- [ ] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
+- [ ] 🤖 Prove it: crash a TestFlight build on purpose, check the issue's
+      stack trace, then remove the crash.
+- [ ] 🤖 Before the App Store release: tell TestFlight and App Store builds
+      apart in the report's environment, and list crash data on the privacy
+      label.
+
 ## Fast builds
 
 Agents wait on CI after every push, so its time is the loop's time. Measured

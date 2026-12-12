@@ -9,6 +9,11 @@
 #   ASC_ISSUER_ID      the Issuer ID shown above the Team Keys table
 #   ASC_KEY_PATH       path to the key's .p8 file
 #
+# And, to make crash reports readable, SENTRY_AUTH_TOKEN: a Sentry
+# organization token. With it, the archive's debug symbols (dSYMs) go to
+# Sentry, which turns the addresses in a crash's stack trace into function
+# names, files and lines. Without it the upload is skipped.
+#
 # Signing is cloud-managed: the archive is built unsigned, then the export
 # step asks Apple, through the API key, to sign it with the team's
 # cloud-managed distribution certificate and an App Store profile it creates
@@ -101,3 +106,26 @@ xcodebuild -exportArchive \
   "${auth[@]}"
 
 echo "testflight: uploaded build $build_number"
+
+# The Sentry project the app reports to; see CrashReporting.swift.
+sentry_org="${SENTRY_ORG:-}"
+sentry_project="${SENTRY_PROJECT:-}"
+sentry_cli_version="3.8.4"
+sentry_cli_sha256="b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b"
+upload_symbols() {
+  local cli="$out/sentry-cli"
+  curl -sSfL -o "$cli" \
+    "https://github.com/getsentry/sentry-cli/releases/download/$sentry_cli_version/sentry-cli-Darwin-universal"
+  echo "$sentry_cli_sha256  $cli" | shasum -a 256 -c -
+  chmod +x "$cli"
+  "$cli" debug-files upload --include-sources \
+    --org "$sentry_org" --project "$sentry_project" "$archive/dSYMs"
+}
+if [[ -z "${SENTRY_AUTH_TOKEN:-}" || -z "$sentry_org" || -z "$sentry_project" ]]; then
+  echo "testflight: no Sentry token or project; crash reports will not be symbolicated"
+elif upload_symbols; then
+  echo "testflight: uploaded debug symbols to Sentry"
+else
+  # The build is already in TestFlight; unreadable crash reports are not worth failing it.
+  echo "::warning::Debug symbols did not reach Sentry, so crashes in build $build_number will show addresses only."
+fi

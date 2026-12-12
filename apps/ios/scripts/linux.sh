@@ -36,7 +36,9 @@ done
 # cannot drift.
 settings=$(sed -n '/^let strictSettings/,/^]/p' "$kit/Package.swift")
 products=$(grep '^let [A-Za-z]*: Target.Dependency' "$kit/Package.swift")
-dependencies=$(sed -n '/^    dependencies: \[/,/^    \],/p' "$kit/Package.swift")
+# Sentry is iOS-only and no Linux target uses it, so its lines are left out.
+products=$(grep -v -i 'sentry' <<<"$products")
+dependencies=$(sed -n '/^    dependencies: \[/,/^    \],/p' "$kit/Package.swift" | grep -v -i 'sentry')
 cat >"$scratch/Package.swift" <<EOF
 // swift-tools-version: 6.2
 // Written by apps/ios/scripts/linux.sh. Do not edit.

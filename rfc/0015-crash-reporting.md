@@ -1,0 +1,107 @@
+# RFC 0015: Crash reporting with Sentry
+
+Status: Accepted (12 Dec 2026).
+
+## Summary
+
+A crash on a tester's phone is only fixable once someone can see where in the code it happened. Today that knowledge reaches the repository as a description typed by the person who saw the crash, which loses the stack trace, the build and the device, and which an agent cannot act on without asking follow-up questions.
+
+This RFC adds Sentry's Apple SDK to the iPhone app, started first at launch in release builds, so every crash, app hang and out-of-memory termination is sent to one Sentry project with its stack trace, build number and device. The TestFlight workflow uploads the build's debug symbols to the same project, so the stack trace shows function names, files and lines instead of memory addresses. Reports carry nothing that identifies the lifter and no training data. The free Developer plan covers the expected volume.
+
+## Problem
+
+Crashes are diagnosed from their stack trace. In an industrial study of crash-report mining over 18 months, developers ranked stack-trace samples as the most useful information when fixing a crash, ahead of the affected URLs, report ids and user lists; the files a fix changed appeared in the top five suggested by the stack about 96% of the time [[1]](#sources). A large study of Android crash stacks found that the exceptions behind crashes cluster in a few kinds and a few library calls [[2]](#sources), which is the pattern grouping by stack trace exploits.
+
+### Crashes reach the repository as prose
+
+When a tester describes a crash in words, the trace, the build, the iOS version and how often it happens are lost. An agent then has to reproduce the crash before it can fix it, and about 28% of crashes in the study above could not be reproduced at all [[1]](#sources). What changes: the report reaches a place an agent can read, with the trace attached, without the tester doing anything.
+
+### Apple's own crash reports are out of reach of agents
+
+TestFlight collects crash reports from every tester, whatever their device's analytics setting, and shows them in Xcode's Crashes organizer [[3]](#sources). That organizer is an app on a Mac; there is no route from it to a cloud agent, and it does not report app hangs that end without a crash in a form that groups them with their cause. What changes: reports land in a service with an API and an MCP server.
+
+### An unsymbolicated report is rarely useful
+
+A release build's binary carries almost none of its function names. They live in a separate debug symbol file (a dSYM, the Apple equivalent of a JavaScript source map), matched to the binary by a build UUID. Without it, each frame of a stack trace is a hexadecimal address, and Apple's own guidance is that "an unsymbolicated crash report is rarely useful" [[4]](#sources). Symbols are needed for every build shipped, kept for as long as its crashes arrive [[5]](#sources). What changes: the workflow that builds the app uploads its symbols, so no build ships without them.
+
+### Hangs and memory kills look like nothing happened
+
+Topset's budgets forbid main-thread hangs of 250 ms or more ([RFC 0008](0008-instant.md)). A hang that the lifter ends by swiping the app away, and a termination by the system for using too much memory, leave no crash report on the phone. Sentry's SDK reports the first as an app hang, with the main thread's stack, once the main thread has been blocked for two seconds, and separates hangs that block every frame from those that still draw some [[6]](#sources). It infers the second at the next launch, as a watchdog termination [[7]](#sources).
+
+## Goals
+
+1. **Every release-build crash reaches Sentry.** A crash in a TestFlight build appears as a Sentry issue on the app's next launch. Checked by a deliberate crash in a TestFlight build during setup.
+2. **Every stack trace is readable.** Frames in Topset's code show function, file and line. Checked on the same deliberate crash, and by the TestFlight job's log line "uploaded debug symbols to Sentry".
+3. **Hangs and memory kills are reported too.** App hangs of two seconds or more and watchdog terminations arrive as issues. Checked by the issue types in Sentry.
+4. **Nothing identifies the lifter.** Reports carry no account, IP address, screenshot, view hierarchy, request URL or training data. Checked by `CrashReportingTests`, which pins every one of these settings.
+5. **Free.** Volume stays inside the Developer plan's 5,000 errors a month [[8]](#sources). Checked in Sentry's usage page.
+
+## Proposal
+
+The parts are ordered by what each one makes possible: without capture there is nothing to read, without symbols the capture is rarely useful, and the privacy settings bound both.
+
+### 1. Capture in release builds
+
+The app depends on `sentry-cocoa` through Swift Package Manager (Swift's package manager, the equivalent of an npm dependency), pinned to an exact version like every other dependency. Only the `AppFeature` target links it, because `AppScene` in that target is where the app starts; no feature target can call it.
+
+`CrashReporting.start()` is the first line of `AppScene.init`, before the database opens, so a crash while opening it is caught. It does nothing in Debug builds, which run in the Simulator and under Xcode's debugger, where the crash is already visible. In release builds it starts the SDK with the project's DSN (a client key that can send events to one project and read nothing, so it ships in the app's source) and the environment `testflight`. When the DSN is empty, reporting stays off.
+
+The SDK installs a crash handler, records a crash to disk, and sends it on the next launch [[5]](#sources). App hang tracking and watchdog termination tracking are on by default and kept on [[6]](#sources) [[7]](#sources). The SDK names each release after the bundle id, version and build number, so `app.topset.Topset@0.1+42.1` is TestFlight build 42.1, the number the TestFlight workflow comments on each pull request.
+
+### 2. Symbols uploaded by the TestFlight workflow
+
+After `apps/ios/scripts/testflight.sh` uploads the build to App Store Connect, it uploads the archive's dSYMs to Sentry with `sentry-cli debug-files upload --include-sources` [[5]](#sources). `--include-sources` also uploads the lines of Topset's code around each frame, so an issue shows the code that crashed; the repository is public, so this reveals nothing new. The CLI is a single binary downloaded from its GitHub release at a pinned version and checked against its SHA-256 before it runs, the same way SwiftLint is installed.
+
+The upload needs `SENTRY_AUTH_TOKEN`, an organization token stored as a GitHub Actions secret. Without it, or when the upload fails, the script prints a warning and the build still reaches TestFlight: an unreadable report is worse than a readable one, but better than no build.
+
+### 3. Nothing about the lifter
+
+Training and health data are the most sensitive data the app holds. The SDK's defaults already omit IP addresses and user details (`sendDefaultPii` is off), screenshots and view hierarchies [[9]](#sources); `CrashReporting` sets each explicitly so a later SDK default cannot change them. It also turns off network breadcrumbs, failed-request events and network spans, because request URLs carry the lifter's ids. Performance tracing is off: it would spend the plan's quota on data that is not yet read. The app sets no user on the reports.
+
+What a report does carry: the stack traces of every thread, the device model, iOS version, app version and build, free memory and disk, and breadcrumbs of screen changes and taps (the name of the control, never its text). Sentry's SDK ships its own Apple privacy manifest declaring this collection.
+
+### 4. Reading reports
+
+Sentry publishes an MCP server that lists issues and reads their events, stack traces included. Connected to the AI client a maintainer or agent uses, it lets an agent find a crash by build or frequency and open a pull request that fixes it, without a person retyping the crash.
+
+## Research
+
+### Sources
+
+1. [Medeiros et al. 2024, The Impact of Bug Localization Based on Crash Report Mining: A Developers' Perspective](https://arxiv.org/pdf/2403.10753). Peer-reviewed, ICSE-SEIP 2024. 750,000 crash reports grouped over 18 months in three teams.
+2. [Kechagia and Spinellis 2014, Undocumented and Unchecked: Exceptions That Spell Trouble](https://www.spinellis.gr/pubs/conf/2014-MSR-api-exceptions/html/journal.pdf). Peer-reviewed, MSR 2014. 4,902 crash stack traces from 1,800 Android apps.
+3. [Apple, Acquiring crash reports and diagnostic logs](https://developer.apple.com/documentation/xcode/acquiring-crash-reports-and-diagnostic-logs). Official docs. TestFlight testers share crash reports regardless of the device's analytics setting.
+4. [Apple, Adding identifiable symbol names to a crash report](https://developer.apple.com/documentation/xcode/adding-identifiable-symbol-names-to-a-crash-report). Official docs. What symbolication is and why an unsymbolicated report is rarely useful.
+5. [Sentry, Uploading debug symbols (Apple)](https://docs.sentry.io/platforms/apple/guides/ios/dsym/). Official docs. `sentry-cli debug-files upload`, `--include-sources`, the token it needs.
+6. [Sentry, App hangs (Apple)](https://docs.sentry.io/platforms/apple/guides/ios/configuration/app-hangs/). Official docs. Two-second default; fully and non-fully blocking hangs, the default on iOS since SDK 9.0.
+7. [Sentry, Watchdog terminations (Apple)](https://docs.sentry.io/platforms/apple/configuration/watchdog-terminations). Official docs. Out-of-memory and other system kills inferred at next launch.
+8. [Sentry, Pricing](https://sentry.io/pricing/). Official. Developer plan: one user, 5,000 errors a month, 30-day retention, free.
+9. [Ronacher 2017, The Troubles With iOS Symbolication](https://blog.sentry.io/ios-symbolication-troubles). Engineering report from the vendor's team: release builds keep symbols only in dSYMs, so every shipped build's dSYMs must be kept.
+10. [Firebase, Get readable crash reports in the Crashlytics dashboard (Apple platforms)](https://firebase.google.com/docs/crashlytics/get-deobfuscated-reports?platform=ios). Official docs for the main alternative.
+
+Claims about the SDK's options were checked against `sentry-cocoa` 9.37.0's `Options.swift`, with Xcode 26.6 and iOS 26. Plan quotas are as published in December 2026.
+
+### What we learned
+
+1. Stack traces are what developers use most when fixing a crash, and they point at the changed file most of the time; about a quarter of crashes cannot be reproduced, so a trace may be the only evidence [[1]](#sources) [[2]](#sources).
+2. Apple already collects TestFlight crashes, but only into a Mac app, and symbolicates them only when symbols reach App Store Connect [[3]](#sources) [[4]](#sources).
+3. A release build's trace is readable only with that build's dSYM, so symbols must be uploaded by the job that builds, every time [[4]](#sources) [[5]](#sources) [[9]](#sources).
+4. Hangs and memory kills are invisible without an in-process detector; Sentry's SDK covers both with defaults on [[6]](#sources) [[7]](#sources).
+5. The free plan's quota is far above what one tester produces [[8]](#sources).
+
+## Alternatives considered
+
+**Xcode's Crashes organizer only.** Free, already collecting, already symbolicated because the export uploads symbols to Apple. It loses because it is reachable only from Xcode on a Mac, with no API an agent can use, and reports app hangs without the grouping and two-second threshold the SDK offers [[3]](#sources).
+
+**Firebase Crashlytics.** Free without a quota and widely used; its dSYM upload works the same way [[10]](#sources). It loses because it brings the Firebase SDK and a Google project for one feature, has no MCP server for reading issues, and its hang reporting is weaker. Sentry covers the API later at no extra service.
+
+**MetricKit alone.** Apple's framework delivers crash and hang diagnostics to the app once a day, with no dependency. It loses because the app would then need its own endpoint, storage, grouping and symbolication, which is the product this RFC adopts.
+
+**Doing nothing.** Crashes keep arriving as descriptions, and each fix starts with questions.
+
+## Tradeoffs and risks
+
+- **A dependency in the app.** The SDK adds a binary framework of a few megabytes and code that runs at launch. Its start is measured against the 400 ms first-frame budget ([RFC 0008](0008-instant.md)); if it breaks the budget, it starts after the first frame instead.
+- **One more service and secret.** Sentry holds the reports and `SENTRY_AUTH_TOKEN` lives in GitHub. A missing token degrades to unreadable traces, never to a failed build.
+- **Quota.** A crash loop on many phones could spend 5,000 errors in a day. On the Developer plan, events over the quota are dropped, not billed.
+- **App Store release.** The environment is `testflight` for every release build. When the app ships on the App Store, release builds must say which store they came from, and the App Store privacy label must list crash data. Revisit then.
