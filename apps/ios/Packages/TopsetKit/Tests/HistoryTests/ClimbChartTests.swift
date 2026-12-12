@@ -28,4 +28,20 @@ struct ClimbChartTests {
         #expect(domain.contains(315))
         #expect(domain.contains(260))
     }
+
+    @Test("dragging picks the closest session")
+    func nearest() {
+        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let history = ExerciseHistory(
+            [0, 7, 14].map { offset in
+                let input = SetInput(type: .working, loadLb: 200, reps: 5, rpe: nil)
+                return (id: "s\(offset)", date: day(offset), sets: [input])
+            }, traits: traits)
+        let steps = history.steps(since: .distantPast)
+        #expect(ClimbChart.nearest(day(-3), in: steps)?.id == "s0")
+        #expect(ClimbChart.nearest(day(5), in: steps)?.id == "s7")
+        #expect(ClimbChart.nearest(day(11), in: steps)?.id == "s14")
+        #expect(ClimbChart.nearest(day(30), in: steps)?.id == "s14")
+        #expect(ClimbChart.nearest(day(0), in: []) == nil)
+    }
 }

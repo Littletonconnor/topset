@@ -9,19 +9,31 @@ import Training
 /// line that only moves at a PR, every session as a dot, time off shaded,
 /// and the milestone as a dashed line on top. Drag to read any session.
 struct ClimbChart: View {
-    let history: ExerciseHistory
     let steps: [ExerciseHistory.Step]
     let milestone: Milestone
+    private let gaps: [ExerciseHistory.Gap]
+    private let domain: ClosedRange<Double>
+    private let long: Bool
+    private let bestSets: [String: String]
     @State private var selected: Date?
 
-    var body: some View {
-        let picked = selected.flatMap { date in
-            steps.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
-        }
-        let gaps = ExerciseHistory.gaps(steps.map(\.date))
-        let domain = Self.domain(steps, milestone: milestone)
+    /// Everything that depends only on the data is worked out here, once,
+    /// so dragging across the chart only redraws.
+    init(history: ExerciseHistory, steps: [ExerciseHistory.Step], milestone: Milestone) {
+        self.steps = steps
+        self.milestone = milestone
+        gaps = ExerciseHistory.gaps(steps.map(\.date))
+        domain = Self.domain(steps, milestone: milestone)
         let span = (steps.last?.date ?? .now).timeIntervalSince(steps.first?.date ?? .now)
-        let long = span > 60 * 86_400
+        long = span > 60 * 86_400
+        let ids = Set(steps.map(\.id))
+        let shown = history.sessions.filter { ids.contains($0.id) }
+        let pairs = shown.compactMap { session in session.bestSetText.map { (session.id, $0) } }
+        bestSets = Dictionary(pairs, uniquingKeysWith: { first, _ in first })
+    }
+
+    var body: some View {
+        let picked = selected.flatMap { Self.nearest($0, in: steps) }
         return Chart {
             ForEach(gaps, id: \.start) { gap in
                 RectangleMark(xStart: .value("Off from", gap.start), xEnd: .value("Off to", gap.end))
@@ -82,6 +94,21 @@ struct ClimbChart: View {
         return low...high
     }
 
+    /// The session closest to a date, by binary search over the sorted steps.
+    static func nearest(_ date: Date, in steps: [ExerciseHistory.Step]) -> ExerciseHistory.Step? {
+        guard !steps.isEmpty else { return nil }
+        var low = 0
+        var high = steps.count - 1
+        while low < high {
+            let mid = (low + high) / 2
+            if steps[mid].date < date { low = mid + 1 } else { high = mid }
+        }
+        guard low > 0 else { return steps[low] }
+        let before = steps[low - 1]
+        let after = steps[low]
+        return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date) ? before : after
+    }
+
     /// Grey for a session, ringed for a new best, filled volt for the latest.
     @ViewBuilder
     private func dot(_ step: ExerciseHistory.Step) -> some View {
@@ -98,7 +125,7 @@ struct ClimbChart: View {
     }
 
     private func callout(_ step: ExerciseHistory.Step) -> some View {
-        let set = history.sessions.first { $0.id == step.id }?.bestSetText
+        let set = bestSets[step.id]
         let date = step.date.formatted(.dateTime.day().month(.abbreviated))
         let detail = [date, set].compactMap { $0 }.joined(separator: " · ")
         return VStack(spacing: 0) {
