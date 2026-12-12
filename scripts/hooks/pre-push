@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a push unless pnpm verify passed on the content being pushed.
+exec node "$(git rev-parse --show-toplevel)/scripts/prePush.ts" "$@"

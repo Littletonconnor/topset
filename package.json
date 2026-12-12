@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "verify": "pnpm run format:check && pnpm run check:repo && turbo run verify && pnpm run check:tests",
+    "verify": "node scripts/verify.ts",
+    "prepare": "node scripts/installHooks.ts",
     "check": "node scripts/check.ts",
     "check:repo": "node scripts/checkRepo.ts",
     "check:agents": "node scripts/checkAgents.ts",
