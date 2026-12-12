@@ -18,8 +18,14 @@ struct WaitingChangeCard: View {
     @State private var waiting: Proposal?
 
     var body: some View {
-        Group {
-            if let proposal = waiting { card(proposal) }
+        // A real view either way, so the task below always runs: an empty
+        // Group would drop it. The empty one gives back its list spacing.
+        ZStack {
+            if let proposal = waiting {
+                card(proposal)
+            } else {
+                Color.clear.frame(height: 0).padding(.bottom, -Space.s3)
+            }
         }
         .task(id: inputs) {
             find()
