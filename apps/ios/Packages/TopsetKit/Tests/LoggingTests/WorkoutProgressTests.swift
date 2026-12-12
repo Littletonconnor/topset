@@ -16,7 +16,7 @@ struct WorkoutProgressTests {
         log = WorkoutLog(context: container.mainContext)
     }
 
-    @Test("the dock logs the first set not yet logged")
+    @Test("the current set is the first not yet logged")
     func current() throws {
         let workout = log.start()
         let bench = try #require(Catalog.exercise("barbell-bench-press"))
@@ -40,7 +40,7 @@ struct WorkoutProgressTests {
         #expect(sets.map { WorkoutProgress.label(of: $0, in: sets) } == ["W", "1", "2", "3"])
     }
 
-    @Test("the dock figure reads load × reps, with a dash for a blank")
+    @Test("a set's figure reads load × reps, with a dash for a blank")
     func figure() throws {
         let workout = log.start()
         let bench = try #require(Catalog.exercise("barbell-bench-press"))
@@ -51,7 +51,7 @@ struct WorkoutProgressTests {
         #expect(WorkoutProgress.figure(of: set) == "– × 8")
     }
 
-    @Test("pages open on the next set's exercise and Next skips finished ones")
+    @Test("the next set's exercise opens, and the next open lift skips finished ones")
     func pages() throws {
         let workout = log.start()
         let squat = log.add(try #require(Catalog.exercise("back-squat")), to: workout, for: nil)
@@ -60,20 +60,22 @@ struct WorkoutProgressTests {
         for set in bench.orderedSets { log.log(set, via: .row, restSeconds: 0) }
 
         let progress = WorkoutProgress(workout)
-        #expect(progress.openingPage == squat.id)
+        #expect(progress.opening == squat.id)
+        #expect(progress.liftNumber == 1)
         #expect(progress.entry(bench.id)?.isDone == true)
         #expect(progress.nextOpen(after: squat.id)?.exercise.id == row.id)
         #expect(progress.nextOpen(after: row.id)?.exercise.id == squat.id)
-        #expect(progress.nextOpen(after: WorkoutProgress.overview)?.exercise.id == squat.id)
+        #expect(progress.nextOpen(after: nil)?.exercise.id == squat.id)
     }
 
-    @Test("with every set logged the workout opens on the list")
+    @Test("with every set logged nothing opens")
     func allDone() throws {
         let workout = log.start()
         let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
         for set in bench.orderedSets { log.log(set, via: .row, restSeconds: 0) }
         let progress = WorkoutProgress(workout)
-        #expect(progress.openingPage == WorkoutProgress.overview)
+        #expect(progress.opening == nil)
+        #expect(progress.liftNumber == nil)
         #expect(progress.nextOpen(after: bench.id) == nil)
     }
 }

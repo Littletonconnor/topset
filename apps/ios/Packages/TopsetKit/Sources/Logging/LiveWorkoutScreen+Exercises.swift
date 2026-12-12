@@ -1,0 +1,39 @@
+import DesignSystem
+import Store
+import SwiftUI
+
+/// One exercise on the live workout's page: the open card for the lift
+/// you're on, a folded line for the rest, each with the same ⋯ menu.
+extension LiveWorkoutScreen {
+    @ViewBuilder
+    func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
+        let item = entry.exercise
+        let menu = ExerciseMenu(
+            hasNote: item.note != nil,
+            isFirst: index == 0,
+            isLast: index == count - 1,
+            canSkip: entry.loggedCount > 0 && !entry.isDone,
+            canSwap: entry.loggedCount == 0 || !entry.isDone,
+            actions: menuActions(item)
+        )
+        if item.id == open {
+            ExerciseCard(
+                exercise: item,
+                showsLastTime: athlete?.preferences?.showLastTime ?? true,
+                menu: menu,
+                actions: .init(
+                    check: { toggle($0, via: .row) },
+                    edit: { sheet = .edit($0, $1) },
+                    setOptions: { sheet = .setOptions($0) },
+                    addSet: { log.addSet(to: item) },
+                    fold: { open = nil }
+                )
+            )
+            .transition(.opacity)
+        } else {
+            ExerciseFoldRow(entry: entry) { open = item.id }
+                .contextMenu { menu }
+                .transition(.opacity)
+        }
+    }
+}

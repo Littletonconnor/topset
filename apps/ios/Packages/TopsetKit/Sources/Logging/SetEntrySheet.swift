@@ -26,7 +26,6 @@ struct SetEntrySheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var entry: SetEntry
-    @State private var rpe: Double?
     /// The content's height, so the sheet is exactly as tall as the keypad needs.
     @State private var height: CGFloat = 640
     private let loadsWeight: Bool
@@ -39,9 +38,8 @@ struct SetEntrySheet: View {
         timed = context.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
         _entry = State(
             initialValue: SetEntry(
-                loadLb: context.set.loadLb, reps: context.set.reps, field: loadsWeight ? field : .reps,
-                timed: timed))
-        _rpe = State(initialValue: context.set.rpe)
+                loadLb: context.set.loadLb, reps: context.set.reps, rpe: context.set.rpe,
+                field: Self.opening(field, loadsWeight: loadsWeight, asksRPE: context.asksRPE), timed: timed))
     }
 
     var body: some View {
@@ -114,21 +112,37 @@ struct SetEntrySheet: View {
 
     private var rpeRow: some View {
         HStack(spacing: Space.s1) {
-            Text("RPE").font(.topsetLabel).foregroundStyle(Palette.ink2).frame(width: 34, alignment: .leading)
+            Button {
+                entry.focus(.rpe)
+            } label: {
+                Text("RPE").font(.topsetLabel)
+                    .foregroundStyle(entry.field == .rpe ? Palette.accentText : Palette.ink2)
+                    .frame(width: 34, alignment: .leading)
+                    .frame(minHeight: HitTarget.min)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Type the RPE")
             ForEach(RPE.values, id: \.self) { value in
                 Button {
-                    rpe = rpe == value ? nil : value
+                    entry.pick(rpe: value)
                 } label: {
                     Text(verbatim: decimalText(value))
                         .numberStyle(.sm)
-                        .foregroundStyle(rpe == value ? Palette.onAccent : Palette.ink)
+                        .foregroundStyle(entry.rpe == value ? Palette.onAccent : Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                         .background(
-                            rpe == value ? Palette.accent : Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
+                            entry.rpe == value ? Palette.accent : Palette.fillControl,
+                            in: .rect(cornerRadius: Radius.sm))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
-                .accessibilityAddTraits(rpe == value ? .isSelected : [])
+                .accessibilityAddTraits(entry.rpe == value ? .isSelected : [])
+            }
+        }
+        .padding(Space.s1)
+        .overlay {
+            if entry.field == .rpe {
+                RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.accentText, lineWidth: 1.5)
             }
         }
     }
@@ -151,12 +165,24 @@ struct SetEntrySheet: View {
 
     private func commit() {
         onCommit(
-            loadsWeight ? entry.loadLb : context.set.loadLb, entry.repCount, context.asksRPE ? rpe : context.set.rpe)
+            loadsWeight ? entry.loadLb : context.set.loadLb,
+            entry.repCount,
+            context.asksRPE ? entry.rpe : context.set.rpe)
         dismiss()
     }
 }
 
 extension SetEntrySheet {
+    /// The field the keypad opens on: the one tapped, unless the set has no
+    /// weight (then reps) or takes no RPE, as on a warm-up (then reps).
+    static func opening(_ field: SetEntry.Field, loadsWeight: Bool, asksRPE: Bool) -> SetEntry.Field {
+        switch field {
+        case .weight: loadsWeight ? .weight : .reps
+        case .rpe: asksRPE ? .rpe : .reps
+        case .reps: .reps
+        }
+    }
+
     /// False for sets counted in reps or seconds alone, such as pull-ups or a plank.
     static func loadsWeight(_ set: WorkoutSet) -> Bool {
         guard let exercise = set.exercise.flatMap({ Catalog.exercise($0.exerciseID) }) else { return true }
@@ -170,48 +196,5 @@ extension SetEntrySheet {
         let high = Int(range.max)
         let reps = low == high ? "\(low)" : "\(low)–\(high)"
         return "Target \(reps) reps"
-    }
-}
-
-/// One of the two numbers on the set sheet: a label over a big rounded value,
-/// ringed in volt while the keypad types into it.
-private struct EntryField: View {
-    let title: LocalizedStringKey
-    let text: String
-    let unit: String?
-    let focused: Bool
-    let onFocus: () -> Void
-
-    var body: some View {
-        Button(action: onFocus) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                    Text(verbatim: text.isEmpty ? "–" : text)
-                        .numberStyle(.xl)
-                        .fontDesign(.rounded)
-                        .monospacedDigit()
-                        .foregroundStyle(text.isEmpty ? Palette.ink3 : Palette.ink)
-                        .contentTransition(.numericText())
-                    if let unit {
-                        Text(verbatim: unit).font(.topsetHeadline).foregroundStyle(Palette.ink2)
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.s4)
-            .padding(.vertical, Space.s3)
-            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.lg))
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.lg)
-                    .strokeBorder(focused ? Palette.accentText : .clear, lineWidth: 2.5)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
-        .accessibilityValue(Text(verbatim: text.isEmpty ? "empty" : text + (unit.map { " \($0)" } ?? "")))
-        .accessibilityAddTraits(focused ? .isSelected : [])
     }
 }

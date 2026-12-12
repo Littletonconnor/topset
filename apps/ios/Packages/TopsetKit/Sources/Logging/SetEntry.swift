@@ -1,13 +1,13 @@
 import Foundation
 import Training
 
-/// What the lifter types on the set keypad: weight and reps as text, and which
-/// of the two the keys go to. The first key after a field gains focus replaces
+/// What the lifter types on the set keypad: weight, reps and RPE as text, and
+/// which of them the keys go to. The first key after a field gains focus replaces
 /// its value, like a calculator, so typing 240 over a pre-filled 235 is three
 /// taps.
 struct SetEntry: Equatable {
     enum Field: Equatable {
-        case weight, reps
+        case weight, reps, rpe
     }
 
     enum Key: Equatable {
@@ -18,6 +18,8 @@ struct SetEntry: Equatable {
 
     private(set) var weight: String
     private(set) var reps: String
+    /// RPE as typed; only a whole 6–10 counts, so "1" waits for the "0" of 10.
+    private(set) var rpeText: String
     private(set) var field: Field
     /// True until the first key after focusing a field; that key replaces the value.
     private(set) var replaces = true
@@ -26,9 +28,10 @@ struct SetEntry: Equatable {
     /// The most the second field takes: 100 reps, or an hour for a timed set.
     let maxReps: Int
 
-    init(loadLb: Double?, reps: Int?, field: Field = .weight, timed: Bool = false) {
+    init(loadLb: Double?, reps: Int?, rpe: Double? = nil, field: Field = .weight, timed: Bool = false) {
         weight = loadLb.map(poundsText) ?? ""
         self.reps = reps.map(String.init) ?? ""
+        rpeText = rpe.map { String(Int($0.rounded(.up))) } ?? ""
         self.field = field
         maxReps = timed ? 3600 : 100
     }
@@ -41,6 +44,10 @@ struct SetEntry: Equatable {
 
     var loadLb: Double? { Double(weight) }
     var repCount: Int? { Int(reps) }
+    var rpe: Double? {
+        guard let value = Int(rpeText), (6...10).contains(value) else { return nil }
+        return Double(value)
+    }
 
     mutating func focus(_ field: Field) {
         self.field = field
@@ -54,8 +61,14 @@ struct SetEntry: Equatable {
         replaces = true
     }
 
+    /// A tap on an RPE chip: picks it, or clears it when it was already picked.
+    mutating func pick(rpe value: Double) {
+        rpeText = rpe == value ? "" : String(Int(value))
+        replaces = true
+    }
+
     mutating func press(_ key: Key) {
-        var text = field == .weight ? weight : reps
+        var text = text(of: field)
         if replaces, key != .delete { text = "" }
         replaces = false
         switch key {
@@ -67,11 +80,23 @@ struct SetEntry: Equatable {
         case .digit(let digit):
             text = accept(text + String(digit)) ?? text
         }
-        if field == .weight { weight = text } else { reps = text }
+        switch field {
+        case .weight: weight = text
+        case .reps: reps = text
+        case .rpe: rpeText = text
+        }
+    }
+
+    private func text(of field: Field) -> String {
+        switch field {
+        case .weight: weight
+        case .reps: reps
+        case .rpe: rpeText
+        }
     }
 
     /// The new text when it is still a number this field can hold: weight to
-    /// 2000 lb with one decimal place, reps to 100 and seconds to 3600.
+    /// 2000 lb with one decimal place, reps to 100, seconds to 3600 and RPE to 10.
     private func accept(_ text: String) -> String? {
         let trimmed = text.hasPrefix("0") && !text.hasPrefix("0.") && text.count > 1 ? String(text.dropFirst()) : text
         switch field {
@@ -82,6 +107,8 @@ struct SetEntry: Equatable {
             return (Double(trimmed) ?? 0) <= Self.maxWeight ? trimmed : nil
         case .reps:
             return (Int(trimmed) ?? 0) <= maxReps ? trimmed : nil
+        case .rpe:
+            return (Int(trimmed) ?? 0) <= 10 ? trimmed : nil
         }
     }
 }

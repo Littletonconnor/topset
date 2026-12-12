@@ -1,0 +1,100 @@
+import DesignSystem
+import Store
+import SwiftUI
+import Training
+
+/// One set in an open exercise's table: Set · Last time · lb · Reps · RPE · ✓.
+/// Today's plan is already typed in, in grey, so the check logs it as shown;
+/// tap a number to type over it. Press and hold for the set's options.
+struct SetRow: View {
+    enum Phase {
+        case upcoming, current, done
+    }
+
+    let set: WorkoutSet
+    let label: String
+    let phase: Phase
+    /// "185 × 10 @ 8": the same set last time.
+    let last: String?
+    let timed: Bool
+    let onCheck: () -> Void
+    let onEdit: (SetEntry.Field) -> Void
+    let onOptions: () -> Void
+
+    var body: some View {
+        HStack(spacing: Space.s1) {
+            Text(verbatim: label)
+                .font(.topsetCallout.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(label == "W" ? Palette.caution : Palette.ink2)
+                .frame(width: SetTable.set)
+            Text(verbatim: last ?? "–")
+                .font(.topsetFootnote).monospacedDigit()
+                .foregroundStyle(Palette.ink3)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if timed {
+                cell(set.reps.map { "\($0) s" } ?? "–", field: .reps).frame(width: SetTable.load + SetTable.reps)
+            } else {
+                cell(set.loadLb.map(poundsText) ?? "–", field: .weight).frame(width: SetTable.load)
+                cell(set.reps.map(String.init) ?? "–", field: .reps).frame(width: SetTable.reps)
+            }
+            cell(set.rpe.map(decimalText) ?? "–", field: .rpe).frame(width: SetTable.rpe)
+            check
+        }
+        .padding(.horizontal, Space.s1)
+        .frame(minHeight: HitTarget.min + 2)
+        .background(background, in: .rect(cornerRadius: Radius.sm))
+        .overlay {
+            if phase == .current {
+                RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(Palette.accentText, lineWidth: 1.5)
+            }
+        }
+        .contentShape(.rect)
+        .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Options", onOptions)
+    }
+
+    private var background: Color {
+        phase == .done ? Palette.accentText.opacity(0.08) : .clear
+    }
+
+    private var ink: Color { phase == .done ? Palette.ink : Palette.ink3 }
+
+    private func cell(_ text: String, field: SetEntry.Field) -> some View {
+        Button {
+            onEdit(field)
+        } label: {
+            Text(verbatim: text)
+                .font(.system(.body, weight: phase == .done ? .semibold : .medium))
+                .monospacedDigit()
+                .foregroundStyle(ink)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var check: some View {
+        Button(action: onCheck) {
+            Image(systemName: "checkmark")
+                .font(.footnote.weight(.heavy))
+                .foregroundStyle(set.isLogged ? Palette.onAccent : Palette.ink3)
+                .frame(width: 32, height: 32)
+                .background(set.isLogged ? Palette.accent : Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
+                .frame(width: SetTable.check, height: HitTarget.min)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(set.isLogged ? "Logged. Mark as not done" : "Log set \(label)"))
+    }
+}
+
+/// Column widths shared by the table header and its rows.
+enum SetTable {
+    static let set: CGFloat = 28
+    static let load: CGFloat = 62
+    static let reps: CGFloat = 48
+    static let rpe: CGFloat = 40
+    static let check: CGFloat = 40
+}

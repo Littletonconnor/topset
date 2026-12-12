@@ -3,14 +3,10 @@ import Store
 import SwiftUI
 
 /// The glass dock at the bottom of the live workout. One thing at a time,
-/// always under the thumb: the RPE pills after a working set, then the rest
-/// in the button's place, then the button for the page you're on.
+/// always under the thumb: the RPE pills after a working set, then the rest,
+/// then the button, when there is one.
 struct WorkoutDock: View {
     enum Action: Equatable {
-        /// "Log set 2 · 235 × 6": logs the page's next set.
-        case log(setID: String, title: String, figure: String)
-        /// The page's exercise is done: go to the next one with sets left.
-        case next(page: String, name: String)
         case addExercise
         case finish
     }
@@ -21,7 +17,7 @@ struct WorkoutDock: View {
         let upNext: String?
     }
 
-    let action: Action
+    let action: Action?
     let rest: Rest?
     let rpe: (label: String, onPick: (Double?) -> Void)?
     let onAction: () -> Void
@@ -43,8 +39,8 @@ struct WorkoutDock: View {
                     onSkip: onSkipRest
                 )
                 .transition(.opacity)
-            } else {
-                primary.transition(.opacity)
+            } else if let action {
+                primary(action).transition(.opacity)
             }
         }
         .padding(Space.s3)
@@ -57,12 +53,8 @@ struct WorkoutDock: View {
     }
 
     @ViewBuilder
-    private var primary: some View {
+    private func primary(_ action: Action) -> some View {
         switch action {
-        case .log(_, let title, let figure):
-            PrimaryButton(title, systemImage: "checkmark", detail: figure, action: onAction)
-        case .next(_, let name):
-            PrimaryButton(String(localized: "Next"), systemImage: "arrow.right", detail: name, action: onAction)
         case .addExercise:
             PrimaryButton("Add an exercise", systemImage: "plus", action: onAction)
         case .finish:
