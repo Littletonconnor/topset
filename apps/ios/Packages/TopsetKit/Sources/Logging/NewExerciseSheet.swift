@@ -25,16 +25,18 @@ struct NewExerciseSheet: View {
             equipment: ExerciseBook.equipmentChoices.map { NewExerciseForm.Choice(id: $0.id, title: $0.title) },
             defaults: Self.values(ExerciseBook.defaultDraft),
             usualMuscle: ExerciseBook.usualMuscle(of:),
-            guess: { ExerciseBook.Draft.guess(for: $0).map(Self.values) },
+            guess: { ExerciseBook.guess(for: $0).map(Self.values) },
             onAdd: create
         )
     }
 
     private func create(_ name: String, _ values: NewExerciseForm.Values) {
-        let made = ExerciseBook(context: context).create(
-            name: name, movement: values.movement, muscle: values.muscle, equipment: values.equipment,
-            oneSide: values.oneSide)
-        guard let exercise = made else { return }
+        guard let movement = ExerciseMovement(rawValue: values.movement),
+            let equipment = ExerciseEquipment(rawValue: values.equipment)
+        else { return }
+        let draft = ExerciseBook.Draft(
+            name: name, movement: movement, muscle: values.muscle, equipment: equipment, unilateral: values.oneSide)
+        let exercise = ExerciseBook(context: context).create(draft)
         ExerciseIcon.register(drawing: ExerciseMovement.drawing(forIcon: exercise.icon), for: exercise.id)
         onCreate(exercise)
     }

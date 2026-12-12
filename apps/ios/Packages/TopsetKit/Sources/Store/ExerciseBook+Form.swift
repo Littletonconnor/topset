@@ -17,25 +17,12 @@ extension ExerciseBook {
         name: "", movement: .squat, muscle: ExerciseMovement.squat.muscle, equipment: .barbell, unilateral: false)
 
     /// The main muscle a movement implies, by the movement's form word.
-    public static func usualMuscle(of movement: String) -> String? {
+    public nonisolated static func usualMuscle(of movement: String) -> String? {
         ExerciseMovement(rawValue: movement)?.muscle
     }
 
-    /// Makes an exercise from the form's words. Nil when a word isn't one the form offers.
-    @discardableResult
-    public func create(name: String, movement: String, muscle: String, equipment: String, oneSide: Bool)
-        -> CatalogExercise?
-    {
-        guard let movement = ExerciseMovement(rawValue: movement),
-            let equipment = ExerciseEquipment(rawValue: equipment),
-            ExerciseMovement.muscles.contains(muscle)
-        else { return nil }
-        return create(
-            Draft(name: name, movement: movement, muscle: muscle, equipment: equipment, unilateral: oneSide))
-    }
-
     /// "upper_chest" → "Upper chest".
-    private static func label(_ muscle: String) -> String {
+    private nonisolated static func label(_ muscle: String) -> String {
         let words = muscle.replacingOccurrences(of: "_", with: " ")
         return words.prefix(1).uppercased() + words.dropFirst()
     }

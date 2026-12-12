@@ -1,9 +1,9 @@
 import Training
 
-extension ExerciseBook.Draft {
+extension ExerciseBook {
     /// Equipment named in an exercise's words, checked in this order: "smith"
     /// before "machine", "plate loaded" before "plate".
-    private static let equipmentWords: [(word: String, equipment: ExerciseEquipment)] = [
+    private nonisolated static let equipmentWords: [(word: String, equipment: ExerciseEquipment)] = [
         ("smith", .smithMachine), ("plate loaded", .plateLoaded), ("hammer strength", .plateLoaded),
         ("cable", .cable), ("band", .band), ("kettlebell", .kettlebell), ("kb", .kettlebell),
         ("dumbbell", .dumbbell), ("db", .dumbbell), ("barbell", .barbell), ("bb", .barbell), ("ez bar", .barbell),
@@ -14,7 +14,7 @@ extension ExerciseBook.Draft {
     /// main muscle and sidedness of the closest catalog exercise, and any
     /// equipment the name says. Nil when nothing in the name points anywhere,
     /// so the form keeps what it shows.
-    public static func guess(for name: String) -> ExerciseBook.Draft? {
+    public nonisolated static func guess(for name: String) -> Draft? {
         let words = SearchKey.words(name)
         let text = " " + words.joined(separator: " ") + " "
         let named = equipmentWords.first { text.contains(" \($0.word) ") }?.equipment
@@ -24,7 +24,7 @@ extension ExerciseBook.Draft {
         let muscle = match?.primaryMuscles.first { ExerciseMovement.muscles.contains($0) } ?? movement.muscle
         let equipment = named ?? match.flatMap(equipment(of:)) ?? .barbell
         let oneSide = ["single", "one arm", "one leg", "unilateral"].contains { text.contains(" \($0) ") }
-        return ExerciseBook.Draft(
+        return Draft(
             name: name, movement: movement, muscle: muscle, equipment: equipment,
             unilateral: oneSide || match?.laterality == .unilateral)
     }
@@ -32,7 +32,7 @@ extension ExerciseBook.Draft {
     /// The best catalog match for the whole name, else for the longest end of
     /// it that finds anything: "zombie squat" reads as a squat, "band
     /// hamstring curl" as a hamstring curl.
-    private static func closest(to name: String, words: [String]) -> CatalogExercise? {
+    private nonisolated static func closest(to name: String, words: [String]) -> CatalogExercise? {
         if let whole = Catalog.search(name).first { return whole }
         for start in words.indices.dropFirst() {
             let end = words[start...]
@@ -42,11 +42,11 @@ extension ExerciseBook.Draft {
         return nil
     }
 
-    private static func movement(of exercise: CatalogExercise) -> ExerciseMovement? {
+    private nonisolated static func movement(of exercise: CatalogExercise) -> ExerciseMovement? {
         ExerciseMovement.allCases.first { $0.pattern.icon == exercise.icon }
     }
 
-    private static func equipment(of exercise: CatalogExercise) -> ExerciseEquipment? {
+    private nonisolated static func equipment(of exercise: CatalogExercise) -> ExerciseEquipment? {
         if let exact = ExerciseEquipment.allCases.first(where: { $0.schema.equipment == exercise.equipment.first }) {
             return exact
         }
