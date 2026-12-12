@@ -61,6 +61,7 @@ public final class ProgramVersion {
             return try WireFormat.decoder().decode(ProgramSpec.self, from: planData)
         } catch {
             modelLog.fault("A program version did not decode: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "program-version.decode")
             return ProgramSpec(name: program?.name ?? "Program", goal: "general", weeks: 1, days: [])
         }
     }

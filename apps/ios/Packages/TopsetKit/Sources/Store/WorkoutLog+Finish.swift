@@ -14,6 +14,7 @@ extension WorkoutLog {
         let done = workout.orderedExercises.filter { $0.sets.contains(where: \.isLogged) }
         guard !done.isEmpty else {
             discard(workout)
+            Diagnostics.note("workout discarded", area: "workout")
             return nil
         }
         workout.status = .completed
@@ -34,6 +35,12 @@ extension WorkoutLog {
         let previous = WorkoutQuery.previous(named: workout.name, before: workout.startedAt, in: context)
         commit(workout, at: date)
         followStillRunning(from: nil)
+        Diagnostics.note(
+            "workout finished", area: "workout",
+            [
+                "exercises": .int(done.count), "bests": .int(bests.count),
+                "minutes": .int(Int(date.timeIntervalSince(workout.startedAt) / 60)),
+            ])
         AppNotifications.bests(
             AppNotifications.newBests(bests.map { ($0.name, $0.best) }),
             enabled: athlete?.preferences?.notifyNewBests ?? true)

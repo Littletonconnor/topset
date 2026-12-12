@@ -21,6 +21,8 @@ extension WorkoutLog {
             add(exercise, to: workout, slot: slot, position: index + 1)
         }
         commit(workout, at: date)
+        Diagnostics.note(
+            "workout started", area: "workout", ["plan": .name("program"), "exercises": .int(plan.slots.count)])
         return workout
     }
 

@@ -53,6 +53,7 @@ public struct ExerciseBook {
             try context.save()
         } catch {
             Self.log.error("Could not save an exercise: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "exercise-book.save")
         }
         Catalog.register([exercise.exercise])
         return exercise.exercise

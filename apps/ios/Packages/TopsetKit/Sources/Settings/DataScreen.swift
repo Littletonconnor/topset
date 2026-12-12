@@ -79,6 +79,7 @@ struct DataScreen: View {
             exportFailed = false
         } catch {
             Self.log.error("Could not export: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "settings.export")
             exportFailed = true
         }
     }

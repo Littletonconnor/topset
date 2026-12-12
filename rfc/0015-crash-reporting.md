@@ -6,7 +6,7 @@ Status: Accepted (12 Dec 2026).
 
 A crash on a tester's phone is only fixable once someone can see where in the code it happened. Today that knowledge reaches the repository as a description typed by the person who saw the crash, which loses the stack trace, the build and the device, and which an agent cannot act on without asking follow-up questions.
 
-This RFC adds Sentry's Apple SDK to the iPhone app, started first at launch in release builds, so every crash, app hang and out-of-memory termination is sent to one Sentry project with its stack trace, build number and device. The TestFlight workflow uploads the build's debug symbols to the same project, so the stack trace shows function names, files and lines instead of memory addresses. Reports carry nothing that identifies the lifter and no training data. The free Developer plan covers the expected volume.
+This RFC adds Sentry's Apple SDK to the iPhone app, started first at launch in release builds, so every crash, app hang and out-of-memory termination is sent to one Sentry project with its stack trace, build number and device. Failures the app survives, such as a save that did not stick or a change the server refused, are sent as they happen, launches and screens are traced, so slow starts and dropped frames show up too, and the app logs what the lifter did in a fixed, searchable shape, so every report arrives with the steps before it. The TestFlight workflow uploads the build's debug symbols to the same project, so the stack trace shows function names, files and lines instead of memory addresses. Reports carry nothing that identifies the lifter and no training data. The free Developer plan covers the expected volume.
 
 ## Problem
 
@@ -26,15 +26,26 @@ A release build's binary carries almost none of its function names. They live in
 
 ### Hangs and memory kills look like nothing happened
 
-Topset's budgets forbid main-thread hangs of 250 ms or more ([RFC 0008](0008-instant.md)). A hang that the lifter ends by swiping the app away, and a termination by the system for using too much memory, leave no crash report on the phone. Sentry's SDK reports the first as an app hang, with the main thread's stack, once the main thread has been blocked for two seconds, and separates hangs that block every frame from those that still draw some [[6]](#sources). It infers the second at the next launch, as a watchdog termination [[7]](#sources).
+Topset's budgets forbid main-thread hangs of 250 ms or more ([RFC 0008](0008-instant.md)). A hang that the lifter ends by swiping the app away, and a termination by the system for using too much memory, leave no crash report on the phone. Sentry's SDK reports the first as an app hang, with the main thread's stack, once the main thread has been blocked for a set time (two seconds by default), and separates hangs that block every frame from those that still draw some [[6]](#sources). It infers the second at the next launch, as a watchdog termination [[7]](#sources).
+
+### Failures the app survives are only in the phone's log
+
+The app catches most of its failures: a database save, a sync request the server refuses, a stored record that no longer decodes. Each is written to the phone's system log and the app carries on, so the lifter sees stale data or a change that never syncs, and nobody else sees anything. The log stays on the phone. What changes: each such failure is sent as it happens, with where it happened and what kind of error it was.
+
+### A stack trace says where, not what the lifter was doing
+
+A trace shows the code that failed but not the steps that led there: whether a workout was open, whether sync had just run, which screen was up. Without them, a bug that depends on order cannot be reproduced. Free-text logs written ad hoc do not fix this, because each one phrases its event differently and none can be counted or searched by value. What changes: the app records its main steps as structured logs that follow one set of rules.
 
 ## Goals
 
 1. **Every release-build crash reaches Sentry.** A crash in a TestFlight build appears as a Sentry issue on the app's next launch. Checked by a deliberate crash in a TestFlight build during setup.
 2. **Every stack trace is readable.** Frames in Topset's code show function, file and line. Checked on the same deliberate crash, and by the TestFlight job's log line "uploaded debug symbols to Sentry".
-3. **Hangs and memory kills are reported too.** App hangs of two seconds or more and watchdog terminations arrive as issues. Checked by the issue types in Sentry.
-4. **Nothing identifies the lifter.** Reports carry no account, IP address, screenshot, view hierarchy, request URL or training data. Checked by `CrashReportingTests`, which pins every one of these settings.
-5. **Free.** Volume stays inside the Developer plan's 5,000 errors a month [[8]](#sources). Checked in Sentry's usage page.
+3. **Hangs and memory kills are reported too.** App hangs of one second or more and watchdog terminations arrive as issues. Checked by the issue types in Sentry.
+4. **Survived failures are reported as they happen.** Every caught failure in the store, sync and export reaches Sentry once per launch, titled by its kind and where it happened, and normal conditions (no network, an expired sign-in) do not. Checked by `DiagnosticsTests`.
+5. **Launches and screens are timed.** App start, slow and frozen frames arrive as performance data. Checked in Sentry's performance view.
+6. **Every report arrives with what the lifter was doing.** App, navigation, workout and sync steps arrive as searchable logs and as breadcrumbs on each event. Checked in Sentry's logs view, and by the types that keep messages literal.
+7. **Nothing identifies the lifter.** Reports carry no account, IP address, screenshot, view hierarchy, request URL or training data. Checked by `CrashReportingTests`, which pins every one of these settings.
+8. **Free.** Volume stays inside the Developer plan's 5,000 errors, 5 million spans and 5 GB of logs a month [[8]](#sources). Checked in Sentry's usage page.
 
 ## Proposal
 
@@ -46,7 +57,7 @@ The app depends on `sentry-cocoa` through Swift Package Manager (Swift's package
 
 `CrashReporting.start()` is the first line of `AppScene.init`, before the database opens, so a crash while opening it is caught. It does nothing in Debug builds, which run in the Simulator and under Xcode's debugger, where the crash is already visible. In release builds it starts the SDK with the project's DSN (a client key that can send events to one project and read nothing, so it ships in the app's source) and the environment `testflight`. When the DSN is empty, reporting stays off.
 
-The SDK installs a crash handler, records a crash to disk, and sends it on the next launch [[5]](#sources). App hang tracking and watchdog termination tracking are on by default and kept on [[6]](#sources) [[7]](#sources). The SDK names each release after the bundle id, version and build number, so `app.topset.Topset@0.1+42.1` is TestFlight build 42.1, the number the TestFlight workflow comments on each pull request.
+The SDK installs a crash handler, records a crash to disk, and sends it on the next launch [[5]](#sources). App hang tracking and watchdog termination tracking are on by default and kept on [[6]](#sources) [[7]](#sources). The hang threshold is one second rather than the default two: every tap must answer within a frame ([RFC 0008](0008-instant.md)), so a second-long block is already a defect. The SDK names each release after the bundle id, version and build number, so `app.topset.Topset@0.1+42.1` is TestFlight build 42.1, the number the TestFlight workflow comments on each pull request.
 
 ### 2. Symbols uploaded by the TestFlight workflow
 
@@ -54,13 +65,36 @@ After `apps/ios/scripts/testflight.sh` uploads the build to App Store Connect, i
 
 The upload needs `SENTRY_AUTH_TOKEN`, an organization token stored as a GitHub Actions secret. Without it, or when the upload fails, the script prints a warning and the build still reaches TestFlight: an unreadable report is worse than a readable one, but better than no build.
 
-### 3. Nothing about the lifter
+### 3. Survived failures
 
-Training and health data are the most sensitive data the app holds. The SDK's defaults already omit IP addresses and user details (`sendDefaultPii` is off), screenshots and view hierarchies [[11]](#sources); `CrashReporting` sets each explicitly so a later SDK default cannot change them. It also turns off network breadcrumbs, failed-request events and network spans, because request URLs carry the lifter's ids. Performance tracing is off: it would spend the plan's quota on data that is not yet read. The app sets no user on the reports.
+`Store` holds `Diagnostics`, the one place app code tells crash reporting what happened. Every catch site in the store, sync and export calls `Diagnostics.report(error, area:)` next to its log line. It turns the error into an issue that names the area (such as `sync.putSession`), the error's type and case, and its HTTP status or error code. For a decoding error it adds the path of keys to the field that failed, which names fields and never their values. It never keeps the error's message, because a server's validation message or a system error can quote the lifter's data. Normal conditions are dropped: no network, a cancelled task, an expired sign-in. Each issue is sent once per launch, so a sync retry loop or a list that redraws a broken record cannot spend the quota.
+
+`Store` cannot import the SDK, which only `AppFeature` links, so `AppFeature` installs a sink into `Diagnostics` at launch. The sink sends each issue as an error event whose fingerprint (the key Sentry groups events by) is its area, kind and code, so one defect is one Sentry issue however often it happens.
+
+Performance tracing is on for every session: the SDK times app start and records slow and frozen frames [[11]](#sources). Network spans stay off, for the reason in part 5.
+
+### 4. Logs of what the app did, and how to write them
+
+A crash or issue says where the code failed; logs say what the lifter was doing when it did. `Diagnostics.note` records one step: the app opened or went to the background, a tab or sheet was shown, a workout started, a set was logged, a workout finished, a sync run ended. The sink sends each note as a Sentry log, searchable by its attributes [[12]](#sources), and adds it as a breadcrumb (one of the steps an event arrives with), so every crash and issue carries the trail before it.
+
+Logs are only useful if they can be searched and counted, and that depends on how each one is written. Structured logs, a fixed message with values in named fields, can be filtered and redacted field by field and are cheaper to store and index than free text [[13]](#sources). Conventions that are only written down drift, so the parts that matter are enforced by types [[14]](#sources). Every note and issue follows these rules:
+
+1. **The message is a fixed phrase in the past tense, naming the event**: `"workout finished"`, `"sync finished"`, `"tab shown"`. `Diagnostics.note` takes the message and the area as `StaticString`, a type that only accepts a string literal, so a value can never be interpolated into either. Two notes with the same message are the same kind of event.
+2. **The area is the component, lowercase and hyphenated**: `app`, `navigation`, `workout`, `sync`, `program-book`. An issue's area adds the action after a dot, such as `workout-log.save` or `sync.putSession`, because the area is half of the issue's fingerprint. Reuse an existing area before adding one.
+3. **Values go in attributes, with snake_case keys and typed values**: `["exercises": 4, "minutes": 52]`. A value is `Diagnostics.Value`: an integer, a decimal, a flag, or a `.name` from a fixed set such as a tab or an enum case's raw value. Units go in the key (`rest_seconds`, `minutes`), never in the value.
+4. **Nothing the lifter typed, nothing that identifies them, no training figures**: no names of programs or exercises, no loads or reps, no record ids, no error messages. Counts, durations and choices are enough to place a bug. This is why `.name` exists instead of free text: it is for names the code defines.
+5. **Severity follows the kind**: notes are `info`, issues are `error`. A failure the lifter would notice is an issue, not a note.
+6. **One note per step a person would describe**, not per function. A note on the set-logging path costs a lock and a queue append, well inside its 50 ms budget ([RFC 0008](0008-instant.md)); a note inside a loop or a view's body is a mistake.
+
+Sentry tags events with the release, build, environment, device and iOS version itself, so notes never repeat them. Issues carry two tags of their own, `area` and `kind`, which are the fields to filter the issue list by.
+
+### 5. Nothing about the lifter
+
+Training and health data are the most sensitive data the app holds. The SDK's defaults already omit IP addresses and user details (`sendDefaultPii` is off), screenshots and view hierarchies [[11]](#sources); `CrashReporting` sets each explicitly so a later SDK default cannot change them. It also turns off network breadcrumbs, failed-request events and network spans, because request URLs carry the lifter's ids. The app sets no user on the reports.
 
 What a report does carry: the stack traces of every thread, the device model, iOS version, app version and build, free memory and disk, and breadcrumbs of screen changes and taps (the name of the control, never its text). Sentry's SDK ships its own Apple privacy manifest (`PrivacyInfo.xcprivacy`) declaring this collection [[11]](#sources).
 
-### 4. Reading reports
+### 6. Reading reports
 
 Sentry publishes an MCP server that lists issues and reads their events, stack traces included. Connected to the AI client a maintainer or agent uses, it lets an agent find a crash by build or frequency and open a pull request that fixes it, without a person retyping the crash.
 
@@ -79,6 +113,9 @@ Sentry publishes an MCP server that lists issues and reads their events, stack t
 9. [Ronacher 2017, The Troubles With iOS Symbolication](https://blog.sentry.io/ios-symbolication-troubles). Engineering report from the vendor's team: release builds keep symbols only in dSYMs, so every shipped build's dSYMs must be kept.
 10. [Firebase, Get readable crash reports in the Crashlytics dashboard (Apple platforms)](https://firebase.google.com/docs/crashlytics/get-deobfuscated-reports?platform=ios). Official docs for the main alternative.
 11. [sentry-cocoa 9.37.0, `Options.swift`](https://github.com/getsentry/sentry-cocoa/blob/9.37.0/Sources/Swift/Options.swift). Official source code. The default of each option this RFC sets; the SDK's privacy manifest is in the same repository at `Sources/Resources/PrivacyInfo.xcprivacy`.
+12. [Sentry, Set up logs (Apple)](https://docs.sentry.io/platforms/apple/guides/ios/logs). Official docs. `SentrySDK.logger`, attribute types (string, integer, double, boolean), no flag needed from SDK 9.27.0.
+13. [OpenTelemetry, Logs best practices (.NET)](https://opentelemetry.io/docs/languages/dotnet/logs/best-practices/). Official specification project guidance: structured logs with message templates are more efficient to filter, redact, store and index than unstructured text. Read in part; the page is longer than could be fetched.
+14. [Shkuro, Renard and Singh, Positional Paper: Schema-First Application Telemetry](https://arxiv.org/pdf/2206.11380). Preprint from an engineering team running telemetry at scale: naming conventions without enforcement drift; typed, declared attributes with privacy rules hold.
 
 Claims about the SDK's options were checked against [[11]](#sources), with Xcode 26.6 and iOS 26. Plan quotas are as published in December 2026.
 
@@ -89,6 +126,7 @@ Claims about the SDK's options were checked against [[11]](#sources), with Xcode
 3. A release build's trace is readable only with that build's dSYM, so symbols must be uploaded by the job that builds, every time [[4]](#sources) [[5]](#sources) [[9]](#sources).
 4. Hangs and memory kills are invisible without an in-process detector; Sentry's SDK covers both with defaults on [[6]](#sources) [[7]](#sources).
 5. The free plan's quota is far above what one tester produces [[8]](#sources).
+6. Logs help only when they are structured: a fixed message with typed, named attributes can be searched, counted and redacted, and conventions hold when types enforce them rather than prose [[12]](#sources) [[13]](#sources) [[14]](#sources). This RFC goes further than its sources in banning interpolated messages outright, which a literal-only parameter type makes possible in Swift.
 
 ## Alternatives considered
 
@@ -104,5 +142,5 @@ Claims about the SDK's options were checked against [[11]](#sources), with Xcode
 
 - **A dependency in the app.** The SDK adds a binary framework of a few megabytes and code that runs at launch. It starts before the first frame because a crash handler installed later misses crashes during launch, the ones that stop the app opening at all. The 400 ms first-frame budget ([RFC 0008](0008-instant.md)) has no launch test yet, and CI's Debug builds never start the SDK, so its cost is measured on a release build once that test exists; if it breaks the budget, the SDK starts after the first frame and launch crashes are given up.
 - **One more service and secret.** Sentry holds the reports and `SENTRY_AUTH_TOKEN` lives in GitHub. A missing token degrades to unreadable traces, never to a failed build.
-- **Quota.** A crash loop on many phones could spend 5,000 errors in a day. On the Developer plan, events over the quota are dropped, not billed.
+- **Quota.** A crash loop on many phones could spend 5,000 errors in a day; runtime issues are sent once per launch to keep one phone from doing the same. On the Developer plan, events over the quota are dropped, not billed.
 - **App Store release.** The environment is `testflight` for every release build. When the app ships on the App Store, release builds must say which store they came from, and the App Store privacy label must list crash data. Revisit then.

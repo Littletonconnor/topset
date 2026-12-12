@@ -106,6 +106,7 @@ public final class SyncService {
                     return
                 } catch {
                     SyncEngine.log.error("Could not read connections: \(String(describing: error), privacy: .public)")
+                    Diagnostics.report(error, area: "sync.read-connections")
                 }
             }
             try? await Task.sleep(for: interval)
@@ -125,8 +126,10 @@ public final class SyncService {
         switch outcome {
         case .needsSignIn:
             status = .needsSignIn
-        case .sent(_, let remaining):
+            Diagnostics.note("sync stopped for sign-in", area: "sync")
+        case .sent(let sent, let remaining):
             status = remaining == 0 ? .upToDate : .pending(remaining)
+            Diagnostics.note("sync finished", area: "sync", ["sent": .int(sent), "remaining": .int(remaining)])
             // Entries that failed wait for their backoff; look again then.
             if remaining > 0 { schedule(after: .seconds(60)) }
         }

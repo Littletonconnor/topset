@@ -59,6 +59,7 @@ public final class Proposal {
             return try WireFormat.decoder().decode(ProposalRecord.self, from: recordData)
         } catch {
             modelLog.fault("A proposal did not decode: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "proposal.decode")
             return nil
         }
     }

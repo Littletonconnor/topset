@@ -1,4 +1,5 @@
 import Sentry
+import Store
 import Testing
 
 @testable import AppFeature
@@ -38,10 +39,42 @@ struct CrashReportingTests {
         #expect(!options.enableNetworkTracking)
     }
 
-    @Test("no performance tracing")
-    func noTracing() throws {
+    @Test("launches, screens and frames are traced, and a one-second hang is reported")
+    func runtime() throws {
         let options = try #require(CrashReporting.options(dsn: dsn))
-        #expect(options.tracesSampleRate == nil)
-        #expect(!options.enableAutoPerformanceTracing)
+        #expect(options.tracesSampleRate?.doubleValue == 1)
+        #expect(options.enableAutoPerformanceTracing)
+        #expect(options.appHangTimeoutInterval == 1)
+    }
+
+    @Test("a runtime issue becomes one Sentry issue per kind and area, titled by both")
+    func issueEvent() {
+        let issue = Diagnostics.Issue(area: "sync.putSession", kind: "APIError.rejected", code: 422)
+        let event = CrashReporting.event(for: issue)
+        #expect(event.level == .error)
+        #expect(event.message?.formatted == "APIError.rejected 422 in sync.putSession")
+        #expect(event.fingerprint == ["sync.putSession", "APIError.rejected", "422"])
+        #expect(event.tags?["area"] == "sync.putSession")
+    }
+
+    @Test("a decoding issue carries its key path")
+    func decodingEvent() {
+        let issue = Diagnostics.Issue(area: "proposal.decode", kind: "DecodingError", code: nil, detail: "days.[1]")
+        let event = CrashReporting.event(for: issue)
+        #expect(event.fingerprint == ["proposal.decode", "DecodingError", "-"])
+        #expect(event.extra?["path"] as? String == "days.[1]")
+    }
+
+    @Test("a note becomes a log with its area and a breadcrumb with its attributes")
+    func noteLog() {
+        let note = Diagnostics.Note(
+            area: "sync", message: "sync finished", attributes: ["sent": .int(3), "remaining": .int(0)])
+        let attributes = CrashReporting.attributes(for: note)
+        #expect(attributes["area"] as? String == "sync")
+        #expect(attributes["sent"] as? Int == 3)
+        let crumb = CrashReporting.breadcrumb(for: note)
+        #expect(crumb.category == "sync")
+        #expect(crumb.message == "sync finished")
+        #expect(crumb.data?["remaining"] as? Int == 0)
     }
 }

@@ -26,7 +26,10 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 
 - [x] 🤖 Start Sentry first at launch in release builds, with nothing about
       the lifter; upload debug symbols from the TestFlight workflow.
-- [ ] 🙋 Create the Sentry account and iOS project (free Developer plan), and
+- [x] 🤖 Report runtime issues too: failures the app survives (saves,
+      sync refusals, decoding), a trail of screens and sync runs, launch and
+      frame tracing, and hangs from one second.
+- [x] 🙋 Create the Sentry account and iOS project (free Developer plan), and
       add an organization token as the `SENTRY_AUTH_TOKEN` Actions secret.
 - [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
       project in `testflight.sh`.

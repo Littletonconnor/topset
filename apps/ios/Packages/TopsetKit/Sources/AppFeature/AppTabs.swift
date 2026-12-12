@@ -85,6 +85,7 @@ struct AppTabs: View {
             notifications?.link = nil
             open(link)
         }
+        .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }
 
     func open(_ route: HomeRoute) {
