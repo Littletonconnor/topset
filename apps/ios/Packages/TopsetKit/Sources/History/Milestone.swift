@@ -21,6 +21,8 @@ struct Milestone: Hashable, Sendable {
 
     private static func milestone(after lb: Double, loading: LoadingType, above: Bool) -> Milestone {
         if loading == .barbell {
+            // Under the empty bar there is nothing to count from yet.
+            if !above && lb < 45 { return Milestone(loadLb: 0, name: nil) }
             let plates = above ? Int(((lb - 45) / 90).rounded(.down)) + 1 : max(0, Int(((lb - 45) / 90).rounded(.down)))
             return Milestone(loadLb: 45 + Double(plates) * 90, name: plateName(plates))
         }
