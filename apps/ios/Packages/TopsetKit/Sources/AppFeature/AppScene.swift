@@ -46,6 +46,8 @@ public struct AppScene: Scene {
             if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
                 DemoSeed.apply(seed, to: container.mainContext)
             }
+            // Screenshots launch with -TopsetScreen to open one screen.
+            ScreenTour.prepare(container.mainContext)
         #endif
         Self.registerCustomExercises(in: container)
     }

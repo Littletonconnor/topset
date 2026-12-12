@@ -51,6 +51,18 @@ public struct OnboardingFlow: View {
             root
                 .navigationDestination(for: Route.self, destination: destination)
         }
+        .onAppear(perform: openTour)
+    }
+
+    /// Debug builds launched with -TopsetScreen signin-<page> open that sign-in screen.
+    private func openTour() {
+        let email = "sam@icloud.com"
+        switch ScreenTour.page(in: "signin") {
+        case "email": path = [.email]
+        case "code": path = [.email, .code(email: email)]
+        case "about": path = [.aboutYou(SignInIdentity(name: "Sam", email: email))]
+        default: break
+        }
     }
 
     @ViewBuilder

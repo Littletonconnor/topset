@@ -13,6 +13,7 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Binding private var newProgram: ProgramStart?
+    @State private var path = NavigationPath()
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
     ///   owns it so onboarding's last step can open the builder or Ask your AI.
@@ -22,7 +23,7 @@ public struct ProgramsScreen: View {
     }
 
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             programList
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
@@ -44,6 +45,17 @@ public struct ProgramsScreen: View {
                 .sheet(item: $newProgram) { start in
                     NewProgramSheet(start: start)
                 }
+        }
+        .onAppear(perform: openTour)
+    }
+
+    /// Debug builds launched with -TopsetScreen programs-<page> open that page.
+    private func openTour() {
+        switch ScreenTour.page(in: "programs") {
+        case "program": if let current { path.append(current) }
+        case "build": newProgram = .build
+        case "ask": newProgram = .ask
+        default: break
         }
     }
 

@@ -18,6 +18,7 @@ public struct SettingsScreen: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
+    @State private var path: [SettingsPage] = []
 
     /// - Parameters:
     ///   - version: the marketing version and build, such as "1.0 (1)".
@@ -37,7 +38,7 @@ public struct SettingsScreen: View {
     }
 
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Form {
                 if let athlete = athletes.first {
                     rows(athlete)
@@ -48,6 +49,12 @@ public struct SettingsScreen: View {
             .navigationTitle("You")
             .navigationDestination(for: SettingsPage.self) { page in
                 if let athlete = athletes.first { destination(page, athlete: athlete) }
+            }
+        }
+        .onAppear {
+            // Debug builds launched with -TopsetScreen settings-<page> open that page.
+            if path.isEmpty, let page = ScreenTour.page(in: "settings").flatMap(SettingsPage.init(rawValue:)) {
+                path = [page]
             }
         }
     }
@@ -181,7 +188,7 @@ public struct SettingsScreen: View {
 }
 
 /// The screens pushed from You.
-enum SettingsPage: Hashable {
+enum SettingsPage: String, Hashable {
     case profile
     case units
     case training

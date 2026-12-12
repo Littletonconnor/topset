@@ -6,8 +6,9 @@
 #                                  background so the boot overlaps the compile
 #   scripts/xcode.sh build         build the Topset app, warnings as errors
 #   scripts/xcode.sh test          run every TopsetKit test, warnings as errors
-#   scripts/xcode.sh screenshots   launch the built app and save light and dark
-#                                  screenshots to build/screenshots
+#   scripts/xcode.sh screenshots   launch the built app onto each screen and
+#                                  save light and dark screenshots of every
+#                                  one to build/screenshots
 #   scripts/xcode.sh run [--seed week3]
 #                                  build, install and open the app on the
 #                                  simulator, optionally with a seeded lifter
@@ -149,15 +150,44 @@ case "${1:-}" in
     # A fixed status bar, so screenshots differ only when the app does.
     xcrun simctl status_bar "$simulator_id" override --time 9:41 \
       --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-    xcrun simctl install "$simulator_id" "$app"
+    # Debug builds open the screen named by -TopsetScreen (Store/ScreenTour).
+    # Sign-in screens need an empty phone; the rest use the week3 lifter.
+    # The workout goes last, because a running workout reopens on launch.
+    signed_out=(welcome signin-email signin-code signin-about)
+    seeded=(
+      setup-week setup-gym setup-progression setup-health setup-notifications
+      setup-connect_ai setup-import setup-first_program
+      home programs programs-program programs-build programs-ask reports
+      changelog history exercise
+      you settings-profile settings-units settings-training settings-connections
+      settings-health settings-notifications settings-appearance settings-data
+      settings-account settings-about
+      workout
+    )
+    shoot() {
+      local name=$1 appearance=$2
+      shift 2
+      xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+      xcrun simctl launch "$simulator_id" app.topset.Topset "$@" >/dev/null
+      sleep 3
+      xcrun simctl io "$simulator_id" screenshot --type=png "$out/$name-$appearance.png" >/dev/null
+    }
     for appearance in light dark; do
       xcrun simctl ui "$simulator_id" appearance "$appearance"
-      xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
-      xcrun simctl launch "$simulator_id" app.topset.Topset >/dev/null
-      sleep 4
-      xcrun simctl io "$simulator_id" screenshot --type=png "$out/first-run-$appearance.png" >/dev/null
+      xcrun simctl uninstall "$simulator_id" app.topset.Topset 2>/dev/null || true
+      xcrun simctl install "$simulator_id" "$app"
+      for name in "${signed_out[@]}"; do
+        if [[ "$name" == welcome ]]; then shoot "$name" "$appearance"; else
+          shoot "$name" "$appearance" -TopsetScreen "$name"
+        fi
+      done
+      for name in "${seeded[@]}"; do
+        shoot "$name" "$appearance" -TopsetSeed week3 -TopsetScreen "$name"
+      done
     done
-    echo "ios: screenshots in $out"
+    # The order the screens were taken in, for the pull request comment.
+    printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"
+    echo "ios: $(ls "$out"/*.png | wc -l | tr -d ' ') screenshots in $out"
     ;;
   run)
     find_simulator
