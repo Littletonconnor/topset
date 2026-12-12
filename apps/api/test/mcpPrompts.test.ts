@@ -1,6 +1,7 @@
 // What a client gets besides tools: the server instructions at connect, the
 // nine prompts, lift completion for "Why am I stuck on…", and the five
 // resources. Prompts and resources follow the connection's scopes like tools.
+import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
 import { REPORT_URI } from "@topset/report-app/resource.ts";
 import type { Scope } from "@topset/schema/audit.ts";
 import { PROMPTS } from "@topset/schema/mcp/prompts.ts";
@@ -177,7 +178,7 @@ describe("resources", () => {
     );
     const catalog = z.object({ exercises: z.array(z.object({ id: z.string(), name: z.string() })) });
     const { exercises } = catalog.parse(JSON.parse(await read(mcp, "topset://exercises")));
-    expect(exercises).toHaveLength(332);
+    expect(exercises).toHaveLength(catalogFile.exercises.length);
     expect(exercises).toContainEqual(expect.objectContaining({ id: "back-squat", name: "Back Squat" }));
   });
 

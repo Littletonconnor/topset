@@ -25,6 +25,7 @@ PATTERNS = {
     "grip": "carry", "core_flexion": "core", "core_anti_extension": "core",
     "core_rotation": "core", "core_anti_rotation": "core", "core_lateral": "core",
     "carry": "carry", "neck": "core", "olympic": "hinge", "cardio": "cardio",
+    "shoulder_rotation": "raise", "jump": "squat", "throw": "core",
 }
 
 # equipment -> (loading_type, icon equipment badge)
@@ -41,6 +42,12 @@ EQUIPMENT = {
     "rings": ("bodyweight", "bodyweight"), "band": ("bodyweight", "band"),
     "ab_wheel": ("bodyweight", "bodyweight"), "stability_ball": ("bodyweight", "bodyweight"),
     "ghd": ("bodyweight", "bodyweight"), "cardio_machine": ("time", "cardio"),
+    "suspension_trainer": ("bodyweight", "bodyweight"), "climbing_rope": ("bodyweight", "bodyweight"),
+    "medicine_ball": ("dumbbell", "other"), "sandbag": ("dumbbell", "other"),
+    "atlas_stone": ("dumbbell", "other"), "tire": ("dumbbell", "other"),
+    "farmers_handles": ("dumbbell", "other"), "battle_rope": ("time", "cardio"),
+    "log_bar": ("barbell", "specialty-bar"), "axle_bar": ("barbell", "specialty-bar"),
+    "yoke": ("barbell", "other"),
     # support equipment (never first in the list)
     "bench": None, "incline_bench": None, "decline_bench": None, "preacher_bench": None,
     "squat_rack": None, "box": None, "rope_attachment": None, "dip_belt": None,
@@ -134,6 +141,38 @@ X("Pec Deck", "chest_fly", P, "front_delts", "machine", "machine fly,pec dec,but
 X("Dumbbell Pullover", "pullover", "chest,lats", "triceps", "dumbbell,bench", "db pullover,straight-arm pullover", iso=True)
 X("Plate Svend Press", "horizontal_push", P, "front_delts", "plate", "svend press,plate squeeze press", iso=True)
 
+# expansion 0.2: grips, unilateral, bands, suspension, calisthenics
+X("Paused Incline Bench Press", "incline_push", "upper_chest", "front_delts,triceps", "barbell,incline_bench", "pause incline bench")
+X("Close-Grip Incline Bench Press", "incline_push", "upper_chest,triceps", "front_delts", "barbell,incline_bench", "close grip incline press,narrow incline bench")
+X("Board Press", "horizontal_push", P, "triceps,front_delts", "barbell,bench", "2 board press,3 board press,board bench press")
+X("Guillotine Press", "horizontal_push", "chest,upper_chest", "front_delts,triceps", "barbell,bench", "neck press,guillotine bench press")
+X("Smith Machine Low-Incline Press", "incline_push", "upper_chest,chest", "front_delts,triceps", "smith_machine,incline_bench", "smith low incline,smith 15 degree press")
+X("Neutral-Grip Incline Dumbbell Press", "incline_push", "upper_chest", "triceps,front_delts", "dumbbell,incline_bench", "hammer grip incline db press,neutral incline press")
+X("Single-Arm Incline Dumbbell Press", "incline_push", "upper_chest", "front_delts,triceps,obliques", "dumbbell,incline_bench", "one arm incline db press", uni=True)
+X("Alternating Dumbbell Bench Press", "horizontal_push", P, "front_delts,triceps", "dumbbell,bench", "alternating db press")
+X("Kettlebell Floor Press", "horizontal_push", P, "triceps,front_delts", "kettlebell", "kb floor press", uni=True)
+X("Landmine Chest Press", "incline_push", "upper_chest", "front_delts,triceps", "landmine", "landmine squeeze press,two hand landmine press")
+X("Single-Arm Machine Chest Press", "horizontal_push", P, "front_delts,triceps", "plate_loaded_machine", "one arm hammer strength press,iso-lateral press single arm", uni=True)
+X("Incline Bench Cable Fly", "chest_fly", "upper_chest", "front_delts", "cable,incline_bench", "cable fly on incline bench", iso=True)
+X("Single-Arm Pec Deck", "chest_fly", P, "front_delts", "machine", "one arm pec deck,single arm machine fly", uni=True, iso=True)
+X("EZ-Bar Pullover", "pullover", "lats,chest", "triceps", "ez_bar,bench", "barbell pullover,bent-arm pullover", iso=True)
+X("Band Chest Press", "horizontal_push", P, "front_delts,triceps", "band", "resistance band chest press,band press")
+X("Band Chest Fly", "chest_fly", P, "front_delts", "band", "resistance band fly,band crossover", iso=True)
+X("Suspension Push-Up", "horizontal_push", P, "front_delts,triceps,abs", "suspension_trainer", "trx push up,trx chest press")
+X("Suspension Chest Fly", "chest_fly", P, "front_delts,abs", "suspension_trainer", "trx fly,trx chest fly", iso=True)
+X("Kneeling Push-Up", "horizontal_push", P, "front_delts,triceps", "bodyweight", "knee push up,modified push up")
+X("Clap Push-Up", "horizontal_push", P, "front_delts,triceps", "bodyweight", "plyo push up,explosive push up,plyometric push up")
+X("Pseudo Planche Push-Up", "horizontal_push", "front_delts,chest", "triceps,abs", "bodyweight", "pppu,planche lean push up")
+X("Dive Bomber Push-Up", "horizontal_push", P, "front_delts,triceps", "bodyweight", "hindu push up,dive bomber")
+X("Single-Arm Push-Up", "horizontal_push", P, "front_delts,triceps,obliques", "bodyweight", "one arm push up", uni=True)
+X("Straight Bar Dip", "dip", P, "triceps,front_delts", "pullup_bar", "bar dip,straight-bar dip")
+
+X("Close-Grip Dumbbell Press", "horizontal_push", "triceps,chest", "front_delts", "dumbbell,bench", "close grip db press,neutral close grip press")
+X("Plate-Loaded Wide Chest Press", "horizontal_push", P, "front_delts,triceps", "plate_loaded_machine", "hammer strength wide chest,iso-lateral wide chest press")
+X("Banded Bench Press", "horizontal_push", P, "front_delts,triceps", "barbell,band,bench", "bench press with bands,band bench,accommodating resistance bench")
+X("Spiderman Push-Up", "horizontal_push", P, "front_delts,triceps,obliques", "bodyweight", "spider-man push up")
+X("Plank Push-Up", "horizontal_push", "triceps,abs", "chest,front_delts", "bodyweight", "up-down plank,plank up-down,plank walk-up")
+
 # ---------------------------------------------------------------- SHOULDERS
 X("Overhead Press", "vertical_push", FD, "side_delts,triceps,upper_back", "barbell", "ohp,military press,strict press,standing barbell press,shoulder press")
 X("Seated Barbell Overhead Press", "vertical_push", FD, "side_delts,triceps", "barbell,bench", "seated military press,seated ohp")
@@ -178,6 +217,45 @@ X("Face Pull", "horizontal_pull", "rear_delts", "upper_back,traps", "cable,rope_
 X("Band Pull-Apart", "rear_delt_fly", "rear_delts", "upper_back", "band", "pull apart", iso=True)
 X("Dumbbell Rear Delt Row", "horizontal_pull", "rear_delts", "upper_back,lats", "dumbbell,bench", "rear delt row,wide elbow db row", uni=True)
 
+# expansion 0.2: presses, raises, rotator cuff, handstands
+X("Dumbbell Push Press", "vertical_push", FD, "triceps,side_delts,quads", "dumbbell", "db push press")
+X("Kettlebell Push Press", "vertical_push", FD, "triceps,side_delts,quads", "kettlebell", "kb push press", uni=True)
+X("Double Kettlebell Press", "vertical_push", FD, "side_delts,triceps,abs", "kettlebell", "double kb press,two kettlebell press")
+X("Bottoms-Up Kettlebell Press", "vertical_push", FD, "side_delts,triceps,forearms", "kettlebell", "bottoms up kb press,bottoms-up press", uni=True)
+X("Bradford Press", "vertical_push", FD, "side_delts,triceps", "barbell", "rotation press,front to back press")
+X("Half-Kneeling Dumbbell Press", "vertical_push", FD, "side_delts,triceps,obliques", "dumbbell", "kneeling single arm db press", uni=True)
+X("Band Overhead Press", "vertical_push", FD, "side_delts,triceps", "band", "resistance band shoulder press,band shoulder press")
+X("Elevated Pike Push-Up", "vertical_push", FD, "triceps,side_delts", "bodyweight,box", "feet elevated pike push up,box pike push up")
+X("Deficit Handstand Push-Up", "vertical_push", FD, "triceps,side_delts,traps", "bodyweight", "deficit hspu,parallette handstand push up")
+X("Wall Walk", "vertical_push", FD, "triceps,abs,traps", "bodyweight", "wall walks,wall climb")
+X("Handstand Hold", "vertical_push", FD, "triceps,traps,abs", "bodyweight", "wall handstand,handstand,freestanding handstand", loading="time", track="time")
+X("Single-Arm Dumbbell Lateral Raise", "lateral_raise", "side_delts", "traps", "dumbbell", "one arm lateral raise,single arm db lateral", uni=True, iso=True)
+X("Lying Dumbbell Lateral Raise", "lateral_raise", "side_delts", "", "dumbbell,incline_bench", "side-lying lateral raise,incline side lateral raise", uni=True, iso=True)
+X("Behind-the-Back Cable Lateral Raise", "lateral_raise", "side_delts", "", "cable", "behind the back cable lateral,cable lateral behind back", uni=True, iso=True)
+X("Band Lateral Raise", "lateral_raise", "side_delts", "traps", "band", "resistance band lateral raise", iso=True)
+X("Lu Raise", "lateral_raise", "side_delts", "traps,front_delts", "dumbbell", "lu xiaojun raise,lateral raise to overhead", iso=True)
+X("Smith Machine Upright Row", "upright_row", "side_delts", "traps,biceps", "smith_machine", "smith upright row")
+X("Incline Dumbbell Front Raise", "front_raise", FD, "upper_chest", "dumbbell,incline_bench", "incline front raise,prone incline front raise", iso=True)
+X("Seated Bent-Over Reverse Fly", "rear_delt_fly", "rear_delts", "upper_back", "dumbbell,bench", "seated rear delt fly,seated rear lateral raise", iso=True)
+X("Single-Arm Reverse Pec Deck", "rear_delt_fly", "rear_delts", "upper_back", "machine", "one arm reverse pec deck,single arm rear delt machine", uni=True, iso=True)
+X("Suspension Y-Raise", "rear_delt_fly", "rear_delts,upper_back", "side_delts", "suspension_trainer", "trx y raise,trx y fly", iso=True)
+X("Band Face Pull", "horizontal_pull", "rear_delts", "upper_back,traps", "band", "banded face pull,resistance band face pull")
+X("Cable Rear Delt Row", "horizontal_pull", "rear_delts", "upper_back,biceps", "cable,rope_attachment", "rope rear delt row,high cable row to face")
+X("Barbell Rear Delt Row", "horizontal_pull", "rear_delts,upper_back", "biceps,lats", "barbell", "wide grip high elbow row,rear delt barbell row")
+X("Cable External Rotation", "shoulder_rotation", "rear_delts", "", "cable", "cable er,standing external rotation,rotator cuff external rotation", uni=True, iso=True)
+X("Dumbbell External Rotation", "shoulder_rotation", "rear_delts", "", "dumbbell", "side-lying external rotation,side lying er,db external rotation", uni=True, iso=True)
+X("Band External Rotation", "shoulder_rotation", "rear_delts", "", "band", "banded external rotation,band er,rotator cuff band", uni=True, iso=True)
+X("Cable Internal Rotation", "shoulder_rotation", "front_delts", "chest", "cable", "cable ir,standing internal rotation", uni=True, iso=True)
+X("Cuban Press", "shoulder_rotation", "rear_delts,side_delts", "traps", "dumbbell", "cuban rotation", iso=True)
+X("Kettlebell Halo", "shoulder_rotation", "front_delts,side_delts", "abs,traps", "kettlebell", "kb halo,halos", iso=True)
+
+X("Standing Arnold Press", "vertical_push", FD, "side_delts,triceps,abs", "dumbbell", "standing arnold")
+X("Cable Overhead Press", "vertical_push", FD, "side_delts,triceps", "cable", "cable shoulder press")
+X("Smith Machine Behind-the-Neck Press", "vertical_push", FD, "side_delts,triceps", "smith_machine,bench", "smith btn press")
+X("Dumbbell Y-Raise", "lateral_raise", "side_delts", "traps,rear_delts", "dumbbell", "standing y raise,y raise")
+X("Dumbbell Scaption", "lateral_raise", "side_delts,front_delts", "traps", "dumbbell", "scaption raise,scaption", iso=True)
+X("Landmine Lateral Raise", "lateral_raise", "side_delts", "traps", "landmine", "landmine side raise", uni=True, iso=True)
+
 # ---------------------------------------------------------------- BACK: VERTICAL PULL
 L = "lats"
 X("Pull-Up", "vertical_pull", L, "biceps,upper_back,rear_delts", "pullup_bar", "pullup,pull up,overhand pull-up")
@@ -200,9 +278,28 @@ X("Straight-Arm Pulldown", "pullover", L, "triceps,rear_delts", "cable", "straig
 X("Cable Pullover", "pullover", L, "chest,triceps", "cable,rope_attachment", "rope pullover,lying cable pullover", iso=True)
 X("Machine Pullover", "pullover", L, "chest", "machine", "nautilus pullover,pullover machine", iso=True)
 
+# expansion 0.2: calisthenics pulls, bands, grips
+X("Muscle-Up", "vertical_pull", L, "chest,triceps,biceps", "pullup_bar", "bar muscle up,muscle up")
+X("Ring Muscle-Up", "vertical_pull", L, "chest,triceps,biceps", "rings", "ring mu")
+X("Chest-to-Bar Pull-Up", "vertical_pull", L, "biceps,upper_back", "pullup_bar", "c2b,chest to bar")
+X("Kipping Pull-Up", "vertical_pull", L, "biceps,abs", "pullup_bar", "kip pull up,crossfit pull up")
+X("Archer Pull-Up", "vertical_pull", L, "biceps,upper_back", "pullup_bar", "archer chin up", uni=True)
+X("L-Sit Pull-Up", "vertical_pull", L, "abs,hip_flexors,biceps", "pullup_bar", "l pull up")
+X("Towel Pull-Up", "vertical_pull", L, "forearms,biceps", "pullup_bar", "towel grip pull up")
+X("Scapular Pull-Up", "vertical_pull", "upper_back,lats", "traps", "pullup_bar", "scap pull up,scap pulls")
+X("Rope Climb", "vertical_pull", "lats,biceps", "forearms,abs", "climbing_rope", "rope climbs,legless rope climb")
+X("Behind-the-Neck Lat Pulldown", "vertical_pull", L, "upper_back,biceps", "cable", "btn pulldown,behind the neck pulldown")
+X("Band Lat Pulldown", "vertical_pull", L, "biceps,upper_back", "band", "resistance band pulldown,band pulldown")
+X("Band Straight-Arm Pulldown", "pullover", L, "triceps", "band", "band lat pushdown,banded straight arm pulldown", iso=True)
+X("Single-Arm Straight-Arm Pulldown", "pullover", L, "triceps", "cable", "one arm straight arm pulldown,single arm cable pullover", uni=True, iso=True)
+
+X("Commando Pull-Up", "vertical_pull", L, "biceps,brachialis,obliques", "pullup_bar", "mixed grip pull up,commando chin up")
+X("Typewriter Pull-Up", "vertical_pull", L, "biceps,upper_back", "pullup_bar", "typewriters")
+X("Ring Pull-Up", "vertical_pull", L, "biceps,upper_back", "rings", "rings pull up")
+
 # ---------------------------------------------------------------- BACK: HORIZONTAL PULL
 UB = "upper_back"
-X("Barbell Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts,lower_back", "barbell", "bent-over row,bent over barbell row,bb row,bor")
+X("Barbell Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts,lower_back", "barbell", "bent-over row,bent over barbell row,bb row,bor,row")
 X("Pendlay Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts,lower_back", "barbell", "dead stop row")
 X("Underhand Barbell Row", "horizontal_pull", "lats,upper_back", "biceps,lower_back", "barbell", "yates row,reverse grip barbell row")
 X("Seal Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "barbell,bench", "prone barbell row")
@@ -218,9 +315,25 @@ X("Seated Cable Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts",
 X("Wide-Grip Seated Cable Row", "horizontal_pull", "upper_back", "rear_delts,lats,biceps", "cable", "wide cable row,lat bar row")
 X("Single-Arm Cable Row", "horizontal_pull", "lats,upper_back", "biceps,rear_delts", "cable", "one arm cable row,standing single arm row", uni=True)
 X("Machine Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "machine", "seated row machine,chest supported machine row,selectorized row")
-X("Plate-Loaded Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "plate_loaded_machine", "hammer strength row,iso-lateral row,low row machine,high row machine")
+X("Plate-Loaded Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "plate_loaded_machine", "hammer strength row,iso-lateral row,iso-lateral row machine")
 X("Inverted Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "bodyweight,smith_machine", "bodyweight row,australian pull up")
 X("Ring Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "rings", "trx row,suspension row")
+
+# expansion 0.2: machine, kettlebell, band and bodyweight rows
+X("Dumbbell Seal Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "dumbbell,bench", "db seal row,prone db row on bench")
+X("Single-Arm Machine Row", "horizontal_pull", "lats,upper_back", "biceps,rear_delts", "machine", "one arm machine row", uni=True)
+X("Single-Arm Plate-Loaded Row", "horizontal_pull", "lats,upper_back", "biceps,rear_delts", "plate_loaded_machine", "one arm hammer strength row,iso-lateral row single arm", uni=True)
+X("Plate-Loaded High Row", "horizontal_pull", "lats,upper_back", "biceps,rear_delts", "plate_loaded_machine", "hammer strength high row,iso-lateral high row")
+X("Plate-Loaded Low Row", "horizontal_pull", "lats,upper_back", "biceps,rear_delts", "plate_loaded_machine", "hammer strength low row,iso-lateral low row")
+X("Cable High Row", "horizontal_pull", "upper_back,lats", "rear_delts,biceps", "cable", "kneeling high row,high cable row")
+X("Kettlebell Row", "horizontal_pull", "lats,upper_back", "biceps,rear_delts", "kettlebell", "kb row,single arm kettlebell row", uni=True)
+X("Gorilla Row", "horizontal_pull", "lats,upper_back", "biceps,abs", "kettlebell", "alternating kettlebell row,kb gorilla row")
+X("Renegade Row", "horizontal_pull", "upper_back,lats", "abs,obliques,triceps", "dumbbell", "plank row,db renegade row")
+X("Band Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "band", "resistance band row,seated band row")
+X("Feet-Elevated Inverted Row", "horizontal_pull", "upper_back,lats", "biceps,rear_delts", "bodyweight,box", "elevated inverted row,feet up bodyweight row")
+
+X("Wide-Grip Barbell Row", "horizontal_pull", "upper_back,rear_delts", "lats,biceps,lower_back", "barbell", "wide barbell row")
+X("Underhand Seated Cable Row", "horizontal_pull", "lats,upper_back", "biceps", "cable", "reverse grip cable row,supinated cable row")
 
 # ---------------------------------------------------------------- TRAPS
 X("Barbell Shrug", "shrug", "traps", "forearms", "barbell", "shrug,bb shrug", iso=True)
@@ -229,6 +342,12 @@ X("Trap Bar Shrug", "shrug", "traps", "forearms", "trap_bar", "hex bar shrug", i
 X("Smith Machine Shrug", "shrug", "traps", "", "smith_machine", "smith shrug", iso=True)
 X("Cable Shrug", "shrug", "traps", "", "cable", "", iso=True)
 X("Machine Shrug", "shrug", "traps", "", "machine", "plate loaded shrug,shrug machine", iso=True)
+
+# expansion 0.2
+X("Behind-the-Back Barbell Shrug", "shrug", "traps", "forearms", "barbell", "behind the back shrug", iso=True)
+X("Single-Arm Dumbbell Shrug", "shrug", "traps", "forearms", "dumbbell", "one arm shrug", uni=True, iso=True)
+X("Kelso Shrug", "shrug", "traps,upper_back", "", "dumbbell,incline_bench", "chest-supported shrug,incline shrug", iso=True)
+X("Overhead Shrug", "shrug", "traps", "side_delts,triceps", "barbell", "overhead barbell shrug", iso=True)
 
 # ---------------------------------------------------------------- HINGE / LOWER BACK
 H = "hamstrings,glutes"
@@ -256,6 +375,32 @@ X("Reverse Hyperextension", "hinge", "glutes,lower_back", "hamstrings", "machine
 X("Superman Hold", "hinge", "lower_back", "glutes,upper_back", "bodyweight", "superman", loading="time", track="time")
 X("Power Clean", "olympic", "glutes,hamstrings,traps", "quads,upper_back,lower_back,calves", "barbell", "clean")
 X("Hang Power Clean", "olympic", "traps,glutes,hamstrings", "quads,upper_back", "barbell", "hang clean")
+
+# expansion 0.2: hinge variants, kettlebells, bands, lower back
+X("Dumbbell Deadlift", "hinge", "glutes,hamstrings,quads", "lower_back,forearms", "dumbbell", "db deadlift")
+X("Kettlebell Deadlift", "hinge", "glutes,hamstrings", "quads,lower_back,forearms", "kettlebell", "kb deadlift")
+X("High-Handle Trap Bar Deadlift", "hinge", "quads,glutes,hamstrings", "lower_back,traps,forearms", "trap_bar", "high handle hex bar deadlift")
+X("Snatch-Grip Romanian Deadlift", "hinge", "hamstrings,glutes,upper_back", "lower_back,traps,forearms", "barbell", "snatch grip rdl,wide grip rdl")
+X("Deficit Romanian Deadlift", "hinge", H, "lower_back,forearms", "barbell", "deficit rdl")
+X("B-Stance Romanian Deadlift", "hinge", H, "lower_back", "dumbbell", "kickstand rdl,staggered stance rdl,b stance rdl", uni=True)
+X("Cable Romanian Deadlift", "hinge", H, "lower_back", "cable", "cable rdl")
+X("Landmine Romanian Deadlift", "hinge", H, "lower_back", "landmine", "landmine rdl")
+X("Seated Good Morning", "hinge", "lower_back", "glutes,hamstrings", "barbell,bench", "seated gm")
+X("Banded Good Morning", "hinge", "hamstrings,lower_back", "glutes", "band", "band good morning")
+X("Banded Pull-Through", "hinge", "glutes,hamstrings", "lower_back", "band", "band pull through,band hip hinge")
+X("Jefferson Curl", "hinge", "lower_back,hamstrings", "glutes", "barbell", "jefferson curls,loaded spinal flexion")
+X("Single-Arm Kettlebell Swing", "hinge", "glutes,hamstrings", "lower_back,obliques,forearms", "kettlebell", "one arm kb swing,single arm swing", uni=True)
+X("American Kettlebell Swing", "hinge", "glutes,hamstrings", "front_delts,lower_back,abs", "kettlebell", "overhead kettlebell swing,american swing")
+X("Kettlebell Sumo High Pull", "upright_row", "traps,side_delts", "glutes,hamstrings,upper_back", "kettlebell", "sumo deadlift high pull,sdhp,kb high pull")
+X("Machine Back Extension", "hinge", "lower_back", "glutes,hamstrings", "machine", "lower back machine,lumbar extension machine,back extension machine")
+X("GHD Back Extension", "hinge", "lower_back,glutes,hamstrings", "", "ghd", "ghd hip extension,ghd back raise", loading="bodyweight", track="reps")
+X("Single-Leg Back Extension", "hinge", "glutes,hamstrings", "lower_back", "roman_chair", "single leg hyperextension", uni=True, loading="bodyweight", track="reps")
+X("Bench Reverse Hyperextension", "hinge", "glutes,lower_back", "hamstrings", "bodyweight,bench", "bench reverse hyper,prone hip extension")
+X("Bird Dog", "core_anti_rotation", "abs,lower_back", "glutes", "bodyweight", "bird dogs,quadruped opposite arm leg", uni=True)
+
+X("Kettlebell Romanian Deadlift", "hinge", H, "lower_back,forearms", "kettlebell", "kb rdl")
+X("Banded Deadlift", "hinge", "glutes,hamstrings,lower_back", "upper_back,forearms,quads", "barbell,band", "deadlift with bands,deadlift against bands")
+X("Suitcase Deadlift", "core_lateral", "obliques,glutes", "hamstrings,forearms,quads", "dumbbell", "single arm deadlift,kettlebell suitcase deadlift", uni=True)
 
 # ---------------------------------------------------------------- SQUAT PATTERN
 Q = "quads,glutes"
@@ -285,10 +430,29 @@ X("Bodyweight Squat", "squat", Q, "", "bodyweight", "air squat,squat bodyweight"
 X("Pistol Squat", "squat", Q, "abs,adductors", "bodyweight", "single leg squat", uni=True)
 X("Sissy Squat", "knee_extension", "quads", "", "bodyweight", "sissy squat bench", iso=True)
 
+# expansion 0.2
+X("Paused Front Squat", "squat", "quads", "glutes,upper_back,abs", "barbell,squat_rack", "pause front squat")
+X("Half Squat", "squat", Q, "lower_back", "barbell,squat_rack", "quarter squat,partial squat,half rep squat")
+X("Smith Machine Front Squat", "squat", "quads", "glutes", "smith_machine", "smith front squat")
+X("Dumbbell Squat", "squat", Q, "adductors,forearms", "dumbbell", "db squat,dumbbells at sides squat")
+X("Dumbbell Front Squat", "squat", "quads", "glutes,abs", "dumbbell", "db front squat")
+X("Kettlebell Front Squat", "squat", "quads", "glutes,abs,upper_back", "kettlebell", "double kettlebell front squat,kb front squat")
+X("Dumbbell Sumo Squat", "squat", "quads,glutes,adductors", "", "dumbbell", "plie squat,sumo goblet squat,kettlebell sumo squat")
+X("Barbell Hack Squat", "squat", "quads", "glutes,forearms", "barbell", "behind the back deadlift,rear hack squat")
+X("Vertical Leg Press", "squat", Q, "hamstrings", "plate_loaded_machine", "vertical sled press")
+X("Wall Sit", "squat", "quads", "glutes", "bodyweight", "wall squat hold,wall sits", loading="time", track="time")
+X("Spanish Squat", "squat", "quads", "glutes", "band", "band spanish squat")
+X("Shrimp Squat", "squat", "quads,glutes", "hamstrings", "bodyweight", "shrimp squats", uni=True)
+X("Skater Squat", "squat", "quads,glutes", "hamstrings", "bodyweight", "skater squats", uni=True)
+X("Cossack Squat", "lunge", "adductors,quads,glutes", "hamstrings", "bodyweight", "cossack,side to side squat")
+
+X("Banded Back Squat", "squat", Q, "adductors,lower_back", "barbell,band,squat_rack", "squat with bands,band squat,accommodating resistance squat")
+X("Assisted Pistol Squat", "squat", "quads,glutes", "adductors", "suspension_trainer", "trx pistol squat,supported pistol squat", uni=True)
+
 # ---------------------------------------------------------------- LUNGE / SINGLE LEG
 X("Bulgarian Split Squat", "lunge", "quads,glutes", "adductors,hamstrings", "dumbbell,bench", "bss,rear foot elevated split squat,rfess,db bulgarian split squat", uni=True)
 X("Barbell Bulgarian Split Squat", "lunge", "quads,glutes", "adductors,hamstrings", "barbell,bench", "bb bulgarian", uni=True)
-X("Smith Machine Bulgarian Split Squat", "lunge", "quads,glutes", "adductors", "smith_machine,bench", "smith bulgarian,smith split squat", uni=True)
+X("Smith Machine Bulgarian Split Squat", "lunge", "quads,glutes", "adductors", "smith_machine,bench", "smith bulgarian,smith rear foot elevated split squat", uni=True)
 X("Dumbbell Split Squat", "lunge", "quads,glutes", "adductors", "dumbbell", "split squat,static lunge", uni=True)
 X("Dumbbell Walking Lunge", "lunge", "quads,glutes", "adductors,hamstrings", "dumbbell", "walking lunge,db lunge", uni=True)
 X("Barbell Walking Lunge", "lunge", "quads,glutes", "adductors,hamstrings", "barbell", "bb walking lunge", uni=True)
@@ -296,11 +460,25 @@ X("Dumbbell Reverse Lunge", "lunge", "glutes,quads", "adductors,hamstrings", "du
 X("Barbell Reverse Lunge", "lunge", "glutes,quads", "adductors,hamstrings", "barbell", "bb reverse lunge", uni=True)
 X("Deficit Reverse Lunge", "lunge", "glutes,quads", "adductors", "dumbbell", "", uni=True)
 X("Dumbbell Forward Lunge", "lunge", "quads,glutes", "adductors", "dumbbell", "forward lunge,front lunge", uni=True)
-X("Lateral Lunge", "lunge", "adductors,glutes,quads", "", "dumbbell", "side lunge,cossack squat", uni=True)
+X("Lateral Lunge", "lunge", "adductors,glutes,quads", "", "dumbbell", "side lunge", uni=True)
 X("Curtsy Lunge", "lunge", "glutes,quads", "abductors,adductors", "dumbbell", "", uni=True)
 X("Dumbbell Step-Up", "lunge", "quads,glutes", "hamstrings", "dumbbell,box", "step up,box step up", uni=True)
 X("Barbell Step-Up", "lunge", "quads,glutes", "hamstrings", "barbell,box", "", uni=True)
 X("Bodyweight Lunge", "lunge", "quads,glutes", "", "bodyweight", "lunges", uni=True)
+
+# expansion 0.2
+X("Barbell Split Squat", "lunge", "quads,glutes", "adductors", "barbell", "bb split squat", uni=True)
+X("Smith Machine Split Squat", "lunge", "quads,glutes", "adductors", "smith_machine", "smith split squat,smith static lunge", uni=True)
+X("Smith Machine Reverse Lunge", "lunge", "glutes,quads", "adductors,hamstrings", "smith_machine", "smith lunge,smith machine lunge", uni=True)
+X("Front-Foot-Elevated Split Squat", "lunge", "quads,glutes", "adductors", "dumbbell,box", "ffe split squat,front foot elevated split squat", uni=True)
+X("Goblet Reverse Lunge", "lunge", "glutes,quads", "adductors,abs", "dumbbell", "kettlebell reverse lunge,goblet lunge", uni=True)
+X("Lateral Step-Up", "lunge", "quads,glutes", "abductors", "dumbbell,box", "side step up", uni=True)
+X("Bodyweight Step-Up", "lunge", "quads,glutes", "hamstrings", "bodyweight,box", "step ups", uni=True)
+X("Bodyweight Split Squat", "lunge", "quads,glutes", "adductors", "bodyweight", "split squats", uni=True)
+X("Bodyweight Bulgarian Split Squat", "lunge", "quads,glutes", "adductors,hamstrings", "bodyweight,bench", "bodyweight bss,bodyweight rear foot elevated", uni=True)
+
+X("Overhead Walking Lunge", "lunge", "quads,glutes", "front_delts,abs,adductors", "plate", "overhead plate lunge,overhead lunge", uni=True)
+X("Landmine Reverse Lunge", "lunge", "glutes,quads", "adductors,abs", "landmine", "landmine lunge", uni=True)
 
 # ---------------------------------------------------------------- KNEE EXTENSION / FLEXION
 X("Leg Extension", "knee_extension", "quads", "", "machine", "quad extension,knee extension,leg ext", iso=True)
@@ -314,6 +492,16 @@ X("Cable Leg Curl", "knee_flexion", "hamstrings", "", "cable", "standing cable h
 X("Nordic Hamstring Curl", "knee_flexion", "hamstrings", "glutes,calves", "bodyweight", "nordic curl,nordics,natural leg curl", iso=True)
 X("Glute-Ham Raise", "knee_flexion", "hamstrings,glutes", "lower_back,calves", "ghd", "ghr,glute ham raise")
 X("Stability Ball Leg Curl", "knee_flexion", "hamstrings", "glutes", "stability_ball", "swiss ball leg curl,ball hamstring curl", iso=True)
+
+# expansion 0.2
+X("Single-Leg Lying Leg Curl", "knee_flexion", "hamstrings", "calves", "machine", "one leg lying leg curl", uni=True, iso=True)
+X("Single-Leg Seated Leg Curl", "knee_flexion", "hamstrings", "calves", "machine", "one leg seated leg curl", uni=True, iso=True)
+X("Kneeling Leg Curl", "knee_flexion", "hamstrings", "calves", "machine", "kneeling hamstring curl", uni=True, iso=True)
+X("Slider Leg Curl", "knee_flexion", "hamstrings", "glutes", "bodyweight", "sliding leg curl,towel leg curl", iso=True)
+X("Suspension Leg Curl", "knee_flexion", "hamstrings", "glutes", "suspension_trainer", "trx hamstring curl,trx leg curl", iso=True)
+X("Terminal Knee Extension", "knee_extension", "quads", "", "band", "tke,banded knee extension", uni=True, iso=True)
+
+X("Band-Assisted Nordic Curl", "knee_flexion", "hamstrings", "glutes,calves", "band", "assisted nordic,banded nordic", iso=True)
 
 # ---------------------------------------------------------------- GLUTES / HIP
 G = "glutes"
@@ -334,6 +522,25 @@ X("Hip Adduction Machine", "hip_adduction", "adductors", "", "machine", "adducto
 X("Cable Hip Adduction", "hip_adduction", "adductors", "", "cable", "standing cable adduction", uni=True, iso=True)
 X("Copenhagen Plank", "hip_adduction", "adductors", "obliques", "bodyweight,bench", "copenhagen adduction,copenhagen side plank", uni=True, iso=True, loading="time", track="time")
 
+# expansion 0.2
+X("B-Stance Hip Thrust", "hip_extension", G, "hamstrings", "barbell,bench", "kickstand hip thrust,staggered hip thrust", uni=True)
+X("Banded Hip Thrust", "hip_extension", G, "hamstrings", "band,bench", "band hip thrust")
+X("Frog Pump", "hip_extension", G, "adductors", "bodyweight", "frog pumps,frog bridge", iso=True)
+X("Donkey Kick", "hip_extension", G, "hamstrings", "bodyweight", "quadruped hip extension,donkey kicks", uni=True, iso=True)
+X("Band Glute Kickback", "hip_extension", G, "hamstrings", "band", "banded kickback,band kickback", uni=True, iso=True)
+X("Multi-Hip Kickback", "hip_extension", G, "hamstrings", "machine", "multi hip machine extension,standing hip extension machine", uni=True, iso=True)
+X("Fire Hydrant", "hip_abduction", "glutes,abductors", "", "bodyweight", "fire hydrants,banded fire hydrant", uni=True, iso=True)
+X("Clamshell", "hip_abduction", "glutes,abductors", "", "band", "clam shell,banded clamshell,clams", uni=True, iso=True)
+X("Side-Lying Hip Abduction", "hip_abduction", "abductors,glutes", "", "bodyweight", "side leg raise,lying abduction", uni=True, iso=True)
+X("Seated Banded Hip Abduction", "hip_abduction", "abductors,glutes", "", "band", "banded abduction,seated band abduction", iso=True)
+X("Side-Lying Hip Adduction", "hip_adduction", "adductors", "", "bodyweight", "lying adduction,inner thigh raise", uni=True, iso=True)
+X("Standing Cable Hip Flexion", "core_flexion", "hip_flexors", "abs", "cable", "cable knee drive,cable hip flexor raise", uni=True, iso=True)
+
+X("Banded Glute Bridge", "hip_extension", G, "hamstrings,abductors", "band", "band glute bridge")
+X("Kas Glute Bridge", "hip_extension", G, "hamstrings", "barbell,bench", "kas bridge,short range hip thrust")
+X("Multi-Hip Abduction", "hip_abduction", "abductors,glutes", "", "machine", "multi hip machine abduction,standing machine abduction", uni=True, iso=True)
+X("Multi-Hip Adduction", "hip_adduction", "adductors", "", "machine", "multi hip machine adduction,standing machine adduction", uni=True, iso=True)
+
 # ---------------------------------------------------------------- CALVES
 X("Standing Calf Raise", "calf_raise", "calves", "", "machine", "standing calf machine,calf raise", iso=True)
 X("Seated Calf Raise", "calf_raise", "calves", "", "plate_loaded_machine", "seated calf machine,soleus raise", iso=True)
@@ -344,11 +551,18 @@ X("Single-Leg Dumbbell Calf Raise", "calf_raise", "calves", "", "dumbbell", "one
 X("Bodyweight Calf Raise", "calf_raise", "calves", "", "bodyweight", "standing calf raise bodyweight", iso=True)
 X("Tibialis Raise", "ankle_dorsiflexion", "tibialis", "", "bodyweight", "tib raise,tibia raise", iso=True)
 
+# expansion 0.2
+X("Barbell Calf Raise", "calf_raise", "calves", "", "barbell", "standing barbell calf raise", iso=True)
+X("Seated Dumbbell Calf Raise", "calf_raise", "calves", "", "dumbbell,bench", "seated db calf raise", iso=True)
+X("Hack Squat Calf Raise", "calf_raise", "calves", "", "plate_loaded_machine", "hack calf raise", iso=True)
+X("Single-Leg Calf Raise", "calf_raise", "calves", "", "bodyweight", "single leg bodyweight calf raise,one leg calf raise bodyweight", uni=True, iso=True)
+X("Weighted Tibialis Raise", "ankle_dorsiflexion", "tibialis", "", "plate", "tib bar raise,tib bar", iso=True)
+
 # ---------------------------------------------------------------- BICEPS
 B = "biceps"
 X("Barbell Curl", "elbow_flexion", B, "brachialis,forearms", "barbell", "bb curl,standing barbell curl,straight bar curl", iso=True)
 X("EZ-Bar Curl", "elbow_flexion", B, "brachialis,forearms", "ez_bar", "ez curl,cambered bar curl", iso=True)
-X("Dumbbell Curl", "elbow_flexion", B, "brachialis,forearms", "dumbbell", "db curl,alternating dumbbell curl,bicep curl,standing dumbbell curl", iso=True)
+X("Dumbbell Curl", "elbow_flexion", B, "brachialis,forearms", "dumbbell", "db curl,alternating dumbbell curl,bicep curl,standing dumbbell curl,curl", iso=True)
 X("Seated Dumbbell Curl", "elbow_flexion", B, "brachialis", "dumbbell,bench", "seated db curl", iso=True)
 X("Incline Dumbbell Curl", "elbow_flexion", B, "brachialis", "dumbbell,incline_bench", "incline curl", iso=True)
 X("Hammer Curl", "elbow_flexion", "brachialis,forearms", "biceps", "dumbbell", "db hammer curl,neutral grip curl", iso=True)
@@ -367,6 +581,18 @@ X("Drag Curl", "elbow_flexion", B, "", "barbell", "barbell drag curl", iso=True)
 X("Reverse Curl", "elbow_flexion", "brachialis,forearms", "biceps", "ez_bar", "reverse grip curl,overhand curl", iso=True)
 X("Zottman Curl", "elbow_flexion", "biceps,forearms", "brachialis", "dumbbell", "", iso=True)
 X("Machine Bicep Curl", "elbow_flexion", B, "brachialis", "machine", "bicep curl machine,arm curl machine", iso=True)
+
+# expansion 0.2
+X("Barbell Preacher Curl", "elbow_flexion", B, "brachialis", "barbell,preacher_bench", "straight bar preacher curl", iso=True)
+X("Incline Hammer Curl", "elbow_flexion", "brachialis,forearms", "biceps", "dumbbell,incline_bench", "incline db hammer curl", iso=True)
+X("Single-Arm Cable Curl", "elbow_flexion", B, "brachialis", "cable", "one arm cable curl", uni=True, iso=True)
+X("Lying Cable Curl", "elbow_flexion", B, "brachialis", "cable,bench", "supine cable curl", iso=True)
+X("Cable Reverse Curl", "elbow_flexion", "brachialis,forearms", "biceps", "cable", "reverse grip cable curl", iso=True)
+X("Band Curl", "elbow_flexion", B, "brachialis,forearms", "band", "resistance band curl,band bicep curl", iso=True)
+X("Waiter Curl", "elbow_flexion", B, "brachialis", "dumbbell", "goblet curl", iso=True)
+X("Barbell 21s", "elbow_flexion", B, "brachialis,forearms", "barbell", "21s,twenty ones,21 curls", iso=True)
+X("Suspension Biceps Curl", "elbow_flexion", B, "brachialis", "suspension_trainer", "trx bicep curl,trx curl", iso=True)
+X("Kettlebell Curl", "elbow_flexion", B, "brachialis,forearms", "kettlebell", "kb curl", iso=True)
 
 # ---------------------------------------------------------------- TRICEPS
 X("Close-Grip Bench Press", "horizontal_push", T, "chest,front_delts", "barbell,bench", "cgbp,close grip bench,narrow grip bench")
@@ -393,6 +619,20 @@ X("Bench Dip", "dip", T, "front_delts", "bodyweight,bench", "chair dip")
 X("Diamond Push-Up", "horizontal_push", T, "chest,front_delts", "bodyweight", "close grip push up,triangle push up")
 X("Tate Press", "elbow_extension", T, "", "dumbbell,bench", "", iso=True)
 
+# expansion 0.2
+X("Barbell Skull Crusher", "elbow_extension", T, "", "barbell,bench", "straight bar skull crusher,barbell lying triceps extension", iso=True)
+X("Lying Cable Triceps Extension", "elbow_extension", T, "", "cable,bench", "cable skull crusher,lying cable extension", iso=True)
+X("Band Triceps Pushdown", "elbow_extension", T, "", "band", "band pushdown,resistance band pressdown", iso=True)
+X("Bodyweight Skull Crusher", "elbow_extension", T, "abs", "bodyweight", "bar triceps extension,bodyweight triceps extension", iso=True)
+X("Suspension Triceps Extension", "elbow_extension", T, "abs", "suspension_trainer", "trx triceps extension,trx tricep press", iso=True)
+X("Dumbbell JM Press", "elbow_extension", T, "chest", "dumbbell,bench", "db jm press")
+X("Weighted Triceps Dip", "dip", T, "chest,front_delts", "dip_bars,dip_belt", "weighted upright dip", track="weight_reps")
+
+X("Overhead Band Triceps Extension", "elbow_extension", T, "", "band", "band overhead extension", iso=True)
+X("Incline Skull Crusher", "elbow_extension", T, "", "ez_bar,incline_bench", "incline lying triceps extension,incline ez skull crusher", iso=True)
+X("Smith Machine JM Press", "elbow_extension", T, "chest", "smith_machine,bench", "smith jm press")
+X("Weighted Bench Dip", "dip", T, "front_delts", "plate,bench", "plate bench dip")
+
 # ---------------------------------------------------------------- FOREARMS / GRIP
 X("Barbell Wrist Curl", "wrist", "forearms", "", "barbell,bench", "wrist curl", iso=True)
 X("Dumbbell Wrist Curl", "wrist", "forearms", "", "dumbbell,bench", "db wrist curl", iso=True)
@@ -400,6 +640,14 @@ X("Reverse Wrist Curl", "wrist", "forearms", "", "dumbbell,bench", "wrist extens
 X("Wrist Roller", "wrist", "forearms", "", "plate", "forearm roller", iso=True)
 X("Dead Hang", "grip", "forearms", "lats", "pullup_bar", "bar hang,hang", loading="time", track="time")
 X("Plate Pinch", "grip", "forearms", "", "plate", "pinch grip hold", track="weight_time")
+
+# expansion 0.2
+X("Behind-the-Back Wrist Curl", "wrist", "forearms", "", "barbell", "behind back wrist curl,standing wrist curl", iso=True)
+X("Reverse Barbell Wrist Curl", "wrist", "forearms", "", "barbell,bench", "barbell wrist extension", iso=True)
+X("Barbell Hold", "grip", "forearms", "traps", "barbell", "static hold,barbell static hold,double overhand hold", track="weight_time")
+X("Farmer's Hold", "grip", "forearms,traps", "", "dumbbell", "farmers hold,static farmers carry", track="weight_time")
+X("Single-Arm Dead Hang", "grip", "forearms", "lats", "pullup_bar", "one arm hang,single arm hang", uni=True, loading="time", track="time")
+X("Towel Hang", "grip", "forearms", "lats", "pullup_bar", "towel dead hang", loading="time", track="time")
 
 # ---------------------------------------------------------------- CORE
 X("Plank", "core_anti_extension", "abs", "obliques", "bodyweight", "front plank,forearm plank", loading="time", track="time")
@@ -429,15 +677,146 @@ X("Landmine Rotation", "core_rotation", "obliques", "abs,front_delts", "landmine
 X("Dumbbell Side Bend", "core_lateral", "obliques", "", "dumbbell", "side bend,oblique bend", uni=True, iso=True)
 X("Stability Ball Crunch", "core_flexion", "abs", "", "stability_ball", "swiss ball crunch", iso=True)
 
+# expansion 0.2
+X("RKC Plank", "core_anti_extension", "abs", "obliques,glutes", "bodyweight", "hardstyle plank", loading="time", track="time")
+X("Plank Shoulder Tap", "core_anti_rotation", "abs,obliques", "front_delts", "bodyweight", "shoulder taps,plank taps")
+X("Hollow Rock", "core_flexion", "abs", "hip_flexors", "bodyweight", "hollow rocks")
+X("V-Up", "core_flexion", "abs,hip_flexors", "", "bodyweight", "v ups,v sit up,jackknife")
+X("Flutter Kick", "core_flexion", "abs,hip_flexors", "", "bodyweight", "flutter kicks,scissor kicks", loading="time", track="time")
+X("Weighted Crunch", "core_flexion", "abs", "", "plate", "plate crunch,weighted floor crunch", iso=True)
+X("Decline Crunch", "core_flexion", "abs", "", "bodyweight,decline_bench", "decline bench crunch", iso=True)
+X("Cable Oblique Crunch", "core_lateral", "obliques", "abs", "cable", "standing cable oblique crunch,cable side crunch", uni=True, iso=True)
+X("Cable Side Bend", "core_lateral", "obliques", "", "cable", "cable oblique bend", uni=True, iso=True)
+X("Oblique Crunch", "core_lateral", "obliques", "abs", "bodyweight", "side crunch,lying oblique crunch", uni=True, iso=True)
+X("Hanging Oblique Knee Raise", "core_rotation", "obliques,abs", "hip_flexors,forearms", "pullup_bar", "hanging oblique raise,twisting knee raise")
+X("Hanging Windshield Wiper", "core_rotation", "obliques,abs", "hip_flexors,lats,forearms", "pullup_bar", "windshield wipers,windshield wiper")
+X("Knees-to-Elbows", "core_flexion", "abs,hip_flexors", "lats,forearms", "pullup_bar", "k2e,knees to elbows")
+X("GHD Sit-Up", "core_flexion", "abs,hip_flexors", "", "ghd", "ghd situp")
+X("Kneeling Ab Wheel Rollout", "core_anti_extension", "abs", "lats", "ab_wheel", "kneeling rollout")
+X("Standing Ab Wheel Rollout", "core_anti_extension", "abs", "lats,obliques", "ab_wheel", "standing rollout")
+X("Barbell Rollout", "core_anti_extension", "abs", "lats,obliques", "barbell", "barbell ab rollout")
+X("Stability Ball Rollout", "core_anti_extension", "abs", "lats", "stability_ball", "swiss ball rollout,ball rollout")
+X("Stir the Pot", "core_anti_extension", "abs,obliques", "", "stability_ball", "stir the pot plank,ball stir the pot")
+X("Stability Ball Pike", "core_flexion", "abs,hip_flexors", "front_delts", "stability_ball", "swiss ball pike,ball pike")
+X("Suspension Pike", "core_flexion", "abs,hip_flexors", "front_delts", "suspension_trainer", "trx pike")
+X("Suspension Knee Tuck", "core_flexion", "abs,hip_flexors", "", "suspension_trainer", "trx knee tuck,trx crunch")
+X("Suspension Fallout", "core_anti_extension", "abs", "lats", "suspension_trainer", "trx fallout,trx rollout")
+X("Body Saw", "core_anti_extension", "abs", "front_delts", "bodyweight", "plank body saw")
+X("Half-Kneeling Pallof Press", "core_anti_rotation", "obliques,abs", "", "cable", "kneeling pallof press", uni=True)
+X("Band Pallof Press", "core_anti_rotation", "obliques,abs", "", "band", "banded pallof press,band anti-rotation press", uni=True)
+X("Low-to-High Cable Chop", "core_rotation", "obliques", "abs", "cable", "cable lift,low to high woodchop,reverse woodchop", uni=True)
+X("Landmine Anti-Rotation", "core_anti_rotation", "obliques,abs", "front_delts", "landmine", "landmine rainbow,landmine arc")
+X("Medicine Ball Russian Twist", "core_rotation", "obliques", "abs", "medicine_ball", "med ball russian twist,med ball twist")
+X("Rotary Torso Machine", "core_rotation", "obliques", "abs", "machine", "torso rotation machine,seated twist machine", iso=True)
+X("Ab Coaster", "core_flexion", "abs", "hip_flexors", "machine", "ab coaster machine,kneeling ab machine")
+X("Kettlebell Windmill", "core_lateral", "obliques", "front_delts,hamstrings,glutes", "kettlebell", "kb windmill,windmill", uni=True)
+X("Turkish Get-Up", "core_anti_rotation", "front_delts,abs", "obliques,glutes,triceps", "kettlebell", "tgu,get up,kettlebell get up", uni=True)
+X("Bear Plank", "core_anti_extension", "abs", "front_delts,quads", "bodyweight", "bear hold,hovering bear", loading="time", track="time")
+X("Front Lever", "core_anti_extension", "lats,abs", "upper_back,rear_delts", "pullup_bar", "front lever hold", loading="time", track="time")
+X("Tuck Front Lever", "core_anti_extension", "lats,abs", "upper_back", "pullup_bar", "tuck lever,advanced tuck front lever", loading="time", track="time")
+X("Front Lever Raise", "core_anti_extension", "lats,abs", "hip_flexors", "pullup_bar", "front lever raises,lever raise")
+X("Back Lever", "core_anti_extension", "lats,front_delts", "chest,abs,biceps", "rings", "back lever hold", loading="time", track="time")
+X("Planche", "core_anti_extension", "front_delts", "chest,triceps,abs", "bodyweight", "straddle planche,full planche", loading="time", track="time")
+X("Tuck Planche", "core_anti_extension", "front_delts", "chest,triceps,abs", "bodyweight", "tuck planche hold", loading="time", track="time")
+X("Planche Lean", "core_anti_extension", "front_delts", "chest,abs", "bodyweight", "planche leans", loading="time", track="time")
+X("Skin the Cat", "core_flexion", "lats,abs", "biceps,front_delts", "rings", "german hang")
+X("Ring Support Hold", "dip", "triceps", "chest,front_delts,abs", "rings", "ring support,top of dip hold", loading="time", track="time")
+
+X("Side Plank Hip Dip", "core_lateral", "obliques", "abs", "bodyweight", "side plank dips,hip dips", uni=True)
+X("Heel Touch", "core_lateral", "obliques", "abs", "bodyweight", "heel taps,alternating heel touches", iso=True)
+X("Toe Touch Crunch", "core_flexion", "abs", "", "bodyweight", "toe touches,toe reach crunch", iso=True)
+X("Standing Cable Crunch", "core_flexion", "abs", "obliques", "cable", "standing rope crunch", iso=True)
+X("Weighted Sit-Up", "core_flexion", "abs,hip_flexors", "", "plate", "plate sit up", track="weight_reps")
+X("Seated Knee Tuck", "core_flexion", "abs,hip_flexors", "", "bodyweight,bench", "bench knee tuck,seated knee tucks")
+X("Hanging L-Sit", "core_flexion", "abs,hip_flexors", "lats,forearms", "pullup_bar", "hanging l sit hold", loading="time", track="time")
+X("Cable Rotation", "core_rotation", "obliques", "abs", "cable", "horizontal woodchop,cable twist,standing cable rotation", uni=True)
+
 # ---------------------------------------------------------------- CARRIES
-X("Farmer's Carry", "carry", "forearms,traps", "abs,glutes,upper_back", "dumbbell", "farmers walk,farmer walk,farmers carry,trap bar carry", track="weight_distance")
+X("Farmer's Carry", "carry", "forearms,traps", "abs,glutes,upper_back", "dumbbell", "farmers walk,farmer walk,farmers carry", track="weight_distance")
 X("Suitcase Carry", "carry", "obliques,forearms", "traps,abs", "dumbbell", "single arm farmers carry", uni=True, track="weight_distance")
 X("Overhead Carry", "carry", "front_delts,abs", "traps,triceps", "dumbbell", "waiter walk,overhead walk", track="weight_distance")
+
+# expansion 0.2: carries
+X("Trap Bar Carry", "carry", "forearms,traps", "abs,glutes,upper_back", "trap_bar", "trap bar farmers walk,hex bar carry", track="weight_distance")
+X("Front Rack Carry", "carry", "abs,upper_back", "front_delts,forearms", "kettlebell", "kettlebell front rack carry,rack walk", track="weight_distance")
+X("Bottoms-Up Kettlebell Carry", "carry", "forearms,front_delts", "abs,obliques", "kettlebell", "bottoms up carry,bottoms-up walk", uni=True, track="weight_distance")
+X("Zercher Carry", "carry", "abs,upper_back", "biceps,quads", "barbell", "zercher walk", track="weight_distance")
 
 # ---------------------------------------------------------------- NECK
 X("Plate Neck Curl", "neck", "neck", "", "plate,bench", "neck flexion,lying neck curl", iso=True)
 X("Plate Neck Extension", "neck", "neck", "traps", "plate,bench", "lying neck extension", iso=True)
 X("Neck Harness Extension", "neck", "neck", "traps", "plate,neck_harness", "neck harness", iso=True)
+
+# expansion 0.2
+X("Neck Side Flexion", "neck", "neck", "traps", "plate,bench", "lateral neck flexion,side neck raise", uni=True, iso=True)
+X("4-Way Neck Machine", "neck", "neck", "traps", "machine", "neck machine,four way neck", iso=True)
+
+# ---------------------------------------------------------------- OLYMPIC LIFTS AND THEIR PARTS
+OL = "glutes,hamstrings,quads"
+X("Snatch", "olympic", OL, "traps,upper_back,front_delts,lower_back,calves", "barbell", "full snatch,squat snatch")
+X("Power Snatch", "olympic", OL, "traps,upper_back,front_delts,lower_back", "barbell", "")
+X("Hang Snatch", "olympic", OL, "traps,upper_back,front_delts", "barbell", "hang squat snatch")
+X("Hang Power Snatch", "olympic", "glutes,hamstrings,traps", "quads,upper_back,front_delts", "barbell", "")
+X("Muscle Snatch", "olympic", "traps,front_delts,upper_back", "glutes,hamstrings", "barbell", "")
+X("Snatch Balance", "olympic", "quads,front_delts", "glutes,triceps,upper_back", "barbell", "drop snatch")
+X("Snatch Pull", "olympic", "glutes,hamstrings,traps", "quads,lower_back,upper_back", "barbell", "snatch pulls")
+X("Snatch High Pull", "olympic", "traps,glutes,hamstrings", "side_delts,upper_back,quads", "barbell", "")
+X("Squat Clean", "olympic", OL, "traps,upper_back,lower_back,calves", "barbell", "full clean,clean (squat)")
+X("Hang Squat Clean", "olympic", OL, "traps,upper_back", "barbell", "hang clean (squat),hang full clean")
+X("Muscle Clean", "olympic", "traps,upper_back,glutes", "hamstrings,biceps", "barbell", "")
+X("Clean Pull", "olympic", "glutes,hamstrings,traps", "quads,lower_back,upper_back", "barbell", "clean pulls")
+X("Clean High Pull", "olympic", "traps,glutes,hamstrings", "side_delts,upper_back,quads", "barbell", "high pull,barbell high pull")
+X("Clean Deadlift", "hinge", "glutes,quads,hamstrings", "lower_back,upper_back,forearms", "barbell", "clean dl")
+X("Clean and Jerk", "olympic", OL, "front_delts,triceps,traps,upper_back", "barbell", "c&j,clean & jerk")
+X("Power Clean and Jerk", "olympic", OL, "front_delts,triceps,traps", "barbell", "power clean & jerk")
+X("Clean and Press", "olympic", "front_delts,glutes,hamstrings", "triceps,traps,quads", "barbell", "clean & press,barbell clean and press")
+X("Push Jerk", "vertical_push", "front_delts,quads", "triceps,glutes,side_delts", "barbell", "")
+X("Split Jerk", "vertical_push", "front_delts,quads", "triceps,glutes,side_delts", "barbell", "jerk")
+X("Power Jerk", "vertical_push", "front_delts,quads", "triceps,glutes,side_delts", "barbell", "")
+X("Thruster", "olympic", "quads,front_delts", "glutes,triceps,abs", "barbell", "barbell thruster")
+X("Dumbbell Thruster", "olympic", "quads,front_delts", "glutes,triceps,abs", "dumbbell", "db thruster")
+X("Dumbbell Snatch", "olympic", "glutes,hamstrings,front_delts", "traps,quads,obliques", "dumbbell", "single arm dumbbell snatch,db snatch", uni=True)
+X("Dumbbell Clean and Press", "olympic", "front_delts,glutes", "triceps,quads,hamstrings", "dumbbell", "db clean and press")
+X("Kettlebell Clean", "olympic", "glutes,hamstrings", "forearms,front_delts,abs", "kettlebell", "kb clean", uni=True)
+X("Kettlebell Snatch", "olympic", "glutes,hamstrings,front_delts", "traps,obliques,forearms", "kettlebell", "kb snatch", uni=True)
+X("Kettlebell Clean and Press", "olympic", "front_delts,glutes", "triceps,hamstrings,abs", "kettlebell", "kb clean and press", uni=True)
+
+# ---------------------------------------------------------------- STRONGMAN
+X("Log Press", "vertical_push", "front_delts,triceps", "side_delts,upper_back,abs", "log_bar", "log clean and press,log")
+X("Log Clean", "olympic", "glutes,hamstrings,upper_back", "biceps,lower_back,quads", "log_bar", "")
+X("Axle Press", "vertical_push", FD, "triceps,side_delts,forearms", "axle_bar", "fat bar press,axle clean and press")
+X("Axle Deadlift", "hinge", "glutes,hamstrings,lower_back", "forearms,traps,upper_back", "axle_bar", "fat bar deadlift,axle dl")
+X("Axle Clean", "olympic", "glutes,hamstrings,upper_back", "biceps,forearms,lower_back", "axle_bar", "continental clean")
+X("Circus Dumbbell Press", "vertical_push", FD, "triceps,side_delts,obliques", "dumbbell", "circus db,strongman dumbbell", uni=True)
+X("Atlas Stone Load", "hinge", "glutes,hamstrings,upper_back", "lower_back,biceps,quads", "atlas_stone", "stones,stone to platform,atlas stones")
+X("Stone Over Shoulder", "hinge", "glutes,hamstrings,upper_back", "lower_back,biceps,traps", "atlas_stone", "stone to shoulder,atlas stone over shoulder")
+X("Sandbag Over Shoulder", "hinge", "glutes,hamstrings,upper_back", "lower_back,biceps,traps", "sandbag", "sandbag to shoulder")
+X("Sandbag Carry", "carry", "upper_back,abs", "biceps,quads,glutes", "sandbag", "bear hug carry,sandbag bear hug carry", track="weight_distance")
+X("Sandbag Squat", "squat", Q, "upper_back,abs,biceps", "sandbag", "zercher sandbag squat,bear hug squat")
+X("Tire Flip", "hinge", "glutes,hamstrings,quads", "lower_back,front_delts,triceps", "tire", "tire flips")
+X("Yoke Carry", "carry", "quads,glutes,upper_back", "abs,traps,lower_back", "yoke", "yoke,super yoke,yoke walk", track="weight_distance")
+X("Farmer's Handle Carry", "carry", "forearms,traps", "abs,glutes,upper_back", "farmers_handles", "farmers handles,strongman farmers walk", track="weight_distance")
+X("Hand-Over-Hand Sled Pull", "horizontal_pull", "lats,biceps", "forearms,upper_back", "sled", "rope sled pull,arm over arm pull", track="weight_distance")
+
+# ---------------------------------------------------------------- JUMPS AND THROWS
+X("Box Jump", "jump", "quads,glutes", "calves,hamstrings", "bodyweight,box", "box jumps")
+X("Broad Jump", "jump", "glutes,quads", "hamstrings,calves", "bodyweight", "standing long jump,broad jumps")
+X("Jump Squat", "jump", "quads,glutes", "calves", "bodyweight", "squat jump,jumping squat")
+X("Barbell Jump Squat", "jump", "quads,glutes", "calves", "barbell", "loaded jump squat", track="weight_reps")
+X("Trap Bar Jump", "jump", "quads,glutes", "hamstrings,calves,traps", "trap_bar", "hex bar jump,trap bar jump squat", track="weight_reps")
+X("Depth Jump", "jump", "quads,glutes", "calves", "bodyweight,box", "drop jump,depth jumps")
+X("Tuck Jump", "jump", "quads,glutes", "hip_flexors,calves", "bodyweight", "tuck jumps")
+X("Jumping Lunge", "jump", "quads,glutes", "calves,adductors", "bodyweight", "split jump,jump lunge")
+X("Skater Jump", "jump", "glutes,quads", "abductors,calves", "bodyweight", "skaters,lateral bound", uni=True)
+X("Pogo Hop", "jump", "calves", "quads", "bodyweight", "pogo jumps,pogos,ankle hops")
+X("Medicine Ball Slam", "throw", "abs,lats", "front_delts,glutes", "medicine_ball", "ball slam,slam ball,med ball slam")
+X("Medicine Ball Chest Pass", "throw", P, "triceps,front_delts", "medicine_ball", "med ball chest pass,chest pass")
+X("Rotational Medicine Ball Throw", "throw", "obliques", "abs,glutes", "medicine_ball", "med ball side toss,rotational throw,scoop toss", uni=True)
+X("Overhead Medicine Ball Throw", "throw", "abs,lats", "triceps,front_delts", "medicine_ball", "overhead med ball throw,soccer throw")
+X("Wall Ball", "squat", "quads,glutes", "front_delts,triceps", "medicine_ball", "wall balls,wall ball shot")
+
+X("Jump Shrug", "olympic", "traps", "glutes,hamstrings,calves", "barbell", "barbell jump shrug")
+X("Snatch-Grip Push Press", "vertical_push", FD, "triceps,side_delts,traps,quads", "barbell", "snatch grip push press")
 
 # ---------------------------------------------------------------- CARDIO / CONDITIONING
 X("Sled Push", "cardio", "quads,glutes", "calves,front_delts", "sled", "prowler push", track="weight_distance")
@@ -450,6 +829,30 @@ X("Assault Bike", "cardio", "cardio", "quads,front_delts", "cardio_machine", "ai
 X("Rowing Machine", "cardio", "cardio", "upper_back,quads", "cardio_machine", "rower,erg,concept2", track="distance_time")
 X("Elliptical", "cardio", "cardio", "quads,glutes", "cardio_machine", "cross trainer", track="distance_time")
 X("Jump Rope", "cardio", "cardio", "calves", "bodyweight", "skipping,skip rope", loading="time", track="time")
+
+# expansion 0.2: conditioning
+X("Outdoor Run", "cardio", "cardio", "quads,calves", "bodyweight", "running outside,road run,trail run", loading="time", track="distance_time")
+X("Sprint", "cardio", "cardio", "hamstrings,glutes,quads", "bodyweight", "sprints,hill sprint,100m", loading="time", track="distance_time")
+X("Walk", "cardio", "cardio", "calves", "bodyweight", "walking,outdoor walk,steps", loading="time", track="distance_time")
+X("Hike", "cardio", "cardio", "quads,glutes", "bodyweight", "hiking,trail hike", loading="time", track="distance_time")
+X("Ruck", "cardio", "cardio", "upper_back,quads", "plate", "rucking,weighted walk,ruck march,weight vest walk", track="weight_distance")
+X("Outdoor Cycling", "cardio", "cardio", "quads", "bodyweight", "road bike,bike ride,cycling outdoors", loading="time", track="distance_time")
+X("Swimming", "cardio", "cardio", "lats,front_delts", "bodyweight", "swim,laps,pool", loading="time", track="distance_time")
+X("Ski Erg", "cardio", "cardio", "lats,triceps,abs", "cardio_machine", "skierg,ski machine,ski ergometer", track="distance_time")
+X("Recumbent Bike", "cardio", "cardio", "quads", "cardio_machine", "recumbent cycle,seated bike", track="distance_time")
+X("Burpee", "cardio", "cardio", "chest,quads,front_delts", "bodyweight", "burpees")
+X("Mountain Climber", "cardio", "cardio", "abs,hip_flexors", "bodyweight", "mountain climbers", loading="time", track="time")
+X("Jumping Jack", "cardio", "cardio", "calves", "bodyweight", "jumping jacks,star jumps", loading="time", track="time")
+X("High Knees", "cardio", "cardio", "hip_flexors,calves", "bodyweight", "high knee run", loading="time", track="time")
+X("Bear Crawl", "cardio", "cardio", "front_delts,quads,abs", "bodyweight", "bear crawls", loading="time", track="time")
+X("Double-Under", "cardio", "cardio", "calves", "bodyweight", "double unders,dus", loading="bodyweight", track="reps")
+X("Battle Ropes", "cardio", "cardio", "front_delts,abs", "battle_rope", "battle rope,rope waves,heavy ropes", track="time")
+X("Heavy Bag", "cardio", "cardio", "front_delts,obliques", "bodyweight", "boxing,punching bag,bag work,kickboxing", loading="time", track="time")
+X("Shadowboxing", "cardio", "cardio", "front_delts", "bodyweight", "shadow boxing", loading="time", track="time")
+
+X("Treadmill Walk", "cardio", "cardio", "calves", "cardio_machine", "flat treadmill walk", track="distance_time")
+X("Arc Trainer", "cardio", "cardio", "quads,glutes", "cardio_machine", "arc", track="distance_time")
+X("Vertical Climber", "cardio", "cardio", "lats,quads", "cardio_machine", "versaclimber,climber machine", track="time")
 
 # ---------------------------------------------------------------- VALIDATE + WRITE
 errs = []
@@ -470,8 +873,8 @@ if errs:
     sys.exit("\n".join(errs))
 
 meta = {
-    "version": "0.1.0",
-    "generated": "2026-12-02",
+    "version": "0.2.0",
+    "generated": "2026-12-12",
     "count": len(rows),
     "vocab": {
         "movement_pattern": sorted(PATTERNS), "muscles": sorted(MUSCLES),

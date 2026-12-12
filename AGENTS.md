@@ -55,7 +55,7 @@ CI; say so when you could not run it.
 - `packages/training/`: the training math (e1RM, volume, readiness,
   progression), with JSON fixtures the Swift port also runs.
 - `packages/schema/`: the Zod contract for every entity and MCP tool.
-- `packages/catalog/`: the 332-exercise seed catalog.
+- `packages/catalog/`: the 672-exercise seed catalog.
 - `packages/report-app/`: the progress report Claude and ChatGPT draw inline
   (an MCP App), built into one `report.html`.
 - `apps/ios/`: the iPhone app. All code is in

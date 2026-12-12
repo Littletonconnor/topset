@@ -15,7 +15,7 @@ struct HistoryImporterTests {
         Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
         2024-03-02 07:41:12,Push,1h,Bench Press (Barbell),1,185,8,0,0,,,8
         2024-03-02 07:41:12,Push,1h,Bench Press (Barbell),2,185,7,0,0,,,9
-        2024-03-02 07:41:12,Push,1h,Jefferson Curl,1,135,20,0,0,,,
+        2024-03-02 07:41:12,Push,1h,Hangboard Repeaters,1,135,20,0,0,,,
         2024-03-09 07:41:12,Push,1h,Bench Press (Barbell),1,190,8,0,0,,,8.5
         """
 
@@ -38,7 +38,7 @@ struct HistoryImporterTests {
     @Test("an import adds finished workouts, queues them, makes unknown exercises and sets bests")
     func apply() throws {
         let file = try HistoryFile.read(Self.text, unit: .pounds)
-        #expect(importer.preview(file).newExercises == ["Jefferson Curl"])
+        #expect(importer.preview(file).newExercises == ["Hangboard Repeaters"])
         let batch = try #require(importer.apply(file, fileName: "strong.csv"))
         #expect(batch.workoutCount == 2)
         let saved = try workouts()
@@ -82,7 +82,7 @@ struct HistoryImporterTests {
         let made = try #require(try container.mainContext.fetch(FetchDescriptor<CustomExercise>()).first)
         let later = try HistoryFile.read(
             "started_at,workout,exercise_id,exercise,set,type,load_lb,reps\n"
-                + "2024-05-01T07:00:00Z,Pull,\(made.id),Jefferson Curl,1,working,95,10\n")
+                + "2024-05-01T07:00:00Z,Pull,\(made.id),Hangboard Repeaters,1,working,95,10\n")
         try #require(importer.apply(later, fileName: "own.csv") != nil)
         importer.undo(batch)
         #expect(try container.mainContext.fetch(FetchDescriptor<CustomExercise>()).map(\.id) == [made.id])
@@ -105,7 +105,7 @@ struct HistoryImporterTests {
             Date,Workout,Exercise,Weight (lbs),Reps
             2024-03-02,Push,Bench Press (Barbell),185,8
             2024-03-02,Push,Bench Press (Barbell),185,7
-            2024-03-02,Push,Jefferson Curl,135,20
+            2024-03-02,Push,Hangboard Repeaters,135,20
             2024-03-05,Push,Bench Press (Barbell),185,8
             """
         let preview = importer.preview(try HistoryFile.read(other))
@@ -146,10 +146,10 @@ struct HistoryImporterTests {
         let saved = ImportAnswers(source: .strong, defaults: defaults)
         let file = try HistoryFile.read(Self.text, unit: .pounds)
         try #require(
-            importer.apply(file, fileName: "a.csv", resolutions: ["Jefferson Curl": "good-morning"])
+            importer.apply(file, fileName: "a.csv", resolutions: ["Hangboard Repeaters": "good-morning"])
                 != nil)
         #expect(try workouts().flatMap(\.exercises).contains { $0.exerciseID == "good-morning" })
-        #expect(saved.answer(for: "Jefferson Curl") == "good-morning")
+        #expect(saved.answer(for: "Hangboard Repeaters") == "good-morning")
         #expect(importer.preview(file).newExercises.isEmpty)
     }
 
