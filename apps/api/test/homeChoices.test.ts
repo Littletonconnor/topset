@@ -53,3 +53,18 @@ describe("the lifter's choices bind every AI", () => {
     expect(again.feedback).toEqual([]);
   });
 });
+
+describe("the AI stack's limit under load", () => {
+  it("holds three findings when several AIs post at the same moment", async () => {
+    const ais = await Promise.all(["a", "b", "c", "d", "e"].map(async () => as()));
+    const posts = await Promise.all(
+      ais.map(async (ai, index) =>
+        ai.call("publish_insight", trend({ topic: { kind: "exercise", id: `lift-${index}` } })),
+      ),
+    );
+    const shown = posts.filter((post) => post.isError !== true);
+    expect(shown).toHaveLength(3);
+    const listed = InsightList.parse(await (await fetch(url("/v1/insights"), { headers: lifter() })).json());
+    expect(listed.insights.filter((item) => !item.pinned)).toHaveLength(3);
+  });
+});

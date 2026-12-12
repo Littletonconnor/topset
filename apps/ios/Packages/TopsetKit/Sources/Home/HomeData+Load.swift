@@ -1,0 +1,34 @@
+import Foundation
+import Store
+import SwiftData
+
+/// Reads what Home's widgets draw on a context of its own, off the main
+/// actor, so opening Home and every tap stay within their budgets while the
+/// e1RM lines and set counts are worked out.
+nonisolated extension HomeData {
+    @concurrent
+    static func load(from container: ModelContainer, now: Date) async -> HomeData {
+        let context = ModelContext(container)
+        let window = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
+        let workouts = (try? context.fetch(WorkoutQuery.completed(in: window))) ?? []
+        var oldest = WorkoutQuery.completed()
+        oldest.sortBy = [SortDescriptor(\.startedAt)]
+        oldest.fetchLimit = 1
+        let programs = (try? context.fetch(ProgramQuery.all())) ?? []
+        let inputs = Inputs(
+            workouts: workouts,
+            totalWorkouts: (try? context.fetchCount(WorkoutQuery.completed())) ?? workouts.count,
+            firstWorkoutAt: (try? context.fetch(oldest))?.first?.startedAt,
+            stats: (try? context.fetch(FetchDescriptor<ExerciseStats>())) ?? [],
+            program: programs.first { $0.status == .active },
+            health: (try? context.fetch(healthDays(endingOn: now))) ?? [],
+            goals: (try? context.fetch(FetchDescriptor<LifterGoal>())) ?? [])
+        return HomeData(inputs, now: now)
+    }
+
+    /// The last 90 days of Apple Health: sleep, HRV and weigh-ins.
+    static func healthDays(endingOn date: Date) -> FetchDescriptor<BodyMetric> {
+        let start = LocalDate.string(for: date.addingTimeInterval(-90 * 86_400))
+        return FetchDescriptor(predicate: #Predicate { $0.localDate >= start }, sortBy: [SortDescriptor(\.localDate)])
+    }
+}

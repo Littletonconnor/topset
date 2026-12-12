@@ -1,6 +1,7 @@
 // Reading insights and suppressions: rows in the contract's shape, which
 // insights still show, and which suppressions still hold. Expiry is worked
 // out on read, from deps.now(), so nothing needs a scheduled job.
+import type { Transaction } from "../db/client.ts";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { InsightID } from "@topset/schema/ids.ts";
 import { KIND_OF_TEMPLATE } from "@topset/schema/insight.ts";
@@ -8,6 +9,9 @@ import type { Insight, InsightSeries, InsightTemplate, InsightTopic, Suppression
 import { insights, suppressions } from "../db/home.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { instantOrNull, metaOf } from "./rows.ts";
+
+/** Where a read runs: the database, or a write's transaction. */
+export type Reader = Pick<Transaction, "select">;
 
 export type InsightRow = typeof insights.$inferSelect;
 type SuppressionRow = typeof suppressions.$inferSelect;
@@ -53,9 +57,12 @@ export function isLive(row: InsightRow, now: Date): boolean {
   );
 }
 
-/** Active rows for the caller's lifter, from every AI, filtered to what still shows. */
-export async function liveInsights(deps: Deps, caller: Caller): Promise<InsightRow[]> {
-  const rows = await deps.db
+/**
+ * The caller's lifter's insights that still show, from every AI, newest first.
+ * Pass a transaction to read inside it.
+ */
+export async function liveInsights(deps: Deps, caller: Caller, db: Reader = deps.db): Promise<InsightRow[]> {
+  const rows = await db
     .select()
     .from(insights)
     .where(and(eq(insights.athleteId, caller.athleteId), eq(insights.status, "active"), isNull(insights.deletedAt)));

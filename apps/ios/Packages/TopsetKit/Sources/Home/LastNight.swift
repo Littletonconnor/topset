@@ -4,8 +4,8 @@ import Foundation
 /// Last night's sleep and this morning's HRV from Apple Health, each against
 /// the lifter's own usual: plain facts, never a score. Comparisons wait for
 /// 14 nights, because a usual needs that many.
-struct LastNight: Equatable {
-    struct Fact: Equatable {
+nonisolated struct LastNight: Equatable, Sendable {
+    struct Fact: Equatable, Sendable {
         let value: Double
         /// "40 min over your usual", "Within your normal", "Learning your usual".
         let note: String

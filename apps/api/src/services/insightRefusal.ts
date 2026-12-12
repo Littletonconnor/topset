@@ -10,7 +10,7 @@ import { writer } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { activeSuppressions, blockedBy } from "./insightRows.ts";
-import type { InsightRow } from "./insightRows.ts";
+import type { InsightRow, Reader } from "./insightRows.ts";
 
 type Input = z.infer<typeof PublishInsightInput>;
 
@@ -18,10 +18,10 @@ export const STACK_SLOTS = 3;
 export const PUBLISHES_PER_DAY = 5;
 const DAY_MS = 24 * 60 * 60_000;
 
-/** Posts in the last 24 hours by this connection. */
-export async function publishesToday(deps: Deps, caller: Caller): Promise<number> {
+/** Posts in the last 24 hours by this connection. Pass a transaction to count inside it. */
+export async function publishesToday(deps: Deps, caller: Caller, db: Reader = deps.db): Promise<number> {
   const since = new Date(deps.now().getTime() - DAY_MS);
-  const [row] = await deps.db
+  const [row] = await db
     .select({ n: count() })
     .from(insights)
     .where(
@@ -55,6 +55,14 @@ export async function insightRefusal(
       { suppression: blocked },
     );
   }
+  return limitRefusal(caller, { input, live, posted: await publishesToday(deps, caller) });
+}
+
+/** The stack's slots, the daily limit and one open question, given what is live and posted today. */
+export function limitRefusal(
+  caller: Caller,
+  { input, live, posted }: { readonly input: Input; readonly live: readonly InsightRow[]; readonly posted: number },
+): Failure | null {
   const mine = writer(caller);
   const replacing = live.find(
     (row) => row.connectionId === mine && row.series !== null && row.series === seriesOf(input),
@@ -76,7 +84,7 @@ export async function insightRefusal(
       { active },
     );
   }
-  if ((await publishesToday(deps, caller)) >= PUBLISHES_PER_DAY) {
+  if (posted >= PUBLISHES_PER_DAY) {
     return failure("rate_limited", {
       message: `${PUBLISHES_PER_DAY} posts a day is the most.`,
       fix: "Post again tomorrow.",

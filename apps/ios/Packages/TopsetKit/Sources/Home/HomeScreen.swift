@@ -18,154 +18,133 @@ public enum HomeRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
-    /// Apple Health's permission sheet, for readiness.
+    /// Apple Health's permission sheet.
     case connectHealth
-    /// Connect your AI's three screens, when setup skipped them.
+    /// Connect your AI's three screens.
     case connectAI
     /// One of the AI's saved reports.
     case report(id: String)
+    /// The History tab, from the Calendar and Consistency widgets.
+    case history
 }
 
-/// The Home tab. It answers three things in order: what to do today, how
-/// last night went, and whether the training is adding up. Each part has one
-/// job and changes with the state, so Home is useful with no program, no
-/// Health and no history. The one blue action sits in the thumb zone.
+/// Home, in three layers with three owners. Today's card (Topset) is pinned
+/// above the tab bar with the one blue button. The lifter's widgets fill a
+/// two-column grid they arrange like the iPhone Home Screen. Their connected
+/// AI's findings land in one AI stack the lifter places. Home is complete
+/// with no AI, no Health and no history: each widget shows its own empty state.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
-    let offersHealth: Bool
 
+    @Environment(\.modelContext) var context
+    @Environment(\.openURL) var openURL
     @Query private var running: [Workout]
-    @Query var thisWeek: [Workout]
-    @Query(ExerciseStatsQuery.recent(limit: 3)) var lifts: [ExerciseStats]
-    @Query(ProgramQuery.all()) private var programs: [Program]
+    @Query var recent: [Workout]
+    @Query private var stats: [ExerciseStats]
+    @Query(ProgramQuery.all()) var programs: [Store.Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
-    @Query private var healthDays: [BodyMetric]
+    @Query private var health: [BodyMetric]
+    @Query var goals: [LifterGoal]
+    @Query(sort: \HomeInsight.updatedAt, order: .reverse) var insights: [HomeInsight]
+    @Query var layouts: [HomeLayoutState]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
-    @Query(ReportQuery.unseen()) private var newReports: [SavedReport]
-    /// ✕ on the Apple Health row puts it away on this phone.
-    @AppStorage("home.health.dismissed") private var dismissedHealth = false
-    /// Worked out when the stored days change, never in `body`.
-    @State private var lastNight: LastNight?
-    /// Today's state and this week's counts, worked out when the data changes.
-    /// Nil until the first build, so Home never shows a state it hasn't checked.
-    @State private var built: HomeSnapshot?
-    var snapshot: HomeSnapshot { built ?? HomeSnapshot() }
+    @Query var athletes: [Athlete]
+    /// The day Topset last added a widget on its own: at most one a day.
+    @AppStorage("home.autoAddedOn") var autoAddedOn = ""
+    @State var data = HomeData()
+    @State var built = false
+    @State var editing = false
+    @State var sheet: HomeSheet?
+    /// Worked out when the data changes, never in `body`.
+    @State var today = HomeToday.noProgram
+    @State var stacked: [HomeInsight] = []
+    @State var pinned: [String: HomeInsight] = [:]
+    /// The layout's items, decoded once each time the layout is saved.
+    @State var items: [HomeItemRecord] = []
 
-    /// - Parameter offersHealth: true while Apple Health has not been asked
-    ///   for, so Home offers it once.
-    public init(now: Date = .now, offersHealth: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
+    public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
-        self.offersHealth = offersHealth
         self.onRoute = onRoute
+        let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
-        _thisWeek = Query(WorkoutQuery.completed(in: WeekDays(containing: now).interval))
-        _healthDays = Query(MetricQuery.readinessDays(endingOn: now))
+        _recent = Query(WorkoutQuery.completed(in: twelveWeeks))
+        _health = Query(HomeData.healthDays(endingOn: now))
     }
 
     public var body: some View {
-        let today = snapshot.today
         NavigationStack {
             ScrollView {
-                Group {
-                    if built != nil { sections(today) } else { header }
+                VStack(alignment: .leading, spacing: Space.s5) {
+                    header
+                    ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
+                        DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
+                    }
+                    if let workout = running.first { ThisWorkoutList(workout: workout) }
+                    if built { grid }
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .safeAreaBar(edge: .bottom) { if built != nil { dock(today) } }
-            .onChange(of: HomeSnapshot.key(programs: programs, thisWeek: thisWeek), initial: true) {
-                built = HomeSnapshot(
-                    program: programs.first { $0.status == .active }, thisWeek: thisWeek, now: now)
-            }
-            .onChange(of: healthDays.map(\.updatedAt), initial: true) {
-                let days = healthDays.compactMap { day in
-                    day.kind.map { (kind: $0, value: day.value, localDate: day.localDate) }
-                }
-                lastNight = LastNight(days, today: LocalDate.string(for: now))
-            }
-        }
-    }
-
-    private func sections(_ today: HomeToday) -> some View {
-        VStack(alignment: .leading, spacing: Space.s6) {
-            header
-            banners
-            if snapshot.tally != nil {
-                WeekStrip(
-                    days: WeekDays(containing: now, trainedOn: snapshot.trainedOn).days,
-                    planned: snapshot.planned)
-            }
-            todaySection(today)
-            if running.isEmpty, !isDone(today), !isToday(today) {
-                SecondaryButton("Start an empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-            }
-            if let report = newReports.first {
-                ReportCard(report: report) { onRoute(.report(id: report.id)) }
-            }
-            if let lastNight { LastNightSection(lastNight: lastNight) }
-            if let tally = snapshot.tally {
-                ThisWeekSection(tally: tally, range: snapshot.weekRange)
-            }
-            if lastNight == nil, offersHealth, !dismissedHealth {
-                HealthOfferRow {
-                    onRoute(.connectHealth)
-                } onDismiss: {
-                    dismissedHealth = true
-                }
-            }
-            liftsSection
+            .safeAreaBar(edge: .bottom) { if built, !editing { todayCard } }
+            .task(id: rebuildKey) { await rebuild() }
+            .onChange(of: insightKey, initial: true) { sortInsights() }
+            .onChange(of: layouts.first?.updatedAt, initial: true) { items = layouts.first?.items ?? [] }
+            .sheet(item: $sheet) { content(for: $0) }
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
-                .font(.topsetCallout).foregroundStyle(Palette.ink2)
-            Text("Today").font(.topsetLargeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        HStack(alignment: .lastTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
+                    .font(.topsetCallout).foregroundStyle(Palette.ink2)
+                Text("Today").font(.topsetLargeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            }
+            Spacer()
+            headerButtons
         }
         .padding(.top, Space.s4)
     }
 
-    /// A workout left open, then drafts from an AI: the things waiting on you.
     @ViewBuilder
-    private var banners: some View {
-        if let workout = running.first {
-            ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
-        }
-        ForEach(waiting) { proposal in
-            DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-        }
-    }
-
-    private var waiting: [Proposal] {
-        proposals.filter { $0.isPending(now: now) }
-    }
-
-    /// "14 – 20 Dec".
-    /// Start today's day, solid blue over the thumb. On any other day the
-    /// empty workout sits in the page under Up next instead, so nothing
-    /// translucent floats over the cards. No button while a workout is open
-    /// or once today is done.
-    @ViewBuilder
-    private func dock(_ today: HomeToday) -> some View {
-        if running.isEmpty, case .today(let day, _) = today {
-            PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
+    private var headerButtons: some View {
+        if editing {
+            Button("Add a widget", systemImage: "plus") { sheet = .gallery }.labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+            Button("Done") { editing = false }.buttonStyle(.glassProminent)
+        } else {
+            Menu("More", systemImage: "ellipsis") {
+                Button("Edit Home", systemImage: "square.grid.2x2") { editing = true }
+                Button("Add a widget", systemImage: "plus") { sheet = .gallery }
+                Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glass)
         }
     }
 
-    private func isToday(_ today: HomeToday) -> Bool {
-        if case .today = today { return true }
-        return false
+    private var todayCard: some View {
+        TodayCard(
+            today: today, running: running.first, week: data.program.map { (now: $0.week, of: $0.weeks) },
+            hasAI: !connections.isEmpty, onRoute: onRoute)
     }
 
-    private func isDone(_ today: HomeToday) -> Bool {
-        if case .done = today { return true }
-        return false
+    var activeProgram: Store.Program? { programs.first { $0.status == .active } }
+
+    /// Changes whenever anything a widget draws does.
+    private var rebuildKey: [String] {
+        recent.map { "\($0.id):\($0.rev)" } + stats.map { "\($0.exerciseID):\($0.bestAt?.timeIntervalSince1970 ?? 0)" }
+            + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status)" }
+            + health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
+            + goals.map { "\($0.id):\($0.status.rawValue)" } + ["\(insights.isEmpty)"]
+    }
+
+    /// Changes whenever an insight's place on Home does.
+    private var insightKey: [String] {
+        insights.map { "\($0.id):\($0.status.rawValue):\($0.pinned):\($0.hiddenUntil?.timeIntervalSince1970 ?? 0)" }
     }
 }
 

@@ -2,7 +2,7 @@
 // the lifter's AI stack. The lifter's dismissals, the stack's three slots and
 // the daily limit are enforced here, on every connection, and every number in
 // the words must be in the figures Topset resolved.
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { InsightID } from "@topset/schema/ids.ts";
 import { KIND_OF_TEMPLATE } from "@topset/schema/insight.ts";
 import { InsightWriteOutput } from "@topset/schema/mcp/writeHome.ts";
@@ -17,7 +17,7 @@ import type { Failure } from "./failures.ts";
 import { newId } from "./ids.ts";
 import { checkedContent } from "./insightContent.ts";
 import type { Content } from "./insightContent.ts";
-import { insightRefusal, seriesOf } from "./insightRefusal.ts";
+import { insightRefusal, limitRefusal, publishesToday, seriesOf } from "./insightRefusal.ts";
 import { liveInsights } from "./insightRows.ts";
 import { readContext } from "./readContext.ts";
 import { writeMeta } from "./rows.ts";
@@ -95,6 +95,16 @@ async function insertInsight({ tx, caller, now }: Write, { input, content, expir
   };
 }
 
+/**
+ * The limits again, inside the write and under a lock on the lifter's
+ * insights, so two AIs posting at once can't both take the last slot.
+ */
+async function recheckLimits(deps: Deps, { tx, caller }: Write, input: Input): Promise<Failure | null> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`insights:${caller.athleteId}`}))`);
+  const live = await liveInsights(deps, caller, tx);
+  return limitRefusal(caller, { input, live, posted: await publishesToday(deps, caller, tx) });
+}
+
 /** Checks, resolves and stores a new insight under the tool that asked; a recurring one replaces this connection's last in its series. */
 export async function publishAs(
   deps: Deps,
@@ -119,7 +129,8 @@ export async function publishAs(
     tool,
     idempotencyKey: input.idempotency_key,
     input,
-    run: async (write) => insertInsight(write, { input, content, expiresAt }),
+    run: async (write) =>
+      (await recheckLimits(deps, write, input)) ?? insertInsight(write, { input, content, expiresAt }),
   });
 }
 

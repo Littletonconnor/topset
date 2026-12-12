@@ -1,0 +1,107 @@
+import Contracts
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+
+/// What the lifter's taps on an AI's insight do. Each writes to the phone at
+/// once; the server hears it through the outbox and holds every AI to it.
+extension HomeScreen {
+    var handlers: InsightHandlers {
+        InsightHandlers(
+            open: { insight in
+                board.opened(insight, acted: false)
+                sheet = .insight(insight)
+            },
+            act: { insight, action in perform(action, from: insight) },
+            answer: { insight, answer in board.answer(insight, with: answer) },
+            seen: { insight in board.markSeen(insight) },
+            notNow: { insight in board.notNow(insight) },
+            pin: { insight, pinned in pin(insight, pinned) },
+            showLess: { insight in
+                board.showLess(insight)
+                unpinFromLayout(insight)
+            },
+            dismiss: { insight in
+                board.dismiss(insight)
+                unpinFromLayout(insight)
+            },
+            connectAI: { onRoute(.connectAI) })
+    }
+
+    /// Opens what the action row names. Track this goal sets the goal right here.
+    func perform(_ action: InsightActionRecord, from insight: HomeInsight) {
+        board.opened(insight, acted: true)
+        switch action.kind {
+        case "review_proposal": if let id = action.proposalID { onRoute(.review(proposalID: id)) }
+        case "open_exercise": if let id = action.exerciseID { onRoute(.exercise(id: id)) }
+        case "read_report": if let id = action.reportID { onRoute(.report(id: id)) }
+        case "open_history": onRoute(.history)
+        case "track_goal": if let goal = action.goal { board.addGoal(goal) }
+        default: ask(about: insight)
+        }
+    }
+
+    /// Ask the author why, in its own app, with the finding prefilled.
+    private func ask(about insight: HomeInsight) {
+        guard let record = insight.record else { return }
+        let connection = connections.first { $0.id == record.connectionID.rawValue }
+        let prompt =
+            "About the Topset finding on my Home, \u{201C}\(record.headline)\u{201D}: why, and what should I do?"
+        if let url = connection?.client.askURL(prompt: prompt) {
+            openURL(url)
+        } else {
+            onRoute(.connectAI)
+        }
+    }
+
+    /// Pinning moves the insight out of the stack into the lifter's widgets.
+    private func pin(_ insight: HomeInsight, _ pinned: Bool) {
+        board.setPinned(insight, pinned)
+        guard let id = InsightID(rawValue: insight.id) else { return }
+        if pinned {
+            edit(items + [.insight(id: "pin-\(insight.id)", size: .medium, insightID: id)])
+        } else {
+            unpinFromLayout(insight)
+        }
+    }
+
+    private func unpinFromLayout(_ insight: HomeInsight) {
+        let kept = items.filter { item in
+            if case .insight(_, _, let id) = item { return id.rawValue != insight.id }
+            return true
+        }
+        if kept != items { edit(kept) }
+    }
+
+    @ViewBuilder
+    func content(for sheet: HomeSheet) -> some View {
+        switch sheet {
+        case .gallery:
+            WidgetGallery(
+                data: data, present: Set(items.flatMap(HomeStarter.widgetTypes)),
+                hasAIStack: items.contains(where: Self.isAIStack)
+            ) { item in
+                edit(Self.isAIStack(item) ? [item] + items : items + [item])
+            }
+        case .goal:
+            GoalSheet(lifts: data.lifts.values.sorted { $0.name < $1.name }) { target in
+                let goal = board.addGoal(target)
+                guard let id = LifterGoalID(rawValue: goal.id) else { return }
+                let present = items.contains { HomeStarter.widgetTypes($0).contains(.goal) }
+                if !present {
+                    edit(
+                        items + [
+                            .widget(id: "goal-\(ULID.make())", size: .small, widget: .init(type: .goal, goalID: id))
+                        ])
+                }
+            }
+        case .aiSettings:
+            AIOnHomeScreen(cadences: layouts.first?.cadences ?? HomeLayoutRecord.Cadence.defaults) { cadence, on in
+                board.set(cadence, on: on)
+            }
+        case .insight(let insight):
+            InsightDetailScreen(insight: insight, handlers: handlers)
+        }
+    }
+}

@@ -3,7 +3,7 @@ import Store
 
 /// The seven days of the current week for Home's strip, Monday first like
 /// program weeks, each marked trained or not.
-struct WeekDays {
+nonisolated struct WeekDays {
     struct Day: Identifiable, Hashable {
         let date: Date
         /// "M", "T", "W": the very short weekday symbol.
