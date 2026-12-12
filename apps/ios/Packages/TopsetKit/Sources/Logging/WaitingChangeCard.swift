@@ -30,9 +30,9 @@ struct WaitingChangeCard: View {
         }
     }
 
-    /// Everything `waiting` reads: each draft's id, status, wording and expiry, and the day.
+    /// Everything `waiting` reads: each draft's id, status, contents and expiry, and the day.
     private var inputs: [String] {
-        proposals.flatMap { [$0.id, "\($0.status)", $0.title, $0.reason, "\($0.expiresAt.timeIntervalSince1970)"] }
+        proposals.flatMap { [$0.id, "\($0.status)", "\($0.revision)", "\($0.expiresAt.timeIntervalSince1970)"] }
             + [localDate, dayKey ?? ""]
     }
 
