@@ -111,7 +111,6 @@ struct SetEntrySheet: View {
                 EntryField(
                     title: "Weight", text: entry.weight, unit: "lb", range: nil, focused: entry.field == .weight
                 ) { entry.focus(.weight) }
-                .layoutPriority(1)
             }
             EntryField(
                 title: timed ? "Seconds" : "Reps", text: entry.reps, unit: nil, range: repRange,
