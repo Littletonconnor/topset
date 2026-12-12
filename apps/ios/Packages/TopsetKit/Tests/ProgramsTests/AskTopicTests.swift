@@ -1,0 +1,46 @@
+import Foundation
+import Testing
+
+@testable import Programs
+
+@Suite("Ask your AI topics")
+struct AskTopicTests {
+    private let date = Date(timeIntervalSince1970: 1_797_000_000)
+
+    @Test("a new program asks for one, by goal")
+    func newProgram() {
+        let prompt = AskTopic.newProgram.prompt(goal: "strength")
+        #expect(prompt.contains("program for strength"))
+    }
+
+    @Test("a day names the tool, the date, the day and the program, and ends where the lifter types")
+    func day() {
+        let topic = AskTopic.day(date: date, dayKey: "lower", programID: "prg_1", dayName: "Lower")
+        let prompt = topic.prompt(goal: "strength")
+        #expect(prompt.contains("propose_session_adjustment"))
+        #expect(prompt.contains("day_key lower"))
+        #expect(prompt.contains("program_id prg_1"))
+        #expect(prompt.contains("skip_day"))
+        #expect(prompt.hasSuffix("What's going on: "))
+        #expect(prompt.count < 2_000)
+    }
+
+    @Test("an exercise names it by id and offers a program change only when asked")
+    func exercise() {
+        let topic = AskTopic.exercise(date: date, dayKey: "lower", programID: "prg_1", exerciseID: "back-squat")
+        let prompt = topic.prompt(goal: "strength")
+        #expect(prompt.contains("(back-squat)"))
+        #expect(prompt.contains("swap_exercise"))
+        #expect(prompt.contains("If I want it changed from now on, use propose_program_change"))
+        #expect(prompt.count < 2_000)
+    }
+
+    @Test("the program uses propose_program_change, and the sheet says the change arrives here")
+    func program() {
+        let topic = AskTopic.program(programID: "prg_1")
+        #expect(topic.prompt(goal: "muscle").contains("propose_program_change against the version you read"))
+        #expect(topic.title == "Change your program")
+        #expect(topic.arrives.title == "The change shows up here")
+        #expect(AskTopic.newProgram.arrives.title == "A draft shows up here")
+    }
+}

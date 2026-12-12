@@ -1,0 +1,126 @@
+import Contracts
+import Foundation
+import Store
+
+/// What Ask your AI is about: a new program, or a change to the running one
+/// at one of three scopes. The prompt names the tool that fits and the ids the
+/// AI passes back, the same words as the server's `adjust_today`,
+/// `change_exercise` and `change_program` prompts, and ends where the lifter
+/// types what's going on. It is typed into the chat, never sent.
+enum AskTopic: Hashable, Identifiable {
+    case newProgram
+    /// The program from next week on.
+    case program(programID: String)
+    /// One dated session, that day only.
+    case day(date: Date, dayKey: String, programID: String, dayName: String)
+    /// One exercise in one dated session, that day only.
+    case exercise(date: Date, dayKey: String, programID: String, exerciseID: String)
+
+    var id: Self { self }
+
+    /// The sheet's large title.
+    var title: String {
+        switch self {
+        case .newProgram: String(localized: "Have your AI build it")
+        case .program: String(localized: "Change your program")
+        case .day(let date, _, _, _):
+            String(localized: "Change \(date.formatted(.dateTime.weekday(.wide)))'s session")
+        case .exercise(_, _, _, let exerciseID): String(localized: "Change \(Catalog.name(exerciseID))")
+        }
+    }
+
+    /// What reaches the app at the end, for the last step.
+    var arrives: (title: String, detail: String) {
+        switch self {
+        case .newProgram:
+            (
+                String(localized: "A draft shows up here"),
+                String(localized: "Review the whole plan, edit anything, then accept. Until then nothing changes.")
+            )
+        case .program:
+            (
+                String(localized: "The change shows up here"),
+                String(localized: "See what changes from next week, then accept or decline.")
+            )
+        case .day, .exercise:
+            (
+                String(localized: "The change shows up here"),
+                String(localized: "It changes that day only, once you accept. The rest of the program stays as it is.")
+            )
+        }
+    }
+
+    /// The second step, before any AI is connected.
+    var askStep: String {
+        switch self {
+        case .newProgram: String(localized: "Ask it for a program")
+        case .program: String(localized: "Ask it to change your program")
+        case .day, .exercise: String(localized: "Tell it what's going on")
+        }
+    }
+
+    /// What the folded prompt says, in one line.
+    var promptSummary: String {
+        switch self {
+        case .newProgram, .program:
+            String(localized: "It names your program and the tools to use. Add what you want at the end.")
+        case .day: String(localized: "It names this day and the tools to use. Add what's going on at the end.")
+        case .exercise:
+            String(localized: "It names this exercise and day, and the tools to use. Add what you want at the end.")
+        }
+    }
+
+    /// "Wednesday, Dec 16 (2026-12-16)": readable, and the date the tool takes.
+    private static func when(_ date: Date) -> String {
+        "\(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())) (\(LocalDate.string(for: date)))"
+    }
+
+    /// The words typed into the chat.
+    /// - Parameter goal: "strength", for a new program.
+    func prompt(goal: String) -> String {
+        switch self {
+        case .newProgram:
+            return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, "
+                + "about an hour each. Keep the lifts I'm progressing on."
+        case .program(let programID):
+            return """
+                Change my Topset program from next week on. Read get_athlete, get_program with detail "full" \
+                and get_training_summary for last_28_days. Use program_id \(programID).
+
+                Propose it with propose_program_change against the version you read. Keep it to what I ask, with \
+                exercise ids from search_exercises. If it's about one session only, use \
+                propose_session_adjustment instead. Explain it in a few lines and tell me to review it in the \
+                Topset app.
+
+                What I want to change:\u{20}
+                """
+        case .day(let date, let dayKey, let programID, let dayName):
+            let day = LocalDate.string(for: date)
+            return """
+                Adjust my Topset session on \(Self.when(date)), \(dayName), that day only. Read get_athlete, \
+                get_program, and get_readiness for 7 days for my sleep and HRV if Topset has them.
+
+                Then propose one dated change with propose_session_adjustment, date \(day), day_key \(dayKey), \
+                program_id \(programID). Lighter is scale_load and change_sets with no slot_key, a rest day is \
+                skip_day alone, another day that week is move_day. Use my words as the reason, and don't change \
+                the program for one day. Tell me what you proposed in two lines, and to review it in the Topset app.
+
+                What's going on:\u{20}
+                """
+        case .exercise(let date, let dayKey, let programID, let exerciseID):
+            let day = LocalDate.string(for: date)
+            return """
+                Change \(Catalog.name(exerciseID)) (\(exerciseID)) in my Topset session on \(Self.when(date)), that \
+                day only. Read get_program with detail "full" for its slot_key, and get_exercise_progress for it.
+
+                Propose it with propose_session_adjustment, date \(day), day_key \(dayKey), program_id \
+                \(programID): set_load or scale_load for the weight, change_sets for sets, swap_exercise with an \
+                id from search_exercises, or skip_exercise. Use my words as the reason. If I want it changed from \
+                now on, use propose_program_change instead. Tell me what you proposed in two lines, and to review \
+                it in the Topset app.
+
+                What I want:\u{20}
+                """
+        }
+    }
+}

@@ -7,12 +7,15 @@ import Training
 import UIKit
 
 /// Ask your AI: there is no chatbot in Topset. You ask the AI you already use,
-/// it reads your history through its Topset connection, and its program
-/// arrives here as a draft to review. The sheet names the AIs you connected:
+/// it reads your history through its Topset connection, and its program or
+/// change arrives here as a draft to review. The topic says what to ask for: a
+/// new program, or a change to a day, an exercise or the program. The sheet
+/// names the AIs you connected:
 /// none points to connecting one, one is asked by name, and with several an
 /// Ask in list picks which.
 struct AskAIScreen: View {
     let athlete: Athlete?
+    var topic: AskTopic = .newProgram
     /// Closes the sheet and opens Connect your AI.
     let onConnect: () -> Void
 
@@ -87,11 +90,27 @@ struct AskAIScreen: View {
 
     private func promptSection(connected: Bool) -> some View {
         Section {
-            Text(verbatim: "“\(prompt)”")
-                .font(.topsetBody)
-                .foregroundStyle(Palette.ink)
-                .textSelection(.enabled)
+            if topic == .newProgram {
+                Text(verbatim: "“\(prompt)”")
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink)
+                    .textSelection(.enabled)
+                    .listRowBackground(Palette.surface1)
+            } else {
+                // A change prompt carries ids and tool names for the AI: there
+                // to read, folded away so the sheet stays about the lifter.
+                DisclosureGroup {
+                    Text(verbatim: prompt)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .textSelection(.enabled)
+                } label: {
+                    Text(verbatim: topic.promptSummary)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink)
+                }
                 .listRowBackground(Palette.surface1)
+            }
             Button("Copy prompt", systemImage: "doc.on.doc", action: copy)
                 .listRowBackground(Palette.surface1)
         } header: {
