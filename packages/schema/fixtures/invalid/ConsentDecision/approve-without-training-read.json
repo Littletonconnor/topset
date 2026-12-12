@@ -1,0 +1,8 @@
+{
+  "why": "An approval must include training:read, or no tool would work.",
+  "input": {
+    "authorization_id": "8c2f6a0e-4b1d-4e7a-9f3c-2d5b8a1e6c04",
+    "approve": true,
+    "scopes": ["health:read"]
+  }
+}

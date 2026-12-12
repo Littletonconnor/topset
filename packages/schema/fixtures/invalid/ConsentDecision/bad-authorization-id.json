@@ -1,0 +1,8 @@
+{
+  "why": "The authorization id goes into Supabase's URL, so it may only hold letters, digits, - and _.",
+  "input": {
+    "authorization_id": "../admin",
+    "approve": false,
+    "scopes": []
+  }
+}

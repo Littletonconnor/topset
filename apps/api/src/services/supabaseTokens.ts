@@ -1,0 +1,121 @@
+// Checks a Supabase Auth access token without asking Supabase: its signature
+// against the project's published keys (ES256), its issuer and its expiry.
+// The keys are fetched once and again only when a token names a key not seen
+// yet, at most once a minute, so a rotated key is picked up within a minute.
+import { webcrypto } from "node:crypto";
+import { z } from "zod";
+
+/** What the API reads from a verified token. */
+export interface TokenClaims {
+  /** The Supabase user's id, a UUID. */
+  readonly sub: string;
+  /** Set only on tokens an AI app got through Supabase's OAuth server: the id of the client it registered. */
+  readonly clientId: string | null;
+  readonly email: string | null;
+}
+
+export type TokenVerifier = (token: string) => Promise<TokenClaims | null>;
+
+/** Fetches the project's JSON Web Key Set. Tests pass their own. */
+export type KeySource = () => Promise<unknown>;
+
+const Jwk = z.looseObject({
+  kid: z.string(),
+  kty: z.literal("EC"),
+  crv: z.literal("P-256"),
+  x: z.string(),
+  y: z.string(),
+});
+const Jwks = z.object({ keys: z.array(z.unknown()) });
+const Header = z.object({ alg: z.literal("ES256"), kid: z.string() });
+const Claims = z.object({
+  iss: z.string(),
+  sub: z.uuid(),
+  exp: z.number(),
+  role: z.literal("authenticated"),
+  client_id: z.string().min(1).optional(),
+  email: z.string().optional(),
+});
+
+const REFETCH_AFTER_MS = 60_000;
+const ES256 = { name: "ECDSA", namedCurve: "P-256" } as const;
+
+function part(segment: string | undefined): unknown {
+  try {
+    return JSON.parse(Buffer.from(segment ?? "", "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+async function importKeys(source: unknown): Promise<Map<string, webcrypto.CryptoKey>> {
+  const usable = Jwks.parse(source).keys.flatMap((candidate) => {
+    const jwk = Jwk.safeParse(candidate);
+    return jwk.success ? [jwk.data] : [];
+  });
+  const imported = await Promise.all(
+    usable.map(async ({ kid, kty, crv, x, y }) => {
+      const key = await webcrypto.subtle.importKey("jwk", { kty, crv, x, y }, ES256, false, ["verify"]);
+      return [kid, key] as const;
+    }),
+  );
+  return new Map(imported);
+}
+
+/** The project's keys, cached; refetched when a token names an unknown key, at most once a minute. */
+function keyCache(source: KeySource, now: () => number) {
+  let keys = new Map<string, webcrypto.CryptoKey>();
+  let fetchedAt = Number.NEGATIVE_INFINITY;
+  return async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
+    if (!keys.has(kid) && now() - fetchedAt >= REFETCH_AFTER_MS) {
+      fetchedAt = now();
+      keys = await importKeys(await source());
+    }
+    return keys.get(kid);
+  };
+}
+
+/** The parts of a well-formed, unexpired token from this issuer, before its signature is checked. */
+function decode(token: string, issuer: string, now: number) {
+  const [head, body, signature, extra] = token.split(".");
+  const header = Header.safeParse(part(head));
+  const claims = Claims.safeParse(part(body));
+  if (extra !== undefined || signature === undefined || !header.success || !claims.success) {
+    return null;
+  }
+  const { iss, exp, sub, client_id: clientId, email } = claims.data;
+  if (iss !== issuer || exp <= now) {
+    return null;
+  }
+  return {
+    kid: header.data.kid,
+    signature: Buffer.from(signature, "base64url"),
+    signed: Buffer.from(`${head}.${body}`),
+    claims: { sub, clientId: clientId ?? null, email: email ?? null } satisfies TokenClaims,
+  };
+}
+
+export interface VerifierOptions {
+  /** https://<ref>.supabase.co/auth/v1, the `iss` every token must carry. */
+  readonly issuer: string;
+  readonly keys: KeySource;
+  /** Seconds since the epoch. Tests pin it. */
+  readonly now?: () => number;
+}
+
+/** Verifies Supabase access tokens: ES256 signature, issuer, expiry, a signed-in user. Anything else is null. */
+export function supabaseVerifier(options: VerifierOptions): TokenVerifier {
+  const now = options.now ?? (() => Date.now() / 1000);
+  const keyFor = keyCache(options.keys, () => now() * 1000);
+  return async (token) => {
+    const decoded = decode(token, options.issuer, now());
+    if (decoded === null) {
+      return null;
+    }
+    const key = await keyFor(decoded.kid);
+    const valid =
+      key !== undefined &&
+      (await webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, decoded.signature, decoded.signed));
+    return valid ? decoded.claims : null;
+  };
+}

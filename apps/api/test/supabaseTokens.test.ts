@@ -1,0 +1,60 @@
+// Checking Supabase tokens without the network: signature, issuer, expiry,
+// key rotation, and the athlete id each Supabase user signs in as.
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { fakeIssuer, ISSUER } from "./supabaseIssuer.ts";
+import { athleteIdForUser } from "../src/services/auth.ts";
+import { supabaseVerifier } from "../src/services/supabaseTokens.ts";
+
+describe("supabaseVerifier", () => {
+  it("accepts a token Supabase signed, and reads the user, client and email", async () => {
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    const sub = randomUUID();
+    expect(await verify(await issuer.sign({ sub, email: "sam@example.com" }))).toEqual({
+      sub,
+      clientId: null,
+      email: "sam@example.com",
+    });
+    expect((await verify(await issuer.sign({ sub, clientId: "client-1" })))?.clientId).toBe("client-1");
+  });
+
+  it("refuses an expired token, another issuer, another key and a tampered body", async () => {
+    const issuer = await fakeIssuer();
+    const other = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    const sub = randomUUID();
+    const good = await issuer.sign({ sub });
+    const [head = "", , signature = ""] = good.split(".");
+    const forged = Buffer.from(JSON.stringify({ iss: ISSUER, sub: randomUUID(), role: "authenticated", exp: 9e9 }));
+    expect(await verify(await issuer.sign({ sub, expiresIn: -1 }))).toBeNull();
+    expect(await verify(await issuer.sign({ sub, iss: "https://elsewhere.supabase.co/auth/v1" }))).toBeNull();
+    expect(await verify(await other.sign({ sub }))).toBeNull();
+    expect(await verify(`${head}.${forged.toString("base64url")}.${signature}`)).toBeNull();
+    expect(await verify("not a token")).toBeNull();
+  });
+
+  it("fetches the keys once, and again for an unknown key at most once a minute", async () => {
+    const issuer = await fakeIssuer();
+    let seconds = 1_000_000;
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys, now: () => seconds });
+    const sub = randomUUID();
+    await verify(await issuer.sign({ sub, expiresIn: 9e9 }));
+    await verify(await issuer.sign({ sub, expiresIn: 9e9 }));
+    expect(issuer.fetches()).toBe(1);
+    await verify(await issuer.sign({ sub, kid: "rotated", expiresIn: 9e9 }));
+    expect(issuer.fetches()).toBe(1);
+    seconds += 60;
+    await verify(await issuer.sign({ sub, kid: "rotated", expiresIn: 9e9 }));
+    expect(issuer.fetches()).toBe(2);
+  });
+});
+
+describe("athleteIdForUser", () => {
+  it("gives each Supabase user one fixed athlete id", () => {
+    const sub = randomUUID();
+    expect(athleteIdForUser(sub)).toBe(athleteIdForUser(sub));
+    expect(athleteIdForUser(sub)).not.toBe(athleteIdForUser(randomUUID()));
+    expect(athleteIdForUser("ffffffff-ffff-ffff-ffff-ffffffffffff")).toBe("ath_7ZZZZZZZZZZZZZZZZZZZZZZZZZ");
+  });
+});

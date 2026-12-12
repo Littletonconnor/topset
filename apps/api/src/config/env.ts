@@ -14,13 +14,28 @@ export const Env = z
     /** A handful is enough for one long-running process (RFC 0010, part 2). */
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
     AUTH_MODE: AuthMode.default("supabase"),
+    /** The project's address, https://<ref>.supabase.co. Its Auth issues every token the API accepts. */
+    SUPABASE_URL: z.url().optional(),
+    /** The project's publishable key. Public: the consent page sends it to Supabase Auth. */
+    SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_").optional(),
+    /** Where this API is reached, https://mcp.topset.app. Names the MCP resource AI apps sign in for. */
+    PUBLIC_URL: z.url().optional(),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.AUTH_MODE !== "dev", {
     message: "AUTH_MODE=dev is refused when NODE_ENV=production",
     path: ["AUTH_MODE"],
-  });
+  })
+  .refine(
+    (env) =>
+      env.AUTH_MODE !== "supabase" ||
+      (env.SUPABASE_URL !== undefined && env.SUPABASE_PUBLISHABLE_KEY !== undefined && env.PUBLIC_URL !== undefined),
+    {
+      message: "AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and PUBLIC_URL",
+      path: ["AUTH_MODE"],
+    },
+  );
 
 export type AuthMode = z.infer<typeof AuthMode>;
 export type Env = z.infer<typeof Env>;

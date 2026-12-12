@@ -2,10 +2,12 @@
 import type { AddressInfo } from "node:net";
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "../src/http/app.ts";
+import type { OAuthOptions } from "../src/http/context.ts";
 import { silentLogger } from "../src/log.ts";
 import type { Logger } from "../src/log.ts";
 import { mcpHandler } from "../src/mcp/server.ts";
 import { ROOMY_READS } from "./mcpClient.ts";
+import type { SignIn } from "../src/services/auth.ts";
 import type { Deps } from "../src/services/caller.ts";
 
 export interface Served {
@@ -18,13 +20,15 @@ export interface Served {
 export async function serveApp(
   deps: Deps,
   logger: Logger = silentLogger,
-  options: { readonly readsPerMinute?: number } = {},
+  options: { readonly readsPerMinute?: number; readonly signIn?: SignIn; readonly oauth?: OAuthOptions } = {},
 ): Promise<Served> {
+  const signIn = options.signIn ?? { mode: "dev" };
   const app = createHttpApp({
     deps,
-    authMode: "dev",
+    signIn,
+    ...(options.oauth === undefined ? {} : { oauth: options.oauth }),
     logger,
-    mcp: mcpHandler(deps, { devSignIn: true, readsPerMinute: options.readsPerMinute ?? ROOMY_READS }),
+    mcp: mcpHandler(deps, { devSignIn: signIn.mode === "dev", readsPerMinute: options.readsPerMinute ?? ROOMY_READS }),
   });
   // Middleware takes (c, next); an endpoint takes (c).
   const routes = app.routes.filter((route) => route.handler.length < 2).map((route) => `${route.method} ${route.path}`);

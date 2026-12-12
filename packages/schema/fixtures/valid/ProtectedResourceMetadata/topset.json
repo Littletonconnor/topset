@@ -1,0 +1,6 @@
+{
+  "resource": "https://mcp.topset.app/v1",
+  "authorization_servers": ["https://abcdefghijklmnopqrst.supabase.co/auth/v1"],
+  "bearer_methods_supported": ["header"],
+  "resource_name": "Topset"
+}

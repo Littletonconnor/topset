@@ -571,6 +571,11 @@ export default defineConfig({
       },
     },
     {
+      // Supabase Auth's client module: its signing keys and its consent endpoints (RFC 0010, part 4).
+      files: ["apps/api/src/services/supabaseAuth.ts"],
+      rules: { "no-restricted-globals": "off" },
+    },
+    {
       // Drizzle Kit and Oxlint load these files by their default export.
       files: ["apps/api/drizzle.config.ts", "scripts/src/lint/plugin.ts"],
       rules: { "import/no-default-export": "off" },

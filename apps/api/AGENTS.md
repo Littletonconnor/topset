@@ -72,7 +72,20 @@ the AI's tools, so the two can never disagree.
 - `test/` suites about the whole API, and their helpers; unit tests sit
   beside their file in `src/`.
 
-## Sign-in for now
+## Sign-in
 
-`AUTH_MODE=dev` accepts `Bearer dev_<athlete id>` and is refused in
-production. Supabase tokens arrive with the auth spike (RFC 0010, part 4).
+- `AUTH_MODE=supabase` (production): `src/services/supabaseTokens.ts` checks
+  each token's ES256 signature against the project's keys. A token without
+  `client_id` is the lifter (the app, or the consent page); its athlete id is
+  `athleteIdForUser(sub)`, fixed per Supabase user. A token with `client_id`
+  is an AI app and signs in as the connection the lifter approved for that
+  client, or not at all.
+- AI apps find Supabase from the 401 challenge and the Protected Resource
+  Metadata; Supabase sends the lifter to the consent page. Both are served by
+  `src/http/oauth.ts`; the page's decision saves the chosen scopes on
+  the connection before approving (`src/services/consent.ts`).
+- `src/services/supabaseAuth.ts` is the only module that calls Supabase.
+  Tests fake it with `test/supabaseIssuer.ts`; `test/oauth.test.ts` runs the
+  whole flow.
+- `AUTH_MODE=dev` accepts `Bearer dev_<athlete id>` and is refused in
+  production. The sweep and most tests use it.

@@ -31,8 +31,8 @@ No app yet. **Done when Claude, connected to `mcp.topset.app`, writes a
 
 See [RFC 0010](rfc/0010-supabase.md).
 
-- [ ] 🙋 Create a Supabase account and a project named `topset`, in the
-      region the Railway service will use.
+- [x] 🙋 Create a Supabase account and a project named `topset`, in the
+      region the Railway service will use (West US, North California).
 - [ ] 🙋 Put the database URL and keys in a local `.env` (never committed).
 - [x] 🤖 `.env.example` listing every variable the API needs.
 - [x] 🤖 Tables in a `topset` schema with row-level security on and no
@@ -44,11 +44,17 @@ See [RFC 0010](rfc/0010-supabase.md).
 
 Prove sign-in works from real AI clients before building every tool.
 
-- [ ] 🤖 Supabase Auth as the OAuth 2.1 server: PKCE, scopes, rotating
+- [x] 🤖 Supabase Auth as the OAuth 2.1 server: PKCE, scopes, rotating
       refresh tokens.
-- [ ] 🤖 Protected Resource Metadata, Topset's own consent page, and scopes
+- [x] 🤖 Protected Resource Metadata, Topset's own consent page, and scopes
       stored per connection.
-- [ ] 🤖 The MCP server accepts only tokens issued to MCP clients.
+- [x] 🤖 The MCP server accepts only tokens issued to MCP clients.
+- [ ] 🤖 Once the API has its address: set it as Supabase's Site URL, add
+      `<address>/oauth/consent**` to its Redirect URLs, and set
+      `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUBLIC_URL` in Railway.
+- [ ] 🙋 Set up an email sender for Supabase (Resend's free plan is enough),
+      so sign-in emails carry a 6-digit code. Until then Supabase sends only
+      a link, two an hour.
 - [ ] 🤖 One read tool behind it, served over a tunnel.
 - [ ] 🙋 Add it as a custom connector in Claude and sign in.
 - [ ] 🙋 Do the same in ChatGPT.
@@ -102,8 +108,8 @@ cost with no markup, and its DNS works well with Railway.
       log, and can be undone.
 - [x] 🤖 Limits per connection: 10 writes a minute, 20 proposals a day.
 - [x] 🤖 Limit per connection: 60 reads a minute.
-- [ ] 🤖 Connections come from the OAuth sign-in (with the auth spike); until
-      then MCP runs as a "Dev" connection with every scope under dev sign-in.
+- [x] 🤖 Connections come from the OAuth sign-in (with the auth spike); under
+      dev sign-in MCP still runs as a "Dev" connection with every scope.
 
 ### Tool sweep
 
@@ -160,6 +166,9 @@ case (`pnpm new:tool` does it).
 
 - [x] 🤖 Sign in with Apple.
 - [x] 🤖 Email sign-in as the fallback (kept on the phone until accounts).
+- [ ] 🤖 The app signs in with Supabase Auth (Apple and email code), keeps the
+      session in the Keychain, and syncs as that account. The consent page
+      asks a lifter with no profile on the server to do this first.
 - [x] 🤖 Onboarding's two required answers: goal and experience.
 - [x] 🤖 Skip straight to Home after them.
 - [x] 🙋 Turn on Sign in with Apple for the App ID `app.topset.Topset`
@@ -229,6 +238,15 @@ case (`pnpm new:tool` does it).
 - [ ] 🤖 Tagged releases build and upload to TestFlight from CI.
 
 ## Later
+
+### Xcode 27
+
+The first TestFlight upload warned (ITMS-90725) that it was built with the
+iOS 26.5 SDK. Apple usually requires the new SDK around April.
+
+- [ ] 🤖 Move iOS builds to Xcode 27 and the iOS 27 SDK before Apple requires
+      it: bump `.xcode-version`, `.swift-version` and the macOS runner
+      together.
 
 ### Wearables
 

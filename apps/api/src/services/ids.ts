@@ -4,7 +4,8 @@ import { randomBytes } from "node:crypto";
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
-function encode(value: bigint, length: number): string {
+/** `value` in Crockford base32, left-padded with zeros to `length` characters. */
+export function encodeBase32(value: bigint, length: number): string {
   let out = "";
   let rest = value;
   for (let i = 0; i < length; i += 1) {
@@ -17,7 +18,7 @@ function encode(value: bigint, length: number): string {
 /** 48 bits of milliseconds and 80 random bits, in Crockford base32. */
 export function ulid(now: number = Date.now(), random: Uint8Array = randomBytes(10)): string {
   const entropy = [...random].reduce((acc, byte) => (acc << 8n) | BigInt(byte), 0n);
-  return `${encode(BigInt(now), 10)}${encode(entropy, 16)}`;
+  return `${encodeBase32(BigInt(now), 10)}${encodeBase32(entropy, 16)}`;
 }
 
 /** A new id of one typed-id schema, such as `newId("not", NoteID)`. Parsing it brands it. */
