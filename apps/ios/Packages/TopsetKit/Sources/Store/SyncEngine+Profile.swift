@@ -82,6 +82,7 @@ extension Athlete: Identified {}
 extension Preferences: Identified {}
 extension Gym: Identified {}
 extension AIConnection: Identified {}
+extension FeedbackMessage: Identified {}
 
 extension AIConnection {
     /// The switches as PUT /v1/connections/{id}/preferences takes them.

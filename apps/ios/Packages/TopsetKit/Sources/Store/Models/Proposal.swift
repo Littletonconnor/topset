@@ -92,3 +92,14 @@ public final class Proposal {
         }
     }
 }
+
+extension Proposal {
+    /// A session adjustment for this date and day, such as your AI's change
+    /// to the workout you're in. Reads the record, so call it on a short list.
+    public func adjusts(localDate: String, dayKey: String?) -> Bool {
+        guard kind == .sessionAdjustment, case .sessionAdjustment(let adjustment)? = record?.payload else {
+            return false
+        }
+        return adjustment.date == localDate && (adjustment.dayKey == nil || adjustment.dayKey == dayKey)
+    }
+}

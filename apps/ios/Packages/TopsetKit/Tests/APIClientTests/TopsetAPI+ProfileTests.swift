@@ -9,7 +9,7 @@ import Testing
     import FoundationNetworking
 #endif
 
-/// The profile, settings, gyms and AI connections.
+/// The profile, settings, gyms, AI connections and feedback.
 extension TopsetAPITests {
     static func profile() -> AthleteProfileRecord {
         AthleteProfileRecord(
@@ -49,6 +49,21 @@ extension TopsetAPITests {
         #expect(transport.sent.withLock { $0.first?.url?.path() } == "/v1/gyms/\(gym.id.rawValue)")
         let gone = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))
         try await gone.deleteGym(gym.id)
+    }
+
+    @Test("feedback goes to its own path, PUT, with its keys")
+    func feedback() async throws {
+        let transport = StubTransport(status: 204)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let message = FeedbackRecord(
+            id: FeedbackID(), body: "Plate math is great.", appVersion: "1.0 (42)", device: "iPhone17,1 · iOS 26.2",
+            screen: "settings", sentAt: Date(timeIntervalSince1970: 1_797_271_200))
+        try await api.putFeedback(message)
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.httpMethod == "PUT")
+        #expect(request.url?.path() == "/v1/feedback/\(message.id.rawValue)")
+        let body = try #require(request.httpBody.map { String(decoding: $0, as: UTF8.self) })
+        #expect(body.contains(#""body":"Plate math is great.""#))
     }
 
     @Test("reads connections with their switches, and sets them back")

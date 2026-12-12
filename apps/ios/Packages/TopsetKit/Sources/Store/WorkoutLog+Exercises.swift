@@ -33,6 +33,8 @@ extension WorkoutLog {
         guard left > 0 || !keeps else { return nil }
         let added = add(replacement, to: workout, for: athlete)
         trim(added, to: keeps ? left : max(left, 1))
+        added.slotKey = exercise.slotKey
+        exercise.slotKey = nil
         var order = workout.orderedExercises.filter { $0.id != added.id }
         let index = (order.firstIndex { $0.id == exercise.id } ?? order.count - 1) + 1
         order.insert(added, at: min(index, order.count))

@@ -3,13 +3,17 @@ import Store
 import SwiftUI
 import Training
 
-/// Swap an exercise for today: lifts that work the same muscle first, then
-/// the whole catalog by search. Logged sets stay with the old lift.
+/// Swap an exercise: lifts that work the same muscle first, then the whole
+/// catalog by search. Logged sets stay with the old lift. A lift from the
+/// running program can swap for today only or from now on.
 struct SwapSheet: View {
     let exercise: WorkoutExercise
-    let onPick: (CatalogExercise) -> Void
+    /// The program day, when the lift fills one of its slots.
+    let plan: WorkoutPlan?
+    let onPick: (CatalogExercise, _ fromNowOn: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @State private var fromNowOn = false
     @State private var query = ""
     /// Worked out once when the sheet opens and once per change to the
     /// search, not on every redraw.
@@ -19,6 +23,19 @@ struct SwapSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if plan != nil {
+                    Section {
+                        Picker("Swap for", selection: $fromNowOn) {
+                            Text("Today only").tag(false)
+                            Text("From now on").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                    } footer: {
+                        Text(scopeFooter).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                }
                 if query.isEmpty {
                     Section {
                         ForEach(alternatives) { row($0) }
@@ -52,19 +69,30 @@ struct SwapSheet: View {
     }
 
     /// Says what happens to the sets, so a swap mid-exercise is no surprise.
+    /// With a program, the scope is said under the picker instead.
     private var footer: String {
         let logged = exercise.sets.count(where: \.isLogged)
-        guard logged > 0 else { return String(localized: "Today only. Your program stays the same.") }
-        guard logged != 1 else {
-            return String(localized: "Today only. Your logged set stays under \(exercise.name); the sets left move.")
-        }
-        return String(
-            localized: "Today only. Your \(logged) logged sets stay under \(exercise.name); the sets left move.")
+        let sets: String =
+            switch logged {
+            case 0: plan == nil ? String(localized: "Your program stays the same.") : ""
+            case 1: String(localized: "Your logged set stays under \(exercise.name); the sets left move.")
+            default: String(localized: "Your \(logged) logged sets stay under \(exercise.name); the sets left move.")
+            }
+        let scope = plan == nil ? String(localized: "Today only.") : ""
+        return [scope, sets].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// What each scope touches, under the picker.
+    private var scopeFooter: String {
+        guard let plan else { return "" }
+        return fromNowOn
+            ? String(localized: "Today and \(plan.fromNowOnInline). Saved as a new version, so you can undo it.")
+            : String(localized: "Your program stays the same.")
     }
 
     private func row(_ choice: CatalogExercise) -> some View {
         Button {
-            onPick(choice)
+            onPick(choice, plan != nil && fromNowOn)
             dismiss()
         } label: {
             HStack(spacing: Space.s3) {

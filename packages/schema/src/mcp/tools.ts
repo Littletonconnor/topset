@@ -1,44 +1,15 @@
-// The 18 MCP tools: name, scope, and the input and output each one promises.
+// The 19 MCP tools: name, scope, and the input and output each one promises.
 // The server registers tools from this list, and `pnpm gen` writes their JSON
 // Schemas, so the contract and the server cannot list different tools.
-import type { z } from "zod";
-import type { Scope } from "../audit.ts";
+import * as feedback from "./readFeedback.ts";
 import * as history from "./readHistory.ts";
 import * as plan from "./readPlan.ts";
 import * as summary from "./readSummary.ts";
 import * as training from "./readTraining.ts";
 import * as log from "./writeLog.ts";
 import * as program from "./writeProgram.ts";
-
-export interface ToolContract {
-  readonly name: string;
-  /** Shown to people in the client's tool list. */
-  readonly title: string;
-  /** health:read also gates readiness fields inside other reads; revert_change takes the original write's scope. */
-  readonly scope: Scope | "original";
-  /** Reads carry readOnlyHint; writes carry destructiveHint false and idempotentHint true. */
-  readonly readOnly: boolean;
-  readonly description: string;
-  readonly input: z.ZodType;
-  readonly output: z.ZodType;
-}
-
-type ToolFields = Omit<ToolContract, "readOnly">;
-
-/**
- * MCP tool annotations. Every tool works only on the lifter's Topset data
- * (closed world). Reads change nothing; writes are reviewed proposals or
- * undoable entries keyed by idempotency_key, so none is destructive and a
- * retry with the same key writes nothing new.
- */
-export function annotationsOf(tool: ToolContract) {
-  return tool.readOnly
-    ? { title: tool.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false }
-    : { title: tool.title, readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-}
-
-const read = (tool: ToolFields & { readonly scope: Scope }): ToolContract => ({ ...tool, readOnly: true });
-const write = (tool: ToolFields): ToolContract => ({ ...tool, readOnly: false });
+import { developerRead, read, write } from "./toolContract.ts";
+import type { ToolContract } from "./toolContract.ts";
 
 export const TOOLS: readonly ToolContract[] = [
   read({
@@ -195,5 +166,14 @@ export const TOOLS: readonly ToolContract[] = [
       "Undoes a change this connection made. For a program version, writes a new version with the earlier content.",
     input: log.RevertChangeInput,
     output: log.RevertChangeOutput,
+  }),
+  developerRead({
+    name: "list_feedback",
+    title: "Lifter feedback",
+    scope: "training:read",
+    description:
+      "Developer only. Feedback lifters sent from Settings › Send feedback, newest first, with app version, device and screen. Pass since to see only what arrived after your last look. Pages with next_cursor.",
+    input: feedback.ListFeedbackInput,
+    output: feedback.ListFeedbackOutput,
   }),
 ];

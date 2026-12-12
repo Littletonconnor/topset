@@ -1576,6 +1576,82 @@
           }
         ]
       }
+    },
+    "/v1/feedback/{id}": {
+      "put": {
+        "operationId": "putFeedback",
+        "summary": "Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FeedbackID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole FeedbackSpec, or its id differs from the path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many messages today; try again tomorrow.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1607,6 +1683,10 @@
       "ExerciseID": {
         "type": "string",
         "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+      },
+      "FeedbackID": {
+        "type": "string",
+        "pattern": "^fbk_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "GymID": {
         "type": "string",
@@ -7043,6 +7123,130 @@
           "authorization_servers",
           "bearer_methods_supported",
           "resource_name"
+        ],
+        "additionalProperties": false
+      },
+      "Feedback": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/FeedbackID"
+          },
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "app_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "device": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "screen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "athlete_id",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "rev",
+          "deleted_at",
+          "body",
+          "app_version",
+          "device",
+          "screen",
+          "sent_at"
+        ],
+        "additionalProperties": false
+      },
+      "FeedbackSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/FeedbackID"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "app_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "device": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "screen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "app_version",
+          "device",
+          "screen",
+          "sent_at"
         ],
         "additionalProperties": false
       }

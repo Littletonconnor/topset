@@ -131,4 +131,18 @@ export const PROFILE_ROUTES: readonly Route[] = [
       ...lifterOnly,
     },
   },
+  {
+    operationId: "putFeedback",
+    method: "put",
+    path: "/v1/feedback/{id}",
+    summary: "Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.",
+    pathParams: { id: "FeedbackID" },
+    body: "FeedbackSpec",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not a whole FeedbackSpec, or its id differs from the path.", body: "HttpError" },
+      429: { description: "Too many messages today; try again tomorrow.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
 ];

@@ -1,0 +1,26 @@
+{
+  "why": "The id carries another entity's prefix.",
+  "input": {
+    "id": "ses_00000000000000000000000000",
+    "athlete_id": "ath_00000000000000000000000000",
+    "created_at": "2026-12-14T18:00:05.000Z",
+    "created_by": {
+      "kind": "user",
+      "connection_id": null,
+      "name": "You"
+    },
+    "updated_at": "2026-12-14T18:00:05.000Z",
+    "updated_by": {
+      "kind": "user",
+      "connection_id": null,
+      "name": "You"
+    },
+    "rev": 0,
+    "deleted_at": null,
+    "body": "Rest timer kept running after I finished the workout.",
+    "app_version": "1.0 (42)",
+    "device": "iPhone17,1 · iOS 26.2",
+    "screen": "settings",
+    "sent_at": "2026-12-14T18:00:00.000Z"
+  }
+}

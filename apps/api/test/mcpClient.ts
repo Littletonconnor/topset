@@ -49,8 +49,15 @@ export function mcpOverHttp(url: string, token: string) {
 export const ROOMY_READS = 100_000;
 
 /** Straight to the MCP handler as the given caller. */
-export function mcpAs(deps: Deps, caller: Caller, options: { readonly readsPerMinute?: number } = {}) {
-  const handle = mcpHandler(deps, { readsPerMinute: options.readsPerMinute ?? ROOMY_READS });
+export function mcpAs(
+  deps: Deps,
+  caller: Caller,
+  options: { readonly readsPerMinute?: number; readonly developers?: readonly string[] } = {},
+) {
+  const handle = mcpHandler(deps, {
+    readsPerMinute: options.readsPerMinute ?? ROOMY_READS,
+    developers: options.developers ?? [],
+  });
   const rpc = async (method: string, params: unknown = {}) =>
     resultOf(
       await handle(

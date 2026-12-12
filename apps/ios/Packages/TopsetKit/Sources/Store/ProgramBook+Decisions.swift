@@ -47,6 +47,8 @@ extension ProgramBook {
             if let program, let override = override(for: adjustment, on: program, proposalID: proposal.id, at: date) {
                 entry.programID = override.program?.id
                 entry.overrideID = override.id
+                applyToRunningWorkout(
+                    adjustment.changes, program: program, week: override.week, dayKey: override.dayKey)
             }
             context.insert(entry)
         }

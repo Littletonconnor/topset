@@ -108,6 +108,11 @@ public actor SyncEngine {
             try await sendMetrics(using: api)
         case .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection:
             try await sendProfile(entry, using: api)
+        case .putFeedback:
+            // A message the lifter has since cleared from the phone has nothing left to send.
+            guard let message = fetchOne(FeedbackMessage.self, id: entry.recordID), let record = message.record
+            else { return }
+            try await api.putFeedback(record)
         }
     }
 

@@ -20,7 +20,13 @@ export interface Served {
 export async function serveApp(
   deps: Deps,
   logger: Logger = silentLogger,
-  options: { readonly readsPerMinute?: number; readonly signIn?: SignIn; readonly oauth?: OAuthOptions } = {},
+  options: {
+    readonly readsPerMinute?: number;
+    readonly signIn?: SignIn;
+    readonly oauth?: OAuthOptions;
+    /** Athletes whose connections see developer tools, as DEVELOPER_ATHLETE_IDS names them. */
+    readonly developers?: readonly string[];
+  } = {},
 ): Promise<Served> {
   const signIn = options.signIn ?? { mode: "dev" };
   const app = createHttpApp({
@@ -28,7 +34,11 @@ export async function serveApp(
     signIn,
     ...(options.oauth === undefined ? {} : { oauth: options.oauth }),
     logger,
-    mcp: mcpHandler(deps, { devSignIn: signIn.mode === "dev", readsPerMinute: options.readsPerMinute ?? ROOMY_READS }),
+    mcp: mcpHandler(deps, {
+      devSignIn: signIn.mode === "dev",
+      readsPerMinute: options.readsPerMinute ?? ROOMY_READS,
+      developers: options.developers ?? [],
+    }),
   });
   // Middleware takes (c, next); an endpoint takes (c).
   const routes = app.routes.filter((route) => route.handler.length < 2).map((route) => `${route.method} ${route.path}`);
