@@ -40,9 +40,9 @@ public enum HomeStarter {
     /// The widgets each stage starts with, in order.
     static func starting(_ stage: Stage) -> [WidgetType] {
         switch stage {
-        case .beginner: [.week, .calendar]
-        case .building: [.week, .strength, .records]
-        case .advanced: [.week, .strength, .volume, .program]
+        case .beginner: [.week, .calendar, .strength]
+        case .building: [.week, .calendar, .strength, .records]
+        case .advanced: [.week, .calendar, .strength, .volume, .program]
         }
     }
 
@@ -50,15 +50,64 @@ public enum HomeStarter {
     /// starting widgets that have something to show.
     public static func firstItems(stage: Stage, facts: Facts) -> [HomeItemRecord] {
         var items: [HomeItemRecord] = facts.hasInsights ? [.aiStack(id: "ai", size: .medium)] : []
-        for type in starting(stage) where isEligible(type, facts) {
-            items.append(item(type, facts))
+        for type in starting(stage) where adds(type, beside: items, facts) {
+            items.append(item(type, stage, facts))
         }
         return items
     }
 
-    static func item(_ type: WidgetType, _ facts: Facts) -> HomeItemRecord {
+    static func item(_ type: WidgetType, _ stage: Stage, _ facts: Facts) -> HomeItemRecord {
         let widget = BuiltInWidget(type: type, exerciseID: type == .strength ? facts.mainLift : nil)
-        return .widget(id: "\(type.rawValue)-\(ULID.make())", size: size(of: type), widget: widget)
+        let size = stage == .beginner && type == .strength ? .small : size(of: type)
+        return .widget(id: "\(type.rawValue)-\(ULID.make())", size: size, widget: widget)
+    }
+
+    /// This week and Calendar draw the same seven days, so Topset adds only
+    /// one: This week for a lifter with a program, Calendar for one without.
+    static func twin(of type: WidgetType) -> WidgetType? {
+        switch type {
+        case .week: .calendar
+        case .calendar: .week
+        default: nil
+        }
+    }
+
+    /// Whether Topset would add `type` to these items on its own.
+    static func adds(_ type: WidgetType, beside items: [HomeItemRecord], _ facts: Facts) -> Bool {
+        let present = Set(items.flatMap(widgetTypes))
+        guard !present.contains(type), isEligible(type, facts) else { return false }
+        if let twin = twin(of: type), present.contains(twin) { return false }
+        switch type {
+        case .week: return facts.hasProgram
+        case .calendar: return !facts.hasProgram
+        default: return true
+        }
+    }
+
+    /// An untouched Home without the Calendar Topset added beside This week
+    /// before it knew better: the two drew the same week.
+    public static func tidy(_ items: [HomeItemRecord]) -> [HomeItemRecord] {
+        let types = items.flatMap(widgetTypes)
+        guard types.contains(.week), types.contains(.calendar) else { return items }
+        return items.filter { item in
+            if case .widget(_, _, let widget) = item { return widget.type != .calendar }
+            return true
+        }
+    }
+
+    /// The widgets an early Home outlines, at most `limit`: ones Topset will
+    /// add once the lifter logs more, in the order it adds them.
+    public static func upcoming(after items: [HomeItemRecord], facts: Facts, limit: Int) -> [WidgetType] {
+        let week: WidgetType = facts.hasProgram ? .week : .calendar
+        var present = Set(items.flatMap(widgetTypes))
+        var result: [WidgetType] = []
+        for type in [week, .strength, .records, .program, .volume] where result.count < limit {
+            let twinShown = twin(of: type).map { present.contains($0) } ?? false
+            guard !present.contains(type), !twinShown, !isEligible(type, facts) else { continue }
+            result.append(type)
+            present.insert(type)
+        }
+        return result
     }
 
     /// The order Topset adds widgets in as they become eligible.
@@ -93,10 +142,9 @@ public enum HomeStarter {
     public static func next(after items: [HomeItemRecord], stage: Stage, facts: Facts) -> HomeItemRecord? {
         let hasStack = items.contains { if case .aiStack = $0 { true } else { false } }
         if facts.hasInsights, !hasStack { return .aiStack(id: "ai", size: .medium) }
-        let present = Set(items.flatMap(widgetTypes))
         let order = starting(stage) + growth
-        guard let type = order.first(where: { !present.contains($0) && isEligible($0, facts) }) else { return nil }
-        return item(type, facts)
+        guard let type = order.first(where: { adds($0, beside: items, facts) }) else { return nil }
+        return item(type, stage, facts)
     }
 
     public static func widgetTypes(_ item: HomeItemRecord) -> [WidgetType] {

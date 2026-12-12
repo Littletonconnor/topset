@@ -14,7 +14,11 @@ struct ProgramWidget: View {
         ) {
             if let program = data.program {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    WidgetNumber(value: "Week \(program.week)", unit: "of \(program.weeks)")
+                    if program.startsOn == nil {
+                        WidgetNumber(value: "Week \(program.week)", unit: "of \(program.weeks)")
+                    } else {
+                        WidgetNumber(value: "\(program.weeks)", unit: "weeks")
+                    }
                     if size != .small { Text(program.name).font(.topsetFootnote).lineLimit(1) }
                     HStack(spacing: 3) {
                         ForEach(1...max(program.weeks, 1), id: \.self) { week in
@@ -34,6 +38,7 @@ struct ProgramWidget: View {
 
     private var verdict: Verdict? {
         guard let program = data.program else { return nil }
+        if let starts = program.startsOn { return .neutral("Starts \(starts.formatted(.dateTime.weekday(.wide)))") }
         if isDone { return .up("Block done") }
         return .neutral("\(program.weeks - program.week) weeks left")
     }
