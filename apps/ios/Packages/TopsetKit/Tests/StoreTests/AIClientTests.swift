@@ -18,4 +18,11 @@ struct AIClientTests {
         #expect(AIClient.other.title == "Another app")
         #expect(AIClient.claude.title == "Claude")
     }
+
+    @Test("only Claude can be added from the phone, so only Claude has an Open link")
+    func openLinks() {
+        #expect(AIClient.claude.openURL?.absoluteString == "https://claude.ai/customize/connectors")
+        #expect(AIClient.chatgpt.openURL == nil)
+        #expect(AIClient.gemini.openURL == nil)
+    }
 }

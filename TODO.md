@@ -132,7 +132,9 @@ Prove sign-in works from real AI clients before building every tool.
       a link, two an hour.
 - [ ] 🤖 One read tool behind it, served over a tunnel.
 - [ ] 🙋 Add it as a custom connector in Claude and sign in.
-- [ ] 🙋 Do the same in ChatGPT.
+- [ ] 🙋 Do the same in ChatGPT, on chatgpt.com on a computer: Plugins › + ›
+      Add custom MCP server, with OAuth. On Pro, ChatGPT gets read tools only;
+      check which tools it lists.
 - [ ] 🤖 If either fails, switch to WorkOS AuthKit and write a new RFC that
       replaces part 5 of RFC 0010.
 
@@ -311,7 +313,7 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 
 ### More AI clients
 
-- [ ] 🤖 Gemini and Cursor setup steps, served from the API.
+- [ ] 🤖 Gemini and Grok Build (formerly Cursor) setup steps, served from the API.
 
 ### Opening to other people
 

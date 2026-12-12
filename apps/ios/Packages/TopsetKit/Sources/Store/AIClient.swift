@@ -16,13 +16,14 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     /// The same address as copied, with its scheme.
     public static let serverURL = "https://mcp.gettopset.app/v1"
 
-    /// "Claude"; "your AI app" for another app.
+    /// "Claude"; "your AI app" for another app. Cursor is now called Grok
+    /// Build; its stored value stays `cursor`.
     public var name: String {
         switch self {
         case .claude: "Claude"
         case .chatgpt: "ChatGPT"
         case .gemini: "Gemini"
-        case .cursor: "Cursor"
+        case .cursor: "Grok Build"
         case .other: "your AI app"
         }
     }
@@ -32,34 +33,44 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         self == .other ? "Another app" : name
     }
 
-    /// Under the title in Choose your app.
+    /// Under the title in Choose your app: where the connection is added.
     public var detail: String {
         switch self {
-        case .claude: "Claude app, web or desktop"
-        case .chatgpt: "ChatGPT app, web or desktop"
-        case .gemini: "Where custom connectors are supported"
-        case .cursor: "Settings › MCP"
+        case .claude: "Add on the web or desktop, then use it anywhere"
+        case .chatgpt: "Add on chatgpt.com on a computer"
+        case .gemini: "Add on gemini.google.com · US personal accounts"
+        case .cursor: "Formerly Cursor · desktop app"
         case .other: "Anything that supports remote MCP"
         }
     }
 
-    /// Step 2: where in the app Topset is added.
+    /// Step 2: where in the app Topset is added, in that app's own words.
     public var whereToAdd: String {
         switch self {
-        case .claude: "Settings › Connectors › Add custom connector. Name it Topset and paste the address."
-        case .chatgpt: "Settings › Connectors › Create. Name it Topset and paste the address."
-        case .gemini: "Add a remote MCP server where your Gemini app supports it. Name it Topset and paste the address."
-        case .cursor: "Settings › MCP › Add server. Paste the address; sign-in opens in your browser."
-        case .other: "Add a remote MCP server wherever your app supports it. Name it Topset and paste the address."
+        case .claude:
+            "Customize › Connectors › Add custom connector. Name it Topset, paste the address and choose Add, "
+                + "then Connect."
+        case .chatgpt:
+            "On chatgpt.com, open Plugins › + › Add custom MCP server. Name it Topset, paste the address, "
+                + "choose OAuth, tick I understand and choose Create. On a Pro plan ChatGPT can read Topset "
+                + "but can't send drafts."
+        case .gemini:
+            "On gemini.google.com, open Settings › Connected Apps › Add a custom app. Paste the address and "
+                + "choose Next. It then works in the Gemini phone app too."
+        case .cursor:
+            "Open Customize › MCP and add a custom server named topset, with the address as its url. "
+                + "Sign-in opens in your browser."
+        case .other:
+            "Add a remote MCP server wherever your app supports it. Name it Topset and paste the address."
         }
     }
 
-    /// Where Open opens, if the app has a web page for adding connectors.
+    /// Where Open opens: only Claude's connectors page works from the phone.
+    /// ChatGPT, Gemini and Grok Build add connections on a computer.
     public var openURL: URL? {
         switch self {
-        case .claude: URL(string: "https://claude.ai/settings/connectors")
-        case .chatgpt: URL(string: "https://chatgpt.com")
-        case .gemini, .cursor, .other: nil
+        case .claude: URL(string: "https://claude.ai/customize/connectors")
+        case .chatgpt, .gemini, .cursor, .other: nil
         }
     }
 
