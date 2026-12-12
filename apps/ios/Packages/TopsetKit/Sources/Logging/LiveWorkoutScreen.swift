@@ -116,37 +116,6 @@ struct LiveWorkoutScreen: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    @ViewBuilder
-    private func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
-        let item = entry.exercise
-        let menu = ExerciseMenu(
-            hasNote: item.note != nil,
-            isFirst: index == 0,
-            isLast: index == count - 1,
-            canSkip: entry.loggedCount > 0 && !entry.isDone,
-            actions: menuActions(item)
-        )
-        if item.id == open {
-            ExerciseCard(
-                exercise: item,
-                showsLastTime: athlete?.preferences?.showLastTime ?? true,
-                menu: menu,
-                actions: .init(
-                    check: { toggle($0, via: .row) },
-                    edit: { sheet = .edit($0, $1) },
-                    setOptions: { sheet = .setOptions($0) },
-                    addSet: { log.addSet(to: item) },
-                    fold: { open = nil }
-                )
-            )
-            .transition(.opacity)
-        } else {
-            ExerciseFoldRow(entry: entry) { open = item.id }
-                .contextMenu { menu }
-                .transition(.opacity)
-        }
-    }
-
     private var emptyState: some View {
         ContentUnavailableView {
             Label("Empty workout", systemImage: "dumbbell")
