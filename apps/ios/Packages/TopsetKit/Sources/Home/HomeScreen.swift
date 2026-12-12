@@ -29,7 +29,7 @@ public enum HomeRoute: Equatable, Sendable {
 /// The Home tab. It answers three things in order: what to do today, how
 /// last night went, and whether the training is adding up. Each part has one
 /// job and changes with the state, so Home is useful with no program, no
-/// Health and no history. The one volt action sits in the thumb zone.
+/// Health and no history. The one blue action sits in the thumb zone.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
@@ -145,7 +145,7 @@ public struct HomeScreen: View {
     }
 
     /// "14 – 20 Dec".
-    /// Start today's day, solid volt over the thumb. On any other day the
+    /// Start today's day, solid blue over the thumb. On any other day the
     /// empty workout sits in the page under Up next instead, so nothing
     /// translucent floats over the cards. No button while a workout is open
     /// or once today is done.

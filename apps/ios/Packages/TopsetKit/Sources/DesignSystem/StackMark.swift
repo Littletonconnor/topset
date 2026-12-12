@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Stack app icon drawn in code: three rounded bars on a black tile, the
-/// top one volt. Used beside the wordmark, where an image asset would not
+/// top one blue. Used beside the wordmark, where an image asset would not
 /// scale cleanly from 24 to 120 points.
 public struct StackMark: View {
     private let size: CGFloat

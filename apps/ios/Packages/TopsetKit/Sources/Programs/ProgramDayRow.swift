@@ -10,7 +10,8 @@ struct ProgramDayRow: View {
     let day: ProgramDay
     let date: Date?
     let done: Bool
-    let deload: PlanDeload?
+    /// The day as the selected week runs it: deload and that week's changes.
+    let thisWeek: DayWeek
     let onOpen: () -> Void
 
     var body: some View {
@@ -55,15 +56,18 @@ struct ProgramDayRow: View {
         date.map { Calendar.current.isDateInToday($0) } ?? false
     }
 
-    /// "Back squat 235 × 6 · 5 exercises", or "5 exercises · ~45 min" with no main weight.
+    /// "Back squat 235 × 6 · 5 exercises", or "5 exercises · ~45 min" with no
+    /// main weight; "Rest day this week" or "Changed this week" first when
+    /// the week changed it.
     private var detail: String {
-        let count = day.prescriptions.count
+        if let whole = thisWeek.whole { return DayScreen.wholeText(whole) }
+        let running = thisWeek.running
+        let count = running.count
         let exercises = count == 1 ? "1 exercise" : "\(count) exercises"
-        if let main = day.prescriptions.first.map({ PlanWeek.prescription($0, deload: deload) }),
-            let load = PlanText.load(main), case .load = main.target
-        {
-            return "\(Catalog.name(main.exerciseID)) \(load) · \(exercises)"
+        let changed = thisWeek.isAsPlanned ? "" : String(localized: "Changed this week · ")
+        if let main = running.first?.shown, let load = PlanText.load(main), case .load = main.target {
+            return changed + "\(Catalog.name(main.exerciseID)) \(load) · \(exercises)"
         }
-        return "\(exercises) · ~\(PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) })) min"
+        return changed + "\(exercises) · ~\(PlanText.minutes(day, defaultRest: { Catalog.defaultRest($0) })) min"
     }
 }

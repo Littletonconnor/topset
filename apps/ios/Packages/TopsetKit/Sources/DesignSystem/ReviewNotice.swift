@@ -66,7 +66,7 @@ public struct ReviewNotice: View {
     }
 }
 
-/// The AI's reason in its own words, set off by a volt rule.
+/// The AI's reason in its own words, set off by a blue rule.
 public struct ReviewQuote: View {
     private let text: String
 

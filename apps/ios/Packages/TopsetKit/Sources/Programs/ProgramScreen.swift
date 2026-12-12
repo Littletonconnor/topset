@@ -25,6 +25,8 @@ struct ProgramScreen: View {
     @State var openDay: ProgramDay?
     @State private var editing = false
     @State private var confirmingDelete = false
+    @State private var asking: AskTopic?
+    @State private var connectAfterAsk = false
 
     init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void) {
         self.program = program
@@ -61,6 +63,11 @@ struct ProgramScreen: View {
                 Button("Edit") { editing = true }
             }
             Menu("More", systemImage: "ellipsis") {
+                if isActive {
+                    Button("Ask your AI to change it", systemImage: "sparkles") {
+                        asking = .program(programID: program.id)
+                    }
+                }
                 if !isActive || calendar?.hasStarted() != true {
                     Button("Start this week", systemImage: "play") {
                         ProgramBook(context: context).startThisWeek(program)
@@ -89,6 +96,12 @@ struct ProgramScreen: View {
         .sheet(isPresented: $editing) {
             EditProgramScreen(program: program)
         }
+        .sheet(item: $asking, onDismiss: openConnectIfAsked) { topic in
+            AskAISheet(topic: topic) {
+                connectAfterAsk = true
+                asking = nil
+            }
+        }
         .navigationDestination(item: $openDay) { day in
             dayScreen(day)
         }
@@ -96,6 +109,12 @@ struct ProgramScreen: View {
     }
 
     var isActive: Bool { program.status == .active }
+
+    private func openConnectIfAsked() {
+        guard connectAfterAsk else { return }
+        connectAfterAsk = false
+        onRoute(.connectAI)
+    }
 
     private var change: Proposal? {
         guard isActive else { return nil }

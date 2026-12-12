@@ -19,7 +19,7 @@ struct SetRow: View {
     let last: String??
     let timed: Bool
     /// Logged with its check and its RPE still to ask: the RPE cell shows a
-    /// volt tag that opens the five RPE keys.
+    /// blue tag that opens the five RPE keys.
     let asksRPE: Bool
     let onRate: (Double) -> Void
     let onCheck: () -> Void

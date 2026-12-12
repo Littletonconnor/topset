@@ -3,11 +3,11 @@ import Foundation
 import SwiftUI
 
 /// The rest between sets: one glass bar under the thumb whose own background
-/// is the progress, a faint volt fill that drains to the left. Three things:
+/// is the progress, a faint blue fill that drains to the left. Three things:
 /// the time, the set that's next, Skip. Tap it for the big timer with ±15 and
 /// presets; swipe it down to tuck it into a small time pill, tap the pill to
-/// bring it back. In the last ten seconds the time turns volt; at zero the
-/// whole bar goes solid volt, says Go, and Skip becomes the next set's Log.
+/// bring it back. In the last ten seconds the time turns blue; at zero the
+/// whole bar goes solid blue, says Go, and Skip becomes the next set's Log.
 struct RestDock: View {
     enum Phase: Equatable {
         case resting(endsAt: Date, totalSeconds: Int)
@@ -150,7 +150,7 @@ extension RestDock {
                 .frame(minHeight: 48)
                 .background(Palette.bg, in: .capsule)
                 .contentShape(.capsule)
-                // Black on volt in both modes.
+                // A black capsule on blue in both modes.
                 .environment(\.colorScheme, .dark)
             }
             .buttonStyle(.plain)

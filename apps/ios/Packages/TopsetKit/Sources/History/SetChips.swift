@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Logged sets as wrapping chips: warm-ups outlined, the top set tinted volt.
+/// Logged sets as wrapping chips: warm-ups outlined, the top set tinted blue.
 struct SetChips: View {
     let chips: [DaySummary.Chip]
 

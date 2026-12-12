@@ -97,6 +97,18 @@ anything else (RFC 0002).
   or a step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says
   how.
 
+## Works without AI
+
+Topset works just as well for a lifter who never connects an AI (RFC 0001).
+Every screen, state and feature is complete without one: progression falls
+back to rules, Topset computes every number, and AI only adds to what is
+already there. Design and test the no-AI state of every screen first; an AI
+section that has nothing to show takes no space.
+
+Topset has no AI costs of its own. It never runs or calls a model; the
+lifter's own AI reaches Topset over MCP. `pnpm check:repo` fails on a model
+SDK, a model provider's API or Apple's on-device model.
+
 ## Instant
 
 Every tap must feel immediate (RFC 0008). A tap writes to the phone's own

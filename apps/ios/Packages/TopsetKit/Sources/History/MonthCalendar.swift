@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The month grid: trained days on a volt disc, a dot under the number when
+/// The month grid: trained days on a blue disc, a dot under the number when
 /// there were two workouts or more, today ringed, days still to come dimmed.
 /// Trained days are buttons that open the day. Chevrons move a month at a time.
 struct MonthCalendar: View {

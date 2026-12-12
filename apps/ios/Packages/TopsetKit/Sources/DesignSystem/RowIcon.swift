@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The small tile at the start of a settings row: an SF Symbol in accent
-/// text on the control fill, or on volt for the row that matters most.
+/// text on the control fill, or on blue for the row that matters most.
 public struct RowIcon: View {
     private let systemImage: String
     private let prominent: Bool

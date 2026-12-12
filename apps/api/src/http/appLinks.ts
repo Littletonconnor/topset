@@ -23,7 +23,7 @@ const TITLES: Readonly<Record<LinkKind, string>> = {
 
 const isKind = (kind: string): kind is LinkKind => LINK_KINDS.some((known) => known === kind);
 
-const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62);--accent:#C8FF3D;--on:#0A0A0A}
+const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62);--accent:#0071E3;--on:#FFFFFF}
 @media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--ink:#000;--ink2:rgba(60,60,67,.78)}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 main{max-width:420px;margin:0 auto;padding:64px 20px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 24px;color:var(--ink2)}

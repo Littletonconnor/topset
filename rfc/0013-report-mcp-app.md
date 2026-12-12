@@ -63,7 +63,7 @@ esbuild bundles `src/main.ts` and minifies `src/styles.css`; the build script in
 
 ### 4. A fixed chart catalog
 
-The charts are those on the canvas spec: stat tiles, e1RM sparklines, hard-set bars against target bands, a readiness strip or grid, strength change on one shared axis, and sets by week. Each encodes its main quantity as position or length on a common scale, the most accurate channels [[6]](#sources) [[7]](#sources). Status colours always carry their word ("Low", "Take it steady", "Stall") [[8]](#sources). Under three exposures a sparkline draws dots without a line, and the reason is stated, rather than implying a trend. The volt fill appears once, on Open in Topset.
+The charts are those on the canvas spec: stat tiles, e1RM sparklines, hard-set bars against target bands, a readiness strip or grid, strength change on one shared axis, and sets by week. Each encodes its main quantity as position or length on a common scale, the most accurate channels [[6]](#sources) [[7]](#sources). Status colours always carry their word ("Low", "Take it steady", "Stall") [[8]](#sources). Under three exposures a sparkline draws dots without a line, and the reason is stated, rather than implying a trend. The accent fill appears once, on Open in Topset.
 
 ## Research
 
