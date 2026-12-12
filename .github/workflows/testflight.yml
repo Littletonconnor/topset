@@ -72,9 +72,9 @@ jobs:
             exit 0
           fi
 
-          # A push to main: upload when the push changed the app or a shared
-          # package, unless an earlier attempt of this CI run already passed
-          # and uploaded the same commit.
+          # A push to main: upload when main changed the app or a shared
+          # package since the last commit CI passed on, unless an earlier
+          # attempt of this CI run already passed and uploaded the same commit.
           if [[ "$RUN_EVENT" == "push" ]]; then
             if (( RUN_ATTEMPT > 1 )); then
               earlier=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$((RUN_ATTEMPT - 1))" --jq .conclusion)
@@ -84,8 +84,15 @@ jobs:
                 exit 0
               fi
             fi
-            parent=$(gh api "repos/$REPO/commits/$SHA" --jq '.parents[0].sha')
-            files=$(gh api "repos/$REPO/compare/$parent...$SHA" --jq '.files[].filename')
+            # Compare with the last main commit CI passed on, not just the
+            # parent: CI cancels a push run when a newer push arrives, so an
+            # app change in a cancelled push must still count here.
+            base=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.head_sha != env.SHA)][0].head_sha // empty')
+            if [[ -z "$base" ]]; then
+              base=$(gh api "repos/$REPO/commits/$SHA" --jq '.parents[0].sha')
+            fi
+            files=$(gh api "repos/$REPO/compare/$base...$SHA?per_page=300" --jq '.files[].filename')
             if ! grep -qE '^(apps/ios/|packages/|\.github/workflows/testflight\.yml$)' <<<"$files"; then
               echo "No iOS or shared package changes on main; skipping."
               echo "go=false" >> "$GITHUB_OUTPUT"
