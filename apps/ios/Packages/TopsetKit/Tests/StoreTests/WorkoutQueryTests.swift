@@ -38,4 +38,15 @@ struct WorkoutQueryTests {
         #expect(found.map(\.id) == [first.id, second.id])
         #expect(try container.mainContext.fetch(WorkoutQuery.completed(onDay: "1999-01-01")).isEmpty)
     }
+
+    @Test("a window's exercises come with their sets, and nothing from outside it")
+    func exercisesInWindow() throws {
+        let morning = Date(timeIntervalSince1970: 1_797_000_000)
+        let inside = try finished("Bench", at: morning)
+        _ = try finished("Bench", at: morning.addingTimeInterval(-10 * 86_400))
+        let window = DateInterval(start: morning.addingTimeInterval(-3600), duration: 7200)
+        let found = try container.mainContext.fetch(WorkoutQuery.exercises(in: window))
+        #expect(found.map { $0.workout?.id } == [inside.id])
+        #expect(found.first?.sets.isEmpty == false)
+    }
 }
