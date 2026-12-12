@@ -10,7 +10,8 @@ extension Palette {
     nonisolated static func dynamic(dark: (hex: Int, alpha: Double), light: (hex: Int, alpha: Double)) -> Color {
         let darkColor = UIColor(hex: dark.hex, alpha: dark.alpha)
         let lightColor = UIColor(hex: light.hex, alpha: light.alpha)
-        return Color(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? darkColor : lightColor })
+        return Color(
+            uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? darkColor : lightColor })
     }
 }
 
