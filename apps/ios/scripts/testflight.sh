@@ -116,8 +116,8 @@ xcodebuild -exportArchive \
 echo "testflight: uploaded build $build_number"
 
 # The Sentry project the app reports to; see CrashReporting.swift.
-sentry_org="${SENTRY_ORG:-}"
-sentry_project="${SENTRY_PROJECT:-}"
+sentry_org="connor-littleton"
+sentry_project="topset-ios"
 sentry_cli_version="3.8.4"
 sentry_cli_sha256="b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b"
 # Runs as an `if` condition, where `set -e` does not apply, so every step
@@ -132,8 +132,8 @@ upload_symbols() {
   "$cli" debug-files upload --include-sources \
     --org "$sentry_org" --project "$sentry_project" "$archive/dSYMs"
 }
-if [[ -z "${SENTRY_AUTH_TOKEN:-}" || -z "$sentry_org" || -z "$sentry_project" ]]; then
-  echo "testflight: no Sentry token or project; crash reports will not be symbolicated"
+if [[ -z "${SENTRY_AUTH_TOKEN:-}" ]]; then
+  echo "testflight: no SENTRY_AUTH_TOKEN; crash reports will not be symbolicated"
 elif upload_symbols; then
   echo "testflight: uploaded debug symbols to Sentry"
 else

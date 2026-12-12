@@ -28,7 +28,7 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
       the lifter; upload debug symbols from the TestFlight workflow.
 - [ ] 🙋 Create the Sentry account and iOS project (free Developer plan), and
       add an organization token as the `SENTRY_AUTH_TOKEN` Actions secret.
-- [ ] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
+- [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
       project in `testflight.sh`.
 - [ ] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
 - [ ] 🤖 Prove it: crash a TestFlight build on purpose, check the issue's
