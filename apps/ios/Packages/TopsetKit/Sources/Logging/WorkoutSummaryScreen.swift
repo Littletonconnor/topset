@@ -37,7 +37,10 @@ struct WorkoutSummaryScreen: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             SectionLabel("Workout complete", accent: true)
-            Text(verbatim: result.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
+            Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+            Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
+                .font(.topsetBody)
+                .foregroundStyle(Palette.ink2)
         }
         .padding(.top, Space.s4)
     }
