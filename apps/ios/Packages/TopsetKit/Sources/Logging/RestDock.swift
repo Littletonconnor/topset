@@ -2,12 +2,12 @@ import DesignSystem
 import Foundation
 import SwiftUI
 
-/// The rest between sets: a small black capsule floating over the bottom of
-/// the workout, like the Dynamic Island and the Live Activity. A ring that
-/// drains, the time, the set that's next, and Skip. Tap it for the big timer
-/// with ±15 and presets. In the last ten seconds the time turns volt; at zero
-/// the ring fills, the time says Go and Skip becomes the next set's Log
-/// button, counting how long you've been over.
+/// The rest between sets: one glass bar under the thumb whose own background
+/// is the progress, a faint volt fill that drains to the left. Three things:
+/// the time, the set that's next, Skip. Tap it for the big timer with ±15 and
+/// presets; swipe it down to tuck it into a small time pill, tap the pill to
+/// bring it back. In the last ten seconds the time turns volt; at zero the
+/// whole bar goes solid volt, says Go, and Skip becomes the next set's Log.
 struct RestDock: View {
     enum Phase: Equatable {
         case resting(endsAt: Date, totalSeconds: Int)
@@ -15,36 +15,36 @@ struct RestDock: View {
     }
 
     let phase: Phase
-    /// What comes next: "Back Squat" over "Set 2 · 240 × 4".
+    /// What comes next: "Back Squat" and "Set 2 · 240 × 4".
     let upNext: (lift: String, set: String)?
     /// "Log set 2", when rest is over and there's a set to log.
     let logTitle: String?
+    @Binding var tucked: Bool
     let onSkip: () -> Void
     let onOpen: () -> Void
     let onLogNext: () -> Void
     let onDismiss: () -> Void
 
-    /// How long the "over" capsule stays before it hides itself.
+    /// How long the "over" bar stays before it hides itself.
     static let overLimit: TimeInterval = 300
     static let hotSeconds = 10
+    static let height: CGFloat = 64
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             switch phase {
             case .resting(let endsAt, let total):
-                resting(remaining: endsAt.timeIntervalSince(context.date), total: total)
+                let remaining = endsAt.timeIntervalSince(context.date)
+                if tucked {
+                    RestPill(seconds: max(0, Int(remaining.rounded(.up)))) { tucked = false }
+                } else {
+                    resting(remaining: remaining, total: total)
+                }
             case .over(let since):
                 over(seconds: Int(context.date.timeIntervalSince(since)))
             }
         }
-        .padding(.leading, Space.s2)
-        .padding(.trailing, Space.s2)
-        .frame(height: 58)
-        .background(Palette.surface2, in: .capsule)
-        .overlay { Capsule().strokeBorder(Palette.separator, lineWidth: 0.5) }
-        .shadow(color: .black.opacity(0.35), radius: 17, y: 14)
-        // The island is always dark, in light mode too, like the Dynamic Island.
-        .environment(\.colorScheme, .dark)
+        .animation(.snappy, value: tucked)
         .animation(.snappy, value: phase)
     }
 
@@ -55,7 +55,6 @@ struct RestDock: View {
         return HStack(spacing: Space.s3) {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
-                    ring(fraction)
                     Text(verbatim: Self.clock(seconds))
                         .numberStyle(.lg)
                         .fontWeight(.semibold)
@@ -63,101 +62,127 @@ struct RestDock: View {
                         .contentTransition(.numericText(countsDown: true))
                         .lineLimit(1)
                         .fixedSize()
-                    next
+                        .frame(minWidth: 68, alignment: .leading)
+                    next(label: String(localized: "Next"))
+                        .foregroundStyle(Palette.ink)
                 }
-                .contentShape(.capsule)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText(seconds))
-            .accessibilityHint("Opens the rest timer")
-            button(Text("Skip"), prominent: false, action: onSkip)
-                .accessibilityLabel("Skip rest")
+            .accessibilityHint("Opens the rest timer. Swipe down to tuck it away.")
+            Button(action: onSkip) {
+                Text("Skip")
+                    .font(.system(.callout, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, Space.s5)
+                    .frame(minHeight: 48)
+                    .background(Palette.fillControlStrong, in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Skip rest")
         }
+        .padding(.leading, Space.s5)
+        .padding(.trailing, Space.s2)
+        .frame(height: Self.height)
+        .background(alignment: .leading) {
+            GeometryReader { proxy in
+                Rectangle()
+                    .fill(Palette.accent.opacity(0.2))
+                    .overlay(alignment: .trailing) { Rectangle().fill(Palette.accentText).frame(width: 2) }
+                    .frame(width: proxy.size.width * fraction)
+            }
+            .accessibilityHidden(true)
+        }
+        .clipShape(.capsule)
+        .glassEffect(.regular, in: .capsule)
+        .overlay {
+            Capsule().strokeBorder(hot ? Palette.accentText : .clear, lineWidth: 1.5).allowsHitTesting(false)
+        }
+        .padding(.horizontal, Space.s3)
+        .gesture(swipeDown { tucked = true })
+        .accessibilityAction(named: "Tuck away") { tucked = true }
         .animation(.snappy, value: hot)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
+    /// "1:52".
+    static func clock(_ seconds: Int) -> String {
+        let rest = seconds % 60
+        return "\(seconds / 60):\(rest < 10 ? "0" : "")\(rest)"
+    }
+}
+
+/// Rest's up, and the bits both bars share.
+extension RestDock {
     private func over(seconds: Int) -> some View {
         HStack(spacing: Space.s3) {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
-                    ring(1)
                     Text("Go")
                         .numberStyle(.lg)
                         .fontWeight(.bold)
-                        .foregroundStyle(Palette.accentText)
-                        .fixedSize()
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("\(Self.clock(seconds)) over")
-                            .font(.caption.weight(.medium)).monospacedDigit()
-                            .foregroundStyle(Palette.ink2)
-                        if let upNext {
-                            Text(verbatim: upNext.set)
-                                .font(.caption.weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(Palette.ink)
-                        }
-                    }
-                    .lineLimit(1)
+                        .frame(minWidth: 68, alignment: .leading)
+                    next(label: String(localized: "\(Self.clock(seconds)) over"))
                 }
-                .contentShape(.capsule)
+                .foregroundStyle(Palette.onAccent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .contextMenu {
-                Button("Close", systemImage: "xmark", action: onDismiss)
-            }
-            if let logTitle {
-                button(Text(logTitle), prominent: true, action: onLogNext)
-            } else {
-                button(Text("Close"), prominent: false, action: onDismiss)
-            }
-        }
-        .overlay {
-            Capsule().strokeBorder(Palette.accentText, lineWidth: 1.5).padding(-Space.s2).allowsHitTesting(false)
-        }
-    }
-
-    @ViewBuilder
-    private var next: some View {
-        if let upNext {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: upNext.lift)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(Palette.ink2)
-                Text(verbatim: upNext.set)
-                    .font(.caption.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-            }
-            .lineLimit(1)
-            .frame(maxWidth: 130, alignment: .leading)
-        }
-    }
-
-    private func ring(_ fraction: Double) -> some View {
-        ZStack {
-            Circle().stroke(Palette.fillControlStrong, lineWidth: 4)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(Palette.accentText, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .frame(width: 40, height: 40)
-        .accessibilityHidden(true)
-    }
-
-    private func button(_ label: Text, prominent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            label
+            Button(action: logTitle == nil ? onDismiss : onLogNext) {
+                Group {
+                    if let logTitle {
+                        Label(logTitle, systemImage: "checkmark")
+                    } else {
+                        Text("Close")
+                    }
+                }
                 .font(.system(.callout, weight: .semibold))
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(prominent ? Palette.onAccent : Palette.ink)
-                .padding(.horizontal, Space.s4)
-                .frame(minHeight: 42)
-                .background(prominent ? Palette.accent : Palette.fillControlStrong, in: .capsule)
+                .foregroundStyle(Palette.ink)
+                .padding(.horizontal, Space.s5)
+                .frame(minHeight: 48)
+                .background(Palette.bg, in: .capsule)
                 .contentShape(.capsule)
+                // Black on volt in both modes.
+                .environment(\.colorScheme, .dark)
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
+        .padding(.leading, Space.s5)
+        .padding(.trailing, Space.s2)
+        .frame(height: Self.height)
+        .background(Palette.accent, in: .capsule)
+        .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+        .padding(.horizontal, Space.s3)
+        .gesture(swipeDown(onDismiss))
+        .accessibilityAction(named: "Close", onDismiss)
+    }
+
+    private func swipeDown(_ action: @escaping () -> Void) -> some Gesture {
+        DragGesture(minimumDistance: 20).onEnded { value in
+            if value.translation.height > 30 { action() }
+        }
+    }
+
+    private func next(label: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: label)
+                .font(.topsetMicro).textCase(.uppercase).tracking(0.6)
+                .monospacedDigit()
+                .opacity(0.7)
+            if let upNext {
+                Text(verbatim: upNext.set)
+                    .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+            }
+        }
+        .lineLimit(1)
     }
 
     private func accessibilityText(_ seconds: Int) -> String {
@@ -165,10 +190,33 @@ struct RestDock: View {
         guard let upNext else { return left }
         return "\(left). \(String(localized: "Next")): \(upNext.lift), \(upNext.set)"
     }
+}
 
-    /// "1:52".
-    static func clock(_ seconds: Int) -> String {
-        let rest = seconds % 60
-        return "\(seconds / 60):\(rest < 10 ? "0" : "")\(rest)"
+/// The rest bar tucked away: just the time in a small glass pill at the
+/// bottom trailing corner. Tap it to bring the bar back.
+struct RestPill: View {
+    let seconds: Int
+    let onExpand: () -> Void
+
+    var body: some View {
+        Button(action: onExpand) {
+            Label {
+                Text(verbatim: RestDock.clock(seconds)).monospacedDigit()
+            } icon: {
+                Image(systemName: "timer")
+            }
+            .font(.system(.callout, weight: .semibold))
+            .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: HitTarget.min)
+            .glassEffect(.regular, in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal, Space.s4)
+        .accessibilityLabel("Rest, \(seconds) seconds left")
+        .accessibilityHint("Shows the rest bar")
+        .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
     }
 }

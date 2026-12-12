@@ -27,6 +27,7 @@ struct WorkoutDock: View {
 
     let action: Action?
     let rest: Rest?
+    @Binding var restTucked: Bool
     let handlers: Handlers
 
     var body: some View {
@@ -36,6 +37,7 @@ struct WorkoutDock: View {
                     phase: rest.phase,
                     upNext: rest.upNext,
                     logTitle: rest.logTitle,
+                    tucked: $restTucked,
                     onSkip: handlers.skipRest,
                     onOpen: handlers.openRest,
                     onLogNext: handlers.logNext,

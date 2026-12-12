@@ -32,6 +32,8 @@ struct AppTabs: View {
     @Environment(NotificationRouter.self) private var notifications: NotificationRouter?
     @State var selection: AppTab = .home
     @State var workout: Workout?
+    /// The running workout while it's closed; it rides above the tab bar.
+    @State var minimized: Workout?
     @State var sheet: AppSheet?
     @State private var programStart: ProgramStart?
 
@@ -50,6 +52,7 @@ struct AppTabs: View {
                 SettingsScreen(version: version, syncStatus: sync.status, permissions: permissions, onRoute: open)
             }
         }
+        .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
         .sheet(item: $sheet) { content(for: $0) }
         .fullScreenCover(item: $workout) { workout in
             WorkoutFlow(workout: workout, athlete: athlete) { close() }
@@ -87,6 +90,7 @@ struct AppTabs: View {
             notifications?.link = nil
             open(link)
         }
+        .onChange(of: workout?.id) { if workout != nil { minimized = nil } }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }
 
@@ -171,7 +175,13 @@ struct AppTabs: View {
         }
     }
 
+    private func reopen() {
+        workout = minimized
+        minimized = nil
+    }
+
     private func close() {
+        minimized = WorkoutLog(context: context).activeWorkout()
         workout = nil
         sync.schedule()
         afterWorkout()

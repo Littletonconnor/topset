@@ -3,7 +3,7 @@ import Store
 import SwiftUI
 
 /// What floats under the thumb. It appears only when it has something to
-/// say: the rest island between sets (then "Go" and the next set's Log
+/// say: the rest bar between sets (then "Go" and the next set's Log
 /// button once rest is up), Add an exercise on an empty workout, Finish once
 /// every set is logged. Sets themselves are logged in their rows.
 extension LiveWorkoutScreen {
@@ -15,6 +15,7 @@ extension LiveWorkoutScreen {
             WorkoutDock(
                 action: rest == nil ? action : nil,
                 rest: rest,
+                restTucked: $restTucked,
                 handlers: .init(
                     action: { perform(action) },
                     skipRest: {
