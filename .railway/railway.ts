@@ -4,7 +4,7 @@
 import { defineRailway, github, preserve, service } from "railway/iac";
 
 export default defineRailway((_ctx, project) => {
-  const api = service("api", {
+  const api = service("@topset/api", {
     // checkSuites is Railway's "Wait for CI": a merge deploys only once GitHub's checks pass.
     source: github("Littletonconnor/topset", { branch: "main", checkSuites: true }),
     build: {
@@ -15,6 +15,8 @@ export default defineRailway((_ctx, project) => {
     },
     preDeploy: "node apps/api/scripts/migrate.ts",
     start: "node apps/api/src/main.ts",
+    // mcp.gettopset.app is a CNAME in Cloudflare DNS; Railway's own address stays as a fallback.
+    domains: [{ domain: "mcp.gettopset.app", port: 8080 }],
     // 200 only when the process is up and the database answers.
     healthcheck: "/healthz",
     healthcheckTimeout: 300,
