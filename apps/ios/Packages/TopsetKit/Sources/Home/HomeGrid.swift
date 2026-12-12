@@ -175,19 +175,22 @@ extension HomeItemRecord {
     }
 }
 
-/// The edit-mode wiggle, off when Reduce Motion is on. Keyframes stop the
-/// moment `active` turns false, so Done always settles every widget.
+/// The edit-mode wiggle, off when Reduce Motion is on. The angle comes from
+/// the clock only while editing, so nothing moves on load and Done stops
+/// every widget at once; the view's identity never changes, so widgets keep
+/// their state.
 struct Jiggle: ViewModifier {
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// One full wiggle, left and back, in seconds.
+    private static let period = 0.28
+
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: 0.0, repeating: active && !reduceMotion) { view, degrees in
-            view.rotationEffect(.degrees(degrees))
-        } keyframes: { _ in
-            CubicKeyframe(1.2, duration: 0.14)
-            CubicKeyframe(-1.2, duration: 0.28)
-            CubicKeyframe(0, duration: 0.14)
+        let moving = active && !reduceMotion
+        TimelineView(.animation(minimumInterval: nil, paused: !moving)) { context in
+            let phase = context.date.timeIntervalSinceReferenceDate / Self.period * 2 * .pi
+            content.rotationEffect(.degrees(moving ? sin(phase) * 1.2 : 0))
         }
     }
 }
