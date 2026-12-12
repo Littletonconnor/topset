@@ -81,6 +81,12 @@ public struct SettingsScreen: View {
         }
         Section(label: "Data") {
             row(.data, "Your data", detail: Self.text(for: syncStatus), symbol: "externaldrive")
+            Button {
+                onRoute(.changeLog)
+            } label: {
+                SettingsLabel("Change log", detail: "Every program change, with Undo", symbol: "clock.arrow.circlepath")
+            }
+            .foregroundStyle(Palette.ink)
         }
         Section {
             row(.account, "Account", detail: Self.accountSummary(athlete), symbol: "person.crop.circle")

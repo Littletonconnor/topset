@@ -120,6 +120,7 @@ struct AppTabs: View {
         switch route {
         case .connectAI: sheet = .connectAI
         case .importHistory: sheet = .importHistory
+        case .changeLog: sheet = .changeLog
         case .deleteAccount: onDeleteAccount()
         }
     }

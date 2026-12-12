@@ -32,9 +32,7 @@ struct BasicsForm: View {
                 Text(verbatim: "Sets the default rep ranges. \(goalNote)")
             }
             Section {
-                Stepper(value: $draft.plan.weeks, in: 1...26) {
-                    LabeledContent("Length", value: "\(draft.plan.weeks) weeks")
-                }
+                NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: 1...26)
                 DeloadPicker(plan: $draft.plan)
             } footer: {
                 Text("A deload is a lighter week to recover: one set fewer, 10% less weight.")

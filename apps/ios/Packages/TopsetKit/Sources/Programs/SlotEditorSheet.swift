@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// Sets, reps, weight, rest and target effort for one exercise in a plan.
-/// Steppers only: no keyboard between sets.
+/// Numbers are typed on the number pad; rest and effort are pickers.
 struct SlotEditorSheet: View {
     let dayName: String
     let onSave: (Prescription) -> Void
@@ -59,16 +59,10 @@ struct SlotEditorSheet: View {
 
     private var prescriptionSection: some View {
         Section {
-            Stepper(value: $draft.sets, in: 1...10) {
-                LabeledContent("Sets", value: "\(draft.sets)")
-            }
+            NumberField("Sets", count: $draft.sets, in: 1...10)
             if draft.reps != nil {
-                Stepper(value: repsMin, in: 1...30) {
-                    LabeledContent("Reps from", value: decimalText(draft.reps?.min ?? 0))
-                }
-                Stepper(value: repsMax, in: 1...30) {
-                    LabeledContent("Reps to", value: decimalText(draft.reps?.max ?? 0))
-                }
+                NumberField("Reps from", value: repsMin, unit: nil, in: 1...30)
+                NumberField("Reps to", value: repsMax, unit: nil, in: 1...30)
             }
         } header: {
             SectionLabel("Prescription")
@@ -82,10 +76,8 @@ struct SlotEditorSheet: View {
     private var loadSection: some View {
         Section {
             Toggle("Set a starting weight", isOn: hasLoad)
-            if case .load(let lb) = draft.target {
-                Stepper(value: load, in: 0...1500, step: step) {
-                    LabeledContent("Weight", value: "\(poundsText(lb)) lb")
-                }
+            if case .load = draft.target {
+                NumberField("Weight", value: load, in: 0...1500)
             }
         } footer: {
             Text(loadFooter)
@@ -94,9 +86,12 @@ struct SlotEditorSheet: View {
 
     private var restSection: some View {
         Section {
-            Stepper(value: rest, in: 15...600, step: 15) {
-                LabeledContent("Rest", value: PlanText.rest(rest.wrappedValue))
+            Picker("Rest", selection: rest) {
+                ForEach(Self.rests(including: rest.wrappedValue), id: \.self) {
+                    Text(verbatim: PlanText.rest($0)).tag($0)
+                }
             }
+            .tint(Palette.ink2)
             Picker("Target effort (RPE)", selection: rpe) {
                 Text("Off").tag(Double?.none)
                 ForEach([7.0, 8.0, 9.0], id: \.self) { Text(verbatim: decimalText($0)).tag(Double?.some($0)) }
@@ -115,11 +110,6 @@ struct SlotEditorSheet: View {
         }
         let base = "Off: pick a weight that lands the target effort."
         return last.map { "\(dayName) · last \($0). \(base)" } ?? base
-    }
-
-    /// The smallest jump for the exercise's equipment.
-    private var step: Double {
-        Loads.step(for: Catalog.exercise(draft.exerciseID)?.loadingType ?? .barbell)
     }
 
     private var repsMin: Binding<Double> {
@@ -155,6 +145,11 @@ struct SlotEditorSheet: View {
             get: { draft.target.loadLb ?? 0 },
             set: { draft.target = .load(lb: $0) }
         )
+    }
+
+    /// Common rests, plus the current one if it is not among them.
+    static func rests(including current: Int) -> [Int] {
+        Set([30, 45, 60, 90, 120, 150, 180, 240, 300, current]).sorted()
     }
 
     private var rest: Binding<Int> {

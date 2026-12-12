@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One gym: its name, equipment, bar, plates, dumbbells and machine steps.
-/// Changes save as they are made.
+/// One gym: its name, bar, plates, dumbbells, machine steps and equipment,
+/// as plain grouped rows. Numbers are typed, not stepped. Changes save as
+/// they are made.
 struct GymScreen: View {
     @Bindable var gym: Gym
     let athlete: Athlete
@@ -23,29 +24,16 @@ struct GymScreen: View {
                     Button("Make this the default gym") { Profile(context: context).makeDefault(gym, for: athlete) }
                 }
             }
-            Section {
+            Section(label: "Barbell") {
                 Picker("Bar", selection: $gym.barLb) {
                     ForEach(Self.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
                 .tint(Palette.ink2)
-                ToggleStrip(
-                    items: Self.plates, selected: Self.plates.filter { gym.platesLb.contains($0) },
-                    letter: { poundsText($0) }, name: { "\(poundsText($0)) pound plates" }
-                ) { gym.platesLb = $0.sorted(by: >) }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            } header: {
-                SectionLabel("Barbell")
-            } footer: {
-                Text("Plates you own in pairs. Used for plate math and for rounding suggested weights.")
             }
+            platesSection
             Section(label: "Dumbbells") {
-                Stepper(value: $gym.dumbbellMinLb, in: 1...gym.dumbbellMaxLb, step: 1) {
-                    LabeledContent("Lightest", value: "\(poundsText(gym.dumbbellMinLb)) lb")
-                }
-                Stepper(value: $gym.dumbbellMaxLb, in: gym.dumbbellMinLb...250, step: 5) {
-                    LabeledContent("Heaviest", value: "\(poundsText(gym.dumbbellMaxLb)) lb")
-                }
+                NumberField("Lightest", value: $gym.dumbbellMinLb, in: 1...250)
+                NumberField("Heaviest", value: $gym.dumbbellMaxLb, in: 1...250)
                 Picker("Steps", selection: $gym.dumbbellStepLb) {
                     ForEach([2.5, 5.0, 10.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
@@ -60,6 +48,8 @@ struct GymScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             gym.name = String(gym.name.trimmingCharacters(in: .whitespaces).prefix(40))
+            gym.dumbbellMinLb = min(max(1, gym.dumbbellMinLb), 250)
+            gym.dumbbellMaxLb = min(max(gym.dumbbellMinLb, gym.dumbbellMaxLb), 250)
             if gym.name.isEmpty { gym.name = GymType.home.title }
             Profile(context: context).save()
         }
@@ -69,6 +59,22 @@ struct GymScreen: View {
         .onChange(of: gym.dumbbellMaxLb) { save() }
         .onChange(of: gym.dumbbellStepLb) { save() }
         .onChange(of: gym.machineStepLb) { save() }
+    }
+
+    /// Every plate size as a row; a check marks the ones you own in pairs.
+    private var platesSection: some View {
+        Section {
+            CheckRows(Self.plates, selected: plates) { "\(poundsText($0)) lb" }
+        } header: {
+            SectionLabel("Plates")
+        } footer: {
+            Text("Plates you own in pairs. Used for plate math and for rounding suggested weights.")
+        }
+    }
+
+    /// The gym's plates, heaviest first.
+    private var plates: Binding<[Double]> {
+        Binding(get: { Self.plates.filter { gym.platesLb.contains($0) } }, set: { gym.platesLb = $0 })
     }
 
     private var machinesSection: some View {

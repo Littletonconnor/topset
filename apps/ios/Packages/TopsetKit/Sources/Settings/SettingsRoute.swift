@@ -5,6 +5,8 @@ public enum SettingsRoute: Hashable, Sendable {
     case connectAI
     /// Bring in history from Strong, Hevy or a CSV.
     case importHistory
+    /// Every version of every program, from you or your AI, with Undo.
+    case changeLog
     /// Delete the account and everything on this phone, once confirmed. The
     /// tabs close first so no screen reads a deleted row.
     case deleteAccount
