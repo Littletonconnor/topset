@@ -113,8 +113,8 @@ with the rest of the program unchanged.**
 - [ ] 🤖 Tell the AI in `instructions.ts` and the tool's description that
       "I slept badly", "I'm sick" or "off day" means a dated
       `propose_session_adjustment` for that day, with the lifter's words as
-      its reason, never a program change. Read `get_readiness` first when
-      Health is shared.
+      its reason, never a program change. Read the sleep and HRV Topset
+      has from Health first, when the lifter shares it.
 - [ ] 🤖 Show the adjusted day as dated in the app: the program's day, Home
       and History mark it with the reason ("Zero sleep, lighter day"), and
       the AI can read it back from `get_program` and `get_sessions`.
