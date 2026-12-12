@@ -10,8 +10,8 @@ struct LiftRow: View {
     let now: Date
 
     var body: some View {
-        HStack(spacing: Space.s4) {
-            ExerciseIcon(stats.exerciseID)
+        HStack(spacing: Space.s3) {
+            ExerciseIcon(stats.exerciseID, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stats.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -19,8 +19,8 @@ struct LiftRow: View {
             Spacer(minLength: Space.s2)
             if let e1rm = stats.bestE1RMLb {
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("e1RM").font(.topsetLabel).foregroundStyle(Palette.ink3)
-                    Text(verbatim: poundsText(e1rm)).numberStyle(.sm).foregroundStyle(Palette.ink)
+                    Text(verbatim: poundsText(e1rm)).numberStyle(.sm).fontDesign(.rounded).foregroundStyle(Palette.ink)
+                    Text("est. max").font(.topsetMicro).foregroundStyle(Palette.ink3)
                 }
             }
         }

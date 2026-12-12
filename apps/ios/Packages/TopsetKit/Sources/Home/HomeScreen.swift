@@ -26,149 +26,141 @@ public enum HomeRoute: Equatable, Sendable {
     case report(id: String)
 }
 
-/// The Home tab: this week at a glance, the workout to resume or start, and
-/// the lifts from history. The one volt action sits in the thumb zone.
+/// The Home tab. It answers three things in order: what to do today, how
+/// last night went, and whether the training is adding up. Each part has one
+/// job and changes with the state, so Home is useful with no program, no
+/// Health and no history. The one volt action sits in the thumb zone.
 public struct HomeScreen: View {
-    private let onRoute: (HomeRoute) -> Void
-    private let now: Date
-    private let offersHealth: Bool
+    let onRoute: (HomeRoute) -> Void
+    let now: Date
+    let offersHealth: Bool
 
-    @Query private var athletes: [Athlete]
     @Query private var running: [Workout]
-    @Query private var thisWeek: [Workout]
-    @Query(ExerciseStatsQuery.recent(limit: 6)) private var lifts: [ExerciseStats]
+    @Query var thisWeek: [Workout]
+    @Query(ExerciseStatsQuery.recent(limit: 3)) var lifts: [ExerciseStats]
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query private var healthDays: [BodyMetric]
-    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
     @Query(ReportQuery.unseen()) private var newReports: [SavedReport]
-    /// "Not now" on the Connect your AI card puts it away on this phone.
-    @AppStorage("home.connectAI.dismissed") private var dismissedConnectAI = false
+    /// ✕ on the Apple Health row puts it away on this phone.
+    @AppStorage("home.health.dismissed") private var dismissedHealth = false
     /// Worked out when the stored days change, never in `body`.
-    @State private var readiness: ReadinessResult?
+    @State private var lastNight: LastNight?
 
     /// - Parameter offersHealth: true while Apple Health has not been asked
-    ///   for, so the readiness card offers to connect it.
+    ///   for, so Home offers it once.
     public init(now: Date = .now, offersHealth: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
         self.offersHealth = offersHealth
         self.onRoute = onRoute
-        _athletes = Query(FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)]))
         _running = Query(WorkoutQuery.inProgress())
         _thisWeek = Query(WorkoutQuery.completed(in: WeekDays(containing: now).interval))
         _healthDays = Query(MetricQuery.readinessDays(endingOn: now))
     }
 
     public var body: some View {
-        let week = WeekDays(containing: now, trainedOn: Set(thisWeek.map(\.localDate)))
+        let program = programs.first { $0.status == .active }
+        let plan = program?.current?.plan
+        let today = HomeToday.resolve(
+            program: plan, calendar: program?.calendar, doneToday: doneToday.map(\.name), now: now)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s6) {
                     header
-                    WeekStrip(days: week.days)
-                    if let readiness {
-                        ReadinessCard(result: readiness)
-                    } else if offersHealth {
-                        HealthPromptCard { onRoute(.connectHealth) }
+                    banners
+                    if plan != nil || !thisWeek.isEmpty {
+                        WeekStrip(
+                            days: WeekDays(containing: now, trainedOn: Set(thisWeek.map(\.localDate))).days,
+                            planned: plan.map { Set($0.days.compactMap { $0.weekday?.number }) })
                     }
-                    if connections.isEmpty, !dismissedConnectAI, running.isEmpty {
-                        ConnectAICard {
-                            onRoute(.connectAI)
-                        } onDismiss: {
-                            dismissedConnectAI = true
-                        }
-                    }
-                    if let workout = running.first {
-                        ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
-                    } else if let today {
-                        TodayCard(day: today.day, program: today.program)
-                    }
+                    todaySection(today)
                     if let report = newReports.first {
                         ReportCard(report: report) { onRoute(.report(id: report.id)) }
                     }
-                    ForEach(waiting) { proposal in
-                        DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
+                    if let lastNight { LastNightSection(lastNight: lastNight) }
+                    if plan != nil || !thisWeek.isEmpty {
+                        ThisWeekSection(tally: WeekTally(thisWeek, program: plan), range: weekRange)
                     }
-                    if !lifts.isEmpty { history }
+                    if lastNight == nil, offersHealth, !dismissedHealth {
+                        HealthOfferRow {
+                            onRoute(.connectHealth)
+                        } onDismiss: {
+                            dismissedHealth = true
+                        }
+                    }
+                    liftsSection
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .safeAreaBar(edge: .bottom) { dock }
+            .safeAreaBar(edge: .bottom) { dock(today) }
             .onChange(of: healthDays.map(\.updatedAt), initial: true) {
-                readiness = MetricQuery.readiness(from: healthDays, on: now)
+                let days = healthDays.compactMap { day in
+                    day.kind.map { (kind: $0, value: day.value, localDate: day.localDate) }
+                }
+                lastNight = LastNight(days, today: LocalDate.string(for: now))
             }
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            SectionLabel(verbatim: now.formatted(.dateTime.weekday(.wide).day().month(.wide)), accent: true)
-            Group {
-                if let name = athletes.first?.displayName.split(separator: " ").first, lifts.isEmpty {
-                    Text("Welcome, \(String(name))")
-                } else {
-                    Text("Today")
-                }
-            }
-            .font(.topsetLargeTitle)
-            .foregroundStyle(Palette.ink)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
+                .font(.topsetCallout).foregroundStyle(Palette.ink2)
+            Text("Today").font(.topsetLargeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
         }
         .padding(.top, Space.s4)
     }
 
-    private var history: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("From your history")
-            VStack(spacing: 0) {
-                ForEach(lifts) { stats in
-                    Button {
-                        onRoute(.exercise(id: stats.exerciseID))
-                    } label: {
-                        LiftRow(stats: stats, now: now).contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    if stats.exerciseID != lifts.last?.exerciseID {
-                        Divider().padding(.leading, 48 + Space.s4 * 2)
-                    }
-                }
-            }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+    /// A workout left open, then drafts from an AI: the things waiting on you.
+    @ViewBuilder
+    private var banners: some View {
+        if let workout = running.first {
+            ResumeCard(workout: workout) { onRoute(.resumeWorkout) }
         }
-    }
-
-    /// The active program's day for today, unless it is already logged.
-    private var today: (day: ProgramDay, program: Program)? {
-        guard let program = programs.first(where: { $0.status == .active }), let plan = program.current?.plan,
-            let calendar = program.calendar, calendar.week(of: now) >= 1, calendar.week(of: now) <= calendar.weeks,
-            let day = plan.days.first(where: { $0.weekday == calendar.weekday(of: now) })
-        else { return nil }
-        let date = LocalDate.string(for: now)
-        guard !thisWeek.contains(where: { $0.localDate == date && $0.name == day.name }) else { return nil }
-        return (day, program)
+        ForEach(waiting) { proposal in
+            DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
+        }
     }
 
     private var waiting: [Proposal] {
         proposals.filter { $0.isPending(now: now) }
     }
 
-    private var dock: some View {
+    /// Workouts finished today, newest first.
+    var doneToday: [Workout] {
+        let date = LocalDate.string(for: now)
+        return thisWeek.filter { $0.localDate == date }.reversed()
+    }
+
+    /// "14 – 20 Dec".
+    private var weekRange: String {
+        let interval = WeekDays(containing: now).interval
+        let end = interval.end.addingTimeInterval(-1)
+        return "\(interval.start.formatted(.dateTime.day())) – \(end.formatted(.dateTime.day().month(.abbreviated)))"
+    }
+
+    /// Start today's day; on any other day an empty workout, in grey, for
+    /// days you train anyway. No button while a workout is open or once today is done.
+    @ViewBuilder
+    private func dock(_ today: HomeToday) -> some View {
         Group {
-            if running.isEmpty, let today {
-                PrimaryButton("Start \(today.day.name)", systemImage: "play.fill", detail: nil) {
-                    onRoute(.startDay(today.day))
-                }
-            } else if running.isEmpty {
-                PrimaryButton("Start an empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-            } else {
-                PrimaryButton("Resume workout", systemImage: "play.fill") { onRoute(.resumeWorkout) }
+            if running.isEmpty, case .today(let day, _) = today {
+                PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
+            } else if running.isEmpty, !isDone(today) {
+                SecondaryButton("Start an empty workout", systemImage: "plus") { onRoute(.startWorkout) }
             }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    private func isDone(_ today: HomeToday) -> Bool {
+        if case .done = today { return true }
+        return false
     }
 }
 

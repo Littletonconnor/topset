@@ -67,7 +67,7 @@ extension LiveWorkoutScreen {
             label: label(of: set),
             target: set.exercise.flatMap(SetEntrySheet.target),
             lastTime: set.exercise?.lastTime.map { "Last time \($0)" },
-            previous: before.map { (label(of: $0), $0.loadLb, $0.reps) },
+            previous: before.map { (label: label(of: $0), loadLb: $0.loadLb, reps: $0.reps) },
             asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete)
         )
     }
