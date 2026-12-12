@@ -48,6 +48,8 @@ export default defineRailway((_ctx, project) => {
       DATABASE_POOL_MAX: "5",
       // Supabase's session pooler on port 5432. Set by hand in Railway, never committed.
       DATABASE_URL: preserve(),
+      // The topset-api Sentry project's DSN. Set by hand in Railway; without it nothing is sent.
+      SENTRY_DSN: preserve(),
     },
   });
 

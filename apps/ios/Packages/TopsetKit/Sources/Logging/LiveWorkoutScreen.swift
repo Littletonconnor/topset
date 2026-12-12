@@ -143,14 +143,6 @@ struct LiveWorkoutScreen: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    private var emptyState: some View {
-        ContentUnavailableView {
-            Label("Empty workout", systemImage: "dumbbell")
-        } description: {
-            Text("Add the first exercise. It shows last time and pre-fills the numbers, so logging a set is one tap.")
-        }
-    }
-
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
     private var activityKey: [Double] {
         [Double(workout.rev), workout.restEndsAt?.timeIntervalSinceReferenceDate ?? 0]

@@ -90,6 +90,11 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   finished, a sync ran) calls `Diagnostics.note`. Messages are fixed phrases,
   values go in typed attributes: counts, durations and code-defined names,
   never loads, reps, exercise names or ids. The rules are in RFC 0015, part 4.
+  `pnpm check:repo` fails on a catch-all `catch` in Store or any target that
+  imports it unless it reports, throws, hands `error` on or shows it, and on
+  a note key that is not snake_case or names the lifter's data. Write the
+  report and the note with the code, not later. Use `try?` only where
+  failing is normal (a file that is not an export).
 - No force unwraps, `try!`, `as!` or `@unchecked Sendable`. A failure the app
   cannot recover from is a `fatalError` with the cause, at the top level only.
 - Files are named after the type they define (`Goal+Text.swift` for an

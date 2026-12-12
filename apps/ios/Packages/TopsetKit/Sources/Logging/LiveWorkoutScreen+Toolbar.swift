@@ -2,8 +2,17 @@ import DesignSystem
 import Store
 import SwiftUI
 
+/// The live workout's toolbar (Minimize, the name and clock, Ask your AI on a
+/// program day, Finish) and its empty state.
 extension LiveWorkoutScreen {
-    /// Minimize, the workout's name and clock, Ask your AI and Finish.
+    var emptyState: some View {
+        ContentUnavailableView {
+            Label("Empty workout", systemImage: "dumbbell")
+        } description: {
+            Text("Add the first exercise. It shows last time and pre-fills the numbers, so logging a set is one tap.")
+        }
+    }
+
     @ToolbarContentBuilder
     func toolbar(_ progress: WorkoutProgress) -> some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {

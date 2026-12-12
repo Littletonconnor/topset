@@ -32,4 +32,17 @@ describe("createLogger", () => {
     }).log("error", "failed", { err: new TypeError("bad") });
     expect(lines[0]).toContain('"name":"TypeError","message":"bad"');
   });
+
+  it("hands every line to the forward, fields as given", () => {
+    const forwarded: unknown[] = [];
+    const err = new Error("down");
+    createLogger({
+      write: () => undefined,
+      now,
+      forward: (level, msg, fields) => {
+        forwarded.push({ level, msg, fields });
+      },
+    }).log("error", "unhandled", { route: "/v1/sessions/:id", err });
+    expect(forwarded).toEqual([{ level: "error", msg: "unhandled", fields: { route: "/v1/sessions/:id", err } }]);
+  });
 });

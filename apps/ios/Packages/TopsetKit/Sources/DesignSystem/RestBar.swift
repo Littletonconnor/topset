@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The rest's draining bar: full when the rest starts, empty at zero. The
-/// system animates it, so it keeps moving with the app closed.
+/// The rest as the system draws a timer: full when it starts, empty at zero.
+/// The system animates it, so it keeps moving with the app closed, which is
+/// why the Live Activity uses it. A timer, not a spinner.
 public struct RestBar: View {
     let span: ClosedRange<Date>
 
@@ -42,26 +43,5 @@ public struct RestRing: View {
         .tint(Palette.accentText)
         .labelsHidden()
         .frame(width: size, height: size)
-    }
-}
-
-/// A count done out of a total as a small ring, such as sets logged.
-public struct CountRing: View {
-    let done: Int
-    let total: Int
-    let size: CGFloat
-
-    public init(done: Int, total: Int, size: CGFloat) {
-        self.done = done
-        self.total = total
-        self.size = size
-    }
-
-    public var body: some View {
-        ProgressView(value: Double(min(done, total)), total: Double(max(total, 1)))
-            .progressViewStyle(.circular)
-            .tint(Palette.accentText)
-            .labelsHidden()
-            .frame(width: size, height: size)
     }
 }

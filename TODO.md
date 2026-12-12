@@ -168,6 +168,11 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 - [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
       project in `testflight.sh`.
 - [ ] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
+- [x] 🤖 Send the API's errors and logs to Sentry too, no-op without
+      `SENTRY_DSN`; lint and `check:repo` make new code log and report.
+- [ ] 🙋 Create the `topset-api` Sentry project (Node.js) and set its DSN as
+      `SENTRY_DSN` on the Railway service, then press Deploy.
+- [ ] 🤖 Report the widget extension's crashes: it does not start Sentry.
 - [x] 🤖 A way to crash a TestFlight build on purpose: About Topset › "Send
       a test crash" ends the app through Sentry. It shows only in TestFlight
       builds, so it stays for the next time reporting needs proving.

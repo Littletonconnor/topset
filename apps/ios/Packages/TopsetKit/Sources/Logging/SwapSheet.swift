@@ -22,53 +22,35 @@ struct SwapSheet: View {
 
     var body: some View {
         NavigationStack {
-            list
-                .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
-                .background(Palette.bg)
-                .searchable(
-                    text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises"
-                )
-                .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID) }
-                .onChange(of: query) { _, text in
-                    results = Self.results(text, excluding: exercise.exerciseID)
-                }
-                .navigationTitle(Text("Swap \(exercise.name)"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", systemImage: "xmark") { dismiss() }
+            List {
+                scopeSection
+                if query.isEmpty {
+                    Section {
+                        ForEach(alternatives) { row($0) }
+                    } header: {
+                        SectionLabel("Same muscles")
+                    } footer: {
+                        Text(footer).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
-                }
-        }
-    }
-
-    private var list: some View {
-        List {
-            if plan != nil {
-                Section {
-                    Picker("Swap for", selection: $fromNowOn) {
-                        Text("Today only").tag(false)
-                        Text("From now on").tag(true)
+                } else {
+                    Section {
+                        ForEach(results) { row($0) }
                     }
-                    .pickerStyle(.segmented)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                } footer: {
-                    Text(scopeFooter).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
-            if query.isEmpty {
-                Section {
-                    ForEach(alternatives) { row($0) }
-                } header: {
-                    SectionLabel("Same muscles")
-                } footer: {
-                    Text(footer).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            } else {
-                Section {
-                    ForEach(results) { row($0) }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Palette.bg)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises")
+            .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID) }
+            .onChange(of: query) { _, text in
+                results = Self.results(text, excluding: exercise.exerciseID)
+            }
+            .navigationTitle(Text("Swap \(exercise.name)"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
             }
         }
@@ -86,6 +68,24 @@ struct SwapSheet: View {
             }
         let scope = plan == nil ? String(localized: "Today only.") : ""
         return [scope, sets].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// Today only or from now on, for a lift from the running program.
+    @ViewBuilder
+    private var scopeSection: some View {
+        if plan != nil {
+            Section {
+                Picker("Swap for", selection: $fromNowOn) {
+                    Text("Today only").tag(false)
+                    Text("From now on").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } footer: {
+                Text(scopeFooter).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        }
     }
 
     /// What each scope touches, under the picker.

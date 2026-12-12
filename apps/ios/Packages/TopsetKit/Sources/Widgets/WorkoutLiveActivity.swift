@@ -145,80 +145,11 @@ struct LiveCorner: View {
     }
 }
 
-/// The middle row: the set in big type with its target and last time, or
-/// the rest counting down over its draining bar.
-struct LiveFigure: View {
-    let state: WorkoutActivityAttributes.ContentState
-    let phase: WorkoutActivityAttributes.Phase
-
-    var body: some View {
-        switch phase {
-        case .resting(let span):
-            VStack(spacing: Space.s1) {
-                HStack(alignment: .lastTextBaseline) {
-                    Text(timerInterval: span, countsDown: true)
-                        .font(.liveNumber)
-                        .foregroundStyle(Palette.accentText)
-                    Spacer(minLength: Space.s2)
-                    detail(top: String(localized: "Next"), bottom: state.next?.figure, emphasised: true)
-                }
-                RestBar(span: span)
-            }
-        case .restOver(let since):
-            HStack(alignment: .lastTextBaseline) {
-                Text(verbatim: state.next?.figure ?? "").font(.liveNumber).foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s2)
-                // Counts up from the end of the rest: how long you've been over.
-                Text("Over \(Text(since, style: .timer))")
-                    .font(.topsetFootnote.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.accentText)
-            }
-        case .ready:
-            HStack(alignment: .lastTextBaseline) {
-                Text(verbatim: state.next?.figure ?? "")
-                    .font(.liveNumber)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: Space.s2)
-                detail(
-                    top: state.next?.target,
-                    bottom: state.next?.lastTime.map { String(localized: "Last time \($0)") }, emphasised: false)
-            }
-        case .allLogged:
-            HStack(alignment: .lastTextBaseline) {
-                Text(verbatim: "\(state.setsDone)").font(.liveNumber).foregroundStyle(Palette.ink)
-                Text(verbatim: String(localized: "of \(state.setsTotal) sets"))
-                    .font(.topsetTitle3)
-                    .foregroundStyle(Palette.ink2)
-                Spacer(minLength: 0)
-            }
-        case .empty:
-            Text("Add the first exercise in Topset. Its sets will show here.")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private func detail(top: String?, bottom: String?, emphasised: Bool) -> some View {
-        VStack(alignment: .trailing, spacing: 0) {
-            if let top {
-                Text(verbatim: top).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            if let bottom {
-                Text(verbatim: bottom)
-                    .font(emphasised ? .topsetTitle3 : .topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(emphasised ? Palette.ink : Palette.ink2)
-            }
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .multilineTextAlignment(.trailing)
-    }
+extension Font {
+    /// The set or the rest in the middle of the Lock Screen and expanded island.
+    static let liveNumber = Font.system(size: 32, weight: .heavy, design: .rounded).monospacedDigit()
+    /// The compact island's right side.
+    static let compactNumber = Font.system(size: 15, weight: .bold, design: .rounded).monospacedDigit()
 }
 
 #Preview("Live Activity", as: .content, using: LiveActivitySamples.attributes) {

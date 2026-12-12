@@ -56,6 +56,7 @@ public final class HealthService {
             hasAsked = true
         } catch {
             Self.log.error("Health access failed: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "health.authorize")
             return 0
         }
         return await refresh()
