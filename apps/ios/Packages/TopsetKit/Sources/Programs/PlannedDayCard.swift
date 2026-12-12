@@ -28,7 +28,7 @@ struct PlannedDayCard: View {
                         .font(.topsetFootnote.weight(.semibold))
                         .foregroundStyle(Palette.ready)
                 } else if isToday {
-                    Text("Today").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
+                    Badge(verbatim: String(localized: "Today"), prominent: true)
                 }
             }
             ForEach(day.prescriptions) { prescription in

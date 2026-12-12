@@ -157,7 +157,7 @@ case "${1:-}" in
     seeded=(
       setup-week setup-gym setup-progression setup-health setup-notifications
       setup-connect_ai setup-import setup-first_program
-      home programs programs-program programs-build programs-ask reports
+      home programs programs-program review programs-build programs-ask reports
       changelog history exercise
       you settings-profile settings-units settings-training settings-connections
       settings-health settings-notifications settings-appearance settings-data

@@ -13,7 +13,7 @@ struct CurrentProgramRow: View {
         let calendar = program.calendar
         VStack(alignment: .leading, spacing: Space.s1) {
             if let calendar {
-                SectionLabel(verbatim: "Current · week \(calendar.currentWeek()) of \(calendar.weeks)", accent: true)
+                SectionLabel(verbatim: Self.position(calendar), accent: true)
             }
             Text(verbatim: program.name).font(.topsetTitle2).foregroundStyle(Palette.ink)
             if let plan {
@@ -21,7 +21,7 @@ struct CurrentProgramRow: View {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Text(verbatim: program.originText).font(.topsetFootnote).foregroundStyle(Palette.ink3)
-            if let calendar {
+            if let calendar, calendar.hasStarted() {
                 progress(week: calendar.currentWeek(), of: calendar.weeks)
                     .padding(.top, Space.s2)
             }
@@ -51,5 +51,13 @@ struct CurrentProgramRow: View {
                 }
             }
             .accessibilityHidden(true)
+    }
+
+    /// "Current · week 4 of 8", or "Starts Mon 14 Dec" before it begins.
+    static func position(_ calendar: ProgramCalendar, now: Date = .now) -> String {
+        guard calendar.hasStarted(now: now) else {
+            return "Starts \(calendar.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))"
+        }
+        return "Current · week \(calendar.currentWeek(now: now)) of \(calendar.weeks)"
     }
 }

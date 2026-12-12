@@ -5,7 +5,8 @@ import Training
 
 /// A lifter three weeks into training, for `pnpm ios:run --seed week3` and
 /// screenshots: set up, with an upper/lower split twice a week, every lift
-/// up 5 lb a week, and that split running as a program in its fourth week.
+/// up 5 lb a week, a 4-day program Claude built in its fourth week, and
+/// Claude's draft of the next block waiting for review.
 /// The history is loaded through Import, so it is ordinary history. Debug
 /// builds read the `-TopsetSeed week3` launch argument; nothing else calls it.
 @MainActor
@@ -24,33 +25,12 @@ public enum DemoSeed {
         HistoryImporter(context: context).apply(file, fileName: "week3 seed", at: now)
         let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let start = Calendar.iso.date(byAdding: .day, value: -21, to: monday) ?? monday
-        ProgramBook(context: context).start(program, startOn: start, at: now)
-    }
-
-    /// The same split as the history, as an 8-week program with this week's targets.
-    private static var program: ProgramSpec {
-        func slot(_ exercise: String, _ sets: Int, _ reps: ClosedRange<Double>, _ load: Double) -> Prescription {
-            Prescription(
-                slotKey: "", exerciseID: exercise, sets: sets,
-                reps: WireRange(min: reps.lowerBound, max: reps.upperBound), target: .load(lb: load),
-                rpe: WireRange(min: 8, max: 8), restSeconds: 150)
-        }
-        return ProgramSpec(
-            name: "Upper/Lower", goal: "strength", weeks: 8, deload: PlanDeload(weeks: [8]),
-            days: [
-                ProgramDay(
-                    dayKey: "", name: "Upper", weekday: .mon,
-                    prescriptions: [
-                        slot("barbell-bench-press", 3, 6...8, 200), slot("barbell-row", 3, 8...10, 170),
-                        slot("overhead-press", 3, 6...8, 130), slot("lat-pulldown", 3, 10...12, 140),
-                    ]),
-                ProgramDay(
-                    dayKey: "", name: "Lower", weekday: .thu,
-                    prescriptions: [
-                        slot("back-squat", 3, 5...6, 260), slot("romanian-deadlift", 3, 8...8, 220),
-                        slot("leg-press", 3, 10...12, 375), slot("seated-leg-curl", 3, 10...12, 110),
-                    ]),
-            ])
+        let book = ProgramBook(context: context)
+        book.start(
+            claudeProgram, startOn: start, by: Authorship(name: "Claude", reason: claudeReason, accepted: true), at: now
+        )
+        context.insert(Proposal(nextBlock(at: now)))
+        try? context.save()
     }
 
     private static let days: [(name: String, weekday: Int, lifts: [(String, Double, Int)])] = [
