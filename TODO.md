@@ -442,6 +442,18 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 
 ## Done
 
+### Verified pushes
+
+A push carries only content `pnpm verify` passed on, from every clone
+([RFC 0018](rfc/0018-verified-pushes.md)).
+
+- [x] 🤖 A passing `pnpm verify` records the tree it checked; edits during the
+      run, other than the ratchets file, record nothing.
+- [x] 🤖 Pre-push hook in `scripts/hooks/`, turned on by `pnpm install`.
+- [x] 🤖 `pnpm verify` runs every step and package after a failure and lists
+      each one.
+- [x] 🤖 AGENTS.md: verify before every push, never `--no-verify`.
+
 ### Feedback from lifters
 
 Once other people use the app, they send feedback from it in a few taps, and

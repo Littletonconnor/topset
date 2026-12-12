@@ -21,12 +21,14 @@ import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
 import { checkSharedFixtures } from "./src/sharedFixtures.ts";
 import { checkTestRfcLinks } from "./src/testLinks.ts";
+import { HOOKS_PATH, checkHookSetup } from "./src/verifiedPush.ts";
 import {
   RATCHETS_FILE,
   checkLintOverrides,
   checkSwiftLintOverrides,
   countLintOverrides,
   countSwiftLintOverrides,
+  isRecord,
   parseRatchets,
   tightened,
 } from "./src/ratchets.ts";
@@ -51,6 +53,9 @@ const overrides = {
 if (overrides.lintOverrides < ratchets.lintOverrides || overrides.swiftLintOverrides < ratchets.swiftLintOverrides) {
   writeFileSync(ratchetsPath, `${JSON.stringify(tightened(ratchets, overrides, {}), null, 2)}\n`);
 }
+const rootManifest: unknown = JSON.parse(repo.read("package.json"));
+const prepareScript =
+  isRecord(rootManifest) && isRecord(rootManifest.scripts) ? rootManifest.scripts.prepare : undefined;
 const pinned = (file: string): string | null => (repo.exists(file) ? repo.read(file).trim() : null);
 
 const budgets = parseBudgets(repo.read(BUDGETS_FILE));
@@ -77,5 +82,6 @@ process.exitCode = report("check:repo", [
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkBudgetsTighten(mainBudgets, budgets, parseRetired(repo.read(BUDGETS_FILE))),
+  ...checkHookSetup(prepareScript, repo.exists(`${HOOKS_PATH}/pre-push`)),
   ...checkAgents({ ...repo, knownCommand: commandChecker(root) }),
 ]);

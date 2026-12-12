@@ -12,9 +12,11 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 
 - `pnpm check <file>`: after each edit. Format, lint, types and the tests
   related to that file, in the package that owns it.
-- `pnpm verify`: before you finish. Format check, `pnpm check:repo`, then
-  every package's typecheck, lint, generated-file check and tests, then
-  `pnpm check:tests`. Commit `scripts/ratchets.json` when verify changes it.
+- `pnpm verify`: before you finish and before every push. Format check,
+  `pnpm check:repo`, then every package's typecheck, lint, generated-file
+  check and tests, then `pnpm check:tests`. Every step runs even after a
+  failure, and the summary lists each one. Commit `scripts/ratchets.json`
+  when verify changes it.
 - `pnpm gen`: after changing a Zod schema, a route in
   `packages/schema/src/routes.ts` or `packages/tokens/tokens.json`. Rewrites
   the generated files, the Swift API types, client and tokens included.
@@ -42,7 +44,10 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 ## Done
 
 A change is finished when `pnpm verify` passes from the repo root with no
-errors and no warnings. A Swift change is proven only on a Mac or in macOS
+errors and no warnings. A push needs a passing `pnpm verify` on exactly the
+content pushed: the pre-push hook that `pnpm install` turns on refuses
+anything else, so edit nothing (not even `pnpm format`) between verify and
+the push. Never pass `--no-verify` to git. A Swift change is proven only on a Mac or in macOS
 CI; say so when you could not run it.
 
 ## Layout
