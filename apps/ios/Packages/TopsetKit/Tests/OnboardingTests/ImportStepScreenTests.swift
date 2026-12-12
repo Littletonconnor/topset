@@ -6,13 +6,17 @@ import UniformTypeIdentifiers
 @MainActor
 @Suite("Import step file picker")
 struct ImportStepScreenTests {
-    @Test("an export with any extension, or none, can be chosen in Files")
-    func pickable() {
-        let types = ImportStepScreen.pickable
-        let exports = ["strong.csv", "workouts.CSV", "WorkoutExport.txt", "export.tsv", "export"]
-        for name in exports {
-            let type = UTType(filenameExtension: (name as NSString).pathExtension) ?? .data
-            #expect(types.contains { type.conforms(to: $0) }, "\(name)")
+    @Test("CSV, TSV and text exports match a text type, not only the catch-all")
+    func textExports() {
+        let text = ImportStepScreen.pickable.filter { $0 != .data }
+        for name in ["strong.csv", "workouts.CSV", "WorkoutExport.txt", "export.tsv"] {
+            let type = UTType(filenameExtension: (name as NSString).pathExtension)
+            #expect(type.map { found in text.contains { found.conforms(to: $0) } } == true, "\(name)")
         }
+    }
+
+    @Test("a file with no extension or an unknown type can still be chosen")
+    func anyFile() {
+        #expect(ImportStepScreen.pickable.contains(.data))
     }
 }
