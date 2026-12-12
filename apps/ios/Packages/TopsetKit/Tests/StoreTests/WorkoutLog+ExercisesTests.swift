@@ -57,7 +57,8 @@ struct WorkoutLogExercisesTests {
         let added = try #require(log.swap(first, for: incline, athlete: nil))
         #expect(workout.orderedExercises.map(\.id) == [first.id, added.id])
         #expect(first.sets.count == 1)
-        #expect(first.sets.allSatisfy(\.isLogged))
+        let allLogged = first.sets.allSatisfy(\.isLogged)
+        #expect(allLogged)
         #expect(added.orderedSets.count == 2)
     }
 

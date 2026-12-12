@@ -9,7 +9,8 @@ struct SwapSheetTests {
     func search() {
         let results = SwapSheet.results("bench", excluding: "barbell-bench-press")
         #expect(!results.isEmpty)
-        #expect(!results.contains { $0.id == "barbell-bench-press" })
+        let ids = results.map(\.id)
+        #expect(!ids.contains("barbell-bench-press"))
     }
 
     @Test("an empty search shows no results")
