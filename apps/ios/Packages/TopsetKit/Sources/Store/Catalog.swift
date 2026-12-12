@@ -3,10 +3,10 @@ import Synchronization
 import Training
 import os
 
-/// The 332-exercise seed catalog, read once from the package's resources,
+/// The seed catalog of 672 exercises, read once from the package's resources,
 /// and the lifter's own exercises, registered as they load or are made.
 ///
-/// The first read decodes about 190 KB of JSON, a few milliseconds, so the app
+/// The first read decodes about 390 KB of JSON, a few milliseconds, so the app
 /// warms it off the main thread at launch (`Catalog.warm()`); after that every
 /// lookup is a dictionary read.
 public enum Catalog {
@@ -65,33 +65,31 @@ public enum Catalog {
         return Array((same + other).prefix(limit))
     }
 
-    /// Reads the catalog now, on a background task, so the first search is instant.
+    /// Reads the catalog and its search words now, on a background task, so
+    /// the first search is instant.
     public static func warm() {
-        Task.detached(priority: .utility) { _ = all.count }
+        Task.detached(priority: .utility) { _ = searchKeys.count }
     }
 
-    /// Exercises matching a search, best first: names that start with the
-    /// query, then names or aliases that contain every word of it.
+    /// Exercises matching a search, best first: an exact name or alias, then
+    /// names that start with the query, then names with a word starting with
+    /// each word of it, then aliases that have. Ties keep the list's order.
     public static func search(_ query: String, in exercises: [CatalogExercise] = all) -> [CatalogExercise] {
-        let words = query.lowercased().split(separator: " ").map(String.init)
-        guard !words.isEmpty else { return exercises }
-        let joined = words.joined(separator: " ")
-        var starts: [CatalogExercise] = []
-        var contains: [CatalogExercise] = []
+        guard let wanted = SearchKey.Query(query) else { return exercises }
+        var tiers: [[CatalogExercise]] = Array(repeating: [], count: SearchKey.tiers)
         for exercise in exercises {
-            let name = exercise.name.lowercased()
-            if name.hasPrefix(joined) || exercise.aliases.contains(where: { $0.hasPrefix(joined) }) {
-                starts.append(exercise)
-            } else if words.allSatisfy({ matches($0, name: name, aliases: exercise.aliases) }) {
-                contains.append(exercise)
+            if let tier = (searchKeys[exercise.id] ?? SearchKey(exercise)).tier(for: wanted) {
+                tiers[tier].append(exercise)
             }
         }
-        return starts + contains
+        return Array(tiers.joined())
     }
 
-    private static func matches(_ word: String, name: String, aliases: [String]) -> Bool {
-        name.contains(word) || aliases.contains { $0.contains(word) }
-    }
+    /// Each catalog exercise's words, split once so a keystroke only compares.
+    private static let searchKeys: [String: SearchKey] = Dictionary(
+        all.map { ($0.id, SearchKey($0)) },
+        uniquingKeysWith: { first, _ in first }
+    )
 
     private struct File: Decodable {
         let exercises: [CatalogExercise]

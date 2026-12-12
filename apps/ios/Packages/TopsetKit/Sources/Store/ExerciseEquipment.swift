@@ -3,7 +3,7 @@ import Training
 /// The implements the New exercise form offers, with the loading type that
 /// picks the weight step and the badge shown under the name.
 public enum ExerciseEquipment: String, CaseIterable, Sendable, Identifiable {
-    case barbell, dumbbell, machine, cable, bodyweight, kettlebell, smithMachine, plateLoaded
+    case barbell, dumbbell, machine, cable, bodyweight, kettlebell, smithMachine, plateLoaded, band
 
     public var id: String { rawValue }
 
@@ -17,6 +17,7 @@ public enum ExerciseEquipment: String, CaseIterable, Sendable, Identifiable {
         case .kettlebell: "Kettlebell"
         case .smithMachine: "Smith machine"
         case .plateLoaded: "Plate-loaded machine"
+        case .band: "Band"
         }
     }
 
@@ -31,11 +32,12 @@ public enum ExerciseEquipment: String, CaseIterable, Sendable, Identifiable {
         case .kettlebell: ("kettlebell", .dumbbell, "kettlebell")
         case .smithMachine: ("smith_machine", .machine, "smith")
         case .plateLoaded: ("plate_loaded_machine", .machine, "machine")
+        case .band: ("band", .bodyweight, "band")
         }
     }
 
-    /// Bodyweight work logs reps, with added load optional; the rest log weight and reps.
+    /// Bodyweight and band work log reps, with added load optional; the rest log weight and reps.
     var tracking: Tracking {
-        self == .bodyweight ? .reps : .weightReps
+        self == .bodyweight || self == .band ? .reps : .weightReps
     }
 }
