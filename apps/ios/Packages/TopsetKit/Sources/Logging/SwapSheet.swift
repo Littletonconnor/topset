@@ -11,13 +11,17 @@ struct SwapSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    /// Worked out once when the sheet opens and once per change to the
+    /// search, not on every redraw.
+    @State private var alternatives: [CatalogExercise] = []
+    @State private var results: [CatalogExercise] = []
 
     var body: some View {
         NavigationStack {
             List {
                 if query.isEmpty {
                     Section {
-                        ForEach(Catalog.alternatives(to: exercise.exerciseID)) { row($0) }
+                        ForEach(alternatives) { row($0) }
                     } header: {
                         SectionLabel("Same muscles")
                     } footer: {
@@ -25,7 +29,7 @@ struct SwapSheet: View {
                     }
                 } else {
                     Section {
-                        ForEach(Catalog.search(query).filter { $0.id != exercise.exerciseID }) { row($0) }
+                        ForEach(results) { row($0) }
                     }
                 }
             }
@@ -33,6 +37,10 @@ struct SwapSheet: View {
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises")
+            .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID) }
+            .onChange(of: query) { _, text in
+                results = text.isEmpty ? [] : Catalog.search(text).filter { $0.id != exercise.exerciseID }
+            }
             .navigationTitle(Text("Swap \(exercise.name)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
