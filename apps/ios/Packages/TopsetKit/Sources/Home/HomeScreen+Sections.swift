@@ -4,6 +4,12 @@ import Store
 import SwiftUI
 
 extension HomeScreen {
+    /// "ChatGPT" when one app is connected; "your AI" with several.
+    static func askName(_ connections: [AIConnection]) -> String {
+        let clients = Set(connections.filter(\.isActive).map(\.client))
+        return clients.count == 1 ? clients.first?.name ?? "" : String(localized: "your AI")
+    }
+
     /// The first part of Home, in whichever state today is.
     @ViewBuilder
     func todaySection(_ today: HomeToday) -> some View {
@@ -11,7 +17,8 @@ extension HomeScreen {
         case .noProgram:
             HomeSection("Your first program") {
                 FirstProgramCard(
-                    askTitle: connections.isEmpty ? "Connect your AI" : "Ask your AI for a program",
+                    askTitle: connections.isEmpty
+                        ? "Connect your AI" : "Ask \(Self.askName(connections)) for a program",
                     onAsk: { onRoute(connections.isEmpty ? .connectAI : .programs) },
                     onWrite: { onRoute(.programs) }
                 )
@@ -21,7 +28,8 @@ extension HomeScreen {
                 FirstProgramCard(
                     intro:
                         "\(name) is done. Ask your AI for the next block from what you logged, or write it yourself.",
-                    askTitle: connections.isEmpty ? "Connect your AI" : "Ask your AI for the next block",
+                    askTitle: connections.isEmpty
+                        ? "Connect your AI" : "Ask \(Self.askName(connections)) for the next block",
                     onAsk: { onRoute(connections.isEmpty ? .connectAI : .programs) },
                     onWrite: { onRoute(.programs) }
                 )

@@ -12,6 +12,7 @@ struct BuildReviewScreen: View {
     let onSave: (Date) -> Void
 
     @Query(ProgramQuery.all()) private var programs: [Program]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var startOn = ProgramCalendar.nextMonday()
     @State private var week = 1
 
@@ -114,7 +115,17 @@ struct BuildReviewScreen: View {
 
     private var footer: String {
         let replaced = current.map { "\($0.name) moves to Your programs. " } ?? ""
-        return replaced
-            + "Claude and ChatGPT can read this program once it's saved, and propose changes as drafts. Nothing changes without your OK."
+        return replaced + Self.aiFooter(AskAIChoice(connections: connections, remembered: nil))
+    }
+
+    /// Who can read the program once saved: the connected AIs by name.
+    static func aiFooter(_ choice: AskAIChoice) -> String {
+        guard !choice.entries.isEmpty else {
+            return String(
+                localized: "Once you connect an AI, it can read this program and propose changes as drafts. Nothing changes without your OK.")
+        }
+        let names = choice.entries.map(\.client.name).formatted(.list(type: .and))
+        return String(
+            localized: "\(names) can read this program once it's saved, and propose changes as drafts. Nothing changes without your OK.")
     }
 }

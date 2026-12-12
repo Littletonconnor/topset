@@ -9,6 +9,7 @@ public struct PrimaryButton: View {
     private let detail: String?
     private let action: () -> Void
     private var isWorking = false
+    private var leading: AnyView?
 
     public init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
         self.title = Text(title)
@@ -30,6 +31,8 @@ public struct PrimaryButton: View {
             HStack(spacing: Space.s2) {
                 if isWorking {
                     StackLoader(tint: Palette.onAccent)
+                } else if let leading {
+                    leading
                 } else if let systemImage {
                     Image(systemName: systemImage).fontWeight(.bold)
                 }
@@ -49,6 +52,14 @@ public struct PrimaryButton: View {
         .buttonBorderShape(.roundedRectangle(radius: Radius.xl))
         .tint(Palette.accent)
         .allowsHitTesting(!isWorking)
+    }
+
+    /// Puts a small view in place of the icon, such as an AI app's tile on
+    /// "Ask ChatGPT".
+    public func leading(_ view: some View) -> PrimaryButton {
+        var copy = self
+        copy.leading = AnyView(view)
+        return copy
     }
 
     /// Shows the Stack loader in place of the icon and ignores taps, for the

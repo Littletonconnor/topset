@@ -58,7 +58,12 @@ struct HealthScreen: View {
             if !connections.isEmpty {
                 Section {
                     ForEach(connections) { connection in
-                        Toggle(connection.displayName, isOn: shares(connection))
+                        Toggle(isOn: shares(connection)) {
+                            HStack(spacing: Space.s3) {
+                                AIMark(client: connection.client.rawValue, size: 30)
+                                Text(verbatim: connection.displayName)
+                            }
+                        }
                     }
                 } header: {
                     SectionLabel("Shared with your AI")

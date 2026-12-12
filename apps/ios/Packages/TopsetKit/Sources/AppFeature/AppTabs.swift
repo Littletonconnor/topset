@@ -110,6 +110,7 @@ struct AppTabs: View {
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
         case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
+        case .connectAI: sheet = .connectAI
         }
     }
 

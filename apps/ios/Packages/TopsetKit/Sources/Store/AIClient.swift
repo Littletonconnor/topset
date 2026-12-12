@@ -74,6 +74,41 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// How Ask your AI hands a prompt to this app from the phone.
+    public enum AskStyle: Sendable {
+        /// Its link opens a new chat with the prompt typed in, never sent.
+        case prefilled
+        /// Its link takes no prompt: copy it, then open the app to paste.
+        case copyAndOpen
+        /// Nothing on the phone to open: copy it to paste on the computer.
+        case copyOnly
+    }
+
+    /// Claude and ChatGPT take `?q=` (checked 12 Dec 2026); Gemini documents
+    /// no prompt parameter; Grok Build is a desktop app.
+    public var askStyle: AskStyle {
+        switch self {
+        case .claude, .chatgpt: .prefilled
+        case .gemini: .copyAndOpen
+        case .cursor, .other: .copyOnly
+        }
+    }
+
+    /// The link Ask your AI opens, with the prompt when the app takes one.
+    /// Each opens the phone app when it's installed, the web app otherwise.
+    public func askURL(prompt: String) -> URL? {
+        let base: String
+        switch self {
+        case .claude: base = "https://claude.ai/new"
+        case .chatgpt: base = "https://chatgpt.com/"
+        case .gemini: return URL(string: "https://gemini.google.com/app")
+        case .cursor, .other: return nil
+        }
+        var components = URLComponents(string: base)
+        components?.queryItems = [URLQueryItem(name: "q", value: prompt)]
+        return components?.url
+    }
+
     /// The first thing to try once connected.
     public var firstPrompt: String {
         "Look at my Topset history and tell me what to focus on this month."
