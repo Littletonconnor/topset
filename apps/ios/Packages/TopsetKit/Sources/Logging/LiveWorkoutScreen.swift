@@ -144,7 +144,6 @@ struct LiveWorkoutScreen: View {
                     Text("Finish \(workout.name)?"), isPresented: $confirmingFinish, titleVisibility: .visible
                 ) {
                     Button("Finish and save", action: finish)
-                    Button("Discard workout", role: .destructive, action: discard)
                     Button("Keep going", role: .cancel) {}
                 } message: {
                     Text(finishMessage)

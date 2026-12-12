@@ -57,4 +57,15 @@ struct ExerciseHistoryTests {
         #expect(today.repMaxes().map(\.reps) == [4])
         #expect(today.repMaxes().map(\.loadLb) == [250])
     }
+
+    @Test("sessions on the same day are marked so their rows show the time")
+    func sharedDays() {
+        let today = ExerciseHistory(
+            [
+                (id: "a", date: day(0), sets: [set(250, 4)]),
+                (id: "b", date: day(0).addingTimeInterval(60), sets: [set(240, 4)]),
+                (id: "c", date: day(7), sets: [set(240, 4)]),
+            ], traits: traits)
+        #expect(today.sharedDayIDs == ["a", "b"])
+    }
 }

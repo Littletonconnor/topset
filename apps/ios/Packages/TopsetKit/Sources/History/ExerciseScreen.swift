@@ -129,12 +129,8 @@ public struct ExerciseScreen: View {
         }
     }
 
-    /// True when another session fell on the same day, so its row shows the time too.
-    private func sharesDay(_ session: ExerciseHistory.Session, in history: ExerciseHistory) -> Bool {
-        history.sessions.contains { $0.id != session.id && Calendar.current.isDate($0.date, inSameDayAs: session.date) }
-    }
-
     private func sessions(_ history: ExerciseHistory) -> some View {
+        let shared = history.sharedDayIDs
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
             VStack(spacing: 0) {
@@ -143,7 +139,7 @@ public struct ExerciseScreen: View {
                     HStack(spacing: Space.s3) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
-                            if sharesDay(session, in: history) {
+                            if shared.contains(session.id) {
                                 Text(verbatim: session.date.formatted(date: .omitted, time: .shortened))
                                     .font(.caption2)
                             }

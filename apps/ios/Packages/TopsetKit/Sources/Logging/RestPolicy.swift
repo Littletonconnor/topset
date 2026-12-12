@@ -18,6 +18,13 @@ enum RestPolicy {
         }
     }
 
+    /// The seconds-left marks to wait for, in order: 3, 2 and 1 for a light
+    /// tap each, then 0 for the end. A mark already passed is left out, so a
+    /// rest resumed or cut under 3 s never taps late.
+    static func countdownMarks(remaining: TimeInterval) -> [Double] {
+        [3.0, 2.0, 1.0].filter { $0 < remaining } + [0]
+    }
+
     /// True when the RPE strip should ask about this set. Never on warm-ups;
     /// working sets by default; drop and failure sets too when asked every set.
     static func asksForRPE(after set: WorkoutSet, athlete: Athlete?) -> Bool {

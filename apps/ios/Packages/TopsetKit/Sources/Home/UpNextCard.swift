@@ -93,10 +93,6 @@ struct DoneTodayCard: View {
     let next: HomeToday.Next?
     let onOpen: () -> Void
 
-    /// Each lift's next load from the progression rule, which is what Start
-    /// pre-fills; the program's starting load is only the first one.
-    @Query private var stats: [ExerciseStats]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
@@ -120,10 +116,6 @@ struct RestDayCard: View {
     let next: HomeToday.Next?
     let onOpen: () -> Void
 
-    /// Each lift's next load from the progression rule, which is what Start
-    /// pre-fills; the program's starting load is only the first one.
-    @Query private var stats: [ExerciseStats]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(
@@ -143,10 +135,6 @@ struct NextRow: View {
     let next: HomeToday.Next
     let prefix: String
     let onOpen: () -> Void
-
-    /// Each lift's next load from the progression rule, which is what Start
-    /// pre-fills; the program's starting load is only the first one.
-    @Query private var stats: [ExerciseStats]
 
     var body: some View {
         Button(action: onOpen) {

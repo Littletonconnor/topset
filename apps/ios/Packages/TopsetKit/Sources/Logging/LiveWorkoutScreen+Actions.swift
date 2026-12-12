@@ -144,7 +144,7 @@ extension LiveWorkoutScreen {
         resting = remaining > 0
         guard remaining > 0 else { return }
         restOverAt = nil
-        for mark in [3.0, 2.0, 1.0, 0.0] {
+        for mark in RestPolicy.countdownMarks(remaining: remaining) {
             let wait = (workout.restEndsAt?.timeIntervalSinceNow ?? 0) - mark
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             guard !Task.isCancelled else { return }
