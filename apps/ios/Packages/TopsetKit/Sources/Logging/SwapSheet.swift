@@ -23,19 +23,7 @@ struct SwapSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if plan != nil {
-                    Section {
-                        Picker("Swap for", selection: $fromNowOn) {
-                            Text("Today only").tag(false)
-                            Text("From now on").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                    } footer: {
-                        Text(scopeFooter).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                }
+                scopeSection
                 if query.isEmpty {
                     Section {
                         ForEach(alternatives) { row($0) }
@@ -80,6 +68,24 @@ struct SwapSheet: View {
             }
         let scope = plan == nil ? String(localized: "Today only.") : ""
         return [scope, sets].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// Today only or from now on, for a lift from the running program.
+    @ViewBuilder
+    private var scopeSection: some View {
+        if plan != nil {
+            Section {
+                Picker("Swap for", selection: $fromNowOn) {
+                    Text("Today only").tag(false)
+                    Text("From now on").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } footer: {
+                Text(scopeFooter).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        }
     }
 
     /// What each scope touches, under the picker.
