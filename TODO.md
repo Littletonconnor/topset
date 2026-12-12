@@ -25,37 +25,25 @@ which the tests themselves ran in about a second; app build 1.5 to 2;
 screenshots 3 to 4, almost all of it a second cold simulator boot). Linux CI
 took 2 to 3.5 minutes and the Claude review about 1. The TestFlight archive
 takes 6 minutes after CI and the review pass, then Apple's processing 2 to 3
-more, which no setting changes and which blocks nothing. **Done when an iOS
+more, which no setting changes and which blocks nothing. After the first
+pass (under Done) the iOS check takes about 10.5 to 11 minutes. **Done when an iOS
 pull request's checks finish in under 5 minutes from a cold cache and under 3
 when only a feature target changed, and Linux CI in under 2.**
 
-### iOS check: first pass
+### iOS check: next
 
-- [x] 🤖 Boot the simulator once, in the background, and run the tests on
-      it rather than on cloned simulators. Screenshots went from 3m40s to
-      46s.
-- [ ] 🤖 Compile for a generic simulator (`build-for-testing`, then
-      `test-without-building`), because the first cold run showed that any
-      step that names the booting simulator waits about 3.5 minutes for it,
-      so the boot did not overlap the compile.
-- [x] 🤖 Name the TopsetKit test scheme instead of asking
-      `xcodebuild -list`, which resolved packages for half a minute.
-- [x] 🤖 Build the app with the same settings as the tests.
 - [ ] 🤖 Build the app and the tests in one pass: the app's scheme lists the
       TopsetKit test targets, so one `build-for-testing` compiles everything
       once. Settings alone did not make the second scheme reuse the first's
       modules.
-- [x] 🤖 Xcode's compilation cache on, kept between runs with
-      `actions/cache`; index store off for command-line builds.
-- [x] 🤖 A change to Markdown files alone skips the iOS workflow.
-- [ ] 🤖 Record the cold and warm timings here. First cold run (12 Dec,
-      run 48910363957): 15m31s, the same as before. Tests 11m05s (3.5 of it
-      waiting on the boot), app build 2m45s (no reuse of the tests' modules
-      across the two schemes), screenshots 46s; the compilation cache saved
-      190 MB for the next run.
-
-### iOS check: next
-
+- [ ] 🤖 Prove the compilation cache pays for itself. Restoring its 197 MB
+      took 66 seconds and no run has had a warm hit yet: each restored entry
+      came from a run with different build flags. Measure two runs in a row
+      on main with no Swift change; drop the cache if it doesn't save more
+      than it costs.
+- [ ] 🤖 Find why the screenshot step sometimes waits 3 minutes for a
+      simulator that booted during the tests: print the boot log and each
+      `simctl` step's time.
 - [ ] 🤖 Print `-showBuildTimingSummary` and the slowest function bodies
       (`-warn-long-function-bodies=100`) in CI, then fix the slowest
       type-checking hot spots it names.
@@ -308,6 +296,26 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 ---
 
 ## Done
+
+### iOS check: first pass
+
+- [x] 🤖 Boot the simulator once, in the background, and run the tests on
+      it rather than on cloned simulators. Screenshots went from 3m40s to
+      46s.
+- [x] 🤖 Compile for a generic simulator (`build-for-testing`, then
+      `test-without-building`), so compiling never waits on the booting
+      simulator.
+- [x] 🤖 Name the TopsetKit test scheme instead of asking
+      `xcodebuild -list`, which resolved packages for half a minute.
+- [x] 🤖 Build the app with the same settings as the tests.
+- [x] 🤖 Xcode's compilation cache on, kept between runs with
+      `actions/cache`; index store off for command-line builds.
+- [x] 🤖 A change to Markdown files alone skips the iOS workflow.
+- [x] 🤖 Record the timings. Before: 15m14s (run 48907985963). After the
+      first pass, 12 Dec: 10m27s on main (run 48912855842: tests compiled
+      in 4m35s, ran in 1m30s, app build 1m27s, screenshots 47s) and 11m15s
+      on a pull request (run 48912557977, where the screenshots still waited
+      3 minutes for the simulator).
 
 ### Domain on Cloudflare
 
