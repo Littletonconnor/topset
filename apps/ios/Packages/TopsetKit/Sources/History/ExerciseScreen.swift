@@ -27,6 +27,9 @@ public struct ExerciseScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var history: ExerciseHistory?
+    /// Worked out once when the history loads, not on every render.
+    @State private var maxes: [ExerciseHistory.RepMax] = []
+    @State private var sharedDays: Set<String> = []
     @State private var metric: ExerciseHistory.Metric = .e1rm
     @State private var period: Period = .sixMonths
 
@@ -52,7 +55,7 @@ public struct ExerciseScreen: View {
                         }
                         .padding(Space.s4)
                         .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-                        repMaxes(history)
+                        if !maxes.isEmpty { repMaxSection }
                         sessions(history)
                     }
                 }
@@ -63,7 +66,10 @@ public struct ExerciseScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
-            history = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+            let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+            maxes = loaded.repMaxes()
+            sharedDays = loaded.sharedDayIDs
+            history = loaded
         }
     }
 
@@ -92,6 +98,7 @@ public struct ExerciseScreen: View {
         let latest = history.latest
         let isBest = latest?.e1rmLb != nil && latest?.e1rmLb == history.bestE1RMLb && history.sessions.count > 1
         let change = history.change(.e1rm, since: period.start())
+        let since = history.firstPoint(.e1rm, since: period.start())?.date
         return VStack(alignment: .leading, spacing: Space.s1) {
             if let latest {
                 SectionLabel(verbatim: "Est. 1RM · \(latest.date.formatted(.dateTime.day().month(.abbreviated)))")
@@ -106,8 +113,10 @@ public struct ExerciseScreen: View {
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(verbatim: "\(change >= 0 ? "+" : "−")\(poundsText(abs(change)))")
                                 .numberStyle(.sm).foregroundStyle(change >= 0 ? Palette.accentText : Palette.ink2)
-                            Text(verbatim: period == .year ? "1 year" : "\(period.months) months")
-                                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            if let since {
+                                Text("since \(since.formatted(.dateTime.day().month(.abbreviated)))")
+                                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
                         }
                     }
                 }
@@ -123,9 +132,8 @@ public struct ExerciseScreen: View {
         day != nil && LocalDate.string(for: session.date) == day
     }
 
-    private func repMaxes(_ history: ExerciseHistory) -> some View {
-        let maxes = history.repMaxes()
-        return VStack(alignment: .leading, spacing: Space.s2) {
+    private var repMaxSection: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Rep maxes")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 3), spacing: Space.s2)
             {
@@ -138,7 +146,9 @@ public struct ExerciseScreen: View {
             }
         }
     }
+}
 
+extension ExerciseScreen {
     private func sessions(_ history: ExerciseHistory) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
@@ -146,9 +156,15 @@ public struct ExerciseScreen: View {
                 ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
                     if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
                     HStack(spacing: Space.s3) {
-                        Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                            .frame(width: 56, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
+                            if sharedDays.contains(session.id) {
+                                Text(verbatim: session.date.formatted(date: .omitted, time: .shortened))
+                                    .font(.caption2)
+                            }
+                        }
+                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        .frame(width: 64, alignment: .leading)
                         Text(verbatim: session.text).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
                         if let e1rm = session.e1rmLb {

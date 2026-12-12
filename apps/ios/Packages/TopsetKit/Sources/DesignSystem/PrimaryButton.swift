@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The one volt action on a screen (Start workout, Log set, Accept): the
-/// system's prominent Liquid Glass button, tinted volt, full width and
-/// `HitTarget.primary` tall. Use it once per screen, in the bottom third.
+/// The one volt action on a screen (Start workout, Log set, Accept): solid
+/// volt, full width and `HitTarget.primary` tall, so it reads at full
+/// strength over anything scrolling behind it. (A volt-tinted glass button
+/// washes out over content.) Use it once per screen, in the bottom third.
 public struct PrimaryButton: View {
     private let title: Text
     private let systemImage: String?
@@ -48,9 +49,7 @@ public struct PrimaryButton: View {
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
         }
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.roundedRectangle(radius: Radius.xl))
-        .tint(Palette.accent)
+        .buttonStyle(SolidAccentStyle())
         .allowsHitTesting(!isWorking)
     }
 
@@ -68,6 +67,22 @@ public struct PrimaryButton: View {
         var copy = self
         copy.isWorking = isWorking
         return copy
+    }
+}
+
+/// Solid volt with a soft shadow that lifts it off content behind it; it
+/// dims and shrinks a little while pressed, as system buttons do.
+private struct SolidAccentStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Palette.accent, in: .rect(cornerRadius: Radius.xl))
+            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.45)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .contentShape(.rect(cornerRadius: Radius.xl))
     }
 }
 

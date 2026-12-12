@@ -93,19 +93,40 @@ public struct ExerciseHistory: Hashable, Sendable {
         return last.value - first.value
     }
 
-    /// The heaviest load for at least 1, 3, 5, 8, 10 and 12 reps.
-    public func repMaxes(_ targets: [Int] = [1, 3, 5, 8, 10, 12]) -> [RepMax] {
-        targets.compactMap { target in
-            var best: RepMax?
-            for session in sessions {
-                for set in session.sets where set.type != .warmup {
-                    guard let reps = set.reps, reps >= target, let load = set.loadLb else { continue }
-                    if best.map({ load > $0.loadLb }) ?? true {
-                        best = RepMax(reps: target, loadLb: load, date: session.date)
-                    }
+    /// The heaviest load for each rep count actually done, warm-ups aside.
+    /// A heavier set for more reps also counts for fewer, and a count whose
+    /// best a higher count matches is left out: 250 × 4 shows as "4 reps
+    /// 250", never as a 1-rep max nobody lifted. At most `limit`, fewest
+    /// reps first. One pass over the sets, then one over the counts.
+    public func repMaxes(limit: Int = 6) -> [RepMax] {
+        var best: [Int: RepMax] = [:]
+        for session in sessions {
+            for set in session.sets where set.type != .warmup {
+                guard let reps = set.reps, reps > 0, let load = set.loadLb, load > 0 else { continue }
+                if best[reps].map({ load > $0.loadLb }) ?? true {
+                    best[reps] = RepMax(reps: reps, loadLb: load, date: session.date)
                 }
             }
-            return best
         }
+        var kept: [RepMax] = []
+        var heaviestAbove = 0.0
+        for reps in best.keys.sorted(by: >) {
+            guard let max = best[reps], max.loadLb > heaviestAbove else { continue }
+            heaviestAbove = max.loadLb
+            kept.append(max)
+        }
+        return Array(kept.reversed().prefix(limit))
+    }
+
+    /// Sessions that share their day with another, whose rows show the time too.
+    public var sharedDayIDs: Set<String> {
+        let calendar = Calendar.current
+        let byDay = Dictionary(grouping: sessions) { calendar.startOfDay(for: $0.date) }
+        return Set(byDay.values.filter { $0.count > 1 }.flatMap { $0.map(\.id) })
+    }
+
+    /// The first point in the window, for "since Oct 3".
+    public func firstPoint(_ metric: Metric, since start: Date) -> Point? {
+        points(metric, since: start).first
     }
 }

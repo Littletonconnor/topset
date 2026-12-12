@@ -61,6 +61,35 @@ struct SetEntry: Equatable {
         replaces = true
     }
 
+    /// Empties the focused field, so the next key starts it afresh.
+    mutating func clear() {
+        switch field {
+        case .weight: weight = ""
+        case .reps: reps = ""
+        case .rpe: rpeText = ""
+        }
+        replaces = true
+    }
+
+    /// Sets the focused field to a shortcut's value, as the chips under the fields do.
+    mutating func set(_ value: Double) {
+        switch field {
+        case .weight: weight = poundsText(value)
+        case .reps: reps = String(Int(value))
+        case .rpe: rpeText = RPE.isValid(value) ? String(Int(value)) : rpeText
+        }
+        replaces = true
+    }
+
+    /// The field Next moves to: weight → reps → RPE, skipping what the set doesn't take.
+    static func next(after field: Field, asksRPE: Bool) -> Field? {
+        switch field {
+        case .weight: .reps
+        case .reps: asksRPE ? .rpe : nil
+        case .rpe: nil
+        }
+    }
+
     /// A tap on an RPE chip: picks it, or clears it when it was already picked.
     mutating func pick(rpe value: Double) {
         rpeText = rpe == value ? "" : String(Int(value))

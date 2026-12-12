@@ -53,10 +53,10 @@ struct WorkoutProgress {
         return String((working.firstIndex { $0.id == set.id } ?? 0) + 1)
     }
 
-    /// "185 × 8": a set's numbers in one line.
+    /// "185 × 8": a set's numbers in one line; "8 reps" while it has no weight.
     static func figure(of set: WorkoutSet) -> String {
-        let load = set.loadLb.map(poundsText) ?? "–"
         let reps = set.reps.map(String.init) ?? "–"
-        return "\(load) × \(reps)"
+        guard let load = set.loadLb else { return set.reps == 1 ? "1 rep" : "\(reps) reps" }
+        return "\(poundsText(load)) × \(reps)"
     }
 }
