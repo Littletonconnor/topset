@@ -3,6 +3,7 @@
 // the same later. The AI sends words and lift ids, never chart numbers.
 import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { ProposalCard } from "@topset/report-app/figures.ts";
+import { ReportID } from "@topset/schema/ids.ts";
 import type { ProposalID } from "@topset/schema/ids.ts";
 import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
 import type { SaveReportInput } from "@topset/schema/mcp/writeLog.ts";
@@ -20,6 +21,7 @@ import { guardedWrite } from "./writeGuard.ts";
 import { hasScope, writer } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import { getActiveProgram } from "./programs.ts";
+import { checkInFigures, updateCheckIn } from "./reportSeries.ts";
 
 type Input = z.infer<typeof SaveReportInput>;
 type Output = z.input<typeof SaveReportOutput>;
@@ -157,11 +159,19 @@ export async function saveReport(deps: Deps, caller: Caller, input: Input): Prom
   }
   const program = await getActiveProgram(deps, caller);
   const report = { input, span: found.span, figures: found.figures, program, athleteName: found.athleteName };
+  const card = await checkInFigures(deps, caller, input.kind);
   return guardedWrite(deps, caller, {
     output: SaveReportOutput,
     tool: "save_report",
     idempotencyKey: input.idempotency_key,
     input,
-    run: async (write): Promise<Output | Failure> => storeReport(write, report),
+    run: async (write): Promise<Output | Failure> => {
+      const stored = await storeReport(write, report);
+      const onHome = card !== null && stored.note_id !== null;
+      if (onHome) {
+        await updateCheckIn(write, { reportId: ReportID.parse(stored.report.id), headline: input.headline, figures: card });
+      }
+      return { ...stored, home_updated: onHome };
+    },
   });
 }

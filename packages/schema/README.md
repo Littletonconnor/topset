@@ -1,7 +1,7 @@
 # @topset/schema
 
 The one definition of Topset's data. Every entity on the canvas "Data & MCP
-contracts" page, every typed id, and the input and output of all 19 MCP tools
+contracts" page, every typed id, and the input and output of all 23 MCP tools
 are Zod schemas here. Everything else is generated from them:
 
 ```

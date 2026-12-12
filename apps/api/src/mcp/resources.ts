@@ -1,4 +1,4 @@
-// The four resources: the glossary, the program's JSON Schema, the exercises
+// The five resources: the glossary, the Home insight templates, the program's JSON Schema, the exercises
 // (the lifter's own and the catalog) and the lifter's profile. Each is also reachable through a tool, for
 // clients that never read resources. The profile counts as a read.
 import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
@@ -9,6 +9,7 @@ import {
   ATHLETE_URI,
   EXERCISES_URI,
   GLOSSARY_URI,
+  INSIGHT_TEMPLATES_URI,
   PROGRAM_SCHEMA_URI,
   RESOURCES,
 } from "@topset/schema/mcp/resources.ts";
@@ -21,6 +22,7 @@ import { athleteProfile } from "../services/profile.ts";
 import { readLimited } from "../services/readLimit.ts";
 import type { CallContext } from "./calls.ts";
 import { GLOSSARY } from "./glossary.ts";
+import { insightTemplates } from "./homeCheck.ts";
 
 type Read = (context: CallContext) => Promise<string> | string;
 
@@ -66,6 +68,7 @@ const READERS: Readonly<Record<string, Read>> = {
   },
   [EXERCISES_URI]: exerciseList,
   [ATHLETE_URI]: athlete,
+  [INSIGHT_TEMPLATES_URI]: insightTemplates,
 };
 
 function register(server: McpServer, context: CallContext, resource: ResourceContract): void {

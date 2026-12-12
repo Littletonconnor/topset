@@ -76,7 +76,7 @@ export const writeInput = {
   idempotency_key: IdempotencyKey,
 };
 
-export const WriteStatus = z.enum(["pending", "accepted", "logged", "saved", "shown", "withdrawn", "reverted"]);
+export const WriteStatus = z.enum(["pending", "accepted", "logged", "saved", "shown", "withdrawn", "reverted", "resolved"]);
 
 export const ProposalRef = z.object({
   id: ProposalID,
@@ -105,6 +105,9 @@ export const ErrorCode = z.enum([
   "not_owner",
   "not_allowed",
   "rate_limited",
+  "unsupported_number",
+  "stack_full",
+  "suppressed",
 ]);
 
 /** Returned with isError: true, so the model can read it and fix the call. */

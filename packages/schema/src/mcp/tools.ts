@@ -1,8 +1,9 @@
-// The 19 MCP tools: name, scope, and the input and output each one promises.
+// The 23 MCP tools: name, scope, and the input and output each one promises.
 // The server registers tools from this list, and `pnpm gen` writes their JSON
 // Schemas, so the contract and the server cannot list different tools.
 import * as feedback from "./readFeedback.ts";
 import * as history from "./readHistory.ts";
+import { HOME_TOOLS } from "./homeTools.ts";
 import * as plan from "./readPlan.ts";
 import * as summary from "./readSummary.ts";
 import * as training from "./readTraining.ts";
@@ -167,6 +168,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: log.RevertChangeInput,
     output: log.RevertChangeOutput,
   }),
+  ...HOME_TOOLS,
   developerRead({
     name: "list_feedback",
     title: "Lifter feedback",

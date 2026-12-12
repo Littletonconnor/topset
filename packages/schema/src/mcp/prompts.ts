@@ -1,4 +1,4 @@
-// The eight MCP prompts: one-click starting points a client shows as slash
+// The nine MCP prompts: one-click starting points a client shows as slash
 // commands or a menu. Each names its arguments here; the server writes the
 // message text. Prompt arguments are strings in MCP, so every one is a string.
 import { z } from "zod";
@@ -99,5 +99,13 @@ export const PROMPTS: readonly PromptContract[] = [
     description: "A change from next week on, as a new version of the program you review in the app.",
     args: EditArgs,
     scopes: EDIT_SCOPES,
+  },
+  {
+    name: "home_check",
+    title: "Topset home check",
+    description:
+      "One run of the daily check your AI app schedules: asks Topset what is due on Home, posts at most what is due, and ends at once when nothing is.",
+    args: {},
+    scopes: ["training:read"],
   },
 ];

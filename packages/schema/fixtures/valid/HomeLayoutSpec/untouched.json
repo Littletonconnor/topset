@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "kind": "widget",
+      "id": "w1",
+      "size": "medium",
+      "widget": {
+        "type": "strength",
+        "exercise_id": "deadlift",
+        "goal_id": null
+      }
+    },
+    {
+      "kind": "widget",
+      "id": "w2",
+      "size": "small",
+      "widget": {
+        "type": "week",
+        "exercise_id": null,
+        "goal_id": null
+      }
+    }
+  ],
+  "edited_at": null,
+  "cadences": [
+    "weekly",
+    "end_of_block"
+  ]
+}

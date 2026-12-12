@@ -25,10 +25,10 @@ describe("change ops are patches", () => {
 });
 
 describe("MCP tools", () => {
-  test("there are 19 tools with unique names", () => {
+  test("there are 23 tools with unique names", () => {
     const names = TOOLS.map((tool) => tool.name);
-    expect(names).toHaveLength(19);
-    expect(new Set(names).size).toBe(19);
+    expect(names).toHaveLength(23);
+    expect(new Set(names).size).toBe(23);
   });
 
   test("list_feedback is the one tool only the developer sees, and it only reads", () => {

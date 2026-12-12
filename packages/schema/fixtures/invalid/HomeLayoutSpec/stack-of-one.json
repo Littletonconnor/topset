@@ -1,0 +1,21 @@
+{
+  "why": "A stack holds two to six widgets.",
+  "input": {
+    "items": [
+      {
+        "kind": "stack",
+        "id": "s",
+        "size": "small",
+        "widgets": [
+          {
+            "type": "strength",
+            "exercise_id": "deadlift",
+            "goal_id": null
+          }
+        ]
+      }
+    ],
+    "edited_at": null,
+    "cadences": []
+  }
+}

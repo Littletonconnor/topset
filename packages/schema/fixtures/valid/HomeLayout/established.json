@@ -1,0 +1,59 @@
+{
+  "athlete_id": "ath_00000000000000000000000000",
+  "items": [
+    {
+      "kind": "ai_stack",
+      "id": "ai",
+      "size": "medium"
+    },
+    {
+      "kind": "widget",
+      "id": "w1",
+      "size": "medium",
+      "widget": {
+        "type": "strength",
+        "exercise_id": "deadlift",
+        "goal_id": null
+      }
+    },
+    {
+      "kind": "widget",
+      "id": "w2",
+      "size": "small",
+      "widget": {
+        "type": "week",
+        "exercise_id": null,
+        "goal_id": null
+      }
+    },
+    {
+      "kind": "stack",
+      "id": "s1",
+      "size": "small",
+      "widgets": [
+        {
+          "type": "recovery",
+          "exercise_id": null,
+          "goal_id": null
+        },
+        {
+          "type": "calendar",
+          "exercise_id": null,
+          "goal_id": null
+        }
+      ]
+    },
+    {
+      "kind": "insight",
+      "id": "p1",
+      "size": "medium",
+      "insight_id": "ins_01JF0A6N8Q4Y3V2W1X0Z9B8C7D"
+    }
+  ],
+  "edited_at": "2026-12-14T18:00:00.000Z",
+  "cadences": [
+    "weekly",
+    "end_of_block"
+  ],
+  "updated_at": "2026-12-14T18:00:00.000Z"
+}

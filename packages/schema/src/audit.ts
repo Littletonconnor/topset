@@ -6,7 +6,7 @@ import { IdempotencyKey, Instant, Reason, SlotKey } from "./primitives.ts";
 import { ProgramChange, SessionAdjustment } from "./changes.ts";
 import { ProgramSpec } from "./program.ts";
 
-export const Scope = z.enum(["training:read", "health:read", "program:propose", "log:write", "notes:write"]);
+export const Scope = z.enum(["training:read", "health:read", "program:propose", "log:write", "notes:write", "home:write"]);
 
 export const AiConnection = z.object({
   id: ConnectionID,

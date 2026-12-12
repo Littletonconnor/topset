@@ -1,4 +1,4 @@
-// The four MCP resources. Everything in one is also reachable through a tool,
+// The five MCP resources. Everything in one is also reachable through a tool,
 // for clients that never read resources.
 import type { Scope } from "../audit.ts";
 
@@ -16,6 +16,7 @@ export const GLOSSARY_URI = "topset://glossary";
 export const PROGRAM_SCHEMA_URI = "topset://schema/program";
 export const EXERCISES_URI = "topset://exercises";
 export const ATHLETE_URI = "topset://athlete";
+export const INSIGHT_TEMPLATES_URI = "topset://insight-templates";
 
 export const RESOURCES: readonly ResourceContract[] = [
   {
@@ -51,5 +52,14 @@ export const RESOURCES: readonly ResourceContract[] = [
     description: "The same as get_athlete: goal, experience, schedule, constraints, gym and this connection's scopes.",
     mimeType: "application/json",
     scope: "training:read",
+  },
+  {
+    name: "insight-templates",
+    uri: INSIGHT_TEMPLATES_URI,
+    title: "Home insight templates",
+    description:
+      "The nine templates an AI posts to Home with, the five kinds the lifter sees, the figures each takes, the one action, and the limits.",
+    mimeType: "text/markdown",
+    scope: null,
   },
 ];

@@ -28,6 +28,8 @@ export const aiConnections = topset
       /** The read limit's token bucket: reads left when it was last topped up, and when. null: never read, so full. */
       readTokens: doublePrecision("read_tokens").notNull().default(0),
       readsRefilledAt: instant("reads_refilled_at"),
+      /** When this connection last called get_home_context: its feedback starts after it. */
+      homeCheckedAt: instant("home_checked_at"),
       revokedAt: instant("revoked_at"),
     },
     (table) => [

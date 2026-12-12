@@ -9,6 +9,7 @@ import { databaseIsUp } from "../services/health.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { feedbackRoutes } from "./feedback.ts";
+import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
 import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
@@ -67,6 +68,10 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/programs", programRoutes(options));
   app.route("/v1/exercises", exerciseRoutes(options));
   app.route("/v1/feedback", feedbackRoutes(options));
+  app.route("/v1/home", homeRoutes(options));
+  app.route("/v1/goals", goalRoutes(options));
+  app.route("/v1/insights", insightRoutes(options));
+  app.route("/v1/suppressions", suppressionRoutes(options));
 
   return app;
 }

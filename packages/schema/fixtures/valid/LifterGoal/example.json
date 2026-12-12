@@ -1,0 +1,26 @@
+{
+  "id": "gol_01JF0A6N8Q4Y3V2W1X0Z9B8C7D",
+  "athlete_id": "ath_00000000000000000000000000",
+  "created_at": "2026-12-14T18:00:00.000Z",
+  "created_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "updated_at": "2026-12-14T18:00:00.000Z",
+  "updated_by": {
+    "kind": "user",
+    "connection_id": null,
+    "name": "You"
+  },
+  "rev": 0,
+  "deleted_at": null,
+  "target": {
+    "kind": "e1rm",
+    "exercise_id": "deadlift",
+    "load_lb": 315
+  },
+  "by": "2027-01-31",
+  "status": "active",
+  "reached_at": null
+}

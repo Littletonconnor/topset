@@ -1,8 +1,6 @@
-// The route and tool sweep: every endpoint and every MCP
-// tool, called over real HTTP against seeded Postgres. Each must answer in its
-// contract's shape, log no errors, refuse a caller without a token, and stay
-// within its latency budget in perf-budgets.json at p95. Each tool must also be
-// hidden from, and refused to, a connection that lacks its scope.
+// The route and tool sweep: every endpoint and MCP tool over real HTTP against seeded Postgres. Each answers in
+// its contract's shape, logs no errors, refuses a caller without a token or scope, and meets its p95 budget in
+// perf-budgets.json.
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -20,17 +18,18 @@ import { aiCaller, userCaller } from "../src/services/caller.ts";
 import { listSessions } from "../src/services/sessions.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { createTestDatabase } from "./database.ts";
+import { SEED_NOW, createTestDatabase } from "./database.ts";
 import { mcpAs } from "./mcpClient.ts";
 import type { TestDatabase } from "./database.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
 import { TOOL_CASES } from "./sweepCases.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
+import { HOME_ROUTE_CASES } from "./sweepHomeRoutes.ts";
 import { PROFILE_ROUTE_CASES } from "./sweepProfileRoutes.ts";
 import { ROUTE_CASES as CORE_ROUTE_CASES } from "./sweepRoutes.ts";
 
-const ROUTE_CASES = { ...CORE_ROUTE_CASES, ...PROFILE_ROUTE_CASES };
+const ROUTE_CASES = { ...CORE_ROUTE_CASES, ...PROFILE_ROUTE_CASES, ...HOME_ROUTE_CASES };
 
 const CALLS = 20;
 const BUDGET_IDS: readonly BudgetId[] = ["mcp_read", "mcp_write", "sync_push"];
@@ -43,12 +42,15 @@ let ctx: SweepContext;
 let mcp: Client;
 const levels: Level[] = [];
 const athlete = { id: seededAthleteId(1), name: "Sam" };
+// The clock stands still, but each write case starts a minute after the last, inside 10 writes a minute.
+let shiftMs = 0;
 
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
+  const deps = { ...database.deps, now: () => new Date(SEED_NOW.getTime() + shiftMs) };
   served = await serveApp(
-    database.deps,
+    deps,
     {
       log: (level) => {
         levels.push(level);
@@ -71,7 +73,7 @@ beforeAll(async () => {
     headers: { authorization: `Bearer ${devToken(athlete.id)}` },
     session,
     callTool,
-    deps: database.deps,
+    deps,
     athleteId: athlete.id,
   };
   await mcp.connect(
@@ -163,6 +165,9 @@ test.each(Object.entries(TOOL_CASES))("MCP tool %s answers in its output schema,
   const contract = TOOLS.find((candidate) => candidate.name === name);
   if (contract === undefined) {
     throw new Error(`${name} is not in @topset/schema's TOOLS.`);
+  }
+  if (!contract.readOnly) {
+    shiftMs += 61_000;
   }
   const prepared = (await tool.prepare?.(ctx)) ?? {};
   const durations = await measure(async () => {

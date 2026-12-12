@@ -32,7 +32,8 @@ export interface ToolCase {
 
 // Writes allow 10 a minute per connection and the sweep's clock stands still, so
 // each write case keeps one idempotency key: the warm-up call writes, and the timed
-// calls are replays of it. Setup writes count too; the sweep makes 9 in all.
+// calls are replays of it. Setup writes count too; the sweep makes 13 in all, so
+// the sweep moves its clock a minute before each write case.
 const once = (tool: string) => ({ reason: "Sweep: every tool answers in shape", idempotency_key: `sweep-${tool}` });
 
 const NOTE = { target: { type: "exercise", id: "back-squat" }, kind: "note", body: "Brace before the descent." };
@@ -121,5 +122,37 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
     arguments: (_, note) => ({ change_id: field(note, "change_id"), ...once("revert_change") }),
   },
   list_feedback: { arguments: () => ({}) },
+  get_home_context: { arguments: () => ({}) },
+  publish_insight: {
+    arguments: () => ({
+      template: "trend",
+      topic: { kind: "exercise", id: "back-squat" },
+      lifecycle: { kind: "persistent" },
+      headline: "Squat keeps climbing this block",
+      figures: [{ metric: "e1rm", exercise_id: "back-squat", period: "this_block" }],
+      action: { kind: "open_exercise", exercise_id: "back-squat" },
+      ...once("publish_insight"),
+    }),
+  },
+  // Nothing current in the series, so the update starts it.
+  update_insight: {
+    arguments: () => ({
+      series: "weekly_check_in",
+      headline: "Last week went to plan",
+      figures: [{ metric: "sessions", period: "last_week" }],
+      ...once("update_insight"),
+    }),
+  },
+  resolve_insight: {
+    prepare: async (ctx) =>
+      ctx.callTool("publish_insight", {
+        template: "observation",
+        topic: { kind: "consistency", id: "sweep" },
+        lifecycle: { kind: "persistent" },
+        headline: "You train most often early in the week",
+        ...once("resolve_insight.setup"),
+      }),
+    arguments: (_, posted) => ({ insight_id: field(posted, "insight_id"), ...once("resolve_insight") }),
+  },
   // pnpm new:tool adds a case above this line.
 };

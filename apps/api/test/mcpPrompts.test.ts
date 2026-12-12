@@ -1,5 +1,5 @@
 // What a client gets besides tools: the server instructions at connect, the
-// eight prompts, lift completion for "Why am I stuck on…", and the four
+// nine prompts, lift completion for "Why am I stuck on…", and the five
 // resources. Prompts and resources follow the connection's scopes like tools.
 import { REPORT_URI } from "@topset/report-app/resource.ts";
 import type { Scope } from "@topset/schema/audit.ts";
@@ -68,7 +68,7 @@ describe("connecting", () => {
 });
 
 describe("prompts", () => {
-  it("lists all eight in order with every scope", async () => {
+  it("lists all nine in order with every scope", async () => {
     const { prompts } = Prompts.parse(await (await as()).rpc("prompts/list"));
     expect(prompts.map((prompt) => prompt.name)).toEqual(PROMPTS.map((prompt) => prompt.name));
     expect(prompts.map((prompt) => prompt.title)).toContain("Build me a program");
@@ -152,7 +152,7 @@ describe("scope prompts", () => {
 });
 
 describe("resources", () => {
-  it("lists the four and the report app, and hides the profile without training:read", async () => {
+  it("lists the five and the report app, and hides the profile without training:read", async () => {
     const all = Resources.parse(await (await as()).rpc("resources/list")).resources.map((r) => r.uri);
     expect(all).toEqual(
       expect.arrayContaining([
@@ -160,6 +160,7 @@ describe("resources", () => {
         "topset://schema/program",
         "topset://exercises",
         "topset://athlete",
+        "topset://insight-templates",
         REPORT_URI,
       ]),
     );

@@ -17,6 +17,7 @@ const CHOICES = [
   ["program:propose", "Draft programs and changes", "You accept or reject every draft in the app."],
   ["log:write", "Log workouts you describe", "Each one shows who logged it, and you can undo it."],
   ["notes:write", "Save check-ins and notes", "Weekly check-ins and block reviews, kept in Topset."],
+  ["home:write", "Post findings to your Home", "Short findings in one card you place. You can pin, dismiss or silence any."],
 ] as const;
 
 const STYLE = `

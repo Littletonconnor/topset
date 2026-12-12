@@ -1598,6 +1598,387 @@
           }
         ]
       }
+    },
+    "/v1/home/layout": {
+      "get": {
+        "operationId": "getHomeLayout",
+        "summary": "The lifter's Home layout and AI cadences.",
+        "responses": {
+          "200": {
+            "description": "The layout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeLayout"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The phone hasn't sent a layout yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putHomeLayout",
+        "summary": "Replaces the lifter's Home layout. Idempotent, so the outbox can resend.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeLayoutSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole HomeLayoutSpec.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/goals": {
+      "get": {
+        "operationId": "listGoals",
+        "summary": "The lifter's goals, active and reached.",
+        "responses": {
+          "200": {
+            "description": "The goals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifterGoalList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/goals/{id}": {
+      "put": {
+        "operationId": "putGoal",
+        "summary": "Creates or replaces one goal. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LifterGoalID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifterGoalSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole LifterGoalSpec, or its id differs from the path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/insights": {
+      "get": {
+        "operationId": "listInsights",
+        "summary": "Active and pinned insights from every AI, and the lifter's suppressions, for Home and Settings.",
+        "responses": {
+          "200": {
+            "description": "The insights.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/insights/{id}/events": {
+      "post": {
+        "operationId": "postInsightEvent",
+        "summary": "Records what the lifter did to an insight: seen, pinned, dismissed, show less, answered. Dismissals become suppressions. Idempotent by event id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InsightID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightEventSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole InsightEventSpec.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such insight for this lifter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/suppressions/{id}": {
+      "delete": {
+        "operationId": "deleteSuppression",
+        "summary": "Lifts a dismissal early, from Settings › Home › Your AI. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SuppressionID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Lifted, or already gone."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1638,6 +2019,14 @@
         "type": "string",
         "pattern": "^gym_[0-9A-HJKMNP-TV-Z]{26}$"
       },
+      "InsightID": {
+        "type": "string",
+        "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "LifterGoalID": {
+        "type": "string",
+        "pattern": "^gol_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
       "MetricID": {
         "type": "string",
         "pattern": "^met_[0-9A-HJKMNP-TV-Z]{26}$"
@@ -1677,6 +2066,10 @@
       "SettingsID": {
         "type": "string",
         "pattern": "^stg_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "SuppressionID": {
+        "type": "string",
+        "pattern": "^sup_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "VersionID": {
         "type": "string",
@@ -5899,7 +6292,8 @@
           "health:read",
           "program:propose",
           "log:write",
-          "notes:write"
+          "notes:write",
+          "home:write"
         ]
       },
       "AiConnection": {
@@ -6713,7 +7107,10 @@
                   "scope_missing",
                   "not_owner",
                   "not_allowed",
-                  "rate_limited"
+                  "rate_limited",
+                  "unsupported_number",
+                  "stack_full",
+                  "suppressed"
                 ]
               },
               "message": {
@@ -7010,7 +7407,7 @@
             "type": "boolean"
           },
           "scopes": {
-            "maxItems": 5,
+            "maxItems": 6,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Scope"
@@ -7193,6 +7590,1056 @@
           "device",
           "screen",
           "sent_at"
+        ],
+        "additionalProperties": false
+      },
+      "WidgetSize": {
+        "type": "string",
+        "enum": [
+          "small",
+          "medium",
+          "large"
+        ]
+      },
+      "WidgetType": {
+        "type": "string",
+        "enum": [
+          "strength",
+          "week",
+          "calendar",
+          "records",
+          "volume",
+          "program",
+          "consistency",
+          "recovery",
+          "bodyweight",
+          "goal"
+        ]
+      },
+      "BuiltInWidget": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/WidgetType"
+          },
+          "exercise_id": {
+            "$ref": "#/components/schemas/ExerciseID"
+          },
+          "goal_id": {
+            "$ref": "#/components/schemas/LifterGoalID"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "WidgetItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "widget"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "size": {
+            "$ref": "#/components/schemas/WidgetSize"
+          },
+          "widget": {
+            "$ref": "#/components/schemas/BuiltInWidget"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "size",
+          "widget"
+        ],
+        "additionalProperties": false
+      },
+      "PinnedInsightItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "insight"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "size": {
+            "$ref": "#/components/schemas/WidgetSize"
+          },
+          "insight_id": {
+            "$ref": "#/components/schemas/InsightID"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "size",
+          "insight_id"
+        ],
+        "additionalProperties": false
+      },
+      "StackItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "stack"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "size": {
+            "$ref": "#/components/schemas/WidgetSize"
+          },
+          "widgets": {
+            "minItems": 2,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuiltInWidget"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "size",
+          "widgets"
+        ],
+        "additionalProperties": false
+      },
+      "AiStackItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "ai_stack"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "HomeItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WidgetItem"
+          },
+          {
+            "$ref": "#/components/schemas/PinnedInsightItem"
+          },
+          {
+            "$ref": "#/components/schemas/StackItem"
+          },
+          {
+            "$ref": "#/components/schemas/AiStackItem"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "widget": "#/components/schemas/WidgetItem",
+            "insight": "#/components/schemas/PinnedInsightItem",
+            "stack": "#/components/schemas/StackItem",
+            "ai_stack": "#/components/schemas/AiStackItem"
+          }
+        }
+      },
+      "Cadence": {
+        "type": "string",
+        "enum": [
+          "before_training",
+          "after_training",
+          "weekly",
+          "monthly",
+          "end_of_block"
+        ]
+      },
+      "LifterStage": {
+        "type": "string",
+        "enum": [
+          "beginner",
+          "building",
+          "advanced"
+        ]
+      },
+      "HomeLayout": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "items": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeItem"
+            }
+          },
+          "edited_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cadences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cadence"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "items",
+          "edited_at",
+          "cadences",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "HomeLayoutSpec": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeItem"
+            }
+          },
+          "edited_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cadences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cadence"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "edited_at",
+          "cadences"
+        ],
+        "additionalProperties": false
+      },
+      "InsightTemplate": {
+        "type": "string",
+        "enum": [
+          "observation",
+          "trend",
+          "comparison",
+          "milestone",
+          "recommendation",
+          "attention",
+          "check_in",
+          "experiment",
+          "question"
+        ]
+      },
+      "InsightKind": {
+        "type": "string",
+        "enum": [
+          "next_step",
+          "heads_up",
+          "win",
+          "your_numbers",
+          "ask"
+        ]
+      },
+      "TopicKind": {
+        "type": "string",
+        "enum": [
+          "exercise",
+          "muscle_group",
+          "program",
+          "sleep",
+          "bodyweight",
+          "consistency",
+          "week"
+        ]
+      },
+      "InsightTopic": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TopicKind"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "InsightSeries": {
+        "type": "string",
+        "enum": [
+          "weekly_check_in",
+          "before_training",
+          "after_training",
+          "monthly",
+          "end_of_block"
+        ]
+      },
+      "TemporaryLifecycle": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "temporary"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "kind",
+          "ends_on"
+        ],
+        "additionalProperties": false
+      },
+      "RecurringLifecycle": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "recurring"
+          },
+          "series": {
+            "$ref": "#/components/schemas/InsightSeries"
+          }
+        },
+        "required": [
+          "kind",
+          "series"
+        ],
+        "additionalProperties": false
+      },
+      "PersistentLifecycle": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "persistent"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "Lifecycle": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TemporaryLifecycle"
+          },
+          {
+            "$ref": "#/components/schemas/RecurringLifecycle"
+          },
+          {
+            "$ref": "#/components/schemas/PersistentLifecycle"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "temporary": "#/components/schemas/TemporaryLifecycle",
+            "recurring": "#/components/schemas/RecurringLifecycle",
+            "persistent": "#/components/schemas/PersistentLifecycle"
+          }
+        }
+      },
+      "InsightQuestion": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 24
+          },
+          "answered_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "answers",
+          "answer",
+          "answered_at"
+        ],
+        "additionalProperties": false
+      },
+      "InsightStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "resolved",
+          "dismissed",
+          "expired",
+          "replaced"
+        ]
+      },
+      "Insight": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/InsightID"
+          },
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "connection_id": {
+            "$ref": "#/components/schemas/ConnectionID"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "template": {
+            "$ref": "#/components/schemas/InsightTemplate"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InsightKind"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/InsightTopic"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/Lifecycle"
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "figures": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightFigure"
+            }
+          },
+          "action": {
+            "$ref": "#/components/schemas/InsightAction"
+          },
+          "question": {
+            "$ref": "#/components/schemas/InsightQuestion"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InsightStatus"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 140
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "athlete_id",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "rev",
+          "deleted_at",
+          "connection_id",
+          "author",
+          "template",
+          "kind",
+          "topic",
+          "lifecycle",
+          "headline",
+          "body",
+          "figures",
+          "status",
+          "pinned",
+          "outcome",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "InsightEventKind": {
+        "type": "string",
+        "enum": [
+          "seen",
+          "opened",
+          "acted",
+          "pinned",
+          "unpinned",
+          "not_now",
+          "dismissed",
+          "show_less",
+          "answered",
+          "removed_series"
+        ]
+      },
+      "InsightEventSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InsightEventKind"
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 24
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "answer",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "Suppression": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SuppressionID"
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "topic",
+              "template_topic_kind",
+              "series"
+            ]
+          },
+          "topic": {
+            "$ref": "#/components/schemas/InsightTopic"
+          },
+          "template": {
+            "$ref": "#/components/schemas/InsightTemplate"
+          },
+          "topic_kind": {
+            "$ref": "#/components/schemas/TopicKind"
+          },
+          "series": {
+            "$ref": "#/components/schemas/InsightSeries"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "rule",
+          "until",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "InsightList": {
+        "type": "object",
+        "properties": {
+          "insights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Insight"
+            }
+          },
+          "suppressions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Suppression"
+            }
+          }
+        },
+        "required": [
+          "insights",
+          "suppressions"
+        ],
+        "additionalProperties": false
+      },
+      "FigureMetric": {
+        "type": "string",
+        "enum": [
+          "e1rm",
+          "hard_sets",
+          "sessions",
+          "records",
+          "sleep",
+          "hrv"
+        ]
+      },
+      "InsightFigure": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/FigureMetric"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "label",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "prior": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "display": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "value",
+              "display"
+            ],
+            "additionalProperties": false
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "change_display": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "series": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "date",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "metric",
+          "label",
+          "period",
+          "value",
+          "display",
+          "prior",
+          "detail",
+          "change_display",
+          "series"
+        ],
+        "additionalProperties": false
+      },
+      "InsightActionKind": {
+        "type": "string",
+        "enum": [
+          "review_proposal",
+          "open_exercise",
+          "track_goal",
+          "read_report",
+          "open_history",
+          "ask_ai"
+        ]
+      },
+      "InsightAction": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/InsightActionKind"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "aside": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 24
+          },
+          "proposal_id": {
+            "$ref": "#/components/schemas/ProposalID"
+          },
+          "exercise_id": {
+            "$ref": "#/components/schemas/ExerciseID"
+          },
+          "report_id": {
+            "$ref": "#/components/schemas/ReportID"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/GoalTarget"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "aside"
+        ],
+        "additionalProperties": false
+      },
+      "E1rmGoal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "e1rm"
+          },
+          "exercise_id": {
+            "$ref": "#/components/schemas/ExerciseID"
+          },
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
+          }
+        },
+        "required": [
+          "kind",
+          "exercise_id",
+          "load_lb"
+        ],
+        "additionalProperties": false
+      },
+      "BodyweightGoal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "bodyweight"
+          },
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
+          }
+        },
+        "required": [
+          "kind",
+          "load_lb"
+        ],
+        "additionalProperties": false
+      },
+      "GoalTarget": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/E1rmGoal"
+          },
+          {
+            "$ref": "#/components/schemas/BodyweightGoal"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "e1rm": "#/components/schemas/E1rmGoal",
+            "bodyweight": "#/components/schemas/BodyweightGoal"
+          }
+        }
+      },
+      "LifterGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/LifterGoalID"
+          },
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GoalTarget"
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "reached",
+              "removed"
+            ]
+          },
+          "reached_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "athlete_id",
+          "created_at",
+          "created_by",
+          "updated_at",
+          "updated_by",
+          "rev",
+          "deleted_at",
+          "target",
+          "by",
+          "status",
+          "reached_at"
+        ],
+        "additionalProperties": false
+      },
+      "LifterGoalSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/LifterGoalID"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GoalTarget"
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "reached",
+              "removed"
+            ]
+          },
+          "reached_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "by",
+          "status",
+          "reached_at"
+        ],
+        "additionalProperties": false
+      },
+      "LifterGoalList": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifterGoal"
+            }
+          }
+        },
+        "required": [
+          "goals"
         ],
         "additionalProperties": false
       }
