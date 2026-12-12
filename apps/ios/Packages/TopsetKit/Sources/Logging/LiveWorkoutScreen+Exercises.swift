@@ -13,6 +13,7 @@ extension LiveWorkoutScreen {
             isFirst: index == 0,
             isLast: index == count - 1,
             canSkip: entry.loggedCount > 0 && !entry.isDone,
+            canSwap: entry.loggedCount == 0 || !entry.isDone,
             actions: menuActions(item)
         )
         if item.id == open {

@@ -21,12 +21,15 @@ struct ExerciseMenu: View {
     let isLast: Bool
     /// Some sets logged and some left: Skip keeps the logged ones.
     let canSkip: Bool
+    /// Working sets left to move, or nothing logged yet.
+    let canSwap: Bool
     let actions: Actions
 
     var body: some View {
         Section {
             Button("History", systemImage: "clock.arrow.circlepath", action: actions.history)
             Button("Swap exercise", systemImage: "arrow.left.arrow.right", action: actions.swap)
+                .disabled(!canSwap)
             Button(hasNote ? "Edit note" : "Add note", systemImage: "note.text", action: actions.note)
         }
         Section {

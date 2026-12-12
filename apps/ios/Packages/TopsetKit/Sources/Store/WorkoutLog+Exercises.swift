@@ -21,7 +21,8 @@ extension WorkoutLog {
     /// Swaps an exercise for another lift, today only. Sets already logged
     /// stay under the old lift, so the record shows what was really done;
     /// the sets left move to the new one, pre-filled from its own history.
-    /// Returns the new exercise.
+    /// Returns the new exercise, or nil when there is nothing left to move:
+    /// a finished lift is done, and Add exercise is the way to do another.
     @discardableResult
     public func swap(_ exercise: WorkoutExercise, for replacement: CatalogExercise, athlete: Athlete?)
         -> WorkoutExercise?
@@ -29,8 +30,9 @@ extension WorkoutLog {
         guard let workout = exercise.workout, replacement.id != exercise.exerciseID else { return nil }
         let left = exercise.orderedSets.filter { !$0.isLogged && $0.type != .warmup }.count
         let keeps = exercise.sets.contains(where: \.isLogged)
+        guard left > 0 || !keeps else { return nil }
         let added = add(replacement, to: workout, for: athlete)
-        trim(added, to: max(left, 1))
+        trim(added, to: keeps ? left : max(left, 1))
         var order = workout.orderedExercises.filter { $0.id != added.id }
         let index = (order.firstIndex { $0.id == exercise.id } ?? order.count - 1) + 1
         order.insert(added, at: min(index, order.count))

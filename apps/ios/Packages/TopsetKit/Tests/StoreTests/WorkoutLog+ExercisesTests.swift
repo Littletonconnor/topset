@@ -61,6 +61,19 @@ struct WorkoutLogExercisesTests {
         #expect(added.orderedSets.count == 2)
     }
 
+    @Test("swap of a finished lift does nothing, so no empty set appears")
+    func swapFinished() throws {
+        let workout = log.start()
+        let first = log.add(bench, to: workout, for: nil)
+        for set in first.orderedSets {
+            log.update(set, loadLb: 185, reps: 8)
+            log.log(set, via: .row, restSeconds: 0)
+        }
+        #expect(log.swap(first, for: incline, athlete: nil) == nil)
+        #expect(workout.orderedExercises.map(\.id) == [first.id])
+        #expect(WorkoutLog.setsLeft(in: workout) == 0)
+    }
+
     @Test("swap to the same lift does nothing")
     func swapSame() {
         let workout = log.start()
