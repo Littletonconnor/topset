@@ -24,8 +24,13 @@ describe("checkPlacement", () => {
         "apps/ios/Topset/TopsetApp.swift",
         "scripts/openapi/Package.swift",
         "rfc/0001-agent-first-repo.md",
+        ".railway/railway.ts",
       ]),
     ).toEqual([]);
+  });
+
+  test("accepts only the tool file in .railway/", () => {
+    expect(messages([".railway/staging.ts"])).toHaveLength(1);
   });
 
   test("rejects new top-level files and folders", () => {

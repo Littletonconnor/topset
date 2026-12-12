@@ -7,7 +7,7 @@ import type { ConsentApi } from "../services/consent.ts";
 
 /** Where AI apps sign in, when Supabase Auth runs sign-in. Absent in dev mode. */
 export interface OAuthOptions {
-  /** https://mcp.topset.app: this API's own address. The MCP resource is its /v1. */
+  /** https://mcp.gettopset.app: this API's own address. The MCP resource is its /v1. */
   readonly publicUrl: string;
   /** https://<ref>.supabase.co/auth/v1 */
   readonly issuer: string;

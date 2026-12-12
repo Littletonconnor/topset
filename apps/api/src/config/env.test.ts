@@ -5,7 +5,7 @@ const DATABASE_URL = "postgres://topset:topset@localhost:5432/topset";
 const SUPABASE = {
   SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
-  PUBLIC_URL: "https://mcp.topset.app",
+  PUBLIC_URL: "https://mcp.gettopset.app",
 };
 
 describe("parseEnv", () => {

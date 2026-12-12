@@ -576,8 +576,8 @@ export default defineConfig({
       rules: { "no-restricted-globals": "off" },
     },
     {
-      // Drizzle Kit and Oxlint load these files by their default export.
-      files: ["apps/api/drizzle.config.ts", "scripts/src/lint/plugin.ts"],
+      // Drizzle Kit, Oxlint and the Railway CLI load these files by their default export.
+      files: ["apps/api/drizzle.config.ts", "scripts/src/lint/plugin.ts", ".railway/railway.ts"],
       rules: { "import/no-default-export": "off" },
     },
     {

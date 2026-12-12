@@ -428,7 +428,7 @@ package enum Servers {
         /// Production
         package static func url() throws -> Foundation.URL {
             try Foundation.URL(
-                validatingOpenAPIServerURL: "https://mcp.topset.app",
+                validatingOpenAPIServerURL: "https://mcp.gettopset.app",
                 variables: []
             )
         }
@@ -437,7 +437,7 @@ package enum Servers {
     @available(*, deprecated, renamed: "Servers.Server1.url")
     package static func server1() throws -> Foundation.URL {
         try Foundation.URL(
-            validatingOpenAPIServerURL: "https://mcp.topset.app",
+            validatingOpenAPIServerURL: "https://mcp.gettopset.app",
             variables: []
         )
     }

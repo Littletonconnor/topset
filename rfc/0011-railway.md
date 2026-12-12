@@ -24,7 +24,7 @@ A new version that crashes on start, or cannot reach the database, replaces a wo
 
 ## Goals
 
-1. **Always on, one address.** The API answers on its Railway address, and later `mcp.topset.app`, with no cold start. Checked by the production probe's latency.
+1. **Always on, one address.** The API answers on its Railway address, and later `mcp.gettopset.app`, with no cold start. Checked by the production probe's latency.
 2. **Every merge to `main` deploys, and nothing else does.** A deploy starts only from `main` after CI passes. Checked in the service's deploy history.
 3. **A broken build never takes traffic.** The health route checks the process and the database; a deploy that fails it is not promoted. Checked by the deploy history and by a deliberate failing deploy during setup.
 4. **Settings are code.** Build and start commands, the health route, the region and the list of variable names live in `.railway/railway.ts`. Checked by `railway config plan`, which shows no drift.
@@ -50,7 +50,7 @@ The API serves `GET /healthz`, which returns 200 only when the process is up and
 
 The service is described in `.railway/railway.ts`, Railway's infrastructure file, which is generally available for TypeScript [[4]](#sources). It names the service, its build and start commands, the health route, the region and the environment variable names. `railway config plan` shows the difference between the file and the live project, and `railway config apply` makes them match, refusing a plan that is out of date [[9]](#sources); Railway's GitHub action runs `plan` on pull requests that touch `.railway/` and `apply` when they merge [[4]](#sources). The file does not trigger deploys; the GitHub connection in part 2 does [[4]](#sources).
 
-This adds a top-level folder, `.railway/`, and the `railway` package as a development dependency of the API, both decided here.
+This adds a top-level folder, `.railway/`, and the `railway` package as a development dependency of the repository root, where the file resolves its imports, both decided here.
 
 ### 4. Secrets in Railway, names in the repository
 

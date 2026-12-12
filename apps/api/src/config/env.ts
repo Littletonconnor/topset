@@ -18,7 +18,7 @@ export const Env = z
     SUPABASE_URL: z.url().optional(),
     /** The project's publishable key. Public: the consent page sends it to Supabase Auth. */
     SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_").optional(),
-    /** Where this API is reached, https://mcp.topset.app. Names the MCP resource AI apps sign in for. */
+    /** Where this API is reached, https://mcp.gettopset.app. Names the MCP resource AI apps sign in for. */
     PUBLIC_URL: z.url().optional(),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),

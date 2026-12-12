@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint -c ../oxlint.config.ts --deny-warnings .",
+    "lint": "oxlint -c ../oxlint.config.ts --deny-warnings . && cd .. && oxlint -c oxlint.config.ts --deny-warnings .railway",
     "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test"
   },

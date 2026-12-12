@@ -1,5 +1,5 @@
 // The HTTP app: request logs, the health check, and everything under /v1
-// behind sign-in. The MCP endpoint is /v1 itself (mcp.topset.app/v1). With
+// behind sign-in. The MCP endpoint is /v1 itself (mcp.gettopset.app/v1). With
 // Supabase sign-in, also the OAuth metadata and consent page AI apps use.
 import { Hono } from "hono";
 import { databaseIsUp } from "../services/health.ts";

@@ -48,7 +48,7 @@ The version is Hono 4. Hono 5 was published on 8 December 2026, and the MCP SDK 
 
 ### 2. The official MCP SDK, stateless
 
-The MCP endpoint is `/v1`, the path of the decided address `mcp.topset.app/v1`. It is served by `@modelcontextprotocol/sdk`, the official TypeScript SDK [[3]](#sources), through its web-standard Streamable HTTP transport, which takes a `Request` and returns a `Response` and so plugs into a Hono route with no adapter.
+The MCP endpoint is `/v1`, the path of the decided address `mcp.gettopset.app/v1`. It is served by `@modelcontextprotocol/sdk`, the official TypeScript SDK [[3]](#sources), through its web-standard Streamable HTTP transport, which takes a `Request` and returns a `Response` and so plugs into a Hono route with no adapter.
 
 The server runs stateless: each request builds a server, registers the tools, answers, and closes. The SDK documents stateless mode for API-style servers that keep no session [[3]](#sources). Nothing an MCP client needs between calls lives in the process; it lives in Postgres, keyed by user, so a deploy or a restart never drops a client's state and a second instance can be added without sticky sessions. Tools are registered from the tool list in `@topset/schema`, so the shapes an AI sees are the ones the server parses.
 
