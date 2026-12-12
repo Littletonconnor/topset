@@ -26,8 +26,12 @@ on:
   push:
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
 
+# Any other label gets a group of its own, so adding it never replaces a
+# TestFlight request waiting behind an upload of the same commit.
 concurrency:
-  group: testflight-${{ github.event.pull_request.head.sha || github.sha }}
+  group: >-
+    testflight-${{ github.event.pull_request.head.sha || github.sha }}-${{
+    github.event.label.name != 'testflight' && github.event_name == 'pull_request' && github.run_id || 'upload' }}
   cancel-in-progress: false
 
 permissions:
