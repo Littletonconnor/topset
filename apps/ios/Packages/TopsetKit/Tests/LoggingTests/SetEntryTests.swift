@@ -64,4 +64,19 @@ struct SetEntryTests {
         entry.press(.digit(1))
         #expect(entry.weight == "1")
     }
+
+    @Test("a timed set takes seconds up to an hour")
+    func timed() {
+        var entry = SetEntry(loadLb: nil, reps: nil, field: .reps, timed: true)
+        for key: SetEntry.Key in [.digit(1), .digit(2), .digit(0)] { entry.press(key) }
+        #expect(entry.repCount == 120)
+    }
+
+    @Test("a set is ready to log with reps above zero and a weight when it needs one")
+    func complete() {
+        #expect(!SetEntry(loadLb: nil, reps: 5).isComplete(needsWeight: true))
+        #expect(SetEntry(loadLb: nil, reps: 5).isComplete(needsWeight: false))
+        #expect(!SetEntry(loadLb: 135, reps: 0).isComplete(needsWeight: true))
+        #expect(SetEntry(loadLb: 135, reps: 5).isComplete(needsWeight: true))
+    }
 }

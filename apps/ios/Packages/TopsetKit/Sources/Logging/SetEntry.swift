@@ -23,12 +23,20 @@ struct SetEntry: Equatable {
     private(set) var replaces = true
 
     static let maxWeight = 2000.0
-    static let maxReps = 100
+    /// The most the second field takes: 100 reps, or an hour for a timed set.
+    let maxReps: Int
 
-    init(loadLb: Double?, reps: Int?, field: Field = .weight) {
+    init(loadLb: Double?, reps: Int?, field: Field = .weight, timed: Bool = false) {
         weight = loadLb.map(poundsText) ?? ""
         self.reps = reps.map(String.init) ?? ""
         self.field = field
+        maxReps = timed ? 3600 : 100
+    }
+
+    /// True when the set can be logged: reps above zero, and a weight when
+    /// the exercise takes one.
+    func isComplete(needsWeight: Bool) -> Bool {
+        (repCount ?? 0) > 0 && (!needsWeight || loadLb != nil)
     }
 
     var loadLb: Double? { Double(weight) }
@@ -63,7 +71,7 @@ struct SetEntry: Equatable {
     }
 
     /// The new text when it is still a number this field can hold: weight to
-    /// 2000 lb with one decimal place, reps to 100.
+    /// 2000 lb with one decimal place, reps to 100 and seconds to 3600.
     private func accept(_ text: String) -> String? {
         let trimmed = text.hasPrefix("0") && !text.hasPrefix("0.") && text.count > 1 ? String(text.dropFirst()) : text
         switch field {
@@ -73,7 +81,7 @@ struct SetEntry: Equatable {
             }
             return (Double(trimmed) ?? 0) <= Self.maxWeight ? trimmed : nil
         case .reps:
-            return (Int(trimmed) ?? 0) <= Self.maxReps ? trimmed : nil
+            return (Int(trimmed) ?? 0) <= maxReps ? trimmed : nil
         }
     }
 }

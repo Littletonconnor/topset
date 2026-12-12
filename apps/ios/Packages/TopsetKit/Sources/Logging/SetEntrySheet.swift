@@ -37,7 +37,8 @@ struct SetEntrySheet: View {
         timed = context.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
         _entry = State(
             initialValue: SetEntry(
-                loadLb: context.set.loadLb, reps: context.set.reps, field: loadsWeight ? field : .reps))
+                loadLb: context.set.loadLb, reps: context.set.reps, field: loadsWeight ? field : .reps,
+                timed: timed))
         _rpe = State(initialValue: context.set.rpe)
     }
 
@@ -49,7 +50,7 @@ struct SetEntrySheet: View {
             if context.asksRPE { rpeRow }
             NumberPad(allowsPoint: entry.field == .weight) { entry.press($0) }
             PrimaryButton(commitTitle, systemImage: "checkmark", detail: nil, action: commit)
-                .disabled(entry.repCount == nil)
+                .disabled(!entry.isComplete(needsWeight: loadsWeight))
         }
         .padding(.horizontal, Space.s4)
         .padding(.top, Space.s5)
