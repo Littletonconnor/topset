@@ -1,0 +1,101 @@
+import Foundation
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+/// Supabase Auth's REST endpoints the phone uses: a 6-digit email code, Sign
+/// in with Apple, and refreshing a session. Every call gives up within 15
+/// seconds, because a sign-in screen waits on it.
+public struct AuthAPI: Sendable {
+    /// Supabase Auth's address, such as https://<ref>.supabase.co/auth/v1.
+    public let issuer: URL
+    private let publishableKey: String
+    private let transport: any HTTPTransport
+    private let now: @Sendable () -> Date
+
+    /// - Parameters:
+    ///   - issuer: Supabase Auth's address, ending in /auth/v1.
+    ///   - publishableKey: the project's public key, "sb_publishable_…".
+    public init(
+        issuer: URL,
+        publishableKey: String,
+        transport: any HTTPTransport = URLSessionTransport(waitsForConnectivity: false, timeout: 15),
+        now: @escaping @Sendable () -> Date = { .now }
+    ) {
+        self.issuer = issuer
+        self.publishableKey = publishableKey
+        self.transport = transport
+        self.now = now
+    }
+
+    /// Emails a 6-digit code, making the account on first use.
+    public func sendCode(to email: String) async throws(AuthError) {
+        _ = try await post("otp", body: ["email": email, "create_user": true] as JSONBody)
+    }
+
+    /// Exchanges the emailed code for a session.
+    public func verify(code: String, email: String) async throws(AuthError) -> AuthSession {
+        try await session(from: post("verify", body: ["type": "email", "email": email, "token": code] as JSONBody))
+    }
+
+    /// Exchanges Sign in with Apple's identity token for a session. `nonce`
+    /// is the raw nonce whose SHA-256 the Apple request carried.
+    public func signInWithApple(identityToken: String, nonce: String?) async throws(AuthError) -> AuthSession {
+        var body: JSONBody = ["provider": "apple", "id_token": identityToken]
+        if let nonce { body["nonce"] = nonce }
+        return try await session(from: post("token", query: "id_token", body: body))
+    }
+
+    /// Swaps a refresh token for a new session. Each refresh token works once.
+    public func refresh(_ refreshToken: String) async throws(AuthError) -> AuthSession {
+        try await session(
+            from: post("token", query: "refresh_token", body: ["refresh_token": refreshToken] as JSONBody))
+    }
+
+    private func session(from data: Data) throws(AuthError) -> AuthSession {
+        do {
+            return try JSONDecoder().decode(TokenAnswer.self, from: data).session(receivedAt: now())
+        } catch {
+            throw .failed
+        }
+    }
+
+    private func post(_ path: String, query grantType: String? = nil, body: JSONBody) async throws(AuthError) -> Data {
+        var url = issuer.appending(path: path)
+        if let grantType { url = url.appending(queryItems: [URLQueryItem(name: "grant_type", value: grantType)]) }
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.setValue(publishableKey, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        do {
+            request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
+        } catch {
+            throw .failed
+        }
+        let data: Data
+        let response: HTTPURLResponse
+        do {
+            (data, response) = try await transport.send(request)
+        } catch {
+            throw .offline
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            let code = (try? JSONDecoder().decode(AuthErrorBody.self, from: data))?.errorCode
+            throw AuthError(status: response.statusCode, code: code)
+        }
+        return data
+    }
+}
+
+typealias JSONBody = [String: any Sendable]
+
+/// Supabase Auth's error shape: `{ "code": 403, "error_code": "otp_expired", "msg": "…" }`.
+private struct AuthErrorBody: Decodable {
+    let errorCode: String?
+
+    enum CodingKeys: String, CodingKey {
+        case errorCode = "error_code"
+    }
+}

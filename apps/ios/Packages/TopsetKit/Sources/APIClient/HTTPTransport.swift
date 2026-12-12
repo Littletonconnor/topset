@@ -9,17 +9,21 @@ public protocol HTTPTransport: Sendable {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
 }
 
-/// The real network, through a URLSession that waits for connectivity rather
-/// than failing at once in a basement gym.
+/// The real network. Sync waits for connectivity rather than failing at once
+/// in a basement gym; sign-in, which a screen waits on, gives up sooner.
 public struct URLSessionTransport: HTTPTransport {
     private let session: URLSession
 
-    public init() {
+    /// - Parameters:
+    ///   - waitsForConnectivity: hold requests until there is a network.
+    ///   - timeout: seconds before a request gives up, waiting included.
+    public init(waitsForConnectivity: Bool = true, timeout: TimeInterval = 60) {
         let configuration = URLSessionConfiguration.default
         #if !canImport(FoundationNetworking)
-            configuration.waitsForConnectivity = true
+            configuration.waitsForConnectivity = waitsForConnectivity
         #endif
-        configuration.timeoutIntervalForResource = 60
+        configuration.timeoutIntervalForRequest = min(timeout, configuration.timeoutIntervalForRequest)
+        configuration.timeoutIntervalForResource = timeout
         session = URLSession(configuration: configuration)
     }
 

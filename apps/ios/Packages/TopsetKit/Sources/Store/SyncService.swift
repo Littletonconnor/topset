@@ -5,18 +5,23 @@ import Observation
 import SwiftData
 import os
 
-/// Where the app syncs to and as whom. Until Topset accounts exist (the
-/// Supabase auth spike, RFC 0010) there is none, and the outbox simply keeps
-/// every change on the phone, ready to send.
-public struct SyncConfiguration: Sendable, Equatable {
+/// Where the app syncs to and as whom. Until the lifter signs in there is
+/// none, and the outbox simply keeps every change on the phone, ready to send.
+public struct SyncConfiguration: Sendable {
     public var baseURL: URL
-    public var token: String
+    /// Hands out a fresh access token for each pass.
+    public var account: AccountSession
     public var athleteID: AthleteID
 
-    public init(baseURL: URL, token: String, athleteID: AthleteID) {
+    public init(baseURL: URL, account: AccountSession, athleteID: AthleteID) {
         self.baseURL = baseURL
-        self.token = token
+        self.account = account
         self.athleteID = athleteID
+    }
+
+    /// The API, signed in with a token good for at least another minute.
+    func api() async throws(AuthError) -> TopsetAPI {
+        TopsetAPI(baseURL: baseURL, token: try await account.accessToken())
     }
 }
 
@@ -57,7 +62,13 @@ public final class SyncService {
         pass = Task { [engine] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
-            let api = TopsetAPI(baseURL: configuration.baseURL, token: configuration.token)
+            let api: TopsetAPI
+            do throws(AuthError) {
+                api = try await configuration.api()
+            } catch {
+                self.record(error)
+                return
+            }
             let outcome = await engine.drain(using: api, athleteID: configuration.athleteID)
             self.record(outcome)
         }
@@ -70,10 +81,9 @@ public final class SyncService {
     public func watchConnections(every interval: Duration = .seconds(3)) async {
         while !Task.isCancelled {
             if let configuration {
-                let api = TopsetAPI(baseURL: configuration.baseURL, token: configuration.token)
                 do {
-                    try await engine.pullConnections(using: api)
-                } catch APIError.unauthorized {
+                    try await engine.pullConnections(using: try await configuration.api())
+                } catch AuthError.signedOut, APIError.unauthorized {
                     status = .needsSignIn
                     return
                 } catch {
@@ -81,6 +91,15 @@ public final class SyncService {
                 }
             }
             try? await Task.sleep(for: interval)
+        }
+    }
+
+    /// A token couldn't be had: sign in again, or try again in a minute.
+    private func record(_ error: AuthError) {
+        if error == .signedOut {
+            status = .needsSignIn
+        } else {
+            schedule(after: .seconds(60))
         }
     }
 

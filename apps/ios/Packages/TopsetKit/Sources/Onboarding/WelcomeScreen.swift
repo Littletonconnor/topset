@@ -15,6 +15,8 @@ struct WelcomeScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var signingIn = false
     @State private var problem: SignInError?
+    /// Made fresh for each Apple request; its raw value goes to sign-in.
+    @State private var nonce = AppleNonce()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -95,6 +97,8 @@ struct WelcomeScreen: View {
 
     private func request(_ request: ASAuthorizationAppleIDRequest) {
         request.requestedScopes = [.fullName, .email]
+        nonce = AppleNonce()
+        request.nonce = nonce.hashed
     }
 
     private func complete(_ result: Result<ASAuthorization, any Error>) {
@@ -115,7 +119,7 @@ struct WelcomeScreen: View {
         signingIn = true
         defer { signingIn = false }
         do {
-            try await signIn.signInWithApple(identityToken: credential.identityToken)
+            try await signIn.signInWithApple(identityToken: credential.identityToken, nonce: nonce.raw)
             onSignedIn(
                 SignInIdentity(
                     name: SignInIdentity.name(from: credential.fullName),

@@ -16,6 +16,7 @@ public struct AppScene: Scene {
     @State private var sync: SyncService
     @State private var health: HealthService
     @State private var notifications: NotificationRouter
+    private let signIn: any SignInService
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
@@ -27,9 +28,11 @@ public struct AppScene: Scene {
             fatalError("Could not open the Topset database: \(error)")
         }
         version = bundle.versionDescription
-        // Accounts arrive with the auth work; until then sync has no
-        // configuration and the outbox keeps every change for later.
-        _sync = State(initialValue: SyncService(container: container))
+        // Sync has no configuration until the lifter signs in; until then the
+        // outbox keeps every change for later.
+        let sync = SyncService(container: container)
+        _sync = State(initialValue: sync)
+        signIn = Self.makeSignIn(sync: sync)
         _health = State(initialValue: HealthService(container: container))
         // The notification center holds its delegate weakly; this scene keeps it alive.
         let router = NotificationRouter()
@@ -47,6 +50,15 @@ public struct AppScene: Scene {
         Self.registerCustomExercises(in: container)
     }
 
+    /// Supabase Auth, picking up the session kept from the last launch. Only
+    /// if the production addresses were unreadable does the stand-in run.
+    private static func makeSignIn(sync: SyncService) -> any SignInService {
+        guard let backend = Backend.production else { return OnDeviceSignIn() }
+        let signIn = SupabaseSignIn(backend: backend, sync: sync)
+        Task { await signIn.restore() }
+        return signIn
+    }
+
     /// Makes the lifter's own exercises findable and drawn everywhere.
     private static func registerCustomExercises(in container: ModelContainer) {
         ExerciseBook(context: container.mainContext).registerAll()
@@ -57,7 +69,7 @@ public struct AppScene: Scene {
 
     public var body: some Scene {
         WindowGroup {
-            RootView(version: version, sync: sync, health: health)
+            RootView(version: version, sync: sync, health: health, signIn: signIn)
                 // Screens that wait on the server, such as Connect your AI, ask sync to look sooner.
                 .environment(sync)
                 .environment(notifications)

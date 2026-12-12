@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import SwiftData
 import Training
@@ -21,17 +22,6 @@ public struct Profile {
         return try? context.fetch(descriptor).first
     }
 
-    /// How the lifter signed in: the email they typed, or their Apple account.
-    public struct Account: Hashable, Sendable {
-        public var email: String?
-        public var appleUserID: String?
-
-        public init(email: String?, appleUserID: String?) {
-            self.email = email
-            self.appleUserID = appleUserID
-        }
-    }
-
     /// Makes the lifter's record from sign-in and the two required answers.
     @discardableResult
     public func create(name: String, account: Account, goal: Goal, experience: Experience) -> Athlete {
@@ -43,6 +33,7 @@ public struct Profile {
             return existing
         }
         let athlete = Athlete(
+            id: account.athleteID ?? AthleteID(),
             displayName: String(name.trimmingCharacters(in: .whitespaces).prefix(40)),
             email: account.email,
             appleUserID: account.appleUserID,
