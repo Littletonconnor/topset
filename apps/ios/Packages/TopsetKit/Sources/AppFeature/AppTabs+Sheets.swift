@@ -43,6 +43,14 @@ extension AppTabs {
         }
     }
 
+    /// An export the share extension saved while Topset was closed opens the
+    /// import as soon as Topset is in front, once.
+    func openSharedImport() {
+        guard let url = SharedImport.take() else { return }
+        Diagnostics.note("shared export opened", area: "import")
+        sheet = .importFile(url)
+    }
+
     private func closable(_ screen: some View) -> some View {
         NavigationStack {
             screen.toolbar {

@@ -29,12 +29,16 @@ add it only when Connor asks for a build.
 
 ## Layout
 
-- `Topset.xcodeproj`: the app and the widget extension. Their `Topset/` and
-  `TopsetWidgets/` folders are synchronized groups, so adding a file there
-  never edits `project.pbxproj`.
+- `Topset.xcodeproj`: the app, the widget extension and the share
+  extension. Their `Topset/`, `TopsetWidgets/` and `TopsetShare/` folders are
+  synchronized groups, so adding a file there never edits `project.pbxproj`.
 - `Topset/`: `@main`, assets and entitlements. Nothing else goes here.
 - `TopsetWidgets/`: the extension's `@main` widget bundle, Info.plist and
   entitlements. Widget code lives in the `Widgets` target.
+- `TopsetShare/`: the share extension's view controller, Info.plist and
+  entitlements. It saves a shared export to the App Group through
+  `SharedImport` in `Activities`; the app opens the import on its next
+  foreground.
 - `Packages/TopsetKit/`: all app code, one target per layer and feature.
 
 Targets, bottom up. Imports only point down.
@@ -55,8 +59,9 @@ Targets, bottom up. Imports only point down.
   feature's screen, a feature calls its route closure (see `HomeRoute`) and
   `AppFeature` decides what opens.
 - `Activities`: the Live Activity's state and buttons, the widgets' JSON
-  snapshot in the App Group, and `topset://` deep links. Shared by the app and
-  the widget extension, which never opens the database.
+  snapshot in the App Group, exports waiting from the share extension, and
+  `topset://` deep links. Shared by the app and both extensions, which never
+  open the database.
 - `Health`: the only target that imports HealthKit. Only `AppFeature`
   imports it.
 - `Widgets`: the widgets and the Live Activity's views. Only the widget

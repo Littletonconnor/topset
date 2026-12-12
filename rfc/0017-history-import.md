@@ -34,7 +34,7 @@ Workouts are skipped today when one already starts in the same minute. MacroFact
 
 ## Goals
 
-1. Topset appears in the share sheet for CSV files, and sharing an export opens the import review with no further taps. Checked by a UI test that opens a CSV URL.
+1. Topset appears in the share sheet for CSV files and CSV text, and sharing an export opens the import review with no further taps once Topset is open. Checked by a UI test that opens a CSV URL.
 2. Exports from MacroFactor, Strong, Hevy, Fitbod and Topset itself are detected with no question about the source. Checked by fixture files per source in `HistoryFileTests`.
 3. The unit question appears only when the file does not name its unit and the loads do not settle it. Checked by fixtures in pounds and kilograms with no unit column.
 4. Exercise names known to each source's catalog match without review; the review step lists only possible matches. Checked by a fixture list of each source's 50 most common names, all matched, and a test that no name is matched below the review threshold.
@@ -51,6 +51,10 @@ The parts are ordered by how much of the lifter's effort each removes.
 ### 1. Open from the share sheet
 
 The app declares that it opens comma-separated text (`public.comma-separated-values-text`) and plain text [[6]](#sources). A file shared to Topset arrives through SwiftUI's `onOpenURL`, the hook that receives URLs handed to the app (the counterpart of a web app's route handler). The root view presents the import review as a sheet from wherever the lifter is; during setup, the Import step consumes it in place. The Files picker stays for files already saved.
+
+Declaring document types only covers apps that share a file. An app that hands the share sheet its export as text or raw data, rather than as a file, gets no "Open in" entry for any app, and iOS lists document-type apps after the share-sheet row's recent apps, where the lifter has to scroll to find them [[13]](#sources). So Topset also ships a share extension: a small separate program, bundled inside the app, that iOS runs inside the sharing app's share sheet (the counterpart of a browser extension's content script, which runs in another page). Its activation rule, a predicate in its Info.plist, lists it only for items that are comma-separated, tab-separated or plain text [[14]](#sources), so it does not appear when the lifter shares a photo or a link.
+
+The extension cannot open the database or the app. It writes the shared bytes to a folder in the App Group, the container that the app and its extensions share by entitlement [[15]](#sources), and shows one line: "Saved for Topset. Open Topset to review the import." When the app next comes to the foreground, it moves the newest waiting file out of that folder and opens the same import review as a file shared through `onOpenURL`. Text that has no header row with at least two columns is refused in the extension itself, so a shared note never reaches the review.
 
 The Import screen lists the export path for each app in that app's words, so the lifter does not need to search: MacroFactor, More › Data Export › Granular Export › Export Workout Log [[1]](#sources); Strong, Settings › Export Strong Data [[2]](#sources); Hevy, Settings › Export & Import Data › Export Workouts [[3]](#sources); Fitbod, Settings › Export Workout Data [[11]](#sources).
 
@@ -119,6 +123,10 @@ The import is written by a background model actor, a SwiftData context that runs
 10. macro-hevy 2026, MacroFactor-to-Hevy importer, repository notes on the MacroFactor workout log export (github.com/rafaelmmedeiros/macro-hevy). Engineering report: columns, encoding, base weight, set types, no start time.
 11. Fitbod-to-Hevy migration script 2021 (gist.github.com/Mikulas/155b1fa36b3aab10cd0857f281ae85ca). Engineering report: Fitbod CSV column order and formats.
 12. [Apple, HKWorkout](https://developer.apple.com/documentation/healthkit/hkworkout). Official docs, iOS 26: activity type, dates, duration, energy, distance, events; no set data.
+
+13. [Apple, App Extension Programming Guide: Share](https://developer.apple.com/library/prerelease/content/documentation/General/Conceptual/ExtensibilityPG/ExtensionScenarios.html), and the developer forum report "File Sharing: 'Open in App' option is not available along with Share extension" (developer.apple.com/forums/thread/735383). Official docs (archived) and an engineering report: share extensions receive items of any form; "Open in" and "Copy to" need a file.
+14. [Apple, NSExtensionAttributes](https://developer.apple.com/documentation/bundleresources/information-property-list/nsextension/nsextensionattributes) and [App Extension Keys](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/AppExtensionKeys.html). Official docs: `NSExtensionActivationRule` as a predicate over the shared items' type identifiers.
+15. [Apple, Configuring app groups](https://developer.apple.com/documentation/xcode/configuring-app-groups). Official docs, Xcode 26: a container shared by an app and its extensions.
 
 Sources 10 and 11 are read from code and notes, not from the apps' own documentation; neither MacroFactor nor Fitbod publishes its column layout. The MacroFactor claim that two-dumbbell exercises export the total of both dumbbells comes from source 10 alone.
 

@@ -72,7 +72,9 @@ struct AppTabs: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
-            case .active: Task { await refreshHealth() }
+            case .active:
+                openSharedImport()
+                Task { await refreshHealth() }
             case .background:
                 writeWidgets()
                 WeeklySummary.schedule(in: context)
