@@ -5,7 +5,8 @@ import Testing
 
 @testable import Store
 
-@Suite("Diagnostics")
+// Serialized: two tests install the one process-wide sink.
+@Suite("Diagnostics", .serialized)
 struct DiagnosticsTests {
     @Test("no network, cancellation and an expired sign-in are normal use, not issues")
     func expected() {
@@ -69,6 +70,23 @@ struct DiagnosticsTests {
         let note = Diagnostics.Note(
             area: "diagnostics-test", message: "test finished", attributes: ["sent": .int(3), "late": .bool(false)])
         #expect(received.notes.withLock { $0.contains(note) })
+    }
+
+    @Test("a note costs well under a millisecond, so the 50 ms log-a-set path can afford one")
+    func noteCost() {
+        let received = Received()
+        Diagnostics.install(
+            Diagnostics.Sink(issue: { _ in }, note: { note in received.notes.withLock { $0.append(note) } }))
+        defer { Diagnostics.install(nil) }
+
+        let count = 1_000
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<count {
+                Diagnostics.note("set logged", area: "workout", ["via": .name("row"), "rest_seconds": 120])
+            }
+        }
+        #expect(received.notes.withLock { $0.count } == count)
+        #expect(elapsed / count < .microseconds(100), "a note took \(elapsed / count)")
     }
 }
 

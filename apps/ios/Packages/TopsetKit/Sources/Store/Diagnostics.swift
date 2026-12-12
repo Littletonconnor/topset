@@ -14,9 +14,9 @@ import Synchronization
 /// with. A note's message is a fixed past-tense phrase ("workout finished"),
 /// its area is a lowercase component ("sync"), and its values go in
 /// snake_case attributes with units in the key ("rest_seconds"), so logs can
-/// be searched and counted by any of them. Nothing in a note names or
-/// measures the lifter's training: counts, durations and code-defined names
-/// only.
+/// be searched and counted by any of them. Nothing in a note names the
+/// lifter's training or gives its figures (no loads, reps, RPE, best values
+/// or exercise names): counts, durations and code-defined names only.
 ///
 /// An issue names where it happened and what kind of error it was, never
 /// what the error said: messages can carry the lifter's data. Failures that
