@@ -16,11 +16,10 @@ public struct RootView: View {
     private let sync: SyncService
     private let health: HealthService
     private let permissions: SystemPermissions
+    private let signIn: any SignInService
 
     @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
-    /// Stands in for Supabase Auth until the app is connected to it.
-    @State private var signIn = OnDeviceSignIn()
     /// Where onboarding's last step asked to go, for the tabs to open.
     @State private var handoff: OnboardingResult?
     /// Set while the account is deleted, so no screen reads a deleted row.
@@ -30,10 +29,12 @@ public struct RootView: View {
     ///   - version: shown in Settings, such as "1.0 (1)".
     ///   - sync: started by `AppScene`; screens only read its status.
     ///   - health: Apple Health, made by `AppScene`.
-    public init(version: String, sync: SyncService, health: HealthService) {
+    ///   - signIn: the account service, made by `AppScene`.
+    public init(version: String, sync: SyncService, health: HealthService, signIn: any SignInService) {
         self.version = version
         self.sync = sync
         self.health = health
+        self.signIn = signIn
         permissions = .live(health: health)
     }
 
@@ -78,6 +79,7 @@ public struct RootView: View {
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
         WidgetSnapshotStore.write(.empty)
+        signIn.signOut()
         Task {
             await Task.yield()
             Profile(context: context).deleteEverything()
@@ -100,7 +102,8 @@ extension Preferences.Appearance {
 #Preview("Dark") {
     if let container = try? TopsetStore.makeContainer(inMemory: true) {
         RootView(
-            version: "1.0 (1)", sync: SyncService(container: container), health: HealthService(container: container)
+            version: "1.0 (1)", sync: SyncService(container: container), health: HealthService(container: container),
+            signIn: OnDeviceSignIn()
         )
         .modelContainer(container)
         .preferredColorScheme(.dark)

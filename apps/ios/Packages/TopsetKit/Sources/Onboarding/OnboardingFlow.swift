@@ -31,7 +31,7 @@ public struct OnboardingFlow: View {
 
     /// - Parameters:
     ///   - resumeStep: the athlete's unfinished setup step, to reopen on it.
-    ///   - signIn: the account service. `OnDeviceSignIn` until Supabase Auth is connected.
+    ///   - signIn: the account service: `SupabaseSignIn`, or `OnDeviceSignIn` in previews.
     ///   - permissions: the system prompts the primers lead to.
     ///   - onFinished: called once, as setup ends, with where to go next.
     public init(
@@ -123,7 +123,9 @@ public struct OnboardingFlow: View {
         guard let goal = form.goal, let experience = form.experience else { return }
         let athlete = Profile(context: context).create(
             name: form.savedName,
-            account: Profile.Account(email: identity.email, appleUserID: identity.appleUserID),
+            account: Profile.Account(
+                email: identity.email, appleUserID: identity.appleUserID, athleteID: signIn.athleteID
+            ),
             goal: goal,
             experience: experience
         )

@@ -13,8 +13,10 @@ extension Athlete {
         case email
     }
 
-    /// A new lifter under "ath_" and a ULID, made on the phone, at the first setup step.
+    /// A new lifter at the first setup step, under the server's id for their
+    /// account, or a new "ath_" ULID made on the phone when there is none.
     public convenience init(
+        id: AthleteID = AthleteID(),
         displayName: String,
         email: String?,
         appleUserID: String?,
@@ -22,7 +24,7 @@ extension Athlete {
         goal: Goal,
         experience: Experience
     ) {
-        self.init(id: AthleteID().rawValue)
+        self.init(id: id.rawValue)
         self.displayName = displayName
         self.email = email
         self.appleUserID = appleUserID

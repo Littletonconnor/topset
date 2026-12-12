@@ -99,9 +99,10 @@ Prove sign-in works from real AI clients before building every tool.
 - [x] 🤖 Protected Resource Metadata, Topset's own consent page, and scopes
       stored per connection.
 - [x] 🤖 The MCP server accepts only tokens issued to MCP clients.
-- [ ] 🤖 Once the API has its address: set it as Supabase's Site URL, add
-      `<address>/oauth/consent**` to its Redirect URLs, and set
-      `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUBLIC_URL` in Railway.
+- [x] 🤖 Set the API's address as Supabase's Site URL and add
+      `<address>/oauth/consent**` to its Redirect URLs.
+- [ ] 🙋 Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `PUBLIC_URL` in
+      Railway and deploy.
 - [ ] 🙋 Set up an email sender for Supabase (Resend's free plan is enough),
       so sign-in emails carry a 6-digit code. Until then Supabase sends only
       a link, two an hour.
@@ -180,8 +181,8 @@ case (`pnpm new:tool` does it).
 ### Sign in and first run
 
 - [x] 🤖 Sign in with Apple.
-- [x] 🤖 Email sign-in as the fallback (kept on the phone until accounts).
-- [ ] 🤖 The app signs in with Supabase Auth (Apple and email code), keeps the
+- [x] 🤖 Email sign-in as the fallback.
+- [x] 🤖 The app signs in with Supabase Auth (Apple and email code), keeps the
       session in the Keychain, and syncs as that account. The consent page
       asks a lifter with no profile on the server to do this first.
 - [x] 🤖 Onboarding's two required answers: goal and experience.

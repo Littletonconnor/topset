@@ -4,7 +4,7 @@ import Foundation
 /// Ids made on the phone sort by creation time and never need renaming when
 /// they reach the server (RFC 0008, part 1).
 public enum ULID {
-    private static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
+    static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
 
     /// A new ULID, such as "01JEB2W9K1C4F8T0V3M6Q7Z2HD".
     public static func make(at date: Date = .now) -> String {

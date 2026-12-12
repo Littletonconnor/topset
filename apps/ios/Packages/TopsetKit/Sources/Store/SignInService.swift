@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 
 /// What can go wrong while signing in. Screens turn each case into one line of
@@ -16,8 +17,8 @@ public enum SignInError: Error, Equatable, Sendable {
 }
 
 /// The account side of signing in: one door for new and returning lifters.
-/// Supabase Auth runs it once the app is connected. Until then
-/// `OnDeviceSignIn` stands in, so onboarding works without a server.
+/// `SupabaseSignIn` runs it in the app; `OnDeviceSignIn` stands in for
+/// previews and tests, so onboarding works without a server.
 ///
 /// This is the one place a screen waits on the network, because an account
 /// cannot be made offline. Every other screen writes locally.
@@ -30,6 +31,10 @@ public protocol SignInService: AnyObject {
     /// False while no email is really sent, so the code screen can say so.
     var sendsEmail: Bool { get }
 
+    /// The lifter's id on the server once signed in, so the record onboarding
+    /// makes carries the same id. Nil before sign-in, and for the stand-in.
+    var athleteID: AthleteID? { get }
+
     /// Emails a 6-digit code. Creates the account on first use.
     func sendCode(to email: String) async throws(SignInError)
 
@@ -37,14 +42,19 @@ public protocol SignInService: AnyObject {
     func verify(code: String, email: String) async throws(SignInError)
 
     /// Exchanges Sign in with Apple's identity token for a Topset session.
-    func signInWithApple(identityToken: Data?) async throws(SignInError)
+    /// `nonce` is the raw nonce whose hash the Apple request carried.
+    func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError)
+
+    /// Forgets the session on this phone, as deleting the account does.
+    func signOut()
 }
 
-/// The stand-in until Supabase Auth is connected: sends nothing and accepts
-/// any six digits, so the whole flow can be tried on a phone today.
+/// The stand-in for previews and tests: sends nothing and accepts any six
+/// digits, so the whole flow runs without a server.
 @MainActor
 public final class OnDeviceSignIn: SignInService {
     public let sendsEmail = false
+    public let athleteID: AthleteID? = nil
 
     public init() {}
 
@@ -54,5 +64,7 @@ public final class OnDeviceSignIn: SignInService {
         guard code.count == 6, code.allSatisfy({ $0.isASCII && $0.isNumber }) else { throw .wrongCode }
     }
 
-    public func signInWithApple(identityToken: Data?) async throws(SignInError) {}
+    public func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {}
+
+    public func signOut() {}
 }

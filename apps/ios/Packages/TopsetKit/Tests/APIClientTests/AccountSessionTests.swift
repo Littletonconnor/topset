@@ -1,0 +1,94 @@
+import Foundation
+import Synchronization
+import Testing
+
+@testable import APIClient
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+@Suite("Account session")
+struct AccountSessionTests {
+    final class MemoryVault: SessionVault {
+        let stored: Mutex<AuthSession?>
+
+        init(_ session: AuthSession? = nil) {
+            stored = Mutex(session)
+        }
+
+        func load() -> AuthSession? { stored.withLock { $0 } }
+        func save(_ session: AuthSession) { stored.withLock { $0 = session } }
+        func clear() { stored.withLock { $0 = nil } }
+    }
+
+    static let now = Date(timeIntervalSince1970: 1_796_000_000)
+
+    func session(expiringIn seconds: TimeInterval, refresh: String = "rt-0") -> AuthSession {
+        AuthSession(
+            accessToken: "at-0",
+            refreshToken: refresh,
+            expiresAt: Self.now.addingTimeInterval(seconds),
+            userID: "8d1b2f6a-3c4e-4f5a-9b7c-1d2e3f4a5b6c",
+            email: nil
+        )
+    }
+
+    func account(
+        _ transport: any HTTPTransport, vault: MemoryVault
+    ) throws -> AccountSession {
+        let api = AuthAPI(
+            issuer: try #require(AuthAPITests.issuer), publishableKey: "sb_publishable_test", transport: transport
+        )
+        return AccountSession(api: api, vault: vault, now: { Self.now })
+    }
+
+    @Test("a fresh token is used as it is")
+    func fresh() async throws {
+        let stub = AuthAPITests.Stub()
+        let account = try account(stub, vault: MemoryVault(session(expiringIn: 3000)))
+        #expect(try await account.accessToken() == "at-0")
+        #expect(stub.last == nil)
+    }
+
+    @Test("a token about to run out is refreshed and kept")
+    func refreshes() async throws {
+        let vault = MemoryVault(session(expiringIn: 30))
+        let account = try account(AuthAPITests.Stub(body: AuthAPITests.tokenAnswer), vault: vault)
+        #expect(try await account.accessToken() == "at-1")
+        #expect(vault.load()?.refreshToken == "rt-1")
+    }
+
+    @Test("an ended session signs out")
+    func ended() async throws {
+        let vault = MemoryVault(session(expiringIn: 30))
+        let stub = AuthAPITests.Stub(status: 400, body: #"{"error_code":"refresh_token_not_found"}"#)
+        let account = try account(stub, vault: vault)
+        await #expect(throws: AuthError.signedOut) { try await account.accessToken() }
+        #expect(vault.load() == nil)
+        #expect(await account.userID == nil)
+    }
+
+    @Test("no network keeps the session for later")
+    func offline() async throws {
+        let vault = MemoryVault(session(expiringIn: 30))
+        let account = try account(AuthAPITests.Offline(), vault: vault)
+        await #expect(throws: AuthError.offline) { try await account.accessToken() }
+        #expect(vault.load() != nil)
+    }
+
+    @Test("no one signed in has no token")
+    func nobody() async throws {
+        let account = try account(AuthAPITests.Stub(), vault: MemoryVault())
+        await #expect(throws: AuthError.signedOut) { try await account.accessToken() }
+    }
+
+    @Test("signing in keeps the session in the vault")
+    func signsIn() async throws {
+        let vault = MemoryVault()
+        let account = try account(AuthAPITests.Stub(), vault: vault)
+        await account.signedIn(session(expiringIn: 3000))
+        #expect(vault.load()?.accessToken == "at-0")
+        #expect(try await account.accessToken() == "at-0")
+    }
+}
