@@ -11,6 +11,7 @@ import Training
 public struct SettingsScreen: View {
     private let version: String
     private let syncStatus: SyncService.Status
+    private let syncedAt: Date?
     private let permissions: SystemPermissions
     private let onRoute: (SettingsRoute) -> Void
 
@@ -23,16 +24,31 @@ public struct SettingsScreen: View {
     /// - Parameters:
     ///   - version: the marketing version and build, such as "1.0 (1)".
     ///   - syncStatus: how sync is going, from the app's `SyncService`.
+    ///   - syncedAt: when sync last left nothing waiting.
     ///   - permissions: the iOS prompts Notifications and Apple Health lead to.
     ///   - onRoute: opens screens another feature owns.
     public init(
         version: String,
+        sync: SyncService,
+        permissions: SystemPermissions,
+        onRoute: @escaping (SettingsRoute) -> Void
+    ) {
+        self.init(
+            version: version, syncStatus: sync.status, syncedAt: sync.syncedAt, permissions: permissions,
+            onRoute: onRoute)
+    }
+
+    /// The same, with sync's state given directly, for previews.
+    public init(
+        version: String,
         syncStatus: SyncService.Status,
+        syncedAt: Date? = nil,
         permissions: SystemPermissions,
         onRoute: @escaping (SettingsRoute) -> Void
     ) {
         self.version = version
         self.syncStatus = syncStatus
+        self.syncedAt = syncedAt
         self.permissions = permissions
         self.onRoute = onRoute
     }
@@ -53,7 +69,7 @@ public struct SettingsScreen: View {
         }
         .onAppear {
             // Debug builds launched with -TopsetScreen settings-<page> open that page.
-            if path.isEmpty, let page = ScreenTour.page(in: "settings").flatMap(SettingsPage.init(rawValue:)) {
+            if path.isEmpty, let page = ScreenTour.page(in: "settings").flatMap(SettingsPage.init(tour:)) {
                 path = [page]
             }
         }
@@ -80,13 +96,7 @@ public struct SettingsScreen: View {
                 symbol: "circle.lefthalf.filled")
         }
         Section(label: "Data") {
-            row(.data, "Your data", detail: Self.text(for: syncStatus), symbol: "externaldrive")
-            Button {
-                onRoute(.changeLog)
-            } label: {
-                SettingsLabel("Change log", detail: "Every program change, with Undo", symbol: "clock.arrow.circlepath")
-            }
-            .foregroundStyle(Palette.ink)
+            row(.data, "Your data", detail: Self.text(for: syncStatus, syncedAt: syncedAt), symbol: "externaldrive")
         }
         Section {
             row(.account, "Account", detail: Self.accountSummary(athlete), symbol: "person.crop.circle")
@@ -105,13 +115,16 @@ public struct SettingsScreen: View {
         case .profile: ProfileScreen(athlete: athlete)
         case .units: UnitsScreen(athlete: athlete)
         case .training: TrainingScreen(preferences: preferences(of: athlete))
-        case .connections: ConnectionsScreen { onRoute(.connectAI) }
+        case .connections:
+            ConnectionsScreen { onRoute(.connect($0)) }
+        case .connection(let id):
+            ConnectionLookup(id: id) { onRoute(.changeLog) }
         case .health: HealthScreen(permissions: permissions)
         case .notifications:
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:
-            DataScreen(syncStatus: syncStatus) { onRoute(.importHistory) }
+            DataScreen(syncStatus: syncStatus, syncedAt: syncedAt) { onRoute(.importHistory) }
         case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
         case .feedback: FeedbackScreen(version: version)
         case .about: AboutScreen(athlete: athlete, version: version)
@@ -126,68 +139,21 @@ public struct SettingsScreen: View {
 
     private func notificationsSummary(_ preferences: Preferences?) -> String {
         guard let preferences else { return "" }
-        let on = [
-            preferences.notifyRestDone ? String(localized: "Rest done") : nil,
-            preferences.notifyReminder && preferences.reminderMinutes != nil ? String(localized: "Reminders") : nil,
-        ].compactMap { $0 }
-        return on.isEmpty ? String(localized: "Off") : on.formatted(.list(type: .and))
-    }
-
-    static func text(for status: SyncService.Status) -> String {
-        switch status {
-        case .waitingForAccount: String(localized: "On this phone only")
-        case .upToDate: String(localized: "Up to date")
-        case .pending(let count): String(localized: "\(count) changes waiting")
-        case .needsSignIn: String(localized: "Sign in again")
-        }
-    }
-
-    /// "Strength · 1–3 years · 4 days a week".
-    static func profileSummary(goal: Goal, experience: Experience, days: Int) -> String {
-        let parts = [goal.title, experience.title] + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
-        return parts.joined(separator: " · ")
-    }
-
-    /// "Pounds · 45 lb bar · 2 gyms".
-    static func unitsSummary(_ athlete: Athlete) -> String {
-        var parts = ["Pounds"]
-        if let gym = athlete.defaultGym { parts.append("\(poundsText(gym.barLb)) lb bar") }
-        if athlete.gyms.count > 1 { parts.append("\(athlete.gyms.count) gyms") }
-        return parts.joined(separator: " · ")
-    }
-
-    /// "Double progression · RPE on working sets".
-    static func trainingSummary(_ preferences: Preferences?) -> String {
-        let progression = (preferences?.progression ?? .double).title
-        let rpe: String =
-            switch preferences?.rpePrompt ?? .working {
-            case .never: "no RPE"
-            case .working: "RPE on working sets"
-            case .every: "RPE on every set"
-            }
-        return "\(progression) · \(rpe)"
-    }
-
-    /// "Claude and ChatGPT", or "None yet".
-    static func connectionsSummary(_ connections: [AIConnection]) -> String {
-        connections.isEmpty
-            ? String(localized: "None yet") : connections.map(\.displayName).formatted(.list(type: .and))
-    }
-
-    static func accountSummary(_ athlete: Athlete) -> String {
-        switch athlete.signIn {
-        case .apple: String(localized: "Signed in with Apple")
-        case .email: athlete.email ?? String(localized: "Signed in with email")
-        }
+        return Self.notificationsSummary(
+            restDone: preferences.notifyRestDone, drafts: preferences.notifyAIDrafts,
+            reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
+            weekly: preferences.notifyWeeklySummary)
     }
 }
 
 /// The screens pushed from You.
-enum SettingsPage: String, Hashable {
+enum SettingsPage: Hashable {
     case profile
     case units
     case training
     case connections
+    /// One AI connection, by id, so Apple Health's rows can open it too.
+    case connection(String)
     case health
     case notifications
     case appearance
@@ -195,6 +161,17 @@ enum SettingsPage: String, Hashable {
     case account
     case feedback
     case about
+
+    /// The page a `-TopsetScreen settings-<name>` launch opens.
+    init?(tour name: String) {
+        let pages: [String: SettingsPage] = [
+            "profile": .profile, "units": .units, "training": .training, "connections": .connections,
+            "health": .health, "notifications": .notifications, "appearance": .appearance, "data": .data,
+            "account": .account, "feedback": .feedback, "about": .about,
+        ]
+        guard let page = pages[name] else { return nil }
+        self = page
+    }
 }
 
 /// The first row: an initial, the name, and the goal with training days.

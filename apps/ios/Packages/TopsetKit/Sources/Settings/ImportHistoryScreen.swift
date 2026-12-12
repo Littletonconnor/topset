@@ -3,9 +3,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// You › Your data › Import history: every file brought in, newest first.
-/// Long-press or swipe one to undo it, which removes its workouts here, on
-/// the server and from your AI's view.
+/// You › Your data › Import history: every file brought in, newest first,
+/// each with Undo, which removes its workouts here, on the server and from
+/// your AI's view. Then a way to import another file.
 struct ImportHistoryScreen: View {
     let onImport: () -> Void
 
@@ -15,19 +15,22 @@ struct ImportHistoryScreen: View {
 
     var body: some View {
         Form {
-            Section {
-                Button("Import a file", systemImage: "square.and.arrow.down", action: onImport)
-            } footer: {
-                Text("From MacroFactor, Strong, Hevy, Fitbod, or a CSV with a row per set.")
-            }
             if !batches.isEmpty {
                 Section(label: "Imported") {
                     ForEach(batches) { batch in
                         row(batch)
-                            .swipeActions { undoButton(batch) }
-                            .contextMenu { undoButton(batch) }
                     }
                 }
+            }
+            Section {
+                Button(action: onImport) {
+                    HStack(spacing: Space.s3) {
+                        RowIcon("square.and.arrow.down")
+                        Text("Import a file").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                    }
+                }
+            } footer: {
+                Text("From MacroFactor, Strong, Hevy, Fitbod, or a CSV with a row per set.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -47,15 +50,27 @@ struct ImportHistoryScreen: View {
     }
 
     private func row(_ batch: ImportBatch) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("\(batch.source.title) · \(batch.workoutCount) workouts").foregroundStyle(Palette.ink)
-            Text(verbatim: "\(batch.firstDate) to \(batch.lastDate) · \(batch.fileName)")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: String(localized: "\(batch.source.title) · \(batch.workoutCount) workouts"))
+                    .font(.topsetHeadline)
+                    .foregroundStyle(Palette.ink)
+                Text(verbatim: Self.detail(batch, now: .now))
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+            }
+            Spacer(minLength: 0)
+            Button("Undo") { undoing = batch }
+                .buttonStyle(.pill)
+                .accessibilityLabel(Text("Undo the \(batch.source.title) import"))
         }
     }
 
-    private func undoButton(_ batch: ImportBatch) -> some View {
-        Button("Undo import", systemImage: "arrow.uturn.backward", role: .destructive) { undoing = batch }
+    /// "Today · Jan 2024 to Dec 2026", "11 Dec · Mar 2022 to Dec 2023".
+    static func detail(_ batch: ImportBatch, now: Date, calendar: Calendar = .current) -> String {
+        let when =
+            calendar.isDate(batch.importedAt, inSameDayAs: now)
+            ? String(localized: "Today") : batch.importedAt.formatted(.dateTime.day().month(.abbreviated))
+        return "\(when) · \(HistoryFile.monthSpan(first: batch.firstDate, last: batch.lastDate))"
     }
 }

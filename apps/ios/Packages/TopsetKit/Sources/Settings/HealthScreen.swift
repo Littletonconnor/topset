@@ -11,7 +11,6 @@ import Training
 struct HealthScreen: View {
     let permissions: SystemPermissions
 
-    @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
@@ -26,18 +25,19 @@ struct HealthScreen: View {
 
     var body: some View {
         Form {
-            // No header on the first group: under the inline title a small caps
-            // header reads as a ghost behind the bar's blur once it scrolls.
-            Section {
-                SettingsLabel(
-                    "Workouts", detail: "Strength training, time and calories",
-                    symbol: "figure.strengthtraining.traditional")
-            } footer: {
-                Text("Topset saves each finished workout to Apple Health.")
+            Section(label: "Topset saves") {
+                LabeledContent {
+                    Text("On")
+                } label: {
+                    SettingsLabel(
+                        "Workouts", detail: "Strength training, time and calories",
+                        symbol: "figure.strengthtraining.traditional")
+                }
             }
             readings
-            access
+            // An AI section with no AI to show takes no space.
             if !connections.isEmpty { sharedSection }
+            access
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -75,14 +75,19 @@ struct HealthScreen: View {
         }
     }
 
-    /// One switch per connected AI, with its tile.
+    /// One row per connected AI, saying whether it may read health data; the
+    /// switch is on the connection's own screen.
     private var sharedSection: some View {
         Section {
             ForEach(connections) { connection in
-                Toggle(isOn: shares(connection)) {
-                    HStack(spacing: Space.s3) {
-                        AIMark(client: connection.client.rawValue, size: 30)
-                        Text(verbatim: connection.displayName)
+                NavigationLink(value: SettingsPage.connection(connection.id)) {
+                    LabeledContent {
+                        Text(connection.sharesHealth ? "On" : "Off")
+                    } label: {
+                        HStack(spacing: Space.s3) {
+                            AIMark(client: connection.client.rawValue, size: 30)
+                            Text(verbatim: connection.displayName).foregroundStyle(Palette.ink)
+                        }
                     }
                 }
             }
@@ -97,7 +102,9 @@ struct HealthScreen: View {
         let latest = metrics.first { $0.kind == kind }
         return LabeledContent {
             Text(verbatim: latest.map { Self.text(kind, value: $0.value) } ?? "–")
+                .fontWeight(.semibold)
                 .monospacedDigit()
+                .foregroundStyle(latest == nil ? Palette.ink3 : Palette.ink)
         } label: {
             SettingsLabel(title, symbol: symbol)
         }
@@ -112,15 +119,5 @@ struct HealthScreen: View {
         case .sleepMin:
             "\(Int(value.rounded()) / 60) h \(Int(value.rounded()) % 60) m"
         }
-    }
-
-    private func shares(_ connection: AIConnection) -> Binding<Bool> {
-        Binding(
-            get: { connection.sharesHealth },
-            set: {
-                connection.sharesHealth = $0
-                Profile(context: context).save()
-            }
-        )
     }
 }

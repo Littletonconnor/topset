@@ -20,7 +20,7 @@ struct ImportDoneScreen: View {
                     Text("\(done.summary.workouts) workouts are in")
                         .font(.topsetLargeTitle).foregroundStyle(Palette.ink)
                     Text(
-                        "\(done.summary.firstDate) to \(done.summary.lastDate), from \(done.source.title). Next targets now start from these numbers."
+                        "\(done.summary.monthSpan), from \(done.source.title). Next targets now start from these numbers."
                     )
                     .font(.topsetBody).foregroundStyle(Palette.ink2)
                 }

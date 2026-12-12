@@ -29,7 +29,10 @@ struct ConnectStepsScreen: View {
             waitingSection
             Section {
                 ShareLink(item: client.stepsText) {
-                    Label("Send steps to my computer", systemImage: "laptopcomputer.and.arrow.down")
+                    HStack(spacing: Space.s3) {
+                        RowIcon("laptopcomputer.and.arrow.down")
+                        Text("Send steps to my computer").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                    }
                 }
             } footer: {
                 Text("Connectors are often easiest to add on a computer.")
@@ -81,19 +84,23 @@ struct ConnectStepsScreen: View {
         }
     }
 
+    /// The address in its own inset box, with Copy beside it.
     private var addressRow: some View {
         HStack {
             Text(verbatim: AIClient.serverAddress)
-                .font(.system(.callout, design: .monospaced, weight: .semibold))
+                .font(.system(.callout, design: .monospaced, weight: .medium))
                 .foregroundStyle(Palette.ink)
                 .textSelection(.enabled)
-            Spacer()
-            Button(copied > 0 ? "Copied" : "Copy") {
+            Spacer(minLength: Space.s2)
+            Button(copied > 0 ? "Copied" : "Copy", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = AIClient.serverURL
                 copied += 1
             }
-            .buttonStyle(.pill)
+            .buttonStyle(.pillProminent)
         }
+        .padding(.leading, Space.s3)
+        .padding(.trailing, Space.s1)
+        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
     }
 
     private func step<Extra: View>(

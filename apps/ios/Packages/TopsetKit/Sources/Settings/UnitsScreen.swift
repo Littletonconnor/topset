@@ -82,7 +82,7 @@ struct UnitsScreen: View {
             SectionLabel("Gyms")
         } footer: {
             Text(
-                "The default gym sets plate math, rounding and suggested weights. Press and hold a gym to make it the default or remove it."
+                "The default gym sets plate math, rounding and suggested weights. Press and hold a gym to make it the default."
             )
         }
     }

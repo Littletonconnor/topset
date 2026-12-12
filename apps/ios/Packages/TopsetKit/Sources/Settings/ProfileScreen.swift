@@ -18,27 +18,20 @@ struct ProfileScreen: View {
     var body: some View {
         Form {
             Section(label: "You") {
-                TextField("Name", text: $athlete.displayName)
-                    .textContentType(.name)
-                    .onSubmit(saveName)
+                LabeledContent("Name") {
+                    TextField("Name", text: $athlete.displayName, prompt: Text("Optional"))
+                        .textContentType(.name)
+                        .multilineTextAlignment(.trailing)
+                        .foregroundStyle(Palette.ink2)
+                        .onSubmit(saveName)
+                }
                 Picker("Born", selection: $athlete.birthYear) {
                     Text("Not set").tag(Int?.none)
                     ForEach(ProfileScreen.birthYears, id: \.self) { Text(verbatim: "\($0)").tag(Int?.some($0)) }
                 }
                 .tint(Palette.ink2)
             }
-            Section {
-                ForEach(Goal.allCases, id: \.self) { goal in
-                    ChoiceRow(goal.title, detail: goal.detail, isSelected: athlete.goal == goal) {
-                        athlete.goal = goal
-                    }
-                }
-                TextField("In your own words", text: goalNote, prompt: Text("Bench 275 by summer"), axis: .vertical)
-            } header: {
-                SectionLabel("Goal")
-            } footer: {
-                Text("Your words go to your AI with the goal.")
-            }
+            goalSection
             Section(label: "Experience") {
                 Picker("Experience", selection: $athlete.experience) {
                     ForEach(Experience.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -61,10 +54,33 @@ struct ProfileScreen: View {
         .onChange(of: athlete.sessionMinutes) { save() }
         .onDisappear(perform: saveName)
         .sheet(item: $editing) { limit in
-            LimitEditorSheet(limit: limit) { Profile(context: context).save($0, for: athlete) }
+            LimitEditorSheet(
+                limit: limit,
+                onSave: { Profile(context: context).save($0, for: athlete) },
+                onRemove: { Profile(context: context).remove(limit, from: athlete) }
+            )
         }
         .sheet(isPresented: $adding) {
-            LimitEditorSheet(limit: nil) { Profile(context: context).save($0, for: athlete) }
+            LimitEditorSheet(limit: nil, onSave: { Profile(context: context).save($0, for: athlete) })
+        }
+    }
+
+    private var goalSection: some View {
+        Section {
+            NavigationLink {
+                GoalScreen(goal: $athlete.goal)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: athlete.goal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: athlete.goal.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                .padding(.vertical, 2)
+            }
+            TextField("In your own words", text: goalNote, prompt: Text("Bench 275 by summer"), axis: .vertical)
+        } header: {
+            SectionLabel("Goal")
+        } footer: {
+            Text("Your words go to your AI with the goal.")
         }
     }
 
@@ -93,12 +109,22 @@ struct ProfileScreen: View {
     private var limitsSection: some View {
         Section {
             ForEach(athlete.limits) { limit in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: limit.area).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    if limit.note != limit.area {
-                        Text(verbatim: limit.note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                Button {
+                    editing = limit
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: limit.area).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                            if limit.note != limit.area {
+                                Text(verbatim: limit.note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Chevron()
                     }
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
                 .contextMenu {
                     Button("Edit", systemImage: "pencil") { editing = limit }
                     Button("Remove", systemImage: "trash", role: .destructive) {
@@ -117,9 +143,7 @@ struct ProfileScreen: View {
         } header: {
             SectionLabel("Work around")
         } footer: {
-            Text(
-                "Every connected AI reads these before it suggests an exercise. Press and hold one to edit or remove it."
-            )
+            Text("Every AI that connects reads this before suggesting exercises.")
         }
     }
 

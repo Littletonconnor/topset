@@ -67,14 +67,16 @@ private struct OptionRow: View {
         Button(action: action) {
             HStack(alignment: .top, spacing: Space.s3) {
                 Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(Palette.accentText)
-                    .frame(width: 28)
+                    .font(.topsetTitle3)
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(width: 40, height: 40)
+                    .background(Palette.accent, in: .rect(cornerRadius: Radius.sm, style: .continuous))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.s1) {
                     HStack(spacing: Space.s2) {
                         Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                         if let badge {
-                            Text(verbatim: badge).font(.topsetLabel).foregroundStyle(Palette.accentText)
+                            Badge(verbatim: badge, prominent: true)
                         }
                     }
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)

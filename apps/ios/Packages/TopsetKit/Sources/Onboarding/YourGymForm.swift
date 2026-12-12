@@ -18,7 +18,7 @@ struct YourGymForm: Equatable {
     }
 
     static let bars: [Double] = [45, 35, 33, 25, 15]
-    static let plates: [Double] = [45, 35, 25, 10, 5, 2.5, 1.25]
+    static let plates: [Double] = [45, 35, 25, 10, 5, 2.5]
 
     var place: Place
     var equipment: Set<GymEquipment>
@@ -46,12 +46,10 @@ struct YourGymForm: Equatable {
         }
     }
 
-    func binding(for item: GymEquipment, in form: Binding<YourGymForm>) -> Binding<Bool> {
+    func binding(for kit: GymKit, in form: Binding<YourGymForm>) -> Binding<Bool> {
         Binding(
-            get: { form.wrappedValue.equipment.contains(item) },
-            set: { on in
-                if on { form.wrappedValue.equipment.insert(item) } else { form.wrappedValue.equipment.remove(item) }
-            }
+            get: { kit.isOn(in: form.wrappedValue.equipment) },
+            set: { on in form.wrappedValue.equipment = kit.set(on, in: form.wrappedValue.equipment) }
         )
     }
 

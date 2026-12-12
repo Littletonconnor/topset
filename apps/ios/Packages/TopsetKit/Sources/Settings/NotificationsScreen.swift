@@ -25,7 +25,7 @@ struct NotificationsScreen: View {
                         Label {
                             Text("Notifications are off").font(.topsetHeadline).foregroundStyle(Palette.ink)
                         } icon: {
-                            Image(systemName: "bell.slash").foregroundStyle(Palette.caution)
+                            Image(systemName: "bell").foregroundStyle(Palette.caution)
                         }
                         Text("Notifications are off for Topset in iOS, so none of these can arrive.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -38,12 +38,14 @@ struct NotificationsScreen: View {
                 Toggle(isOn: $preferences.notifyRestDone) {
                     labelled("Rest done", detail: "When you've left the app mid-rest")
                 }
+                Toggle(isOn: $preferences.notifyAIDrafts) {
+                    labelled("Drafts to review", detail: "When your AI proposes something")
+                }
                 Toggle(isOn: $preferences.notifyReminder) {
                     labelled("Workout reminders", detail: "On training days")
                 }
-                if preferences.notifyReminder {
-                    DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
-                }
+                DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                    .disabled(!preferences.notifyReminder)
                 Toggle(isOn: $preferences.notifyWeeklySummary) {
                     labelled("Weekly summary", detail: "Sunday evening, with your AI's headline")
                 }
@@ -52,6 +54,8 @@ struct NotificationsScreen: View {
             } footer: {
                 Text(reminderFooter)
             }
+            // With iOS's switch off none of these can arrive, so they dim.
+            .disabled(!allowed)
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -59,6 +63,7 @@ struct NotificationsScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: scenePhase) { allowed = await permissions.notificationsAllowed() }
         .onChange(of: preferences.notifyRestDone) { save() }
+        .onChange(of: preferences.notifyAIDrafts) { save() }
         .onChange(of: preferences.notifyWeeklySummary) { _, on in
             if on, !allowed { turnOn() }
             save()
