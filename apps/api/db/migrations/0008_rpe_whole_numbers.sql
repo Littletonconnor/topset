@@ -1,4 +1,6 @@
--- RPE is whole numbers only, 6 to 10. A half step rounds up: 8.5 becomes 9.
+-- RPE is whole numbers only, 6 to 10. Values round to the nearest whole
+-- number and a half step rounds up (8.5 becomes 9), the same as RPE.whole
+-- on the phone.
 -- Logged sets, and every RPE target stored in jsonb (program days, a set's
 -- plan, an exercise's prescription, week-only overrides, pending
 -- proposals). Each changed row gets a new rev and updated_at so readers
@@ -13,7 +15,7 @@ BEGIN
   CASE jsonb_typeof(doc)
     WHEN 'number' THEN
       IF under_rpe THEN
-        RETURN to_jsonb(ceil((doc #>> '{}')::numeric));
+        RETURN to_jsonb(round((doc #>> '{}')::numeric));
       END IF;
       RETURN doc;
     WHEN 'object' THEN
@@ -33,7 +35,7 @@ END
 $$;
 --> statement-breakpoint
 UPDATE "topset"."sets"
-SET "rpe" = ceil("rpe"), "rev" = "rev" + 1, "updated_at" = now()
+SET "rpe" = round("rpe"::numeric), "rev" = "rev" + 1, "updated_at" = now()
 WHERE "rpe" IS NOT NULL AND "rpe" <> trunc("rpe");
 --> statement-breakpoint
 UPDATE "topset"."sets"
