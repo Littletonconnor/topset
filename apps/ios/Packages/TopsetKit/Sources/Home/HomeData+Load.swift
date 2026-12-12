@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Store
 import SwiftData
 
@@ -10,20 +11,33 @@ nonisolated extension HomeData {
     static func load(from container: ModelContainer, now: Date) async -> HomeData {
         let context = ModelContext(container)
         let window = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
-        let workouts = (try? context.fetch(WorkoutQuery.completed(in: window))) ?? []
+        let workouts = read { try context.fetch(WorkoutQuery.completed(in: window)) } ?? []
         var oldest = WorkoutQuery.completed()
         oldest.sortBy = [SortDescriptor(\.startedAt)]
         oldest.fetchLimit = 1
-        let programs = (try? context.fetch(ProgramQuery.all())) ?? []
+        let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let inputs = Inputs(
             workouts: workouts,
-            totalWorkouts: (try? context.fetchCount(WorkoutQuery.completed())) ?? workouts.count,
-            firstWorkoutAt: (try? context.fetch(oldest))?.first?.startedAt,
-            stats: (try? context.fetch(FetchDescriptor<ExerciseStats>())) ?? [],
+            totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
+            firstWorkoutAt: read { try context.fetch(oldest) }?.first?.startedAt,
+            stats: read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? [],
             program: programs.first { $0.status == .active },
-            health: (try? context.fetch(healthDays(endingOn: now))) ?? [],
-            goals: (try? context.fetch(FetchDescriptor<LifterGoal>())) ?? [])
+            health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
+            goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [])
         return HomeData(inputs, now: now)
+    }
+
+    /// One read, or nil after reporting why it failed: Home then shows that
+    /// widget's empty state rather than nothing at all.
+    static func read<T>(_ fetch: () throws -> T) -> T? {
+        do {
+            return try fetch()
+        } catch {
+            Logger(subsystem: "app.topset.Topset", category: "home")
+                .error("Could not read Home's data: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "home.load")
+            return nil
+        }
     }
 
     /// The last 90 days of Apple Health: sleep, HRV and weigh-ins.

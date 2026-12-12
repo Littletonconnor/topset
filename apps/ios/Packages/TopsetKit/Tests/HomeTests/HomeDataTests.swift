@@ -1,0 +1,111 @@
+import Contracts
+import Foundation
+import Store
+import SwiftData
+import Testing
+
+@testable import Home
+
+@MainActor
+@Suite("Home data")
+struct HomeDataTests {
+    let container: ModelContainer
+    let log: WorkoutLog
+    let now = Date.now
+
+    init() throws {
+        container = try TopsetStore.makeContainer(inMemory: true)
+        log = WorkoutLog(context: container.mainContext)
+    }
+
+    /// A finished workout with three logged sets of each lift at `load` × 5.
+    private func workout(_ lifts: [String], load: Double, daysAgo: Double) throws {
+        let start = now.addingTimeInterval(-daysAgo * 86_400 - 3600)
+        let workout = log.start(at: start)
+        for id in lifts {
+            let entry = log.add(try #require(Catalog.exercise(id)), to: workout, for: nil)
+            for set in entry.orderedSets.prefix(3) {
+                log.update(set, loadLb: load, reps: 5)
+                log.log(set, via: .row, restSeconds: 0, at: start.addingTimeInterval(60))
+            }
+        }
+        _ = log.finish(workout, at: start.addingTimeInterval(1800))
+    }
+
+    @Test("hard sets count in full for the main muscle and half for the helpers")
+    func hardSets() async throws {
+        try workout(["barbell-bench-press"], load: 185, daysAgo: 0)
+        let data = await HomeData.load(from: container, now: now)
+        let sets = Dictionary(uniqueKeysWithValues: data.volume.map { ($0.group, $0.sets) })
+        #expect(sets["Chest"] == 3)
+        #expect(sets["Triceps"] == 1.5)
+        #expect(sets["Front Delts"] == 1.5)
+        #expect(data.volume.first?.group == "Chest")
+        #expect(data.sessionsThisWeek == 1)
+    }
+
+    @Test("Strength shows each lift's estimated max and its change over the window")
+    func strengthChange() async throws {
+        try workout(["barbell-bench-press"], load: 185, daysAgo: 20)
+        try workout(["barbell-bench-press"], load: 205, daysAgo: 10)
+        let data = await HomeData.load(from: container, now: now)
+        let bench = try #require(data.lifts["barbell-bench-press"])
+        #expect(bench.points.count == 2)
+        let first = try #require(bench.points.first)
+        #expect(bench.e1rmLb > first)
+        #expect(bench.changeLb == bench.e1rmLb - first)
+        #expect(data.mainLift == "barbell-bench-press")
+        #expect(data.workouts == 2)
+    }
+
+    @Test("a bodyweight goal with no weigh-ins has no current value and is not reached")
+    func bodyweightGoalWithoutWeighIns() async throws {
+        let board = HomeBoard(context: container.mainContext)
+        _ = board.addGoal(.init(kind: "bodyweight", exerciseID: nil, loadLb: 185), at: now)
+        let data = await HomeData.load(from: container, now: now)
+        let goal = try #require(data.goals.first)
+        #expect(goal.currentLb == nil)
+        #expect(goal.targetLb == 185)
+        #expect(!goal.reached)
+        #expect(data.weighIns.isEmpty)
+    }
+
+    @Test("an empty log gives every widget its empty state")
+    func emptyLog() async {
+        let data = await HomeData.load(from: container, now: now)
+        #expect(data.lifts.isEmpty)
+        #expect(data.volume.isEmpty)
+        #expect(data.latestRecord == nil)
+        #expect(data.workouts == 0)
+    }
+
+    @Test("Home's widget data is ready within its budget with a year of training")
+    func budget() async throws {
+        for day in stride(from: 1, to: 365, by: 2) {
+            try workout(
+                ["back-squat", "barbell-bench-press", "deadlift"], load: 135 + Double(day / 10), daysAgo: Double(day))
+        }
+        let limit = try Self.budget("home_data")
+        let clock = ContinuousClock()
+        var times: [Duration] = []
+        for _ in 0..<5 {
+            let start = clock.now
+            _ = await HomeData.load(from: container, now: now)
+            times.append(clock.now - start)
+        }
+        let median = times.sorted()[2]
+        #expect(median < .milliseconds(limit), "home_data took \(median), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/HomeTests/HomeDataTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
+    }
+}

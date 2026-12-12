@@ -42,6 +42,16 @@
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
+      "id": "home_data",
+      "path": "Home's widgets: their data read and worked out off the main actor",
+      "limit": 150,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "HomeData.load with a year of workouts in the store, median of five",
+      "reason": "Home's first frame shows the Today card at once; the widgets fill in within the resume budget, before a lifter reaches for them.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/HomeTests/HomeDataTests.swift"
+    },
+    {
       "id": "open_report",
       "path": "Open a report: its figures read from the logged workouts",
       "limit": 8,
