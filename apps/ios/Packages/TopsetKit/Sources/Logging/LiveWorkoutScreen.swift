@@ -151,42 +151,6 @@ struct LiveWorkoutScreen: View {
         }
     }
 
-    @ToolbarContentBuilder
-    private func toolbar(_ progress: WorkoutProgress) -> some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button("Minimize", systemImage: "chevron.down", action: onMinimize)
-        }
-        ToolbarItem(placement: .principal) {
-            VStack(spacing: 0) {
-                Text(workout.name).font(.topsetHeadline)
-                Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false)
-                    .monospacedDigit()
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            }
-            .accessibilityElement(children: .combine)
-        }
-        if let plan {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Ask your AI", systemImage: "sparkles") { sheet = .link(.ask(plan, exerciseID: nil)) }
-            }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Finish", action: askToFinish)
-                .fontWeight(.bold)
-                .foregroundStyle(Palette.accentText)
-                .confirmationDialog(
-                    Text("Finish \(workout.name)?"), isPresented: $confirmingFinish, titleVisibility: .visible
-                ) {
-                    Button("Finish and save", action: finish)
-                    Button("Keep going", role: .cancel) {}
-                } message: {
-                    Text(finishMessage)
-                }
-        }
-    }
-
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
     private var activityKey: [Double] {
         [Double(workout.rev), workout.restEndsAt?.timeIntervalSinceReferenceDate ?? 0]
