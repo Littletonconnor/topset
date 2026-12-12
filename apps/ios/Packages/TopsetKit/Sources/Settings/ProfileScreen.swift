@@ -69,16 +69,18 @@ struct ProfileScreen: View {
 
     private var scheduleSection: some View {
         Section(label: "Schedule") {
-            ToggleStrip(
-                items: Weekday.allCases, selected: athlete.trainingDays,
-                letter: { String($0.short.prefix(1)) }, name: { $0.name }
-            ) { days in
-                athlete.trainingDays = days
-                save()
-                WorkoutReminders.update(for: athlete)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Training days").foregroundStyle(Palette.ink)
+                ToggleStrip(
+                    items: Weekday.allCases, selected: athlete.trainingDays,
+                    letter: { String($0.short.prefix(1)) }, name: { $0.name }
+                ) { days in
+                    athlete.trainingDays = days
+                    save()
+                    WorkoutReminders.update(for: athlete)
+                }
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .padding(.vertical, Space.s1)
             Picker("Time per workout", selection: $athlete.sessionMinutes) {
                 Text("Not set").tag(Int?.none)
                 ForEach([30, 45, 60, 75, 90, 120], id: \.self) { Text(verbatim: "\($0) min").tag(Int?.some($0)) }
@@ -90,7 +92,7 @@ struct ProfileScreen: View {
         Section {
             ForEach(athlete.limits) { limit in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: limit.area).foregroundStyle(Palette.ink)
+                    Text(verbatim: limit.area).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     if limit.note != limit.area {
                         Text(verbatim: limit.note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
@@ -102,7 +104,14 @@ struct ProfileScreen: View {
                     }
                 }
             }
-            Button("Add a limit or injury", systemImage: "plus") { adding = true }
+            Button {
+                adding = true
+            } label: {
+                HStack(spacing: Space.s3) {
+                    RowIcon("plus")
+                    Text("Add a limit or injury").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                }
+            }
         } header: {
             SectionLabel("Work around")
         } footer: {
