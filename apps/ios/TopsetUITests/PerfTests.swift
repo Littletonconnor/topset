@@ -77,13 +77,16 @@ final class PerfTests: XCTestCase {
             let app = Launch.app(.init(screen: screen, perfFile: file))
             Launch.settle(2)
             for _ in 0..<runs {
+                // The swipes and the half second the list keeps gliding after
+                // them, as Apple's scroll metric counts scrolling and deceleration.
                 let started = Date()
                 let frames = window {
                     app.swipeUp(velocity: .fast)
                     app.swipeDown(velocity: .fast)
-                    Launch.settle(1)
+                    Launch.settle(0.5)
                 }
                 let seconds = Date().timeIntervalSince(started)
+                Launch.settle(1)
                 ratios.append(frames.map(\.hitchMilliseconds).reduce(0, +) / seconds)
             }
             app.terminate()

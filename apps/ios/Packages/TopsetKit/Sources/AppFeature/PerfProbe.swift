@@ -38,15 +38,20 @@ enum PerfProbe {
     }
 
     #if DEBUG
+        /// Copies what was measured and writes it away from the main thread,
+        /// so the probe adds no hitches to the frames it counts.
         private static func write() {
             guard let file else { return }
-            let report: [String: Any] = [
-                "marks": marks,
-                "late_frames": frames.late,
-                "frame_ms": frames.frameMilliseconds,
-            ]
-            guard let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]) else { return }
-            try? data.write(to: file, options: .atomic)
+            let marks = marks
+            let late = frames.late
+            let frame = frames.frameMilliseconds
+            Task.detached(priority: .utility) {
+                let report: [String: Any] = ["marks": marks, "late_frames": late, "frame_ms": frame]
+                guard let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]) else {
+                    return
+                }
+                try? data.write(to: file, options: .atomic)
+            }
         }
     #endif
 }
