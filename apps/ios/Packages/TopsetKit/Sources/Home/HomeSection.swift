@@ -61,28 +61,3 @@ struct HomeRow<Leading: View, Trailing: View>: View {
         .contentShape(.rect)
     }
 }
-
-/// "FRI" over "18": the date tile on a next-session row.
-struct DateTile: View {
-    let date: Date
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(date, format: .dateTime.weekday(.abbreviated))
-                .font(.topsetMicro).textCase(.uppercase).foregroundStyle(Palette.ink2)
-            Text(date, format: .dateTime.day()).numberStyle(.sm).foregroundStyle(Palette.ink)
-        }
-        .frame(width: 40)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The trailing chevron on a row that opens something.
-struct Chevron: View {
-    var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Palette.ink3)
-            .accessibilityHidden(true)
-    }
-}
