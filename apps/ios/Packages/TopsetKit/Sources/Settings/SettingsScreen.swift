@@ -89,15 +89,7 @@ public struct SettingsScreen: View {
     }
 
     private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
-        NavigationLink(value: page) {
-            HStack(spacing: Space.s3) {
-                RowIcon(symbol)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Palette.ink)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-        }
+        NavigationLink(value: page) { SettingsLabel(title, verbatimDetail: detail, symbol: symbol) }
     }
 
     @ViewBuilder
@@ -112,11 +104,7 @@ public struct SettingsScreen: View {
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:
-            DataScreen(syncStatus: syncStatus) {
-                onRoute(.changeLog)
-            } onImport: {
-                onRoute(.importHistory)
-            }
+            DataScreen(syncStatus: syncStatus) { onRoute(.importHistory) }
         case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
         case .about: AboutScreen(athlete: athlete, version: version)
         }
@@ -146,7 +134,6 @@ public struct SettingsScreen: View {
         }
     }
 
-    /// "Muscle · 4 days a week".
     /// "Strength · 1–3 years · 4 days a week".
     static func profileSummary(goal: Goal, experience: Experience, days: Int) -> String {
         let parts = [goal.title, experience.title] + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])

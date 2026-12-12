@@ -115,7 +115,6 @@ struct AppTabs: View {
     func open(_ route: SettingsRoute) {
         switch route {
         case .connectAI: sheet = .connectAI
-        case .changeLog: sheet = .changeLog
         case .importHistory: sheet = .importHistory
         case .deleteAccount: onDeleteAccount()
         }
