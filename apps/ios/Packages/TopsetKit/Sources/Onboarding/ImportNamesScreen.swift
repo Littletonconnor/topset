@@ -1,5 +1,6 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// Check names: only the names that probably mean a catalog exercise, each
