@@ -41,4 +41,24 @@ public enum ReportQuery {
             .map { (id: $0.id, from: $0.periodFrom, headline: $0.headline) }
         return WeekReport.weeks(workouts: workouts, checkIns: checkIns, now: now)
     }
+
+    /// The finished weeks one report covers, newest first, and the week
+    /// before it, so a check-in can compare. Reads only those weeks'
+    /// workouts, so opening a report costs the same with years of history.
+    /// - Parameters:
+    ///   - from: the period's first local date, "2026-12-07".
+    ///   - to: the period's last local date.
+    @MainActor
+    public static func weeks(in context: ModelContext, from: String, to: String, now: Date = .now) -> [WeekReport] {
+        let calendar = Calendar.iso
+        guard let first = ProgramBook.date(from: from, calendar: calendar),
+            let last = ProgramBook.date(from: to, calendar: calendar),
+            let monday = calendar.dateInterval(of: .weekOfYear, for: first)?.start,
+            let start = calendar.date(byAdding: .day, value: -7, to: monday),
+            let end = calendar.date(byAdding: .day, value: 1, to: last)
+        else { return [] }
+        let workouts = ((try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: start, end: end)))) ?? [])
+            .map { (startedAt: $0.startedAt, figures: WorkoutQuery.figures(of: $0)) }
+        return WeekReport.weeks(workouts: workouts, checkIns: [], now: now).filter { $0.id <= to }
+    }
 }

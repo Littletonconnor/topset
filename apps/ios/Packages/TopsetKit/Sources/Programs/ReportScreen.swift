@@ -64,9 +64,9 @@ public struct ReportScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             ReportQuery.markSeen(report, in: context)
+            let weeks = ReportQuery.weeks(in: context, from: report.periodFrom, to: report.periodTo)
             figures = ReportFigures(
-                weeks: ReportQuery.weeks(in: context), from: report.periodFrom, to: report.periodTo,
-                weekly: report.kind == .weekly)
+                weeks: weeks, from: report.periodFrom, to: report.periodTo, weekly: report.kind == .weekly)
         }
     }
 
