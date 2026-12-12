@@ -141,14 +141,6 @@ public struct ReviewSections: View {
         }
     }
 
-    /// What the bars count and why some numbers end in .5.
-    private var volumeNote: String {
-        let low = Int(range.lowerBound)
-        let high = Int(range.upperBound)
-        return "Most lifters build muscle on \(low)–\(high) hard sets a week. "
-            + "A set counts half for a muscle that only assists, like triceps on bench press."
-    }
-
     private func lineRow(_ line: Line) -> some View {
         HStack(spacing: Space.s2) {
             Text(verbatim: line.label).font(.topsetCallout).foregroundStyle(Palette.ink)
@@ -177,5 +169,15 @@ public struct ReviewSections: View {
             }
             content()
         }
+    }
+}
+
+extension ReviewSections {
+    /// What the bars count and why some numbers end in .5.
+    private var volumeNote: String {
+        let low = Int(range.lowerBound)
+        let high = Int(range.upperBound)
+        return "Most lifters build muscle on \(low)–\(high) hard sets a week. "
+            + "A set counts half for a muscle that only assists, like triceps on bench press."
     }
 }
