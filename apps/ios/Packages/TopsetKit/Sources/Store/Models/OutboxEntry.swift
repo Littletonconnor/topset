@@ -17,6 +17,7 @@ public final class OutboxEntry {
         /// Undo of a change only the server can reverse, such as a sent rejection. The record is the undone change.
         case undoChange = "undo_change"
         case putProgram = "put_program"
+        case deleteProgram = "delete_program"
         case putExercise = "put_exercise"
         /// The lifter's profile, settings and gyms: sent whole when they change.
         case putProfile = "put_profile"
@@ -35,7 +36,7 @@ public final class OutboxEntry {
             switch self {
             case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection: 0
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
-            case .putProgram: 2
+            case .putProgram, .deleteProgram: 2
             }
         }
     }
@@ -74,6 +75,7 @@ extension OutboxEntry.Kind {
         case .deleteSession: .putSession
         case .deleteGym: .putGym
         case .deleteConnection: .putConnection
+        case .deleteProgram: .putProgram
         default: nil
         }
     }

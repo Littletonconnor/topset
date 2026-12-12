@@ -14,6 +14,7 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Binding private var newProgram: ProgramStart?
     @State private var path = NavigationPath()
+    @Environment(\.modelContext) private var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
     ///   owns it so onboarding's last step can open the builder or Ask your AI.
@@ -29,7 +30,9 @@ public struct ProgramsScreen: View {
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
                 .navigationTitle("Programs")
-                .navigationDestination(for: Program.self) { ProgramScreen(program: $0, onRoute: onRoute) }
+                .navigationDestination(for: Program.self) { program in
+                    ProgramScreen(program: program, onRoute: onRoute, onDelete: delete)
+                }
                 .navigationDestination(for: ProgramsPath.self) { path in
                     switch path {
                     case .reports: ReportsScreen()
@@ -46,6 +49,18 @@ public struct ProgramsScreen: View {
                 }
         }
         .onAppear(perform: openTour)
+    }
+
+    /// Goes back to the list without animation, then deletes the program, so
+    /// no screen draws a deleted row.
+    private func delete(_ program: Program) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { path = NavigationPath() }
+        Task {
+            await Task.yield()
+            ProgramBook(context: context).delete(program)
+        }
     }
 
     /// Debug builds launched with -TopsetScreen programs-<page> open that page.

@@ -94,6 +94,9 @@ public actor SyncEngine {
             try await sendUndo(of: entry.recordID, using: api)
         case .putProgram:
             try await sendProgram(entry.recordID, using: api)
+        case .deleteProgram:
+            guard let id = ProgramID(rawValue: entry.recordID) else { return }
+            try await api.deleteProgram(id)
         case .putExercise:
             try await sendExercise(entry.recordID, using: api)
         case .putMetrics:

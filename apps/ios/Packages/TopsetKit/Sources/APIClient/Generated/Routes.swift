@@ -24,6 +24,8 @@ enum Route: Sendable {
     case listPrograms
     /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
     case putProgram(id: String)
+    /// Deletes a program: it leaves every list and read, versions and overrides with it. Workouts logged on it stay.
+    case deleteProgram(id: String)
     /// The lifter's custom exercises. The catalog ships with the app.
     case listExercises
     /// Creates or replaces a custom exercise. Idempotent.
@@ -65,6 +67,7 @@ enum Route: Sendable {
         case .rejectProposal: "POST"
         case .listPrograms: "GET"
         case .putProgram: "PUT"
+        case .deleteProgram: "DELETE"
         case .listExercises: "GET"
         case .putExercise: "PUT"
         case .undoChange: "POST"
@@ -95,6 +98,7 @@ enum Route: Sendable {
         case .rejectProposal(let id): "v1/proposals/\(id)/reject"
         case .listPrograms: "v1/programs"
         case .putProgram(let id): "v1/programs/\(id)"
+        case .deleteProgram(let id): "v1/programs/\(id)"
         case .listExercises: "v1/exercises"
         case .putExercise(let id): "v1/exercises/\(id)"
         case .undoChange(let id): "v1/changes/\(id)/undo"
@@ -125,6 +129,7 @@ enum Route: Sendable {
         case .rejectProposal: [200]
         case .listPrograms: [200]
         case .putProgram: [204]
+        case .deleteProgram: [204]
         case .listExercises: [200]
         case .putExercise: [204]
         case .undoChange: [200]
