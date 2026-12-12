@@ -37,8 +37,17 @@ describe("checkSwiftDiagnostics", () => {
       "do { try b() } catch { debugPrint(error) }",
       "do { try c() } catch { _ = describe(error) }",
       "do { try d() } catch { if error == nil { return } }",
+      "do { try e() } catch { let n = 1; print(error) }",
+      'do { try f() } catch { print("x=\\(error)") }',
     ].join("\n");
-    expect(check(text).map((message) => message.slice(0, 7))).toEqual(["line 1:", "line 2:", "line 3:", "line 4:"]);
+    expect(check(text).map((message) => message.slice(0, 7))).toEqual([
+      "line 1:",
+      "line 2:",
+      "line 3:",
+      "line 4:",
+      "line 5:",
+      "line 6:",
+    ]);
   });
 
   it("checks the keys of every note", () => {

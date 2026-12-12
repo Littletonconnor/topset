@@ -47,7 +47,7 @@ const CATCH_ALL = /\bcatch(?:\s+let\s+error)?\s*\{/gu;
 // failure handler (`fail(error)`, `record(error)`). Handing it to anything
 // else, such as print(error), never reaches crash reporting.
 const HANDLED =
-  /\bDiagnostics\.report\(|\bthrow\b|\bfatalError\(|(?<!\b_\s*)(?<![=!<>])=(?!=)\s*[^=\n]*\berror\b|\b(?:fail|record)\(\s*error\s*\)/u;
+  /\bDiagnostics\.report\(|\bthrow\b|\bfatalError\(|(?:^|[;{])\s*(?:self\.)?[A-Za-z][\w.]*\s*=(?!=)[^\n;]*\berror\b|\b(?:fail|record)\(\s*error\s*\)/mu;
 
 const CATCH_MESSAGE =
   'A catch that handles every error calls Diagnostics.report(error, area: "<component>.<action>") next to its log line, ' +
