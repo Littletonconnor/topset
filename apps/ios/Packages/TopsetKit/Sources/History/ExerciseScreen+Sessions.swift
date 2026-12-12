@@ -1,0 +1,63 @@
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+import Training
+
+/// Rep maxes and every session's sets.
+extension ExerciseScreen {
+    var repMaxSection: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionLabel("Rep maxes")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 3), spacing: Space.s2)
+            {
+                ForEach(maxes) { best in
+                    StatTile(
+                        LocalizedStringKey(best.reps == 1 ? "1 rep" : "\(best.reps) reps"),
+                        value: poundsText(best.loadLb), unit: "lb",
+                        detail: best.date.formatted(.dateTime.day().month(.abbreviated)))
+                }
+            }
+        }
+    }
+
+    /// Every session's sets as History's chips, newest first, with its estimate.
+    func sessions(_ history: ExerciseHistory) -> some View {
+        let shared = history.sharedDayIDs
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            SectionLabel("Sessions")
+            VStack(spacing: 0) {
+                ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
+                    if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: date(session, shared: shared.contains(session.id)))
+                                .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(isOnDay(session) ? Palette.accentText : Palette.ink2)
+                            Spacer(minLength: Space.s2)
+                            if let e1rm = session.e1rmLb {
+                                Text(verbatim: "Est. \(poundsText(e1rm))")
+                                    .font(.system(.footnote, design: .rounded, weight: .semibold)).monospacedDigit()
+                                    .foregroundStyle(Palette.ink2)
+                            }
+                        }
+                        SetChips(chips: DaySummary.chips(session.sets))
+                    }
+                    .padding(.horizontal, Space.s4)
+                    .padding(.vertical, Space.s3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(isOnDay(session) ? Palette.accentText.opacity(0.12) : .clear)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .background(Palette.surface1)
+            .clipShape(.rect(cornerRadius: Radius.xl))
+        }
+    }
+
+    /// "Dec 12", or "Dec 12 · 6:40 PM" when two sessions share the day.
+    private func date(_ session: ExerciseHistory.Session, shared: Bool) -> String {
+        let text = session.date.formatted(.dateTime.day().month(.abbreviated))
+        return shared ? "\(text) · \(session.date.formatted(date: .omitted, time: .shortened))" : text
+    }
+}
