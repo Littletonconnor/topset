@@ -1,0 +1,69 @@
+import Contracts
+import Foundation
+import SwiftData
+
+/// Changes made from the live workout that reach the program: "from now on"
+/// edits save the next version, and a change to today's session that arrives
+/// while the workout runs (your AI's accepted adjustment, "This week only")
+/// reaches its sets too.
+extension ProgramBook {
+    /// The running program's day this workout is, or nil when it was started
+    /// without a program or that program has stopped.
+    public func plan(of workout: Workout) -> WorkoutPlan? {
+        guard let programID = workout.programID, let dayKey = workout.dayKey,
+            let program = findProgram(programID), program.status == .active,
+            let version = program.current, let calendar = program.calendar,
+            let day = version.plan.days.first(where: { $0.dayKey == dayKey })
+        else { return nil }
+        let week = calendar.week(of: workout.startedAt)
+        guard (1...calendar.weeks).contains(week) else { return nil }
+        return WorkoutPlan(
+            programID: programID, dayKey: dayKey, dayName: day.name, week: week, lastWeek: calendar.weeks,
+            weekday: day.weekday, date: Calendar.current.startOfDay(for: workout.startedAt),
+            slotKeys: day.prescriptions.map(\.slotKey))
+    }
+
+    /// One slot of the day as the current version plans it.
+    public func prescription(_ slotKey: String, in plan: WorkoutPlan) -> Prescription? {
+        findProgram(plan.programID)?.current?.plan.prescription(slotKey)
+    }
+
+    /// Saves edits to the day as the next version, from the workout's week to
+    /// the end. Returns the change-log line that undoes it, or nil when the
+    /// edits don't apply or change nothing.
+    @discardableResult
+    public func saveFromNowOn(_ changes: [ChangeOp], plan: WorkoutPlan, at date: Date = .now) -> ChangeEntry? {
+        guard let program = findProgram(plan.programID), let current = program.current?.plan,
+            let edited = try? current.applying(changes), edited != current,
+            let version = save(edited, to: program, fromWeek: plan.week, at: date)
+        else { return nil }
+        return entry(creating: version, of: program)
+    }
+
+    /// Another exercise in the slot from now on, keeping its sets and reps.
+    /// The load starts from the new lift's history, else from effort.
+    public static func swap(_ slotKey: String, to exerciseID: String, startingLb: Double?) -> ChangeOp {
+        .swapExercise(
+            slotKey: slotKey, exerciseID: exerciseID,
+            with: PrescriptionPatch(target: startingLb.map { .load(lb: $0) } ?? .rpe))
+    }
+
+    /// The slot's sets, reps, load, effort and rest as edited.
+    public static func update(_ prescription: Prescription) -> ChangeOp {
+        .updatePrescription(
+            slotKey: prescription.slotKey,
+            set: PrescriptionPatch(
+                sets: prescription.sets, reps: .some(prescription.reps), target: prescription.target,
+                rpe: .some(prescription.rpe), restSeconds: .some(prescription.restSeconds)))
+    }
+
+    /// Changes for one week of one day reach the workout running that day, if
+    /// there is one: its sets left change the same way the session would have.
+    func applyToRunningWorkout(_ changes: [AdjustOp], program: Program, week: Int, dayKey: String) {
+        let log = WorkoutLog(context: context)
+        guard let workout = log.activeWorkout(), workout.programID == program.id, workout.dayKey == dayKey,
+            program.calendar?.week(of: workout.startedAt) == week
+        else { return }
+        log.apply(changes, to: workout)
+    }
+}

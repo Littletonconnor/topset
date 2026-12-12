@@ -18,7 +18,11 @@ the AI's tools, so the two can never disagree.
 - Every service function takes `(deps, caller, input)` and reads or writes
   only `caller.athleteId`'s rows. The owner of a written row comes from the
   caller, never from the payload. `test/isolation*.test.ts` prove it; extend
-  it with every new service.
+  it with every new service. The one exception is a developer tool
+  (`audience: "developer"` in the contract, today only `list_feedback`): it
+  reads across lifters, is listed and answered only for athletes named in
+  `DEVELOPER_ATHLETE_IDS`, and its service refuses any caller without
+  `caller.developer`.
 - Every table lives in the `topset` schema, has `athlete_id` first in its
   primary key, and calls `.enableRLS()` with no policies. Children point at
   their parent through `(athlete_id, id)`.

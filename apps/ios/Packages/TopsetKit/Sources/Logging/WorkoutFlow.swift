@@ -8,12 +8,16 @@ import SwiftUI
 public struct WorkoutFlow: View {
     private let workout: Workout
     private let athlete: Athlete?
+    private let links: WorkoutLinks
     private let onClose: () -> Void
     @State private var result: WorkoutResult?
 
-    public init(workout: Workout, athlete: Athlete?, onClose: @escaping () -> Void) {
+    /// - Parameter links: how Ask your AI, a lift's plan from now on and your
+    ///   AI's change to today are drawn; `AppFeature` passes them in.
+    public init(workout: Workout, athlete: Athlete?, links: WorkoutLinks = .none, onClose: @escaping () -> Void) {
         self.workout = workout
         self.athlete = athlete
+        self.links = links
         self.onClose = onClose
     }
 
@@ -27,7 +31,8 @@ public struct WorkoutFlow: View {
                     athlete: athlete,
                     onMinimize: onClose,
                     onFinished: { finished in withAnimation(.snappy) { result = finished } },
-                    onDiscarded: onClose
+                    onDiscarded: onClose,
+                    links: links
                 )
             }
         }

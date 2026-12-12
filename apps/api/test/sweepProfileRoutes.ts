@@ -38,6 +38,14 @@ async function seededSpecs(ctx: SweepContext) {
   return { profile: AthleteProfile.parse(athlete), settings: SettingsSpec.parse(settings), gym: GymSpec.parse(gym) };
 }
 
+const SWEPT_FEEDBACK = {
+  id: "fbk_01JQ0000000000000000000001",
+  body: "Sweep: the rest timer kept running.",
+  app_version: "1.0 (1)",
+  device: "iPhone17,1 · iOS 26.2",
+  screen: "settings",
+};
+
 export const PROFILE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   "PUT /v1/me": {
     budget: "sync_push",
@@ -131,5 +139,15 @@ export const PROFILE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     output: SavedReportList,
     signedIn: true,
     make: (ctx) => new Request(`${ctx.url}/v1/reports?since=2026-01-01T00:00:00Z`, { headers: ctx.headers }),
+  },
+  "PUT /v1/feedback/:id": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    // One id: the timed calls are resends, which store it once.
+    make: (ctx) => {
+      const body = JSON.stringify({ ...SWEPT_FEEDBACK, sent_at: ctx.deps.now().toISOString() });
+      return new Request(`${ctx.url}/v1/feedback/${SWEPT_FEEDBACK.id}`, { method: "PUT", headers: json(ctx), body });
+    },
   },
 };

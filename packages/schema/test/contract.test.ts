@@ -25,10 +25,16 @@ describe("change ops are patches", () => {
 });
 
 describe("MCP tools", () => {
-  test("there are 18 tools with unique names", () => {
+  test("there are 19 tools with unique names", () => {
     const names = TOOLS.map((tool) => tool.name);
-    expect(names).toHaveLength(18);
-    expect(new Set(names).size).toBe(18);
+    expect(names).toHaveLength(19);
+    expect(new Set(names).size).toBe(19);
+  });
+
+  test("list_feedback is the one tool only the developer sees, and it only reads", () => {
+    const developer = TOOLS.filter((tool) => tool.audience === "developer");
+    expect(developer.map((tool) => tool.name)).toEqual(["list_feedback"]);
+    expect(developer.every((tool) => tool.readOnly)).toBe(true);
   });
 
   test.each(TOOLS.map((tool) => [tool.name, tool] as const))("%s takes and returns JSON objects", (_name, tool) => {

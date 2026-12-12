@@ -20,6 +20,21 @@ export const Env = z
     SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_").optional(),
     /** Where this API is reached, https://mcp.gettopset.app. Names the MCP resource AI apps sign in for. */
     PUBLIC_URL: z.url().optional(),
+    /**
+     * Athletes whose AI connections may call developer tools such as
+     * list_feedback, which reads every lifter's feedback. Comma-separated
+     * ath_ ids; empty means nobody.
+     */
+    DEVELOPER_ATHLETE_IDS: z
+      .string()
+      .default("")
+      .transform((value) =>
+        value
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => id !== ""),
+      )
+      .pipe(z.array(z.string().regex(/^ath_[0-9A-HJKMNP-TV-Z]{26}$/, "an athlete id, ath_ and a ULID"))),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),
     /** The topset-api Sentry project's DSN. Unset: nothing is sent to Sentry, logs still go to stdout. */

@@ -128,6 +128,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/connections/{id}`.
     /// - Remark: Generated from `#/paths//v1/connections/{id}/delete(deleteConnection)`.
     func deleteConnection(_ input: Operations.DeleteConnection.Input) async throws -> Operations.DeleteConnection.Output
+    /// Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.
+    ///
+    /// - Remark: HTTP `PUT /v1/feedback/{id}`.
+    /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)`.
+    func putFeedback(_ input: Operations.PutFeedback.Input) async throws -> Operations.PutFeedback.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -435,6 +440,21 @@ extension APIProtocol {
         try await deleteConnection(Operations.DeleteConnection.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.
+    ///
+    /// - Remark: HTTP `PUT /v1/feedback/{id}`.
+    /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)`.
+    package func putFeedback(
+        path: Operations.PutFeedback.Input.Path,
+        headers: Operations.PutFeedback.Input.Headers = .init(),
+        body: Operations.PutFeedback.Input.Body
+    ) async throws -> Operations.PutFeedback.Output {
+        try await putFeedback(Operations.PutFeedback.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
 }
@@ -7172,6 +7192,331 @@ package enum Operations {
             }
         }
     }
+    /// Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.
+    ///
+    /// - Remark: HTTP `PUT /v1/feedback/{id}`.
+    /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)`.
+    package enum PutFeedback {
+        package static let id: Swift.String = "putFeedback"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/path/id`.
+                package var id: Components.Schemas.FeedbackID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.FeedbackID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.PutFeedback.Input.Path
+            /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutFeedback.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutFeedback.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutFeedback.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.FeedbackSpec)
+            }
+            package var body: Operations.PutFeedback.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutFeedback.Input.Path,
+                headers: Operations.PutFeedback.Input.Headers = .init(),
+                body: Operations.PutFeedback.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutFeedback.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutFeedback.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutFeedback.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutFeedback.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a whole FeedbackSpec, or its id differs from the path.
+            ///
+            /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutFeedback.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutFeedback.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutFeedback.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutFeedback.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutFeedback.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutFeedback.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutFeedback.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutFeedback.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutFeedback.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutFeedback.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/429/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/feedback/{id}/PUT/responses/429/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutFeedback.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutFeedback.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many messages today; try again tomorrow.
+            ///
+            /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.PutFeedback.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            package var tooManyRequests: Operations.PutFeedback.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }
 extension Components {
     /// Types generated from the `#/components/headers` section of the OpenAPI document.
@@ -7206,6 +7551,8 @@ extension Components {
         package typealias DataSourceID = Swift.String
         /// - Remark: Generated from `#/components/schemas/ExerciseID`.
         package typealias ExerciseID = Swift.String
+        /// - Remark: Generated from `#/components/schemas/FeedbackID`.
+        package typealias FeedbackID = Swift.String
         /// - Remark: Generated from `#/components/schemas/GymID`.
         package typealias GymID = Swift.String
         /// - Remark: Generated from `#/components/schemas/MetricID`.
@@ -18125,6 +18472,247 @@ extension Components {
                     "authorization_servers",
                     "bearer_methods_supported",
                     "resource_name"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Feedback`.
+        package struct Feedback: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Feedback/id`.
+            package var id: Components.Schemas.FeedbackID
+            /// - Remark: Generated from `#/components/schemas/Feedback/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/Feedback/created_at`.
+            package var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/Feedback/created_by`.
+            package var createdBy: Components.Schemas.Actor
+            /// - Remark: Generated from `#/components/schemas/Feedback/updated_at`.
+            package var updatedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/Feedback/updated_by`.
+            package var updatedBy: Components.Schemas.Actor
+            /// - Remark: Generated from `#/components/schemas/Feedback/rev`.
+            package var rev: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/Feedback/deleted_at`.
+            package var deletedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Feedback/body`.
+            package var body: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Feedback/app_version`.
+            package var appVersion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Feedback/device`.
+            package var device: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Feedback/screen`.
+            package var screen: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Feedback/sent_at`.
+            package var sentAt: Foundation.Date
+            /// Creates a new `Feedback`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - athleteId:
+            ///   - createdAt:
+            ///   - createdBy:
+            ///   - updatedAt:
+            ///   - updatedBy:
+            ///   - rev:
+            ///   - deletedAt:
+            ///   - body:
+            ///   - appVersion:
+            ///   - device:
+            ///   - screen:
+            ///   - sentAt:
+            package init(
+                id: Components.Schemas.FeedbackID,
+                athleteId: Components.Schemas.AthleteID,
+                createdAt: Foundation.Date,
+                createdBy: Components.Schemas.Actor,
+                updatedAt: Foundation.Date,
+                updatedBy: Components.Schemas.Actor,
+                rev: Swift.Int,
+                deletedAt: Foundation.Date? = nil,
+                body: Swift.String,
+                appVersion: Swift.String,
+                device: Swift.String,
+                screen: Swift.String? = nil,
+                sentAt: Foundation.Date
+            ) {
+                self.id = id
+                self.athleteId = athleteId
+                self.createdAt = createdAt
+                self.createdBy = createdBy
+                self.updatedAt = updatedAt
+                self.updatedBy = updatedBy
+                self.rev = rev
+                self.deletedAt = deletedAt
+                self.body = body
+                self.appVersion = appVersion
+                self.device = device
+                self.screen = screen
+                self.sentAt = sentAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case athleteId = "athlete_id"
+                case createdAt = "created_at"
+                case createdBy = "created_by"
+                case updatedAt = "updated_at"
+                case updatedBy = "updated_by"
+                case rev
+                case deletedAt = "deleted_at"
+                case body
+                case appVersion = "app_version"
+                case device
+                case screen
+                case sentAt = "sent_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.FeedbackID.self,
+                    forKey: .id
+                )
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.createdAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                self.createdBy = try container.decode(
+                    Components.Schemas.Actor.self,
+                    forKey: .createdBy
+                )
+                self.updatedAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .updatedAt
+                )
+                self.updatedBy = try container.decode(
+                    Components.Schemas.Actor.self,
+                    forKey: .updatedBy
+                )
+                self.rev = try container.decode(
+                    Swift.Int.self,
+                    forKey: .rev
+                )
+                self.deletedAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .deletedAt
+                )
+                self.body = try container.decode(
+                    Swift.String.self,
+                    forKey: .body
+                )
+                self.appVersion = try container.decode(
+                    Swift.String.self,
+                    forKey: .appVersion
+                )
+                self.device = try container.decode(
+                    Swift.String.self,
+                    forKey: .device
+                )
+                self.screen = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .screen
+                )
+                self.sentAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .sentAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "athlete_id",
+                    "created_at",
+                    "created_by",
+                    "updated_at",
+                    "updated_by",
+                    "rev",
+                    "deleted_at",
+                    "body",
+                    "app_version",
+                    "device",
+                    "screen",
+                    "sent_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FeedbackSpec`.
+        package struct FeedbackSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FeedbackSpec/id`.
+            package var id: Components.Schemas.FeedbackID
+            /// - Remark: Generated from `#/components/schemas/FeedbackSpec/body`.
+            package var body: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FeedbackSpec/app_version`.
+            package var appVersion: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FeedbackSpec/device`.
+            package var device: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FeedbackSpec/screen`.
+            package var screen: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/FeedbackSpec/sent_at`.
+            package var sentAt: Foundation.Date
+            /// Creates a new `FeedbackSpec`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - body:
+            ///   - appVersion:
+            ///   - device:
+            ///   - screen:
+            ///   - sentAt:
+            package init(
+                id: Components.Schemas.FeedbackID,
+                body: Swift.String,
+                appVersion: Swift.String,
+                device: Swift.String,
+                screen: Swift.String? = nil,
+                sentAt: Foundation.Date
+            ) {
+                self.id = id
+                self.body = body
+                self.appVersion = appVersion
+                self.device = device
+                self.screen = screen
+                self.sentAt = sentAt
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case body
+                case appVersion = "app_version"
+                case device
+                case screen
+                case sentAt = "sent_at"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.FeedbackID.self,
+                    forKey: .id
+                )
+                self.body = try container.decode(
+                    Swift.String.self,
+                    forKey: .body
+                )
+                self.appVersion = try container.decode(
+                    Swift.String.self,
+                    forKey: .appVersion
+                )
+                self.device = try container.decode(
+                    Swift.String.self,
+                    forKey: .device
+                )
+                self.screen = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .screen
+                )
+                self.sentAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .sentAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "body",
+                    "app_version",
+                    "device",
+                    "screen",
+                    "sent_at"
                 ])
             }
         }

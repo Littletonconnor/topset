@@ -1,0 +1,74 @@
+import DesignSystem
+import Foundation
+import Store
+import SwiftData
+import SwiftUI
+
+/// Changes from the live workout that reach the program: swap or remove a
+/// lift from now on, edit its sets from now on, and your AI's change to
+/// today. Each saves the next version at once, with Undo in a toast; today's
+/// sets change in the table as before. Nothing here needs an AI.
+extension LiveWorkoutScreen {
+    /// Reads which program day this is. On appear and after each sheet, never
+    /// per set, so logging stays inside its budget.
+    func loadPlan() {
+        plan = ProgramBook(context: context).plan(of: workout)
+    }
+
+    /// A lift from the program can leave it, while another stays in the day.
+    func canRemoveFromProgram(_ exercise: WorkoutExercise) -> Bool {
+        guard let plan, let slotKey = exercise.slotKey else { return false }
+        return plan.canRemoveSlot && plan.slotKeys.contains(slotKey)
+    }
+
+    /// Swaps today and, when asked, the program's slot from now on.
+    func swap(_ exercise: WorkoutExercise, to choice: CatalogExercise, fromNowOn: Bool) {
+        let wasOpen = exercise.id == open
+        let slotKey = exercise.slotKey
+        guard let added = log.swap(exercise, for: choice, athlete: athlete) else { return }
+        if wasOpen { open = added.id }
+        guard fromNowOn, let plan, let slotKey else { return }
+        let startingLb = ExerciseStatsQuery.stats(for: choice.id, in: context)?.nextLoadLb
+        let change = ProgramBook.swap(slotKey, to: choice.id, startingLb: startingLb)
+        if let entry = ProgramBook(context: context).saveFromNowOn([change], plan: plan) {
+            savedFromNowOn(entry)
+        }
+    }
+
+    /// Removes the lift today and takes its slot out of the program from now on.
+    func removeFromProgram(_ exercise: WorkoutExercise) {
+        guard let plan, let slotKey = exercise.slotKey else { return }
+        remove(exercise)
+        if let entry = ProgramBook(context: context).saveFromNowOn([.removeExercise(slotKey: slotKey)], plan: plan) {
+            savedFromNowOn(entry)
+        }
+    }
+
+    /// "Saved as version 4." with Undo, which puts the program back as it was.
+    func savedFromNowOn(_ entry: ChangeEntry) {
+        loadPlan()
+        let version = entry.afterVersion.map { String(localized: "Saved as version \($0).") }
+        toast = UndoToast.Message(
+            text: version ?? String(localized: "Saved to your program."),
+            redo: { [context] in
+                ProgramBook(context: context).undo(entry)
+                loadPlan()
+            },
+            actionTitle: String(localized: "Undo"))
+    }
+
+    /// What Remove says: what goes with the lift, and how far the program reaches.
+    func removeMessage(_ exercise: WorkoutExercise) -> String {
+        let logged = exercise.sets.count(where: \.isLogged)
+        let sets: String =
+            switch logged {
+            case 0: ""
+            case 1: String(localized: "The logged set goes with it. ")
+            default: String(localized: "\(logged) logged sets go with it. ")
+            }
+        guard canRemoveFromProgram(exercise), let plan else {
+            return sets + String(localized: "Only today changes. Your program stays the same.")
+        }
+        return sets + String(localized: "Remove it from the program too, and it's gone from \(plan.fromNowOnInline).")
+    }
+}

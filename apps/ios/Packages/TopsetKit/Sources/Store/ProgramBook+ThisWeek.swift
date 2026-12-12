@@ -24,6 +24,7 @@ extension ProgramBook {
         context.insert(entry)
         upload(program, at: date)
         save()
+        applyToRunningWorkout(changes, program: program, week: week, dayKey: day.dayKey)
         return override
     }
 

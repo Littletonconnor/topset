@@ -18,7 +18,7 @@ import type { Logger } from "../log.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { devConnection } from "../services/connections.ts";
 import { READS_PER_MINUTE } from "../services/readLimit.ts";
-import { mayUse } from "./calls.ts";
+import { audienceIncludes, mayUse } from "./calls.ts";
 import type { BoundTool, CallContext } from "./calls.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
 import { SERVER_INSTRUCTIONS } from "./instructions.ts";
@@ -75,7 +75,8 @@ function buildServer(context: CallContext): McpServer {
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const bound = handlerOf(request.params.name);
-    if (bound === undefined) {
+    // To anyone but the developer, a developer tool does not exist.
+    if (bound === undefined || !audienceIncludes(context.caller, bound.contract)) {
       return unknownTool(request.params.name);
     }
     return bound.call(context, request.params.arguments);
@@ -90,14 +91,22 @@ export interface McpOptions {
   readonly readsPerMinute?: number;
   /** Where a tool that throws is logged. Tests that do not read logs leave it out. */
   readonly logger?: Logger;
+  /** Topset's developers (DEVELOPER_ATHLETE_IDS): only their connections see developer tools. */
+  readonly developers?: readonly string[];
+}
+
+/** Marks the caller as a developer when the server names their athlete. */
+function withDeveloper(caller: Caller, options: McpOptions): Caller {
+  return options.developers?.includes(caller.athleteId) === true ? { ...caller, developer: true } : caller;
 }
 
 /** MCP is for AI connections: the lifter's own sign-in can't call tools, except in dev. */
 async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions): Promise<Caller | null> {
   if (caller.connection !== null) {
-    return caller;
+    return withDeveloper(caller, options);
   }
-  return options.devSignIn === true ? devConnection(deps, caller) : null;
+  const dev = options.devSignIn === true ? await devConnection(deps, caller) : null;
+  return dev === null ? null : withDeveloper(dev, options);
 }
 
 export function mcpHandler(deps: Deps, options: McpOptions = {}) {

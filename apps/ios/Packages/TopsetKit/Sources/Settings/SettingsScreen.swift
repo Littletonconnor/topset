@@ -90,6 +90,7 @@ public struct SettingsScreen: View {
         }
         Section {
             row(.account, "Account", detail: Self.accountSummary(athlete), symbol: "person.crop.circle")
+            row(.feedback, "Send feedback", detail: "What works, what doesn't", symbol: "bubble.left")
             row(.about, "About Topset", detail: "Version \(version)", symbol: "info.circle")
         }
     }
@@ -112,6 +113,7 @@ public struct SettingsScreen: View {
         case .data:
             DataScreen(syncStatus: syncStatus) { onRoute(.importHistory) }
         case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
+        case .feedback: FeedbackScreen(version: version)
         case .about: AboutScreen(athlete: athlete, version: version)
         }
     }
@@ -191,6 +193,7 @@ enum SettingsPage: String, Hashable {
     case appearance
     case data
     case account
+    case feedback
     case about
 }
 

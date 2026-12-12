@@ -5,7 +5,7 @@
 // as text only: clients check any structuredContent against the outputSchema.
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
-import type { ToolContract } from "@topset/schema/mcp/tools.ts";
+import type { ToolContract } from "@topset/schema/mcp/toolContract.ts";
 import type { z } from "zod";
 import type { Logger } from "../log.ts";
 import { hasScope } from "../services/caller.ts";
@@ -58,9 +58,13 @@ function missingScope(tool: ToolContract): Failure {
   });
 }
 
+/** Whether the caller is shown a tool at all: developer tools exist only for Topset's developer. */
+export const audienceIncludes = (caller: Caller, tool: ToolContract): boolean =>
+  tool.audience === "lifter" || caller.developer === true;
+
 /** Whether the caller may see and call a tool. */
 export function mayUse(caller: Caller, tool: ToolContract): boolean {
-  return tool.scope === "original" || hasScope(caller, tool.scope);
+  return audienceIncludes(caller, tool) && (tool.scope === "original" || hasScope(caller, tool.scope));
 }
 
 function contractFor(name: string): ToolContract {
