@@ -76,7 +76,7 @@ struct AskAIScreen: View {
                         AIMark(client: entry.client.rawValue, size: 30)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: entry.client.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                            Text(verbatim: AskAIChoice.detail(entry))
+                            Text(verbatim: entry.detail)
                                 .font(.topsetFootnote)
                                 .foregroundStyle(Palette.ink2)
                         }

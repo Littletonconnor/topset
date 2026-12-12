@@ -9,14 +9,20 @@ struct AskAIChoice: Equatable {
         let client: AIClient
         let lastUsedAt: Date?
         let connectedAt: Date
+        /// "Last used today", worked out once with the choice.
+        var detail = ""
 
         var id: AIClient { client }
     }
 
     let entries: [Entry]
     let selected: AIClient?
+    /// "ChatGPT", "Claude or ChatGPT", or nil before any is connected.
+    let names: String?
+    /// "ChatGPT", "Claude and ChatGPT", or nil before any is connected.
+    let allNames: String?
 
-    init(connections: [AIConnection], remembered: String?) {
+    init(connections: [AIConnection], remembered: String?, now: Date = .now) {
         let sorted = connections.filter(\.isActive).sorted { lhs, rhs in
             switch (lhs.lastUsedAt, rhs.lastUsedAt) {
             case (let left?, let right?): left > right
@@ -28,16 +34,16 @@ struct AskAIChoice: Equatable {
         var seen = Set<AIClient>()
         entries = sorted.compactMap { connection in
             guard seen.insert(connection.client).inserted else { return nil }
-            return Entry(
+            var entry = Entry(
                 client: connection.client, lastUsedAt: connection.lastUsedAt, connectedAt: connection.connectedAt)
+            entry.detail = Self.detail(entry, now: now)
+            return entry
         }
         let pick = remembered.flatMap(AIClient.init(rawValue:))
         selected = entries.contains { $0.client == pick } ? pick : entries.first?.client
-    }
-
-    /// "ChatGPT", "Claude or ChatGPT", or nil before any is connected.
-    var names: String? {
-        entries.isEmpty ? nil : entries.map(\.client.name).formatted(.list(type: .or))
+        let clientNames = entries.map(\.client.name)
+        names = clientNames.isEmpty ? nil : clientNames.formatted(.list(type: .or))
+        allNames = clientNames.isEmpty ? nil : clientNames.formatted(.list(type: .and))
     }
 
     /// "Last used today", "Last used 3 Dec", or "Connected 10 Dec".
