@@ -31,17 +31,28 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ### iOS check: first pass
 
-- [x] 🤖 Boot the simulator in the background while the tests compile, so
-      it boots once, and run the tests on it rather than on cloned
-      simulators.
+- [x] 🤖 Boot the simulator once, in the background, and run the tests on
+      it rather than on cloned simulators. Screenshots went from 3m40s to
+      46s.
+- [ ] 🤖 Compile for a generic simulator (`build-for-testing`, then
+      `test-without-building`), because the first cold run showed that any
+      step that names the booting simulator waits about 3.5 minutes for it,
+      so the boot did not overlap the compile.
 - [x] 🤖 Name the TopsetKit test scheme instead of asking
       `xcodebuild -list`, which resolved packages for half a minute.
-- [x] 🤖 Build the app with the same settings as the tests, so it reuses the
-      compiled TopsetKit modules instead of compiling them again.
+- [x] 🤖 Build the app with the same settings as the tests.
+- [ ] 🤖 Build the app and the tests in one pass: the app's scheme lists the
+      TopsetKit test targets, so one `build-for-testing` compiles everything
+      once. Settings alone did not make the second scheme reuse the first's
+      modules.
 - [x] 🤖 Xcode's compilation cache on, kept between runs with
       `actions/cache`; index store off for command-line builds.
 - [x] 🤖 A change to Markdown files alone skips the iOS workflow.
-- [ ] 🤖 Record the cold and warm timings here from this change's own runs.
+- [ ] 🤖 Record the cold and warm timings here. First cold run (12 Dec,
+      run 48910363957): 15m31s, the same as before. Tests 11m05s (3.5 of it
+      waiting on the boot), app build 2m45s (no reuse of the tests' modules
+      across the two schemes), screenshots 46s; the compilation cache saved
+      190 MB for the next run.
 
 ### iOS check: next
 
