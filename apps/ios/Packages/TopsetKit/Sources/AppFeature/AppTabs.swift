@@ -72,6 +72,10 @@ struct AppTabs: View {
             default: break
             }
         }
+        .task(id: scenePhase) {
+            // Back in the app: read what the AI sent meanwhile, then keep reading while it's open.
+            if scenePhase == .active { await sync.keepFresh() }
+        }
         .onOpenURL { url in
             if let link = DeepLink(url: url) { open(link) }
         }

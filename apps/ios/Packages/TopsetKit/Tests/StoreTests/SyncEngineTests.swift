@@ -24,6 +24,20 @@ private struct SlowTransport: HTTPTransport {
     }
 }
 
+/// Answers GET /v1/proposals with `proposals` and fails every other read.
+private struct DraftsOnlyTransport: HTTPTransport {
+    let proposals: String
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let url = request.url ?? URL(filePath: "/")
+        let drafts = url.lastPathComponent == "proposals"
+        let response = HTTPURLResponse(
+            url: url, statusCode: drafts ? 200 : 500, httpVersion: nil, headerFields: nil)
+        guard let response else { throw APIError.notHTTP }
+        return (Data((drafts ? proposals : "").utf8), response)
+    }
+}
+
 @MainActor
 @Suite("Sync engine")
 struct SyncEngineTests {
@@ -71,5 +85,31 @@ struct SyncEngineTests {
         )
         #expect(outcome == .sent(count: 1, remaining: 1))
         #expect(entries == 1)
+    }
+
+    @Test("a new program from an AI arrives, past a draft the phone can't read and reads that fail")
+    func draftArrives() async throws {
+        let program = #"""
+            {"id":"prp_01M9M929YC7NNV8DWGCRZ19M85","created_at":"2026-12-12T04:44:33.087Z",
+             "author":{"kind":"ai","connection_id":"con_01M8QEDC000000000000000001","name":"Claude"},
+             "program_id":"prg_01M9M929Y5PNCYWPP986QTWVR3","title":"8-week strength starter",
+             "reason":"Starter block from your lifts.","status":"pending","expires_at":"2026-12-26T04:44:33.087Z",
+             "diff":{"from_version":null,"to_version":1,"effective_from_week":1,"items":[],"unchanged":null},
+             "kind":"new_program",
+             "payload":{"name":"8-week strength starter","goal":"strength","weeks":8,"start_on":"2026-12-14",
+               "deload":{"weeks":[4,8],"sets_delta":-1,"load_pct":-10},"progression":{"kind":"double"},
+               "days":[{"name":"Squat + Bench","weekday":"mon","prescriptions":[
+                 {"exercise_id":"back-squat","sets":3,"reps":{"min":5,"max":5},
+                  "target":{"kind":"load","load_lb":225},"rpe":{"min":7,"max":8}}]}]}}
+            """#
+        let future = #"{"id":"prp_01M9M929YC7NNV8DWGCRZ19M86","kind":"a_kind_from_the_future"}"#
+        let transport = DraftsOnlyTransport(proposals: #"{"proposals":[\#(future),\#(program)]}"#)
+        let api = TopsetAPI(baseURL: URL(filePath: "/"), token: "dev", transport: transport)
+
+        _ = await SyncEngine(modelContainer: container).drain(using: api, athleteID: AthleteID())
+
+        let drafts = try container.mainContext.fetch(FetchDescriptor<Proposal>())
+        #expect(drafts.map(\.id) == ["prp_01M9M929YC7NNV8DWGCRZ19M85"])
+        #expect(drafts.first?.record?.title == "8-week strength starter")
     }
 }
