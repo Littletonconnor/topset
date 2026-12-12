@@ -26,7 +26,7 @@ extension ExerciseScreen {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionLabel(verbatim: "Toward \(poundsText(milestone.loadLb))")
             if steps.count >= 3 {
-                ClimbChart(history: history, steps: steps, milestone: milestone)
+                ClimbChart(figures: figures, milestone: milestone)
                 Text("Your best so far only steps up. Dots are sessions; ringed dots are new bests.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             } else if steps.count == 2, let first = steps.first, let last = steps.last {

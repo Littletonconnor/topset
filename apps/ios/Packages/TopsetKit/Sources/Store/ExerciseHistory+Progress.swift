@@ -77,12 +77,31 @@ extension ExerciseHistory {
         public let sharedDayIDs: Set<String>
         /// The best estimate ever, which picks the next milestone.
         public let bestLb: Double?
+        /// Breaks of three weeks or more inside the window.
+        public let gaps: [Gap]
+        /// Each step's best set, as "250 × 4 @ 9", by session id.
+        public let bestSets: [String: String]
+        /// The lowest session estimate and the highest best so far in the window.
+        public let lowLb: Double
+        public let highLb: Double
+        /// Whether the window covers more than about two months.
+        public let isLong: Bool
 
         public init(_ history: ExerciseHistory, since start: Date) {
-            steps = history.steps(since: start)
+            let steps = history.steps(since: start)
+            self.steps = steps
             work = history.work(since: start)
             sharedDayIDs = history.sharedDayIDs
             bestLb = history.bestE1RMLb
+            gaps = ExerciseHistory.gaps(steps.map(\.date))
+            let ids = Set(steps.map(\.id))
+            let pairs = history.sessions.filter { ids.contains($0.id) }
+                .compactMap { session in session.bestSetText.map { (session.id, $0) } }
+            bestSets = Dictionary(pairs, uniquingKeysWith: { first, _ in first })
+            lowLb = steps.map(\.e1rmLb).min() ?? 0
+            highLb = steps.map(\.bestLb).max() ?? 0
+            let span = (steps.last?.date ?? .now).timeIntervalSince(steps.first?.date ?? .now)
+            isLong = span > 60 * 86_400
         }
 
         /// Before anything has loaded.

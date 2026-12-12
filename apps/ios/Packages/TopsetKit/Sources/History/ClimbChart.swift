@@ -9,33 +9,17 @@ import Training
 /// line that only moves at a PR, every session as a dot, time off shaded,
 /// and the milestone as a dashed line on top. Drag to read any session.
 struct ClimbChart: View {
-    let steps: [ExerciseHistory.Step]
+    let figures: ExerciseHistory.Figures
     let milestone: Milestone
-    private let gaps: [ExerciseHistory.Gap]
-    private let domain: ClosedRange<Double>
-    private let long: Bool
-    private let bestSets: [String: String]
     @State private var selected: Date?
 
-    /// Everything that depends only on the data is worked out here, once,
-    /// so dragging across the chart only redraws.
-    init(history: ExerciseHistory, steps: [ExerciseHistory.Step], milestone: Milestone) {
-        self.steps = steps
-        self.milestone = milestone
-        gaps = ExerciseHistory.gaps(steps.map(\.date))
-        domain = Self.domain(steps, milestone: milestone)
-        let span = (steps.last?.date ?? .now).timeIntervalSince(steps.first?.date ?? .now)
-        long = span > 60 * 86_400
-        let ids = Set(steps.map(\.id))
-        let shown = history.sessions.filter { ids.contains($0.id) }
-        let pairs = shown.compactMap { session in session.bestSetText.map { (session.id, $0) } }
-        bestSets = Dictionary(pairs, uniquingKeysWith: { first, _ in first })
-    }
+    private var steps: [ExerciseHistory.Step] { figures.steps }
 
     var body: some View {
         let picked = selected.flatMap { Self.nearest($0, in: steps) }
+        let long = figures.isLong
         return Chart {
-            ForEach(gaps, id: \.start) { gap in
+            ForEach(figures.gaps, id: \.start) { gap in
                 RectangleMark(xStart: .value("Off from", gap.start), xEnd: .value("Off to", gap.end))
                     .foregroundStyle(Palette.fillControl)
                     .annotation(position: .overlay, alignment: .top) {
@@ -67,7 +51,7 @@ struct ClimbChart: View {
             }
         }
         .chartXSelection(value: $selected)
-        .chartYScale(domain: domain)
+        .chartYScale(domain: Self.domain(figures, milestone: milestone))
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine().foregroundStyle(Palette.separator)
@@ -88,10 +72,8 @@ struct ClimbChart: View {
 
     /// Room for every session, the best so far (which may come from before
     /// the window) and the milestone.
-    static func domain(_ steps: [ExerciseHistory.Step], milestone: Milestone) -> ClosedRange<Double> {
-        let low = (steps.map(\.e1rmLb).min() ?? 0) - 8
-        let high = max(milestone.loadLb, steps.map(\.bestLb).max() ?? 0) + 6
-        return low...high
+    static func domain(_ figures: ExerciseHistory.Figures, milestone: Milestone) -> ClosedRange<Double> {
+        (figures.lowLb - 8)...(max(milestone.loadLb, figures.highLb) + 6)
     }
 
     /// The session closest to a date, by binary search over the sorted steps.
@@ -125,7 +107,7 @@ struct ClimbChart: View {
     }
 
     private func callout(_ step: ExerciseHistory.Step) -> some View {
-        let set = bestSets[step.id]
+        let set = figures.bestSets[step.id]
         let date = step.date.formatted(.dateTime.day().month(.abbreviated))
         let detail = [date, set].compactMap { $0 }.joined(separator: " · ")
         return VStack(spacing: 0) {

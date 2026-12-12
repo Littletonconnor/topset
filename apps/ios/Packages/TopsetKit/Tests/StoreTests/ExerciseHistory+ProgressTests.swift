@@ -62,6 +62,10 @@ struct ExerciseHistoryProgressTests {
         #expect(figures.steps.map(\.id) == ["c", "d"])
         #expect(figures.work.count == 2)
         #expect(figures.bestLb == 252)
+        let lowest = figures.steps.map(\.e1rmLb).min()
+        #expect(figures.lowLb == lowest)
+        #expect(figures.bestSets.count == 2)
+        #expect(!figures.isLong)
 
         // Ten years of twice-weekly sessions, four sets each.
         let long = ExerciseHistory(
