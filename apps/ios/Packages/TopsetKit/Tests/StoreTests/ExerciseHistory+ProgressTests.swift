@@ -1,0 +1,80 @@
+import Foundation
+import Testing
+import Training
+
+@testable import Store
+
+@Suite("Exercise progress")
+struct ExerciseHistoryProgressTests {
+    let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+
+    func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
+
+    func set(_ load: Double, _ reps: Int, warmup: Bool = false) -> SetInput {
+        SetInput(type: warmup ? .warmup : .working, loadLb: load, reps: reps, rpe: nil)
+    }
+
+    /// 200 × 6 (240), 210 × 4 (238), 210 × 6 (252), then 4 weeks off, 210 × 5 (245).
+    var history: ExerciseHistory {
+        ExerciseHistory(
+            [
+                (id: "a", date: day(0), sets: [set(135, 5, warmup: true), set(200, 6), set(200, 6)]),
+                (id: "b", date: day(7), sets: [set(210, 4), set(210, 4), set(210, 4)]),
+                (id: "c", date: day(14), sets: [set(210, 6), set(210, 5)]),
+                (id: "d", date: day(42), sets: [set(210, 5), set(210, 5)]),
+            ], traits: traits)
+    }
+
+    @Test("the best only steps up at a new best, and the first session is never a PR")
+    func steps() {
+        let steps = history.steps(since: day(0))
+        #expect(steps.map(\.id) == ["a", "b", "c", "d"])
+        #expect(steps.map(\.bestLb) == [240, 240, 252, 252])
+        #expect(steps.map(\.isPR) == [false, false, true, false])
+    }
+
+    @Test("a window that opens mid-climb keeps the real best")
+    func window() {
+        let steps = history.steps(since: day(10))
+        #expect(steps.map(\.id) == ["c", "d"])
+        #expect(steps.first?.isPR == true)
+        #expect(steps.last?.bestLb == 252)
+    }
+
+    @Test("work is the heaviest working load and each working set's reps, warm-ups aside")
+    func work() {
+        let work = history.work(since: day(0))
+        #expect(work.map(\.topLoadLb) == [200, 210, 210, 210])
+        #expect(work.first?.reps == [6, 6])
+        #expect(work.map(\.totalReps) == [12, 12, 11, 10])
+    }
+
+    @Test("three weeks or more between sessions is time off")
+    func gaps() {
+        let gaps = ExerciseHistory.gaps(history.steps(since: day(0)).map(\.date))
+        #expect(gaps == [ExerciseHistory.Gap(start: day(14), end: day(42))])
+        #expect(ExerciseHistory.gaps([day(0), day(20)]).isEmpty)
+    }
+
+    @Test("figures for a window come from one pass each, and a long history stays quick")
+    func figures() {
+        let figures = ExerciseHistory.Figures(history, since: day(10))
+        #expect(figures.steps.map(\.id) == ["c", "d"])
+        #expect(figures.work.count == 2)
+        #expect(figures.bestLb == 252)
+        let lowest = figures.steps.map(\.e1rmLb).min()
+        #expect(figures.lowLb == lowest)
+        #expect(figures.bestSets.count == 2)
+        #expect(!figures.isLong)
+
+        // Ten years of twice-weekly sessions, four sets each.
+        let long = ExerciseHistory(
+            (0..<1_040).map { index in
+                let sets = (0..<4).map { _ in set(Double(135 + index % 120), 5) }
+                return (id: "w\(index)", date: day(index * 3), sets: sets)
+            }, traits: traits)
+        let clock = ContinuousClock()
+        let elapsed = clock.measure { _ = ExerciseHistory.Figures(long, since: day(0)) }
+        #expect(elapsed < .milliseconds(100))
+    }
+}

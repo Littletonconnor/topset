@@ -1,4 +1,3 @@
-import Charts
 import DesignSystem
 import Foundation
 import Store
@@ -6,9 +5,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One exercise across time: the latest estimated one-rep max, a chart of
-/// e1RM or top set you can scrub, rep maxes, and every session. Opened from
-/// a day in History, that day's sets lead and its session is marked.
+/// One exercise across time. On top, the latest estimated 1RM drawn as a
+/// loaded bar with the next milestone; then the climb toward it, weight and
+/// reps per session, rep maxes and every session's sets. Opened from a day
+/// in History, that day's sets lead and its session is marked.
 /// The figures load off the main thread; the screen draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.
@@ -22,16 +22,19 @@ public struct ExerciseScreen: View {
         }
     }
 
-    private let exerciseID: String
-    private let day: String?
+    let exerciseID: String
+    let day: String?
 
     @Environment(\.modelContext) private var context
     @State private var history: ExerciseHistory?
     /// Worked out once when the history loads, not on every render.
-    @State private var maxes: [ExerciseHistory.RepMax] = []
-    @State private var sharedDays: Set<String> = []
-    @State private var metric: ExerciseHistory.Metric = .e1rm
-    @State private var period: Period = .sixMonths
+    @State var maxes: [ExerciseHistory.RepMax] = []
+    /// The window's steps, work and shared days, built off the main actor.
+    @State var figures = ExerciseHistory.Figures.empty
+    @State var period: Period = .sixMonths
+    /// The sessions on the day the screen was opened from, oldest first.
+    @State var daySessions: [ExerciseHistory.Session] = []
+    @State var dayIDs: Set<String> = []
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
@@ -40,7 +43,7 @@ public struct ExerciseScreen: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
+            VStack(alignment: .leading, spacing: Space.s5) {
                 header
                 if let history {
                     if history.sessions.isEmpty {
@@ -48,13 +51,12 @@ public struct ExerciseScreen: View {
                             "Not logged yet", systemImage: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
                     } else {
-                        ExerciseDayCard(sessions: Array(history.sessions.filter { isOnDay($0) }.reversed()))
-                        VStack(alignment: .leading, spacing: Space.s4) {
-                            headline(history)
-                            ExerciseChart(history: history, metric: $metric, period: $period)
-                        }
-                        .padding(Space.s4)
-                        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+                        let milestone = Self.milestone(figures, loading: loading)
+                        ExerciseDayCard(sessions: daySessions)
+                        ProgressHero(history: history, figures: figures, milestone: milestone, loading: loading)
+                        if figures.steps.count > 1 { stats(figures.steps) }
+                        climb(history, steps: figures.steps, milestone: milestone)
+                        weightAndReps(figures.work)
                         if !maxes.isEmpty { repMaxSection }
                         sessions(history)
                     }
@@ -67,13 +69,35 @@ public struct ExerciseScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+            let onDay = Array(loaded.sessions.filter { Self.isOn(day, $0) }.reversed())
+            let asked = period
+            var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
+            // The period may have changed while this loaded; build that window instead.
+            if asked != period { fresh = await ExerciseHistory.figures(loaded, since: period.start()) }
+            guard !Task.isCancelled else { return }
+            figures = fresh
+            daySessions = onDay
+            dayIDs = Set(onDay.map(\.id))
             maxes = loaded.repMaxes()
-            sharedDays = loaded.sharedDayIDs
             history = loaded
+        }
+        .task(id: period) {
+            // Cancelled when the period changes again, so a slow window never lands late.
+            guard let history else { return }
+            let fresh = await ExerciseHistory.figures(history, since: period.start())
+            if !Task.isCancelled { figures = fresh }
         }
     }
 
-    private var exercise: CatalogExercise? { Catalog.exercise(exerciseID) }
+    var exercise: CatalogExercise? { Catalog.exercise(exerciseID) }
+    var loading: LoadingType { exercise?.traits.loadingType ?? .barbell }
+
+    /// The one milestone the hero and the climb both aim at: the first above
+    /// the best estimate ever, so a lower latest session never shows one
+    /// already passed.
+    static func milestone(_ figures: ExerciseHistory.Figures, loading: LoadingType) -> Milestone {
+        Milestone.next(above: figures.bestLb ?? 0, loading: loading)
+    }
 
     private var header: some View {
         HStack(spacing: Space.s3) {
@@ -94,92 +118,8 @@ public struct ExerciseScreen: View {
         return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private func headline(_ history: ExerciseHistory) -> some View {
-        let latest = history.latest
-        let isBest = latest?.e1rmLb != nil && latest?.e1rmLb == history.bestE1RMLb && history.sessions.count > 1
-        let change = history.change(.e1rm, since: period.start())
-        let since = history.firstPoint(.e1rm, since: period.start())?.date
-        return VStack(alignment: .leading, spacing: Space.s1) {
-            if let latest {
-                SectionLabel(verbatim: "Est. 1RM · \(latest.date.formatted(.dateTime.day().month(.abbreviated)))")
-                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Text(verbatim: latest.e1rmLb.map(poundsText) ?? "–").numberStyle(.xl).foregroundStyle(Palette.ink)
-                    Text("lb").font(.topsetHeadline).foregroundStyle(Palette.ink2)
-                    if isBest {
-                        Badge(verbatim: "PR", prominent: true)
-                    }
-                    Spacer(minLength: 0)
-                    if let change {
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(verbatim: "\(change >= 0 ? "+" : "−")\(poundsText(abs(change)))")
-                                .numberStyle(.sm).foregroundStyle(change >= 0 ? Palette.accentText : Palette.ink2)
-                            if let since {
-                                Text("since \(since.formatted(.dateTime.day().month(.abbreviated)))")
-                                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                            }
-                        }
-                    }
-                }
-                if let set = latest.bestSetText {
-                    Text(verbatim: "from \(set)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func isOnDay(_ session: ExerciseHistory.Session) -> Bool {
+    static func isOn(_ day: String?, _ session: ExerciseHistory.Session) -> Bool {
         day != nil && LocalDate.string(for: session.date) == day
     }
 
-    private var repMaxSection: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("Rep maxes")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 3), spacing: Space.s2)
-            {
-                ForEach(maxes) { best in
-                    StatTile(
-                        LocalizedStringKey(best.reps == 1 ? "1 rep" : "\(best.reps) reps"),
-                        value: poundsText(best.loadLb), unit: "lb",
-                        detail: best.date.formatted(.dateTime.day().month(.abbreviated)))
-                }
-            }
-        }
-    }
-}
-
-extension ExerciseScreen {
-    private func sessions(_ history: ExerciseHistory) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("Sessions")
-            VStack(spacing: 0) {
-                ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
-                    if index > 0 { Divider().overlay(Palette.separator).padding(.leading, Space.s4) }
-                    HStack(spacing: Space.s3) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
-                            if sharedDays.contains(session.id) {
-                                Text(verbatim: session.date.formatted(date: .omitted, time: .shortened))
-                                    .font(.caption2)
-                            }
-                        }
-                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                        .frame(width: 64, alignment: .leading)
-                        Text(verbatim: session.text).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
-                        Spacer(minLength: Space.s2)
-                        if let e1rm = session.e1rmLb {
-                            Text(verbatim: poundsText(e1rm))
-                                .font(.topsetFootnote.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
-                        }
-                    }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.vertical, Space.s3)
-                    .background(isOnDay(session) ? Palette.accentText.opacity(0.12) : .clear)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .background(Palette.surface1)
-            .clipShape(.rect(cornerRadius: Radius.lg))
-        }
-    }
 }

@@ -1,0 +1,136 @@
+import Charts
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+import Training
+
+/// Weight and reps on one time line, as two small charts with their own
+/// scales: the heaviest working load as a step line, and each session's
+/// reps stacked one block per set. Reps climb at a weight, then the weight
+/// steps up and they start again. Sessions sit evenly spaced so every set
+/// block is wide enough to see.
+struct WeightRepsChart: View {
+    let work: [ExerciseHistory.Work]
+    @State private var selected: Double?
+
+    var body: some View {
+        let picked = selected.map { min(max(Int($0.rounded()), 0), work.count - 1) } ?? (work.count - 1)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text("Weight, lb").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            weight(picked)
+            Text("Reps, one block per set").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                .padding(.top, Space.s1)
+            reps(picked)
+        }
+        .sensoryFeedback(.selection, trigger: picked)
+    }
+
+    private func weight(_ picked: Int) -> some View {
+        let loads = work.map(\.topLoadLb)
+        let low = (loads.min() ?? 0) - 10
+        let high = (loads.max() ?? 0) + 10
+        return Chart {
+            ForEach(Array(work.enumerated()), id: \.element.id) { index, session in
+                LineMark(x: .value("Session", Double(index)), y: .value("Weight", session.topLoadLb))
+                    .interpolationMethod(.stepCenter)
+                    .foregroundStyle(Palette.accentText)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                if index == 0 || session.topLoadLb != work[index - 1].topLoadLb {
+                    PointMark(x: .value("Session", Double(index)), y: .value("Weight", session.topLoadLb))
+                        .symbolSize(0)
+                        .annotation(position: .top, alignment: .leading, spacing: 4) {
+                            Text(verbatim: poundsText(session.topLoadLb))
+                                .font(.caption2.weight(.bold)).monospacedDigit()
+                                .foregroundStyle(index == work.count - 1 ? Palette.accentText : Palette.ink2)
+                        }
+                }
+            }
+        }
+        .chartXScale(domain: -0.5...(Double(work.count) - 0.5))
+        .chartYScale(domain: low...high)
+        .chartXAxis(.hidden)
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine().foregroundStyle(Palette.separator)
+                AxisValueLabel().foregroundStyle(Palette.ink3)
+            }
+        }
+        .frame(height: 110)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: weightSummary))
+    }
+
+    private func reps(_ picked: Int) -> some View {
+        let most = work.map(\.totalReps).max() ?? 0
+        return Chart {
+            ForEach(Array(work.enumerated()), id: \.element.id) { index, session in
+                ForEach(Self.blocks(session.reps)) { block in
+                    RectangleMark(
+                        x: .value("Session", Double(index)),
+                        yStart: .value("Reps", block.start),
+                        yEnd: .value("Reps", block.end),
+                        width: .ratio(0.62)
+                    )
+                    .foregroundStyle(index == picked ? Palette.accentText : Palette.ink3)
+                    .cornerRadius(2)
+                }
+            }
+            if work.indices.contains(picked) {
+                RuleMark(x: .value("Session", Double(picked)))
+                    .foregroundStyle(.clear)
+                    .annotation(position: .top, overflowResolution: .init(x: .fit, y: .fit)) {
+                        Text(verbatim: Self.label(work[picked]))
+                            .font(.caption2.weight(.bold)).monospacedDigit()
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, Space.s2).padding(.vertical, 3)
+                            .background(Palette.surface2, in: .capsule)
+                    }
+            }
+        }
+        .chartXScale(domain: -0.5...(Double(work.count) - 0.5))
+        .chartYScale(domain: 0...Double(max(most + most / 3, 6)))
+        .chartXSelection(value: $selected)
+        .chartXAxis(.hidden)
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine().foregroundStyle(Palette.separator)
+                AxisValueLabel().foregroundStyle(Palette.ink3)
+            }
+        }
+        .frame(height: 96)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: repsSummary))
+    }
+
+    /// One block per set, stacked, with a small gap above each so sets read apart.
+    static func blocks(_ reps: [Int]) -> [Block] {
+        var total = 0.0
+        return reps.map { count in
+            defer { total += Double(count) }
+            return Block(start: total, end: total + Double(count) - min(0.35, Double(count) / 3))
+        }
+    }
+
+    struct Block: Hashable, Identifiable {
+        let start: Double
+        let end: Double
+        var id: Double { start }
+    }
+
+    /// "Dec 12 · 250 × 5, 5, 4, 4".
+    static func label(_ session: ExerciseHistory.Work) -> String {
+        "\(session.date.formatted(.dateTime.day().month(.abbreviated))) · "
+            + "\(poundsText(session.topLoadLb)) × \(session.reps.map(String.init).joined(separator: ", "))"
+    }
+
+    private var weightSummary: String {
+        guard let first = work.first, let last = work.last else { return "" }
+        return "Working weight from \(poundsText(first.topLoadLb)) to \(poundsText(last.topLoadLb)) lb."
+    }
+
+    private var repsSummary: String {
+        guard let last = work.last else { return "" }
+        return "Last session \(last.totalReps) reps over \(last.reps.count) sets."
+    }
+}
