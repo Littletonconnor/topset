@@ -48,6 +48,7 @@ extension AppSheet {
         case .exercise: "exercise"
         case .connectAI: "connectAI"
         case .importHistory: "importHistory"
+        case .importFile: "importFile"
         case .changeLog: "changeLog"
         case .reports: "reports"
         case .report: "report"

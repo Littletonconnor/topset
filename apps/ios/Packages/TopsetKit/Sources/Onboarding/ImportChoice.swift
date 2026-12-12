@@ -1,7 +1,7 @@
 import Foundation
 
 /// A file the lifter picked to import: its text and its name.
-struct ImportChoice: Hashable, Identifiable {
+struct ImportChoice: Hashable, Identifiable, Sendable {
     let fileName: String
     let text: String
 
@@ -9,7 +9,7 @@ struct ImportChoice: Hashable, Identifiable {
 
     /// Reads a file from the Files picker, which hands out access for the
     /// duration of the read only.
-    static func load(_ url: URL) throws -> ImportChoice {
+    nonisolated static func load(_ url: URL) throws -> ImportChoice {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let data = try Data(contentsOf: url)

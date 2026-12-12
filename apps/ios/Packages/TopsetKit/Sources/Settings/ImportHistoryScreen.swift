@@ -18,7 +18,7 @@ struct ImportHistoryScreen: View {
             Section {
                 Button("Import a file", systemImage: "square.and.arrow.down", action: onImport)
             } footer: {
-                Text("From Strong, Hevy, or a CSV with a row per set.")
+                Text("From MacroFactor, Strong, Hevy, Fitbod, or a CSV with a row per set.")
             }
             if !batches.isEmpty {
                 Section(label: "Imported") {

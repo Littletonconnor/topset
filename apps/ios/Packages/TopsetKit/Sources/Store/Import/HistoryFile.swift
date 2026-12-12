@@ -1,18 +1,22 @@
 import Foundation
 
-/// Workouts read from another app's export: Strong, Hevy, or a CSV with one
-/// row per set (Topset's own export reads back in). Reading is pure, so it
+/// Workouts read from another app's export: MacroFactor, Strong, Hevy,
+/// Fitbod, or a CSV with one row per set (Topset's own export reads back in). Reading is pure, so it
 /// runs off the main actor and is tested without a database.
 public struct HistoryFile: Sendable {
     public enum Source: String, Sendable, CaseIterable {
+        case macroFactor = "macrofactor"
         case strong
         case hevy
+        case fitbod
         case csv
 
         public var title: String {
             switch self {
+            case .macroFactor: "MacroFactor"
             case .strong: "Strong"
             case .hevy: "Hevy"
+            case .fitbod: "Fitbod"
             case .csv: "CSV"
             }
         }
@@ -56,7 +60,7 @@ public struct HistoryFile: Sendable {
         public var exercises: [Exercise]
     }
 
-    public struct Summary: Sendable, Equatable {
+    public struct Summary: Sendable, Hashable {
         public var workouts: Int
         public var sets: Int
         /// Rows left out: timed or distance sets, and rows with no reps.
@@ -81,6 +85,27 @@ public struct HistoryFile: Sendable {
     /// the lifter is asked which their app used.
     public let needsUnit: Bool
 
+    /// The unit the file's own loads give away when its header doesn't say:
+    /// kilograms when enough loads exist only in kilograms (61.25, a 14 kg
+    /// dumbbell). Round loads such as 45, 135 and 225 are common in both units,
+    /// so they settle nothing and a file of them gets nil.
+    public let unitFromLoads: Unit?
+
+    init(source: Source, workouts: [Workout], skippedRows: Int, needsUnit: Bool, unitFromLoads: Unit? = nil) {
+        self.source = source
+        self.workouts = workouts
+        self.skippedRows = skippedRows
+        self.needsUnit = needsUnit
+        self.unitFromLoads = unitFromLoads
+    }
+
+    /// The same file with only some of its workouts.
+    func keeping(_ kept: [Workout]) -> HistoryFile {
+        HistoryFile(
+            source: source, workouts: kept, skippedRows: skippedRows, needsUnit: needsUnit,
+            unitFromLoads: unitFromLoads)
+    }
+
     public func summary(calendar: Calendar = .current) -> Summary {
         let dates = workouts.map(\.startedAt).sorted()
         return Summary(
@@ -97,14 +122,48 @@ public struct HistoryFile: Sendable {
     public static func read(_ text: String, unit: Unit = .pounds, timeZone: TimeZone = .current) throws(Problem)
         -> HistoryFile
     {
-        let rows = HistoryCSV.rows(text)
+        let rows = HistoryCSV.rows(Self.repaired(text))
         guard let header = rows.first else { throw .empty }
         guard let columns = Columns(header: header) else { throw .unknownFormat }
         guard rows.count > 1 else { throw .empty }
         var builder = Builder(columns: columns, unit: columns.unit ?? unit, timeZone: timeZone)
         for row in rows.dropFirst() { builder.add(row) }
+        let workouts = columns.source == .fitbod ? Self.merged(builder.workouts()) : builder.workouts()
         return HistoryFile(
-            source: columns.source, workouts: builder.workouts(), skippedRows: builder.skipped,
-            needsUnit: columns.unit == nil)
+            source: columns.source, workouts: workouts, skippedRows: builder.skipped,
+            needsUnit: columns.unit == nil, unitFromLoads: columns.unit == nil ? builder.loads.unit : nil)
+    }
+
+    /// Undoes UTF-8 read as Latin-1 and written out again, which MacroFactor's
+    /// export does: the byte-order mark shows up as "ï»¿" and "°" as "Â°". Only
+    /// a file with that mark is touched, so a correctly encoded one is kept.
+    static func repaired(_ text: String) -> String {
+        guard text.contains("ï»¿"),
+            let bytes = text.data(using: .isoLatin1) ?? text.data(using: .windowsCP1252),
+            let fixed = String(data: bytes, encoding: .utf8)
+        else { return text }
+        return fixed
+    }
+
+    /// Fitbod stamps sets, not workouts, so sets less than three hours after
+    /// a workout's first set join it.
+    static func merged(_ workouts: [Workout]) -> [Workout] {
+        var out: [Workout] = []
+        for workout in workouts.sorted(by: { $0.startedAt < $1.startedAt }) {
+            guard var last = out.last, workout.startedAt.timeIntervalSince(last.startedAt) < 3 * 3600 else {
+                out.append(workout)
+                continue
+            }
+            for exercise in workout.exercises {
+                if let index = last.exercises.firstIndex(where: { $0.name == exercise.name }) {
+                    last.exercises[index].sets.append(contentsOf: exercise.sets)
+                } else {
+                    last.exercises.append(exercise)
+                }
+            }
+            last.endedAt = [last.endedAt, workout.endedAt, workout.startedAt].compactMap(\.self).max()
+            out[out.count - 1] = last
+        }
+        return out
     }
 }
