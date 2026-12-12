@@ -56,4 +56,19 @@ extension LiveWorkoutScreen {
             },
             actionTitle: String(localized: "Undo"))
     }
+
+    /// What Remove says: what goes with the lift, and how far the program reaches.
+    func removeMessage(_ exercise: WorkoutExercise) -> String {
+        let logged = exercise.sets.count(where: \.isLogged)
+        let sets: String =
+            switch logged {
+            case 0: ""
+            case 1: String(localized: "The logged set goes with it. ")
+            default: String(localized: "\(logged) logged sets go with it. ")
+            }
+        guard canRemoveFromProgram(exercise), let plan else {
+            return sets + String(localized: "Only today changes. Your program stays the same.")
+        }
+        return sets + String(localized: "Remove it from the program too, and it's gone from \(plan.fromNowOnInline).")
+    }
 }
