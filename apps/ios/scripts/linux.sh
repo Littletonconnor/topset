@@ -25,7 +25,8 @@ fi
 
 kit="$ios/Packages/TopsetKit"
 scratch="$ios/build/linux"
-rm -rf "$scratch"
+# Keeps .build, so a second run (or CI's cached copy) compiles only what changed.
+rm -rf "$scratch/Sources" "$scratch/Tests" "$scratch/Package.swift"
 mkdir -p "$scratch/Sources" "$scratch/Tests"
 for target in Training Contracts APIClient; do
   ln -s "$kit/Sources/$target" "$scratch/Sources/$target"

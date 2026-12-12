@@ -102,3 +102,29 @@ export async function unknownExercises(
   const known = new Set<string>(found.map((row) => row.id));
   return notCatalog.filter((id) => !known.has(id));
 }
+
+/**
+ * The name to show for each id: the catalog's, else the caller's own exercise's (deleted ones
+ * included, since logged sets still name them), else the id itself. One query, only when an id is
+ * outside the catalog.
+ */
+export async function exerciseNames(
+  deps: Deps,
+  caller: Caller,
+  ids: Iterable<string>,
+): Promise<ReadonlyMap<string, string>> {
+  const unique = [...new Set(ids)];
+  const custom = unique.flatMap((id) => {
+    const parsed = exerciseById(id) === undefined ? CustomExerciseID.safeParse(id) : null;
+    return parsed?.success === true ? [parsed.data] : [];
+  });
+  const rows =
+    custom.length === 0
+      ? []
+      : await deps.db
+          .select({ id: customExercises.id, name: customExercises.name })
+          .from(customExercises)
+          .where(and(eq(customExercises.athleteId, caller.athleteId), inArray(customExercises.id, custom)));
+  const own = new Map<string, string>(rows.map((row) => [row.id, row.name]));
+  return new Map(unique.map((id) => [id, exerciseById(id)?.name ?? own.get(id) ?? id]));
+}

@@ -13,6 +13,10 @@ import {
   REPORT_URI,
   reportHtml,
 } from "@topset/report-app/resource.ts";
+import { APP_ORIGIN } from "../services/openLink.ts";
+
+/** ChatGPT needs the app's own domain to list the app and to handle its links. */
+const RESOURCE_META = { ui: { ...REPORT_RESOURCE_META.ui, domain: APP_ORIGIN } };
 
 /** The tools a chat draws with the report: their tools/list entry names the app in _meta. */
 const DRAWN_WITH_REPORT = new Set(["save_report"]);
@@ -31,10 +35,10 @@ export function registerReportApp(server: McpServer): void {
       description:
         "Draws a weekly check-in or block review that save_report returns: stats, e1RM, hard sets, recovery.",
       mimeType: REPORT_MIME,
-      _meta: REPORT_RESOURCE_META,
+      _meta: RESOURCE_META,
     },
     () => ({
-      contents: [{ uri: REPORT_URI, mimeType: REPORT_MIME, text: reportHtml(), _meta: REPORT_RESOURCE_META }],
+      contents: [{ uri: REPORT_URI, mimeType: REPORT_MIME, text: reportHtml(), _meta: RESOURCE_META }],
     }),
   );
 }

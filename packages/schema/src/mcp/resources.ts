@@ -40,7 +40,7 @@ export const RESOURCES: readonly ResourceContract[] = [
     uri: EXERCISES_URI,
     title: "Exercise catalog",
     description:
-      "Every catalog exercise with its id, pattern, muscles and equipment. search_exercises filters it and adds the lifter's history.",
+      "Every exercise with its id, pattern, muscles and equipment: the lifter's own first, then the catalog. search_exercises filters it and adds the lifter's history.",
     mimeType: "application/json",
     scope: null,
   },

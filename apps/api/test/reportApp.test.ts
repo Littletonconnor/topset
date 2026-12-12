@@ -24,7 +24,11 @@ const Read = z.object({
         mimeType: z.string(),
         text: z.string(),
         _meta: z.object({
-          ui: z.object({ csp: z.record(z.string(), z.array(z.string())), prefersBorder: z.boolean() }),
+          ui: z.object({
+            csp: z.record(z.string(), z.array(z.string())),
+            prefersBorder: z.boolean(),
+            domain: z.string(),
+          }),
         }),
       }),
     ),
@@ -69,5 +73,10 @@ describe("ui://topset/report", () => {
     expect(content).toMatchObject({
       _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] }, prefersBorder: false } },
     });
+  });
+
+  it("names Topset's own domain, which ChatGPT needs to list the app and handle its links", async () => {
+    const [content] = Read.parse(await call("resources/read", { uri: REPORT_URI })).result.contents;
+    expect(content).toMatchObject({ _meta: { ui: { domain: "https://mcp.gettopset.app" } } });
   });
 });

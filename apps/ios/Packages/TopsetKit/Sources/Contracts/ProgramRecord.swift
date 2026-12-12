@@ -13,10 +13,12 @@ public struct ProgramRecord: Decodable, Hashable, Sendable {
         public var endedOn: String?
         public var origin: ProgramUpload.Origin
         public var createdAt: Date
+        /// Who made the program: the AI that drafted it, or the lifter.
+        public var createdBy: Actor?
 
         public init(
             id: ProgramID, name: String, goal: String, status: ProgramUpload.Status, startedOn: String?,
-            endedOn: String?, origin: ProgramUpload.Origin, createdAt: Date
+            endedOn: String?, origin: ProgramUpload.Origin, createdAt: Date, createdBy: Actor? = nil
         ) {
             self.id = id
             self.name = name
@@ -26,6 +28,7 @@ public struct ProgramRecord: Decodable, Hashable, Sendable {
             self.endedOn = endedOn
             self.origin = origin
             self.createdAt = createdAt
+            self.createdBy = createdBy
         }
 
         enum CodingKeys: String, CodingKey {
@@ -33,6 +36,7 @@ public struct ProgramRecord: Decodable, Hashable, Sendable {
             case startedOn = "started_on"
             case endedOn = "ended_on"
             case createdAt = "created_at"
+            case createdBy = "created_by"
         }
     }
 

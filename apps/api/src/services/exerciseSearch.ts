@@ -1,13 +1,15 @@
-// search_exercises: catalog matches, limited by default to what the lifter's
-// gym can load, each with when they last did it and their current e1RM.
+// search_exercises: the lifter's own exercises, then catalog matches, limited
+// by default to what the lifter's gym can load, each with when they last did
+// it and their current e1RM.
 import type { ExerciseID } from "@topset/schema/ids.ts";
 import type { SearchExercisesInput, SearchExercisesOutput } from "@topset/schema/mcp/readPlan.ts";
 import { formatSet } from "@topset/training/display.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
-import { gymCanLoad, searchCatalog } from "./catalog.ts";
+import { gymCanLoad, searchCatalog, searchRows } from "./catalog.ts";
 import type { CatalogRow } from "./catalog.ts";
+import { listCustomExercises } from "./customExercises.ts";
 import { plural } from "./display.ts";
 import { historyOf, loadSessions } from "./history.ts";
 import { envelope, readContext } from "./readContext.ts";
@@ -22,10 +24,14 @@ function describeSearch(input: Input): string {
     input.movement_pattern === undefined ? null : input.movement_pattern.replaceAll("_", " "),
     input.equipment === undefined ? null : input.equipment.replaceAll("_", " "),
   ].filter((part) => part !== null);
-  return parts.length === 0 ? "the catalog" : parts.join(", ");
+  return parts.length === 0 ? "the exercise list" : parts.join(", ");
 }
 
-function resultOf(row: CatalogRow, history: LiftHistory) {
+type Row = Pick<CatalogRow, "name" | "movement_pattern" | "primary_muscles" | "equipment" | "tracking"> & {
+  readonly id: ExerciseID;
+};
+
+function resultOf(row: Row, history: LiftHistory) {
   const latest = history.get(row.id)?.at(-1);
   const top = latest?.top_set ?? null;
   return {
@@ -45,13 +51,18 @@ export async function searchExercises(
   caller: Caller,
   input: Input,
 ): Promise<z.input<typeof SearchExercisesOutput>> {
-  const [context, setup] = await Promise.all([readContext(deps, caller), getSetup(deps, caller)]);
-  const matches = searchCatalog({
+  const [context, setup, own] = await Promise.all([
+    readContext(deps, caller),
+    getSetup(deps, caller),
+    listCustomExercises(deps, caller),
+  ]);
+  const filters = {
     query: input.query,
     movementPattern: input.movement_pattern,
     muscle: input.muscle,
     equipment: input.equipment,
-  });
+  };
+  const matches: Row[] = [...searchRows(own, filters), ...searchCatalog(filters)];
   const loadable = input.available_only ? matches.filter((row) => gymCanLoad(row, setup.gym.equipment)) : matches;
   const shown = loadable.slice(0, input.limit);
   const ids: ExerciseID[] = shown.map((row) => row.id);

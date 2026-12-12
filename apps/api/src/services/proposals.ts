@@ -12,6 +12,7 @@ import type { Caller, Deps } from "./caller.ts";
 import type { Write } from "./writes.ts";
 import { recordChange } from "./changes.ts";
 import { newId } from "./ids.ts";
+import { openLink } from "./openLink.ts";
 import { instantOrNull, metaOf, writeMeta } from "./rows.ts";
 import { writer } from "./caller.ts";
 
@@ -21,7 +22,7 @@ export type ProposalKind = ProposalRow["kind"];
 /** Drafts wait this long for an answer. Session adjustments end with their session's day. */
 export const PROPOSAL_LIFETIME_DAYS = 14;
 
-export const appLink = (id: ProposalID): string => `topset://proposals/${id}`;
+export const appLink = (id: ProposalID): string => openLink("proposals", id);
 
 /** A stored draft as the contract shapes it; the payload is checked against its kind. */
 export function toProposal(row: ProposalRow): Proposal {

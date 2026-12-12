@@ -87,7 +87,7 @@ export const ProposalRef = z.object({
 export const writeResult = {
   status: WriteStatus,
   change_id: ChangeID.nullable(),
-  /** topset://… deep link into the app. */
+  /** https://mcp.gettopset.app/open/… link that opens the app on this screen. */
   app_link: z.string().nullable(),
   message: z.string(),
   warnings: z.array(z.string()),

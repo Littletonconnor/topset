@@ -1,0 +1,39 @@
+name: Production probe
+
+# Checks the live API from outside every three hours: health, the OAuth
+# metadata AI apps read, that MCP asks for sign-in, that Supabase's data API
+# answers no rows, and, once the test athlete's secrets are set, that they can
+# sign in and read their programs. A failed run emails the repo's owner.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  # A change to the probe runs it once on its pull request.
+  pull_request:
+    paths:
+      - apps/api/scripts/probe.ts
+      - .github/workflows/probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            .nvmrc
+            apps/api/scripts
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - run: node apps/api/scripts/probe.ts
+        env:
+          PROBE_EMAIL: ${{ secrets.PROBE_EMAIL }}
+          PROBE_PASSWORD: ${{ secrets.PROBE_PASSWORD }}
