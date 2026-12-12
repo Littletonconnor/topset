@@ -37,12 +37,14 @@ struct WorkoutActivityAttributesTests {
         #expect(state(restEndsAt: nil).phase(at: now) == .ready)
     }
 
-    @Test("the system redraws it when the rest runs out, and not otherwise")
+    @Test("the system redraws it when the rest runs out and when Rest over ends, and not otherwise")
     func staleDate() {
         let ends = now.addingTimeInterval(100)
         #expect(state(restEndsAt: ends).staleDate(at: now) == ends)
         #expect(state(restEndsAt: nil).staleDate(at: now) == nil)
-        #expect(state(restEndsAt: now.addingTimeInterval(-5)).staleDate(at: now) == nil)
+        let over = now.addingTimeInterval(-5)
+        #expect(state(restEndsAt: over).staleDate(at: now) == over.addingTimeInterval(300))
+        #expect(state(restEndsAt: now.addingTimeInterval(-301)).staleDate(at: now) == nil)
     }
 
     @Test("every set logged and no exercises yet are their own phases")

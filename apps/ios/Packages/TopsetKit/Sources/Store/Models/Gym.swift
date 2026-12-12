@@ -25,6 +25,12 @@ extension Gym {
         set { equipmentRaw = newValue.map(\.rawValue).sorted() }
     }
 
+    /// Commercial when it has cables or machines, else Home: what the gym's
+    /// row in Units and equipment says.
+    public var kind: GymType {
+        equipment.isDisjoint(with: [.cable, .machine]) ? .home : .commercial
+    }
+
     /// What the load math needs.
     public var input: GymInput {
         GymInput(
@@ -45,6 +51,14 @@ public enum GymType: String, CaseIterable, Sendable {
         switch self {
         case .commercial: "Commercial gym"
         case .home: "Home gym"
+        }
+    }
+
+    /// "Commercial", "Home".
+    public var shortTitle: String {
+        switch self {
+        case .commercial: String(localized: "Commercial")
+        case .home: String(localized: "Home")
         }
     }
 

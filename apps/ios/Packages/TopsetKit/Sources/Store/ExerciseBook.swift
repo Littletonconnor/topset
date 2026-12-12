@@ -39,6 +39,20 @@ public struct ExerciseBook {
     /// Makes an exercise and registers it, so it can be picked at once.
     @discardableResult
     public func create(_ draft: Draft, at date: Date = .now) -> CatalogExercise {
+        let exercise = Self.make(draft, in: context, at: date)
+        do {
+            try context.save()
+        } catch {
+            Self.log.error("Could not save an exercise: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "exercise-book.save")
+        }
+        Catalog.register([exercise.exercise])
+        return exercise.exercise
+    }
+
+    /// Inserts an exercise and queues it for sync, without saving or
+    /// registering it, so a background import can make one too.
+    nonisolated static func make(_ draft: Draft, in context: ModelContext, at date: Date) -> CustomExercise {
         let traits = ExerciseTraits(
             tracking: draft.equipment.tracking, loadingType: draft.equipment.schema.loading,
             laterality: draft.unilateral ? .unilateral : .bilateral)
@@ -49,14 +63,7 @@ public struct ExerciseBook {
             icon: draft.movement.pattern.icon, equipmentBadge: draft.equipment.schema.badge, at: date)
         context.insert(exercise)
         Outbox.enqueue(.putExercise, recordID: exercise.id, in: context, at: date)
-        do {
-            try context.save()
-        } catch {
-            Self.log.error("Could not save an exercise: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "exercise-book.save")
-        }
-        Catalog.register([exercise.exercise])
-        return exercise.exercise
+        return exercise
     }
 
     /// Registers every custom exercise on this phone with `Catalog`. Call at launch.

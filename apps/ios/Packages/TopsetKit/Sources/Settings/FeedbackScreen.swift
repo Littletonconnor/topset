@@ -1,6 +1,7 @@
 import Contracts
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// You › Send feedback: a text box and Send. The message is saved on the

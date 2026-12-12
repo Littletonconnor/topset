@@ -84,10 +84,10 @@ struct ImportPreviewSections: View {
         }
     }
 
-    /// "412 workouts · 2024-01-08 to 2026-12-11".
+    /// "412 workouts · Jan 2024 to Dec 2026".
     static func span(_ summary: HistoryFile.Summary) -> String {
         guard summary.workouts > 0 else { return String(localized: "No workouts") }
-        return String(localized: "\(summary.workouts) workouts · \(summary.firstDate) to \(summary.lastDate)")
+        return String(localized: "\(summary.workouts) workouts · \(summary.monthSpan)")
     }
 
     /// "6 workouts are already here and stay as they are. 38 timed or distance rows are left out."

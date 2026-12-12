@@ -10,6 +10,7 @@ import SwiftUI
 public struct ReportScreen: View {
     let report: SavedReport
     @Environment(\.modelContext) private var context
+    @State private var figures: ReportFigures?
 
     public init(report: SavedReport) {
         self.report = report
@@ -28,15 +29,19 @@ public struct ReportScreen: View {
                 }
                 .listRowBackground(Color.clear)
             }
+            if let figures {
+                Section {
+                    HStack(spacing: Space.s2) {
+                        StatTile("Sessions", value: "\(figures.sessions)", delta: figures.sessionsDelta)
+                        StatTile("Sets", value: "\(figures.sets)")
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+            }
             if !report.lifts.isEmpty {
                 Section {
-                    ForEach(report.lifts, id: \.exerciseID) { lift in
-                        LabeledContent {
-                            Text(verbatim: lift.comment).foregroundStyle(Palette.ink2)
-                        } label: {
-                            Text(verbatim: Catalog.exercise(lift.exerciseID)?.name ?? lift.exerciseID)
-                        }
-                    }
+                    ForEach(report.lifts, id: \.exerciseID) { lift in liftRow(lift) }
                 } header: {
                     SectionLabel("Lifts")
                 }
@@ -57,7 +62,26 @@ public struct ReportScreen: View {
         .background(Palette.bg)
         .navigationTitle(report.kindTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { ReportQuery.markSeen(report, in: context) }
+        .onAppear {
+            ReportQuery.markSeen(report, in: context)
+            let weeks = ReportQuery.weeks(in: context, from: report.periodFrom, to: report.periodTo)
+            figures = ReportFigures(
+                weeks: weeks, from: report.periodFrom, to: report.periodTo, weekly: report.kind == .weekly)
+        }
+    }
+
+    /// The lift's drawing and name, and the AI's line about it.
+    private func liftRow(_ lift: SavedReportRecord.Lift) -> some View {
+        HStack(alignment: .top, spacing: Space.s3) {
+            ExerciseIcon(lift.exerciseID, size: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: Catalog.name(lift.exerciseID)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: lift.comment).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder

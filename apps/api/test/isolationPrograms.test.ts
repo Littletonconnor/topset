@@ -2,7 +2,12 @@
 // exercises. Ana and Ben are seeded identically, so they share program ids.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userCaller } from "../src/services/caller.ts";
-import { exerciseNames, listCustomExercises, saveCustomExercise } from "../src/services/customExercises.ts";
+import {
+  deleteCustomExercise,
+  exerciseNames,
+  listCustomExercises,
+  saveCustomExercise,
+} from "../src/services/customExercises.ts";
 import { listPrograms } from "../src/services/programList.ts";
 import { saveProgram } from "../src/services/programUpload.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
@@ -49,5 +54,15 @@ describe("programs and custom exercises", () => {
     const prescriptions = day.prescriptions.map((item) => ({ ...item, exercise_id: exercise.id }));
     const named = { ...upload, versions: [{ ...version, days: [{ ...day, prescriptions }] }] };
     expect(await saveProgram(database.deps, ben, named)).toMatchObject({ error: { code: "unknown_exercise" } });
+  });
+
+  it("deletes only the caller's own exercise, which then leaves the list but keeps its name", async () => {
+    const exercise = customExercise("Ana's Curl");
+    await saveCustomExercise(database.deps, ana, exercise);
+    expect(await deleteCustomExercise(database.deps, ben, exercise.id)).toBe(false);
+    expect(await deleteCustomExercise(database.deps, ana, exercise.id)).toBe(true);
+    expect(await deleteCustomExercise(database.deps, ana, exercise.id)).toBe(false);
+    expect((await listCustomExercises(database.deps, ana)).map((row) => row.id)).not.toContain(exercise.id);
+    expect((await exerciseNames(database.deps, ana, [exercise.id])).get(exercise.id)).toBe("Ana's Curl");
   });
 });

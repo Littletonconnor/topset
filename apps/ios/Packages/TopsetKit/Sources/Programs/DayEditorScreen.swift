@@ -35,7 +35,7 @@ struct DayEditorScreen: View {
 
     private func content(_ day: ProgramDay) -> some View {
         List {
-            nameSection(day)
+            nameSection
             exercisesSection(day)
             if let changes = weekChanges, !changes.isEmpty {
                 Section(label: "This week only") {
@@ -64,7 +64,6 @@ struct DayEditorScreen: View {
         .sheet(item: $options, onDismiss: runPending) { prescription in
             SlotOptionsSheet(
                 prescription: prescription,
-                dayName: day.name,
                 otherDays: draft.plan.days.filter { $0.dayKey != dayKey },
                 next: draft.next(after: prescription.slotKey),
                 canShowHistory: onRoute != nil,
@@ -92,15 +91,15 @@ struct DayEditorScreen: View {
         }
     }
 
-    private func nameSection(_ day: ProgramDay) -> some View {
+    private var nameSection: some View {
         Section {
-            TextField("Name", text: name)
+            LabeledContent("Name") {
+                TextField("Name", text: name).multilineTextAlignment(.trailing).foregroundStyle(Palette.ink2)
+            }
             Picker("Day", selection: weekday) {
                 Text("Any day").tag(Weekday?.none)
                 ForEach(Weekday.allCases, id: \.self) { Text(verbatim: $0.name).tag(Weekday?.some($0)) }
             }
-        } header: {
-            SectionLabel(verbatim: day.weekday?.name ?? "Any day", accent: true)
         }
     }
 
@@ -128,9 +127,7 @@ struct DayEditorScreen: View {
         } header: {
             SectionLabel(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
         } footer: {
-            Text(
-                "Long-press an exercise to edit, swap, reorder or delete it. Warm-up sets are suggested when you start, not planned here."
-            )
+            Text("Long-press an exercise to change, move, reorder or delete it.")
         }
     }
 

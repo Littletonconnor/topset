@@ -51,7 +51,7 @@ struct AppTabs: View {
                 HistoryScreen()
             }
             Tab(AppTab.you.title, systemImage: AppTab.you.symbol, value: .you) {
-                SettingsScreen(version: version, syncStatus: sync.status, permissions: permissions, onRoute: open)
+                SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
             }
         }
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
@@ -121,15 +121,6 @@ struct AppTabs: View {
     func open(_ route: ProposalsRoute) {
         switch route {
         case .edit(let id): sheet = .editProposal(id)
-        }
-    }
-
-    func open(_ route: SettingsRoute) {
-        switch route {
-        case .connectAI: sheet = .connectAI
-        case .importHistory: sheet = .importHistory
-        case .changeLog: sheet = .changeLog
-        case .deleteAccount: onDeleteAccount()
         }
     }
 

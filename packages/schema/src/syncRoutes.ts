@@ -79,6 +79,19 @@ export const SYNC_ROUTES: readonly Route[] = [
     },
   },
   {
+    operationId: "deleteExercise",
+    method: "delete",
+    path: "/v1/exercises/{id}",
+    summary:
+      "Deletes a custom exercise: it leaves the list and can't be named in a new program. Sets logged with it keep its name.",
+    pathParams: { id: "CustomExerciseID" },
+    responses: {
+      204: { description: "Deleted." },
+      404: { description: "No such exercise; the app counts it as deleted.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
     operationId: "undoChange",
     method: "post",
     path: "/v1/changes/{id}/undo",

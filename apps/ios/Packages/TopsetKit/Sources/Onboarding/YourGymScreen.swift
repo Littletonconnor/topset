@@ -24,7 +24,7 @@ struct YourGymScreen: View {
             title: "Your gym",
             subtitle: "So exercises, plate math and suggested weights match what you can load.",
             primary: "Continue",
-            footnote: "Everything in Topset is in pounds. Suggested weights round to what you can actually load.",
+            footnote: "Everything in Topset is in pounds. Suggested weights round to what you can load.",
             onSkip: onDone,
             onPrimary: save
         ) {
@@ -38,15 +38,22 @@ struct YourGymScreen: View {
                 .listRowInsets(EdgeInsets())
             }
             Section(label: "What you have") {
-                ForEach(GymEquipment.allCases, id: \.self) { item in
-                    Toggle(item.title, isOn: form.binding(for: item, in: $form))
+                ForEach(GymKit.allCases, id: \.self) { kit in
+                    Toggle(kit.title, isOn: form.binding(for: kit, in: $form))
                 }
             }
             Section {
                 Picker("Bar", selection: $form.barLb) {
                     ForEach(YourGymForm.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
                 }
-                CheckRows(YourGymForm.plates, selected: $form.plates) { "\(poundsText($0)) lb plates" }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Plates").foregroundStyle(Palette.ink)
+                    ToggleStrip(
+                        items: YourGymForm.plates, selected: form.plates,
+                        letter: { poundsText($0) }, name: { String(localized: "\(poundsText($0)) pound plates") }
+                    ) { plates in form.plates = plates }
+                }
+                .padding(.vertical, Space.s1)
                 NumberField("Heaviest dumbbell", value: $form.dumbbellMaxLb, in: 10...250)
             } header: {
                 SectionLabel("Weights")

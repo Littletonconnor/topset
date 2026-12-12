@@ -59,6 +59,7 @@ struct LiveWorkoutScreen: View {
                         WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
                             sheet = .link(.review(proposalID: id))
                         }
+                        .equatable()
                     }
                     if !progress.entries.isEmpty {
                         WorkoutStats(startedAt: workout.startedAt, progress: progress)
@@ -98,7 +99,8 @@ struct LiveWorkoutScreen: View {
         .animation(.snappy, value: toast)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $sheet, onDismiss: loadPlan, content: sheetContent)
+        .sheet(item: $sheet, content: sheetContent)
+        .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
         .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
             Button("Discard workout", role: .destructive, action: discard)
         } message: {

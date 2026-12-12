@@ -1,5 +1,6 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 
 /// Check names: only the names that probably mean a catalog exercise, each
@@ -12,6 +13,7 @@ struct ImportNamesScreen: View {
     let matched: Int
     let workouts: Int
     @Binding var resolutions: [String: String]
+    let importing: Bool
     let onImport: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -48,7 +50,7 @@ struct ImportNamesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Space.s2) {
-                PrimaryButton("Import \(workouts) workouts", action: onImport)
+                PrimaryButton("Import \(workouts) workouts", action: onImport).working(importing)
                 Text("Undo any time in You › Your data › Import history.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }

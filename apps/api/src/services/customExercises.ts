@@ -65,6 +65,23 @@ export async function saveCustomExercise(deps: Deps, caller: Caller, spec: Custo
     });
 }
 
+/** Deletes one of the caller's custom exercises; false when there is none to delete. */
+export async function deleteCustomExercise(deps: Deps, caller: Caller, id: CustomExerciseID): Promise<boolean> {
+  const now = deps.now();
+  const deleted = await deps.db
+    .update(customExercises)
+    .set({ deletedAt: now, updatedAt: now, updatedBy: caller.actor, rev: sql`${customExercises.rev} + 1` })
+    .where(
+      and(
+        eq(customExercises.athleteId, caller.athleteId),
+        eq(customExercises.id, id),
+        isNull(customExercises.deletedAt),
+      ),
+    )
+    .returning({ id: customExercises.id });
+  return deleted.length > 0;
+}
+
 /** The caller's custom exercises, oldest first. */
 export async function listCustomExercises(deps: Deps, caller: Caller): Promise<CustomExercise[]> {
   const rows = await deps.db

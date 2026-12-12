@@ -47,6 +47,7 @@ extension AppSheet {
         case .editProposal: "editProposal"
         case .exercise: "exercise"
         case .connectAI: "connectAI"
+        case .connectApp: "connectApp"
         case .importHistory: "importHistory"
         case .importFile: "importFile"
         case .changeLog: "changeLog"

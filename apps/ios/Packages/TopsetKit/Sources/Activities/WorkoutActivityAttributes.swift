@@ -4,7 +4,7 @@ import Foundation
 /// The running workout as the Lock Screen and Dynamic Island show it. The app
 /// starts it when a workout opens and updates it on every write; it stays
 /// small (well under ActivityKit's 4 KB) and holds only what the views draw.
-public nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
+public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
     public nonisolated struct ContentState: Codable, Hashable, Sendable {
         /// "Push A".
         public var name: String
@@ -56,10 +56,15 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes {
         /// How long "Rest over" stays up, as on the workout screen's dock.
         public static let restOverLimit: TimeInterval = 300
 
-        /// When the system should redraw the activity on its own: the end of
-        /// the rest, so it turns into "Rest over" without the app running.
+        /// When the system should redraw the activity on its own, without the
+        /// app running: the end of the rest, so it turns into "Rest over", and
+        /// then the end of "Rest over", so it turns back into the next set.
         public func staleDate(at now: Date) -> Date? {
-            rest(at: now)?.upperBound
+            switch phase(at: now) {
+            case .resting(let span): span.upperBound
+            case .restOver(let since): since.addingTimeInterval(Self.restOverLimit)
+            default: nil
+            }
         }
 
         /// A workout with no exercises yet, such as a quick start.

@@ -11,9 +11,13 @@ public struct ConnectAIFlow: View {
     }
 
     @Environment(\.dismiss) private var dismiss
-    @State private var path: [Route] = []
+    @State private var path: [Route]
 
-    public init() {}
+    /// - Parameter client: the app picked already, as in You › AI connections'
+    ///   rows, to open straight on its steps; nil starts at Choose your app.
+    public init(client: AIClient? = nil) {
+        _path = State(initialValue: client.map { [.steps($0)] } ?? [])
+    }
 
     public var body: some View {
         NavigationStack(path: $path) {

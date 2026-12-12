@@ -92,7 +92,7 @@ let package = Package(
             name: "Home", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities"],
             swiftSettings: uiSettings),
         .target(
-            name: "Logging", dependencies: ["DesignSystem", "Store", "Training", "Activities"],
+            name: "Logging", dependencies: ["DesignSystem", "Store", "Training", "Contracts", "Activities"],
             swiftSettings: uiSettings),
         .target(
             name: "Onboarding", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
