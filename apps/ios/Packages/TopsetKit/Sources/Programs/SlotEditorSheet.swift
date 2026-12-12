@@ -33,18 +33,15 @@ struct SlotEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                prescriptionSection
-                loadSection
-                restSection
-                if draft != original {
-                    Section {
-                        Text(verbatim: "Was \(PlanText.line(original)). \(changeNote)")
-                            .font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2)
-                    }
+                Section {
+                    SlotHeader(prescription: original, line: "Was \(PlanText.line(original))", last: lastTime)
                 }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                prescriptionSection
+                effortSection
             }
-            .navigationTitle(Text(verbatim: Catalog.name(draft.exerciseID)))
+            .navigationTitle("Sets and reps")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -79,18 +76,8 @@ struct SlotEditorSheet: View {
         }
     }
 
-    private var loadSection: some View {
-        Section {
-            Toggle("Set a starting weight", isOn: hasLoad)
-            if case .load = draft.target {
-                NumberField("Weight", value: load, in: 0...1500)
-            }
-        } footer: {
-            Text(loadFooter)
-        }
-    }
-
-    private var restSection: some View {
+    /// Rest, target effort and an optional starting weight.
+    private var effortSection: some View {
         Section {
             Picker("Rest", selection: rest) {
                 ForEach(Self.rests(including: rest.wrappedValue), id: \.self) {
@@ -100,22 +87,33 @@ struct SlotEditorSheet: View {
             .tint(Palette.ink2)
             Picker("Target effort (RPE)", selection: rpe) {
                 Text("Off").tag(Double?.none)
-                ForEach([7.0, 8.0, 9.0], id: \.self) { Text(verbatim: decimalText($0)).tag(Double?.some($0)) }
+                ForEach([6.0, 7.0, 8.0, 9.0, 10.0], id: \.self) {
+                    Text(verbatim: decimalText($0)).tag(Double?.some($0))
+                }
             }
-            .pickerStyle(.segmented)
+            .tint(Palette.ink2)
+            Toggle("Set a starting weight", isOn: hasLoad).tint(Palette.accent)
+            if case .load = draft.target {
+                NumberField("Weight", value: load, in: 0...1500)
+            }
         } header: {
             SectionLabel("Rest and effort")
         } footer: {
-            Text("RPE 8 means about 2 reps left in the tank.")
+            Text(verbatim: footer)
         }
     }
 
-    private var loadFooter: String {
-        let last = ExerciseStatsQuery.stats(for: draft.exerciseID, in: context).flatMap {
-            Prefill.lastTimeText($0.lastSets)
-        }
-        let base = "Off: pick a weight that lands the target effort."
-        return last.map { "\(dayName) · last \($0). \(base)" } ?? base
+    /// What RPE means, then what saving does once something changed.
+    private var footer: String {
+        let rpe = String(localized: "RPE 8 means about 2 reps left in the tank.")
+        return draft == original ? rpe : "\(rpe) \(changeNote)"
+    }
+
+    /// "Monday · last 185 × 8 @ 8", from the lifter's own history.
+    private var lastTime: String? {
+        ExerciseStatsQuery.stats(for: draft.exerciseID, in: context)
+            .flatMap { Prefill.lastTimeText($0.lastSets) }
+            .map { "\(dayName) · last \($0)" }
     }
 
     private var repsMin: Binding<Double> {

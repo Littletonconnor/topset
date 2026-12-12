@@ -25,7 +25,7 @@ public struct ReportsScreen: View {
             }
             if !weeks.isEmpty {
                 Section {
-                    chart
+                    chart.listRowBackground(Palette.surface1)
                 } header: {
                     SectionLabel("Working sets per week")
                 }
@@ -34,7 +34,10 @@ public struct ReportsScreen: View {
             if !blocks.isEmpty {
                 Section {
                     ForEach(blocks) { report in
-                        NavigationLink(value: report) { row(title: report.periodLabel, detail: report.headline) }
+                        NavigationLink(value: report) {
+                            row(title: report.periodLabel, detail: report.headline, numbers: nil)
+                        }
+                        .listRowBackground(Palette.surface1)
                     }
                 } header: {
                     SectionLabel("Block reviews")
@@ -42,7 +45,7 @@ public struct ReportsScreen: View {
             }
             if !weeks.isEmpty {
                 Section {
-                    ForEach(weeks) { week in weekRow(week) }
+                    ForEach(weeks) { week in weekRow(week).listRowBackground(Palette.surface1) }
                 } header: {
                     SectionLabel("Weeks")
                 }
@@ -57,31 +60,62 @@ public struct ReportsScreen: View {
         .onChange(of: saved.map(\.id), initial: true) { weeks = ReportQuery.weeks(in: context) }
     }
 
+    /// The last twelve finished weeks; the newest in blue, earlier ones in
+    /// the control fill, so the latest week reads first.
     private var chart: some View {
-        Chart(weeks.prefix(12).reversed()) { week in
+        let shown = Array(weeks.prefix(12).reversed())
+        let latest = shown.last?.id
+        return Chart(shown) { week in
             BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Sets", week.workingSets))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(week.id == latest ? Palette.accent : Palette.fillControlStrong)
+                .clipShape(.rect(cornerRadius: 3))
         }
-        .frame(height: 140)
-        .accessibilityLabel("Working sets per week for the last \(min(12, weeks.count)) weeks")
+        .chartYAxis(.hidden)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .month)) { _ in
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
+            }
+        }
+        .frame(height: 120)
+        .padding(.vertical, Space.s2)
+        .accessibilityLabel("Working sets per week for the last \(shown.count) weeks")
     }
 
     @ViewBuilder
     private func weekRow(_ week: WeekReport) -> some View {
-        let numbers = Text("\(week.workouts) workouts · \(week.workingSets) sets")
+        let numbers = Self.numbers(week)
+        let title = "Week of \(week.start.formatted(.dateTime.month(.abbreviated).day()))"
         if let id = week.checkInID, let report = saved.first(where: { $0.id == id }) {
-            NavigationLink(value: report) { row(title: week.label, detail: report.headline, numbers: numbers) }
+            NavigationLink(value: report) {
+                row(title: title, detail: "\(report.author): \(report.headline)", numbers: numbers)
+            }
         } else {
-            row(title: week.label, detail: nil, numbers: numbers)
+            row(title: title, detail: nil, numbers: numbers)
         }
     }
 
-    private func row(title: String, detail: String?, numbers: Text? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: title).font(.topsetCallout).foregroundStyle(Palette.ink)
-            if let numbers { numbers.font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2) }
-            if let detail { Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.accentText) }
+    /// "4 sessions · 52 sets".
+    static func numbers(_ week: WeekReport) -> String {
+        let sessions = week.workouts == 1 ? "1 session" : "\(week.workouts) sessions"
+        return "\(sessions) · \(week.workingSets) sets"
+    }
+
+    /// A title over the AI's line, with the week's numbers on the right.
+    private func row(title: String, detail: String?, numbers: String?) -> some View {
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title).font(.topsetCallout).foregroundStyle(Palette.ink)
+                if let detail {
+                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
+                }
+            }
+            Spacer(minLength: Space.s2)
+            if let numbers {
+                Text(verbatim: numbers).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                    .lineLimit(1)
+            }
         }
+        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
 }

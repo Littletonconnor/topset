@@ -75,7 +75,7 @@ struct DraftReview {
         case .sessionAdjustment(let adjustment):
             title = record.title
             when = "Changed today’s workout · \(time)"
-            subtitle = "One workout only, \(adjustment.date)."
+            subtitle = "One workout only · \(Self.day(adjustment.date))"
             review = nil
             summary = nil
             isStale = false
@@ -83,6 +83,12 @@ struct DraftReview {
             footer = "Undo either choice from the change log."
         }
         clearNote = Self.clear(review)
+    }
+
+    /// "Thu, Dec 11" for a local date, or the date as sent if it can't be read.
+    static func day(_ localDate: String) -> String {
+        ProgramBook.date(from: localDate)?.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+            ?? localDate
     }
 
     /// What to ask the AI when its draft no longer fits.

@@ -20,13 +20,18 @@ struct CurrentProgramRow: View {
                 Text(verbatim: nextText(plan, calendar: calendar))
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
-            Text(verbatim: program.originText).font(.topsetFootnote).foregroundStyle(Palette.ink3)
+            Text(verbatim: originLine).font(.topsetFootnote).foregroundStyle(Palette.ink3)
             if let calendar, calendar.hasStarted() {
                 progress(week: calendar.currentWeek(), of: calendar.weeks)
                     .padding(.top, Space.s2)
             }
         }
         .padding(.vertical, Space.s2)
+    }
+
+    /// "Built by Claude · version 5": who made it and how many times it changed.
+    private var originLine: String {
+        program.current.map { "\(program.originText) · version \($0.number)" } ?? program.originText
     }
 
     /// "4 days a week · next: Push A today".

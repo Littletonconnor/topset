@@ -18,7 +18,6 @@ struct SlotOptionsSheet: View {
     }
 
     let prescription: Prescription
-    let dayName: String
     let otherDays: [ProgramDay]
     let next: Prescription?
     let canShowHistory: Bool
@@ -46,38 +45,53 @@ struct SlotOptionsSheet: View {
         .sensoryFeedback(.warning, trigger: confirming) { _, new in new }
     }
 
+    /// Change, swap, move, superset, this week only, history: the same
+    /// short list as the live workout's options, with Delete last.
     private var changeSection: some View {
         Section {
-            option(
-                "Edit sets, reps and weight", detail: "Now \(PlanText.line(prescription))",
-                "slider.horizontal.3", .edit)
-            option(
-                "Swap for another exercise", detail: "Keeps sets and reps", "arrow.left.arrow.right", .swap)
+            option("Change sets and reps", "slider.horizontal.3", .edit)
+            option("Swap exercise", "arrow.left.arrow.right", .swap)
             if !otherDays.isEmpty {
                 NavigationLink {
                     moveList
                 } label: {
-                    Label("Move to another day", systemImage: "calendar")
+                    Label("Move to another day", systemImage: "arrow.right")
                 }
             }
-            option("Change order", detail: "Drag exercises in this day", "arrow.up.arrow.down", .reorder)
+            option("Change order", "arrow.up.arrow.down", .reorder)
             if prescription.superset != nil {
-                option("Split superset", detail: nil, "link", .superset)
-            } else if let next {
-                option("Superset with \(Catalog.name(next.exerciseID))", detail: nil, "link", .superset)
-            }
-            if canShowHistory {
-                option("View history", detail: nil, "chart.xyaxis.line", .history)
+                option("Split superset", "link", .superset)
+            } else if next != nil {
+                option("Superset with the next", "link", .superset)
             }
             if let week {
-                option(
-                    "Change this week only", detail: "Sets or weight, week \(week)", "calendar.badge.clock",
-                    .adjustThisWeek)
-                option(
-                    "Swap this week only", detail: "Another exercise, week \(week)", "arrow.triangle.swap",
-                    .swapThisWeek)
+                NavigationLink {
+                    thisWeekList(week)
+                } label: {
+                    Label("This week only", systemImage: "calendar")
+                }
+            }
+            if canShowHistory {
+                option("History", "chart.xyaxis.line", .history)
             }
         }
+    }
+
+    /// Changes to this week's session only; the plan stays as it is.
+    private func thisWeekList(_ week: Int) -> some View {
+        List {
+            Section {
+                option(
+                    "Change sets or weight", detail: "Now \(PlanText.line(prescription))", "slider.horizontal.3",
+                    .adjustThisWeek)
+                option("Swap for another exercise", detail: "Keeps sets and reps", "arrow.triangle.swap", .swapThisWeek)
+                option("Skip it", detail: "The rest of the day stays", "forward", .skipThisWeek)
+            } footer: {
+                Text(verbatim: "Week \(week) only. Next week goes back to the plan.")
+            }
+        }
+        .navigationTitle("This week only")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var optionsList: some View {
@@ -95,22 +109,14 @@ struct SlotOptionsSheet: View {
         }
     }
 
+    /// Delete asks which weeks, in the same sheet. Past sets always stay.
     private var confirmation: some View {
         Section {
-            Button(role: .destructive) {
+            Button("Delete from \(PlanText.weeks(from: fromWeek, to: weeks).lowercased())", role: .destructive) {
                 run(.delete)
-            } label: {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Delete from \(PlanText.weeks(from: fromWeek, to: weeks).lowercased())")
-                        Text(verbatim: "Every remaining \(dayName)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                } icon: {
-                    Image(systemName: "trash")
-                }
             }
-            if let week {
-                option("Skip this week only", detail: "Week \(week); the plan stays as it is", "forward", .skipThisWeek)
+            if week != nil {
+                Button("Delete from this week only", role: .destructive) { run(.skipThisWeek) }
             }
             Button("Cancel") { withAnimation(.snappy) { confirming = false } }
                 .foregroundStyle(Palette.ink)
@@ -133,7 +139,7 @@ struct SlotOptionsSheet: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func option(_ title: String, detail: String?, _ systemImage: String, _ action: Action) -> some View {
+    private func option(_ title: String, detail: String? = nil, _ systemImage: String, _ action: Action) -> some View {
         Button {
             run(action)
         } label: {

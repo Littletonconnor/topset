@@ -12,6 +12,8 @@ import SwiftUI
 /// changed, with the one action that undoes it.
 public struct ChangeLogScreen: View {
     let onReview: ((String) -> Void)?
+    /// Starts a program from the empty log: Ask your AI or build it.
+    let onStart: ((ProgramStart) -> Void)?
 
     @Environment(\.modelContext) private var context
     @Query(ProgramQuery.all()) private var programs: [Program]
@@ -21,9 +23,12 @@ public struct ChangeLogScreen: View {
     @State private var toast: UndoToast.Message?
     @State private var data: ChangeLogData?
 
-    /// - Parameter onReview: opens a waiting draft's review.
-    public init(onReview: ((String) -> Void)? = nil) {
+    /// - Parameters:
+    ///   - onReview: opens a waiting draft's review.
+    ///   - onStart: opens Ask your AI or the builder; nil hides the empty log's buttons.
+    public init(onReview: ((String) -> Void)? = nil, onStart: ((ProgramStart) -> Void)? = nil) {
         self.onReview = onReview
+        self.onStart = onStart
     }
 
     public var body: some View {
@@ -120,17 +125,6 @@ public struct ChangeLogScreen: View {
                 }
             }
         }
-    }
-
-    private var empty: some View {
-        ContentUnavailableView {
-            Label("No versions yet", systemImage: "clock.arrow.circlepath")
-        } description: {
-            Text(
-                "When you build a program, edit one, or accept a draft from your AI, it shows up here with who made it. You can undo any change."
-            )
-        }
-        .padding(.top, Space.s8)
     }
 
     private func group(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {

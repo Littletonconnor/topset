@@ -5,6 +5,36 @@ import SwiftUI
 
 /// The change log's rows and words.
 extension ChangeLogScreen {
+    /// Before any program: what will show up here, and the two ways to get one.
+    var empty: some View {
+        VStack(spacing: Space.s3) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Palette.ink2)
+                .frame(width: 64, height: 64)
+                .background(Palette.surface2, in: .rect(cornerRadius: Radius.md))
+                .accessibilityHidden(true)
+            Text("No versions yet")
+                .font(.topsetTitle3).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(
+                "When you build a program, edit one, or accept a draft from your AI, it shows up here with who made it. You can undo any change."
+            )
+            .font(.topsetBody).foregroundStyle(Palette.ink2)
+            .multilineTextAlignment(.center)
+            if let onStart {
+                VStack(spacing: Space.s2) {
+                    PrimaryButton("Ask your AI for a program", systemImage: "sparkles") { onStart(.ask) }
+                    SecondaryButton("Build one yourself") { onStart(.build) }
+                }
+                .padding(.top, Space.s4)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Space.s5)
+        .padding(.top, Space.s8 * 2)
+    }
+
     func waitingRow(_ proposal: Proposal) -> some View {
         HStack(spacing: Space.s3) {
             ReviewAvatar(.ai(proposal.authorName))

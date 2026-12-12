@@ -13,7 +13,7 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
-    @Binding private var newProgram: ProgramStart?
+    @Binding var newProgram: ProgramStart?
     @State private var path = NavigationPath()
     /// Ask your AI asked for Connect your AI; it opens once the sheet is gone.
     @State private var connectAfterClose = false
@@ -41,6 +41,10 @@ public struct ProgramsScreen: View {
                 .navigationDestination(for: ProgramsPath.self) { path in
                     switch path {
                     case .reports: ReportsScreen()
+                    case .changeLog:
+                        ChangeLogScreen(
+                            onReview: { onRoute(.review(proposalID: $0)) },
+                            onStart: { newProgram = $0 })
                     }
                 }
                 .toolbar {
@@ -86,6 +90,8 @@ public struct ProgramsScreen: View {
         case "program": if let current { path.append(current) }
         case "build": newProgram = .build
         case "ask": newProgram = .ask
+        case "changelog": path.append(ProgramsPath.changeLog)
+        case "reports": path.append(ProgramsPath.reports)
         default: break
         }
     }
@@ -126,22 +132,6 @@ public struct ProgramsScreen: View {
         }
     }
 
-    /// Reports: the program's record, under its plans.
-    private var records: some View {
-        Section {
-            NavigationLink(value: ProgramsPath.reports) {
-                Label {
-                    Text("Reports")
-                } icon: {
-                    RowIcon("chart.bar.doc.horizontal")
-                }
-            }
-            .listRowBackground(Palette.surface1)
-        } footer: {
-            Text("Every week's numbers and your AI's check-ins.")
-        }
-    }
-
     private var current: Program? {
         programs.first { $0.status == .active }
     }
@@ -154,75 +144,12 @@ public struct ProgramsScreen: View {
         let now = Date.now
         return proposals.filter { $0.isPending(now: now) }
     }
-
-    private func startRow(
-        _ title: LocalizedStringKey, detail: String, systemImage: String, start: ProgramStart
-    ) -> some View {
-        Button {
-            newProgram = start
-        } label: {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            } icon: {
-                RowIcon(systemImage)
-            }
-        }
-        .listRowBackground(Palette.surface1)
-    }
 }
 
 /// Screens pushed from the Programs tab that are not a program.
 enum ProgramsPath: Hashable {
     case reports
-}
-
-/// A draft from an AI, with the one action it needs.
-struct ProposalRow: View {
-    let proposal: Proposal
-    let onReview: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel(verbatim: label, accent: true)
-            Text(verbatim: proposal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-            Text(verbatim: proposal.reason).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
-            Button("Review", action: onReview)
-                .buttonStyle(.pillProminent)
-        }
-        .padding(.vertical, Space.s2)
-    }
-
-    private var label: String {
-        switch proposal.kind {
-        case .newProgram: "New program · from \(proposal.authorName) · draft"
-        case .programChange: "Change from \(proposal.authorName)"
-        case .sessionAdjustment: "Today's workout · from \(proposal.authorName)"
-        }
-    }
-}
-
-/// A finished, replaced or ended program.
-private struct PastProgramRow: View {
-    let program: Program
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-            Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
-    }
-
-    private var detail: String {
-        let weeks = program.current?.plan.weeks ?? 0
-        let start = program.calendar?.start.formatted(.dateTime.day().month(.abbreviated)) ?? program.startedOn
-        let end = program.endedAt?.formatted(.dateTime.day().month(.abbreviated))
-        let span = end.map { "\(start) – \($0)" } ?? "From \(start)"
-        let state = program.status == .ended ? "finished" : "replaced"
-        return "\(span) · \(weeks) weeks · \(state)"
-    }
+    case changeLog
 }
 
 #Preview {
