@@ -1,4 +1,5 @@
 import Contracts
+import Foundation
 import Training
 
 /// How a review is worked out: the title, the days, the plan lines and the warnings.

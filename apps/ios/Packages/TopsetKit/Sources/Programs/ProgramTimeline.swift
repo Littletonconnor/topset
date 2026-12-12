@@ -56,7 +56,7 @@ struct ProgramTimeline {
     private static func row(_ version: ProgramVersion, entry: ChangeEntry?, current: Int?, when: String) -> Row {
         let isUndo = version.summary.hasPrefix("Back to version")
         var meta = [
-            version.authorName, when(version.createdAt, now: now, calendar: calendar), "version \(version.number)",
+            version.authorName, when, "version \(version.number)",
         ]
         if version.authorName != Actor.you.name {
             meta.append(version.editedByUser ? "edited by you" : "you accepted")
