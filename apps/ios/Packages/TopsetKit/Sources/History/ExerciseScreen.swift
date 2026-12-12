@@ -22,6 +22,7 @@ public struct ExerciseScreen: View {
     @State private var history: ExerciseHistory?
     /// Worked out once when the history loads, not on every render.
     @State private var maxes: [ExerciseHistory.RepMax] = []
+    @State private var sharedDays: Set<String> = []
     @State private var metric: ExerciseHistory.Metric = .e1rm
     @State private var period: Period = .sixMonths
 
@@ -58,6 +59,7 @@ public struct ExerciseScreen: View {
         .task(id: exerciseID) {
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
             maxes = loaded.repMaxes()
+            sharedDays = loaded.sharedDayIDs
             history = loaded
         }
     }
@@ -133,8 +135,7 @@ public struct ExerciseScreen: View {
     }
 
     private func sessions(_ history: ExerciseHistory) -> some View {
-        let shared = history.sharedDayIDs
-        return VStack(alignment: .leading, spacing: Space.s2) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
             VStack(spacing: 0) {
                 ForEach(Array(history.sessions.prefix(30).enumerated()), id: \.element.id) { index, session in
@@ -142,7 +143,7 @@ public struct ExerciseScreen: View {
                     HStack(spacing: Space.s3) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated)))
-                            if shared.contains(session.id) {
+                            if sharedDays.contains(session.id) {
                                 Text(verbatim: session.date.formatted(date: .omitted, time: .shortened))
                                     .font(.caption2)
                             }
