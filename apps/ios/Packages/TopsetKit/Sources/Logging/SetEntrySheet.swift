@@ -17,6 +17,8 @@ struct SetEntrySheet: View {
         /// The set before this one in the same exercise, for "Same as set 1".
         let previous: (label: String, loadLb: Double?, reps: Int?)?
         let asksRPE: Bool
+        /// The gym's bar and plates, for the plate line under a barbell weight.
+        let gym: GymInput?
     }
 
     let context: Context
@@ -46,6 +48,7 @@ struct SetEntrySheet: View {
         VStack(spacing: Space.s3) {
             header
             fields
+            if let plates { Text(verbatim: plates).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
             shortcuts
             if context.asksRPE { rpeRow }
             NumberPad(allowsPoint: entry.field == .weight) { entry.press($0) }
@@ -128,6 +131,12 @@ struct SetEntrySheet: View {
                 .accessibilityAddTraits(rpe == value ? .isSelected : [])
             }
         }
+    }
+
+    /// "Each side of a 45 lb bar: 45 + 25", while the weight is a barbell's.
+    private var plates: String? {
+        guard let gym = context.gym, let load = entry.loadLb else { return nil }
+        return PlateMath.hint(loadLb: load, gym: gym)
     }
 
     private var title: String {
