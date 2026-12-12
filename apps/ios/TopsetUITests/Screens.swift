@@ -14,7 +14,7 @@ enum Screens {
         "changelog", "history", "history-day", "exercise",
         "you", "settings-profile", "settings-units", "settings-training", "settings-connections",
         "settings-health", "settings-notifications", "settings-appearance", "settings-data",
-        "settings-account", "settings-about",
+        "settings-account", "settings-feedback", "settings-about",
         "workout", "workout-keypad",
     ]
 }

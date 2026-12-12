@@ -120,5 +120,6 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
       ctx.callTool("add_note", { ...NOTE, body: "Sweep: a note to revert.", ...once("revert_change.setup") }),
     arguments: (_, note) => ({ change_id: field(note, "change_id"), ...once("revert_change") }),
   },
+  list_feedback: { arguments: () => ({}) },
   // pnpm new:tool adds a case above this line.
 };

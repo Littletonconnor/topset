@@ -52,6 +52,7 @@ public enum CustomExerciseKind: IDKind { public static let prefix = "cx" }
 public enum SettingsKind: IDKind { public static let prefix = "stg" }
 public enum GymKind: IDKind { public static let prefix = "gym" }
 public enum ConnectionKind: IDKind { public static let prefix = "con" }
+public enum FeedbackKind: IDKind { public static let prefix = "fbk" }
 
 public typealias AthleteID = TypedID<AthleteKind>
 public typealias SessionID = TypedID<SessionKind>
@@ -66,3 +67,4 @@ public typealias CustomExerciseID = TypedID<CustomExerciseKind>
 public typealias SettingsID = TypedID<SettingsKind>
 public typealias GymID = TypedID<GymKind>
 public typealias ConnectionID = TypedID<ConnectionKind>
+public typealias FeedbackID = TypedID<FeedbackKind>

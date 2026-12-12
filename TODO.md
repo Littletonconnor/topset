@@ -421,23 +421,32 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 - [ ] 🤖 Public sign-up.
 - [ ] 🙋 Decide on billing.
 
+### Feedback replies
+
+Lifters send feedback from You › Send feedback, and Connor's AI reads it with
+`list_feedback`.
+
+- [ ] 🙋 Set `DEVELOPER_ATHLETE_IDS` on Railway to your own athlete id, so
+      your AI's Topset connection lists feedback.
+- [ ] 🙋 Decide whether lifters see a reply or a "thanks, read" state.
+
+---
+
+## Done
+
 ### Feedback from lifters
 
 Once other people use the app, they send feedback from it in a few taps, and
 Connor's own AI reads it alongside everything else. Works offline like every
 other write.
 
-- [ ] 🤖 "Send feedback" in Settings: a text box plus the app version,
+- [x] 🤖 "Send feedback" in Settings: a text box plus the app version,
       device and current screen, written locally and sent through the outbox.
-- [ ] 🤖 A `feedback` table in Supabase, one row per message, readable only
+- [x] 🤖 A `feedback` table in Supabase, one row per message, readable only
       by the developer, never by other lifters.
-- [ ] 🤖 A developer-only MCP tool or resource that lists new feedback, so
-      Connor's AI can pull it in, sort it and turn it into TODO items.
-- [ ] 🙋 Decide whether lifters see a reply or a "thanks, read" state.
-
----
-
-## Done
+- [x] 🤖 A developer-only MCP tool that lists new feedback (`list_feedback`,
+      with `since`), so Connor's AI can pull it in, sort it and turn it into
+      TODO items.
 
 ### Programs follow-ups
 

@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import { databaseIsUp } from "../services/health.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
+import { feedbackRoutes } from "./feedback.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
 import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
@@ -55,6 +56,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/changes", changeRoutes(options));
   app.route("/v1/programs", programRoutes(options));
   app.route("/v1/exercises", exerciseRoutes(options));
+  app.route("/v1/feedback", feedbackRoutes(options));
 
   return app;
 }

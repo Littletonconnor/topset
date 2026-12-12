@@ -5,7 +5,7 @@ import Foundation
     import FoundationNetworking
 #endif
 
-/// The lifter's profile, settings, gyms and AI connections. The phone holds
+/// The lifter's profile, settings, gyms, AI connections and feedback. The phone holds
 /// them and sends each whole when it changes, so the lifter's AI reads the
 /// same week, limits, gym and progression rule; it reads connections back,
 /// because only the server makes them.
@@ -39,6 +39,11 @@ extension TopsetAPI {
     /// Deletes a gym. A gym the server never saw counts as deleted.
     public func deleteGym(_ id: GymID) async throws {
         try await send(.deleteGym(id: id.rawValue), alsoAccepting: [404])
+    }
+
+    /// Stores one message from Settings › Send feedback. Idempotent: a resend stores nothing new.
+    public func putFeedback(_ feedback: FeedbackRecord) async throws {
+        try await send(.putFeedback(id: feedback.id.rawValue), body: feedback)
     }
 
     /// The AIs the lifter has connected and not disconnected.

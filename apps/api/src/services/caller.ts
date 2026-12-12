@@ -28,6 +28,12 @@ export interface Caller {
   readonly actor: Actor;
   /** null for the lifter in the app, who has every scope. */
   readonly connection: Connection | null;
+  /**
+   * Set only when the server names this athlete as one of Topset's developers
+   * (DEVELOPER_ATHLETE_IDS). Developer tools, such as list_feedback, read
+   * across lifters; nothing else does.
+   */
+  readonly developer?: true;
 }
 
 export const ALL_SCOPES: readonly Scope[] = Scope.options;

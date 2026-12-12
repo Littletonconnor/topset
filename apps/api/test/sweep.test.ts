@@ -47,11 +47,15 @@ const athlete = { id: seededAthleteId(1), name: "Sam" };
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
-  served = await serveApp(database.deps, {
-    log: (level) => {
-      levels.push(level);
+  served = await serveApp(
+    database.deps,
+    {
+      log: (level) => {
+        levels.push(level);
+      },
     },
-  });
+    { developers: [athlete.id] },
+  );
   const [session] = await listSessions(database.deps, userCaller(athlete.id), { from: "2026-12-01", to: "2026-12-31" });
   if (session === undefined) {
     throw new Error("week3 seeds sessions");
@@ -183,7 +187,7 @@ test.each(scoped)("MCP tool $name is hidden and refused without $scope", async (
     saveReports: true,
     scopes: Scope.options.filter((candidate) => candidate !== scope),
   });
-  const client = mcpAs(ctx.deps, caller);
+  const client = mcpAs(ctx.deps, caller, { developers: [athlete.id] });
   expect((await client.listTools()).map((listed) => listed.name)).not.toContain(name);
   const result = await client.call(name);
   expect(result.isError).toBe(true);

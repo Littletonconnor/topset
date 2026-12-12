@@ -1,0 +1,29 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "2 messages since 14 Dec, newest 15 Dec.",
+  "caveats": [],
+  "next_cursor": null,
+  "feedback": [
+    {
+      "id": "fbk_01JF0A6N8Q4Y3V2W1X0Z9B8C7E",
+      "athlete_id": "ath_00000000000000000000000001",
+      "body": "Could the plate math show 2.5s?",
+      "app_version": "1.0 (43)",
+      "device": "iPhone16,2 · iOS 26.1",
+      "screen": null,
+      "sent_at": "2026-12-15T12:00:00.000Z",
+      "received_at": "2026-12-15T12:00:01.000Z"
+    },
+    {
+      "id": "fbk_01JF0A6N8Q4Y3V2W1X0Z9B8C7D",
+      "athlete_id": "ath_00000000000000000000000000",
+      "body": "Rest timer kept running after I finished the workout.",
+      "app_version": "1.0 (42)",
+      "device": "iPhone17,1 · iOS 26.2",
+      "screen": "settings",
+      "sent_at": "2026-12-14T18:00:00.000Z",
+      "received_at": "2026-12-14T18:00:05.000Z"
+    }
+  ]
+}
