@@ -89,6 +89,17 @@ struct SupabaseSignInTests {
         #expect(sync.configuration == nil)
     }
 
+    @Test("signing in right after signing out keeps the new session")
+    func signInAfterSignOut() async throws {
+        let signIn = try signIn(Answer(body: Self.session))
+        try await signIn.verify(code: "418207", email: "dana@example.com")
+        signIn.signOut()
+        try await signIn.verify(code: "418207", email: "dana@example.com")
+        await Task.yield()
+        #expect(vault.load()?.refreshToken == "rt-1")
+        #expect(sync.configuration != nil)
+    }
+
     @Test("a kept session starts sync at launch")
     func restore() async throws {
         let first = try signIn(Answer(body: Self.session))

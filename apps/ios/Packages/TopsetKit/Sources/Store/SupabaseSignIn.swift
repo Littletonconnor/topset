@@ -14,6 +14,9 @@ public final class SupabaseSignIn: SignInService {
     private let api: AuthAPI
     private let account: AccountSession
     private let sync: SyncService
+    /// The last sign-out still being written, so a sign-in right after it
+    /// lands after it rather than being wiped by it.
+    private var signingOut: Task<Void, Never>?
 
     /// - Parameters:
     ///   - vault: where the session is kept; the Keychain in the app.
@@ -64,11 +67,13 @@ public final class SupabaseSignIn: SignInService {
     public func signOut() {
         athleteID = nil
         sync.configuration = nil
-        Task { [account] in await account.signOut() }
+        signingOut = Task { [account] in await account.signOut() }
     }
 
     private func keep(_ session: AuthSession) async throws(AuthError) {
         guard let id = AthleteID(accountID: session.userID) else { throw .failed }
+        await signingOut?.value
+        signingOut = nil
         await account.signedIn(session)
         connect(id)
     }

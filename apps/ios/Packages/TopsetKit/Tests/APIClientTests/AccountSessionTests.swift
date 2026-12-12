@@ -22,6 +22,16 @@ struct AccountSessionTests {
         func clear() { stored.withLock { $0 = nil } }
     }
 
+    final class CountingVault: SessionVault {
+        let loads = Mutex(0)
+        func load() -> AuthSession? {
+            loads.withLock { $0 += 1 }
+            return nil
+        }
+        func save(_ session: AuthSession) {}
+        func clear() {}
+    }
+
     static let now = Date(timeIntervalSince1970: 1_796_000_000)
 
     func session(expiringIn seconds: TimeInterval, refresh: String = "rt-0") -> AuthSession {
@@ -34,9 +44,7 @@ struct AccountSessionTests {
         )
     }
 
-    func account(
-        _ transport: any HTTPTransport, vault: MemoryVault
-    ) throws -> AccountSession {
+    func account(_ transport: any HTTPTransport, vault: any SessionVault) throws -> AccountSession {
         let api = AuthAPI(
             issuer: try #require(AuthAPITests.issuer), publishableKey: "sb_publishable_test", transport: transport
         )
@@ -75,6 +83,16 @@ struct AccountSessionTests {
         let account = try account(AuthAPITests.Offline(), vault: vault)
         await #expect(throws: AuthError.offline) { try await account.accessToken() }
         #expect(vault.load() != nil)
+    }
+
+    @Test("the vault is read on first use, not when the session is made")
+    func lazy() async throws {
+        let vault = CountingVault()
+        let account = try account(AuthAPITests.Stub(), vault: vault)
+        #expect(vault.loads.withLock { $0 } == 0)
+        _ = await account.userID
+        _ = await account.userID
+        #expect(vault.loads.withLock { $0 } == 1)
     }
 
     @Test("no one signed in has no token")
