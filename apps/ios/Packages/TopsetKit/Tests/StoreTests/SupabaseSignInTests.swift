@@ -14,7 +14,7 @@ import Testing
 @Suite("Supabase sign-in")
 struct SupabaseSignInTests {
     /// Answers every request with one status and body.
-    private final class Answer: HTTPTransport {
+    final class Answer: HTTPTransport {
         let status: Int
         let body: Data
 
@@ -31,7 +31,7 @@ struct SupabaseSignInTests {
         }
     }
 
-    private final class MemoryVault: SessionVault {
+    final class MemoryVault: SessionVault {
         let stored = Mutex<AuthSession?>(nil)
         func load() -> AuthSession? { stored.withLock { $0 } }
         func save(_ session: AuthSession) { stored.withLock { $0 = session } }
