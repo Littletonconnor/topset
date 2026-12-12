@@ -35,4 +35,23 @@ struct ExerciseScreenTests {
         #expect(reps == "250 lb for 18 reps, 2 more than last time.")
         #expect(load == "Up to 260 lb, 10 more than last time.")
     }
+
+    @Test("one session names its date and one more rep on its best set, never 'today'")
+    func nextTime() {
+        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let history = ExerciseHistory(
+            [
+                (
+                    id: "a", date: day(0),
+                    sets: [
+                        SetInput(type: .working, loadLb: 40, reps: 5, rpe: nil),
+                        SetInput(type: .working, loadLb: 45, reps: 5, rpe: nil),
+                    ]
+                )
+            ], traits: traits)
+        let date = day(0).formatted(.dateTime.day().month(.abbreviated))
+        #expect(
+            ExerciseScreen.nextTimeText(history.latest)
+                == "Your chart starts next session. To beat \(date), try 45 × 6.")
+    }
 }

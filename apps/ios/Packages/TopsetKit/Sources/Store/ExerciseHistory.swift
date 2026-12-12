@@ -12,8 +12,10 @@ public struct ExerciseHistory: Hashable, Sendable {
         /// Logged sets, warm-ups included, in order.
         public let sets: [SetInput]
         public let e1rmLb: Double?
+        /// The set the estimate came from.
+        public let bestSet: SetInput?
         /// The set the estimate came from, "185 × 8 @ 8".
-        public let bestSetText: String?
+        public var bestSetText: String? { bestSet.map(PersonalBest.setText) }
         public let topSetLb: Double?
 
         /// "185 × 8, 8, 8 @ 8": working sets the house way.
@@ -62,7 +64,7 @@ public struct ExerciseHistory: Hashable, Sendable {
                     date: workout.date,
                     sets: workout.sets,
                     e1rmLb: best?.e1rmLb,
-                    bestSetText: best.map { PersonalBest.setText(work[$0.setIndex]) },
+                    bestSet: best.map { work[$0.setIndex] },
                     topSetLb: SetMath.topSet(work, traits)?.loadLb
                 )
             })
