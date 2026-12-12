@@ -2,9 +2,20 @@ import Foundation
 
 /// Finds the catalog exercise another app's name means. Strong and Hevy write
 /// "Bench Press (Barbell)"; the catalog has "Barbell Bench Press" with aliases.
-/// Names that match nothing become the lifter's own exercises.
+/// An exact name or alias is a sure match; anything else is scored by its
+/// words and lands in one of three bands (`MatchBand`).
 struct ExerciseMatch {
+    /// Where one imported name landed, and the exercise it most likely means.
+    struct Result: Equatable {
+        var band: MatchBand
+        var exercise: CatalogExercise?
+        var score: Double
+    }
+
     private let byName: [String: CatalogExercise]
+    /// Each exercise with its name and aliases already split into words.
+    private let entries: [(exercise: CatalogExercise, names: [[String]], gear: [String])]
+    private let scorer: NameScore
 
     init(_ exercises: [CatalogExercise]) {
         var index: [String: CatalogExercise] = [:]
@@ -14,6 +25,37 @@ struct ExerciseMatch {
         }
         for exercise in exercises { index[Self.normalized(exercise.name)] = exercise }
         byName = index
+        entries = exercises.map { exercise in
+            (exercise, ([exercise.name] + exercise.aliases).map(NameScore.words), NameScore.gear(exercise.equipment))
+        }
+        scorer = NameScore(names: exercises.flatMap { [$0.name] + $0.aliases })
+    }
+
+    /// Sure for an exact name or alias, or a clear best score of 0.92 or more;
+    /// Possible, with the best guess, from 0.60 or for a near tie; else none.
+    func classify(_ name: String) -> Result {
+        if let exact = exercise(named: name) { return Result(band: .sure, exercise: exact, score: 1) }
+        let ranked = scored(name)
+        guard let best = ranked.first, best.score >= NameScore.possible else {
+            return Result(band: .none, exercise: nil, score: ranked.first?.score ?? 0)
+        }
+        let runnerUp = ranked.dropFirst().first?.score ?? 0
+        let clear = best.score - runnerUp >= NameScore.tie
+        let band: MatchBand = best.score >= NameScore.sure && clear ? .sure : .possible
+        return Result(band: band, exercise: best.exercise, score: best.score)
+    }
+
+    /// The closest exercises to a name, best first, for the "Which exercise" list.
+    func candidates(for name: String, limit: Int = 6) -> [CatalogExercise] {
+        scored(name).prefix(limit).filter { $0.score > 0 }.map(\.exercise)
+    }
+
+    private func scored(_ name: String) -> [(exercise: CatalogExercise, score: Double)] {
+        let words = NameScore.words(name)
+        return entries.map { entry in
+            (entry.exercise, entry.names.map { scorer.score(words, $0, gear: entry.gear) }.max() ?? 0)
+        }
+        .sorted { $0.score > $1.score }
     }
 
     func exercise(named name: String) -> CatalogExercise? {

@@ -55,8 +55,8 @@ struct DataScreen: View {
                     ImportHistoryScreen(onImport: onImport)
                 } label: {
                     SettingsLabel(
-                        "Import history", detail: "From Strong, Hevy or CSV, with Undo", symbol: "square.and.arrow.down"
-                    )
+                        "Import history", detail: "From MacroFactor, Strong, Hevy or Fitbod, with Undo",
+                        symbol: "square.and.arrow.down")
                 }
             }
         }

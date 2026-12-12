@@ -1,14 +1,18 @@
 import Foundation
 
 /// Reads the date formats export files use: ISO 8601, Strong's
-/// "2024-03-02 07:41:12", and Hevy's "2 Mar 2024, 07:41".
+/// "2024-03-02 07:41:12", Hevy's "2 Mar 2024, 07:41", Fitbod's zoned stamp
+/// and MacroFactor's plain date.
 struct DateReader {
     private let formatters: [DateFormatter]
 
     private static let units: [Character: Double] = ["h": 3600, "m": 60, "s": 1]
 
+    /// Fitbod's zoned "2021-12-27 10:02:51 +0000" comes first, so the zone
+    /// isn't dropped by a shorter pattern. Slashed dates are read US style.
     private static let patterns = [
-        "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "d MMM yyyy, HH:mm", "d MMM yyyy HH:mm", "yyyy-MM-dd",
+        "yyyy-MM-dd HH:mm:ss Z", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "d MMM yyyy, HH:mm", "d MMM yyyy HH:mm",
+        "yyyy-MM-dd", "M/d/yyyy H:mm", "M/d/yyyy",
     ]
 
     init(timeZone: TimeZone) {
