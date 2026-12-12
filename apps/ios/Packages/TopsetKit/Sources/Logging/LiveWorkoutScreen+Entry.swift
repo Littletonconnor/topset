@@ -55,14 +55,21 @@ extension LiveWorkoutScreen {
 
     /// The same working set last session, from before this workout began.
     private func lastTime(of set: WorkoutSet) -> (loadLb: Double?, reps: Int?)? {
-        guard set.type != .warmup, let exercise = set.exercise, let started = exercise.workout?.startedAt else {
-            return nil
-        }
-        guard let stats = lastSessions[exercise.exerciseID], stats.performedAt < started else { return nil }
+        guard set.type != .warmup, let exercise = set.exercise, let started = exercise.workout?.startedAt,
+            let last = lastSessions[exercise.exerciseID]
+        else { return nil }
         let index = exercise.orderedSets.filter { $0.type != .warmup }.firstIndex { $0.id == set.id } ?? 0
-        let last = stats.sets.filter { $0.type != .warmup }
-        guard index < last.count else { return nil }
-        return (loadLb: last[index].loadLb, reps: last[index].reps)
+        return Self.lastTime(index: index, sets: last.sets, performedAt: last.performedAt, started: started)
+    }
+
+    /// Working set `index` of last session, if that session came before `started`.
+    static func lastTime(index: Int, sets: [SetInput], performedAt: Date, started: Date) -> (
+        loadLb: Double?, reps: Int?
+    )? {
+        guard performedAt < started else { return nil }
+        let work = sets.filter { $0.type != .warmup }
+        guard index >= 0, index < work.count else { return nil }
+        return (loadLb: work[index].loadLb, reps: work[index].reps)
     }
 
     var showsLastTime: Bool { athlete?.preferences?.showLastTime ?? true }
