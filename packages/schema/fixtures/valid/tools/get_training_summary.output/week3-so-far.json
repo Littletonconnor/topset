@@ -40,8 +40,8 @@
       "top_set": {
         "load_lb": 215,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "215 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "215 × 8 @ 8",
         "date": "2026-12-14",
         "days_ago": 1
       },
@@ -65,8 +65,8 @@
       "top_set": {
         "load_lb": 175,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "175 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "175 × 8 @ 8",
         "date": "2026-12-14",
         "days_ago": 1
       },

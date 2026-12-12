@@ -68,9 +68,7 @@ public struct ReportsScreen: View {
 
     @ViewBuilder
     private func weekRow(_ week: WeekReport) -> some View {
-        let numbers = Text(
-            "\(week.workouts) workouts · \(week.workingSets) sets · \(week.tonnageLb.formatted(.number.precision(.fractionLength(0)))) lb"
-        )
+        let numbers = Text("\(week.workouts) workouts · \(week.workingSets) sets")
         if let id = week.checkInID, let report = saved.first(where: { $0.id == id }) {
             NavigationLink(value: report) { row(title: week.label, detail: report.headline, numbers: numbers) }
         } else {

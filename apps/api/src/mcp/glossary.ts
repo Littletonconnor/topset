@@ -22,7 +22,7 @@ Every number Topset returns uses these words and formats. Quote them as given.
 
 | Term | Meaning |
 | --- | --- |
-| RPE | Reps in reserve, 6–10, half steps from 7. 10 = no reps left, 9 = 1, 8 = 2, 7 = 3, 6 = 4 or more. Never "difficulty". |
+| RPE | Reps in reserve, whole numbers 6–10. 10 = no reps left, 9 = 1, 8 = 2, 7 = 3, 6 = 4 or more. Never "difficulty". |
 | RIR | Reps in reserve = 10 − RPE. Only used to explain RPE. |
 | Failure | A set where a rep was missed. |
 | RPE drift | The same load and reps rated harder over 3 or more sessions. A fatigue signal. |

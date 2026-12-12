@@ -23,14 +23,6 @@ extension LiveWorkoutScreen {
 
     var log: WorkoutLog { WorkoutLog(context: context) }
 
-    func perform(_ action: ActionDock.Action) {
-        switch action {
-        case .log(let set, _): toggle(set, via: .dock)
-        case .addExercise: sheet = .picker
-        case .finish: finish()
-        }
-    }
-
     /// The check: logs a planned set as shown, or takes a logged one back.
     /// A set that needs a weight and has none opens the keypad instead, so
     /// nothing is logged as "–".
@@ -101,13 +93,15 @@ extension LiveWorkoutScreen {
         onDiscarded()
     }
 
-    /// Waits for the rest timer to reach zero, then taps the lifter on the wrist.
+    /// Shows the rest in the dock until it reaches zero, then taps the lifter
+    /// on the wrist and brings the Log button back.
     func waitForRestToEnd() async {
-        guard let ends = workout.restEndsAt else { return }
-        let remaining = ends.timeIntervalSinceNow
+        let remaining = workout.restEndsAt?.timeIntervalSinceNow ?? 0
+        resting = remaining > 0
         guard remaining > 0 else { return }
         try? await Task.sleep(for: .seconds(remaining))
         guard !Task.isCancelled else { return }
+        resting = false
         restOverTick += 1
     }
 
@@ -124,7 +118,8 @@ extension LiveWorkoutScreen {
             exerciseOptions(exercise)
         case .picker:
             ExercisePicker { exercise in
-                log.add(exercise, to: workout, for: athlete)
+                let added = log.add(exercise, to: workout, for: athlete)
+                page = added.id
             }
         }
     }

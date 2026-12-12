@@ -1,11 +1,19 @@
 /// True RPE: rate of perceived exertion on the reps-in-reserve scale.
-/// 6, then half steps from 7 to 10. Stored raw on each set.
+/// Whole numbers from 6 to 10. Stored raw on each set.
 public enum RPE {
     /// Every value the scale allows, in order.
-    public static let values: [Double] = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+    public static let values: [Double] = [6, 7, 8, 9, 10]
 
     public static func isValid(_ value: Double) -> Bool {
         values.contains(value)
+    }
+
+    /// The scale's value for any rating: a half step rounds up (8.5 → 9),
+    /// anything outside 6–10 is nil. Sets logged before the scale went to
+    /// whole numbers pass through here before they are shown or sent.
+    public static func whole(_ value: Double) -> Double? {
+        let rounded = value.rounded()
+        return values.contains(rounded) ? rounded : nil
     }
 
     /// Reps in reserve. RPE 8 means two reps were left, so RIR = 10 − RPE.
@@ -19,11 +27,8 @@ public enum RPE {
         switch rpe {
         case 6: "4+ left"
         case 7: "3 left"
-        case 7.5: "2–3 left"
         case 8: "2 left"
-        case 8.5: "1–2 left"
         case 9: "1 left"
-        case 9.5: "0–1 left"
         default: "Max"
         }
     }

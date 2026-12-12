@@ -27,6 +27,7 @@ struct EditProgramForm: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) {
             if !draft.changes.isEmpty {

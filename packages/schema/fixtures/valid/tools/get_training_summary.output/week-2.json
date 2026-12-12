@@ -61,8 +61,8 @@
       "top_set": {
         "load_lb": 65,
         "reps": 10,
-        "rpe": 9.5,
-        "display": "65 × 10 @ 9.5",
+        "rpe": 10,
+        "display": "65 × 10 @ 10",
         "date": "2026-11-25",
         "days_ago": 7
       },

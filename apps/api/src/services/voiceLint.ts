@@ -66,7 +66,7 @@ function rpeSpans(field: string, text: string): LintSpan[] {
       end: start + match[0].length,
       text: match[0],
       rule: "rpe_range",
-      message: "RPE is 6, or 7 to 10 in half steps.",
+      message: "RPE is a whole number from 6 to 10.",
     });
   }
   return spans;

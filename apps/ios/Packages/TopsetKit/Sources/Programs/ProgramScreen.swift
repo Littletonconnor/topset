@@ -6,9 +6,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One program: its weeks, the selected week's days with their dates and
-/// exercises, and a waiting change from your AI. Edit opens the
-/// editor; Start begins the next planned day.
+/// One program: where you are in the block, the selected week's days as
+/// rows you tick through, a waiting change from your AI, and what the plan
+/// is. A day opens its exercises; Edit opens the editor; Start begins the
+/// next planned day.
 struct ProgramScreen: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
@@ -19,8 +20,9 @@ struct ProgramScreen: View {
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
-    @Query private var workouts: [Workout]
-    @State private var week = 1
+    @Query var workouts: [Workout]
+    @State var week = 1
+    @State var openDay: ProgramDay?
     @State private var editing = false
     @State private var confirmingDelete = false
 
@@ -37,15 +39,9 @@ struct ProgramScreen: View {
         let calendar = program.calendar
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                header(plan)
+                header
                 if let plan {
-                    WeekChips(
-                        weeks: plan.weeks,
-                        current: isActive && calendar?.hasStarted() == true ? calendar?.currentWeek() : nil,
-                        deload: plan.deload,
-                        selected: $week
-                    )
-                    .padding(.horizontal, -Space.s4)
+                    WeekProgress(plan: plan, current: currentWeek, selected: $week, starts: startsText)
                 }
                 if let change {
                     WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
@@ -53,6 +49,7 @@ struct ProgramScreen: View {
                 if let plan, let calendar {
                     weekDays(plan, calendar: calendar)
                 }
+                if let plan { about(plan) }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -92,10 +89,13 @@ struct ProgramScreen: View {
         .sheet(isPresented: $editing) {
             EditProgramScreen(program: program)
         }
+        .navigationDestination(item: $openDay) { day in
+            dayScreen(day)
+        }
         .onAppear { week = calendar?.currentWeek() ?? 1 }
     }
 
-    private var isActive: Bool { program.status == .active }
+    var isActive: Bool { program.status == .active }
 
     private var change: Proposal? {
         guard isActive else { return nil }
@@ -112,47 +112,5 @@ struct ProgramScreen: View {
         guard doneToday, day?.weekday == calendar.weekday(of: .now) else { return day }
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
         return ProgramCalendar.day(for: tomorrow, in: plan.days, calendar: calendar)
-    }
-
-    private func header(_ plan: ProgramSpec?) -> some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            if let plan {
-                let goal = plan.goal.prefix(1).uppercased() + plan.goal.dropFirst()
-                let starts = program.calendar.flatMap { calendar in
-                    calendar.hasStarted()
-                        ? nil : " · starts \(calendar.start.formatted(.dateTime.weekday(.wide).day().month(.wide)))"
-                }
-                SectionLabel(verbatim: "\(goal) · \(plan.weeks) weeks\(starts ?? "")", accent: true)
-            }
-            Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-            Text(verbatim: program.originText).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
-        .padding(.top, Space.s2)
-    }
-
-    private func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
-        let deload = plan.deload?.weeks.contains(week) == true ? plan.deload : nil
-        return VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel(verbatim: deload == nil ? "Week \(week)" : "Week \(week) · deload")
-            let done = Set(workouts.map { "\($0.localDate) \($0.name)" })
-            VStack(spacing: Space.s2) {
-                ForEach(plan.days) { day in
-                    PlannedDayCard(
-                        day: day,
-                        date: day.weekday.map { calendar.date(week: week, weekday: $0) },
-                        done: isDone(day, week: week, calendar: calendar, done: done),
-                        deload: deload,
-                        onExercise: { onRoute(.exercise(id: $0)) }
-                    )
-                }
-            }
-        }
-    }
-
-    /// - Parameter done: "2026-12-07 Push A" for each finished workout.
-    private func isDone(_ day: ProgramDay, week: Int, calendar: ProgramCalendar, done: Set<String>) -> Bool {
-        guard let weekday = day.weekday else { return false }
-        let date = LocalDate.string(for: calendar.date(week: week, weekday: weekday))
-        return done.contains("\(date) \(day.name)")
     }
 }

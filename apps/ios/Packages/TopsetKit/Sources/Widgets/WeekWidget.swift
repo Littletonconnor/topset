@@ -3,8 +3,9 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// This week: sessions done against the program's plan, the days trained and
-/// the tonnage. On the Lock Screen, a ring of sessions done.
+/// This week: workouts done against the program's plan, the seven days, and
+/// what comes next. On the Lock Screen, a ring of workouts done or a line
+/// with the days.
 public struct WeekWidget: Widget {
     public static let kind = "week"
 
@@ -12,62 +13,68 @@ public struct WeekWidget: Widget {
 
     public var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
-            WeekView(week: entry.snapshot.week)
+            WeekView(week: entry.snapshot.week, now: entry.date)
         }
         .configurationDisplayName("This week")
-        .description("Sessions done this week and how much you lifted.")
-        .supportedFamilies([.systemSmall, .accessoryCircular])
+        .description("Workouts done this week, the days trained and the next one.")
+        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
     }
 }
 
 struct WeekView: View {
     let week: WidgetSnapshot.Week
+    let now: Date
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        Group {
-            if family == .accessoryCircular {
-                circular
-            } else {
-                small
-            }
+        content.containerBackground(for: .widget) { Palette.surface1 }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch family {
+        case .accessoryCircular: circular
+        case .accessoryRectangular: rectangular
+        default: small
         }
-        .containerBackground(for: .widget) { Palette.surface1 }
     }
 
     private var small: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
+        VStack(alignment: .leading, spacing: 0) {
             WidgetLabel(text: "This week", accent: true)
-            Spacer(minLength: 0)
-            Text(verbatim: WidgetText.sessions(week)).numberStyle(.md).foregroundStyle(Palette.ink)
-            Text(verbatim: week.done == 1 ? "session" : "sessions")
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                Text(verbatim: "\(week.done)").numberStyle(.lg).foregroundStyle(Palette.ink)
+                if let target = week.target {
+                    Text(verbatim: "of \(target)").numberStyle(.sm).foregroundStyle(Palette.ink3)
+                }
+            }
+            .padding(.top, Space.s1)
+            Text(verbatim: week.done == 1 ? "workout" : "workouts").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Spacer(minLength: Space.s1)
+            WeekDots(week: week, now: now)
+            Text(verbatim: week.next.map { "Next · \($0)" } ?? "No plan yet")
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
-            Spacer(minLength: 0)
-            days
-            Text(verbatim: WidgetText.tonnage(week.tonnageLb)).font(.topsetMicro).foregroundStyle(Palette.ink3)
+                .lineLimit(1)
+                .padding(.top, Space.s2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var days: some View {
-        HStack(spacing: 4) {
-            ForEach(Array(week.trained.enumerated()), id: \.offset) { _, trained in
-                Capsule()
-                    .fill(trained ? Palette.accent : Palette.fillControlStrong)
-                    .frame(height: 6)
-            }
+    private var rectangular: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: "This week · \(WidgetText.sessions(week))").font(.caption2.weight(.bold)).widgetAccentable()
+            Text(verbatim: week.next.map { "Next: \($0)" } ?? "No plan yet").font(.headline).lineLimit(1)
+            WeekDots(week: week, now: now, size: 12)
         }
-        .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: "\(week.trained.filter(\.self).count) days trained"))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var circular: some View {
+    private var circular: some View {
         let target = Double(max(week.target ?? week.done, 1))
-        Gauge(value: min(Double(week.done), target), in: 0...target) {
+        return Gauge(value: min(Double(week.done), target), in: 0...target) {
             Text(verbatim: "Week")
         } currentValueLabel: {
-            Text(verbatim: "\(week.done)")
+            Text(verbatim: week.target.map { "\(week.done)/\($0)" } ?? "\(week.done)")
         }
         .gaugeStyle(.accessoryCircularCapacity)
         .widgetAccentable()
@@ -75,6 +82,12 @@ struct WeekView: View {
 }
 
 #Preview("Small", as: .systemSmall) {
+    WeekWidget()
+} timeline: {
+    SnapshotEntry.sample
+}
+
+#Preview("Lock Screen", as: .accessoryRectangular) {
     WeekWidget()
 } timeline: {
     SnapshotEntry.sample

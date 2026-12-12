@@ -2,15 +2,14 @@
   "about": "setE1rm cases. Shared with the Swift port: both must produce exactly these numbers. Expected values are worked by hand from load × (1 + (reps + RIR) / 30), RIR = 10 − RPE, rounded half up.",
   "cases": [
     { "name": "spec example: 185 × 8 @ 8", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": 8 }, "expected": { "e1rm_lb": 247, "rpe_assumed": false } },
-    { "name": "185 × 8 @ 8.5 (RIR 1.5)", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": 8.5 }, "expected": { "e1rm_lb": 244, "rpe_assumed": false } },
     { "name": "185 × 8 @ 9 is exactly 240.5 and rounds up", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 185, "reps": 8, "rpe": 9 }, "expected": { "e1rm_lb": 241, "rpe_assumed": false } },
     { "name": "squat 310 × 5 @ 8", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 310, "reps": 5, "rpe": 8 }, "expected": { "e1rm_lb": 382, "rpe_assumed": false } },
-    { "name": "185 × 7 @ 8.5", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 185, "reps": 7, "rpe": 8.5 }, "expected": { "e1rm_lb": 237, "rpe_assumed": false } },
-    { "name": "dumbbell 65 × 10 @ 9.5 (per hand)", "tracking": "weight_reps", "loading_type": "dumbbell", "set": { "type": "working", "load_lb": 65, "reps": 10, "rpe": 9.5 }, "expected": { "e1rm_lb": 88, "rpe_assumed": false } },
+    { "name": "185 × 7 @ 9", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 185, "reps": 7, "rpe": 9 }, "expected": { "e1rm_lb": 234, "rpe_assumed": false } },
+    { "name": "dumbbell 65 × 10 @ 10 (per hand)", "tracking": "weight_reps", "loading_type": "dumbbell", "set": { "type": "working", "load_lb": 65, "reps": 10, "rpe": 10 }, "expected": { "e1rm_lb": 87, "rpe_assumed": false } },
     { "name": "no RPE assumes a set to failure", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 225, "reps": 5, "rpe": null }, "expected": { "e1rm_lb": 263, "rpe_assumed": true } },
     { "name": "a true single is its own 1RM", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 315, "reps": 1, "rpe": 10 }, "expected": { "e1rm_lb": 315, "rpe_assumed": false } },
     { "name": "single with no RPE", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 405, "reps": 1, "rpe": null }, "expected": { "e1rm_lb": 405, "rpe_assumed": true } },
-    { "name": "single @ 9.5", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 315, "reps": 1, "rpe": 9.5 }, "expected": { "e1rm_lb": 331, "rpe_assumed": false } },
+    { "name": "single @ 9", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 315, "reps": 1, "rpe": 9 }, "expected": { "e1rm_lb": 336, "rpe_assumed": false } },
     { "name": "RPE 6 means RIR 4", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 135, "reps": 5, "rpe": 6 }, "expected": { "e1rm_lb": 176, "rpe_assumed": false } },
     { "name": "exactly 12 reps to failure is allowed", "tracking": "weight_reps", "loading_type": "machine", "set": { "type": "working", "load_lb": 100, "reps": 10, "rpe": 8 }, "expected": { "e1rm_lb": 140, "rpe_assumed": false } },
     { "name": "quarter-pound load", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 187.5, "reps": 3, "rpe": 8 }, "expected": { "e1rm_lb": 219, "rpe_assumed": false } },
@@ -21,7 +20,7 @@
     { "name": "weighted pull-up adds bodyweight", "tracking": "weight_reps", "loading_type": "bodyweight", "bodyweight_lb": 180, "set": { "type": "working", "load_lb": 45, "reps": 6, "rpe": 9 }, "expected": { "e1rm_lb": 278, "rpe_assumed": false } },
     { "name": "assisted pull-up subtracts assistance", "tracking": "assisted_reps", "loading_type": "machine", "bodyweight_lb": 180, "set": { "type": "working", "load_lb": 50, "reps": 8, "rpe": 8 }, "expected": { "e1rm_lb": 173, "rpe_assumed": false } },
     { "name": "warm-ups never count", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "warmup", "load_lb": 135, "reps": 5, "rpe": null }, "expected": { "skipped": "warmup" } },
-    { "name": "over 12 reps to failure", "tracking": "weight_reps", "loading_type": "machine", "set": { "type": "working", "load_lb": 100, "reps": 10, "rpe": 7.5 }, "expected": { "skipped": "too_many_reps" } },
+    { "name": "over 12 reps to failure", "tracking": "weight_reps", "loading_type": "machine", "set": { "type": "working", "load_lb": 100, "reps": 10, "rpe": 7 }, "expected": { "skipped": "too_many_reps" } },
     { "name": "13 reps, no RPE", "tracking": "weight_reps", "loading_type": "machine", "set": { "type": "working", "load_lb": 100, "reps": 13, "rpe": null }, "expected": { "skipped": "too_many_reps" } },
     { "name": "BW set without a bodyweight", "tracking": "reps", "loading_type": "bodyweight", "set": { "type": "working", "load_lb": null, "reps": 10, "rpe": 8 }, "expected": { "skipped": "needs_bodyweight" } },
     { "name": "assistance at or above bodyweight", "tracking": "assisted_reps", "loading_type": "machine", "bodyweight_lb": 150, "set": { "type": "working", "load_lb": 150, "reps": 8, "rpe": 8 }, "expected": { "skipped": "missing_load" } },
@@ -30,6 +29,7 @@
     { "name": "missing load", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": null, "reps": 5, "rpe": 8 }, "expected": { "skipped": "missing_load" } },
     { "name": "missing reps", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 225, "reps": null, "rpe": 8 }, "expected": { "skipped": "missing_reps" } },
     { "name": "zero reps (a missed attempt)", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "failure", "load_lb": 405, "reps": 0, "rpe": 10 }, "expected": { "skipped": "zero_reps" } },
-    { "name": "RPE that isn't on the scale", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 225, "reps": 5, "rpe": 6.5 }, "expected": { "skipped": "invalid_rpe" } }
+    { "name": "RPE that isn't on the scale", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 225, "reps": 5, "rpe": 6.5 }, "expected": { "skipped": "invalid_rpe" } },
+    { "name": "a half step is not on the scale", "tracking": "weight_reps", "loading_type": "barbell", "set": { "type": "working", "load_lb": 225, "reps": 5, "rpe": 8.5 }, "expected": { "skipped": "invalid_rpe" } }
   ]
 }

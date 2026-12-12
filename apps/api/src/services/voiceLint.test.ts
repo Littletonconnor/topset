@@ -18,9 +18,10 @@ describe("lintText", () => {
     ]);
   });
 
-  it("flags RPE other than 6 or 7–10 in half steps, in either spelling", () => {
+  it("flags RPE other than a whole number from 6 to 10, in either spelling", () => {
     expect(rules("RPE 11 then @ 7.3")).toEqual(["rpe_range", "rpe_range"]);
-    expect(rules("RPE 7.5–9.5, never 6.5")).toEqual([]);
+    expect(rules("RPE 7–9, then @ 10")).toEqual([]);
+    expect(rules("@ 8.5")).toEqual(["rpe_range"]);
   });
 
   it("points at the exact words", () => {

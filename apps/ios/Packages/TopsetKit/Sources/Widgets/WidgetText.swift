@@ -16,13 +16,6 @@ nonisolated enum WidgetText {
         return whole > 0 ? "+\(whole) lb" : "−\(-whole) lb"
     }
 
-    /// "18.5k lb" for a week's tonnage; under 1,000 in full.
-    static func tonnage(_ value: Double) -> String {
-        guard value >= 1_000 else { return pounds(value) }
-        let thousands = (value / 100).rounded() / 10
-        return "\(thousands.formatted(.number.precision(.fractionLength(0...1))))k lb"
-    }
-
     /// "2 of 4" with a program, "2" without.
     static func sessions(_ week: WidgetSnapshot.Week) -> String {
         week.target.map { "\(week.done) of \($0)" } ?? "\(week.done)"

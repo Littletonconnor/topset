@@ -46,7 +46,7 @@ describe("bestE1rm", () => {
     const sets = [
       { type: "warmup", load_lb: 225, reps: 10, rpe: null },
       { type: "working", load_lb: 185, reps: 8, rpe: 8 },
-      { type: "working", load_lb: 185, reps: 8, rpe: 8.5 },
+      { type: "working", load_lb: 185, reps: 8, rpe: 9 },
       { type: "working", load_lb: 185, reps: 8, rpe: 9 },
     ] as const;
     expect(bestE1rm(sets, barbell)).toEqual({ e1rm_lb: 247, set_index: 1 });

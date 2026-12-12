@@ -14,8 +14,8 @@ struct WidgetSnapshotStoreTests {
         return WidgetSnapshot(
             writtenAt: Date(timeIntervalSince1970: 1_796_000_000), next: nil,
             week: .init(
-                done: 2, target: 4, tonnageLb: 28_400, trained: [true, false, true, false, false, false, false]),
-            lifts: [lift], workoutRunning: false)
+                done: 2, target: 4, trained: [true, false, true, false, false, false, false]),
+            lifts: [lift])
     }
 
     @Test("reads back what it wrote")

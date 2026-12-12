@@ -40,8 +40,8 @@
       "top_set": {
         "load_lb": 215,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "215 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "215 × 8 @ 8",
         "date": "2026-12-14",
         "days_ago": 1
       },
@@ -87,8 +87,8 @@
       "top_set": {
         "load_lb": 175,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "175 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "175 × 8 @ 8",
         "date": "2026-12-14",
         "days_ago": 1
       },
@@ -134,8 +134,8 @@
       "top_set": {
         "load_lb": 265,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "265 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "265 × 8 @ 8",
         "date": "2026-12-08",
         "days_ago": 7
       },
@@ -177,8 +177,8 @@
       "top_set": {
         "load_lb": 325,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "325 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "325 × 8 @ 8",
         "date": "2026-12-11",
         "days_ago": 4
       },
@@ -220,8 +220,8 @@
       "top_set": {
         "load_lb": 380,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "380 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "380 × 8 @ 8",
         "date": "2026-12-11",
         "days_ago": 4
       },
@@ -263,8 +263,8 @@
       "top_set": {
         "load_lb": 120,
         "reps": 8,
-        "rpe": 7.5,
-        "display": "120 × 8 @ 7.5",
+        "rpe": 8,
+        "display": "120 × 8 @ 8",
         "date": "2026-12-10",
         "days_ago": 5
       },

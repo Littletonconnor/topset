@@ -1,4 +1,5 @@
 import Foundation
+import Training
 
 extension HistoryFile {
     /// Gathers set rows into workouts: rows sharing a start time and workout
@@ -72,11 +73,10 @@ extension HistoryFile {
             )
         }
 
-        /// True RPE as Topset stores it: 6, then half steps from 7 to 10.
+        /// True RPE as Topset stores it: a whole number from 6 to 10.
+        /// A half step from Strong or Hevy rounds up (8.5 → 9).
         static func rpe(_ value: Double) -> Double? {
-            let snapped = (value * 2).rounded() / 2
-            guard snapped >= 6, snapped <= 10 else { return nil }
-            return snapped < 7 ? 6 : snapped
+            RPE.whole(value)
         }
     }
 }

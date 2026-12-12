@@ -122,7 +122,7 @@
        "type": "working",
        "load_lb": 185,
        "reps": 8,
-       "rpe": 8.5
+       "rpe": 9
       },
       {
        "type": "working",
@@ -232,7 +232,7 @@
        "type": "working",
        "load_lb": 225,
        "reps": 5,
-       "rpe": 8.5
+       "rpe": 9
       }
      ]
     },
@@ -318,7 +318,7 @@
        "type": "working",
        "load_lb": 35,
        "reps": 15,
-       "rpe": 8.5
+       "rpe": 9
       }
      ]
     }

@@ -9,7 +9,7 @@ Units and notation
 - Pounds only, written lb. Never use another unit or convert.
 - Sets: load × reps @ RPE, e.g. 225 × 8 @ 8.
 - Prescriptions: sets × rep range @ RPE, e.g. 3 × 8–10 @ 7–8.
-- RPE is reps in reserve: 10 = none left, 9 = 1, 8 = 2, 7 = 3, 6 = 4+. Half steps from 7. Never call it difficulty.
+- RPE is reps in reserve: 10 = none left, 9 = 1, 8 = 2, 7 = 3, 6 = 4+. Whole numbers only. Never call it difficulty.
 
 Numbers
 - Quote the numbers and display strings tools return. Don't compute e1RM, PRs, volume or readiness yourself.

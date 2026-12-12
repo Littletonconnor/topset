@@ -359,7 +359,7 @@
    }
   },
   {
-   "name": "drift: 185 × 8 from 7.5 to 8.5",
+   "name": "drift: 185 × 8 from 7 to 8",
    "as_of": "2026-11-29",
    "sessions": [
     {
@@ -373,7 +373,7 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 7.5
+         "rpe": 7
         }
        ]
       }
@@ -407,14 +407,14 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 8.5
+         "rpe": 8
         }
        ]
       }
      ]
     }
    ],
-   "why": "7.5, 8, 8.5: never easier, +1. The first is the best e1RM (250), so it stalls too",
+   "why": "7, 8, 8: never easier, +1. The first is the best e1RM (253), so it stalls too",
    "expected": {
     "stall": true,
     "rpe_drift": true
@@ -435,7 +435,7 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 7.5
+         "rpe": 7
         }
        ]
       }
@@ -469,14 +469,14 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 8.5
+         "rpe": 8
         }
        ]
       }
      ]
     }
    ],
-   "why": "9 then 8.5",
+   "why": "9 then 8",
    "expected": {
     "stall": true,
     "rpe_drift": false
@@ -497,7 +497,7 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 7.5
+         "rpe": 8
         }
        ]
       }
@@ -537,14 +537,14 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 9.5
+         "rpe": 10
         }
        ]
       }
      ]
     }
    ],
-   "why": "7.5, 8, 8: the 9.5 on a later set doesn't count, +0.5 is under 1",
+   "why": "8, 8, 8: the 10 on a later set doesn't count, +0 is under 1",
    "expected": {
     "stall": true,
     "rpe_drift": false
@@ -565,7 +565,7 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 7.5
+         "rpe": 7
         }
        ]
       }
@@ -599,14 +599,14 @@
          "type": "working",
          "load_lb": 185,
          "reps": 8,
-         "rpe": 8.5
+         "rpe": 8
         }
        ]
       }
      ]
     }
    ],
-   "why": "Only two sessions rate 185 × 8, so no drift. The unrated one still has an e1RM (234, assumed to failure), so 250, 234, 244 stalls",
+   "why": "Only two sessions rate 185 × 8, so no drift. The unrated one still has an e1RM (234, assumed to failure), so 253, 234, 247 stalls",
    "expected": {
     "stall": true,
     "rpe_drift": false

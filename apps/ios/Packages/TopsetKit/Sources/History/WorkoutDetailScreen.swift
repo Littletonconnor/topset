@@ -27,7 +27,6 @@ struct WorkoutDetailScreen: View {
                 HStack(spacing: Space.s2) {
                     StatTile("Time", value: FigureText.duration(figures.durationSeconds))
                     StatTile("Sets", value: figures.workingSets.formatted())
-                    StatTile("Tonnage", value: FigureText.tonnage(figures.tonnageLb), unit: "lb")
                 }
                 exercises
                 if let note = workout.note {

@@ -12,19 +12,19 @@
   "sessions_total": 2,
   "current": {
     "e1rm_lb": 358,
-    "from": "265 × 8 @ 7.5",
+    "from": "265 × 8 @ 8",
     "date": "2026-12-08"
   },
   "e1rm_by_week": [
     {
       "week_of": "2026-11-30",
       "e1rm_lb": 344,
-      "best_set": "255 × 8 @ 7.5"
+      "best_set": "255 × 8 @ 8"
     },
     {
       "week_of": "2026-12-07",
       "e1rm_lb": 358,
-      "best_set": "265 × 8 @ 7.5"
+      "best_set": "265 × 8 @ 8"
     }
   ],
   "trend": null,

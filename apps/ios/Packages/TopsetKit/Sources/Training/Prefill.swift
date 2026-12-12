@@ -39,12 +39,12 @@ public enum Prefill {
         return last
     }
 
-    /// "185 × 8, 8, 7 @ 8.5": last time's working sets, for the exercise subtitle.
+    /// "185 × 8, 8, 7 @ 9": last time's working sets, for the exercise subtitle.
     public static func lastTimeText(_ sets: [SetInput]) -> String? {
         let work = sets.filter { $0.type != .warmup && $0.reps != nil }
         guard let first = work.first, let load = first.loadLb else { return nil }
         let reps = work.compactMap(\.reps).map(String.init).joined(separator: ", ")
-        let hardest = work.compactMap(\.rpe).max().map { " @ \(decimalText($0))" } ?? ""
+        let hardest = work.compactMap { $0.rpe.flatMap(RPE.whole) }.max().map { " @ \(decimalText($0))" } ?? ""
         let sameLoad = work.allSatisfy { $0.loadLb == load }
         let loadText = sameLoad ? poundsText(load) : poundsText(work.compactMap(\.loadLb).max() ?? load)
         return "\(loadText) × \(reps)\(hardest)"
