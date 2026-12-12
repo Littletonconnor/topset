@@ -111,7 +111,8 @@ final class PerfTests: XCTestCase {
             longest.append(seen.longestTurn)
             app.terminate()
         }
-        expect(longest, within: "hangs", inclusive: false)
+        // "None at or over": one hang in any run fails, not just a typical run.
+        expect(longest, within: "hangs", inclusive: false, worstRun: true)
     }
 
     // MARK: - Reading the probe
@@ -141,22 +142,26 @@ final class PerfTests: XCTestCase {
         return (report.frames(from: start, to: end), report.longestTurn(from: start, to: end))
     }
 
-    /// Fails when the median of `values` passes the budget named `id`.
-    @MainActor private func expect(_ values: [Double], within id: String, inclusive: Bool = true) {
+    /// Fails when the median of `values` (or with `worstRun`, the largest)
+    /// passes the budget named `id`.
+    @MainActor private func expect(
+        _ values: [Double], within id: String, inclusive: Bool = true, worstRun: Bool = false
+    ) {
         guard let limit = Budgets.limit(id) else {
             XCTFail("\(id): no limit. Run through `scripts/xcode.sh perf`, which passes perf-budgets.json.")
             return
         }
-        guard let median = values.median else {
+        guard let median = worstRun ? values.max() : values.median else {
             XCTFail("\(id): nothing was measured.")
             return
         }
         let shown = (median * 10).rounded() / 10
-        let attachment = XCTAttachment(string: "\(id): median \(shown) of \(values.map { ($0 * 10).rounded() / 10 })")
+        let label = worstRun ? "worst" : "median"
+        let attachment = XCTAttachment(string: "\(id): \(label) \(shown) of \(values.map { ($0 * 10).rounded() / 10 })")
         attachment.name = id
         attachment.lifetime = .keepAlways
         add(attachment)
         let within = inclusive ? median <= limit : median < limit
-        XCTAssertTrue(within, "\(id): median \(shown) is over the budget of \(limit).")
+        XCTAssertTrue(within, "\(id): \(label) \(shown) is over the budget of \(limit).")
     }
 }
