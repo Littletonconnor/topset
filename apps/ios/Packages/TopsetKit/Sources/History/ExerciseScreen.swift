@@ -146,7 +146,9 @@ public struct ExerciseScreen: View {
             }
         }
     }
+}
 
+extension ExerciseScreen {
     private func sessions(_ history: ExerciseHistory) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionLabel("Sessions")
