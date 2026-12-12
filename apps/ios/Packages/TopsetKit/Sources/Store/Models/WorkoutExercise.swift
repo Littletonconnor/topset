@@ -23,6 +23,9 @@ public final class WorkoutExercise {
     /// "185 × 8, 8, 7 @ 9", frozen when the exercise was added.
     public var lastTime: String?
     public var note: String?
+    /// The program slot this exercise fills today; nil when it was added
+    /// mid-workout. A swap moves it to the new lift.
+    public var slotKey: String?
     public var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     public var sets: [WorkoutSet] = []

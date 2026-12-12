@@ -13,6 +13,7 @@ extension LiveWorkoutScreen {
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
+        case link(WorkoutLink)
         case picker
         case rest
 
@@ -23,6 +24,7 @@ extension LiveWorkoutScreen {
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
+            case .link(let link): "link-\(link.hashValue)"
             case .picker: "picker"
             case .rest: "rest"
             }
@@ -70,6 +72,12 @@ extension LiveWorkoutScreen {
                 open = exercise.id
             },
             move: { offset in log.move(exercise, by: offset) },
+            changeFromNowOn: {
+                if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
+            },
+            ask: {
+                if let plan { sheet = .link(.ask(plan, exerciseID: exercise.exerciseID)) }
+            },
             skip: { skip(exercise) },
             remove: { removing = exercise }
         )
@@ -89,11 +97,16 @@ extension LiveWorkoutScreen {
 
     func removeMessage(_ exercise: WorkoutExercise) -> String {
         let logged = exercise.sets.count(where: \.isLogged)
-        guard logged > 0 else { return String(localized: "Only today changes. Your program stays the same.") }
-        guard logged != 1 else {
-            return String(localized: "The logged set goes with it. Only today changes. Your program stays the same.")
+        let sets: String =
+            switch logged {
+            case 0: ""
+            case 1: String(localized: "The logged set goes with it. ")
+            default: String(localized: "\(logged) logged sets go with it. ")
+            }
+        guard canRemoveFromProgram(exercise), let plan else {
+            return sets + String(localized: "Only today changes. Your program stays the same.")
         }
-        return String(localized: "\(logged) logged sets go with it. Only today changes. Your program stays the same.")
+        return sets + String(localized: "Remove it from the program too, and it's gone from \(plan.fromNowOnInline).")
     }
 
     /// Finish straight away when every set is logged; otherwise say what's left first.
@@ -171,10 +184,11 @@ extension LiveWorkoutScreen {
         case .history(let exercise):
             LiftHistorySheet(exercise: exercise)
         case .swap(let exercise):
-            SwapSheet(exercise: exercise) { choice in
-                let wasOpen = exercise.id == open
-                if let added = log.swap(exercise, for: choice, athlete: athlete), wasOpen { open = added.id }
+            SwapSheet(exercise: exercise, plan: exercise.slotKey == nil ? nil : plan) { choice, fromNowOn in
+                swap(exercise, to: choice, fromNowOn: fromNowOn)
             }
+        case .link(let link):
+            links.content(link) { entry in savedFromNowOn(entry) }
         case .note(let exercise):
             NoteSheet(initial: exercise.note ?? "", prompt: String(localized: "How did \(exercise.name) feel?")) {
                 log.saveNote($0, on: exercise)

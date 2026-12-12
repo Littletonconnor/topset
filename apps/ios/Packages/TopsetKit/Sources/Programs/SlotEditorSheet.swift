@@ -10,6 +10,8 @@ import Training
 /// Numbers are typed on the number pad; rest and effort are pickers.
 struct SlotEditorSheet: View {
     let dayName: String
+    /// What saving does, after "Was 3 × 8–10 · 185 lb."
+    var changeNote = String(localized: "Changes show in the review before you save.")
     let onSave: (Prescription) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -17,9 +19,13 @@ struct SlotEditorSheet: View {
     @State private var draft: Prescription
     private let original: Prescription
 
-    init(prescription: Prescription, dayName: String, onSave: @escaping (Prescription) -> Void) {
+    init(
+        prescription: Prescription, dayName: String, changeNote: String? = nil,
+        onSave: @escaping (Prescription) -> Void
+    ) {
         original = prescription
         self.dayName = dayName
+        if let changeNote { self.changeNote = changeNote }
         self.onSave = onSave
         _draft = State(initialValue: prescription)
     }
@@ -32,7 +38,7 @@ struct SlotEditorSheet: View {
                 restSection
                 if draft != original {
                     Section {
-                        Text(verbatim: "Was \(PlanText.line(original)). Changes show in the review before you save.")
+                        Text(verbatim: "Was \(PlanText.line(original)). \(changeNote)")
                             .font(.topsetFootnote)
                             .foregroundStyle(Palette.ink2)
                     }

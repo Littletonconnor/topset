@@ -10,16 +10,22 @@ import UIKit
 /// open, as a table of its sets beside last time's (Hevy's layout); finished
 /// lifts fold to one line and the rest show their target. Logging a lift's
 /// last set folds it and opens the next. Each lift's ⋯ menu holds history,
-/// swap, notes, sets, order, skip and remove. Rest runs in a glass dock at
-/// the bottom (RFC 0008, part 4).
+/// swap, notes, sets, order, changes from now on, Ask your AI, skip and
+/// remove. Rest runs in a glass dock at the bottom.
 struct LiveWorkoutScreen: View {
     let workout: Workout
     let athlete: Athlete?
     let onMinimize: () -> Void
     let onFinished: (WorkoutResult) -> Void
     let onDiscarded: () -> Void
+    /// Ask your AI, a lift's plan from now on and your AI's change, drawn by `AppFeature`.
+    var links: WorkoutLinks = .none
 
     @Environment(\.modelContext) var context
+    /// The program day this workout is; nil without a program. See `loadPlan`.
+    @State var plan: WorkoutPlan?
+    /// "Saved as version 4." with Undo, after a change from now on.
+    @State var toast: UndoToast.Message?
     @State var sheet: Sheet?
     @State var rpeSet: WorkoutSet?
     /// The rest bar swiped down to a pill; stays that way for the workout.
@@ -49,6 +55,11 @@ struct LiveWorkoutScreen: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.s3) {
+                    if plan != nil {
+                        WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
+                            sheet = .link(.review(proposalID: id))
+                        }
+                    }
                     if !progress.entries.isEmpty {
                         WorkoutStats(startedAt: workout.startedAt, progress: progress)
                     }
@@ -76,9 +87,18 @@ struct LiveWorkoutScreen: View {
         }
         .background(Palette.bg)
         .safeAreaBar(edge: .bottom) { dock(progress) }
+        .overlay(alignment: .bottom) {
+            if let toast {
+                UndoToast(message: toast) { self.toast = nil }
+                    .padding(.horizontal, Space.s4)
+                    .padding(.bottom, Space.s3)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: toast)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $sheet, content: sheetContent)
+        .sheet(item: $sheet, onDismiss: loadPlan, content: sheetContent)
         .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
             Button("Discard workout", role: .destructive, action: discard)
         } message: {
@@ -91,6 +111,9 @@ struct LiveWorkoutScreen: View {
             presenting: removing
         ) { exercise in
             Button("Remove from today", role: .destructive) { remove(exercise) }
+            if canRemoveFromProgram(exercise) {
+                Button("Remove from today and the program", role: .destructive) { removeFromProgram(exercise) }
+            }
             if exercise.sets.contains(where: \.isLogged) {
                 Button("Skip, keep the logged sets") { skip(exercise) }
             }
@@ -113,6 +136,7 @@ struct LiveWorkoutScreen: View {
             RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
         }
         .onAppear {
+            loadPlan()
             UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
             if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
         }
@@ -141,6 +165,12 @@ struct LiveWorkoutScreen: View {
                     .foregroundStyle(Palette.ink2)
             }
             .accessibilityElement(children: .combine)
+        }
+        if let plan {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Ask your AI", systemImage: "sparkles") { sheet = .link(.ask(plan, exerciseID: nil)) }
+            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button("Finish", action: askToFinish)
