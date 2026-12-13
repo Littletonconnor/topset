@@ -1,6 +1,6 @@
 # RFC 0022: Weight units
 
-Status: Proposed.
+Status: Accepted (13 Dec 2026).
 
 ## Summary
 
