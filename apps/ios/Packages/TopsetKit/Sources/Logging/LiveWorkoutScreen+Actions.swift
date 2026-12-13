@@ -61,7 +61,19 @@ extension LiveWorkoutScreen {
         goNext = roundContinues
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: calibrating(set)) ? set : nil
+        adjustLoads(after: set)
         advance(from: set.exercise)
+    }
+
+    /// While a lift finds its weight, a rated set moves the sets still to
+    /// come. The toast says why, with Undo.
+    func adjustLoads(after set: WorkoutSet) {
+        guard let id = set.exercise?.exerciseID, calibrating.contains(id), let change = log.adjustLoads(after: set)
+        else { return }
+        toast = UndoToast.Message(
+            text: change.because,
+            redo: { [context] in WorkoutLog(context: context).undo(change) },
+            actionTitle: String(localized: "Undo"))
     }
 
     /// The lift's last set, or the superset's, was just logged: fold it and
@@ -105,7 +117,10 @@ extension LiveWorkoutScreen {
     }
 
     func rate(_ rpe: Double?) {
-        if let set = rpeSet, let rpe { log.rate(set, rpe: rpe) }
+        if let set = rpeSet, let rpe {
+            log.rate(set, rpe: rpe)
+            adjustLoads(after: set)
+        }
         rpeSet = nil
     }
 
