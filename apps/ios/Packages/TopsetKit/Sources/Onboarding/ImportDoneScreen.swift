@@ -12,7 +12,7 @@ struct ImportDoneScreen: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(glyph: "checkmark.circle.fill")
                         .font(.topsetLargeTitle)
                         .imageScale(.large)
                         .foregroundStyle(Palette.accentText)

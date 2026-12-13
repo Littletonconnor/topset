@@ -82,7 +82,10 @@ extension HomeScreen {
                 data: data, present: Set(items.flatMap(HomeStarter.widgetTypes)),
                 hasAIStack: items.contains(where: Self.isAIStack)
             ) { item in
-                edit(Self.isAIStack(item) ? [item] + items : items + [item])
+                // This week and Calendar draw the same days, so adding one replaces the other.
+                let twin = HomeStarter.widgetTypes(item).first.flatMap(HomeStarter.twin)
+                let kept = items.filter { record in twin.map { HomeStarter.widgetTypes(record) != [$0] } ?? true }
+                edit(Self.isAIStack(item) ? [item] + kept : kept + [item])
             } onRemove: { type in
                 edit(items.filter { HomeStarter.widgetTypes($0) != [type] })
             }

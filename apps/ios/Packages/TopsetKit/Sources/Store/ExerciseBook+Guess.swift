@@ -31,15 +31,14 @@ extension ExerciseBook {
 
     /// The best catalog match for the whole name, else for the longest end of
     /// it that finds anything: "zombie squat" reads as a squat, "band
-    /// hamstring curl" as a hamstring curl.
+    /// hamstring curl" as a hamstring curl. One pass over the catalog, so it
+    /// keeps up with typing.
     private nonisolated static func closest(to name: String, words: [String]) -> CatalogExercise? {
-        if let whole = Catalog.search(name).first { return whole }
-        for start in words.indices.dropFirst() {
+        let ends = words.indices.dropFirst().compactMap { start -> String? in
             let end = words[start...]
-            guard end.count > 1 || end[start].count > 2 else { continue }
-            if let found = Catalog.search(end.joined(separator: " ")).first { return found }
+            return end.count > 1 || end[start].count > 2 ? end.joined(separator: " ") : nil
         }
-        return nil
+        return Catalog.bestMatches(for: [name] + ends).lazy.compactMap { $0 }.first
     }
 
     private nonisolated static func movement(of exercise: CatalogExercise) -> ExerciseMovement? {

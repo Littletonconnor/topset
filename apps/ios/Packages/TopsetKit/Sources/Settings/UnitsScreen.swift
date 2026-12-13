@@ -19,7 +19,7 @@ struct UnitsScreen: View {
             Section {
                 LabeledContent("Units", value: String(localized: "Pounds"))
             } footer: {
-                Text("Topset is pounds only. Imports in other units are converted.")
+                Text("Weights are in pounds. Imports in other units are converted.")
             }
             gymsSection
         }
@@ -58,12 +58,12 @@ struct UnitsScreen: View {
                 }
                 .contextMenu {
                     if !gym.isDefault {
-                        Button("Make default", systemImage: "star") {
+                        Button("Make default", glyph: "star") {
                             Profile(context: context).makeDefault(gym, for: athlete)
                         }
                     }
                     if gyms.count > 1 {
-                        Button("Remove", systemImage: "trash", role: .destructive) {
+                        Button("Remove", glyph: "trash", role: .destructive) {
                             Profile(context: context).remove(gym, from: athlete)
                         }
                     }

@@ -137,7 +137,7 @@ extension RestDock {
             Button(action: logTitle == nil ? onDismiss : onLogNext) {
                 Group {
                     if let logTitle {
-                        Label(logTitle, systemImage: "checkmark")
+                        Label(logTitle, glyph: "checkmark")
                     } else {
                         Text("Close")
                     }
@@ -203,7 +203,7 @@ struct RestPill: View {
             Label {
                 Text(verbatim: RestDock.clock(seconds)).monospacedDigit()
             } icon: {
-                Image(systemName: "timer")
+                Image(glyph: "timer")
             }
             .font(.system(.callout, weight: .semibold))
             .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)

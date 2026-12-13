@@ -10,7 +10,7 @@ struct DraftCard: View {
     var body: some View {
         Button(action: onReview) {
             HStack(spacing: Space.s3) {
-                Image(systemName: "sparkles")
+                Image(glyph: "sparkles")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Palette.accentText)
                     .frame(width: 36, height: 36)

@@ -46,7 +46,7 @@ struct ExerciseCard: View {
             header
             if let cue { Text(cue).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1) }
             if let note = exercise.note {
-                Label(note, systemImage: "note.text")
+                Label(note, glyph: "note.text")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
@@ -67,7 +67,7 @@ struct ExerciseCard: View {
                 )
             }
             Button(action: actions.addSet) {
-                Label("Add set", systemImage: "plus")
+                Label("Add set", glyph: "plus")
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity, minHeight: 36)
@@ -125,7 +125,7 @@ struct ExerciseCard: View {
             Menu {
                 menu
             } label: {
-                Image(systemName: "ellipsis")
+                Image(glyph: "ellipsis")
                     .font(.callout.weight(.bold))
                     .foregroundStyle(Palette.ink2)
                     .frame(width: 32, height: 32)

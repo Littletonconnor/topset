@@ -53,7 +53,7 @@ struct MonthView: View {
                 .frame(maxWidth: .infinity)
         } else if grid.interval.contains(.now) {
             ContentUnavailableView {
-                Label("Nothing logged this month", systemImage: "calendar")
+                Label("Nothing logged this month", glyph: "calendar")
             } description: {
                 Text("Every workout you finish lands on this calendar. Tap a day to see its lifts.")
             }

@@ -48,9 +48,9 @@ public struct ProgramsScreen: View {
                     }
                 }
                 .toolbar {
-                    Menu("New program", systemImage: "plus") {
-                        Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
-                        Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
+                    Menu("New program", glyph: "plus") {
+                        Button("Build it yourself", glyph: "square.and.pencil") { newProgram = .build }
+                        Button("Ask your AI", glyph: "sparkles") { newProgram = .ask }
                     }
                 }
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in

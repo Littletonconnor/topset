@@ -58,7 +58,7 @@ struct WorkoutSummaryScreen: View {
             ForEach(result.bests) { best in
                 Card {
                     HStack(spacing: Space.s3) {
-                        Image(systemName: "arrow.up.right")
+                        Image(glyph: "arrow.up.right")
                             .font(.topsetHeadline)
                             .foregroundStyle(Palette.onAccent)
                             .frame(width: 40, height: 40)

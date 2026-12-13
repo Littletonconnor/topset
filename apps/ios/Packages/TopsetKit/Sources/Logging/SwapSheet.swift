@@ -50,7 +50,7 @@ struct SwapSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark") { dismiss() }
+                    Button("Cancel", glyph: "xmark") { dismiss() }
                 }
             }
         }

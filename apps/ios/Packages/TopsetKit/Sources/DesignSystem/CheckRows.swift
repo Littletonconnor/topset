@@ -26,7 +26,7 @@ public struct CheckRows<Item: Hashable>: View {
                     Text(verbatim: title(item)).foregroundStyle(Palette.ink)
                     Spacer()
                     if on {
-                        Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                        Image(glyph: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
                     }
                 }
                 .contentShape(.rect)

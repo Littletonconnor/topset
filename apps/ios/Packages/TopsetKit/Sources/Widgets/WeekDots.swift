@@ -27,7 +27,7 @@ struct WeekDots: View {
         ZStack {
             if trained {
                 Circle().fill(Palette.accent)
-                Image(systemName: "checkmark")
+                Image(glyph: "checkmark")
                     .font(.system(size: size * 0.5, weight: .heavy))
                     .foregroundStyle(Palette.onAccent)
             } else if planned {

@@ -82,6 +82,15 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   (`Palette`, `Space`, `Radius`, `HitTarget`) only. Blue (`accent`) is a fill, always with
   `onAccent` ink; blue as text or a line is `accentText`. One blue action per
   screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
+- Copy is part of the design (`rfc/0020-voice-and-tone.md`). Describe a
+  feature by what the lifter can do or gets ("Claude drafts a program from
+  your training"), because a sentence about what Topset lacks answers a
+  question nobody asked. A negative is only for a promise about their data
+  ("It can never change a logged set"). Titles and buttons say what happens;
+  supporting text is outcome first, at most two short sentences, longer goes
+  behind an info button. Name the connected AI, write for the lifter with no
+  AI first, and set tone by the moment: terse mid-workout, plain in errors.
+  `pnpm check:repo` catches "there's no", "we", hype and exclamation marks.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - UI targets default to the main actor. Work that must leave it (sync,
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.

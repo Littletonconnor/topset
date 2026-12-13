@@ -267,7 +267,7 @@ publishes from Claude shows in the AI stack with numbers Topset checked.**
       `resolve_insight`, the `topset://insight-templates` resource, the
       `home:write` scope and the number check; `save_report` updates the
       weekly check-in series.
-- [ ] 🤖 iPhone: Home layout with the pinned Today card, the ten built-in
+- [ ] 🤖 iPhone: Home layout with the Today card first, the ten built-in
       widgets (Calendar included) with starting widgets by stage, edit mode (drag, resize, stack, remove), the widget gallery and
       auto-add until the first edit.
 - [ ] 🤖 iPhone: the AI stack with insight kinds and one action row,

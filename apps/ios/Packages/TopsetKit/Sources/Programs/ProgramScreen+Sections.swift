@@ -10,7 +10,7 @@ extension ProgramScreen {
         VStack(alignment: .leading, spacing: Space.s1) {
             HStack(spacing: Space.s2) {
                 if program.origin != Actor.you.name {
-                    Image(systemName: "sparkles")
+                    Image(glyph: "sparkles")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Palette.accentText)
                         .frame(width: 28, height: 28)

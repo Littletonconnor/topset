@@ -3,9 +3,10 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Today's card, pinned above the tab bar where the thumb already is. Topset
-/// owns it: it is never moved, covered or removed, and its one blue button
-/// (Start, then Resume in the same spot and style) is always in reach.
+/// Today's card, first on Home. Topset owns it: the lifter never moves or
+/// removes it, and its one blue button (Start, then Resume in the same spot
+/// and style) is the first thing on the page. It scrolls with the widgets, so
+/// it never covers them.
 struct TodayCard: View {
     let today: HomeToday
     let running: Workout?
@@ -24,7 +25,7 @@ struct TodayCard: View {
                     } label: {
                         HStack(spacing: 3) {
                             Text("See program")
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                            Image(glyph: "chevron.right").font(.caption.weight(.bold))
                         }
                     }
                     .font(.topsetCallout.weight(.semibold))
@@ -46,9 +47,6 @@ struct TodayCard: View {
         .padding(Space.s5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.widgetSurface, in: .rect(cornerRadius: Radius.xl + 4, style: .continuous))
-        .shadow(color: .black.opacity(0.12), radius: 20, y: 8)
-        .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s2)
     }
 
     /// Get started and Block done explain themselves in a sentence; the rest give figures.
@@ -144,8 +142,8 @@ struct TodayCard: View {
             case .noProgram, .ended:
                 PrimaryButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
                 HStack(spacing: Space.s6) {
-                    Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-                    Button("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
+                    Button("Empty workout", glyph: "plus") { onRoute(.startWorkout) }
+                    Button("Ask your AI", glyph: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
                 }
                 .font(.topsetCallout.weight(.semibold))
                 .foregroundStyle(Palette.accentText)
@@ -170,7 +168,7 @@ private struct TintedButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: "play.fill")
+            Label(title, glyph: "play.fill")
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.accentText)
                 .lineLimit(1)

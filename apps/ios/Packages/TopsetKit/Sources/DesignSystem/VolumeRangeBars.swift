@@ -86,7 +86,7 @@ public struct VolumeRangeBars: View {
         HStack(spacing: 3) {
             if row.before != row.after {
                 Text(verbatim: decimalString(row.before)).foregroundStyle(Palette.ink3)
-                Image(systemName: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
+                Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
             }
             Text(verbatim: decimalString(row.after)).foregroundStyle(Palette.ink)
         }

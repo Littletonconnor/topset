@@ -76,7 +76,7 @@ struct ConnectStepsScreen: View {
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             } icon: {
-                Image(systemName: "dot.radiowaves.left.and.right")
+                Image(glyph: "dot.radiowaves.left.and.right")
                     .foregroundStyle(Palette.accentText)
                     .symbolEffect(.variableColor.iterative, options: .repeating)
             }
@@ -92,7 +92,7 @@ struct ConnectStepsScreen: View {
                 .foregroundStyle(Palette.ink)
                 .textSelection(.enabled)
             Spacer(minLength: Space.s2)
-            Button(copied > 0 ? "Copied" : "Copy", systemImage: "doc.on.doc") {
+            Button(copied > 0 ? "Copied" : "Copy", glyph: "doc.on.doc") {
                 UIPasteboard.general.string = AIClient.serverURL
                 copied += 1
             }

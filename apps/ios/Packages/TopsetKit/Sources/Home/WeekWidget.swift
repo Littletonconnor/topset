@@ -13,7 +13,7 @@ struct WeekWidget: View {
     var body: some View {
         WidgetTile(
             label: "This week", systemImage: "calendar", tint: Palette.accentText, size: size,
-            corner: data.weekRanges.first, verdict: verdict
+            corner: size == .small ? nil : data.weekRanges.first, verdict: verdict
         ) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 WeekDiscs(data: data, offset: 0, diameter: size == .small ? 16 : 22)
@@ -71,7 +71,7 @@ struct CalendarWidget: View {
 
     private var range: String? { data.weekRanges.indices.contains(-offset) ? data.weekRanges[-offset] : nil }
 
-    private var title: String { offset == 0 ? "This week" : range ?? "" }
+    private var title: String { offset == 0 ? "Calendar" : range ?? "" }
 
     private var verdict: Verdict {
         let week = WeekDays(containing: shown, trainedOn: data.liftedOn)
@@ -81,8 +81,8 @@ struct CalendarWidget: View {
 
     private var pager: some View {
         HStack(spacing: Space.s2) {
-            Button("Earlier week", systemImage: "chevron.left") { offset -= 1 }.disabled(offset <= -11)
-            Button("Later week", systemImage: "chevron.right") { offset += 1 }.disabled(offset >= 0)
+            Button("Earlier week", glyph: "chevron.left") { offset -= 1 }.disabled(offset <= -11)
+            Button("Later week", glyph: "chevron.right") { offset += 1 }.disabled(offset >= 0)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
@@ -148,7 +148,7 @@ private struct WeekDisc: View {
                     .monospacedDigit()
                     .foregroundStyle(day.trained ? Palette.onAccent : (day.isToday ? Palette.ink : Palette.ink2))
             } else if day.trained {
-                Image(systemName: "checkmark").font(.caption2.weight(.heavy)).imageScale(.small)
+                Image(glyph: "checkmark").font(.caption2.weight(.heavy)).imageScale(.small)
                     .foregroundStyle(Palette.onAccent)
             }
         }
@@ -162,12 +162,19 @@ private struct WeekDisc: View {
 /// "Dec 7–13": the Monday-to-Sunday week holding a date. `HomeData` formats
 /// these once per load; widget bodies read the stored strings.
 nonisolated enum DayRange {
+    /// "Dec 7–13", or "Nov 30–Dec 6" across a month. Built from calendar
+    /// parts, not a formatter, because Home builds twelve of these off the
+    /// main actor inside its load budget.
     static func week(containing date: Date) -> String {
         let interval = WeekDays(containing: date).interval
-        let start = interval.start
-        let end = interval.end.addingTimeInterval(-1)
-        let sameMonth = Calendar.iso.isDate(start, equalTo: end, toGranularity: .month)
-        let last = sameMonth ? end.formatted(.dateTime.day()) : end.formatted(.dateTime.month(.abbreviated).day())
-        return "\(start.formatted(.dateTime.month(.abbreviated).day()))–\(last)"
+        var calendar = Calendar.iso
+        calendar.locale = .current
+        let months = calendar.shortMonthSymbols
+        let start = calendar.dateComponents([.month, .day], from: interval.start)
+        let end = calendar.dateComponents([.month, .day], from: interval.end.addingTimeInterval(-1))
+        func month(_ parts: DateComponents) -> String { months[((parts.month ?? 1) - 1 + 12) % 12] }
+        let first = "\(month(start)) \(start.day ?? 1)"
+        let last = start.month == end.month ? "\(end.day ?? 1)" : "\(month(end)) \(end.day ?? 1)"
+        return "\(first)–\(last)"
     }
 }

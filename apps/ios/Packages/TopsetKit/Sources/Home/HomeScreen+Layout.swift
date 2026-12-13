@@ -143,7 +143,7 @@ struct ThisWorkoutList: View {
                         Text("\(done) of \(exercise.sets.count) sets").font(.topsetFootnote).foregroundStyle(
                             Palette.ink2)
                         if done == exercise.sets.count, done > 0 {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.statusUp)
+                            Image(glyph: "checkmark.circle.fill").foregroundStyle(Palette.statusUp)
                         }
                     }
                     .padding(.horizontal, Space.s4)

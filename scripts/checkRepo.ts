@@ -21,6 +21,7 @@ import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
 import { checkSharedFixtures } from "./src/sharedFixtures.ts";
 import { checkTestRfcLinks } from "./src/testLinks.ts";
+import { checkUserCopy } from "./src/userCopy.ts";
 import { HOOKS_PATH, checkHookSetup } from "./src/verifiedPush.ts";
 import {
   RATCHETS_FILE,
@@ -78,6 +79,7 @@ process.exitCode = report("check:repo", [
   ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),
   ...checkNoOwnModel(repo.files, repo.read),
+  ...checkUserCopy(repo.files, repo.read),
   ...checkSwiftDiagnostics(repo.files, repo.read),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),

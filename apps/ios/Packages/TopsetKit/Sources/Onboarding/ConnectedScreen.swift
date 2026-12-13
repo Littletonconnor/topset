@@ -34,7 +34,7 @@ struct ConnectedScreen: View {
             Section {
                 EmptyView()
             } header: {
-                Image(systemName: "checkmark.circle.fill")
+                Image(glyph: "checkmark.circle.fill")
                     .font(.largeTitle)
                     .imageScale(.large)
                     .foregroundStyle(Palette.accentText)
@@ -44,7 +44,7 @@ struct ConnectedScreen: View {
             SetupTitle(
                 title: Text(verbatim: "\(connection.displayName) is connected"),
                 subtitle: Text(
-                    "It can read your training, propose programs and save notes. You approved this just now.")
+                    "It can read your training, propose programs and save notes.")
             )
             promptSection(connection)
             if !connection.offeredAutoAccept {
@@ -73,7 +73,7 @@ struct ConnectedScreen: View {
             Text(verbatim: "“\(connection.client.firstPrompt)”")
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink)
-            Button(copied > 0 ? "Copied" : "Copy prompt", systemImage: "doc.on.doc") {
+            Button(copied > 0 ? "Copied" : "Copy prompt", glyph: "doc.on.doc") {
                 UIPasteboard.general.string = connection.client.firstPrompt
                 copied += 1
             }

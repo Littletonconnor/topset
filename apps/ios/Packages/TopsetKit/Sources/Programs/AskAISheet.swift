@@ -23,7 +23,7 @@ public struct AskAISheet: View {
             AskAIScreen(athlete: athletes.first, topic: topic, onConnect: onConnect)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { dismiss() }
+                        Button("Close", glyph: "xmark") { dismiss() }
                     }
                 }
         }

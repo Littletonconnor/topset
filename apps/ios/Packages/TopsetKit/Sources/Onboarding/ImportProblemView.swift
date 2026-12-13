@@ -11,7 +11,7 @@ struct ImportProblemView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(title, systemImage: systemImage)
+            Label(title, glyph: systemImage)
         } description: {
             Text(detail)
         }

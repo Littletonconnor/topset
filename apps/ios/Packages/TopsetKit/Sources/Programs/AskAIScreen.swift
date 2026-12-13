@@ -71,7 +71,7 @@ struct AskAIScreen: View {
                         }
                         Spacer(minLength: 0)
                         if entry.client == choice.selected {
-                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                            Image(glyph: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
                         }
                     }
                     .contentShape(.rect)

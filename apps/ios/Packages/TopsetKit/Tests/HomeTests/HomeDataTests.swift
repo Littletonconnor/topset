@@ -52,6 +52,14 @@ struct HomeDataTests {
         #expect(data.weekRanges.allSatisfy { $0.contains("–") })
     }
 
+    @Test("a week label names one month, or both when the week crosses into the next")
+    func weekRangeAcrossMonths() throws {
+        let mid = try #require(Calendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12)))
+        let across = try #require(Calendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 12)))
+        #expect(DayRange.week(containing: mid) == "Dec 7–13")
+        #expect(DayRange.week(containing: across) == "Nov 30–Dec 6")
+    }
+
     @Test("Strength shows each lift's estimated max and its change over the window")
     func strengthChange() async throws {
         try workout(["barbell-bench-press"], load: 185, daysAgo: 20)

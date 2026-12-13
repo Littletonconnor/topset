@@ -32,7 +32,7 @@ struct OptionsSheet: View {
                                 dismiss()
                                 option.action()
                             } label: {
-                                Label(option.title, systemImage: option.systemImage)
+                                Label(option.title, glyph: option.systemImage)
                             }
                             .foregroundStyle(Palette.ink)
                         }
@@ -42,7 +42,7 @@ struct OptionsSheet: View {
                             Button(role: .destructive) {
                                 withAnimation(.snappy) { confirming = true }
                             } label: {
-                                Label(destructive.title, systemImage: "trash")
+                                Label(destructive.title, glyph: "trash")
                             }
                         }
                     }
@@ -52,7 +52,7 @@ struct OptionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button("Close", glyph: "xmark") { dismiss() }
                 }
             }
         }
@@ -68,7 +68,7 @@ struct OptionsSheet: View {
                 dismiss()
                 destructive.action()
             } label: {
-                Label(destructive.title, systemImage: "trash")
+                Label(destructive.title, glyph: "trash")
             }
             Button("Cancel") {
                 withAnimation(.snappy) { confirming = false }

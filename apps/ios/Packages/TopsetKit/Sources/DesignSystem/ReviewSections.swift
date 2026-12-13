@@ -146,7 +146,7 @@ public struct ReviewSections: View {
             Text(verbatim: line.label).font(.topsetCallout).foregroundStyle(Palette.ink)
             Spacer(minLength: Space.s2)
             Text(verbatim: line.before).foregroundStyle(Palette.ink3)
-            Image(systemName: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
+            Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
                 .accessibilityHidden(true)
             Text(verbatim: line.after).fontWeight(.bold).foregroundStyle(Palette.ink)
         }

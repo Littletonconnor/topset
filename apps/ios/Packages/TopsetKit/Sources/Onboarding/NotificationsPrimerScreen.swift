@@ -18,7 +18,7 @@ struct NotificationsPrimerScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Only the useful nudges",
-            subtitle: "Topset sends a few kinds of notification, and nothing promotional.",
+            subtitle: "Three kinds, each about your training.",
             primary: "Turn on notifications",
             footnote: "iOS asks next. Change any time in You › Notifications.",
             secondary: "Not now",

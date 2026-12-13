@@ -10,6 +10,7 @@ struct SearchKey: Sendable {
         let phrase: String
         let stems: [String]
         let stemPhrase: String
+        let initials: UInt64
 
         init?(_ text: String) {
             let words = SearchKey.words(text)
@@ -17,6 +18,7 @@ struct SearchKey: Sendable {
             phrase = words.joined(separator: " ")
             stems = words.map(SearchKey.stem)
             stemPhrase = stems.joined(separator: " ")
+            initials = SearchKey.initials(of: words)
         }
     }
 
@@ -24,12 +26,21 @@ struct SearchKey: Sendable {
     private let namePhrase: String
     private let aliases: [[String]]
     private let phrases: Set<String>
+    /// The first letters of every word in the name and aliases, as bits.
+    private let initials: UInt64
 
     init(_ exercise: CatalogExercise) {
         name = Self.words(exercise.name)
         namePhrase = name.joined(separator: " ")
         aliases = exercise.aliases.map(Self.words)
         phrases = Set(([name] + aliases).map { $0.joined(separator: " ") })
+        initials = Self.initials(of: name + aliases.joined())
+    }
+
+    /// One bit per first letter, so a row with no word starting like the
+    /// query's words is skipped without comparing strings.
+    private static func initials(of words: [String]) -> UInt64 {
+        words.reduce(0) { bits, word in bits | 1 << UInt64((word.utf8.first ?? 0) % 64) }
     }
 
     static func words(_ text: String) -> [String] {
@@ -47,6 +58,7 @@ struct SearchKey: Sendable {
 
     /// The tier this exercise lands in for the query, or nil when it doesn't match.
     func tier(for query: Query) -> Int? {
+        guard query.initials & ~initials == 0 else { return nil }
         if phrases.contains(query.phrase) || phrases.contains(query.stemPhrase) { return 0 }
         if namePhrase.hasPrefix(query.stemPhrase) { return 1 }
         if Self.covers(name, query.stems) { return 2 }

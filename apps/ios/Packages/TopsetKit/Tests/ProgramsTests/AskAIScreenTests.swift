@@ -14,14 +14,16 @@ struct AskAIScreenTests {
         #expect(AskAIScreen.askTitle(.cursor) == "Copy prompt")
     }
 
-    @Test("one connected AI is named; several are the AI you already use")
+    @Test("the intro says what the AI does: one connected AI is named, several are your AI")
     func intro() {
         let one = AskAIChoice(connections: [AIConnection(client: .chatgpt)], remembered: nil)
-        #expect(AskAIScreen.intro(one).contains("You talk to ChatGPT"))
+        #expect(AskAIScreen.intro(one).hasPrefix("ChatGPT drafts a program"))
         let two = AskAIChoice(
             connections: [AIConnection(client: .chatgpt), AIConnection(client: .claude)], remembered: nil)
-        #expect(AskAIScreen.intro(two).contains("the AI you already use"))
-        #expect(AskAIScreen.intro(AskAIChoice(connections: [], remembered: nil)).contains("once it can read"))
+        #expect(AskAIScreen.intro(two).hasPrefix("Your AI drafts a program"))
+        #expect(AskAIScreen.intro(one, topic: .program(programID: "p")).hasPrefix("Tell ChatGPT what's going on"))
+        let none = AskAIChoice(connections: [], remembered: nil)
+        #expect(AskAIScreen.intro(none).hasPrefix("Connect the AI you already use"))
         #expect(AskAIScreen.firstStepTitle(.cursor) == "Ask in Grok Build")
     }
 

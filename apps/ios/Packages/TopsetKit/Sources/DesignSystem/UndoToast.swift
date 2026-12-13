@@ -29,7 +29,7 @@ public struct UndoToast: View {
 
     public var body: some View {
         HStack(spacing: Space.s3) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ready).accessibilityHidden(true)
+            Image(glyph: "checkmark.circle.fill").foregroundStyle(Palette.ready).accessibilityHidden(true)
             Text(verbatim: message.text).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
             Spacer(minLength: Space.s2)
             if let redo = message.redo {
