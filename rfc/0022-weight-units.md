@@ -36,7 +36,7 @@ A step of 2.5 kg expressed in pounds is 5.51155655 lb. Topset's rounding to the 
 
 ### 1. Pounds in storage, at full precision
 
-The database, the sync protocol, the exports' raw columns and every MCP number keep pounds, under the same `_lb` names. One canonical unit means one migration-free schema, one set of server math, and no row whose meaning depends on a setting. `Lb` drops its quarter-pound rule and keeps its range of 0 to 2,000. Conversion uses the exact definition, 1 lb = 0.45359237 kg [[7]](#sources).
+The database, the sync protocol, the JSON export and every MCP number keep pounds, under the same `_lb` names. One canonical unit means one migration-free schema, one set of server math, and no row whose meaning depends on a setting. `Lb` drops its quarter-pound rule and keeps its range of 0 to 2,000. Conversion uses the exact definition, 1 lb = 0.45359237 kg [[7]](#sources).
 
 This comes first because every other part relies on it: a value that is lossless in storage can be shown in either unit, and a value rounded in storage cannot.
 
@@ -46,7 +46,7 @@ This comes first because every other part relies on it: a value that is lossless
 
 ### 3. Convert at the edges, compute in the lifter's unit
 
-The phone has one formatter for loads. It takes pounds and the setting and returns the number and its unit: whole numbers without decimals, otherwise at most two decimals with trailing zeros dropped (102.5 kg, 61.25 kg). Estimated one-rep maxes and changes stay whole numbers in either unit. Typed values go the other way: the number is read in the lifter's unit and stored as exact pounds.
+The phone has one formatter for loads. It takes pounds and the setting and returns the number and its unit: whole numbers without decimals, otherwise at most two decimals with trailing zeros dropped (102.5 kg, 61.25 kg). Estimated one-rep maxes and changes stay whole numbers in either unit. Typed values go the other way: the number is read in the lifter's unit and stored as exact pounds. The CSV export, which people open in spreadsheets, writes loads in the lifter's unit and names it in the column header, as `Weight (kg)`.
 
 Topset's own arithmetic on loads takes the unit as an input: rounding to the gym, progression steps, plate math, warm-ups and milestones convert pounds to the lifter's unit, compute on that unit's grid, and convert the result back. Every screen reads the setting through one observable value (SwiftUI redraws any view that read an observable value when it changes, much as a React component re-renders when its state changes), so a change redraws every load on screen without a relaunch.
 
