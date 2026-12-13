@@ -12,7 +12,7 @@ import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, searchCatalog } from "./catalog.ts";
 import { exerciseNames } from "./customExercises.ts";
-import { daysAgo, lb, plural, setsLine } from "./display.ts";
+import { daysAgo, loadText, plural, setsLine } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions, prsBySession } from "./history.ts";
@@ -91,7 +91,7 @@ function sessionLine(session: Session, today: string, shaping: Shaping) {
     session.name,
     minutes === null ? null : `${minutes} min`,
     plural(setsDone, "set"),
-    `Tonnage ${lb(tonnage)}`,
+    `Tonnage ${loadText(tonnage)}`,
   ];
   return {
     id: session.id,

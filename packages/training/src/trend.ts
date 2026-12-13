@@ -1,6 +1,7 @@
 // e1RM trend: the least-squares slope of weekly best e1RM, in lb a week.
 // Worked in whole numbers (weeks and whole lb) so TypeScript and Swift give
 // the same tenth: the slope is an exact fraction, rounded half away from zero.
+import { displayUnit, fromPounds } from "./units.ts";
 import { daysBetween } from "./weeks.ts";
 
 /** Under this many sessions there is no trend, only dots. */
@@ -30,7 +31,9 @@ function tenths(num: number, den: number): number {
 /** 6 → "0.6", −15 → "1.5": the size of a slope in tenths, without its sign. */
 function rate(slopeTenths: number): string {
   const abs = Math.abs(slopeTenths);
-  return `${Math.floor(abs / 10)}.${abs % 10} lb a week`;
+  const unit = displayUnit();
+  const shown = unit === "lb" ? abs : Math.round(fromPounds(abs, unit));
+  return `${Math.floor(shown / 10)}.${shown % 10} ${unit} a week`;
 }
 
 function describe(label: Trend["label"], slopeTenths: number, weeks: number): string {

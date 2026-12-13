@@ -96,14 +96,14 @@ function e1rmChange(value: number | null, prior: number | null, compare: Compare
     return null;
   }
   if (compare === null || prior === null) {
-    return { value_lb: value, change_lb: null, vs: compare?.vs ?? null, display: `e1RM ${formatLb(value)}` };
+    return { value_lb: value, change_lb: null, vs: compare?.vs ?? null, display: `e1RM ${formatLb(value, true)}` };
   }
   const change = value - prior;
   return {
     value_lb: value,
     change_lb: change,
     vs: compare.vs,
-    display: `e1RM ${formatLb(value)} (${formatDelta(change)})`,
+    display: `e1RM ${formatLb(value, true)} (${formatDelta(change, true)})`,
   };
 }
 
@@ -136,7 +136,7 @@ export function blockChange(weeks: readonly E1rmWeek[], block: BlockInput): Bloc
     return null;
   }
   const change = last.e1rm_lb - first.e1rm_lb;
-  const display = `e1RM ${formatLb(first.e1rm_lb)} \u2192 ${formatLb(last.e1rm_lb)} (${formatDelta(change)})`;
+  const display = `e1RM ${formatLb(first.e1rm_lb, true)} \u2192 ${formatLb(last.e1rm_lb, true)} (${formatDelta(change, true)})`;
   return { start_lb: first.e1rm_lb, end_lb: last.e1rm_lb, change_lb: change, from_week: fromWeek, display };
 }
 

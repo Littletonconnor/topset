@@ -2,7 +2,8 @@
 // across the top and the hard-sets chart. Every string is house notation, so
 // the report app only lays them out.
 import type { Lift, Tile, Volume } from "@topset/report-app/figures.ts";
-import { formatDelta, formatLb } from "@topset/training/display.ts";
+import { formatCount, formatCountDelta, formatDelta, formatLb, unitSymbol } from "@topset/training/display.ts";
+import { displayUnit, fromPounds } from "@topset/training/units.ts";
 import { GROUP_TARGETS, periodVolume } from "@topset/training/periodVolume.ts";
 import type { BandStatus } from "@topset/training/periodVolume.ts";
 import type { TrainingSummary } from "@topset/training/summary.ts";
@@ -13,9 +14,10 @@ import { exerciseRef } from "./summaryShape.ts";
 
 const PR_WORDS = { e1rm: "e1RM", load: "load", rep: "rep", volume: "volume" } as const;
 
-/** 84213 → "84.2k"; under 10,000 in full: "8,450". */
-function compactLb(value: number): string {
-  return value < 10_000 ? formatLb(value) : `${(Math.round(value / 100) / 10).toFixed(1)}k`;
+/** 84213 → "84.2k"; under 10,000 in full: "8,450". In the lifter's unit. */
+function compactLb(pounds: number): string {
+  const value = fromPounds(pounds, displayUnit());
+  return value < 10_000 ? formatCount(value) : `${(Math.round(value / 100) / 10).toFixed(1)}k`;
 }
 
 function sessionsTile(summary: TrainingSummary, kind: "weekly" | "block"): Tile {
@@ -33,8 +35,8 @@ function setsTile(summary: TrainingSummary): Tile {
   const { sets_done: done, sets_planned: planned, pct } = summary.adherence;
   return {
     label: "Sets",
-    value: formatLb(done),
-    suffix: planned === 0 ? null : `of ${formatLb(planned)}`,
+    value: formatCount(done),
+    suffix: planned === 0 ? null : `of ${formatCount(planned)}`,
     detail: pct === null ? null : `${pct}%`,
   };
 }
@@ -51,8 +53,8 @@ function tonnageTile(summary: TrainingSummary, sessions: readonly SessionInput[]
   return {
     label: "Tonnage",
     value: compactLb(summary.tonnage_lb),
-    suffix: "lb",
-    detail: change === null ? null : `${formatDelta(change)}%${vs}`,
+    suffix: unitSymbol(),
+    detail: change === null ? null : `${formatCountDelta(change)}%${vs}`,
   };
 }
 
@@ -69,7 +71,12 @@ function strengthTile(lifts: readonly Lift[]): Tile | null {
   for (const lift of lifts) {
     if (lift.block !== null) {
       const { end_lb: end, change_lb: change } = lift.block;
-      return { label: `${lift.exercise.name} e1RM`, value: formatLb(end), suffix: "lb", detail: formatDelta(change) };
+      return {
+        label: `${lift.exercise.name} e1RM`,
+        value: formatLb(end, true),
+        suffix: unitSymbol(),
+        detail: formatDelta(change, true),
+      };
     }
   }
   return null;

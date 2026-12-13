@@ -23,7 +23,7 @@ import { appLink, insertProposal } from "./proposals.ts";
 import type { ProposalRow } from "./proposals.ts";
 import { overrideFromAdjustment } from "./sessionOverrides.ts";
 import { readContext } from "./readContext.ts";
-import { adjustmentItems } from "./sessionAdjust.ts";
+import { adjustmentItems, snappedOps } from "./sessionAdjust.ts";
 import { getSetup } from "./setup.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
@@ -98,8 +98,9 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
   if (isFailure(day)) {
     return day;
   }
-  const items = adjustmentItems(day, input.changes, { gym: setup.gym, date: input.date });
-  return isFailure(items) ? items : { found, context, day, items };
+  const changes = snappedOps(day, input.changes, setup.gym);
+  const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date });
+  return isFailure(items) ? items : { found, context, day, items, changes };
 }
 
 export async function proposeSessionAdjustment(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
@@ -107,7 +108,7 @@ export async function proposeSessionAdjustment(deps: Deps, caller: Caller, input
   if (isFailure(planned)) {
     return planned;
   }
-  const { found, context, day, items } = planned;
+  const { found, context, day, items, changes } = planned;
   const title = titleFor(day, input.date, items);
   const diff = { from_version: null, to_version: null, effective_from_week: null, items, unchanged: null };
   const expiresAt = endOfLocalDay(input.date, context.athlete.tz);
@@ -119,7 +120,7 @@ export async function proposeSessionAdjustment(deps: Deps, caller: Caller, input
     input,
     proposal: true,
     run: async (write): Promise<Output | Failure> => {
-      const payload = { date: input.date, day_key: day.day_key, changes: input.changes };
+      const payload = { date: input.date, day_key: day.day_key, changes };
       const draft = {
         kind: "session_adjustment" as const,
         subject: input.date,

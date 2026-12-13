@@ -6,7 +6,7 @@ import type { z } from "zod";
 import { metrics } from "../db/metrics.ts";
 import { ALL_SCOPES } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { lb, plural, shortDate } from "./display.ts";
+import { loadText, plural, shortDate } from "./display.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
 
@@ -25,7 +25,7 @@ async function latestBodyweight(deps: Deps, caller: Caller): Promise<{ value: nu
 
 /** "182 lb (Dec 14)", dated when it came from a weigh-in. */
 function bodyweightLine(bodyweight: number, weighed: { date: string } | null): string {
-  return weighed === null ? lb(bodyweight) : `${lb(bodyweight)} (${shortDate(weighed.date)})`;
+  return weighed === null ? loadText(bodyweight) : `${loadText(bodyweight)} (${shortDate(weighed.date)})`;
 }
 
 function connectionOf(caller: Caller) {
@@ -59,6 +59,7 @@ export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.inpu
       constraints: athlete.constraints,
       bodyweight_lb: bodyweight,
       bodyweight_display: bodyweight === null ? null : bodyweightLine(bodyweight, weighed),
+      units: setup.settings.units,
     },
     gym: setup.gym,
     training_settings: { progression: setup.settings.default_progression.kind, rpe_prompt: setup.settings.rpe_prompt },

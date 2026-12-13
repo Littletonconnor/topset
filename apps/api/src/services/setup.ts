@@ -8,7 +8,7 @@ import type { Caller, Deps } from "./caller.ts";
 export type GymSetup = Pick<Gym, "name" | "bar_lb" | "plates_lb" | "dumbbells" | "machine_step_lb" | "equipment">;
 export type SettingsSetup = Pick<
   Settings,
-  "rest_compound_s" | "rest_accessory_s" | "rpe_prompt" | "default_progression" | "steps_lb"
+  "rest_compound_s" | "rest_accessory_s" | "rpe_prompt" | "default_progression" | "steps_lb" | "units"
 >;
 
 /** A typical commercial gym, used until the lifter sets theirs up. */
@@ -41,6 +41,7 @@ export const DEFAULT_SETTINGS: SettingsSetup = {
   rpe_prompt: "working",
   default_progression: { kind: "double", miss_limit: 2, miss_action: "hold" },
   steps_lb: { barbell: 5, dumbbell: 5, machine: 5, cable: 5 },
+  units: "lb",
 };
 
 export interface Setup {
@@ -91,6 +92,7 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
             rpe_prompt: row.rpePrompt,
             default_progression: row.defaultProgression,
             steps_lb: row.stepsLb,
+            units: row.units,
           },
     defaulted,
   };

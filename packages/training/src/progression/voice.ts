@@ -1,5 +1,7 @@
-/** 185 → "185", 187.5 → "187.5". Never "kg", never trailing zeros. */
-export function lb(value: number): string {
+import { displayUnit, fromPounds } from "../units.ts";
+/** A load in pounds, in the lifter's unit: 185 → "185", 187.5 → "187.5"; never trailing zeros. */
+export function loadText(pounds: number): string {
+  const value = fromPounds(pounds, displayUnit());
   return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
 }
 

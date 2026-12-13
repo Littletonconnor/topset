@@ -12,6 +12,7 @@ import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { reportTiles, reportVolume } from "./reportTiles.ts";
 import { exerciseRef } from "./summaryShape.ts";
 import type { LoadedSummary } from "./trainingSummary.ts";
+import { displayUnit } from "@topset/training/units.ts";
 
 type Kind = "weekly" | "block";
 
@@ -127,6 +128,7 @@ export function reportFigures(loaded: LoadedSummary, request: FiguresRequest): R
   const lifts = request.liftIds.map((id) => liftOf(id, byId.get(id), scope));
   const recovery = recoveryOf(summary);
   return ReportFigures.parse({
+    units: displayUnit(),
     program: active?.program.name ?? "No active program",
     author: request.author,
     tiles: reportTiles(loaded, { kind: request.kind, lifts }),

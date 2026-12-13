@@ -7,7 +7,7 @@ import { snapLoad } from "@topset/training/loads.ts";
 import type { GymInput } from "@topset/training/types.ts";
 import type { z } from "zod";
 import { exerciseById, unknownExercise } from "./catalog.ts";
-import { lb, plural, shortDate } from "./display.ts";
+import { loadText, plural, shortDate } from "./display.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { exerciseName } from "./programDisplay.ts";
@@ -42,7 +42,7 @@ function loadLine(item: Prescription, pct: number, gym: GymInput): string {
     return percent(pct);
   }
   const loadingType = exerciseById(item.exercise_id)?.loading_type ?? "machine";
-  return lb(snapLoad((item.target.load_lb * (100 + pct)) / 100, { loadingType, gym }));
+  return loadText(snapLoad((item.target.load_lb * (100 + pct)) / 100, { loadingType, gym }));
 }
 
 interface Target {
@@ -69,15 +69,15 @@ function changeSets(op: OpOf<"change_sets">, target: Target): Item {
 
 function scaleLoad(op: OpOf<"scale_load">, target: Target): Item {
   const one = single(target);
-  const from = one?.target.kind === "load" ? lb(one.target.load_lb) : "Planned loads";
+  const from = one?.target.kind === "load" ? loadText(one.target.load_lb) : "Planned loads";
   const to = one === undefined ? percent(op.pct) : loadLine(one, op.pct, target.gym);
   return { kind: "load", ...base(target), from, to };
 }
 
 function setLoad(op: OpOf<"set_load">, target: Target): Item {
   const first = target.items[0];
-  const from = first?.target.kind === "load" ? lb(first.target.load_lb) : "Planned";
-  return { kind: "load", ...base(target), from, to: lb(op.load_lb) };
+  const from = first?.target.kind === "load" ? loadText(first.target.load_lb) : "Planned";
+  return { kind: "load", ...base(target), from, to: loadText(op.load_lb) };
 }
 
 function swap(op: OpOf<"swap_exercise">, target: Target): Item | Failure {
@@ -133,6 +133,21 @@ function wholeDayProblem(ops: readonly AdjustOp[]): Failure | null {
     return failure("invalid_input", { message: "A session moves once.", fix: "Send one move_day." });
   }
   return null;
+}
+
+/**
+ * The ops with every set_load rounded to what the gym can load, so a load an AI
+ * worked out in either unit lands on the lifter's plates.
+ */
+export function snappedOps(day: ProgramDay, ops: readonly AdjustOp[], gym: GymInput): AdjustOp[] {
+  return ops.map((op) => {
+    if (op.op !== "set_load") {
+      return op;
+    }
+    const slot = day.prescriptions.find((item) => item.slot_key === op.slot_key);
+    const loadingType = exerciseById(slot?.exercise_id ?? "")?.loading_type ?? "machine";
+    return { ...op, load_lb: snapLoad(op.load_lb, { loadingType, gym }) };
+  });
 }
 
 /** The diff items for an adjustment, or the first op that names a slot the day lacks. */

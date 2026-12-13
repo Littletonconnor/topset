@@ -17,8 +17,10 @@ ChatGPT draw inline when `save_report` returns. The MCP server serves it as
 - Every chart has an accessible label that reads its values, and each mark a
   `data-tip` that names its value on hover. A status colour always has its
   word beside it.
-- Pounds only, `load × reps @ RPE`. Colours come from the tokens at the top of
-  `src/styles.css`; the blue accent fill is for the one button.
+- `load × reps @ RPE`, loads in `figures.units` (pounds when absent) through
+  `wholeLoad` and `signedLoad`; `_lb` fields arrive in pounds. Colours come
+  from the tokens at the top of `src/styles.css`; the blue accent fill is for
+  the one button.
 - Keep `src/bridge.ts` to the MCP Apps protocol version it names. A message it
   does not handle is ignored, never guessed at.
 - Files under 200 lines, functions under 60.

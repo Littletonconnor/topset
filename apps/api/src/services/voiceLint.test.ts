@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { useDisplayUnit } from "@topset/training/units.ts";
 import { lintFields, lintText } from "./voiceLint.ts";
 
 const rules = (text: string) => lintText("reason", text).map((span) => span.rule);
@@ -11,11 +12,20 @@ describe("lintText", () => {
   it("flags kilograms, hype, emoji, exclamation marks and the word difficulty", () => {
     expect(rules("Crushed 100 kg! 💪 Lower the difficulty")).toEqual([
       "hype",
-      "pounds_only",
+      "lifter_unit",
       "exclamation",
       "emoji",
       "difficulty",
     ]);
+  });
+
+  it("flags pounds for a lifter in kilograms, and passes kilograms", () => {
+    useDisplayUnit(() => "kg");
+    try {
+      expect(rules("Hold 100 kg; 220 lb was too heavy")).toEqual(["lifter_unit"]);
+    } finally {
+      useDisplayUnit(() => "lb");
+    }
   });
 
   it("flags RPE other than a whole number from 6 to 10, in either spelling", () => {

@@ -52,7 +52,7 @@ function headlineFor(exercise: CatalogRow, all: readonly Exposure[], trend: Tren
   if (latest === undefined) {
     return `No ${exercise.name} logged yet.`;
   }
-  const e1rm = latest.e1rm_lb === null ? "has no e1RM" : `e1RM ${formatLb(latest.e1rm_lb)}`;
+  const e1rm = latest.e1rm_lb === null ? "has no e1RM" : `e1RM ${formatLb(latest.e1rm_lb, true)}`;
   const pr = latest.prs.some((hit) => hit.kind === "e1rm") ? ", a PR" : "";
   const tail = trend === null ? `${plural(all.length, "session")} so far.` : `${trend.display}.`;
   return `${exercise.name} ${e1rm}${pr} on ${formatDay(latest.local_date)}. ${tail}`;
@@ -96,7 +96,7 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
     trend,
     rep_maxes: repMaxes(all),
     prs: {
-      e1rm: e1rm === null ? null : { ...e1rm, display: `e1RM ${formatLb(e1rm.value_lb)}` },
+      e1rm: e1rm === null ? null : { ...e1rm, display: `e1RM ${formatLb(e1rm.value_lb, true)}` },
       load: load === null ? null : { ...load, display: `Load PR: ${formatLb(load.value_lb)}` },
     },
     rpe_at_load: rpeAtLoad(recent),

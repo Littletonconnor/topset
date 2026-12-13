@@ -55,7 +55,7 @@ function columns(left: readonly (Html | null)[], right: readonly (Html | null)[]
 
 function weeklyBody(view: ReportView, locale: string): Html {
   const { volume, recovery } = view.figures;
-  return html`${lifts(view.figures.lifts, locale)}
+  return html`${lifts(view.figures.lifts, locale, view.figures.units ?? "lb")}
   ${columns(
     [volume === null ? null : hardSets(volume, locale)],
     [recovery === null ? null : readiness(recovery, locale)],
@@ -66,7 +66,7 @@ function weeklyBody(view: ReportView, locale: string): Html {
 function blockBody(view: ReportView, locale: string): Html {
   const { weeks, recovery, volume, lifts: all } = view.figures;
   const lastWeek = weeks?.at(-1)?.week ?? Math.max(1, ...all.map((lift) => lift.block?.to_week ?? 1));
-  return html`${columns([strength(all, lastWeek, locale)], [weeks === null ? null : setsByWeek(weeks)], true)}
+  return html`${columns([strength(all, lastWeek, { locale, unit: view.figures.units ?? "lb" })], [weeks === null ? null : setsByWeek(weeks)], true)}
   ${columns(
     [volume === null ? null : hardSets(volume, locale)],
     [recovery === null ? null : readiness(recovery, locale)],

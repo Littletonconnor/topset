@@ -158,6 +158,14 @@
                   "string",
                   "null"
                 ]
+              },
+              "units": {
+                "type": "string",
+                "enum": [
+                  "lb",
+                  "kg"
+                ],
+                "description": "The unit the lifter reads loads in. Write loads in your words and reasons in it; every `_lb` field stays pounds."
               }
             },
             "required": [
@@ -168,7 +176,8 @@
               "schedule",
               "constraints",
               "bodyweight_lb",
-              "bodyweight_display"
+              "bodyweight_display",
+              "units"
             ],
             "additionalProperties": false
           },

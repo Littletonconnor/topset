@@ -49,7 +49,10 @@ the AI's tools, so the two can never disagree.
   tokens, paths, names, loads, reps, RPE: `scripts/src/logKeys.ts`). Log the
   route pattern, never the path. A failure that is part of normal use is
   caught without binding it: `catch { return null; }` (RFC 0015, part 7).
-- Pounds only, `load × reps @ RPE`, in anything a user or an AI reads.
+- `load × reps @ RPE` in anything a user or an AI reads, with loads in the
+  lifter's unit: `loadText` in `src/services/display.ts` or training's
+  `formatLb`. MCP replies run inside the lifter's unit (`src/services/lifterUnits.ts`);
+  every `_lb` field stays pounds.
 
 ## Commands
 

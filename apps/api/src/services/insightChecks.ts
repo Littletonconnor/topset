@@ -13,7 +13,10 @@ const N = String.raw`(\d[\d,]*(?:\.\d+)?)`;
 
 /** Quantities the RFC names: a number with a unit, after RPE or @, either side of ×, after e1RM or max. */
 const PATTERNS: readonly RegExp[] = [
-  new RegExp(String.raw`${N}\s*(?:lb|lbs|pounds|reps?|sets?|%|ms|h|min|records?|sessions?|weeks?|days?)\b`, "gi"),
+  new RegExp(
+    String.raw`${N}\s*(?:lb|lbs|pounds|kg|kgs|kilos?|kilograms?|reps?|sets?|%|ms|h|min|records?|sessions?|weeks?|days?)\b`,
+    "gi",
+  ),
   new RegExp(String.raw`(?:RPE|@)\s*${N}`, "gi"),
   new RegExp(String.raw`${N}\s*[×x]\s*(?=\d)`, "gi"),
   new RegExp(String.raw`[×x]\s*${N}`, "gi"),

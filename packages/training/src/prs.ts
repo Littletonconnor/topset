@@ -1,6 +1,6 @@
 // Personal records, found as the history is walked oldest first. A record
 // needs something to beat: the first exposure sets the bests and is never a PR.
-import { formatDelta, formatLb } from "./display.ts";
+import { formatDelta, formatLb, unitSymbol } from "./display.ts";
 
 /** Same order as packages/schema PrKind, which is also the order they're shown in. */
 export const PR_KINDS = ["e1rm", "load", "rep", "volume"] as const;
@@ -96,7 +96,7 @@ export function detectPrs(bests: RunningBests, day: Day): PrHit[] {
     hits.push({
       kind: "e1rm",
       value: day.e1rm_lb,
-      display: `e1RM ${formatLb(day.e1rm_lb)} (${formatDelta(day.e1rm_lb - (bests.e1rm ?? 0))})`,
+      display: `e1RM ${formatLb(day.e1rm_lb, true)} (${formatDelta(day.e1rm_lb - (bests.e1rm ?? 0), true)})`,
     });
   }
   const load = day.top_set?.load_lb ?? null;
@@ -108,7 +108,11 @@ export function detectPrs(bests: RunningBests, day: Day): PrHit[] {
     hits.push(rep);
   }
   if (hits.length === 0 && beats(day.tonnage_lb, bests.tonnage)) {
-    hits.push({ kind: "volume", value: day.tonnage_lb, display: `Volume PR: ${formatLb(day.tonnage_lb)} lb` });
+    hits.push({
+      kind: "volume",
+      value: day.tonnage_lb,
+      display: `Volume PR: ${formatLb(day.tonnage_lb, true)} ${unitSymbol()}`,
+    });
   }
   update(bests, day);
   return hits;

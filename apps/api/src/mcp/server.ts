@@ -17,6 +17,7 @@ import { silentLogger } from "../log.ts";
 import type { Logger } from "../log.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import { devConnection } from "../services/connections.ts";
+import { inUnits, lifterUnits } from "../services/lifterUnits.ts";
 import { READS_PER_MINUTE } from "../services/readLimit.ts";
 import { audienceIncludes, mayUse } from "./calls.ts";
 import type { BoundTool, CallContext } from "./calls.ts";
@@ -127,8 +128,10 @@ export function mcpHandler(deps: Deps, options: McpOptions = {}) {
     // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);
+    const unit = await lifterUnits(deps, caller);
     try {
-      return await transport.handleRequest(request);
+      // Every display string in the reply reads the lifter's unit.
+      return await inUnits(unit, () => transport.handleRequest(request));
     } finally {
       await server.close();
     }

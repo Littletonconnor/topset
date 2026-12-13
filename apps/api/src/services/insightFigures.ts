@@ -3,9 +3,11 @@
 // the health metrics when the connection may read them. The result is frozen
 // on the insight, and its words may quote only these numbers.
 import type { FigureRef, InsightFigure } from "@topset/schema/insightParts.ts";
+import { formatLb, unitSymbol } from "@topset/training/display.ts";
+import { displayUnit, fromPounds } from "@topset/training/units.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
-import { changeOf, num, plural } from "./display.ts";
+import { changeOf, plural } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { healthFigure } from "./healthFigure.ts";
@@ -17,7 +19,13 @@ type Span = InsightFigure["period"];
 const GROUP_NAMES: Readonly<Record<string, string>> = { back: "Back", chest: "Chest", legs: "Legs" };
 const title = (key: string) => GROUP_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replaceAll("_", " ");
 
-const pounds = (value: number | null) => (value === null ? null : { value, display: `${num(value)} lb` });
+/** An estimated max in the lifter's unit, whole: "402 lb", "182 kg". */
+const e1rmText = (pounds: number): string => `${formatLb(pounds, true)} ${unitSymbol()}`;
+
+const e1rmValue = (value: number | null) => (value === null ? null : { value, display: e1rmText(value) });
+
+/** Pounds in the lifter's unit, for a change line. */
+const shown = (pounds: number | null): number | null => (pounds === null ? null : fromPounds(pounds, displayUnit()));
 
 const priorOf = (value: number, change: number | null): number | null => (change === null ? null : value - change);
 
@@ -38,10 +46,10 @@ function e1rmFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): InsightF
     label: `Est. 1RM · ${name}`,
     period: span,
     value: value_lb,
-    display: `${num(value_lb)} lb`,
-    prior: pounds(prior),
+    display: e1rmText(value_lb),
+    prior: e1rmValue(prior),
     detail: `Top set ${lift.top_set.display}`,
-    change_display: changeOf(value_lb, prior, "lb"),
+    change_display: changeOf(shown(value_lb), shown(prior), unitSymbol()),
     series: (lift.e1rm_by_week ?? []).slice(-12).map((week) => ({ date: week.week_of, value: week.e1rm_lb })),
   };
 }
