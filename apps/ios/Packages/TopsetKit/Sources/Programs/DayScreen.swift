@@ -24,6 +24,8 @@ struct DayScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
     @Environment(\.modelContext) var context
+    /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
+    @Query(WorkoutQuery.inProgress()) private var running: [Workout]
     @State var options: DayWeek.Row?
     @State var pending: (action: DaySlotSheet.Action, row: DayWeek.Row)?
     @State var adjusting: Prescription?
@@ -127,7 +129,7 @@ struct DayScreen: View {
                 UndoToast(message: toast) { self.toast = nil }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            if isActive, thisWeek.whole != .rest {
+            if isActive, running.isEmpty, thisWeek.whole != .rest {
                 PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) {
                     onRoute(.startDay(day))
                 }
