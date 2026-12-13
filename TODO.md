@@ -432,6 +432,152 @@ arrives as drawn.**
       developer portal, so Rest over gets through a Focus; then 🤖 add the
       entitlement.
 
+## Close the gaps with big workout apps
+
+What Strong, Hevy, MacroFactor Workouts, Fitbod and Apple Fitness ship that
+Topset doesn't yet, checked against each app's App Store page on 13 Dec 2026
+and ranked for Topset (Connor agreed the order, 13 Dec). Every section works
+fully without an AI; where an AI gains something, it's a read in MCP, never
+a new screen. Each screen change updates its canvas boards in the same work.
+Left out on purpose: a social feed, licensed exercise videos, a built-in
+program library or templates, nutrition, and any in-app AI coach.
+
+### Apple Watch app
+
+Strong, Hevy and Apple's own Workout app log on the Watch; MacroFactor is
+building one. **Done when Connor logs a whole workout from his Watch with
+the phone in his bag, and it lands on the phone and in Apple Health.**
+
+- [ ] 🤖 RFC for the Watch app: its target, what it shares with
+      TopsetKit, how it syncs with the phone (Watch Connectivity or the
+      phone's store), and the Watch budgets beside RFC 0008's.
+- [ ] 🤖 Design the Watch screens on the canvas: today's next set, log it
+      in one tap or with the Digital Crown, the rest timer, heart rate.
+- [ ] 🤖 Start a workout from the Watch, log sets, run the rest timer and
+      finish, with or without the phone nearby.
+- [ ] 🤖 Heart rate and calories from the Watch's workout session, saved
+      with the workout to Apple Health.
+- [ ] 🤖 A complication that opens today's workout.
+- [ ] 🙋 Log a workout from the Watch and check it on the phone.
+
+### Supersets in the workout
+
+Programs can store a superset, but the live workout doesn't group them.
+**Done when a superset in a program runs as one round: lift A, lift B, then
+rest.**
+
+- [ ] 🤖 Design the grouped exercises on the canvas Workout page.
+- [ ] 🤖 The workout shows a superset's lifts together and moves to the
+      next lift after each set; the rest timer starts after the round.
+- [ ] 🤖 Group or ungroup lifts mid-workout from the ⋯ menu.
+- [ ] 🤖 History, export and `get_sessions` keep the grouping.
+
+### Every exercise type
+
+The schema has timed, distance and assisted sets, but the picker lists only
+rep-based lifts (606 of 672). **Done when a plank, a farmer's carry and a
+rower piece can be planned, logged and charted.**
+
+- [ ] 🤖 Design set entry for time, distance with load, assisted and
+      cardio on the canvas.
+- [ ] 🤖 Log each type: a hold timer for timed sets, distance in yd, mi
+      or m as decided, assisted load as the help the machine gives.
+- [ ] 🤖 Each type in programs, progression rules, History charts and the
+      summary, with fixtures in `packages/training`.
+- [ ] 🤖 The picker and chooser list all 672 exercises.
+
+### Do this again
+
+Every big app has a quick way to repeat a workout. Topset does it from a
+past session rather than with templates (Connor, 13 Dec). **Done when
+Connor starts today's workout from last Saturday's in two taps.**
+
+- [ ] 🤖 "Do this again" on a past workout (History day sheet and ⋯): it
+      starts a workout with the same lifts and sets, with each lift's
+      targets from its latest numbers, not a copy of old loads.
+- [ ] 🤖 On the canvas History and Workout pages.
+
+### Notes that stick to an exercise
+
+Machine settings and cues you want every time ("Seat 4, pin 6"). Hevy has
+it on its roadmap. **Done when a note set on a lift shows the next time that
+lift comes up, in any program.**
+
+- [ ] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
+      under its name in the workout and on its Exercise screen, separate
+      from a single workout's note.
+- [ ] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
+      sees the setup notes.
+- [ ] 🤖 On the canvas Workout page.
+
+### Body weight and measurements
+
+Strong, Hevy and MacroFactor track body weight, measurements and progress
+photos. Topset reads body weight from Apple Health only. **Done when Connor
+logs his weight and waist in Topset, sees their trend, and they appear in
+Apple Health.**
+
+- [ ] 🤖 Design the screens on the canvas (where they live, the chart,
+      entry).
+- [ ] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
+      others), written to Apple Health and read from it, in pounds and
+      inches.
+- [ ] 🤖 Progress photos kept on the phone only, never synced or read by an
+      AI.
+- [ ] 🤖 An MCP read of body weight and measurements over time.
+
+### Records per lift
+
+Strong and Hevy show every rep-max. **Done when an Exercise screen lists
+the best load at 1 to 10 reps, each with its date.**
+
+- [ ] 🤖 A rep-max table on the Exercise screen: best load for 1 to 10
+      reps, the date, and the estimated max, from `packages/training` with
+      Swift fixtures.
+- [ ] 🤖 `get_exercise_progress` returns the same table.
+- [ ] 🤖 On the canvas History page.
+
+### How to do each exercise
+
+Every big app explains each lift, mostly with videos. Topset uses words and
+its own drawings. **Done when every catalog exercise has cues and its
+muscles shown on its Exercise screen.**
+
+- [ ] 🤖 Two to four cues and the main muscles for each catalog exercise,
+      written in `packages/catalog/build.py`.
+- [ ] 🤖 Shown on the Exercise screen and from the lift's ⋯ menu
+      mid-workout, with the exercise's drawing.
+- [ ] 🤖 On the canvas History page.
+
+### Siri, Shortcuts and Control Center
+
+**Done when "Start my workout" from Siri, the Action button or Control
+Center opens today's workout.**
+
+- [ ] 🤖 App Shortcuts: start today's workout, log the next set as
+      planned, start or skip rest.
+- [ ] 🤖 A Control Center control and Action button support for starting
+      a workout.
+
+### Share a workout
+
+**Done when the summary's Share sends an image of the workout to Messages.**
+
+- [ ] 🤖 Design the share image on the canvas: the lifts, top sets as
+      `load × reps @ RPE` and new bests, light and dark.
+- [ ] 🤖 Share from the summary and from History as an image or text.
+
+### Monthly and yearly recap
+
+Hevy celebrates the month and Strong has yearly stats. Topset's recap
+states facts. **Done when the first of the month shows last month's
+sessions, records and lifts that moved.**
+
+- [ ] 🤖 Design the recap on the canvas: sessions, sets, new bests, lifts
+      that moved most, consistency by week.
+- [ ] 🤖 Build it from the phone's own data, opened from Home at the start
+      of a month or year and from History any time.
+
 ## Later
 
 ### Xcode 27
@@ -443,10 +589,6 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
       it: bump `.xcode-version`, `.swift-version` and the macOS runner
       together. GitHub's Xcode 27 runner image has been available since
       October 2026.
-
-### Apple Watch app
-
-- [ ] 🤖 Log sets from the Watch.
 
 ### Mutation testing
 
