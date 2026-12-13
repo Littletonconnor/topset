@@ -83,6 +83,16 @@ export const GetTrainingSummaryOutput = z.object({
       days: z.array(z.object({ date: LocalDate, band: ReadinessBand, word: z.string() })).optional(),
     })
     .nullable(),
+  /**
+   * Whether a deload week is due, to offer and never force: 2 or more lifts
+   * stalled (reason stalls), or 5 training weeks since the last deload with
+   * none planned next week (reason weeks).
+   */
+  deload: z.object({
+    due: z.boolean(),
+    reason: z.enum(["stalls", "weeks"]).nullable(),
+    display: z.string().nullable(),
+  }),
   /** Block periods with series only. */
   weeks: z
     .array(

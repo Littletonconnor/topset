@@ -27,6 +27,7 @@ import type { ActiveProgram } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
 import type { ReadContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
+import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import type { Setup } from "./setup.ts";
 
 type Output = z.input<typeof GetProgramOutput>;
@@ -148,7 +149,14 @@ export async function programView(
     a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
   );
   const names = await exerciseNames(deps, caller, [...exerciseIds, ...swapIds]);
-  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, detail: input.detail, names };
+  const calibrations = liftCalibrations(exerciseIds, {
+    athlete: context.athlete,
+    sessions: loaded.all,
+    nearFailure: nearFailureSessions(loaded.all),
+    asOf: context.today,
+  });
+  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations };
+  const shown = { ...slots, detail: input.detail, names };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week), caveats }),
@@ -158,7 +166,7 @@ export async function programView(
       block: done.display,
       sessions: `${num(done.sessions_done)} of ${num(done.sessions_planned)}`,
     },
-    days: daysOf(found, slots),
+    days: daysOf(found, shown),
     adjusted: scope === null ? [] : adjustedDays(scope, week ?? 1, names),
     proposals: await programProposals(deps, caller, {
       programId: found.program.id,

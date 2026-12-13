@@ -1117,6 +1117,40 @@
               }
             ]
           },
+          "deload": {
+            "type": "object",
+            "properties": {
+              "due": {
+                "type": "boolean"
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "stalls",
+                      "weeks"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "display": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "due",
+              "reason",
+              "display"
+            ],
+            "additionalProperties": false
+          },
           "weeks": {
             "type": "array",
             "items": {
@@ -1189,7 +1223,8 @@
           "more_lifts",
           "volume",
           "prs",
-          "recovery"
+          "recovery",
+          "deload"
         ],
         "additionalProperties": false
       }
@@ -1998,6 +2033,63 @@
               "rpe_drift"
             ],
             "additionalProperties": false
+          },
+          "calibration": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "finding",
+                      "settling",
+                      "calibrated"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "history",
+                      "related",
+                      "bodyweight",
+                      "floor"
+                    ]
+                  },
+                  "from_exercise_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "e1rm_lb": {
+                    "type": "number"
+                  },
+                  "low_lb": {
+                    "type": "number"
+                  },
+                  "high_lb": {
+                    "type": "number"
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "source",
+                  "from_exercise_id",
+                  "e1rm_lb",
+                  "low_lb",
+                  "high_lb",
+                  "display"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2014,7 +2106,8 @@
           "rep_maxes",
           "prs",
           "rpe_at_load",
-          "flags"
+          "flags",
+          "calibration"
         ],
         "additionalProperties": false
       }

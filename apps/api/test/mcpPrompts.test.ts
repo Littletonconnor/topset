@@ -153,7 +153,7 @@ describe("scope prompts", () => {
 });
 
 describe("resources", () => {
-  it("lists the five and the report app, and hides the profile without training:read", async () => {
+  it("lists the six and the report app, and hides the profile without training:read", async () => {
     const all = Resources.parse(await (await as()).rpc("resources/list")).resources.map((r) => r.uri);
     expect(all).toEqual(
       expect.arrayContaining([
@@ -162,6 +162,7 @@ describe("resources", () => {
         "topset://exercises",
         "topset://athlete",
         "topset://insight-templates",
+        "topset://methodology",
         REPORT_URI,
       ]),
     );
@@ -169,9 +170,10 @@ describe("resources", () => {
     expect(notesOnly.map((r) => r.uri)).not.toContain("topset://athlete");
   });
 
-  it("reads the glossary, the program schema and the catalog", async () => {
+  it("reads the glossary, the methodology, the program schema and the catalog", async () => {
     const mcp = await as();
     expect(await read(mcp, "topset://glossary")).toContain("e1RM = load × (1 + (reps + RIR) / 30)");
+    expect(await read(mcp, "topset://methodology")).toContain("## A lift Topset doesn't know yet");
     const schema = z.object({ type: z.literal("object"), properties: z.record(z.string(), z.unknown()) });
     expect(Object.keys(schema.parse(JSON.parse(await read(mcp, "topset://schema/program"))).properties)).toContain(
       "days",
