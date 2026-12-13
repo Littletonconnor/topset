@@ -100,7 +100,7 @@ Every result has a `because` line in the house voice, 80 characters max: "Hit 8,
 
 **Session start** (`src/progression/sessionStart.ts`): after more than 4 weeks away the first load drops 1% a week beyond the fourth (2% from age 65), at most 20%. A last warm-up 2 or more RPE points harder than the lift's e1RM predicts offers a lighter day, 5% off; the lifter decides.
 
-**Within a session** (`src/progression/inSession.ts`), while a lift finds its weight: a last warm-up rated RPE 5 or easier raises the first working load 4% per point below 6 (20% at most). After a working set, two or more points off target (each rep short of the range counts as a point) moves the next set 4% a point, at most 10% up and 15% down; a first set 3 or more reps short, or at RPE 10 short of the range, drops the full 15%. One point off holds, and two changes is the most.
+**Within a session** (`src/progression/inSession.ts`), while a lift finds its weight: a last warm-up rated RPE 5 or easier raises the first working load 4% per point below 6 (20% at most). Logged RPE stops at 6, so the app asks this one question as reps left: "5+" and "8+" are passed in as RPE 5 and 2, and the set is stored at RPE 6. After a working set, two or more points off target (each rep short of the range counts as a point) moves the next set 4% a point, at most 10% up and 15% down; a first set 3 or more reps short, or at RPE 10 short of the range, drops the full 15%. One point off holds, and two changes is the most.
 
 ### Progress reports (trainingSummary)
 
