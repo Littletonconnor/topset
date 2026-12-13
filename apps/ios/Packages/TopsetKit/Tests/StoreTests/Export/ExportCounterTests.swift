@@ -16,7 +16,8 @@ struct ExportCounterTests {
             2024-03-02 07:41:12,Push,1h,Bench Press (Barbell),1,182.5,8,0,0,,,8
             2024-03-02 07:41:12,Push,1h,Bench Press (Barbell),2,182.5,7,0,0,,,9
             """
-        HistoryImporter(context: container.mainContext).apply(try HistoryFile.read(text, unit: .pounds), fileName: "strong.csv")
+        HistoryImporter(context: container.mainContext).apply(
+            try HistoryFile.read(text, unit: .pounds), fileName: "strong.csv")
         try container.mainContext.save()
     }
 
