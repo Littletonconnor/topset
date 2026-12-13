@@ -34,11 +34,13 @@ extension WorkoutLog {
     }
 
     /// Inserts the ramp before the working sets, after any warm-ups already
-    /// logged, and numbers the lift's sets again from 1.
+    /// kept, and numbers the lift's sets again from 1. Steps at or below the
+    /// heaviest warm-up already there are skipped, so the ramp carries on.
     func fillWarmUps(_ exercise: WorkoutExercise) {
-        let steps = warmUpSteps(for: exercise)
-        guard !steps.isEmpty else { return }
         let sets = exercise.orderedSets.filter { !$0.isDeleted }
+        let done = sets.filter { $0.type == .warmup }.compactMap(\.loadLb).max() ?? 0
+        let steps = warmUpSteps(for: exercise).filter { $0.loadLb > done }
+        guard !steps.isEmpty else { return }
         let fresh = steps.map { WorkoutSet(position: 0, row: .init(type: .warmup, loadLb: $0.loadLb, reps: $0.reps)) }
         let order = sets.filter { $0.type == .warmup } + fresh + sets.filter { $0.type != .warmup }
         for (index, set) in order.enumerated() { set.position = index + 1 }
