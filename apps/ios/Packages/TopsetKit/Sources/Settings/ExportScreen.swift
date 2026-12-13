@@ -15,23 +15,29 @@ struct ExportScreen: View {
     @State private var from = ExportRange.monthStart(of: .now)
     @State private var through = Date.now
     @State private var wheel: MonthField?
+    @State private var counted: Counted?
     @State private var export: (document: ExportDocument, name: String)?
     @State private var failed = false
 
     enum MonthField { case from, through }
+
+    /// The summary for one interval, worked out once per change, never in `body`.
+    struct Counted {
+        var summary: HistoryExport.Summary
+        var lastWorkout: Date?
+    }
 
     private var interval: DateInterval? {
         range.interval(from: from, through: through)
     }
 
     var body: some View {
-        let exporter = HistoryExport(context: context, range: interval)
-        let summary = exporter.summary()
+        let summary = counted?.summary
         Form {
             formatSection
             rangeSection
             Section(label: "In this file") {
-                ExportSummaryView(summary: summary, lastWorkout: summary.workouts == 0 ? exporter.lastWorkout() : nil)
+                ExportSummaryView(summary: summary, lastWorkout: counted?.lastWorkout)
             } footer: {
                 if failed {
                     Text("That export couldn't be made. Try again.")
@@ -43,13 +49,14 @@ struct ExportScreen: View {
         .navigationTitle("Export")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton(buttonTitle(summary.workouts), systemImage: "square.and.arrow.up") {
-                make(exporter, summary: summary)
+            PrimaryButton(buttonTitle(summary?.workouts ?? 0), systemImage: "square.and.arrow.up") {
+                make()
             }
-            .disabled(summary.workouts == 0)
+            .disabled((summary?.workouts ?? 0) == 0)
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s2)
         }
+        .task(id: interval) { await count() }
         .fileExporter(
             isPresented: .init(get: { export != nil }, set: { if !$0 { export = nil } }),
             document: export?.document,
@@ -127,7 +134,23 @@ struct ExportScreen: View {
         }
     }
 
-    private func make(_ exporter: HistoryExport, summary: HistoryExport.Summary) {
+    /// Counts what the range holds. A spinning wheel changes the interval
+    /// many times a second, so custom months wait for it to settle first.
+    private func count() async {
+        let interval = interval
+        if range == .months, counted != nil {
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+        }
+        let exporter = HistoryExport(context: context, range: interval)
+        let summary = exporter.summary()
+        counted = Counted(
+            summary: summary, lastWorkout: summary.workouts == 0 ? exporter.lastWorkout() : nil)
+    }
+
+    private func make() {
+        let exporter = HistoryExport(context: context, range: interval)
+        let workouts = counted?.summary.workouts ?? 0
         do {
             let data = format == .spreadsheet ? Data(exporter.csv().utf8) : try exporter.json()
             let name = HistoryExport.fileName(format.fileExtension, range: interval)
@@ -135,7 +158,7 @@ struct ExportScreen: View {
             failed = false
             Diagnostics.note(
                 "export made", area: "settings.export",
-                ["format": .name(format.rawValue), "range": .name(range.rawValue), "workouts": .int(summary.workouts)])
+                ["format": .name(format.rawValue), "range": .name(range.rawValue), "workouts": .int(workouts)])
         } catch {
             Self.log.error("Could not export: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "settings.export")

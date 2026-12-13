@@ -34,11 +34,12 @@ public struct HistoryExport {
         }
     }
 
-    /// The workouts and logged sets in the range, and the first and last dates.
+    /// The workouts and logged sets in the range, and the first and last
+    /// dates. Walks the relationships unsorted: order doesn't change a count.
     public func summary() -> Summary {
         let workouts = finishedWorkouts()
         let sets = workouts.reduce(0) { total, workout in
-            total + workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.count(where: \.isLogged) }
+            total + workout.exercises.reduce(0) { $0 + $1.sets.count(where: \.isLogged) }
         }
         return Summary(
             workouts: workouts.count, sets: sets, first: workouts.first?.startedAt, last: workouts.last?.startedAt)
