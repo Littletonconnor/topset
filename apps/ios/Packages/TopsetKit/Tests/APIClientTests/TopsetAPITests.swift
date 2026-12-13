@@ -37,6 +37,12 @@ struct TopsetAPITests {
         }
     }
 
+    struct Stopped: HTTPTransport {
+        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+            throw URLError(.cancelled)
+        }
+    }
+
     static let base = URL(string: "https://api.example.test")
 
     func session() throws -> SessionRecord {
@@ -93,6 +99,12 @@ struct TopsetAPITests {
         let offline = TopsetAPI(baseURL: base, token: "x", transport: Offline())
         await #expect(throws: APIError.unavailable(status: nil)) { try await offline.putSession(try session()) }
         #expect(APIError.unavailable(status: nil).isRetryable)
+    }
+
+    @Test("a request stopped on purpose is a cancellation, not offline")
+    func stopped() async throws {
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: Stopped())
+        await #expect(throws: CancellationError.self) { try await api.putSession(try session()) }
     }
 
     @Test("deleting a session the server never saw still counts")
