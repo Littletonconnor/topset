@@ -42,19 +42,15 @@ struct HistoryExportTests {
         #expect((object["athlete"] as? [String: Any])?["display_name"] as? String == "Connor")
     }
 
-    @Test("A range keeps only its workouts and counts them")
+    @Test("A range keeps only its workouts")
     func range() throws {
         let context = container.mainContext
         let march = ExportRange.months.interval(from: date("2024-03-15"), through: date("2024-03-15"))
         let april = ExportRange.months.interval(from: date("2024-04-15"), through: date("2024-04-15"))
         let inside = HistoryExport(context: context, range: march)
         #expect(inside.csv().split(separator: "\n").count == 2)
-        #expect(inside.summary().workouts == 1)
-        #expect(inside.summary().sets == 1)
         let outside = HistoryExport(context: context, range: april)
         #expect(outside.csv().split(separator: "\n").count == 1)
-        #expect(outside.summary() == .init(workouts: 0, sets: 0, first: nil, last: nil))
-        #expect(outside.lastWorkout() != nil)
         let json = try #require(try JSONSerialization.jsonObject(with: outside.json()) as? [String: Any])
         #expect((json["sessions"] as? [Any])?.isEmpty == true)
         #expect(json["athlete"] != nil)

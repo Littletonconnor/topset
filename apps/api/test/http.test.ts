@@ -49,6 +49,15 @@ describe("app links", () => {
   });
 });
 
+describe("privacy policy", () => {
+  it("serves the policy without signing in", async () => {
+    const response = await fetch(`${served.url}/privacy`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(await response.text()).toContain("<h1>Privacy</h1>");
+  });
+});
+
 describe("sign-in and health", () => {
   it("answers the health check when the database is up", async () => {
     const response = await fetch(`${served.url}/healthz`);

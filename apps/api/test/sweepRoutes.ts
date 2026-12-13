@@ -71,6 +71,12 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     signedIn: false,
     make: (ctx) => new Request(`${ctx.url}/open/reports/rpt_01JEBA7K3M9Q2X5V8C4N6R1T0H`),
   },
+  "GET /privacy": {
+    budget: "mcp_read",
+    status: 200,
+    signedIn: false,
+    make: (ctx) => new Request(`${ctx.url}/privacy`),
+  },
   "ALL /v1": {
     budget: "mcp_read",
     status: 200,
