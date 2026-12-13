@@ -26,13 +26,13 @@ struct StartDateRow: View {
         }
     }
 
-    /// "Week 1 starts with Push on Wednesday", or "Push on Sunday is today".
+    /// "Week 1 starts with Push on Wednesday", or "Week 1 starts today with Push".
     static func note(for date: Date, days: [ProgramDay]) -> String? {
         guard let calendar = ProgramCalendar(startedOn: LocalDate.string(for: date), weeks: 1),
             let first = calendar.firstSession(in: days), let weekday = first.day.weekday
         else { return nil }
         if Calendar.current.isDateInToday(first.date) {
-            return String(localized: "Week 1 is this week: \(first.day.name) is today.")
+            return String(localized: "Week 1 starts today with \(first.day.name).")
         }
         return String(localized: "Week 1 starts with \(first.day.name) on \(weekday.name).")
     }

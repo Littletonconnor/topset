@@ -1,5 +1,5 @@
 {
- "about": "adherence: sets done against planned. A logged session fulfils the first open planned session with its day_key in the same calendar week. Warm-ups and 0-rep rows are not sets; left and right rows are half a set each. as_of is today: a planned day is due once it has passed or once it's logged, so today's workout is never called missed. pct rounds half up and stops at 100. Worked by hand.",
+ "about": "adherence: sets done against planned. A logged session fulfils the first open planned session with its day_key in the same week: the program's week when week_from names its first day, else the calendar week. Warm-ups and 0-rep rows are not sets; left and right rows are half a set each. as_of is today: a planned day is due once it has passed or once it's logged, so today's workout is never called missed. pct rounds half up and stops at 100. Worked by hand.",
  "cases": [
   {
    "name": "all done, Legs moved to Tuesday",
@@ -187,7 +187,7 @@
      ]
     }
    ],
-   "why": "3 + ½ + ½ = 4 of 9; 400/9 = 44.4 → 44",
+   "why": "3 + \u00bd + \u00bd = 4 of 9; 400/9 = 44.4 \u2192 44",
    "expected": {
     "sessions_done": 1,
     "sessions_planned": 2,
@@ -740,7 +740,7 @@
      ]
     }
    ],
-   "why": "12.5% → 13",
+   "why": "12.5% \u2192 13",
    "expected": {
     "sessions_done": 1,
     "sessions_planned": 1,
@@ -748,6 +748,62 @@
     "sets_planned": 8,
     "pct": 13,
     "display": "1 of 8 sets (13%)",
+    "missed": []
+   }
+  },
+  {
+   "name": "Sunday start, day 1 moved to Monday stays in program week 1",
+   "planned": [
+    {
+     "local_date": "2026-12-13",
+     "day_key": "day-1",
+     "name": "Day 1",
+     "sets_planned": 3
+    }
+   ],
+   "as_of": "2026-12-20",
+   "from": "2026-12-13",
+   "to": "2026-12-19",
+   "week_from": "2026-12-13",
+   "sessions": [
+    {
+     "local_date": "2026-12-14",
+     "status": "completed",
+     "day_key": "day-1",
+     "exercises": [
+      {
+       "exercise_id": "x",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        },
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 1,
+    "sets_done": 3,
+    "sets_planned": 3,
+    "pct": 100,
+    "display": "3 of 3 sets (100%)",
     "missed": []
    }
   }

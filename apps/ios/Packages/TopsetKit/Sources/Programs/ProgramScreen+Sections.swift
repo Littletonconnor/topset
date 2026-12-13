@@ -40,8 +40,8 @@ extension ProgramScreen {
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         let deload = PlanWeek.deload(in: plan, week: week)
         let done = Set(workouts.map { "\($0.localDate) \($0.name)" })
-        let first = calendar.date(week: week, weekday: .mon)
-        let last = calendar.date(week: week, weekday: .sun)
+        let first = calendar.firstDate(week: week)
+        let last = calendar.lastDate(week: week)
         return VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: week == currentWeek ? "This week" : "Week \(week)")
@@ -51,7 +51,7 @@ extension ProgramScreen {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             VStack(spacing: 0) {
-                ForEach(Array(plan.days.enumerated()), id: \.element.id) { index, day in
+                ForEach(Array(calendar.inWeekOrder(plan.days).enumerated()), id: \.element.id) { index, day in
                     if index > 0 { Divider().padding(.leading, Space.s4 + 40 + Space.s3) }
                     ProgramDayRow(
                         day: day,

@@ -44,7 +44,7 @@ public struct TrainingSummary: Codable, Hashable, Sendable {
 
         /// The period is the whole block (a block review), not one of its weeks.
         var blockPeriod: BlockInput? {
-            guard let block, period.from == LocalDay.weekStart(block.start), period.to == block.end else { return nil }
+            guard let block, period.from == block.start, period.to == block.end else { return nil }
             return block
         }
 
@@ -88,7 +88,8 @@ public struct TrainingSummary: Codable, Hashable, Sendable {
         self.period = period
         compare = input.compare
         adherence = Adherence(
-            planned: input.planned, sessions: input.sessions, from: period.from, to: period.to, asOf: input.today)
+            planned: input.planned, sessions: input.sessions, from: period.from, to: period.to, asOf: input.today,
+            weekFrom: input.block?.start)
         sessions =
             input.sessions.filter {
                 ($0.status ?? .completed) == .completed && $0.localDate >= period.from && $0.localDate <= period.to

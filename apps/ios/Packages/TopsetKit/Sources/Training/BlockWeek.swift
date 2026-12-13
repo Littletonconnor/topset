@@ -3,7 +3,7 @@
 
 public struct BlockWeek: Codable, Hashable, Sendable {
     public var week: Int
-    /// The week's Monday.
+    /// The week's first day: the program's start day plus whole weeks.
     public var from: String
     public var sessionsDone: Int
     public var sessionsPlanned: Int
@@ -19,14 +19,15 @@ public struct BlockWeek: Codable, Hashable, Sendable {
         sessions: [SessionInput],
         asOf: String
     ) -> [BlockWeek] {
-        let start = LocalDay.weekStart(block.start)
+        let start = block.start
         let last = asOf < block.end ? asOf : block.end
         var rows: [BlockWeek] = []
         for week in 1...max(1, block.weeks) where week <= block.weeks {
             let from = LocalDay.adding(7 * (week - 1), to: start)
             if from > last { break }
             let weekAdherence = Adherence(
-                planned: planned, sessions: sessions, from: from, to: LocalDay.adding(6, to: from), asOf: asOf)
+                planned: planned, sessions: sessions, from: from, to: LocalDay.adding(6, to: from), asOf: asOf,
+                weekFrom: start)
             rows.append(
                 BlockWeek(
                     week: week, from: from, sessionsDone: weekAdherence.sessionsDone,

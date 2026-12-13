@@ -1,5 +1,6 @@
 // Adherence: what was done against what the program planned. A logged session
-// fulfils a planned one with the same day_key in the same calendar week.
+// fulfils a planned one with the same day_key in the same week: the program's
+// week when `weekFrom` is given, else the calendar week.
 // Ported from packages/training/src/adherence.ts.
 
 /// One planned workout, from the program version in force that week.
@@ -41,7 +42,12 @@ public struct Adherence: Codable, Hashable, Sendable {
     /// Sets count only in sessions that fulfilled a planned one, so an extra
     /// ad-hoc workout can't hide a missed day. A planned day is due once it
     /// has passed or once it's logged, so today's isn't missed yet.
-    public init(planned: [PlannedSessionInput], sessions: [SessionInput], from: String, to: String, asOf: String) {
+    /// - Parameter weekFrom: The program's first day, so its weeks pair planned
+    ///   and logged days; nil, weeks start Monday.
+    public init(
+        planned: [PlannedSessionInput], sessions: [SessionInput], from: String, to: String, asOf: String,
+        weekFrom: String? = nil
+    ) {
         let plan = planned.filter { $0.localDate >= from && $0.localDate <= to }.stableSorted { $0.localDate }
         let logged = sessions.filter {
             ($0.status ?? .completed) == .completed && $0.localDate >= from && $0.localDate <= to
@@ -54,7 +60,7 @@ public struct Adherence: Codable, Hashable, Sendable {
                 display: "\(done) sets", missed: [])
             return
         }
-        let matched = Self.match(plan, logged.filter { $0.dayKey != nil })
+        let matched = Self.match(plan, logged.filter { $0.dayKey != nil }, weekFrom: weekFrom)
         let due = plan.indices.filter { matched[$0] != nil || plan[$0].localDate < asOf }
         var setsPlanned = 0
         var done = 0.0
@@ -94,13 +100,16 @@ public struct Adherence: Codable, Hashable, Sendable {
 
     /// Pairs each logged program session with the first open planned session
     /// of its week and day. Keyed by index into `plan`.
-    private static func match(_ plan: [PlannedSessionInput], _ sessions: [SessionInput]) -> [Int: SessionInput] {
+    private static func match(
+        _ plan: [PlannedSessionInput], _ sessions: [SessionInput], weekFrom: String?
+    ) -> [Int: SessionInput] {
+        let weekOf = { (date: String) in weekFrom.map { LocalDay.weekStart(date, from: $0) } ?? LocalDay.weekStart(date)
+        }
         var matched: [Int: SessionInput] = [:]
         for session in sessions {
-            let week = LocalDay.weekStart(session.localDate)
+            let week = weekOf(session.localDate)
             let slot = plan.indices.first {
-                matched[$0] == nil && plan[$0].dayKey == session.dayKey
-                    && LocalDay.weekStart(plan[$0].localDate) == week
+                matched[$0] == nil && plan[$0].dayKey == session.dayKey && weekOf(plan[$0].localDate) == week
             }
             if let slot { matched[slot] = session }
         }

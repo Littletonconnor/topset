@@ -69,7 +69,7 @@ public struct ProposalReviewScreen: View {
                         ))
                 }
                 if let summary = draft.summary { ReviewSummary(summary) }
-                details(of: draft, record: record, proposal: proposal)
+                details(of: draft, record: record, proposal: proposal, keyed: preview.after)
                     .opacity(draft.isStale ? 0.45 : 1)
                 if !proposal.isPending() {
                     StatusNote(proposal: proposal)
@@ -125,11 +125,15 @@ public struct ProposalReviewScreen: View {
     }
 
     @ViewBuilder
-    private func details(of draft: DraftReview, record: ProposalRecord, proposal: Proposal) -> some View {
+    private func details(
+        of draft: DraftReview, record: ProposalRecord, proposal: Proposal, keyed: ProgramSpec?
+    ) -> some View {
         switch record.payload {
         case .newProgram(let spec):
             VStack(alignment: .leading, spacing: Space.s6) {
-                NewProgramSummary(plan: spec, author: proposal.authorName)
+                // The keyed plan: a spec as an AI sent it may leave every slot
+                // key empty, and rows that share an id draw the first one over and over.
+                NewProgramSummary(plan: keyed ?? spec, author: proposal.authorName)
                 if let review = draft.review {
                     review.sections(newProgram: true)
                 }

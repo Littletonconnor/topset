@@ -215,7 +215,7 @@ public struct ProgramSpec: Hashable, Sendable {
     /// "strength", "muscle" or "general".
     public var goal: String
     public var weeks: Int
-    /// A Monday, "2026-12-14". nil = next Monday.
+    /// The first day of week 1, any day, "2026-12-13". nil = next Monday.
     public var startOn: String?
     public var deload: PlanDeload?
     public var progression: PlanProgression

@@ -4,7 +4,8 @@
 import type { Cadence, LifterStage } from "@topset/schema/home.ts";
 import type { InsightSeries } from "@topset/schema/insight.ts";
 import type { DueItem } from "@topset/schema/mcp/writeHome.ts";
-import { addDays, weekStart } from "@topset/training/weeks.ts";
+import { addDays } from "@topset/training/weeks.ts";
+import { blockEnd, weekOf } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
 import type { z } from "zod";
 import type { InsightRow } from "./insightRows.ts";
@@ -39,10 +40,6 @@ function lastUpdate(facts: DueFacts, series: InsightSeries): string | null {
 
 const since = (facts: DueFacts, series: InsightSeries, day: string) => (lastUpdate(facts, series) ?? "") >= day;
 
-function blockEnd(block: BlockInput): string {
-  return addDays(block.start, block.weeks * 7 - 1);
-}
-
 type Check = (facts: DueFacts) => Due | null;
 
 const CHECKS: Readonly<Record<Cadence, Check>> = {
@@ -57,13 +54,13 @@ const CHECKS: Readonly<Record<Cadence, Check>> = {
       ? { cadence: "after_training", series: "after_training", why: "A workout finished since you last looked." }
       : null,
   weekly: (facts) => {
-    const monday = weekStart(facts.today);
-    return since(facts, "weekly_check_in", monday)
+    const first = weekOf(facts.block, facts.today);
+    return since(facts, "weekly_check_in", first)
       ? null
       : {
           cadence: "weekly",
           series: "weekly_check_in",
-          why: `Last week ended ${addDays(monday, -1)} and has no check-in.`,
+          why: `Last week ended ${addDays(first, -1)} and has no check-in.`,
         };
   },
   monthly: (facts) => {

@@ -3,7 +3,7 @@
 // exercise's tracking, and dates and deloads outside the program.
 import { RPE_VALUES } from "@topset/schema/primitives.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
-import { daysBetween, weekStart } from "@topset/training/weeks.ts";
+import { daysBetween } from "@topset/training/weeks.ts";
 import type { Equipment } from "@topset/schema/vocab.ts";
 import { exerciseById, gymCanLoad, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
@@ -87,18 +87,11 @@ export interface CheckContext {
 
 function dateErrors(spec: ProgramSpec, today: string): Finding[] {
   const found: Finding[] = [];
-  if (spec.start_on !== undefined && weekStart(spec.start_on) !== spec.start_on) {
-    found.push({
-      code: "start_not_monday",
-      path: "start_on",
-      message: `${spec.start_on} is not a Monday. Weeks start Monday.`,
-    });
-  }
-  if (spec.start_on !== undefined && daysBetween(weekStart(today), spec.start_on) < 0) {
+  if (spec.start_on !== undefined && daysBetween(today, spec.start_on) < 0) {
     found.push({
       code: "start_in_past",
       path: "start_on",
-      message: "start_on is before this week. Start this Monday or later.",
+      message: `start_on ${spec.start_on} has passed. Start today (${today}) or later.`,
     });
   }
   const late = spec.deload?.weeks.filter((week) => week > spec.weeks) ?? [];

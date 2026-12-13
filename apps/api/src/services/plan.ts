@@ -1,11 +1,12 @@
 // What a program planned in a span of dates.
-// Planned sessions come from each day's weekday within the program's weeks;
-// a day with no weekday is planned once a week. Deload weeks plan fewer sets.
+// Planned sessions come from each day's weekday within the program's weeks,
+// which run 7 days from its first day; a day with no weekday is planned on
+// each week's first day. Deload weeks plan fewer sets.
 // A rest day (skip_day) drops that week's session; a moved day (move_day)
 // plans it on its new date.
 import type { ProgramVersion } from "@topset/schema/program.ts";
 import type { PlannedSessionInput } from "@topset/training/adherence.ts";
-import { addDays, weekStart } from "@topset/training/weeks.ts";
+import { addDays, weekStartFrom } from "@topset/training/weeks.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
 import { opsFor } from "./dayAdjustments.ts";
@@ -44,7 +45,7 @@ function scheduled(scope: PlanScope, span: { from: string; to: string }): Planne
     const weekday = WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
     const deloadDelta = version.deload?.weeks.includes(week) === true ? version.deload.sets_delta : 0;
     for (const day of version.days) {
-      const dated = day.weekday === weekday || (day.weekday === null && date === weekStart(date));
+      const dated = day.weekday === weekday || (day.weekday === null && date === weekStartFrom(date, block.start));
       if (dated) {
         planned.push({ date, dayKey: day.day_key, name: day.name, week, sets: setsFor(day, deloadDelta) });
       }
@@ -68,7 +69,7 @@ function datedOn(day: PlannedDay, adjustments: readonly DayAdjustment[]): string
 
 /**
  * Each planned session from `from` to `to`, oldest first, with rest days left
- * out and moved days on their new date. Undated days fall on their week's Monday.
+ * out and moved days on their new date. Undated days fall on their week's first day.
  */
 export function plannedDays(scope: PlanScope, span: { from: string; to: string }): PlannedDay[] {
   const adjustments = scope.adjustments ?? [];
@@ -76,7 +77,8 @@ export function plannedDays(scope: PlanScope, span: { from: string; to: string }
     return scheduled(scope, span);
   }
   // A moved session stays in its week, so the weeks around the span hold every session that can land in it.
-  const wide = { from: weekStart(span.from), to: addDays(weekStart(span.to), 6) };
+  const first = scope.block.start;
+  const wide = { from: weekStartFrom(span.from, first), to: addDays(weekStartFrom(span.to, first), 6) };
   return scheduled(scope, wide)
     .flatMap((day) => {
       const date = datedOn(day, adjustments);
@@ -92,7 +94,7 @@ export function plannedInputs(days: readonly PlannedDay[]): PlannedSessionInput[
 
 /** The date a program plans one week's day on, before dated changes. */
 export function plannedOn(scope: PlanScope, week: number, dayKey: string): string | null {
-  const monday = addDays(weekStart(scope.block.start), (week - 1) * 7);
-  const found = scheduled(scope, { from: monday, to: addDays(monday, 6) }).find((day) => day.dayKey === dayKey);
+  const from = addDays(scope.block.start, (week - 1) * 7);
+  const found = scheduled(scope, { from, to: addDays(from, 6) }).find((day) => day.dayKey === dayKey);
   return found?.date ?? null;
 }

@@ -80,7 +80,7 @@ export const Prescription = PrescriptionFields.extend({
   note: fields.note.default(null),
 });
 
-/** "Push A" on Wednesday. Array order is the order in the week and in the day. */
+/** "Push A" on Wednesday. Array order is the order in the week (from the program's first day) and in the day. */
 export const ProgramDay = z.object({
   day_key: DayKey,
   name: z.string().min(1).max(24),
@@ -108,8 +108,10 @@ export const ProgramSpec = z.object({
   name: z.string().min(1).max(60),
   goal: Goal,
   weeks: z.number().int().min(1).max(26),
-  /** A Monday. Defaults to next Monday. */
-  start_on: LocalDate.optional(),
+  /** Any day from today on: week 1 starts that day. Defaults to next Monday. */
+  start_on: LocalDate.optional().describe(
+    "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
+  ),
   deload: Deload.nullable().default(null),
   progression: ProgressionRule.default({ kind: "double", miss_limit: 2, miss_action: "hold" }),
   days: z.array(ProgramDaySpec).min(1).max(7),
@@ -123,7 +125,7 @@ export const Program = z.object({
   goal: Goal,
   status: z.enum(["draft", "active", "inactive", "ended"]),
   current_version_id: VersionID,
-  /** Monday of week 1. Week n = whole weeks since, plus 1. */
+  /** The first day of week 1, any weekday. Week n = whole weeks since, plus 1. */
   started_on: LocalDate.nullable(),
   ended_on: LocalDate.nullable(),
   /** Display only: "Built by ChatGPT". */

@@ -13820,6 +13820,8 @@ extension Components {
             package var goal: Components.Schemas.Goal
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/weeks`.
             package var weeks: Swift.Int
+            /// First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
+            ///
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/start_on`.
             package var startOn: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/deload`.
@@ -13834,7 +13836,7 @@ extension Components {
             ///   - name:
             ///   - goal:
             ///   - weeks:
-            ///   - startOn:
+            ///   - startOn: First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
             ///   - deload:
             ///   - progression:
             ///   - days:

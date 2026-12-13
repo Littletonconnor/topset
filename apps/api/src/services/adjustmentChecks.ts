@@ -79,7 +79,7 @@ function moveProblem(found: ActiveProgram, input: Input, today: string): Failure
   if (currentWeek(found, move.to) !== currentWeek(found, input.date)) {
     return failure("invalid_input", {
       message: `${move.to} is in another program week.`,
-      fix: "Move it within the same Monday-to-Sunday week, or skip it with skip_day.",
+      fix: "Move it within the same program week, or skip it with skip_day.",
     });
   }
   return null;
