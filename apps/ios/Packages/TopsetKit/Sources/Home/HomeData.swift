@@ -52,6 +52,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     /// "Dec 7–13" for this week and each of the 11 before it, newest first,
     /// formatted once here so widget bodies only read them.
     var weekRanges: [String] = []
+    /// This month and the two before it, oldest first, for Consistency.
+    var months: [MonthDays] = []
     var sessionsThisWeek = 0
     var plannedThisWeek: Int?
     var workouts = 0

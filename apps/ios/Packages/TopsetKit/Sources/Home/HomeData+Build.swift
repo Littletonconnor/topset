@@ -14,6 +14,9 @@ nonisolated extension HomeData {
         var program: Store.Program?
         var health: [BodyMetric]
         var goals: [LifterGoal]
+        /// "2026-12-14" for each day lifted since the first of the month two
+        /// months back, which can reach past the 12 weeks above.
+        var monthsLiftedOn: Set<String> = []
     }
 
     /// Hard sets a muscle group aims for each week, until the program says otherwise.
@@ -24,6 +27,7 @@ nonisolated extension HomeData {
         workouts = inputs.totalWorkouts
         firstWorkoutAt = inputs.firstWorkoutAt
         liftedOn = Set(inputs.workouts.map(\.localDate))
+        months = (0..<3).reversed().map { MonthDays(back: $0, now: now, trainedOn: inputs.monthsLiftedOn) }
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
         sessionsThisWeek = thisWeek.count

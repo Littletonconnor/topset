@@ -20,6 +20,8 @@ nonisolated extension HomeData {
         var oldest = WorkoutQuery.completed()
         oldest.sortBy = [SortDescriptor(\.startedAt)]
         oldest.fetchLimit = 1
+        let monthsWindow = DateInterval(start: Self.monthsStart(now: now), end: window.end)
+        let monthsLiftedOn = read { try context.fetch(WorkoutQuery.completed(in: monthsWindow)).map(\.localDate) } ?? []
         let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let inputs = Inputs(
             workouts: workouts,
@@ -28,8 +30,16 @@ nonisolated extension HomeData {
             stats: read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? [],
             program: programs.first { $0.status == .active },
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
-            goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [])
+            goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [],
+            monthsLiftedOn: Set(monthsLiftedOn))
         return withExtendedLifetime(exercises) { HomeData(inputs, now: now) }
+    }
+
+    /// The first of the month two months before now: where Consistency's
+    /// three months begin.
+    static func monthsStart(now: Date, calendar: Calendar = .iso) -> Date {
+        let anchor = calendar.date(byAdding: .month, value: -2, to: now) ?? now
+        return calendar.dateInterval(of: .month, for: anchor)?.start ?? anchor
     }
 
     /// One read, or nil after reporting why it failed: Home then shows that
