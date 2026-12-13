@@ -51,6 +51,8 @@ public final class Preferences {
     public var notifyWeeklySummary: Bool = false
     /// `live_activity`
     public var liveActivity: Bool = true
+    /// `units`
+    var unitsRaw: String = ""
 
     // On the phone only.
     public var athlete: Athlete? = nil

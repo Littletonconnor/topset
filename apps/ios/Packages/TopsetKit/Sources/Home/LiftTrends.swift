@@ -38,7 +38,8 @@ enum LiftTrends {
             let change = history.count > 1 ? latest - (history.first ?? latest) : nil
             return WidgetSnapshot.Lift(
                 id: id, name: name, shortName: shortName(name), e1rmLb: latest, changeLb: change, history: history,
-                last: sessions.last?.set, best: sessions.max { $0.e1rm < $1.e1rm }?.set)
+                last: sessions.last?.set, best: sessions.max { $0.e1rm < $1.e1rm }?.set,
+                unit: WeightUnit.current == .kilograms ? WeightUnit.kilograms.symbol : nil)
         }
     }
 

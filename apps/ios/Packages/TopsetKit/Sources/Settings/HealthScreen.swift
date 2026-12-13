@@ -113,7 +113,7 @@ struct HealthScreen: View {
     /// "182 lb", "54 bpm", "61 ms", "7 h 20 m".
     static func text(_ kind: MetricKind, value: Double) -> String {
         switch kind {
-        case .bodyweightLb: "\(poundsText(value)) lb"
+        case .bodyweightLb: "\(loadLabel(value))"
         case .restingHrBpm: "\(Int(value.rounded())) bpm"
         case .hrvMs: "\(Int(value.rounded())) ms"
         case .sleepMin:

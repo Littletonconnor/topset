@@ -109,12 +109,12 @@ public struct LiftFigures: Codable, Hashable, Sendable {
         guard let value else { return nil }
         guard let compare, let prior else {
             return E1RMChange(
-                valueLb: value, changeLb: nil, vs: compare?.vs, display: "e1RM \(HouseText.pounds(value))")
+                valueLb: value, changeLb: nil, vs: compare?.vs, display: "e1RM \(HouseText.load(value, whole: true))")
         }
         let change = value - prior
         return E1RMChange(
             valueLb: value, changeLb: change, vs: compare.vs,
-            display: "e1RM \(HouseText.pounds(value)) (\(HouseText.delta(change)))")
+            display: "e1RM \(HouseText.load(value, whole: true)) (\(HouseText.delta(change, whole: true)))")
     }
 
     /// Best e1RM per calendar week, oldest first; weeks without one are left out.
@@ -142,7 +142,7 @@ public struct LiftFigures: Codable, Hashable, Sendable {
         }
         let change = last.e1rmLb - first.e1rmLb
         let display =
-            "e1RM \(HouseText.pounds(first.e1rmLb)) \u{2192} \(HouseText.pounds(last.e1rmLb)) (\(HouseText.delta(change)))"
+            "e1RM \(HouseText.load(first.e1rmLb, whole: true)) \u{2192} \(HouseText.load(last.e1rmLb, whole: true)) (\(HouseText.delta(change, whole: true)))"
         return BlockChange(
             startLb: first.e1rmLb, endLb: last.e1rmLb, changeLb: change, fromWeek: fromWeek, display: display)
     }

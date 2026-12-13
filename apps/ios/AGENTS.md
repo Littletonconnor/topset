@@ -96,6 +96,11 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   behind an info button. Name the connected AI, write for the lifter with no
   AI first, and set tone by the moment: terse mid-workout, plain in errors.
   `pnpm check:repo` catches "there's no", "we", hype and exclamation marks.
+- Loads are pounds in the store and the lifter's unit on screen. Show one
+  with `loadLabel` or `loadText` (Training), read a typed one with
+  `typedLoad`, and label a column with `WeightUnit.current.symbol`. Lists of
+  bars, plates and steps come from `WeightUnit.current`. SwiftLint fails on
+  a hard-coded `lb` or `kg`.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - UI targets default to the main actor. Work that must leave it (sync,
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.

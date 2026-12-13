@@ -86,10 +86,13 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var last: String?
         /// The set behind the best estimate, "235 × 4".
         public var best: String?
+        /// "kg" when the lifter reads kilograms; nil or "lb" for pounds. The
+        /// numbers above stay pounds.
+        public var unit: String?
 
         public init(
             id: String, name: String, shortName: String, e1rmLb: Double, changeLb: Double?, history: [Double],
-            last: String? = nil, best: String? = nil
+            last: String? = nil, best: String? = nil, unit: String? = nil
         ) {
             self.id = id
             self.name = name
@@ -99,7 +102,16 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
             self.history = history
             self.last = last
             self.best = best
+            self.unit = unit
         }
+
+        /// A pound value in the lifter's unit.
+        public func shown(_ pounds: Double) -> Double {
+            unit == "kg" ? pounds * 0.453_592_37 : pounds
+        }
+
+        /// "lb" or "kg".
+        public var unitSymbol: String { unit == "kg" ? "kg" : "lb" }
     }
 
     public var writtenAt: Date

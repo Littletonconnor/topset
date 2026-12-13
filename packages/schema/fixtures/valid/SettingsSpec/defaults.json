@@ -29,5 +29,6 @@
     "new_bests": true,
     "weekly_summary": false
   },
-  "live_activity": true
+  "live_activity": true,
+  "units": "lb"
 }

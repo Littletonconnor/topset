@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import Training
 
 /// Am I sleeping enough? Last night's sleep and HRV against the lifter's own
 /// usual, from Apple Health. Plain facts, never a score.
@@ -59,7 +60,7 @@ struct BodyweightWidget: View {
         WidgetTile(label: "Bodyweight", systemImage: "figure", tint: Palette.dataBody, size: size, verdict: verdict) {
             if let latest = data.weighIns.last {
                 HStack(alignment: .bottom, spacing: Space.s4) {
-                    WidgetNumber(value: latest.formatted(.number.precision(.fractionLength(1))), unit: "lb")
+                    WidgetNumber(value: Self.oneDecimal(latest), unit: WeightUnit.current.symbol)
                     if size != .small, data.weighIns.count > 1 { StrengthLine(points: data.weighIns) }
                 }
             } else {
@@ -73,8 +74,14 @@ struct BodyweightWidget: View {
             return nil
         }
         let change = last - first
-        let amount = abs(change).formatted(.number.precision(.fractionLength(1)))
-        return abs(change) < 1 ? .neutral("Steady") : .neutral("\(change > 0 ? "+" : "−")\(amount) lb")
+        let amount = Self.oneDecimal(abs(change))
+        let sign = change > 0 ? "+" : "−"
+        return abs(change) < 1 ? .neutral("Steady") : .neutral("\(sign)\(amount) \(WeightUnit.current.symbol)")
+    }
+
+    /// A bodyweight in the lifter's unit to one decimal: "182.4".
+    static func oneDecimal(_ pounds: Double) -> String {
+        WeightUnit.current.fromPounds(pounds).formatted(.number.precision(.fractionLength(1)))
     }
 }
 
@@ -113,6 +120,6 @@ struct GoalWidget: View {
         if goal.reached { return .up("Reached") }
         guard let current = goal.currentLb else { return .neutral("No estimate yet") }
         let left = max(0, goal.targetLb - current)
-        return .neutral("\(left.formatted(.number.precision(.fractionLength(0)))) lb to go")
+        return .neutral("\(loadLabel(left, whole: true)) to go")
     }
 }

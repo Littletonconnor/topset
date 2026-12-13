@@ -30,10 +30,10 @@ struct LiftView: View {
             .widgetURL(lift.flatMap { DeepLink.exercise($0.id).url })
     }
 
-    private var figure: String { lift.map { String(Int($0.e1rmLb.rounded())) } ?? "–" }
+    private var figure: String { lift.map(WidgetText.figure) ?? "–" }
     /// "e1RM · +12 lb", or "e1RM" with no change to show.
     private var estimate: String {
-        guard let change = lift.flatMap({ WidgetText.change($0.changeLb) }) else { return "e1RM" }
+        guard let change = lift.flatMap({ WidgetText.change($0) }) else { return "e1RM" }
         return "e1RM · \(change)"
     }
     private var hasTrend: Bool { (lift?.history.count ?? 0) > 1 }
@@ -72,7 +72,7 @@ struct LiftView: View {
             WidgetLabel(text: lift?.name ?? "One lift", accent: true)
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Text(verbatim: figure).numberStyle(.lg).foregroundStyle(lift == nil ? Palette.ink3 : Palette.ink)
-                if lift != nil { Text(verbatim: "lb").font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+                if let lift { Text(verbatim: lift.unitSymbol).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
             }
             .padding(.top, Space.s1)
             Text(verbatim: estimate).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
@@ -112,7 +112,7 @@ struct LiftView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "\(lift?.shortName ?? "Lift") · e1RM").font(.caption2.weight(.bold)).widgetAccentable()
                 Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .heavy))
-                Text(verbatim: lift.flatMap { WidgetText.change($0.changeLb) } ?? "Log a few sessions").font(.caption)
+                Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few sessions").font(.caption)
             }
             if hasTrend, let lift {
                 Sparkline(values: lift.history)

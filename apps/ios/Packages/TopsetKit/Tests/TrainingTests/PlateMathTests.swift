@@ -15,6 +15,16 @@ struct PlateMathTests {
         #expect(PlateMath.hint(loadLb: 45) == "Just the 45 lb bar")
     }
 
+    @Test("kilogram plates on a 20 kg bar stay exact")
+    func kilograms() throws {
+        let gym = WeightUnit.kilograms.standardGym
+        let kg = WeightUnit.kilograms
+        let plates = try #require(PlateMath.perSide(loadLb: kg.toPounds(102.5), gym: gym))
+        #expect(plates.map { loadText($0, unit: kg) } == ["25", "15", "1.25"])
+        #expect(PlateMath.hint(loadLb: kg.toPounds(60), gym: gym, unit: kg) == "Each side of a 20 kg bar: 20")
+        #expect(PlateMath.perSide(loadLb: kg.toPounds(61), gym: gym) == nil)
+    }
+
     @Test("a load the plates can't make has no hint")
     func impossible() {
         #expect(PlateMath.perSide(loadLb: 46) == nil)

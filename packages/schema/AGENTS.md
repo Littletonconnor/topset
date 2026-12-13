@@ -9,8 +9,9 @@ the spec; README.md says where this package departs from it.
 
 - Field names and limits are the contract. Changing one is a contract change:
   say so in the commit, and keep old payloads parsing (RFC 0009, part 4).
-- Pounds only. Load fields end in `_lb`; distance is `distance_m`. RPE is a
-  whole number from 6 to 10, or null for not logged. Never write "kg".
+- Loads are pounds at full precision, in fields ending `_lb`, whatever unit
+  the lifter reads (`Settings.units`, RFC 0022). Distance is `distance_m`.
+  RPE is a whole number from 6 to 10, or null for not logged.
 - Ids are branded: `SessionID`, `ProgramID` and so on, prefix plus ULID.
   Exercises use the catalog slug, or `cx_` plus a ULID.
 - Keys are never dropped: use `.nullable()` for "not set". Use `.optional()`

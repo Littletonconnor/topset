@@ -9,7 +9,7 @@ enum ExerciseReadout {
         if timed { return reps.map { "\($0) s" } ?? "–" }
         let count = reps.map(String.init) ?? "–"
         guard let loadLb else { return "\(count) reps" }
-        return "\(poundsText(loadLb)) × \(count)"
+        return "\(loadText(loadLb)) × \(count)"
     }
 
     /// "Target 4–6 reps @ 8", "Target 8–10 reps @ 7–8", or nil with no plan.

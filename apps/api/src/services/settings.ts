@@ -24,6 +24,7 @@ function columns(spec: SettingsSpec) {
     haptics: spec.haptics,
     notify: spec.notify,
     liveActivity: spec.live_activity,
+    units: spec.units,
   };
 }
 
@@ -44,6 +45,7 @@ function toSettings(row: Row): Settings {
     haptics: row.haptics,
     notify: row.notify,
     live_activity: row.liveActivity,
+    units: row.units,
   };
 }
 

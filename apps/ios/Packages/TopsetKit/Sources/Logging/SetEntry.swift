@@ -29,7 +29,7 @@ struct SetEntry: Equatable {
     let maxReps: Int
 
     init(loadLb: Double?, reps: Int?, rpe: Double? = nil, field: Field = .weight, timed: Bool = false) {
-        weight = loadLb.map(poundsText) ?? ""
+        weight = loadLb.map { loadText($0) } ?? ""
         self.reps = reps.map(String.init) ?? ""
         rpeText = rpe.map { String(Int($0.rounded(.up))) } ?? ""
         self.field = field
@@ -42,7 +42,7 @@ struct SetEntry: Equatable {
         (repCount ?? 0) > 0 && (!needsWeight || loadLb != nil)
     }
 
-    var loadLb: Double? { Double(weight) }
+    var loadLb: Double? { typedLoad(weight) }
     var repCount: Int? { Int(reps) }
     var rpe: Double? {
         guard let value = Int(rpeText), (6...10).contains(value) else { return nil }
@@ -56,7 +56,7 @@ struct SetEntry: Equatable {
 
     /// Sets both values at once, as "Same as set 1" does.
     mutating func fill(loadLb: Double?, reps: Int?) {
-        weight = loadLb.map(poundsText) ?? weight
+        weight = loadLb.map { loadText($0) } ?? weight
         self.reps = reps.map(String.init) ?? self.reps
         replaces = true
     }
@@ -74,7 +74,7 @@ struct SetEntry: Equatable {
     /// Sets the focused field to a shortcut's value, as the chips under the fields do.
     mutating func set(_ value: Double) {
         switch field {
-        case .weight: weight = poundsText(value)
+        case .weight: weight = loadText(value)
         case .reps: reps = String(Int(value))
         case .rpe: rpeText = RPE.isValid(value) ? String(Int(value)) : rpeText
         }

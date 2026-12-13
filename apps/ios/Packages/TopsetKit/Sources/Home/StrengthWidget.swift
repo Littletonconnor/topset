@@ -1,6 +1,7 @@
 import Charts
 import DesignSystem
 import SwiftUI
+import Training
 
 /// Am I getting stronger? One lift's estimated max: the number, its change
 /// over 12 weeks, and the line on medium and large.
@@ -15,10 +16,10 @@ struct StrengthWidget: View {
         ) {
             if let lift {
                 if size == .small {
-                    WidgetNumber(value: lift.e1rmLb.formatted(.number.precision(.fractionLength(0))), unit: "lb")
+                    WidgetNumber(value: loadText(lift.e1rmLb, whole: true), unit: WeightUnit.current.symbol)
                 } else {
                     HStack(alignment: .bottom, spacing: Space.s4) {
-                        WidgetNumber(value: lift.e1rmLb.formatted(.number.precision(.fractionLength(0))), unit: "lb")
+                        WidgetNumber(value: loadText(lift.e1rmLb, whole: true), unit: WeightUnit.current.symbol)
                         StrengthLine(points: lift.points)
                     }
                 }
@@ -31,9 +32,9 @@ struct StrengthWidget: View {
     private var verdict: Verdict? {
         guard let lift else { return .neutral("No lifts yet") }
         guard let change = lift.changeLb else { return .neutral("First estimate") }
-        let amount = abs(change).formatted(.number.precision(.fractionLength(0)))
-        if change >= 2.5 { return .up("+\(amount) lb") }
-        if change <= -2.5 { return .attention("−\(amount) lb") }
+        let amount = loadLabel(abs(change), whole: true)
+        if change >= 2.5 { return .up("+\(amount)") }
+        if change <= -2.5 { return .attention("−\(amount)") }
         return .neutral("Holding")
     }
 }

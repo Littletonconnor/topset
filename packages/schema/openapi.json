@@ -2212,8 +2212,14 @@
       "Lb": {
         "type": "number",
         "minimum": 0,
-        "maximum": 2000,
-        "multipleOf": 0.25
+        "maximum": 2000
+      },
+      "WeightUnit": {
+        "type": "string",
+        "enum": [
+          "lb",
+          "kg"
+        ]
       },
       "Rpe": {
         "type": "number",
@@ -3224,6 +3230,10 @@
           },
           "live_activity": {
             "type": "boolean"
+          },
+          "units": {
+            "default": "lb",
+            "$ref": "#/components/schemas/WeightUnit"
           }
         },
         "required": [
@@ -3247,7 +3257,8 @@
           "appearance",
           "haptics",
           "notify",
-          "live_activity"
+          "live_activity",
+          "units"
         ],
         "additionalProperties": false
       },
@@ -3515,6 +3526,10 @@
           },
           "live_activity": {
             "type": "boolean"
+          },
+          "units": {
+            "default": "lb",
+            "$ref": "#/components/schemas/WeightUnit"
           }
         },
         "required": [
@@ -3531,7 +3546,8 @@
           "appearance",
           "haptics",
           "notify",
-          "live_activity"
+          "live_activity",
+          "units"
         ],
         "additionalProperties": false
       },

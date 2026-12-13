@@ -65,8 +65,9 @@ public struct Trend: Codable, Hashable, Sendable {
     }
 
     /// 6 → "0.6 lb a week": the size of a slope, without its sign.
-    private static func rate(_ tenths: Int) -> String {
-        "\(abs(tenths) / 10).\(abs(tenths) % 10) lb a week"
+    private static func rate(_ tenths: Int, unit: WeightUnit = .current) -> String {
+        let shown = unit == .pounds ? abs(tenths) : Int(roundHalfUp(unit.fromPounds(Double(abs(tenths)))))
+        return "\(shown / 10).\(shown % 10) \(unit.symbol) a week"
     }
 
     private static func describe(_ label: Label, _ tenths: Int, weeks: Int) -> String {

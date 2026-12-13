@@ -51,7 +51,7 @@ struct SetRow: View {
                 cell(set.reps.map { "\($0) s" } ?? "–", field: .reps)
                     .frame(width: SetTable.load + SetTable.reps + Space.s1)
             } else {
-                cell(set.loadLb.map(poundsText) ?? "–", field: .weight).frame(width: SetTable.load)
+                cell(set.loadLb.map { loadText($0) } ?? "–", field: .weight).frame(width: SetTable.load)
                 cell(set.reps.map(String.init) ?? "–", field: .reps).frame(width: SetTable.reps)
             }
             Group {

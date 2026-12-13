@@ -11,7 +11,7 @@ struct PlateLoad: Hashable, Sendable {
     /// One side, heaviest first.
     let perSide: [Double]
 
-    init(_ target: Double, gym: GymInput = .standard) {
+    init(_ target: Double, gym: GymInput = WeightUnit.current.standardGym) {
         let load = Loads.snap(target, loadingType: .barbell, gym: gym, mode: .down)
         barLb = gym.barLb
         loadLb = load
@@ -19,18 +19,18 @@ struct PlateLoad: Hashable, Sendable {
     }
 
     /// Whether `e1rm` can be drawn on this gym's bar at all.
-    static func fits(_ e1rm: Double, gym: GymInput = .standard) -> Bool { e1rm >= gym.barLb }
+    static func fits(_ e1rm: Double, gym: GymInput = WeightUnit.current.standardGym) -> Bool { e1rm >= gym.barLb }
 
     /// "45 lb bar + 2.5 a side = 50 lb", or "Just the 45 lb bar".
     var text: String {
-        let bar = "\(poundsText(barLb)) lb bar"
+        let bar = "\(loadLabel(barLb)) bar"
         guard !perSide.isEmpty else { return "Just the \(bar)" }
-        return "\(bar) + \(perSide.map(poundsText).joined(separator: " + ")) a side = \(poundsText(loadLb)) lb"
+        return "\(bar) + \(perSide.map { loadText($0) }.joined(separator: " + ")) a side = \(loadLabel(loadLb))"
     }
 
     /// Spoken: "two 45s, a 25, a 5 and a 2.5 a side on a 45 lb bar, 290 lb".
     var spoken: String {
-        let bar = "\(poundsText(barLb)) lb bar"
+        let bar = "\(loadLabel(barLb)) bar"
         guard !perSide.isEmpty else { return "Just the \(bar)" }
         var groups: [(plate: Double, count: Int)] = []
         for plate in perSide {
@@ -43,9 +43,9 @@ struct PlateLoad: Hashable, Sendable {
         let words = ["", "a", "two", "three", "four", "five", "six", "seven", "eight"]
         let parts = groups.map { group in
             let count = group.count < words.count ? words[group.count] : String(group.count)
-            return "\(count) \(poundsText(group.plate))\(group.count > 1 ? "s" : "")"
+            return "\(count) \(loadText(group.plate))\(group.count > 1 ? "s" : "")"
         }
         let list = parts.count > 1 ? parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "") : parts[0]
-        return "\(list) a side on a \(bar), \(poundsText(loadLb)) lb"
+        return "\(list) a side on a \(bar), \(loadLabel(loadLb))"
     }
 }

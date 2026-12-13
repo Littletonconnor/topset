@@ -29,7 +29,7 @@ public struct PersonalBest: Hashable, Sendable {
 
     /// "185 × 8 @ 8", the house way to write a set.
     public static func setText(_ set: SetInput) -> String {
-        let load = set.loadLb.map(poundsText) ?? "BW"
+        let load = set.loadLb.map { loadText($0) } ?? "BW"
         let reps = set.reps.map(String.init) ?? "–"
         let rpe = set.rpe.map { " @ \(decimalText($0))" } ?? ""
         return "\(load) × \(reps)\(rpe)"

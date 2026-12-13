@@ -42,6 +42,22 @@ struct LoadsTests {
         #expect(loads.prefix(4) == [45, 50, 55, 60])
     }
 
+    @Test("a kilogram gym snaps to whole kilogram plate loads")
+    func kilograms() {
+        let kg = WeightUnit.kilograms
+        let gym = kg.standardGym
+        let snapped = Loads.snap(kg.toPounds(61), loadingType: .barbell, gym: gym)
+        #expect(loadText(snapped, unit: kg) == "60")
+        let fractional = Loads.snap(kg.toPounds(63), loadingType: .barbell, gym: gym)
+        #expect(loadText(fractional, unit: kg) == "62.5")
+        let dumbbell = Loads.snap(kg.toPounds(13), loadingType: .dumbbell, gym: gym)
+        #expect(loadText(dumbbell, unit: kg) == "12")
+        let machine = Loads.snap(kg.toPounds(41), loadingType: .machine, gym: gym)
+        #expect(loadText(machine, unit: kg) == "40")
+        #expect(gym.quarterLb == kg.quarterInPounds)
+        #expect(GymInput.standard.quarterLb == 0.25)
+    }
+
     @Test("the next weight up follows the loading type")
     func steps() {
         #expect(Loads.step(for: .barbell) == 5)

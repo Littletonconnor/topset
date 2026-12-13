@@ -92,6 +92,6 @@ struct WorkoutProgress {
     static func figure(of set: WorkoutSet) -> String {
         let reps = set.reps.map(String.init) ?? "–"
         guard let load = set.loadLb else { return set.reps == 1 ? "1 rep" : "\(reps) reps" }
-        return "\(poundsText(load)) × \(reps)"
+        return "\(loadText(load)) × \(reps)"
     }
 }

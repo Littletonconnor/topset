@@ -5,17 +5,20 @@ import Training
 
 /// The typed side of the generated `Gym`: what the screens and plate math read.
 extension Gym {
-    /// A new gym of one kind, with that kind's usual equipment.
-    public convenience init(name: String, kind: GymType, isDefault: Bool, at date: Date = .now) {
+    /// A new gym of one kind, with that kind's usual equipment in `unit`.
+    public convenience init(
+        name: String, kind: GymType, isDefault: Bool, unit: WeightUnit = .pounds, at date: Date = .now
+    ) {
         self.init(id: GymID().rawValue)
         self.name = name
         self.isDefault = isDefault
-        barLb = 45
-        platesLb = GymInput.standard.platesLb
-        dumbbellMinLb = 5
-        dumbbellMaxLb = kind == .home ? 50 : 100
-        dumbbellStepLb = 5
-        machineStepLb = 5
+        let standard = unit.standardGym
+        barLb = standard.barLb
+        platesLb = standard.platesLb
+        dumbbellMinLb = standard.dumbbells.minLb
+        dumbbellMaxLb = kind == .home ? standard.dumbbells.maxLb / 2 : standard.dumbbells.maxLb
+        dumbbellStepLb = standard.dumbbells.stepLb
+        machineStepLb = standard.machineStepLb
         equipmentRaw = kind.equipment.map(\.rawValue)
         createdAt = date
     }
@@ -29,6 +32,27 @@ extension Gym {
     /// row in Units and equipment says.
     public var kind: GymType {
         equipment.isDisjoint(with: [.cable, .machine]) ? .home : .commercial
+    }
+
+    /// Moves the gym to the nearest usual equipment in `unit`: a 45 lb bar
+    /// becomes a 20 kg bar, 45 lb plates 20 kg plates. Plates that map to the
+    /// same size are kept once.
+    public func convert(to unit: WeightUnit) {
+        let standard = unit.standardGym
+        barLb = unit.nearest(barLb, in: unit.bars)
+        platesLb = Array(Set(platesLb.map { unit.nearest($0, in: unit.plates) })).sorted(by: >)
+        let steps = unit.dumbbellSteps
+        dumbbellStepLb = unit.nearest(dumbbellStepLb, in: steps)
+        dumbbellMinLb = rounded(dumbbellMinLb, to: dumbbellStepLb)
+        dumbbellMaxLb = max(dumbbellMinLb, rounded(dumbbellMaxLb, to: dumbbellStepLb))
+        machineStepLb = unit.nearest(machineStepLb, in: [standard.machineStepLb, unit.toPounds(5)])
+    }
+
+    /// `pounds` on the grid of `step` from zero: 100 lb dumbbells in 2 kg
+    /// steps become 46 kg.
+    private func rounded(_ pounds: Double, to step: Double) -> Double {
+        guard step > 0 else { return pounds }
+        return max(step, (pounds / step).rounded() * step)
     }
 
     /// What the load math needs.

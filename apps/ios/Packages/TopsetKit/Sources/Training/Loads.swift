@@ -13,19 +13,19 @@ public enum Loads {
 
     /// Every barbell total this gym can load: the bar plus matching plates on
     /// each side, any number of each plate. Built once per plate set, then cached.
-    public static func barbellLoads(barLb: Double, platesLb: [Double]) -> [Double] {
-        let key = "\(barLb)|\(platesLb.sorted().map { "\($0)" }.joined(separator: ","))"
+    public static func barbellLoads(barLb: Double, platesLb: [Double], quarterLb: Double = 0.25) -> [Double] {
+        let key = "\(barLb)|\(quarterLb)|\(platesLb.sorted().map { "\($0)" }.joined(separator: ","))"
         if let hit = barbellCache.withLock({ $0[key] }) { return hit }
-        // Quarter pounds per side, so 1.25 lb plates stay exact.
-        let plates = platesLb.map { Int(roundHalfUp($0 * 4)) }.filter { $0 > 0 }
-        let maxSide = Int((((maxLb - barLb) / 2) * 4).rounded(.down))
+        // Quarter units per side, so 1.25 lb and 1.25 kg plates stay exact.
+        let plates = platesLb.map { Int(roundHalfUp($0 / quarterLb)) }.filter { $0 > 0 }
+        let maxSide = Int((((maxLb - barLb) / 2) / quarterLb).rounded(.down))
         guard maxSide >= 0 else { return [barLb] }
         var reachable = [Bool](repeating: false, count: maxSide + 1)
         reachable[0] = true
         for side in stride(from: 1, through: maxSide, by: 1) {
             reachable[side] = plates.contains { $0 <= side && reachable[side - $0] }
         }
-        let loads = reachable.indices.filter { reachable[$0] }.map { barLb + Double($0 * 2) / 4 }
+        let loads = reachable.indices.filter { reachable[$0] }.map { barLb + Double($0 * 2) * quarterLb }
         barbellCache.withLock { $0[key] = loads }
         return loads
     }
@@ -80,12 +80,13 @@ public enum Loads {
     public static func snap(
         _ target: Double,
         loadingType: LoadingType,
-        gym: GymInput = .standard,
+        gym: GymInput = WeightUnit.current.standardGym,
         mode: SnapMode = .nearest
     ) -> Double {
         switch loadingType {
         case .barbell:
-            return pick(barbellLoads(barLb: gym.barLb, platesLb: gym.platesLb), max(target, gym.barLb), mode)
+            let loads = barbellLoads(barLb: gym.barLb, platesLb: gym.platesLb, quarterLb: gym.quarterLb)
+            return pick(loads, max(target, gym.barLb), mode)
         case .dumbbell:
             let rack = gym.dumbbells
             return stepped(target, step: rack.stepLb, within: rack.minLb...rack.maxLb, mode)

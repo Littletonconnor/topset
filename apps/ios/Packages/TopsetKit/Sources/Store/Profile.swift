@@ -10,9 +10,12 @@ import os
 @MainActor
 public struct Profile {
     let context: ModelContext
+    /// Where the phone is set to, which picks a new lifter's unit.
+    let region: Locale
 
-    public init(context: ModelContext) {
+    public init(context: ModelContext, region: Locale = .current) {
         self.context = context
+        self.region = region
     }
 
     /// The lifter on this phone, once onboarding has made one.
@@ -42,8 +45,9 @@ public struct Profile {
             experience: experience
         )
         context.insert(athlete)
-        athlete.preferences = Preferences()
-        athlete.gyms = [Gym(name: GymType.commercial.title, kind: .commercial, isDefault: true)]
+        let unit = WeightUnit.forRegion(region)
+        athlete.preferences = Preferences(units: unit)
+        athlete.gyms = [Gym(name: GymType.commercial.title, kind: .commercial, isDefault: true, unit: unit)]
         save()
         return athlete
     }
@@ -60,7 +64,8 @@ public struct Profile {
     /// The default gym, made if the athlete has none.
     public func defaultGym(of athlete: Athlete) -> Gym {
         if let gym = athlete.defaultGym { return gym }
-        let made = Gym(name: GymType.commercial.title, kind: .commercial, isDefault: true)
+        let made = Gym(
+            name: GymType.commercial.title, kind: .commercial, isDefault: true, unit: preferences(of: athlete).units)
         athlete.gyms.append(made)
         save()
         return made
@@ -91,11 +96,13 @@ public struct Profile {
         if primary.name == GymType.commercial.title || primary.name == GymType.home.title {
             primary.name = kind.title
             primary.equipment = Set(kind.equipment)
-            primary.dumbbellMaxLb = kind == .home ? 50 : 100
+            let heaviest = preferences(of: athlete).units.standardGym.dumbbells.maxLb
+            primary.dumbbellMaxLb = kind == .home ? heaviest / 2 : heaviest
         }
         let hasHome = athlete.gyms.contains { $0.name == GymType.home.title && !$0.isDefault }
         if commercial, home, !hasHome {
-            athlete.gyms.append(Gym(name: GymType.home.title, kind: .home, isDefault: false))
+            athlete.gyms.append(
+                Gym(name: GymType.home.title, kind: .home, isDefault: false, unit: preferences(of: athlete).units))
         }
         save()
     }
@@ -103,7 +110,9 @@ public struct Profile {
     /// Adds a gym; the first one becomes the default.
     @discardableResult
     public func addGym(named name: String, kind: GymType, for athlete: Athlete) -> Gym {
-        let gym = Gym(name: String(name.prefix(40)), kind: kind, isDefault: athlete.gyms.isEmpty)
+        let gym = Gym(
+            name: String(name.prefix(40)), kind: kind, isDefault: athlete.gyms.isEmpty,
+            unit: preferences(of: athlete).units)
         athlete.gyms.append(gym)
         save()
         return gym

@@ -3,6 +3,7 @@ import { isTest, repoPath } from "./rule.ts";
 import type { Rule } from "./rule.ts";
 
 const KILOGRAMS = /\b(?:kgs?|kilos?|kilograms?)\b/i;
+const UNIT_CODES = new Set(["lb", "kg"]);
 
 /** Shipped code: the API and every package's src/. */
 function isShipped(path: string): boolean {
@@ -20,6 +21,10 @@ export const poundsOnly: Rule = {
       return {};
     }
     const check = (node: { range: [number, number] }, text: string) => {
+      // A unit code on its own is data, such as the lifter's unit setting.
+      if (UNIT_CODES.has(text)) {
+        return;
+      }
       const found = KILOGRAMS.exec(text);
       if (found !== null) {
         context.report({ node, message: message(found[0]) });

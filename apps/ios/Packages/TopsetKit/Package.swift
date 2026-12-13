@@ -117,7 +117,8 @@ let package = Package(
         .target(
             name: "AppFeature",
             dependencies: [
-                "DesignSystem", "Store", "Contracts", "Activities", "Health", "Home", "Logging", "Onboarding",
+                "DesignSystem", "Store", "Training", "Contracts", "Activities", "Health", "Home", "Logging",
+                "Onboarding",
                 "Programs", "Proposals", "History", "Settings", sentry,
             ],
             swiftSettings: uiSettings

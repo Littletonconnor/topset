@@ -13,8 +13,7 @@ struct GymScreen: View {
 
     @Environment(\.modelContext) private var context
 
-    static let bars: [Double] = [45, 35, 33, 25, 15]
-    static let plates: [Double] = [45, 35, 25, 10, 5, 2.5]
+    private var unit: WeightUnit { WeightUnit.current }
 
     var body: some View {
         Form {
@@ -32,10 +31,14 @@ struct GymScreen: View {
             }
             barbellSection
             Section(label: "Dumbbells") {
-                NumberField("Lightest", value: $gym.dumbbellMinLb, in: 1...250)
-                NumberField("Heaviest", value: $gym.dumbbellMaxLb, in: 1...250)
+                NumberField(
+                    "Lightest", value: $gym.dumbbellMinLb, unit: WeightUnit.current.symbol,
+                    scale: WeightUnit.current.fromPounds(1), in: 1...250)
+                NumberField(
+                    "Heaviest", value: $gym.dumbbellMaxLb, unit: WeightUnit.current.symbol,
+                    scale: WeightUnit.current.fromPounds(1), in: 1...250)
                 Picker("Steps", selection: $gym.dumbbellStepLb) {
-                    ForEach([2.5, 5.0, 10.0], id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+                    ForEach(unit.dumbbellSteps, id: \.self) { Text(verbatim: loadLabel($0)).tag($0) }
                 }
                 .tint(Palette.ink2)
             }
@@ -63,17 +66,17 @@ struct GymScreen: View {
     private var barbellSection: some View {
         Section {
             Picker("Bar", selection: $gym.barLb) {
-                ForEach(Self.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+                ForEach(unit.bars, id: \.self) { Text(verbatim: loadLabel($0)).tag($0) }
             }
             .tint(Palette.ink2)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Plates").foregroundStyle(Palette.ink)
                 ToggleStrip(
-                    items: Self.plates, selected: Self.plates.filter { gym.platesLb.contains($0) },
-                    letter: { poundsText($0) }, name: { String(localized: "\(poundsText($0)) pound plates") }
+                    items: unit.plates, selected: unit.plates.filter { gym.platesLb.contains($0) },
+                    letter: { loadText($0) }, name: { String(localized: "\(loadLabel($0)) plates") }
                 ) { plates in
-                    // Sizes the strip doesn't show, such as 1.25 lb, stay as they were.
-                    let unshown = gym.platesLb.filter { !Self.plates.contains($0) }
+                    // Sizes the strip doesn't show stay as they were.
+                    let unshown = gym.platesLb.filter { !unit.plates.contains($0) }
                     gym.platesLb = (plates + unshown).sorted(by: >)
                 }
             }
@@ -116,6 +119,6 @@ struct GymScreen: View {
 
     /// "Commercial · up to 100 lb dumbbells".
     static func summary(_ gym: Gym) -> String {
-        String(localized: "\(gym.kind.shortTitle) · up to \(poundsText(gym.dumbbellMaxLb)) lb dumbbells")
+        String(localized: "\(gym.kind.shortTitle) · up to \(loadLabel(gym.dumbbellMaxLb)) dumbbells")
     }
 }

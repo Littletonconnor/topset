@@ -17,7 +17,7 @@ struct WeightRepsChart: View {
     var body: some View {
         let picked = selected.map { min(max(Int($0.rounded()), 0), work.count - 1) } ?? (work.count - 1)
         VStack(alignment: .leading, spacing: Space.s2) {
-            Text("Weight, lb").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: "Weight, \(WeightUnit.current.symbol)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
             weight(picked)
             Text("Reps, one block per set").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 .padding(.top, Space.s1)
@@ -27,23 +27,27 @@ struct WeightRepsChart: View {
     }
 
     private func weight(_ picked: Int) -> some View {
-        let loads = work.map(\.topLoadLb)
-        let low = (loads.min() ?? 0) - 10
-        let high = (loads.max() ?? 0) + 10
+        let unit = WeightUnit.current
+        let loads = work.map { unit.fromPounds($0.topLoadLb) }
+        let pad = unit.fromPounds(10)
+        let low = (loads.min() ?? 0) - pad
+        let high = (loads.max() ?? 0) + pad
         return Chart {
             ForEach(Array(work.enumerated()), id: \.element.id) { index, session in
-                LineMark(x: .value("Session", Double(index)), y: .value("Weight", session.topLoadLb))
+                LineMark(x: .value("Session", Double(index)), y: .value("Weight", unit.fromPounds(session.topLoadLb)))
                     .interpolationMethod(.stepCenter)
                     .foregroundStyle(Palette.accentText)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 if index == 0 || session.topLoadLb != work[index - 1].topLoadLb {
-                    PointMark(x: .value("Session", Double(index)), y: .value("Weight", session.topLoadLb))
-                        .symbolSize(0)
-                        .annotation(position: .top, alignment: .leading, spacing: 4) {
-                            Text(verbatim: poundsText(session.topLoadLb))
-                                .font(.caption2.weight(.bold)).monospacedDigit()
-                                .foregroundStyle(index == work.count - 1 ? Palette.accentText : Palette.ink2)
-                        }
+                    PointMark(
+                        x: .value("Session", Double(index)), y: .value("Weight", unit.fromPounds(session.topLoadLb))
+                    )
+                    .symbolSize(0)
+                    .annotation(position: .top, alignment: .leading, spacing: 4) {
+                        Text(verbatim: loadText(session.topLoadLb))
+                            .font(.caption2.weight(.bold)).monospacedDigit()
+                            .foregroundStyle(index == work.count - 1 ? Palette.accentText : Palette.ink2)
+                    }
                 }
             }
         }
@@ -121,12 +125,12 @@ struct WeightRepsChart: View {
     /// "Dec 12 · 250 × 5, 5, 4, 4".
     static func label(_ session: ExerciseHistory.Work) -> String {
         "\(session.date.formatted(.dateTime.day().month(.abbreviated))) · "
-            + "\(poundsText(session.topLoadLb)) × \(session.reps.map(String.init).joined(separator: ", "))"
+            + "\(loadText(session.topLoadLb)) × \(session.reps.map(String.init).joined(separator: ", "))"
     }
 
     private var weightSummary: String {
         guard let first = work.first, let last = work.last else { return "" }
-        return "Working weight from \(poundsText(first.topLoadLb)) to \(poundsText(last.topLoadLb)) lb."
+        return "Working weight from \(loadText(first.topLoadLb)) to \(loadLabel(last.topLoadLb))."
     }
 
     private var repsSummary: String {

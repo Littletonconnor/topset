@@ -1,5 +1,6 @@
 import Store
 import SwiftUI
+import Training
 
 /// The gym step's answers before they save.
 struct YourGymForm: Equatable {
@@ -17,8 +18,8 @@ struct YourGymForm: Equatable {
         }
     }
 
-    static let bars: [Double] = [45, 35, 33, 25, 15]
-    static let plates: [Double] = [45, 35, 25, 10, 5, 2.5]
+    static var bars: [Double] { WeightUnit.current.bars }
+    static var plates: [Double] { WeightUnit.current.plates }
 
     var place: Place
     var equipment: Set<GymEquipment>
@@ -29,20 +30,22 @@ struct YourGymForm: Equatable {
     init(gym: Gym?) {
         place = gym?.name == GymType.home.title ? .home : .commercial
         equipment = gym?.equipment ?? Set(GymEquipment.allCases)
-        barLb = gym?.barLb ?? 45
-        plates = Self.plates.filter { (gym?.platesLb ?? [45, 35, 25, 10, 5, 2.5]).contains($0) }
-        dumbbellMaxLb = gym?.dumbbellMaxLb ?? 100
+        let standard = WeightUnit.current.standardGym
+        barLb = gym?.barLb ?? standard.barLb
+        plates = Self.plates.filter { (gym?.platesLb ?? standard.platesLb).contains($0) }
+        dumbbellMaxLb = gym?.dumbbellMaxLb ?? standard.dumbbells.maxLb
     }
 
     /// Picking Home starts from a home gym's usual kit; Commercial from everything.
     mutating func apply(_ place: Place) {
+        let standard = WeightUnit.current.standardGym
         switch place {
         case .home:
             equipment = [.barbell, .squatRack, .bench, .dumbbell, .pullupBar]
-            dumbbellMaxLb = min(dumbbellMaxLb, 50)
+            dumbbellMaxLb = min(dumbbellMaxLb, standard.dumbbells.maxLb / 2)
         case .commercial, .both:
             equipment = Set(GymEquipment.allCases)
-            dumbbellMaxLb = max(dumbbellMaxLb, 100)
+            dumbbellMaxLb = max(dumbbellMaxLb, standard.dumbbells.maxLb)
         }
     }
 

@@ -26,7 +26,7 @@ extension HistoryFile {
         let note: Int?
 
         private static let pounds = ["weight_lbs", "load_lb", "weight_lb", "weight_pounds"]
-        private static let kilograms = ["weight_kg"]
+        private static let kilograms = ["weight_kg", "load_kg"]
 
         init?(header: [String]) {
             let names = header.map(Self.name)

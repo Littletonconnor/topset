@@ -1,11 +1,24 @@
-// House notation for numbers a person reads: whole pounds, "×" and "@", a real
+// House notation for numbers a person reads: loads in the lifter's unit, "×" and "@", a real
 // minus sign, "=" for no change. Ported from packages/training/src/display.ts.
 
 public enum HouseText {
     static let minus = "\u{2212}"
 
-    /// 12400 → "12,400".
-    public static func pounds(_ value: Double) -> String {
+    /// A load in the lifter's unit, in house notation. Pounds read whole and
+    /// grouped: 12400 → "12,400". Kilograms keep the plates' fractions: 102.5 →
+    /// "102.5", and whole kilograms read like pounds.
+    public static func load(_ pounds: Double, unit: WeightUnit = .current, whole: Bool = false) -> String {
+        let value = unit.fromPounds(pounds)
+        if whole { return grouped(value) }
+        let hundredths = roundHalfUp(abs(value) * 100)
+        if unit == .kilograms, hundredths.truncatingRemainder(dividingBy: 100) != 0 {
+            return (value < 0 ? minus : "") + decimalText(abs(value))
+        }
+        return grouped(value)
+    }
+
+    /// 12400 → "12,400", rounded to a whole number.
+    static func grouped(_ value: Double) -> String {
         let sign = value < 0 ? minus : ""
         let digits = String(Int(roundHalfUp(abs(value))))
         var grouped = ""
@@ -16,18 +29,19 @@ public enum HouseText {
         return sign + grouped
     }
 
-    /// A change: "+6", "−9", or "=" for none.
-    public static func delta(_ value: Double) -> String {
-        if value == 0 { return "=" }
-        return value > 0 ? "+\(pounds(value))" : pounds(value)
+    /// A change in the lifter's unit: "+6", "−9", or "=" for none.
+    public static func delta(_ pounds: Double, unit: WeightUnit = .current, whole: Bool = false) -> String {
+        if pounds == 0 { return "=" }
+        let text = load(pounds, unit: unit, whole: whole)
+        return pounds > 0 ? "+\(text)" : text
     }
 
     /// "315 × 5 @ 8", "315 × 5" without RPE, "× 12" with no load.
-    public static func set(loadLb: Double?, reps: Int?, rpe: Double?) -> String {
-        let load = loadLb.map { "\(pounds($0)) " } ?? ""
+    public static func set(loadLb: Double?, reps: Int?, rpe: Double?, unit: WeightUnit = .current) -> String {
+        let loadText = loadLb.map { "\(Self.load($0, unit: unit)) " } ?? ""
         let repsText = reps.map { "× \($0)" } ?? ""
         let rpeText = rpe.map { " @ \(decimalText($0))" } ?? ""
-        return (load + repsText + rpeText).trimmingCharacters(in: " ")
+        return (loadText + repsText + rpeText).trimmingCharacters(in: " ")
     }
 
     private static let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

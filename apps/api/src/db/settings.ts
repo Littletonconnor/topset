@@ -40,6 +40,9 @@ export const settings = topset
       haptics: text("haptics", { enum: ["full", "minimal", "off"] }).notNull(),
       notify: jsonb("notify").$type<z.infer<typeof Notify>>().notNull(),
       liveActivity: boolean("live_activity").notNull(),
+      units: text("units", { enum: ["lb", "kg"] })
+        .notNull()
+        .default("lb"),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

@@ -2,11 +2,17 @@
 // and there is no unit field to misread.
 import { z } from "zod";
 
-/** Pounds, to the quarter pound so 1.25 lb plates fit. */
-export const Lb = z.number().min(0).max(2000).multipleOf(0.25);
+/**
+ * Pounds, the one unit Topset stores. Full precision, so a load a lifter typed
+ * in kilograms (100 kg is 220.462262185 lb) reads back exactly.
+ */
+export const Lb = z.number().min(0).max(2000);
 
 /** A signed change in pounds, such as an e1RM delta. */
-export const LbDelta = z.number().multipleOf(0.25);
+export const LbDelta = z.number();
+
+/** The unit a lifter reads and types loads in. Storage stays pounds. */
+export const WeightUnit = z.enum(["lb", "kg"]);
 
 /** The values true RPE can take: whole numbers from 6 to 10. */
 export const RPE_VALUES = [6, 7, 8, 9, 10] as const;
@@ -60,6 +66,7 @@ export const NoteBody = z.string().min(1).max(1000);
 export const IdempotencyKey = z.string().min(1).max(64);
 
 export type Lb = z.infer<typeof Lb>;
+export type WeightUnit = z.infer<typeof WeightUnit>;
 export type Rpe = z.infer<typeof Rpe>;
 export type LocalDate = z.infer<typeof LocalDate>;
 export type Instant = z.infer<typeof Instant>;

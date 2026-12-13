@@ -26,20 +26,23 @@ struct ClimbChart: View {
                         Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink3).padding(.top, 4)
                     }
             }
-            RuleMark(y: .value("Milestone", milestone.loadLb))
+            RuleMark(y: .value("Milestone", Self.shown(milestone.loadLb)))
                 .foregroundStyle(Palette.accentText.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [2, 4]))
                 .annotation(position: .top, alignment: .leading) {
                     Text(verbatim: milestone.title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2)
                 }
             ForEach(steps) { step in
-                LineMark(x: .value("Date", step.date), y: .value("Best", step.bestLb), series: .value("Line", "best"))
-                    .interpolationMethod(.stepEnd)
-                    .foregroundStyle(Palette.accentText)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                LineMark(
+                    x: .value("Date", step.date), y: .value("Best", Self.shown(step.bestLb)),
+                    series: .value("Line", "best")
+                )
+                .interpolationMethod(.stepEnd)
+                .foregroundStyle(Palette.accentText)
+                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             }
             ForEach(steps) { step in
-                PointMark(x: .value("Date", step.date), y: .value("Est. 1RM", step.e1rmLb))
+                PointMark(x: .value("Date", step.date), y: .value("Est. 1RM", Self.shown(step.e1rmLb)))
                     .symbol { dot(step) }
             }
             if let picked {
@@ -73,8 +76,11 @@ struct ClimbChart: View {
     /// Room for every session, the best so far (which may come from before
     /// the window) and the milestone.
     static func domain(_ figures: ExerciseHistory.Figures, milestone: Milestone) -> ClosedRange<Double> {
-        (figures.lowLb - 8)...(max(milestone.loadLb, figures.highLb) + 6)
+        shown(figures.lowLb - 8)...shown(max(milestone.loadLb, figures.highLb) + 6)
     }
+
+    /// The chart plots the lifter's unit, so its axis reads in it.
+    static func shown(_ pounds: Double) -> Double { WeightUnit.current.fromPounds(pounds) }
 
     /// The session closest to a date, by binary search over the sorted steps.
     static func nearest(_ date: Date, in steps: [ExerciseHistory.Step]) -> ExerciseHistory.Step? {
@@ -111,7 +117,7 @@ struct ClimbChart: View {
         let date = step.date.formatted(.dateTime.day().month(.abbreviated))
         let detail = [date, set].compactMap { $0 }.joined(separator: " · ")
         return VStack(spacing: 0) {
-            Text(verbatim: "\(poundsText(step.e1rmLb.rounded())) lb\(step.isPR ? " · PR" : "")")
+            Text(verbatim: "\(loadLabel(step.e1rmLb, whole: true))\(step.isPR ? " · PR" : "")")
                 .font(.topsetFootnote.weight(.bold)).monospacedDigit()
             Text(verbatim: detail).font(.caption2).monospacedDigit()
         }
@@ -123,7 +129,7 @@ struct ClimbChart: View {
     private var summary: String {
         guard let first = steps.first, let last = steps.last else { return "" }
         let prs = steps.filter(\.isPR).count
-        return "Best estimate climbed from \(poundsText(first.bestLb)) to \(poundsText(last.bestLb)) lb, "
-            + "\(prs) new best\(prs == 1 ? "" : "s"). Next milestone \(poundsText(milestone.loadLb)) lb."
+        return "Best estimate climbed from \(loadText(first.bestLb)) to \(loadLabel(last.bestLb)), "
+            + "\(prs) new best\(prs == 1 ? "" : "s"). Next milestone \(loadLabel(milestone.loadLb))."
     }
 }

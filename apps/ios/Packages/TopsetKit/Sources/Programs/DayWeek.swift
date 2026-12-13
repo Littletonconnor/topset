@@ -94,7 +94,7 @@ struct DayWeek: Equatable {
             notes.append("\(abs(pct))% \(pct < 0 ? "lighter" : "heavier")")
         case .setLoad(_, let loadLb):
             row.shown.target = .load(lb: loadLb)
-            notes.append("\(poundsText(loadLb)) lb")
+            notes.append("\(loadLabel(loadLb))")
         case .skipDay, .moveDay:
             break
         }

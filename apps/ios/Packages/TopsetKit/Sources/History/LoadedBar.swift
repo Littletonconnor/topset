@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import Training
 
 /// A barbell seen from the side, loaded to a weight: 45s in blue, smaller
 /// plates in ink, mirrored on both sleeves. The lifter's estimated max as a
@@ -33,7 +34,7 @@ struct LoadedBar: View {
             ForEach(Array(plates.enumerated()), id: \.offset) { _, plate in
                 let size = Self.size(plate)
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(plate == 45 ? Palette.accent : Palette.ink)
+                    .fill(Self.rank(plate) == 0 ? Palette.accent : Palette.ink)
                     .frame(width: size.width, height: size.height)
             }
             if mirrored { collar }
@@ -45,15 +46,24 @@ struct LoadedBar: View {
     }
 
     /// Thickness and height in points, so plate sizes read at a glance.
-    static func size(_ plate: Double) -> CGSize {
-        switch plate {
-        case 45: CGSize(width: 17, height: 86)
-        case 35: CGSize(width: 15, height: 74)
-        case 25: CGSize(width: 13, height: 60)
-        case 10: CGSize(width: 10, height: 44)
-        case 5: CGSize(width: 8, height: 34)
+    static func size(_ plate: Double, unit: WeightUnit = .current) -> CGSize {
+        switch rank(plate, unit: unit) {
+        case 0: CGSize(width: 17, height: 86)
+        case 1: CGSize(width: 15, height: 74)
+        case 2: CGSize(width: 13, height: 60)
+        case 3: CGSize(width: 10, height: 44)
+        case 4: CGSize(width: 8, height: 34)
         default: CGSize(width: 6, height: 26)
         }
+    }
+
+    /// 0 for the biggest usual plate (45 lb, or 20 and 25 kg), counting down
+    /// the usual sizes; 5 for anything smaller.
+    static func rank(_ plate: Double, unit: WeightUnit = .current) -> Int {
+        let shown = (unit.fromPounds(plate) * 100).rounded() / 100
+        let sizes: [Double: Int] =
+            unit == .pounds ? [45: 0, 35: 1, 25: 2, 10: 3, 5: 4] : [25: 0, 20: 0, 15: 1, 10: 2, 5: 3, 2.5: 4]
+        return sizes[shown] ?? 5
     }
 }
 

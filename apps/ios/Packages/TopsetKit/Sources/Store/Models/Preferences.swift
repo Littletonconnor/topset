@@ -50,6 +50,17 @@ extension Preferences {
         self.init(id: SettingsID().rawValue)
     }
 
+    /// New preferences in `units`, with that unit's usual weight steps.
+    public convenience init(units: WeightUnit) {
+        self.init()
+        self.units = units
+        let steps = units.standardSteps
+        stepBarbellLb = steps.barbell
+        stepDumbbellLb = steps.dumbbell
+        stepMachineLb = steps.machine
+        stepCableLb = steps.cable
+    }
+
     public var haptics: Haptics {
         get { Haptics(rawValue: hapticsRaw) ?? .full }
         set { hapticsRaw = newValue.rawValue }
@@ -63,6 +74,12 @@ extension Preferences {
     public var progression: PlanProgression.Kind {
         get { PlanProgression.Kind(rawValue: progressionRaw) ?? .double }
         set { progressionRaw = newValue.rawValue }
+    }
+
+    /// The unit loads read and are typed in. Storage stays pounds.
+    public var units: WeightUnit {
+        get { WeightUnit(rawValue: unitsRaw) ?? .pounds }
+        set { unitsRaw = newValue.rawValue }
     }
 
     public var appearance: Appearance {

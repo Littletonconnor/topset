@@ -56,7 +56,7 @@ public enum Prefill {
         }
         let text = runs.map { run in
             let reps = run.reps.map(String.init).joined(separator: ", ")
-            return run.loadLb.map { "\(poundsText($0)) × \(reps)" } ?? reps
+            return run.loadLb.map { "\(loadText($0)) × \(reps)" } ?? reps
         }
         let hardest = work.compactMap { $0.rpe.flatMap(RPE.whole) }.max().map { " @ \(decimalText($0))" } ?? ""
         return text.joined(separator: " · ") + hardest

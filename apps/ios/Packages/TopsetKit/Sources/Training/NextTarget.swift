@@ -13,7 +13,7 @@ public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
     }
     let count = -deload.setsDelta
     let fewer = deload.setsDelta == 0 ? "" : " and \(count) \(deload.setsDelta == -1 ? "set" : "sets") fewer"
-    let shown = load.map(poundsText) ?? "lighter"
+    let shown = load.map { loadText($0) } ?? "lighter"
     var deloaded = result
     deloaded.loadLb = load
     deloaded.setsDelta = deload.setsDelta
@@ -70,7 +70,7 @@ enum NextTarget {
     private static func firstTime(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied) -> NextTargetResult
     {
         if let load = e1rmLoad(input) ?? plannedLoad(input) {
-            return input.result(load: load, .firstTime, "First time. Start at \(poundsText(load)).", applied)
+            return input.result(load: load, .firstTime, "First time. Start at \(loadText(load)).", applied)
         }
         let effort = decimalText(input.prescription.rpe?.max ?? 8)
         let count = decimalText(input.prescription.reps?.max ?? 8)
@@ -80,7 +80,7 @@ enum NextTarget {
 
     private static func fixed(_ input: NextTargetInput, lifted: Double) -> NextTargetResult {
         let load = plannedLoad(input) ?? lifted
-        return input.result(load: load, .hold, "Fixed weight: \(poundsText(load)) again.", .fixed)
+        return input.result(load: load, .hold, "Fixed weight: \(loadText(load)) again.", .fixed)
     }
 
     private static func autoregulated(
@@ -92,11 +92,11 @@ enum NextTarget {
         let decision: NextTargetResult.Decision = load > lifted ? .addLoad : load < lifted ? .drop : .hold
         let how =
             if case .percentOfE1RM(let pct) = input.prescription.target {
-                "\(decimalText(pct))% is \(poundsText(load))"
+                "\(decimalText(pct))% is \(loadText(load))"
             } else {
-                "\(poundsText(load)) should land your RPE"
+                "\(loadText(load)) should land your RPE"
             }
-        return input.result(load: load, decision, "e1RM \(poundsText(input.e1rmLb ?? 0)). \(how).", applied)
+        return input.result(load: load, decision, "e1RM \(loadText(input.e1rmLb ?? 0)). \(how).", applied)
     }
 
     private static func byRule(_ rule: ProgressionRule, _ input: NextTargetInput, lifted: Double) -> NextTargetResult {
@@ -114,7 +114,7 @@ enum NextTarget {
             }
             let load = plannedLoad(input) ?? lifted
             let who = input.aiName ?? "your AI"
-            return input.result(load: load, .hold, "\(poundsText(load)) until \(who) sends this week's update.", .ai)
+            return input.result(load: load, .hold, "\(loadText(load)) until \(who) sends this week's update.", .ai)
         }
     }
 
@@ -133,7 +133,7 @@ enum NextTarget {
             }
             ?? plannedLoad(input)
         guard let load else { return firstTime(input, applied) }
-        return input.result(load: load, .hold, "Deload done. Back to \(poundsText(load)).", applied)
+        return input.result(load: load, .hold, "Deload done. Back to \(loadText(load)).", applied)
     }
 }
 

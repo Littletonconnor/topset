@@ -11,7 +11,7 @@ nonisolated enum WidgetSamples {
     static let session = WidgetSnapshot.Session(
         name: "Deadlift", localDate: "", detail: "5 exercises · 14 sets", week: "Week 3 of 8",
         exercises: [
-            .init(id: "deadlift", name: "Deadlift", target: "3 × 3–5", load: "315 lb"),
+            .init(id: "deadlift", name: "Deadlift", target: "3 × 3–5", load: "315"),
             .init(id: "barbell-row", name: "Barbell Row", target: "3 × 8 @ 7–8", load: nil),
             .init(id: "pull-up", name: "Pull-Up", target: "3 × 6–10 @ 8", load: nil),
             .init(id: "romanian-deadlift", name: "Romanian Deadlift", target: "2 × 8 @ 7", load: nil),

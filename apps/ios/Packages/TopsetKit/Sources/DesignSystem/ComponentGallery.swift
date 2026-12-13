@@ -43,7 +43,7 @@ public enum ComponentGallery {
         HStack(spacing: Space.s3) {
             StatTile("Time", value: "58", unit: "min", delta: "+4 min vs last")
             StatTile("Sets", value: "18", delta: "−2 vs last")
-            StatTile("Best", value: "225", unit: "lb", detail: "Thu 10 Dec")
+            StatTile("Best", value: "225", unit: nil, detail: "Thu 10 Dec")
         }
     }
 

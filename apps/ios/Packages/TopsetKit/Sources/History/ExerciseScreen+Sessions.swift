@@ -14,7 +14,7 @@ extension ExerciseScreen {
                 ForEach(maxes) { best in
                     StatTile(
                         LocalizedStringKey(best.reps == 1 ? "1 rep" : "\(best.reps) reps"),
-                        value: poundsText(best.loadLb), unit: "lb",
+                        value: loadText(best.loadLb), unit: WeightUnit.current.symbol,
                         detail: best.date.formatted(.dateTime.day().month(.abbreviated)))
                 }
             }
@@ -36,7 +36,7 @@ extension ExerciseScreen {
                                 .foregroundStyle(dayIDs.contains(session.id) ? Palette.accentText : Palette.ink2)
                             Spacer(minLength: Space.s2)
                             if let e1rm = session.e1rmLb {
-                                Text(verbatim: "Est. \(poundsText(e1rm))")
+                                Text(verbatim: "Est. \(loadText(e1rm))")
                                     .font(.system(.footnote, design: .rounded, weight: .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.ink2)
                             }

@@ -71,10 +71,10 @@ enum DoubleProgression {
     private static func onTop(_ judged: Judged) -> NextTargetResult {
         let load = judged.load
         guard let up = nextLoadUp(load, judged.input) else {
-            return judged.result(load, .hold, "Hit \(judged.hit). \(poundsText(load)) is the heaviest here, so hold.")
+            return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
         }
         let change =
-            judged.input.isAssisted ? "Assist down to \(poundsText(up))." : "Adding \(poundsText(up - load)) lb."
+            judged.input.isAssisted ? "Assist down to \(loadText(up))." : "Adding \(loadLabel(up - load))."
         return judged.result(up, .addLoad, "Hit \(judged.hit). \(change)")
     }
 
@@ -86,14 +86,14 @@ enum DoubleProgression {
     private static func onHeavy(_ judged: Judged) -> NextTargetResult {
         let top = judged.input.prescription.rpe?.max ?? 10
         let felt = judged.sets.map { $0.rpe ?? 0 }.max() ?? 0
-        let load = poundsText(judged.load)
+        let load = loadText(judged.load)
         let because = "Hit \(judged.hit) at RPE \(decimalText(felt)). Same \(load) until it's RPE \(decimalText(top))."
         return judged.result(judged.load, .hold, because)
     }
 
     private static func onShort(_ judged: Judged) -> NextTargetResult {
         let planned = judged.input.prescription.sets
-        let because = "Did \(judged.sets.count) of \(planned) sets. Same \(poundsText(judged.load)) next time."
+        let because = "Did \(judged.sets.count) of \(planned) sets. Same \(loadText(judged.load)) next time."
         return judged.result(judged.load, .hold, because)
     }
 
@@ -101,7 +101,7 @@ enum DoubleProgression {
         var (limit, action) = (2, ProgressionRule.MissAction.hold)
         if case .double(let ruleLimit, let ruleAction) = judged.input.rule { (limit, action) = (ruleLimit, ruleAction) }
         let minimum = decimalText(judged.input.prescription.reps?.min ?? 0)
-        let load = poundsText(judged.load)
+        let load = loadText(judged.load)
         let streak = missStreak(judged)
         if action != .hold, streak >= limit { return dropAfterMisses(judged, action: action, streak: streak) }
         let because =
@@ -122,9 +122,9 @@ enum DoubleProgression {
         let target = input.isAssisted ? judged.load * (1 + pct) : judged.load * (1 - pct)
         let mode: Loads.SnapMode = input.isAssisted ? .up : .down
         let dropped = Loads.snap(target, loadingType: input.loadingType, gym: input.gym, mode: mode)
-        let what = input.isAssisted ? "Assist up to \(poundsText(dropped))." : "Dropping to \(poundsText(dropped))."
+        let what = input.isAssisted ? "Assist up to \(loadText(dropped))." : "Dropping to \(loadText(dropped))."
         let minimum = decimalText(input.prescription.reps?.min ?? 0)
-        let because = "Under \(minimum) \(times(streak)) at \(poundsText(judged.load)). \(what)"
+        let because = "Under \(minimum) \(times(streak)) at \(loadText(judged.load)). \(what)"
         return judged.result(dropped, .drop, because)
     }
 

@@ -104,6 +104,15 @@ public struct GymInput: Codable, Hashable, Sendable {
         self.machineStepLb = machineStepLb
     }
 
+    /// The grid this gym's equipment sits on, in pounds: a quarter pound for
+    /// pound equipment, a quarter kilogram for kilogram equipment, so plate
+    /// math stays in whole steps either way.
+    public var quarterLb: Double {
+        let values = [barLb, machineStepLb, dumbbells.stepLb] + platesLb
+        let onPounds = values.allSatisfy { abs($0 * 4 - roundHalfUp($0 * 4)) < 1e-6 }
+        return onPounds ? 0.25 : WeightUnit.kilograms.quarterInPounds
+    }
+
     /// A commercial gym: 45 lb bar; plates 45, 35, 25, 10, 5, 2.5; dumbbells 5–100 by 5.
     public static let standard = GymInput(
         barLb: 45,

@@ -44,7 +44,9 @@ extension SettingsScreen {
     /// "Pounds · Downtown Gym".
     static func unitsSummary(_ athlete: Athlete) -> String {
         let gym = athlete.defaultGym?.name.trimmingCharacters(in: .whitespaces) ?? ""
-        return ([String(localized: "Pounds")] + (gym.isEmpty ? [] : [gym])).joined(separator: " · ")
+        let unit =
+            athlete.preferences?.units == .kilograms ? String(localized: "Kilograms") : String(localized: "Pounds")
+        return ([unit] + (gym.isEmpty ? [] : [gym])).joined(separator: " · ")
     }
 
     /// "Double progression · RPE on working sets".

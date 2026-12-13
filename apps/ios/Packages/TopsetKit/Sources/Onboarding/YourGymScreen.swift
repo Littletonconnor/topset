@@ -24,7 +24,7 @@ struct YourGymScreen: View {
             title: "Your gym",
             subtitle: "So exercises, plate math and suggested weights match what you can load.",
             primary: "Continue",
-            footnote: "Everything in Topset is in pounds. Suggested weights round to what you can load.",
+            footnote: "Suggested weights round to what you can load.",
             onSkip: onDone,
             onPrimary: save
         ) {
@@ -44,17 +44,19 @@ struct YourGymScreen: View {
             }
             Section {
                 Picker("Bar", selection: $form.barLb) {
-                    ForEach(YourGymForm.bars, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+                    ForEach(YourGymForm.bars, id: \.self) { Text(verbatim: loadLabel($0)).tag($0) }
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Plates").foregroundStyle(Palette.ink)
                     ToggleStrip(
                         items: YourGymForm.plates, selected: form.plates,
-                        letter: { poundsText($0) }, name: { String(localized: "\(poundsText($0)) pound plates") }
+                        letter: { loadText($0) }, name: { String(localized: "\(loadLabel($0)) plates") }
                     ) { plates in form.plates = plates }
                 }
                 .padding(.vertical, Space.s1)
-                NumberField("Heaviest dumbbell", value: $form.dumbbellMaxLb, in: 10...250)
+                NumberField(
+                    "Heaviest dumbbell", value: $form.dumbbellMaxLb, unit: WeightUnit.current.symbol,
+                    scale: WeightUnit.current.fromPounds(1), in: 10...250)
             } header: {
                 SectionLabel("Weights")
             } footer: {

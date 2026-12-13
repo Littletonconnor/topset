@@ -94,7 +94,9 @@ struct SlotEditorSheet: View {
             .tint(Palette.ink2)
             Toggle("Set a starting weight", isOn: hasLoad).tint(Palette.accent)
             if case .load = draft.target {
-                NumberField("Weight", value: load, in: 0...1500)
+                NumberField(
+                    "Weight", value: load, unit: WeightUnit.current.symbol, scale: WeightUnit.current.fromPounds(1),
+                    in: 0...1500)
             }
         } header: {
             SectionLabel("Rest and effort")
@@ -134,7 +136,10 @@ struct SlotEditorSheet: View {
         Binding(
             get: { if case .load = draft.target { true } else { false } },
             set: { on in
-                let lb = original.target.loadLb ?? Loads.snap(45, loadingType: loadingType)
+                let lb =
+                    original.target.loadLb
+                    ?? Loads.snap(
+                        WeightUnit.current.bars[0], loadingType: loadingType, gym: WeightUnit.current.standardGym)
                 draft.target = on ? .load(lb: lb) : .rpe
             }
         )

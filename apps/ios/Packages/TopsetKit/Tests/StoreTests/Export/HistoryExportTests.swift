@@ -33,6 +33,17 @@ struct HistoryExportTests {
         #expect(again.workouts.first?.name == "Push, heavy")
     }
 
+    @Test("CSV in kilograms names the unit and reads back to the same pounds")
+    func csvInKilograms() throws {
+        let csv = HistoryExport(context: container.mainContext).csv(unit: .kilograms)
+        let lines = csv.split(separator: "\n")
+        #expect(lines[0].contains("load_kg"))
+        #expect(lines[1].contains(",82.78,8,8"))
+        let again = try HistoryFile.read(csv)
+        let load = try #require(again.workouts.first?.exercises.first?.sets.first?.loadLb)
+        #expect(abs(load - 182.5) < 0.1)
+    }
+
     @Test("JSON carries the athlete and every session in the API's shapes")
     func json() throws {
         let data = try HistoryExport(context: container.mainContext).json()

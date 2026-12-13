@@ -13,8 +13,8 @@ extension ExerciseScreen {
         let prs = steps.filter(\.isPR).count
         return StatCells(cells: [
             .init(
-                value: change == 0 ? "0" : "\(change > 0 ? "+" : "−")\(poundsText(abs(change)))",
-                label: "lb since \(since)", accent: change > 0),
+                value: change == 0 ? "0" : "\(change > 0 ? "+" : "−")\(loadText(abs(change), whole: true))",
+                label: "\(WeightUnit.current.symbol) since \(since)", accent: change > 0),
             .init(value: "\(prs)", label: prs == 1 ? "New best" : "New bests"),
             .init(value: "\(steps.count)", label: "Sessions"),
         ])
@@ -24,7 +24,7 @@ extension ExerciseScreen {
     /// two are a then-and-now, one is a starting line with what beats it.
     func climb(_ history: ExerciseHistory, steps: [ExerciseHistory.Step], milestone: Milestone) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel(verbatim: "Toward \(poundsText(milestone.loadLb))")
+            SectionLabel(verbatim: "Toward \(loadText(milestone.loadLb))")
             if steps.count >= 3 {
                 ClimbChart(figures: figures, milestone: milestone)
                 Text("Your best so far only steps up. Dots are sessions; ringed dots are new bests.")
@@ -83,14 +83,14 @@ extension ExerciseScreen {
     /// "250 lb for 18 reps, 2 more than last time.", or "Up to 250 lb, 10 more
     /// than last time." when the weight went up.
     static func workSentence(last: ExerciseHistory.Work, previous: ExerciseHistory.Work) -> String {
-        let load = poundsText(last.topLoadLb)
+        let load = loadLabel(last.topLoadLb)
         if last.topLoadLb > previous.topLoadLb {
-            return "Up to \(load) lb, \(poundsText(last.topLoadLb - previous.topLoadLb)) more than last time."
+            return "Up to \(load), \(loadText(last.topLoadLb - previous.topLoadLb)) more than last time."
         }
         let more = last.totalReps - previous.totalReps
         if last.topLoadLb == previous.topLoadLb, more != 0 {
-            return "\(load) lb for \(last.totalReps) reps, \(abs(more)) \(more > 0 ? "more" : "fewer") than last time."
+            return "\(load) for \(last.totalReps) reps, \(abs(more)) \(more > 0 ? "more" : "fewer") than last time."
         }
-        return "\(load) lb for \(last.totalReps) reps."
+        return "\(load) for \(last.totalReps) reps."
     }
 }

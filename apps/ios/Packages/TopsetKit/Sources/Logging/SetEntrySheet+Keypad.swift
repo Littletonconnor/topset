@@ -17,7 +17,7 @@ extension SetEntrySheet {
                         entry.set(shortcut.value)
                     } label: {
                         HStack(spacing: 4) {
-                            Text(verbatim: poundsText(shortcut.value)).font(.system(.subheadline, weight: .semibold))
+                            Text(verbatim: loadText(shortcut.value)).font(.system(.subheadline, weight: .semibold))
                             if let note = shortcut.note {
                                 Text(verbatim: note).font(.caption).foregroundStyle(Palette.ink2)
                             }
