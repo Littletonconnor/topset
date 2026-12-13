@@ -68,7 +68,9 @@ enum DoubleProgression {
             load: liftedLoad(sets, assisted: input.isAssisted),
             hit: repList(sets.map { $0.reps ?? 0 })
         )
-        switch outcome(sets, input) {
+        let judgedOutcome = outcome(sets, input)
+        if judgedOutcome != .top, judgedOutcome != .short, let stalled = onStall(judged) { return stalled }
+        switch judgedOutcome {
         case .top: return onTop(judged)
         case .inRange: return onInRange(judged)
         case .heavy: return onHeavy(judged)
