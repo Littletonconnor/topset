@@ -47,7 +47,7 @@ enum RestPolicy {
         if set.type == .warmup {
             return calibrating && prompt != .never && isLastWarmUp(set)
         }
-        switch prompt {
+        return switch prompt {
         case .never: false
         case .working: set.type == .working
         case .every: set.type != .warmup
