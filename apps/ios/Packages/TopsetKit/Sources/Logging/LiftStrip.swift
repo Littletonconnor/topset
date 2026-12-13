@@ -104,11 +104,11 @@ private struct LiftTile: View {
             if ids.count > 1 {
                 // A superset: its first two drawings, overlapping.
                 ZStack {
-                    ExerciseIcon(ids[0], size: 28).offset(x: -8, y: -6)
-                    ExerciseIcon(ids[1], size: 28).offset(x: 8, y: 6)
+                    ExerciseIcon(ids[0], size: 32).offset(x: -8, y: -6)
+                    ExerciseIcon(ids[1], size: 32).offset(x: 8, y: 6)
                 }
             } else if let id = ids.first {
-                ExerciseIcon(id, size: 38)
+                ExerciseIcon(id, size: 44)
             }
         }
         .opacity(isDone && !isSelected ? 0.45 : 1)

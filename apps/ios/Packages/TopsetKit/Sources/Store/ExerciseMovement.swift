@@ -36,15 +36,15 @@ public enum ExerciseMovement: String, CaseIterable, Sendable, Identifiable {
     var pattern: (movement: String, icon: String, drawing: String) {
         switch self {
         case .squat: ("squat", "squat", "back-squat")
-        case .hinge: ("hinge", "hinge", "deadlift")
+        case .hinge: ("hinge", "hinge", "deadlift-barbell")
         case .lunge: ("lunge", "lunge", "lunge")
-        case .flatPress: ("horizontal_push", "horizontal-press", "bench-press")
-        case .inclinePress: ("incline_push", "incline-press", "incline-press")
-        case .overheadPress: ("vertical_push", "vertical-press", "overhead-press")
+        case .flatPress: ("horizontal_push", "horizontal-press", "bench-press-barbell")
+        case .inclinePress: ("incline_push", "incline-press", "incline-press-barbell")
+        case .overheadPress: ("vertical_push", "vertical-press", "overhead-press-barbell")
         case .row: ("horizontal_pull", "horizontal-pull", "barbell-row")
         case .pulldown: ("vertical_pull", "vertical-pull", "lat-pulldown")
         case .fly: ("chest_fly", "fly", "cable-fly")
-        case .raise: ("lateral_raise", "raise", "lateral-raise")
+        case .raise: ("lateral_raise", "raise", "lateral-raise-dumbbell")
         case .curl: ("elbow_flexion", "curl", "dumbbell-curl")
         case .tricepsExtension: ("elbow_extension", "triceps-extension", "triceps-pushdown")
         case .legExtension: ("knee_extension", "leg-extension", "leg-extension")
@@ -52,7 +52,7 @@ public enum ExerciseMovement: String, CaseIterable, Sendable, Identifiable {
         case .hipThrust: ("hip_extension", "hip-thrust", "hip-thrust")
         case .calfRaise: ("calf_raise", "calf-raise", "standing-calf-raise")
         case .core: ("core_flexion", "core", "crunch")
-        case .shrug: ("shrug", "shrug", "shrug")
+        case .shrug: ("shrug", "shrug", "shrug-barbell")
         }
     }
 
@@ -64,7 +64,7 @@ public enum ExerciseMovement: String, CaseIterable, Sendable, Identifiable {
 
     /// Catalog icon families no movement here uses, with the drawing that stands for them.
     private static let otherFamilies = [
-        "dip": "dip", "carry": "farmer-carry", "abduction": "hip-abduction", "cardio": "treadmill",
+        "dip": "dip", "carry": "farmers-carry", "abduction": "hip-abduction-machine", "cardio": "run",
     ]
 
     public var mechanic: Mechanic {

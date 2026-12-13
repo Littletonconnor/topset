@@ -2,24 +2,49 @@
   "images": [
     {
       "idiom": "universal",
-      "scale": "1x"
+      "filename": "cable-crunch-light.svg"
     },
     {
-      "filename": "exercise-cable-crunch@2x.png",
       "idiom": "universal",
-      "scale": "2x"
+      "filename": "cable-crunch-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     },
     {
-      "filename": "exercise-cable-crunch@3x.png",
       "idiom": "universal",
-      "scale": "3x"
+      "filename": "cable-crunch-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "cable-crunch-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
   "properties": {
-    "template-rendering-intent": "template"
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
   }
 }
