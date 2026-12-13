@@ -1,8 +1,7 @@
 import Foundation
-import Store
 import Testing
 
-@testable import Programs
+@testable import Store
 
 @Suite("Ask your AI choice")
 struct AskAIChoiceTests {

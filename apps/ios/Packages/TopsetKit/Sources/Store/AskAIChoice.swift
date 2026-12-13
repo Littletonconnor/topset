@@ -1,28 +1,27 @@
 import Foundation
-import Store
 
 /// Which connected AI Ask your AI asks: one entry per app, most recently used
 /// first, and the one picked. The pick is the lifter's last choice while it is
 /// still connected, else the app that used Topset most recently.
-struct AskAIChoice: Equatable {
-    struct Entry: Equatable, Identifiable {
-        let client: AIClient
-        let lastUsedAt: Date?
-        let connectedAt: Date
+public struct AskAIChoice: Equatable {
+    public struct Entry: Equatable, Identifiable {
+        public let client: AIClient
+        public let lastUsedAt: Date?
+        public let connectedAt: Date
         /// "Last used today", worked out once with the choice.
-        var detail = ""
+        public var detail = ""
 
-        var id: AIClient { client }
+        public var id: AIClient { client }
     }
 
-    let entries: [Entry]
-    let selected: AIClient?
+    public let entries: [Entry]
+    public let selected: AIClient?
     /// "ChatGPT", "Claude or ChatGPT", or nil before any is connected.
-    let names: String?
+    public let names: String?
     /// "ChatGPT", "Claude and ChatGPT", or nil before any is connected.
-    let allNames: String?
+    public let allNames: String?
 
-    init(connections: [AIConnection], remembered: String?, now: Date = .now) {
+    public init(connections: [AIConnection], remembered: String?, now: Date = .now) {
         let sorted = connections.filter(\.isActive).sorted { lhs, rhs in
             switch (lhs.lastUsedAt, rhs.lastUsedAt) {
             case (let left?, let right?): left > right
@@ -48,13 +47,13 @@ struct AskAIChoice: Equatable {
 
     /// Programs' Ask your AI row: "ChatGPT builds it", "Claude or ChatGPT
     /// builds it", or "Connect an AI first".
-    var buildsDetail: String {
+    public var buildsDetail: String {
         guard let names else { return String(localized: "Connect an AI first") }
         return String(localized: "\(names) builds it")
     }
 
     /// "Last used today", "Last used 3 Dec", or "Connected 10 Dec".
-    static func detail(_ entry: Entry, now: Date = .now, calendar: Calendar = .current) -> String {
+    public static func detail(_ entry: Entry, now: Date = .now, calendar: Calendar = .current) -> String {
         guard let used = entry.lastUsedAt else {
             return String(localized: "Connected \(day(entry.connectedAt, now: now, calendar: calendar))")
         }
