@@ -93,16 +93,16 @@ A sheet uses the voice of the rest of the app: plain words, second person, numbe
 
 From the audit in the Research section, these topics cover the explanations that repeat or that need more than a footer:
 
-| Topic | Replaces footers in |
-|---|---|
-| Sets per muscle | `WeekPlanScreen`, `NewExerciseForm` |
-| RPE | `ProgressionScreen`, `TrainingScreen`, `SlotEditorSheet` |
-| How weights go up (double progression) | `SlotEditorSheet`, `ProgressionScreen`, `TrainingScreen` |
-| Deload | `BasicsForm` |
-| Estimated one-rep max | `ImportPreviewSections` |
-| Plates and rounding | `YourGymScreen`, `GymScreen`, `UnitsScreen` |
-| What your AI can do | `ConnectionScreen`, `AboutScreen` |
-| Versions and undo | `EditProgramForm`, `SlotOptionsSheet`, `DaySlotSheet`, `ProgramsScreen` |
+| Topic                                  | Replaces footers in                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| Sets per muscle                        | `WeekPlanScreen`, `NewExerciseForm`                                     |
+| RPE                                    | `ProgressionScreen`, `TrainingScreen`, `SlotEditorSheet`                |
+| How weights go up (double progression) | `SlotEditorSheet`, `ProgressionScreen`, `TrainingScreen`                |
+| Deload                                 | `BasicsForm`                                                            |
+| Estimated one-rep max                  | `ImportPreviewSections`                                                 |
+| Plates and rounding                    | `YourGymScreen`, `GymScreen`, `UnitsScreen`                             |
+| What your AI can do                    | `ConnectionScreen`, `AboutScreen`                                       |
+| Versions and undo                      | `EditProgramForm`, `SlotOptionsSheet`, `DaySlotSheet`, `ProgramsScreen` |
 
 The sets-per-muscle card is the first application. It keeps the 10 to 20 band, shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, adds the info button to its header, and drops its footer.
 
@@ -114,11 +114,11 @@ The sets-per-muscle card is the first application. It keeps the 10 to 20 band, s
 2. [Apple, Human Interface Guidelines: Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls). Official documentation. "Use a disclosure control to hide details until they're relevant."
 3. [Apple, Human Interface Guidelines: Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets). Official documentation, updated March 2026 for iOS 26. Medium detent "to allow progressive disclosure of the sheet's content", grabber, swipe to dismiss, one sheet at a time.
 4. [Apple, Human Interface Guidelines: Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons). Official documentation. 44 × 44 pt hit region; help buttons one per window, opening help for the current context, with no text introducing them.
-5. [Carroll and Rosson 1987, Paradox of the active user](https://www.nngroup.com/articles/paradox-of-the-active-user/), in *Interfacing Thought*, MIT Press. Peer-reviewed book chapter, read through the summary by the publisher of source 1 (secondary). People start tasks without reading instructions and learn by doing.
-6. [Schoenfeld, Ogborn and Krieger 2017, Dose-response relationship between weekly resistance training volume and increases in muscle mass](https://doi.org/10.1080/02640414.2016.1210197), *Journal of Sports Sciences*. Peer-reviewed meta-analysis of 15 studies.
-7. [Schoenfeld et al. 2019, Resistance training volume enhances muscle hypertrophy but not strength in trained men](https://pmc.ncbi.nlm.nih.gov/articles/PMC6303131), *Medicine and Science in Sports and Exercise*. Peer-reviewed randomised trial, 34 trained men, 8 weeks.
-8. [Brigatto et al. 2019, Dose-response relationship of weekly resistance-training volume and frequency on muscular adaptations in trained men](https://pubmed.ncbi.nlm.nih.gov/30160627/), *International Journal of Sports Physiology and Performance*. Peer-reviewed randomised trial, 49 trained men, 6 weeks.
-9. [Baz-Valle et al. 2022, A systematic review of the effects of different resistance training volumes on muscle hypertrophy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877), *Journal of Human Kinetics*. Peer-reviewed systematic review of 7 studies in trained men.
+5. [Carroll and Rosson 1987, Paradox of the active user](https://www.nngroup.com/articles/paradox-of-the-active-user/), in _Interfacing Thought_, MIT Press. Peer-reviewed book chapter, read through the summary by the publisher of source 1 (secondary). People start tasks without reading instructions and learn by doing.
+6. [Schoenfeld, Ogborn and Krieger 2017, Dose-response relationship between weekly resistance training volume and increases in muscle mass](https://doi.org/10.1080/02640414.2016.1210197), _Journal of Sports Sciences_. Peer-reviewed meta-analysis of 15 studies.
+7. [Schoenfeld et al. 2019, Resistance training volume enhances muscle hypertrophy but not strength in trained men](https://pmc.ncbi.nlm.nih.gov/articles/PMC6303131), _Medicine and Science in Sports and Exercise_. Peer-reviewed randomised trial, 34 trained men, 8 weeks.
+8. [Brigatto et al. 2019, Dose-response relationship of weekly resistance-training volume and frequency on muscular adaptations in trained men](https://pubmed.ncbi.nlm.nih.gov/30160627/), _International Journal of Sports Physiology and Performance_. Peer-reviewed randomised trial, 49 trained men, 6 weeks.
+9. [Baz-Valle et al. 2022, A systematic review of the effects of different resistance training volumes on muscle hypertrophy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877), _Journal of Human Kinetics_. Peer-reviewed systematic review of 7 studies in trained men.
 10. [Pelland et al. 2024, The resistance training dose-response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gain](https://sportrxiv.org/index.php/server/preprint/view/460). Preprint (SportRxiv, version 2), 67 studies, 2,058 participants. Not yet peer-reviewed.
 
 Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summaries. Source 5's original chapter could not be read; the claim rests on the linked summary and on source 1.
