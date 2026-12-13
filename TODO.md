@@ -47,8 +47,11 @@ Claude reads the same rules over MCP.**
       the lift's calibration state to `nextTarget`.
 - [ ] 🤖 Stalls, early-deload offer, layoff discount, off-day trim from a
       heavy last warm-up.
-- [ ] 🤖 Block rules: RPE ramp, weekly set changes per muscle, 10 per
-      session and 20 per week caps, deload after 5 weeks.
+- [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
+      a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
+      strength), RPE 10 on a barbell compound, no deload past 5 weeks.
+- [ ] 🤖 Block rules over a running program: RPE ramp across the block,
+      adding a set a week per muscle (cap 20), early-deload offer.
 - [ ] 🤖 MCP: `topset://methodology` resource; calibration and reason in
       `get_exercise_progress`; stalls, set ramp and deload due in
       `get_training_summary`; new `validate_program` checks; instructions.
