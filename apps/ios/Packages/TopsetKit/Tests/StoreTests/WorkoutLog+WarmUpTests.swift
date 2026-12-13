@@ -45,4 +45,18 @@ struct WorkoutLogWarmUpTests {
         #expect(warmups.count == 1)
         #expect(warmups.first?.isLogged == true)
     }
+
+    @Test("turning warm-ups on again carries on after the ones logged")
+    func again() throws {
+        let entry = try press()
+        log.setWarmUps(entry, on: true)
+        let first = try #require(entry.orderedSets.first)
+        log.log(first, via: .row, restSeconds: 0)
+        log.setWarmUps(entry, on: false)
+        log.setWarmUps(entry, on: true)
+        let loads = entry.orderedSets.filter { $0.type == .warmup }.compactMap(\.loadLb)
+        #expect(loads.count == 4)
+        #expect(loads == loads.sorted())
+        #expect(Set(loads).count == 4)
+    }
 }
