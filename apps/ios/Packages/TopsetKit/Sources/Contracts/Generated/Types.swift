@@ -18737,6 +18737,8 @@ extension Components {
             package var saveReports: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/AiConnection/shares_health`.
             package var sharesHealth: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AiConnection/posts_to_home`.
+            package var postsToHome: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/AiConnection/last_used_at`.
             package var lastUsedAt: Foundation.Date?
             /// - Remark: Generated from `#/components/schemas/AiConnection/revoked_at`.
@@ -18759,6 +18761,7 @@ extension Components {
             ///   - autoAccept:
             ///   - saveReports:
             ///   - sharesHealth:
+            ///   - postsToHome:
             ///   - lastUsedAt:
             ///   - revokedAt:
             package init(
@@ -18777,6 +18780,7 @@ extension Components {
                 autoAccept: Components.Schemas.AiConnection.AutoAcceptPayload,
                 saveReports: Swift.Bool,
                 sharesHealth: Swift.Bool,
+                postsToHome: Swift.Bool,
                 lastUsedAt: Foundation.Date? = nil,
                 revokedAt: Foundation.Date? = nil
             ) {
@@ -18795,6 +18799,7 @@ extension Components {
                 self.autoAccept = autoAccept
                 self.saveReports = saveReports
                 self.sharesHealth = sharesHealth
+                self.postsToHome = postsToHome
                 self.lastUsedAt = lastUsedAt
                 self.revokedAt = revokedAt
             }
@@ -18814,6 +18819,7 @@ extension Components {
                 case autoAccept = "auto_accept"
                 case saveReports = "save_reports"
                 case sharesHealth = "shares_health"
+                case postsToHome = "posts_to_home"
                 case lastUsedAt = "last_used_at"
                 case revokedAt = "revoked_at"
             }
@@ -18879,6 +18885,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .sharesHealth
                 )
+                self.postsToHome = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .postsToHome
+                )
                 self.lastUsedAt = try container.decodeIfPresent(
                     Foundation.Date.self,
                     forKey: .lastUsedAt
@@ -18903,6 +18913,7 @@ extension Components {
                     "auto_accept",
                     "save_reports",
                     "shares_health",
+                    "posts_to_home",
                     "last_used_at",
                     "revoked_at"
                 ])
@@ -18921,25 +18932,31 @@ extension Components {
             package var saveReports: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ConnectionPreferences/shares_health`.
             package var sharesHealth: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ConnectionPreferences/posts_to_home`.
+            package var postsToHome: Swift.Bool?
             /// Creates a new `ConnectionPreferences`.
             ///
             /// - Parameters:
             ///   - autoAccept:
             ///   - saveReports:
             ///   - sharesHealth:
+            ///   - postsToHome:
             package init(
                 autoAccept: Components.Schemas.ConnectionPreferences.AutoAcceptPayload,
                 saveReports: Swift.Bool,
-                sharesHealth: Swift.Bool
+                sharesHealth: Swift.Bool,
+                postsToHome: Swift.Bool? = nil
             ) {
                 self.autoAccept = autoAccept
                 self.saveReports = saveReports
                 self.sharesHealth = sharesHealth
+                self.postsToHome = postsToHome
             }
             package enum CodingKeys: String, CodingKey {
                 case autoAccept = "auto_accept"
                 case saveReports = "save_reports"
                 case sharesHealth = "shares_health"
+                case postsToHome = "posts_to_home"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -18955,10 +18972,15 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .sharesHealth
                 )
+                self.postsToHome = try container.decodeIfPresent(
+                    Swift.Bool.self,
+                    forKey: .postsToHome
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "auto_accept",
                     "save_reports",
-                    "shares_health"
+                    "shares_health",
+                    "posts_to_home"
                 ])
             }
         }

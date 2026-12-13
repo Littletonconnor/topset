@@ -24,6 +24,8 @@ export const aiConnections = topset
       saveReports: boolean("save_reports").notNull().default(true),
       /** "Share health data": off hides readiness, sleep and HRV even when health:read was granted. */
       sharesHealth: boolean("shares_health").notNull().default(true),
+      /** "Post findings to Home": whether this AI holds home:write. Chosen on the consent page, changed in the app. */
+      postsToHome: boolean("posts_to_home").notNull().default(true),
       lastUsedAt: instant("last_used_at"),
       /** The read limit's token bucket: reads left when it was last topped up, and when. null: never read, so full. */
       readTokens: doublePrecision("read_tokens").notNull().default(0),

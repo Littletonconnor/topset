@@ -3,8 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One AI connection: since when, what it may do on its own, whether it sees
-/// health data, its change log, and Disconnect. What it already did stays
+/// One AI connection: since when, what it may do on its own, whether it posts
+/// to Home and sees health data, its change log, and Disconnect. What it already did stays
 /// attributed to it.
 struct ConnectionScreen: View {
     @Bindable var connection: AIConnection
@@ -23,6 +23,13 @@ struct ConnectionScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Accept small tweaks automatically").foregroundStyle(Palette.ink)
                         Text("Only one-off changes to today's workout. Programs always need your OK.")
+                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                }
+                Toggle(isOn: $connection.postsToHome) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Post findings to Home").foregroundStyle(Palette.ink)
+                        Text("Short findings in one card on Home. You can pin, dismiss or silence any.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
@@ -53,6 +60,7 @@ struct ConnectionScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: connection.autoAcceptSessionTweaks) { Profile(context: context).save() }
         .onChange(of: connection.sharesHealth) { Profile(context: context).save() }
+        .onChange(of: connection.postsToHome) { Profile(context: context).save() }
     }
 
     /// Disconnect, asking first on the button itself.

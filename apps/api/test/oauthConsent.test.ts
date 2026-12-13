@@ -92,6 +92,7 @@ describe("the lifter's decision", () => {
       displayName: "Claude",
       client: "claude",
       scopes,
+      postsToHome: false,
     });
   });
 
@@ -134,5 +135,21 @@ describe("where the browser is sent back", () => {
     ];
     expect(safe.map(isSafeRedirect)).toEqual([true, true, true]);
     expect(unsafe.map(isSafeRedirect)).toEqual([false, false, false, false]);
+  });
+});
+
+describe("the Home box on the consent page", () => {
+  it("turns the Home switch on when the lifter keeps Post findings to your Home ticked", async () => {
+    const started = server.consent.start("Claude");
+    await server.decide(await server.lifterToken(), {
+      authorization_id: started.id,
+      approve: true,
+      scopes: ["training:read", "home:write"],
+    });
+    const [row] = await server.database.deps.db
+      .select()
+      .from(aiConnections)
+      .where(eq(aiConnections.oauthClientId, started.clientId));
+    expect(row?.postsToHome).toBe(true);
   });
 });

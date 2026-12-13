@@ -62,7 +62,7 @@ const BODY = `<main>
 <form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form></section>
 <section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
 <div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
-<p>You can change this or disconnect any time in Topset › Settings › AI.</p>
+<p>You can change this or disconnect any time in Topset under You › AI connections.</p>
 <button class="go" id="allow">Connect</button><button class="quiet" id="deny">Don't connect</button></section>
 <section id="setup" hidden><h1>Set up Topset first</h1><p>Open Topset on your iPhone and sign in with the same email, then connect your AI again.</p></section>
 <p class="err" id="error" role="alert"></p></main>`;

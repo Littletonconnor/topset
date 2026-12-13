@@ -1,10 +1,12 @@
 // What the lifter sees and sets about their AI connections in the app: the
 // list behind Settings › AI connections, the switches on each, and Disconnect.
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
-import type { AiConnection, ConnectionPreferences } from "@topset/schema/audit.ts";
+import type { AiConnection } from "@topset/schema/audit.ts";
+import type { ConnectionPreferences } from "@topset/schema/connectionPreferences.ts";
 import type { ConnectionID } from "@topset/schema/ids.ts";
 import { aiConnections } from "../db/connections.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { scopesOf } from "./connections.ts";
 import { instantOrNull, metaOf } from "./rows.ts";
 
 type Row = typeof aiConnections.$inferSelect;
@@ -16,10 +18,11 @@ function toConnection(row: Row): AiConnection {
     client: row.client,
     display_name: row.displayName,
     oauth_client_id: row.oauthClientId,
-    scopes: row.scopes,
+    scopes: scopesOf({ ...row, sharesHealth: true }),
     auto_accept: row.autoAccept,
     save_reports: row.saveReports,
     shares_health: row.sharesHealth,
+    posts_to_home: row.postsToHome,
     last_used_at: instantOrNull(row.lastUsedAt),
     revoked_at: instantOrNull(row.revokedAt),
   };
@@ -51,6 +54,7 @@ export async function setConnectionPreferences(
       autoAccept: preferences.auto_accept,
       saveReports: preferences.save_reports,
       sharesHealth: preferences.shares_health,
+      postsToHome: preferences.posts_to_home,
       updatedAt: now,
       updatedBy: caller.actor,
       rev: sql`${aiConnections.rev} + 1`,

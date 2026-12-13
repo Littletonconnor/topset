@@ -6535,6 +6535,9 @@
           "shares_health": {
             "type": "boolean"
           },
+          "posts_to_home": {
+            "type": "boolean"
+          },
           "last_used_at": {
             "type": [
               "string",
@@ -6566,6 +6569,7 @@
           "auto_accept",
           "save_reports",
           "shares_health",
+          "posts_to_home",
           "last_used_at",
           "revoked_at"
         ],
@@ -6585,6 +6589,9 @@
             "type": "boolean"
           },
           "shares_health": {
+            "type": "boolean"
+          },
+          "posts_to_home": {
             "type": "boolean"
           }
         },
