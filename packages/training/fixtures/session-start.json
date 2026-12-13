@@ -1,5 +1,5 @@
 {
-  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a last warm-up 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load.",
+  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a last warm-up 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. A rating of 6 or below (4 or more reps left, or a 5+ or 8+ answer) is open-ended, so it never offers.",
   "layoff": [
     {
       "name": "61 days away: 4.7% off, 190.6 rounds down to 190",
@@ -114,6 +114,57 @@
         "loading_type": "barbell"
       },
       "expected": null
+    },
+    {
+      "name": "4 or more reps left says nothing about a heavy day, however light the warm-up",
+      "lift": {
+        "planned_lb": 100,
+        "e1rm_lb": 133
+      },
+      "warmup": {
+        "load_lb": 70,
+        "reps": 5,
+        "rpe": 6
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "an 8+ answer passed in as RPE 2: no offer",
+      "lift": {
+        "planned_lb": 100,
+        "e1rm_lb": 133
+      },
+      "warmup": {
+        "load_lb": 70,
+        "reps": 5,
+        "rpe": 2
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "a light warm-up with 2 reps left: offer 5% off",
+      "lift": {
+        "planned_lb": 100,
+        "e1rm_lb": 133
+      },
+      "warmup": {
+        "load_lb": 70,
+        "reps": 5,
+        "rpe": 8
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 95,
+        "because": "Warm-up felt heavier than usual. A lighter day: 95."
+      }
     }
   ]
 }

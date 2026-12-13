@@ -9,6 +9,8 @@ public enum SessionStart {
     static let maxLayoffDrop = 0.2
     static let offDayPoints = 2.0
     static let offDayDrop = 0.05
+    /// A rating this low or lower is "4 or more reps left", not an exact count.
+    static let openEndedRpe = 6.0
 
     /// The first load after time away: nothing for 4 weeks, then 1% a week
     /// (2% from age 65), at most 20%, rounded down.
@@ -42,7 +44,8 @@ public enum SessionStart {
         warmup: InSession.Rated,
         kit: (loadingType: LoadingType, gym: GymInput)
     ) -> InSession.Load? {
-        guard let rpe = warmup.rpe, warmup.loadLb > 0,
+        // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
+        guard let rpe = warmup.rpe, rpe > openEndedRpe, warmup.loadLb > 0,
             rpe - expectedRpe(e1rmLb: e1rmLb, loadLb: warmup.loadLb, reps: warmup.reps) >= offDayPoints
         else { return nil }
         let lighter = Loads.snap(plannedLb * (1 - offDayDrop), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
