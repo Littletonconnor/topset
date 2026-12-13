@@ -101,6 +101,11 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   `typedLoad`, and label a column with `WeightUnit.current.symbol`. Lists of
   bars, plates and steps come from `WeightUnit.current`. SwiftLint fails on
   a hard-coded `lb` or `kg`.
+- A screen's, card's or row's occasional actions go behind one ⋯ button,
+  `MoreMenu` (`.toolbar` beside the close button, `.inline` on a card or row
+  title), never a button that says "More" (RFC 0019, part 6). Rows and repeated
+  cards offer the same menu on long press. SwiftLint fails on any other ⋯ or
+  "More" button.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - Motion comes from the `Motion` tokens through `.motion(_:value:)`,
   `Motion.animate` or `.motionTransition`, which apply Reduce Motion

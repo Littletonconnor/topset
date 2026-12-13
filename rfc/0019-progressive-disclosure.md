@@ -37,6 +37,7 @@ What changes: a sheet has room for a short answer, what counts, the reason, and 
 3. An info sheet is read in under 30 seconds. Checked by a test that fails on a sheet body over 120 words, sources excluded.
 4. No state is shown by colour alone, and no info button hides something the lifter needs to act. Checked by the accessibility audit in `pnpm ios:sweep`, and by review against the rules below.
 5. Every screen with a footer removed still makes sense to a lifter who never opens a sheet. Checked by the screen's no-AI, no-sheet state on the design canvas before it is built.
+6. Every More button in the app is the same ⋯ glyph, never a word. Checked by SwiftLint's `more_menu` rule, which fails on any More button not drawn by `MoreMenu`.
 
 ## Proposal
 
@@ -106,6 +107,18 @@ From the audit in the Research section, these topics cover the explanations that
 
 The sets-per-muscle card is the first application. It keeps the 10 to 20 band, shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, adds the info button to its header, and drops its footer.
 
+### 6. The More menu
+
+Actions a lifter needs only now and then, such as adding a note, editing Home, swapping a lift or deleting a workout, sit behind one More button rather than on the screen. iOS draws a More button as the SF Symbol `ellipsis` (⋯) with no text, and people read it as "more for this screen" [[11]](#sources) [[12]](#sources) [[13]](#sources). A button that says "More" in words is the same control in a form iOS never uses, and a lifter reads it as something else.
+
+- **One glyph, never the word.** Always `ellipsis`, never `ellipsis.circle` and never a text label. Toolbars draw their own glass container, so a symbol with a circular border is redundant there [[12]](#sources).
+- **Two placements.** In a navigation bar or sheet header it is a toolbar item at the trailing edge, left of the close button, icon only on the system's glass. On a card or row title it sits at the trailing end as a 32 pt circle on the control fill, in the secondary text colour, with a 44 × 44 pt tap area [[4]](#sources).
+- **One per screen, card or row**, holding everything that is not the main action. Destructive actions go last, in their own section, in red.
+- **A long press offers the same actions** on rows and on cards a list repeats, so the ⋯ button is not the only way in there. The main action is never only in the menu [[11]](#sources).
+- **Its VoiceOver label is "More"**, or "More for" and the item when a screen holds several, such as "More for Bench Press".
+
+In SwiftUI every More button is one `DesignSystem` view, `MoreMenu`, with a `placement` of `.toolbar` or `.inline`, so the glyph, size and label are written once. SwiftLint's `more_menu` rule fails on a `Menu` or `Button` titled "More" or "Options" and on any other use of the `ellipsis` glyph, so a new screen cannot draw its own.
+
 ## Research
 
 ### Sources
@@ -121,6 +134,10 @@ The sets-per-muscle card is the first application. It keeps the 10 to 20 band, s
 9. [Baz-Valle et al. 2022, A systematic review of the effects of different resistance training volumes on muscle hypertrophy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877), _Journal of Human Kinetics_. Peer-reviewed systematic review of 7 studies in trained men.
 10. [Pelland et al. 2024, The resistance training dose-response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gain](https://sportrxiv.org/index.php/server/preprint/view/460). Preprint (SportRxiv, version 2), 67 studies, 2,058 participants. Not yet peer-reviewed.
 
+11. [Apple, Human Interface Guidelines: Pull-down buttons](https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons). Official documentation. A More pull-down button holds items that do not need a prominent place; people understand it offers more for the current context, though the ellipsis does not predict its contents.
+12. [Apple, Human Interface Guidelines: Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars). Official documentation, updated for iOS 26. Add a More menu for less important actions; prefer symbols to text; prefer system symbols without borders, such as an outlined circle, because the toolbar draws the container.
+13. [Apple, Human Interface Guidelines: Icons, Standard icons](https://developer.apple.com/design/human-interface-guidelines/icons#Standard-icons). Official documentation. The standard symbol for More is `ellipsis`.
+
 Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summaries. Source 5's original chapter could not be read; the claim rests on the linked summary and on source 1.
 
 ### What we learned
@@ -134,6 +151,7 @@ Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summarie
 7. Sources disagree on the top of the range. One trial found more growth at 30 to 45 weekly sets than at 18 to 27, with no difference in strength [[7]](#sources); another found no significant differences between 9, 18 and 27 sets [[8]](#sources). The 10 to 20 band is therefore where most lifters grow well, not a ceiling, and the sheet says so.
 8. Strength needs fewer sets than size: strength gains were similar across volumes in source 7, and flatten earlier in source 10. The sheet tells a lifter training for strength that under 10 can be enough.
 9. Topset has 69 section footers in `apps/ios/Packages/TopsetKit/Sources`. Seventeen explain a topic and move to the eight sheets in part 5 of the proposal. Five repeat what the screen already shows ("Tap one to choose its exercises" under rows with chevrons), duplicate another screen word for word, or describe a readiness score the app no longer has; they are cut. The other 47 are consequences, errors, live values or consent lines, and stay, shortened where they run past 25 words.
+10. Apple's guidance treats the More button as a disclosure tool too: one ellipsis symbol, no border in toolbars, for actions that do not need a prominent place [[11]](#sources) [[12]](#sources) [[13]](#sources). Topset had six More buttons drawn two ways: three in-card circles, each drawn by hand, and three toolbar menus labelled "More" in words, which the History day sheet header showed as a text capsule.
 
 ## Alternatives considered
 
