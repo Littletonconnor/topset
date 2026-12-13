@@ -14,7 +14,7 @@ export const Period = z
     }),
   ])
   .describe(
-    'A named window or {from, to} local dates. Weeks start Monday in the lifter\'s time zone; "block" is the current program from its start.',
+    "A named window or {from, to} local dates, in the lifter's time zone. Inside a program a week runs 7 days from the program's first day; outside one, Monday to Sunday. \"block\" is the current program from its start.",
   );
 
 export const CompareTo = z

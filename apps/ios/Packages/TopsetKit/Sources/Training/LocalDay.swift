@@ -1,5 +1,6 @@
-// Calendar weeks start on Monday, in the athlete's own time zone. Sessions
-// already carry their local date, so the math never touches time zones.
+// Calendar weeks start on Monday, in the athlete's own time zone; a program's
+// weeks start on its first day, whatever weekday that is. Sessions already
+// carry their local date, so the math never touches time zones.
 // Ported from packages/training/src/weeks.ts.
 
 /// Date arithmetic on "YYYY-MM-DD" strings, through whole day numbers.
@@ -44,6 +45,13 @@ public enum LocalDay {
         // 1970-01-01 was a Thursday, so day 0 has Monday-based index 3.
         let mondayIndex = ((day + 3) % 7 + 7) % 7
         return string(day - mondayIndex)
+    }
+
+    /// The first day of the week a date falls in, for weeks that begin on
+    /// `firstDay`'s weekday: weekStart("2026-12-16", from: "2026-12-13") → "2026-12-13".
+    public static func weekStart(_ localDate: String, from firstDay: String) -> String {
+        let offset = daysBetween(firstDay, localDate)
+        return adding(-((offset % 7 + 7) % 7), to: localDate)
     }
 
     /// Whole days from a to b (b − a).

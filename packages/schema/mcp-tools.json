@@ -422,7 +422,7 @@
                 "additionalProperties": false
               }
             ],
-            "description": "A named window or {from, to} local dates. Weeks start Monday in the lifter's time zone; \"block\" is the current program from its start."
+            "description": "A named window or {from, to} local dates, in the lifter's time zone. Inside a program a week runs 7 days from the program's first day; outside one, Monday to Sunday. \"block\" is the current program from its start."
           },
           "compare_to": {
             "default": "prior_period",
@@ -1245,7 +1245,7 @@
                 "additionalProperties": false
               }
             ],
-            "description": "A named window or {from, to} local dates. Weeks start Monday in the lifter's time zone; \"block\" is the current program from its start."
+            "description": "A named window or {from, to} local dates, in the lifter's time zone. Inside a program a week runs 7 days from the program's first day; outside one, Monday to Sunday. \"block\" is the current program from its start."
           },
           "detail": {
             "default": "summary",
@@ -3999,6 +3999,7 @@
                 "maximum": 26
               },
               "start_on": {
+                "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
                 "type": "string",
                 "format": "date"
               },
@@ -4759,6 +4760,7 @@
                 "maximum": 26
               },
               "start_on": {
+                "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
                 "type": "string",
                 "format": "date"
               },
@@ -7945,7 +7947,7 @@
                 "additionalProperties": false
               }
             ],
-            "description": "A named window or {from, to} local dates. Weeks start Monday in the lifter's time zone; \"block\" is the current program from its start."
+            "description": "A named window or {from, to} local dates, in the lifter's time zone. Inside a program a week runs 7 days from the program's first day; outside one, Monday to Sunday. \"block\" is the current program from its start."
           },
           "headline": {
             "type": "string",

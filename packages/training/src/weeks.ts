@@ -1,5 +1,6 @@
-// Calendar weeks start on Monday, in the athlete's own time zone. Sessions
-// already carry their local_date, so the math never touches time zones.
+// Calendar weeks start on Monday, in the athlete's own time zone; a program's
+// weeks start on its first day, whatever weekday that is. Sessions already
+// carry their local_date, so the math never touches time zones.
 
 const DAY_MS = 86_400_000;
 
@@ -44,4 +45,13 @@ export function daysBetween(a: string, b: string): number {
 
 export function addDays(localDate: string, days: number): string {
   return fromDayNumber(toDayNumber(localDate) + days);
+}
+
+/**
+ * The first day of the week a date falls in, for weeks that begin on
+ * `firstDay`'s weekday: weekStartFrom("2026-12-16", "2026-12-13") → "2026-12-13".
+ */
+export function weekStartFrom(localDate: string, firstDay: string): string {
+  const offset = daysBetween(firstDay, localDate);
+  return addDays(localDate, -(((offset % 7) + 7) % 7));
 }

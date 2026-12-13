@@ -5,11 +5,11 @@ import type { PlannedSessionInput } from "./adherence.ts";
 import { blockEnd } from "./periods.ts";
 import type { BlockInput } from "./periods.ts";
 import type { SessionInput } from "./types.ts";
-import { addDays, weekStart } from "./weeks.ts";
+import { addDays } from "./weeks.ts";
 
 export interface BlockWeek {
   readonly week: number;
-  /** The week's Monday. */
+  /** The week's first day: the program's start day plus whole weeks. */
   readonly from: string;
   readonly sessions_done: number;
   readonly sessions_planned: number;
@@ -30,7 +30,7 @@ export interface BlockWeeksInput {
 
 /** One row per block week that has started by `as_of`, week 1 first. */
 export function blockWeeks({ block, planned, sessions, as_of }: BlockWeeksInput): BlockWeek[] {
-  const start = weekStart(block.start);
+  const { start } = block;
   const last = as_of < blockEnd(block) ? as_of : blockEnd(block);
   const rows: BlockWeek[] = [];
   for (let week = 1; week <= block.weeks; week += 1) {
@@ -38,7 +38,7 @@ export function blockWeeks({ block, planned, sessions, as_of }: BlockWeeksInput)
     if (from > last) {
       break;
     }
-    const a = adherence({ planned, sessions, from, to: addDays(from, 6), as_of });
+    const a = adherence({ planned, sessions, from, to: addDays(from, 6), as_of, week_from: start });
     rows.push({
       week,
       from,

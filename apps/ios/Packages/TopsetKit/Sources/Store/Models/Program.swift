@@ -22,7 +22,7 @@ public final class Program {
     var statusRaw: String
     /// Who made version 1: "You", "Claude", "ChatGPT".
     public var origin: String
-    /// The program's first day, "2026-12-16": the Monday of week 1 or a later day that week.
+    /// The program's first day, "2026-12-16", any weekday: week 1 starts that day.
     public var startedOn: String
     public var endedAt: Date?
     public var createdAt: Date
@@ -78,7 +78,7 @@ public final class Program {
         }
     }
 
-    /// Weeks from the first Monday, or nil if the date can't be read.
+    /// Weeks from the first day, or nil if the date can't be read.
     public var calendar: ProgramCalendar? {
         ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1)
     }

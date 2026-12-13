@@ -135,9 +135,10 @@ public struct LiftFigures: Codable, Hashable, Sendable {
     /// From the first block week the lift has an e1RM to the last. Deload
     /// weeks are left out, so a block ending on a deload isn't read as a loss.
     static func blockChange(_ weeks: [E1RMWeek], _ block: BlockInput) -> BlockChange? {
-        let isDeload = { (week: E1RMWeek) in block.deloadWeeks.contains(block.week(of: week.weekOf) ?? 0) }
+        let weekNumber = { (week: E1RMWeek) in block.week(of: block.calendarWeekInBlock(week.weekOf)) }
+        let isDeload = { (week: E1RMWeek) in block.deloadWeeks.contains(weekNumber(week) ?? 0) }
         let working = weeks.contains { !isDeload($0) } ? weeks.filter { !isDeload($0) } : weeks
-        guard let first = working.first, let last = working.last, let fromWeek = block.week(of: first.weekOf) else {
+        guard let first = working.first, let last = working.last, let fromWeek = weekNumber(first) else {
             return nil
         }
         let change = last.e1rmLb - first.e1rmLb

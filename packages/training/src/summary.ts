@@ -70,7 +70,7 @@ function byNotability(a: LiftFigures, b: LiftFigures): number {
 /** The period is the whole block (a block review), not one of its weeks. */
 function isBlockPeriod(input: SummaryInput): input is SummaryInput & { readonly block: BlockInput } {
   const { block, period } = input;
-  return block !== null && period.from === weekStart(block.start) && period.to === blockEnd(block);
+  return block !== null && period.from === block.start && period.to === blockEnd(block);
 }
 
 /** A block's series starts at its first week; any other period shows the last 6 weeks. */
@@ -113,7 +113,14 @@ export function trainingSummary(input: SummaryInput): TrainingSummary {
   const summary: TrainingSummary = {
     period,
     compare,
-    adherence: adherence({ planned: input.planned, sessions, from: period.from, to: period.to, as_of: today }),
+    adherence: adherence({
+      planned: input.planned,
+      sessions,
+      from: period.from,
+      to: period.to,
+      as_of: today,
+      week_from: input.block?.start ?? null,
+    }),
     sessions: inPeriod.length,
     tonnage_lb: volume.tonnage_lb,
     lifts,

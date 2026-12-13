@@ -143,15 +143,10 @@ export async function programView(
   const sessions = loaded.program;
   const lifts = historyOf(loaded.all);
   const { week, nextWeek, position } = positionOf(scope, sessions, context);
-  const planned =
-    scope === null ? [] : plannedInputs(plannedDays(scope, { from: block?.start ?? context.today, to: context.today }));
-  const done = adherence({
-    planned,
-    sessions,
-    from: block?.start ?? context.today,
-    to: context.today,
-    as_of: context.today,
-  });
+  // From the program's first day, whose weeks pair planned and logged days.
+  const from = block?.start ?? context.today;
+  const planned = scope === null ? [] : plannedInputs(plannedDays(scope, { from, to: context.today }));
+  const done = adherence({ planned, sessions, from, to: context.today, as_of: context.today, week_from: from });
   const exerciseIds = found.version.days.flatMap((day) => day.prescriptions.map((slot) => slot.exercise_id));
   const swapIds = adjustments.flatMap((a) =>
     a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),

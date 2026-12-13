@@ -1,14 +1,14 @@
 import Contracts
 import Foundation
 
-/// Where today falls in a program: calendar weeks from the Monday of the week
-/// it starts in, so a missed session never slides the plan. A program can
-/// start on any day; week 1's days before that day are not part of it.
+/// Where today falls in a program: whole weeks from the day it starts, so a
+/// missed session never slides the plan. A program can start on any day, and
+/// its weeks run 7 days from it: a Sunday start runs Sunday to Saturday.
 public struct ProgramCalendar: Sendable {
-    /// The Monday of week 1.
+    /// The first day of week 1, the day the program starts.
     public let start: Date
-    /// The day the program starts: the Monday of week 1 or a later day that week.
-    public let firstDay: Date
+    /// The day the program starts; the same day as `start`.
+    public var firstDay: Date { start }
     public let weeks: Int
     private let calendar: Calendar
 
@@ -18,8 +18,7 @@ public struct ProgramCalendar: Sendable {
         guard parts.count == 3,
             let firstDay = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
         else { return nil }
-        self.firstDay = firstDay
-        start = Self.monday(onOrBefore: firstDay, calendar: calendar)
+        start = calendar.startOfDay(for: firstDay)
         self.weeks = weeks
         self.calendar = calendar
     }
@@ -35,9 +34,9 @@ public struct ProgramCalendar: Sendable {
         calendar.startOfDay(for: now) >= firstDay
     }
 
-    /// True for a date on or after the first day: week 1's days before it are not the program's.
+    /// True for a date from the first day to the end of the last week.
     public func isInProgram(_ date: Date) -> Bool {
-        calendar.startOfDay(for: date) >= firstDay && week(of: date) <= weeks
+        calendar.startOfDay(for: date) >= start && week(of: date) <= weeks
     }
 
     /// The week to show: today's, held inside the program.
@@ -45,7 +44,7 @@ public struct ProgramCalendar: Sendable {
         min(max(1, week(of: now)), weeks)
     }
 
-    /// From the Monday of week 1 to the end of the last week: the span to
+    /// From the first day to the end of the last week: the span to
     /// fetch workouts for, so a screen never loads all history.
     public var interval: DateInterval {
         let end = calendar.date(byAdding: .day, value: weeks * 7, to: start) ?? start
@@ -54,20 +53,40 @@ public struct ProgramCalendar: Sendable {
 
     /// The date a weekday falls on in a program week.
     public func date(week: Int, weekday: Weekday) -> Date {
-        calendar.date(byAdding: .day, value: (week - 1) * 7 + weekday.number - 1, to: start) ?? start
+        calendar.date(byAdding: .day, value: (week - 1) * 7 + offset(of: weekday), to: start) ?? start
+    }
+
+    /// The first day of a program week.
+    public func firstDate(week: Int) -> Date {
+        calendar.date(byAdding: .day, value: (week - 1) * 7, to: start) ?? start
+    }
+
+    /// The last day of a program week.
+    public func lastDate(week: Int) -> Date {
+        calendar.date(byAdding: .day, value: (week - 1) * 7 + 6, to: start) ?? start
+    }
+
+    /// Days from the start of a program week to a weekday: 0 for the weekday the program started on.
+    public func offset(of weekday: Weekday) -> Int {
+        (weekday.number - self.weekday(of: start).number + 7) % 7
+    }
+
+    /// Days in the order they fall in a program week, from its first day;
+    /// days with no weekday keep their order at the end.
+    public func inWeekOrder(_ days: [ProgramDay]) -> [ProgramDay] {
+        days.enumerated()
+            .sorted { first, second in
+                let left = first.element.weekday.map(offset) ?? 7
+                let right = second.element.weekday.map(offset) ?? 7
+                return left == right ? first.offset < second.offset : left < right
+            }
+            .map(\.element)
     }
 
     public func weekday(of date: Date) -> Weekday {
         // Calendar weekdays run Sunday = 1 to Saturday = 7.
         let value = calendar.component(.weekday, from: date)
         return Weekday.allCases[(value + 5) % 7]
-    }
-
-    /// The Monday on or before a date.
-    public static func monday(onOrBefore date: Date, calendar: Calendar = .current) -> Date {
-        let day = calendar.startOfDay(for: date)
-        let back = (calendar.component(.weekday, from: day) + 5) % 7
-        return calendar.date(byAdding: .day, value: -back, to: day) ?? day
     }
 
     /// Where a new program starts by default: today when one of its days falls
@@ -96,12 +115,12 @@ public struct ProgramCalendar: Sendable {
         return calendar.date(byAdding: .day, value: ahead, to: day) ?? day
     }
 
-    /// The day planned for a date, else the next planned day after it this week.
+    /// The day planned for a date, else the next planned day after it this program week.
     public static func day(for date: Date, in days: [ProgramDay], calendar: ProgramCalendar) -> ProgramDay? {
-        let today = calendar.weekday(of: date)
-        let dated = days.filter { $0.weekday != nil }
-        return dated.first { $0.weekday == today }
-            ?? dated.filter { ($0.weekday ?? .sun) > today }.min { ($0.weekday ?? .sun) < ($1.weekday ?? .sun) }
+        let today = calendar.offset(of: calendar.weekday(of: date))
+        let dated = days.compactMap { day in day.weekday.map { (day: day, offset: calendar.offset(of: $0)) } }
+        return dated.first { $0.offset == today }?.day
+            ?? dated.filter { $0.offset > today }.min { $0.offset < $1.offset }?.day
             ?? days.first
     }
 }

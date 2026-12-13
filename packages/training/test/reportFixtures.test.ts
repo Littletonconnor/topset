@@ -73,6 +73,7 @@ describe("adherence.json", () => {
     from: string;
     to: string;
     as_of: string;
+    week_from?: string;
     expected: Adherence;
   }
   test.each((fixture("adherence") as Cases<C>).cases)("$name", (c) => {
@@ -98,6 +99,7 @@ describe("periods.json", () => {
     previous_block: BlockInput;
     periods: P[];
     compares: C[];
+    sunday_start: { today: string; block: BlockInput; periods: P[]; compares: C[] };
   };
   test.each(doc.periods)("$period", (c) => {
     const block = c.no_block === true ? null : doc.block;
@@ -106,6 +108,15 @@ describe("periods.json", () => {
   });
   test.each(doc.compares)("$span.label against $compare_to", (c) => {
     expect(compareSpan(c.span, c.compare_to, c.no_block === true ? null : doc.block)).toEqual(c.expected);
+  });
+  const sunday = doc.sunday_start;
+  test.each(sunday.periods)("Sunday start: $period", (c) => {
+    expect(resolvePeriod({ period: c.period, today: sunday.today, block: sunday.block, previous_block: null })).toEqual(
+      c.expected,
+    );
+  });
+  test.each(sunday.compares)("Sunday start: $span.label against $compare_to", (c) => {
+    expect(compareSpan(c.span, c.compare_to, sunday.block)).toEqual(c.expected);
   });
 });
 
