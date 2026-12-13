@@ -1,6 +1,6 @@
 # RFC 0008: Instant
 
-Status: Accepted (11 Dec 2026). Part 7, motion, proposed 13 Dec 2026 and awaiting acceptance.
+Status: Accepted (11 Dec 2026). Part 7, motion, accepted 13 Dec 2026.
 
 ## Summary
 
