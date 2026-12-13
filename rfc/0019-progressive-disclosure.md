@@ -73,7 +73,7 @@ An info sheet is a native iOS 26 sheet with the medium detent, the large detent 
 From the top, a sheet holds:
 
 1. **Title**: the topic as the screen names it, "Sets per muscle", inline in the navigation bar.
-2. **The answer**, one sentence in body text that a lifter could stop reading after: "Most lifters build the most muscle on 10 to 20 hard sets per muscle each week."
+2. **The answer**, one sentence in body text that a lifter could stop reading after: "Most lifters grow well on 10 to 20 hard sets per muscle each week; more can help, but each extra set adds less."
 3. **Up to three short sections**, each a small-caps label and at most two sentences: what counts, why, and what to do when you are outside it.
 4. **Sources**, when the claim rests on research: one row per source with authors, year and journal, opening the paper in Safari. Footnote size, below everything else.
 
