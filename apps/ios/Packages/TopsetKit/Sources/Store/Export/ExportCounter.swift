@@ -46,10 +46,16 @@ public actor ExportCounter {
         let sets: Int
         do {
             workouts = try modelContext.fetch(descriptor)
-            let ids: [String?] = workouts.map(\.id)
+            let ids = workouts.map(\.id)
+            // A predicate can't use optional chaining, so the lift and its workout go through flatMap.
             sets = try modelContext.fetchCount(
                 FetchDescriptor<WorkoutSet>(
-                    predicate: #Predicate { $0.completedAt != nil && ids.contains($0.exercise?.workout?.id) }))
+                    predicate: #Predicate { set in
+                        set.completedAt != nil
+                            && set.exercise.flatMap { lift in
+                                lift.workout.flatMap { workout in ids.contains(workout.id) }
+                            } == true
+                    }))
         } catch {
             Self.log.error("Could not count an export: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "settings.export")
