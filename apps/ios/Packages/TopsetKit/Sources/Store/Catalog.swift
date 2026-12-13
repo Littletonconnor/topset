@@ -3,7 +3,7 @@ import Synchronization
 import Training
 import os
 
-/// The seed catalog of 672 exercises, read once from the package's resources,
+/// The seed catalog of 677 exercises, read once from the package's resources,
 /// and the lifter's own exercises, registered as they load or are made.
 ///
 /// The first read decodes about 390 KB of JSON, a few milliseconds, so the app

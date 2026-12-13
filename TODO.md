@@ -531,7 +531,7 @@ rest.**
 ### Every exercise type
 
 The schema has timed, distance and assisted sets, but the picker lists only
-rep-based lifts (606 of 672). **Done when a plank, a farmer's carry and a
+rep-based lifts (611 of 677). **Done when a plank, a farmer's carry and a
 rower piece can be planned, logged and charted.**
 
 - [ ] 🤖 Design set entry for time, distance with load, assisted and
@@ -540,7 +540,7 @@ rower piece can be planned, logged and charted.**
       or m as decided, assisted load as the help the machine gives.
 - [ ] 🤖 Each type in programs, progression rules, History charts and the
       summary, with fixtures in `packages/training`.
-- [ ] 🤖 The picker and chooser list all 672 exercises.
+- [ ] 🤖 The picker and chooser list all 677 exercises.
 
 ### Do this again
 

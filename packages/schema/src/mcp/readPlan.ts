@@ -160,7 +160,14 @@ export const GetProgramOutput = z.object({
 });
 
 export const SearchExercisesInput = z.strictObject({
-  query: z.string().min(1).max(80).optional().describe('A name or alias, such as "incline press", "ohp" or "rdl".'),
+  query: z
+    .string()
+    .min(1)
+    .max(80)
+    .optional()
+    .describe(
+      'A name or alias, such as "incline press", "ohp" or "rdl", or another app\'s name, such as "Skullcrusher (EZ Bar)".',
+    ),
   movement_pattern: MovementPattern.optional().describe("Only this movement pattern."),
   muscle: Muscle.optional().describe("Only exercises that work this muscle, primary or secondary."),
   equipment: Equipment.optional().describe("Only exercises that use this equipment."),

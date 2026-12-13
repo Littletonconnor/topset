@@ -1,8 +1,8 @@
 {
   "meta": {
-    "version": "0.2.0",
-    "generated": "2026-12-12",
-    "count": 672,
+    "version": "0.3.0",
+    "generated": "2026-12-13",
+    "count": 677,
     "vocab": {
       "movement_pattern": [
         "ankle_dorsiflexion",
@@ -1422,7 +1422,8 @@
         "cable crossover",
         "standing cable fly",
         "mid cable fly",
-        "cable flye"
+        "cable flye",
+        "horizontal cable fly"
       ],
       "movement_pattern": "chest_fly",
       "primary_muscles": [
@@ -3230,7 +3231,8 @@
         "rear delt fly",
         "bent over lateral raise",
         "rear lateral raise",
-        "reverse fly"
+        "reverse fly",
+        "rear delt raise"
       ],
       "movement_pattern": "rear_delt_fly",
       "primary_muscles": [
@@ -6519,6 +6521,32 @@
       "equipment_badge": "dumbbell"
     },
     {
+      "id": "dumbbell-stiff-leg-deadlift",
+      "name": "Dumbbell Stiff-Leg Deadlift",
+      "aliases": [
+        "dumbbell straight leg deadlift",
+        "db stiff leg deadlift"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "icon": "hinge",
+      "equipment_badge": "dumbbell"
+    },
+    {
       "id": "single-leg-romanian-deadlift",
       "name": "Single-Leg Romanian Deadlift",
       "aliases": [
@@ -8006,8 +8034,7 @@
       "id": "seated-leg-press",
       "name": "Seated Leg Press",
       "aliases": [
-        "horizontal leg press",
-        "selectorized leg press"
+        "horizontal leg press"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -9022,6 +9049,30 @@
       "equipment_badge": "dumbbell"
     },
     {
+      "id": "step-down",
+      "name": "Step-Down",
+      "aliases": [
+        "forward step down",
+        "eccentric step down"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "bodyweight",
+        "box"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "reps",
+      "icon": "lunge",
+      "equipment_badge": "bodyweight"
+    },
+    {
       "id": "bodyweight-step-up",
       "name": "Bodyweight Step-Up",
       "aliases": [
@@ -9719,6 +9770,29 @@
       "equipment_badge": "barbell"
     },
     {
+      "id": "dumbbell-glute-bridge",
+      "name": "Dumbbell Glute Bridge",
+      "aliases": [
+        "db glute bridge"
+      ],
+      "movement_pattern": "hip_extension",
+      "primary_muscles": [
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "icon": "hip-thrust",
+      "equipment_badge": "dumbbell"
+    },
+    {
       "id": "bodyweight-glute-bridge",
       "name": "Bodyweight Glute Bridge",
       "aliases": [
@@ -10352,6 +10426,28 @@
       "tracking": "weight_reps",
       "icon": "calf-raise",
       "equipment_badge": "machine"
+    },
+    {
+      "id": "dumbbell-calf-raise",
+      "name": "Dumbbell Calf Raise",
+      "aliases": [
+        "standing dumbbell calf raise",
+        "db calf raise"
+      ],
+      "movement_pattern": "calf_raise",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "icon": "calf-raise",
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "seated-calf-raise",
@@ -11051,7 +11147,10 @@
       "name": "Reverse Curl",
       "aliases": [
         "reverse grip curl",
-        "overhand curl"
+        "overhand curl",
+        "barbell reverse curl",
+        "reverse barbell curl",
+        "ez bar reverse curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -11070,6 +11169,31 @@
       "tracking": "weight_reps",
       "icon": "curl",
       "equipment_badge": "barbell"
+    },
+    {
+      "id": "dumbbell-reverse-curl",
+      "name": "Dumbbell Reverse Curl",
+      "aliases": [
+        "reverse dumbbell curl",
+        "db reverse curl"
+      ],
+      "movement_pattern": "elbow_flexion",
+      "primary_muscles": [
+        "brachialis",
+        "forearms"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "icon": "curl",
+      "equipment_badge": "dumbbell"
     },
     {
       "id": "zottman-curl",
@@ -11646,7 +11770,8 @@
       "name": "Overhead Dumbbell Triceps Extension",
       "aliases": [
         "seated db overhead extension",
-        "two hand overhead extension"
+        "two hand overhead extension",
+        "seated triceps press"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12640,7 +12765,8 @@
       "aliases": [
         "captains chair",
         "vertical knee raise",
-        "roman chair leg raise"
+        "roman chair leg raise",
+        "parallel bar knee raise"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [

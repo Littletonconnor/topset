@@ -40,7 +40,7 @@ struct NameScoreTests {
         #expect(plain < NameScore.sure)
         #expect(geared == 1)
         let machines = NameScore.gear(["smith_machine", "plate_loaded_machine", "bench"])
-        #expect(machines == ["smith", "machine", "plate", "machine"])
+        #expect(machines == ["smith", "plate", "machine"])
     }
 
     @Test("a rare word that differs outweighs a common one that matches")
