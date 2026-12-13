@@ -36,17 +36,15 @@ nonisolated enum TodayState: Equatable {
         }
     }
 
-    /// "Today · Week 3 of 8", "In progress · 18 min", "Rest day". Short
-    /// drops the program's length: "Today · Week 3".
-    func eyebrow(now: Date, short: Bool = false) -> String {
+    /// "Today", "In progress", "Rest day": one word or two over the title.
+    var eyebrow: String {
         switch self {
-        case .running(let running): "In progress · \(Self.minutes(since: running.startedAt, now: now)) min"
+        case .running: "In progress"
         case .done: "Done today"
-        case .today(let session):
-            session.week.map { "Today · \(short ? $0.components(separatedBy: " of ")[0] : $0)" } ?? "Today"
+        case .today: "Today"
         case .rest: "Rest day"
-        case .finished: "Program finished"
-        case .noProgram: "No program"
+        case .finished: "Program done"
+        case .noProgram: "Today"
         }
     }
 
@@ -57,7 +55,7 @@ nonisolated enum TodayState: Equatable {
         case .done(let done): done.name
         case .today(let session), .rest(let session): session.name
         case .finished(let name): name
-        case .noProgram: "Build a program"
+        case .noProgram: "Workout"
         }
     }
 
@@ -68,21 +66,27 @@ nonisolated enum TodayState: Equatable {
         case .done(let done): done.detail
         case .today(let session): Self.size(session)
         case .rest(let session): "\(WidgetText.when(session, now: now, calendar: calendar)) · \(Self.size(session))"
-        case .finished: "Build the next block, or ask your AI."
-        case .noProgram: "Or start an empty workout in Topset."
+        case .finished: "Plan the next block"
+        case .noProgram: "Log lifts as you go"
         }
     }
 
-    /// Lock Screen inline: "Deadlift today", "Upper on Friday".
-    func inline(now: Date, calendar: Calendar = .current) -> String {
+    /// Lock Screen inline, beside the date: "Upper B today", "Done today",
+    /// "Rest day". The workout itself is in the Live Activity.
+    var inline: String {
         switch self {
-        case .running(let running): [running.exercise, running.setText].compactMap(\.self).joined(separator: " · ")
-        case .done(let done): "Done · \(done.name)"
+        case .running(let running): "\(running.name) today"
+        case .done: "Done today"
         case .today(let session): "\(session.name) today"
-        case .rest(let session): "\(session.name) on \(WidgetText.when(session, now: now, calendar: calendar))"
-        case .finished: "Program finished"
-        case .noProgram: "No program yet"
+        case .rest: "Rest day"
+        case .finished: "Program done"
+        case .noProgram: "Start a workout"
         }
+    }
+
+    /// The first exercise and its load or target: "Bench Press 185 lb".
+    static func first(_ session: WidgetSnapshot.Session) -> String? {
+        session.exercises.first.map { [$0.name, $0.load ?? $0.target].joined(separator: " ") }
     }
 
     /// "5 exercises · 45 min", without the minutes when the plan has none.

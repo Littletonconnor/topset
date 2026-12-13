@@ -1,29 +1,41 @@
+import Activities
 import Foundation
 import Store
 import UserNotifications
 
-/// "Rest done" for a lifter who left the app mid-rest. iOS shows a local
-/// notification only while the app is in the background, which is exactly
-/// when it is wanted. It follows the workout's rest timer: one at a time,
-/// moved when the rest is lengthened or shortened, taken back when it ends.
+/// "Rest over": the buzz when a rest ends while the lifter is out of the app,
+/// naming the set that comes next. The Live Activity flips to Rest over at
+/// the same moment; this is what makes the phone buzz, so it is Time
+/// Sensitive and gets through a Focus. iOS shows a local notification only
+/// while the app is in the background, which is exactly when it is wanted.
+/// It follows the workout's rest timer: one at a time, moved when the rest
+/// is lengthened or shortened, taken back when it ends.
 enum RestNotification {
     static let identifier = "rest-done"
 
     /// Matches the notification to the rest timer: scheduled for when it ends,
     /// or cancelled when there is no rest left or the lifter turned it off.
-    static func follow(restEndsAt: Date?, exercise: String?, athlete: Athlete?, now: Date = .now) {
+    static func follow(
+        restEndsAt: Date?, next: WorkoutActivityAttributes.NextSet?, athlete: Athlete?, now: Date = .now
+    ) {
         cancel()
         guard athlete?.preferences?.notifyRestDone ?? true, let seconds = interval(until: restEndsAt, now: now)
         else { return }
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Rest done")
-        content.body =
-            exercise.map { String(localized: "\($0) · your next set is ready") }
-            ?? String(localized: "Your next set is ready")
+        content.title = String(localized: "Rest over")
+        content.body = body(next: next)
         content.sound = .default
+        content.interruptionLevel = .timeSensitive
+        content.userInfo = ["link": DeepLink.workout.url?.absoluteString ?? ""]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         UNUserNotificationCenter.current()
             .add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
+    }
+
+    /// "Bench Press, set 3 of 4: 185 × 8."
+    static func body(next: WorkoutActivityAttributes.NextSet?) -> String {
+        guard let next else { return String(localized: "Your next set is ready.") }
+        return String(localized: "\(next.exercise), \(next.place): \(next.figure).")
     }
 
     /// Seconds until the rest ends, or nil when it already has (or there is none).

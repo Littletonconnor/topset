@@ -28,7 +28,7 @@ struct TodayMedium: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: state.eyebrow(now: now, short: true), accent: true)
+            WidgetLabel(text: state.eyebrow, accent: true)
             Text(verbatim: state.title)
                 .font(.topsetTitle2)
                 .foregroundStyle(Palette.ink)

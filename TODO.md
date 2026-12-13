@@ -414,6 +414,24 @@ row. Let the lifter use a photo instead.
       `.you` and `.aiEditedByYou`, and the You tab's Account row.
 - [ ] 🤖 Draw the photo on the canvas You and Programs boards.
 
+## Notifications, the rest of the redesign
+
+The Lock Screen, widgets and notifications redesign (canvas, Widgets and
+notifications page) shipped its Lock Screen, widgets, Rest over, Still running
+and weekly summary parts. **Done when every notification on the canvas's list
+arrives as drawn.**
+
+- [ ] 🤖 Training-day reminders name the day and its first set: "Upper B
+      today", "Bench Press first: 185 × 8." Without a program they stay
+      "Training day".
+- [ ] 🤖 "Move Lower B to tomorrow?" at 8 PM on a planned day with nothing
+      logged, once, with Move to tomorrow and Skip it.
+- [ ] 🤖 Touch-and-hold actions: Finish and Keep going on Still running,
+      Review and Reject on an AI's draft (never Accept).
+- [ ] 🙋 Turn on Time Sensitive Notifications for `app.topset.Topset` in the
+      developer portal, so Rest over gets through a Focus; then 🤖 add the
+      entitlement.
+
 ## Later
 
 ### Xcode 27
@@ -703,8 +721,8 @@ Setup and Settings save on the phone only so far, like programs did.
 
 ### Live Activity
 
-- [x] 🤖 Rest timer on the Lock Screen and in the Dynamic Island, with Log
-      set and +15 s buttons.
+- [x] 🤖 Rest timer on the Lock Screen and in the Dynamic Island, with one
+      Log set button.
 
 ### Widgets
 

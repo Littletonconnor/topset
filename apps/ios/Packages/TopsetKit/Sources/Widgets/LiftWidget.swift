@@ -31,7 +31,11 @@ struct LiftView: View {
     }
 
     private var figure: String { lift.map { String(Int($0.e1rmLb.rounded())) } ?? "–" }
-    private var change: String? { lift.flatMap { WidgetText.change($0.changeLb) }.map { "\($0) in 6 months" } }
+    /// "e1RM · +12 lb", or "e1RM" with no change to show.
+    private var estimate: String {
+        guard let change = lift.flatMap({ WidgetText.change($0.changeLb) }) else { return "e1RM" }
+        return "e1RM · \(change)"
+    }
     private var hasTrend: Bool { (lift?.history.count ?? 0) > 1 }
 
     @ViewBuilder private var content: some View {
@@ -71,11 +75,9 @@ struct LiftView: View {
                 if lift != nil { Text(verbatim: "lb").font(.topsetFootnote).foregroundStyle(Palette.ink2) }
             }
             .padding(.top, Space.s1)
-            Text(verbatim: "Est. 1RM").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: estimate).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
             Spacer(minLength: Space.s1)
-            if let change {
-                Text(verbatim: change).font(.topsetFootnote.weight(.bold)).foregroundStyle(Palette.accentText)
-            } else if !hasTrend {
+            if !hasTrend {
                 Text(verbatim: "Log it on 3 days to see the trend.")
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)

@@ -36,7 +36,7 @@ struct NotificationsScreen: View {
             }
             Section {
                 Toggle(isOn: $preferences.notifyRestDone) {
-                    labelled("Rest done", detail: "When you've left the app mid-rest")
+                    labelled("Rest over", detail: "When a rest ends and you're out of the app")
                 }
                 Toggle(isOn: $preferences.notifyAIDrafts) {
                     labelled("Drafts to review", detail: "When your AI proposes something")

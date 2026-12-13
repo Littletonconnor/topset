@@ -25,7 +25,7 @@ struct SettingsScreenTests {
     func notificationsSummary() {
         #expect(
             SettingsScreen.notificationsSummary(restDone: true, drafts: true, reminders: false, weekly: false)
-                == "Rest done, drafts")
+                == "Rest over, drafts")
         #expect(
             SettingsScreen.notificationsSummary(restDone: false, drafts: false, reminders: true, weekly: true)
                 == "Reminders, weekly summary")

@@ -40,9 +40,6 @@ extension WorkoutLog {
                 "exercises": .int(done.count), "bests": .int(bests.count),
                 "minutes": .int(Int(date.timeIntervalSince(workout.startedAt) / 60)),
             ])
-        AppNotifications.bests(
-            AppNotifications.newBests(bests.map { ($0.name, $0.best) }),
-            enabled: athlete?.preferences?.notifyNewBests ?? true)
         return WorkoutResult(
             workoutID: workout.id,
             name: workout.name,
@@ -61,6 +58,15 @@ extension WorkoutLog {
         context.delete(workout)
         save()
         followStillRunning(from: nil)
+    }
+
+    /// Moves "Upper B is still running" to hours after the latest set, or
+    /// takes it back with nil.
+    func followStillRunning(_ workout: Workout? = nil, from date: Date?) {
+        let enabled = Profile(context: context).current()?.preferences?.notifyStillRunning ?? true
+        let next = workout?.orderedExercises.first { $0.sets.contains { !$0.isLogged } }
+        let message = workout.map { AppNotifications.stillRunning(workout: $0.name, next: next?.name) }
+        AppNotifications.followWorkout(message, lastActivity: date, enabled: enabled, now: date ?? .now)
     }
 
     /// Deletes a finished workout from History.
