@@ -5,7 +5,7 @@
 import { setE1rm } from "../e1rm.ts";
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
-import { judgedSets } from "./judged.ts";
+import { judgedSets, liftedLoad } from "./judged.ts";
 import type { Judged } from "./judged.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -40,6 +40,33 @@ export function stallCount(input: NextTargetInput): number {
   return count;
 }
 
+/** The last 3 sessions were all at today's load, so a drop happens once and the next one waits for 3 new sessions. */
+function heldForStall(judged: Judged): boolean {
+  const scheme = judged.input.prescription.scheme ?? "straight";
+  const recent = judged.input.history.filter((e) => e.deload !== true).slice(0, STALL_SESSIONS);
+  return (
+    recent.length === STALL_SESSIONS &&
+    recent.every((e) => {
+      const sets = judgedSets(e, scheme);
+      return sets.length > 0 && liftedLoad(sets, judged.assisted) === judged.load;
+    })
+  );
+}
+
+/** 5% lighter, 10% when 2 or more reps short of the range; null when that rounds to no change. */
+function stallDrop(judged: Judged): number | null {
+  const { input, load } = judged;
+  const min = input.prescription.reps?.min ?? 0;
+  const short = min - Math.min(...judged.sets.map((s) => s.reps ?? 0));
+  const pct = short >= 2 ? 0.1 : 0.05;
+  const dropped = snapLoad(load * (1 - pct), {
+    loadingType: input.exercise.loading_type,
+    gym: input.gym ?? DEFAULT_GYM,
+    mode: "down",
+  });
+  return dropped < load ? dropped : null;
+}
+
 /** The second stall drops the load; from the third it holds and a swap is offered. Null otherwise. */
 export function onStall(judged: Judged): NextTargetResult | null {
   const { input, load, assisted } = judged;
@@ -53,18 +80,8 @@ export function onStall(judged: Judged): NextTargetResult | null {
     const because = clip(`No e1RM gain in ${sessions} sessions. Same ${loadText(load)}; try a swap next block.`);
     return { ...base, load_lb: load, decision: "hold", because };
   }
-  if (stalls < 2) {
-    return null;
-  }
-  const min = input.prescription.reps?.min ?? 0;
-  const short = min - Math.min(...judged.sets.map((s) => s.reps ?? 0));
-  const pct = short >= 2 ? 0.1 : 0.05;
-  const dropped = snapLoad(load * (1 - pct), {
-    loadingType: input.exercise.loading_type,
-    gym: input.gym ?? DEFAULT_GYM,
-    mode: "down",
-  });
-  if (dropped >= load) {
+  const dropped = stalls >= 2 && heldForStall(judged) ? stallDrop(judged) : null;
+  if (dropped === null) {
     return null;
   }
   const because = clip(`No e1RM gain in ${sessions} sessions. Dropping to ${loadText(dropped)} to build back.`);

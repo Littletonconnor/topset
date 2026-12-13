@@ -27,6 +27,18 @@ extension DoubleProgression {
         return count
     }
 
+    /// The last 3 sessions were all at today's load, so a drop happens once
+    /// and the next one waits for 3 new sessions.
+    private static func heldForStall(_ judged: Judged) -> Bool {
+        let input = judged.input
+        let recent = input.history.filter { !$0.deload }.prefix(stallSessions)
+        return recent.count == stallSessions
+            && recent.allSatisfy { exposure in
+                let sets = judgedSets(exposure, scheme: input.prescription.scheme)
+                return !sets.isEmpty && liftedLoad(sets, assisted: input.isAssisted) == judged.load
+            }
+    }
+
     /// The second stall drops the load; from the third it holds and a swap is offered. Nil otherwise.
     static func onStall(_ judged: Judged) -> NextTargetResult? {
         let input = judged.input
@@ -38,7 +50,7 @@ extension DoubleProgression {
             return judged.result(
                 load, .hold, "No e1RM gain in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
         }
-        guard stalls >= 2 else { return nil }
+        guard stalls >= 2, heldForStall(judged) else { return nil }
         let minimum = Int(input.prescription.reps?.min ?? 0)
         let short = minimum - (judged.sets.map { $0.reps ?? 0 }.min() ?? 0)
         let pct = short >= 2 ? 0.1 : 0.05
