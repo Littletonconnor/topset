@@ -9,6 +9,7 @@ import { mcpHandler } from "../src/mcp/server.ts";
 import { ROOMY_READS } from "./mcpClient.ts";
 import type { SignIn } from "../src/services/auth.ts";
 import type { Deps } from "../src/services/caller.ts";
+import type { SignInRemover } from "../src/services/deleteAccount.ts";
 
 export interface Served {
   readonly url: string;
@@ -23,6 +24,8 @@ export async function serveApp(
   options: {
     readonly readsPerMinute?: number;
     readonly signIn?: SignIn;
+    /** Removes a lifter's Supabase sign-in on Delete account. */
+    readonly removeSignIn?: SignInRemover;
     readonly oauth?: OAuthOptions;
     /** Athletes whose connections see developer tools, as DEVELOPER_ATHLETE_IDS names them. */
     readonly developers?: readonly string[];
@@ -33,6 +36,7 @@ export async function serveApp(
     deps,
     signIn,
     ...(options.oauth === undefined ? {} : { oauth: options.oauth }),
+    ...(options.removeSignIn === undefined ? {} : { removeSignIn: options.removeSignIn }),
     logger,
     mcp: mcpHandler(deps, {
       devSignIn: signIn.mode === "dev",
