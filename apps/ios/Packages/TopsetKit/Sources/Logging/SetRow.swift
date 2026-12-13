@@ -34,6 +34,9 @@ struct SetRow: View {
     var onDelete: (() -> Void)?
     /// The Set column: wider in a superset, for "1A".
     var labelWidth: CGFloat = SetTable.set
+    /// A bodyweight lift logs reps alone (Reps takes the weight's room) or
+    /// the weight added, "+25".
+    var loadMode: LoadMode = .weight
 
     @State private var rating = false
 
@@ -53,8 +56,12 @@ struct SetRow: View {
                 cell(set.reps.map { "\($0) s" } ?? "–", field: .reps)
                     .overlay(alignment: .topTrailing) { effort }
                     .frame(width: SetTable.load + SetTable.reps + Space.s1)
+            } else if loadMode == .repsOnly {
+                cell(set.reps.map(String.init) ?? "–", field: .reps)
+                    .overlay(alignment: .topTrailing) { effort }
+                    .frame(width: SetTable.load + SetTable.reps + Space.s1)
             } else {
-                cell(set.loadLb.map { loadText($0) } ?? "–", field: .weight).frame(width: SetTable.load)
+                cell(loadCell, field: .weight).frame(width: SetTable.load)
                 cell(set.reps.map(String.init) ?? "–", field: .reps)
                     .overlay(alignment: .topTrailing) { effort }
                     .frame(width: SetTable.reps)
@@ -161,12 +168,6 @@ struct SetRow: View {
             .offset(x: 4, y: 2)
     }
 
-    /// "Set 1 · 240 × 4".
-    private var rpeTitle: String {
-        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
-        return "\(which) · \(WorkoutProgress.figure(of: set))"
-    }
-
     private var check: some View {
         Button(action: onCheck) {
             Image(glyph: "checkmark")
@@ -179,6 +180,21 @@ struct SetRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(set.isLogged ? "Logged. Mark as not done" : "Log set \(label)"))
+    }
+}
+
+extension SetRow {
+    /// "185"; on a bodyweight lift "+25", or a dash for bodyweight alone.
+    fileprivate var loadCell: String {
+        guard let load = set.loadLb else { return "–" }
+        guard loadMode == .added else { return loadText(load) }
+        return load > 0 ? "+\(loadText(load))" : "–"
+    }
+
+    /// "Set 1 · 240 × 4".
+    fileprivate var rpeTitle: String {
+        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        return "\(which) · \(WorkoutProgress.figure(of: set))"
     }
 }
 

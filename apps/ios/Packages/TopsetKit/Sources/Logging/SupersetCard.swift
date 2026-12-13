@@ -41,7 +41,8 @@ struct SupersetCard: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             header
             ForEach(lifts) { lift in liftLine(lift) }
-            SetTableHeader(setWidth: SetTable.supersetSet, showsLastTime: !last.isEmpty, timed: allTimed)
+            SetTableHeader(
+                setWidth: SetTable.supersetSet, showsLastTime: !last.isEmpty, timed: allTimed, loadMode: tableLoadMode)
             ForEach(sets) { set in
                 SetRow(
                     set: set,
@@ -55,7 +56,8 @@ struct SupersetCard: View {
                     onEdit: { actions.edit(set, $0) },
                     onOptions: { actions.setOptions(set) },
                     onDelete: { actions.delete(set) },
-                    labelWidth: SetTable.supersetSet
+                    labelWidth: SetTable.supersetSet,
+                    loadMode: set.exercise?.loadMode ?? .weight
                 )
             }
             Button(action: actions.addSet) {
@@ -144,6 +146,15 @@ struct SupersetCard: View {
 
     private var allTimed: Bool { lifts.allSatisfy { isTimed($0) } }
 
+    /// The weight column's title: none when every lift logs reps alone, "+lb"
+    /// when every lift with weight adds it to bodyweight, else "lb". A lift
+    /// without weight widens its Reps into the column, as a timed lift does.
+    private var tableLoadMode: LoadMode {
+        let modes = lifts.map(\.loadMode).filter { $0 != .repsOnly }
+        if modes.isEmpty { return .repsOnly }
+        return modes.allSatisfy { $0 == .added } ? .added : .weight
+    }
+
     /// Each lift's last session, from before this workout began, by catalog slug.
     private var lastSets: [String: [SetInput]] {
         guard showsLastTime, let started = lifts.first?.workout?.startedAt else { return [:] }
@@ -156,7 +167,7 @@ struct SupersetCard: View {
     private func lastText(of set: WorkoutSet, in last: [String: [SetInput]]) -> String? {
         guard let lift = set.exercise, let sets = last[lift.exerciseID], let round = SupersetOrder.round(of: set)
         else { return nil }
-        return ExerciseReadout.last(round, of: sets)
+        return ExerciseReadout.last(round, of: sets, added: lift.loadMode == .added)
     }
 
     /// "rest 1:30 after each round".

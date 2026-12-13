@@ -98,6 +98,11 @@ function result(judged: Judged, fields: Pick<NextTargetResult, "load_lb" | "deci
 
 function onTop(judged: Judged): NextTargetResult {
   const { input, load, assisted, hit } = judged;
+  if (repsOnly(judged)) {
+    const more = Math.min(...judged.sets.map((s) => s.reps ?? 0)) + 1;
+    const because = clip(`Hit ${hit}. Aim for ${more} on every set, or add weight when you want it.`);
+    return result(judged, { load_lb: load, decision: "add_reps", because });
+  }
   const up = nextLoadUp(load, input, assisted);
   if (up === null) {
     const because = clip(`Hit ${hit}. ${loadText(load)} is the heaviest here, so hold.`);
@@ -105,6 +110,14 @@ function onTop(judged: Judged): NextTargetResult {
   }
   const change = assisted ? `Assist down to ${loadText(up)}.` : `Adding ${loadText(up - load)} ${displayUnit()}.`;
   return result(judged, { load_lb: up, decision: "add_load", because: clip(`Hit ${hit}. ${change}`) });
+}
+
+/**
+ * A bodyweight lift logged as reps alone (push-ups, pull-ups): the top of the
+ * range earns more reps, never a load the lifter didn't choose to add.
+ */
+function repsOnly(judged: Judged): boolean {
+  return judged.input.exercise.tracking === "reps" && judged.load === 0;
 }
 
 function onInRange(judged: Judged): NextTargetResult {
