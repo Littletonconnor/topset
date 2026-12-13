@@ -25,12 +25,12 @@ never logged starts light, the last warm-up asks how it felt, the first
 working set lands near its RPE target, every target shows its reason, and
 Claude reads the same rules over MCP.**
 
-- [ ] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
+- [x] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
       rounding, floor lifts, warm muscles, caps; shared fixtures (squat,
       bench, deadlift, isolation). The app's warm-up rows use it.
-- [ ] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
+- [x] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
       with a lifter's reps-in-reserve bias.
-- [ ] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
+- [x] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
       chain (own history, related lift ratio, anchor ratio, bodyweight,
       floor), weighted update, related lifts moving with it, three states.
 - [ ] 🤖 First session: light first load, last-warm-up RPE raises the first
