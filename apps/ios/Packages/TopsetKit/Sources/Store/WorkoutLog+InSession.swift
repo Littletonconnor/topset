@@ -7,9 +7,11 @@ extension WorkoutLog {
     /// still to come: an easy last warm-up raises the first working load,
     /// and a working set 2 or more points off target moves the next ones.
     /// Only sets still at the load being changed move, so a weight the
-    /// lifter typed stays. Nil when nothing moved.
+    /// lifter typed stays. Nil when nothing moved. A warm-up's rating can sit
+    /// below the 6–10 scale the set stores (see `RPE.warmUpAnswers`), so it
+    /// comes in as `warmupRpe`.
     @discardableResult
-    public func adjustLoads(after set: WorkoutSet) -> LoadChange? {
+    public func adjustLoads(after set: WorkoutSet, warmupRpe: Double? = nil) -> LoadChange? {
         guard set.isLogged, let exercise = set.exercise, let workout = exercise.workout,
             let catalog = Catalog.exercise(exercise.exerciseID)
         else { return nil }
@@ -23,7 +25,7 @@ extension WorkoutLog {
             guard !later.contains(where: { $0.type == .warmup }), let planned = coming.first?.loadLb else { return nil }
             from = planned
             load = InSession.afterLastWarmup(
-                planned: planned, warmupRpe: set.rpe, loadingType: catalog.loadingType, gym: gym)
+                planned: planned, warmupRpe: warmupRpe ?? set.rpe, loadingType: catalog.loadingType, gym: gym)
         } else {
             guard let reps = set.reps, let lifted = set.loadLb, let target = Self.target(of: exercise) else {
                 return nil

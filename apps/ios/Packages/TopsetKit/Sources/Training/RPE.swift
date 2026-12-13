@@ -4,6 +4,19 @@ public enum RPE {
     /// Every value the scale allows, in order.
     public static let values: [Double] = [6, 7, 8, 9, 10]
 
+    /// The last warm-up's question on a lift still finding its weight: reps
+    /// left, reaching past the scale's "4+". Each answer's rating for the
+    /// in-session rule is 10 − reps left, so "5+" is 5 and "8+" is 2; the set
+    /// itself stores `warmUpStored`, keeping every logged RPE on the scale.
+    public static let warmUpAnswers: [(label: String, rpe: Double)] = [
+        ("0", 10), ("1", 9), ("2", 8), ("3", 7), ("4", 6), ("5+", 5), ("8+", 2),
+    ]
+
+    /// What a warm-up answer saves on the set: the rating, at least 6.
+    public static func warmUpStored(_ rating: Double) -> Double {
+        max(values[0], rating)
+    }
+
     public static func isValid(_ value: Double) -> Bool {
         values.contains(value)
     }

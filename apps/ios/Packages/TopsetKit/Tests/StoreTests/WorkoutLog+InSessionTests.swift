@@ -50,15 +50,14 @@ struct WorkoutLogInSessionTests {
         #expect(working(entry).allSatisfy { $0.loadLb == 100 })
     }
 
-    @Test("a last warm-up the rule counts as easy raises the working sets, and Undo puts them back")
+    @Test("a last warm-up with 8 or more reps left raises the working sets, and Undo puts them back")
     func warmUpRaise() throws {
         let entry = try press()
         let last = try #require(entry.orderedSets.last { $0.type == .warmup })
-        done(last, reps: 5, rpe: nil)
-        // Below the lifter's 6–10 scale, so set directly: the rule's threshold sits under it today.
-        last.rpe = 3
-        let change = try #require(log.adjustLoads(after: last))
-        #expect(change.because.hasPrefix("Last warm-up was RPE 3."))
+        done(last, reps: 5, rpe: RPE.warmUpStored(2))
+        #expect(last.rpe == 6)
+        let change = try #require(log.adjustLoads(after: last, warmupRpe: 2))
+        #expect(change.because.hasPrefix("Last warm-up was RPE 2."))
         #expect(working(entry).allSatisfy { ($0.loadLb ?? 0) > 100 })
         log.undo(change)
         #expect(working(entry).allSatisfy { $0.loadLb == 100 })
