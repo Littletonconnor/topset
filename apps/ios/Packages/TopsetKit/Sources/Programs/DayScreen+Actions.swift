@@ -138,12 +138,12 @@ extension DayScreen {
     /// One week's session changes; the toast offers Undo.
     func changeThisWeek(_ changes: [AdjustOp]) {
         let book = ProgramBook(context: context)
-        guard let override = withAnimation(.snappy, { book.changeThisWeek(changes, day: day, in: program) }),
+        guard let override = Motion.animate(.layout, { book.changeThisWeek(changes, day: day, in: program) }),
             let entry = book.entry(adding: override)
         else { return }
         toast = UndoToast.Message(
             text: String(localized: "Week \(override.week) only."),
-            redo: { [context] in withAnimation(.snappy) { ProgramBook(context: context).undo(entry) } },
+            redo: { [context] in Motion.animate(.layout) { ProgramBook(context: context).undo(entry) } },
             actionTitle: String(localized: "Undo"))
     }
 
@@ -156,12 +156,12 @@ extension DayScreen {
             startingLoad: { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb })
         edit(draft)
         let book = ProgramBook(context: context)
-        guard let version = withAnimation(.snappy, { book.save(draft.plan, to: program, fromWeek: from) }),
+        guard let version = Motion.animate(.layout, { book.save(draft.plan, to: program, fromWeek: from) }),
             let entry = book.entry(creating: version, of: program)
         else { return }
         toast = UndoToast.Message(
             text: String(localized: "Saved as version \(version.number)."),
-            redo: { [context] in withAnimation(.snappy) { ProgramBook(context: context).undo(entry) } },
+            redo: { [context] in Motion.animate(.layout) { ProgramBook(context: context).undo(entry) } },
             actionTitle: String(localized: "Undo"))
     }
 
@@ -170,7 +170,7 @@ extension DayScreen {
         guard let override = overrides.first(where: { $0.id == line.id }),
             let entry = book.entry(adding: override)
         else { return }
-        withAnimation(.snappy) { book.undo(entry) }
+        Motion.animate(.layout) { book.undo(entry) }
     }
 
     func openConnectIfAsked() {

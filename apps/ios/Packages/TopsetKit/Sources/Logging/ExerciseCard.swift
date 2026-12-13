@@ -1,15 +1,19 @@
 import DesignSystem
 import Foundation
 import Store
-import SwiftData
 import SwiftUI
 import Training
 
-/// The exercise you're on, open: what it asks, last time, then Hevy's table
-/// with every set beside the same set last time. Tap the header to fold it;
-/// the ⋯ button holds everything else you can do to the lift.
+/// One lift on the live workout, open or folded. It is the same view in
+/// both states, so opening it grows the card under a header that stays put:
+/// the drawing, name and ⋯ never jump or fade between two copies. Folded, it
+/// is one line (what you did, the set you're on, or the target and last
+/// time); open, Hevy's table follows, every set beside the same set last
+/// time. Tap the header to open or fold it; press and hold it for its menu,
+/// or drag it to a new place.
 struct ExerciseCard: View {
-    let exercise: WorkoutExercise
+    let entry: WorkoutProgress.Entry
+    let isOpen: Bool
     let showsLastTime: Bool
     let menu: ExerciseMenu
     let actions: Actions
@@ -22,101 +26,45 @@ struct ExerciseCard: View {
         /// Swipe left on a set.
         let delete: (WorkoutSet) -> Void
         let addSet: () -> Void
+        let open: () -> Void
         let fold: () -> Void
         /// The set whose RPE is still to ask, and how to record it.
         let asksRPE: WorkoutSet?
         let rate: (Double) -> Void
     }
 
-    /// The lift's stats, for last time.
-    @Query private var stats: [ExerciseStats]
-
-    init(exercise: WorkoutExercise, showsLastTime: Bool, menu: ExerciseMenu, actions: Actions) {
-        self.exercise = exercise
-        self.showsLastTime = showsLastTime
-        self.menu = menu
-        self.actions = actions
-        let exerciseID = exercise.exerciseID
-        _stats = Query(FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.exerciseID == exerciseID }))
-    }
+    var exercise: WorkoutExercise { entry.exercise }
 
     var body: some View {
-        let sets = exercise.orderedSets
-        let next = sets.first { !$0.isLogged }
-        let working = sets.filter { $0.type != .warmup }
         VStack(alignment: .leading, spacing: Space.s2) {
             header
-            if let cue { Text(cue).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1) }
-            if let note = exercise.note {
-                Label(note, glyph: "note.text")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .padding(.horizontal, Space.s1)
+            if isOpen {
+                ExerciseSets(exercise: exercise, showsLastTime: showsLastTime, actions: actions)
+                    .motionTransition(.fade)
             }
-            SetTableHeader(showsLastTime: !lastSets.isEmpty, timed: timed)
-            ForEach(sets) { set in
-                let index = working.firstIndex { $0.id == set.id }
-                SetRow(
-                    set: set,
-                    label: WorkoutProgress.label(of: set, in: sets),
-                    phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
-                    last: lastSets.isEmpty ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: lastSets) }),
-                    timed: timed,
-                    asksRPE: actions.asksRPE?.id == set.id,
-                    onRate: actions.rate,
-                    onCheck: { actions.check(set) },
-                    onEdit: { actions.edit(set, $0) },
-                    onOptions: { actions.setOptions(set) },
-                    onDelete: { actions.delete(set) }
-                )
-            }
-            Button(action: actions.addSet) {
-                Label("Add set", glyph: "plus")
-                    .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, minHeight: 36)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, Space.s1)
         }
         .padding(.horizontal, Space.s2)
         .padding(.vertical, Space.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
-    }
-
-    private var catalog: CatalogExercise? { Catalog.exercise(exercise.exerciseID) }
-    private var timed: Bool { catalog?.tracking == .time }
-
-    /// Last session's working sets, from before this workout began.
-    private var lastSets: [SetInput] {
-        guard showsLastTime, let stats = stats.first, let started = exercise.workout?.startedAt,
-            stats.lastPerformedAt < started
-        else { return [] }
-        return stats.lastSets
-    }
-
-    /// "Last time 185 × 10 · 10 · 9". With no history: that it's the first
-    /// time and, for a lift planned by effort, what the RPE means for the weight.
-    private var cue: String? {
-        if let line = ExerciseReadout.line(lastSets) { return String(localized: "Last time \(line)") }
-        guard showsLastTime, stats.isEmpty else {
-            return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
-        }
-        let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && catalog?.tracking != .reps && !timed
-        if needsWeight, let rpe = exercise.rpeRange {
-            return String(localized: "First time on this lift. \(ExerciseReadout.effortHint(rpe: rpe)).")
-        }
-        return String(localized: "First time on this lift.")
+        // The sets fade inside the card as it grows and shrinks, never over the lift below.
+        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 
     private var header: some View {
         HStack(spacing: Space.s3) {
-            Button(action: actions.fold) {
+            Button(action: isOpen ? actions.fold : actions.open) {
                 HStack(spacing: Space.s3) {
-                    ExerciseIcon(exercise.exerciseID, size: 44, style: .current)
+                    ExerciseIcon(exercise.exerciseID, size: 40, style: isOpen ? .current : .plain)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
-                        Text(verbatim: planLine).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        Text(exercise.name)
+                            .font(.topsetHeadline)
+                            .foregroundStyle(entry.isDone && !isOpen ? Palette.ink2 : Palette.ink)
+                            .lineLimit(isOpen ? 2 : 1)
+                        Text(verbatim: isOpen ? Self.planLine(exercise) : ExerciseFoldRow.detail(of: entry))
+                            .font(.topsetFootnote).monospacedDigit()
+                            .foregroundStyle(Palette.ink2)
+                            .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
@@ -124,25 +72,50 @@ struct ExerciseCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityHint("Folds the exercise")
-            Menu {
-                menu
-            } label: {
-                Image(glyph: "ellipsis")
-                    .font(.callout.weight(.bold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(width: 32, height: 32)
-                    .background(Palette.fillControl, in: .circle)
-                    .frame(width: HitTarget.min, height: HitTarget.min)
-                    .contentShape(.rect)
-            }
-            .accessibilityLabel("Options for \(exercise.name)")
+            .accessibilityHint(isOpen ? "Folds the exercise" : "Opens the exercise")
+            trailing
         }
         .padding(.leading, Space.s1)
         .contextMenu { menu }
+        .draggable(LiftDrag.block(exercise.id))
     }
 
-    private var planLine: String { Self.planLine(exercise) }
+    /// ⋯ while open; folded, the done check or a chevron. One fixed square,
+    /// so the name beside it never moves when they swap.
+    private var trailing: some View {
+        ZStack {
+            if isOpen {
+                Menu {
+                    menu
+                } label: {
+                    Image(glyph: "ellipsis")
+                        .font(.callout.weight(.bold))
+                        .foregroundStyle(Palette.ink2)
+                        .frame(width: 32, height: 32)
+                        .background(Palette.fillControl, in: .circle)
+                        .frame(width: HitTarget.min, height: HitTarget.min)
+                        .contentShape(.rect)
+                }
+                .accessibilityLabel("Options for \(exercise.name)")
+                .motionTransition(.fade)
+            } else if entry.isDone {
+                Image(glyph: "checkmark")
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(width: 32, height: 32)
+                    .background(Palette.accent, in: .rect(cornerRadius: Radius.xs))
+                    .accessibilityLabel("Done")
+                    .motionTransition(.fade)
+            } else {
+                Image(glyph: "chevron.down")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Palette.ink3)
+                    .accessibilityHidden(true)
+                    .motionTransition(.fade)
+            }
+        }
+        .frame(width: HitTarget.min, height: HitTarget.min)
+    }
 
     /// "3 × 8–10 @ 8 · rest 2:00"; in a superset, without the rest, which
     /// comes after the round.

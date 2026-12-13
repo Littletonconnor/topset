@@ -34,7 +34,7 @@ struct EditProgramForm: View {
                 unsavedBar
             }
         }
-        .animation(.snappy, value: draft.changes.isEmpty)
+        .motion(.layout, value: draft.changes.isEmpty)
     }
 
     private var programSection: some View {
@@ -68,13 +68,13 @@ struct EditProgramForm: View {
                 NavigationLink(value: EditProgramScreen.Step.day(day.dayKey)) { DayRow(day: day) }
                     .contextMenu {
                         Button("Delete day", glyph: "trash", role: .destructive) {
-                            withAnimation { draft.removeDay(day.dayKey) }
+                            Motion.animate(.layout) { draft.removeDay(day.dayKey) }
                         }
                         .disabled(draft.plan.days.count == 1)
                     }
             }
             if draft.plan.days.count < 7 {
-                Button("Add a day", glyph: "plus") { withAnimation { draft.addDay() } }
+                Button("Add a day", glyph: "plus") { Motion.animate(.layout) { draft.addDay() } }
                     .foregroundStyle(Palette.accentText)
             }
         } header: {
@@ -108,6 +108,6 @@ struct EditProgramForm: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .motionTransition(.slide(.bottom))
     }
 }

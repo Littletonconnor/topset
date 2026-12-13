@@ -23,6 +23,19 @@ export interface NumberToken {
   readonly weight: Weight;
 }
 
+export type Curve = "smooth" | "snappy";
+
+export interface MotionToken {
+  readonly description: string;
+  /** SwiftUI's spring preset: smooth has no bounce, snappy a little. */
+  readonly curve: Curve;
+  /** Perceptual seconds, above 0 and at most `MAX_DURATION`. */
+  readonly duration: number;
+}
+
+/** Interface motion past half a second starts to feel like a wait. */
+export const MAX_DURATION = 0.5;
+
 export interface Group<T> {
   readonly description: string | null;
   readonly tokens: readonly (readonly [string, T])[];
@@ -34,11 +47,13 @@ export interface Tokens {
   readonly radius: Group<SizeToken>;
   readonly hitTarget: Group<SizeToken>;
   readonly number: Group<NumberToken>;
+  readonly motion: Group<MotionToken>;
 }
 
 const HEX = /^#[0-9A-F]{6}$/;
 const NAME = /^[a-z][A-Za-z0-9]*$/;
 const WEIGHTS: readonly Weight[] = ["regular", "medium", "semibold", "bold", "heavy", "black"];
+const CURVES: readonly Curve[] = ["smooth", "snappy"];
 
 type Json = Readonly<Record<string, unknown>>;
 
@@ -119,6 +134,18 @@ function numberStyle(raw: unknown, path: string): NumberToken {
   };
 }
 
+function motion(raw: unknown, path: string): MotionToken {
+  if (!isObject(raw)) {
+    return fail(path, "an object");
+  }
+  const curve = CURVES.find((known) => known === raw.curve) ?? fail(`${path}.curve`, `one of ${CURVES.join(", ")}`);
+  const duration = positive(raw.duration, `${path}.duration`);
+  if (duration > MAX_DURATION) {
+    fail(`${path}.duration`, `at most ${MAX_DURATION} seconds`);
+  }
+  return { description: text(raw.description, `${path}.description`), curve, duration };
+}
+
 export function parseTokens(value: unknown): Tokens {
   if (!isObject(value)) {
     return fail("the file", "an object");
@@ -129,5 +156,6 @@ export function parseTokens(value: unknown): Tokens {
     radius: group(value.radius, "radius", size),
     hitTarget: group(value.hitTarget, "hitTarget", size),
     number: group(value.number, "number", numberStyle),
+    motion: group(value.motion, "motion", motion),
   };
 }

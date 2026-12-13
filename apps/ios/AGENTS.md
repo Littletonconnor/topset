@@ -102,6 +102,11 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   bars, plates and steps come from `WeightUnit.current`. SwiftLint fails on
   a hard-coded `lb` or `kg`.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
+- Motion comes from the `Motion` tokens through `.motion(_:value:)`,
+  `Motion.animate` or `.motionTransition`, which apply Reduce Motion
+  (RFC 0008, part 7). Something that changes shape stays one view; never
+  swap two copies of it with a fade. Icons and checks sit in fixed frames.
+  SwiftLint fails on a raw `withAnimation`, `.animation` or `.transition`.
 - UI targets default to the main actor. Work that must leave it (sync,
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
 - A caught failure that should never happen calls `Diagnostics.report(error,

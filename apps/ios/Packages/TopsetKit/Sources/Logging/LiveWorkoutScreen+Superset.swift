@@ -26,7 +26,7 @@ extension LiveWorkoutScreen {
                 open = first.id
             },
             removeRound: { log.removeLastRound(first) },
-            move: { offset in withAnimation(.snappy) { log.move(first, by: offset) } },
+            move: { offset in Motion.animate(.layout) { log.move(first, by: offset) } },
             ungroup: { ungroup(first, fromNowOn: false) },
             remove: { removingSuperset = first }
         )
@@ -38,8 +38,8 @@ extension LiveWorkoutScreen {
             history: { sheet = .history(lift) },
             swap: { sheet = .swap(lift) },
             note: { sheet = .note(lift) },
-            moveInside: { offset in withAnimation(.snappy) { log.moveInSuperset(lift, by: offset) } },
-            takeOut: { withAnimation(.snappy) { log.takeOutOfSuperset(lift) } },
+            moveInside: { offset in Motion.animate(.layout) { log.moveInSuperset(lift, by: offset) } },
+            takeOut: { Motion.animate(.layout) { log.takeOutOfSuperset(lift) } },
             remove: { removing = lift }
         )
     }
@@ -66,7 +66,7 @@ extension LiveWorkoutScreen {
     /// Done on the sheet: today's superset, and the program's from now on.
     private func arrange(_ choice: SupersetSheet.Choice, was previous: [WorkoutExercise]) {
         let openHere = open == nil || choice.lifts.contains { $0.id == open } || previous.contains { $0.id == open }
-        withAnimation(.snappy) {
+        Motion.animate(.layout) {
             _ = log.arrangeSuperset(choice.lifts, restSeconds: choice.restSeconds)
         }
         if openHere { open = WorkoutProgress(workout).opening ?? choice.lifts.first?.id }
@@ -79,7 +79,7 @@ extension LiveWorkoutScreen {
 
     /// Back to separate lifts, with Undo; from now on, the program's too.
     func ungroup(_ lift: WorkoutExercise, fromNowOn: Bool) {
-        let undo = withAnimation(.snappy) { log.ungroup(lift) }
+        let undo = Motion.animate(.layout) { log.ungroup(lift) }
         if fromNowOn, let plan, let changes = supersetChanges([], previous: undo.lifts, rest: nil, plan: plan),
             let entry = ProgramBook(context: context).saveFromNowOn(changes, plan: plan)
         {
@@ -103,7 +103,7 @@ extension LiveWorkoutScreen {
         guard let item = items.first, let drag = LiftDrag.parse(item),
             let lift = workout.exercises.first(where: { $0.id == drag.id })
         else { return }
-        withAnimation(.snappy) { log.place(lift, before: target, wholeSuperset: drag.wholeSuperset) }
+        Motion.animate(.layout) { log.place(lift, before: target, wholeSuperset: drag.wholeSuperset) }
     }
 
     /// The program's edits for a superset from now on: its slots side by

@@ -54,15 +54,15 @@ public struct RootView: View {
                     onDeleteAccount: { deleteAccount() },
                     onDeleteAllData: { deleteAllData() }
                 )
-                .transition(.opacity)
+                .motionTransition(.fade)
             } else {
                 OnboardingFlow(resumeStep: athletes.first?.setupStep, signIn: signIn, permissions: permissions) {
                     handoff = $0
                 }
-                .transition(.opacity)
+                .motionTransition(.fade)
             }
         }
-        .animation(.smooth, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
+        .motion(.enter, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
         .onAppear { PerfProbe.mark("first_frame") }
         // Every load on screen reads the lifter's unit from here.

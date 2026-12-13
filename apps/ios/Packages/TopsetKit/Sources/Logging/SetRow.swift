@@ -69,6 +69,8 @@ struct SetRow: View {
             }
         }
         .contentShape(.rect)
+        // The fill, ring and check change together, as one tap's answer.
+        .motion(.tap, value: phase)
         .modifier(SwipeToDelete(onDelete: onDelete))
         .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
         .accessibilityElement(children: .contain)
@@ -88,6 +90,8 @@ struct SetRow: View {
             Text(verbatim: text)
                 .font(.system(.body, weight: phase == .done ? .semibold : .medium))
                 .monospacedDigit()
+                .contentTransition(.numericText())
+                .motion(.number, value: text)
                 .foregroundStyle(ink)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 .contentShape(.rect)

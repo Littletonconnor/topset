@@ -127,7 +127,7 @@ struct DayScreen: View {
         VStack(spacing: Space.s2) {
             if let toast {
                 UndoToast(message: toast) { self.toast = nil }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .motionTransition(.slide(.bottom))
             }
             if isActive, running.isEmpty, thisWeek.whole != .rest {
                 PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) {
@@ -137,7 +137,7 @@ struct DayScreen: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
-        .animation(.snappy, value: toast)
+        .motion(toast == nil ? .exit : .enter, value: toast)
     }
 
     /// "Rest day this week", "Moved to Fri, Dec 18 this week".

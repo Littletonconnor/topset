@@ -25,6 +25,25 @@ test("number styles become an enum with a size and a weight per case", () => {
   expect(swift).toContain("        case .md: .bold");
 });
 
+test("motion tokens become cases with their springs", () => {
+  const swift = swiftTokens(tokens);
+  expect(swift).toContain("public enum Motion: CaseIterable, Sendable {");
+  expect(swift).toContain("        case .tap: .snappy(duration: 0.2)");
+  expect(swift).toContain("        case .layout: .smooth(duration: 0.35)");
+});
+
+test("a motion slower than half a second is refused", () => {
+  const motion = { open: { description: "Opens.", curve: "smooth", duration: 0.8 } };
+  expect(() => parseTokens({ ...tokenFile(), motion })).toThrow(
+    "tokens.json: motion.open.duration must be at most 0.5",
+  );
+});
+
+test("an unknown curve is refused", () => {
+  const motion = { open: { description: "Opens.", curve: "bouncy", duration: 0.3 } };
+  expect(() => parseTokens({ ...tokenFile(), motion })).toThrow("tokens.json: motion.open.curve must be one of");
+});
+
 test("the file says it is generated, first", () => {
   expect(swiftTokens(tokens).startsWith(SWIFT_HEADER)).toBe(true);
 });
