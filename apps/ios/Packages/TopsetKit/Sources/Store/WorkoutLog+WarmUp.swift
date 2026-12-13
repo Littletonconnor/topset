@@ -36,10 +36,10 @@ extension WorkoutLog {
         return WarmUpPlan.steps(catalog, before: work, gym: gym)
     }
 
-    /// A lift still finding its weight: no working sets logged in an earlier
-    /// workout. Its last warm-up asks for RPE.
+    /// A lift Topset isn't sure of yet (RFC 0023 calibration): its last
+    /// warm-up asks for RPE.
     public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {
-        ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)?.lastSets.isEmpty ?? true
+        (calibration(of: exercise)?.state ?? .finding) != .calibrated
     }
 
     /// Inserts the ramp before the working sets, after any warm-ups already
