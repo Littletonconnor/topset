@@ -75,7 +75,7 @@ extension TopsetAPITests {
             "updated_at":"2026-12-11T15:00:00.000Z","updated_by":{"kind":"user","connection_id":null,"name":"You"},\
             "rev":0,"deleted_at":null,"client":"claude","display_name":"Claude","oauth_client_id":"abc",\
             "scopes":["training:read","health:read"],"auto_accept":"session_adjustments","save_reports":true,\
-            "shares_health":false,"last_used_at":null,"revoked_at":null}]}
+            "shares_health":false,"posts_to_home":false,"last_used_at":null,"revoked_at":null}]}
             """
         let api = TopsetAPI(
             baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 200, body: body))
@@ -83,15 +83,16 @@ extension TopsetAPITests {
         #expect(connection.id == id)
         #expect(connection.preferences.autoAcceptSessionTweaks)
         #expect(!connection.preferences.sharesHealth)
+        #expect(!connection.preferences.postsToHome)
 
         let transport = StubTransport(status: 200, body: "{}")
         let sender = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
         try await sender.putConnectionPreferences(id, connection.preferences)
         let request = try #require(transport.sent.withLock { $0.first })
         #expect(request.url?.path() == "/v1/connections/\(id.rawValue)/preferences")
-        #expect(
-            request.httpBody.map { String(decoding: $0, as: UTF8.self) }
-                == #"{"auto_accept":"session_adjustments","save_reports":true,"shares_health":false}"#)
+        let sent =
+            #"{"auto_accept":"session_adjustments","posts_to_home":false,"save_reports":true,"shares_health":false}"#
+        #expect(request.httpBody.map { String(decoding: $0, as: UTF8.self) } == sent)
     }
 
     @Test("disconnecting one the server no longer has still counts")

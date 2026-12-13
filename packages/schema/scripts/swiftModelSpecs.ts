@@ -113,6 +113,7 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       auto_accept: { default: '"off"' },
       save_reports: { default: "true" },
       shares_health: { default: "true" },
+      posts_to_home: { default: "true" },
     },
     local: [
       "/// Whether the one-time auto-accept offer was shown after connecting.",

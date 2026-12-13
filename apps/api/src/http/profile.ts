@@ -4,7 +4,7 @@
 // Thin: parse, call a service.
 import { Hono } from "hono";
 import { AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
-import { ConnectionPreferences } from "@topset/schema/audit.ts";
+import { ConnectionPreferences } from "@topset/schema/connectionPreferences.ts";
 import { ConnectionID, GymID } from "@topset/schema/ids.ts";
 import { getAthlete, saveAthlete } from "../services/athletes.ts";
 import { SignInNotRemoved, deleteAccount, deleteTrainingData } from "../services/deleteAccount.ts";
