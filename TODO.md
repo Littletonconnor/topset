@@ -45,13 +45,16 @@ Claude reads the same rules over MCP.**
 - [ ] 🤖 Lower-body machines keep one point of extra rating tolerance (needs
       the movement pattern in the progression input), and the app passes
       the lift's calibration state to `nextTarget`.
-- [ ] 🤖 Stalls, early-deload offer, layoff discount, off-day trim from a
-      heavy last warm-up.
+- [x] 🤖 Stalls, layoff discount, off-day offer from a heavy last warm-up
+      (`stall.ts`, `sessionStart.ts`).
+- [ ] 🤖 Early-deload offer when 2 or more lifts stall in the same week
+      (summary + Home), and the app applies `afterLayoff` and
+      `offDayOffer` when a lift starts.
 - [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
       a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
       strength), RPE 10 on a barbell compound, no deload past 5 weeks.
 - [ ] 🤖 Block rules over a running program: RPE ramp across the block,
-      adding a set a week per muscle (cap 20), early-deload offer.
+      adding a set a week per muscle (cap 20).
 - [ ] 🤖 MCP: `topset://methodology` resource; calibration and reason in
       `get_exercise_progress`; stalls, set ramp and deload due in
       `get_training_summary`; new `validate_program` checks; instructions.

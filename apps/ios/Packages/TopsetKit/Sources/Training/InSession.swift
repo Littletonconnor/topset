@@ -32,6 +32,19 @@ public enum InSession {
         }
     }
 
+    /// A set with its load, as logged: a rated warm-up.
+    public struct Rated: Codable, Hashable, Sendable {
+        public var loadLb: Double
+        public var reps: Int
+        public var rpe: Double?
+
+        public init(loadLb: Double, reps: Int, rpe: Double?) {
+            self.loadLb = loadLb
+            self.reps = reps
+            self.rpe = rpe
+        }
+    }
+
     /// Where the next set stands: the load just lifted and today's changes so far.
     public struct Progress: Hashable, Sendable {
         public var loadLb: Double

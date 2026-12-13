@@ -47,14 +47,14 @@ struct LiveButtons: View {
     }
 }
 
-/// The next exercise's drawing in blue, or the Stack mark.
+/// The next exercise's drawing, or the Stack mark.
 struct LiveIcon: View {
     let exerciseID: String?
     let size: CGFloat
 
     var body: some View {
         if let exerciseID, !exerciseID.isEmpty {
-            ExerciseIcon(exerciseID, size: size, style: .current)
+            ExerciseIcon(exerciseID, size: size)
         } else {
             StackMark(size: size)
         }

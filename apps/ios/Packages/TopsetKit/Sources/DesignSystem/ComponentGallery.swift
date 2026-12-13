@@ -105,7 +105,7 @@ public enum ComponentGallery {
             ExerciseIcon("barbell-bench-press", size: 44)
             ExerciseIcon("deadlift", size: 44)
             ExerciseIcon("overhead-press", size: 44)
-            ExerciseIcon("barbell-row", size: 44, style: .current)
+            ExerciseIcon("barbell-row", size: 44)
         }
     }
 

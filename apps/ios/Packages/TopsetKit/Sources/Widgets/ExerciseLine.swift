@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// One exercise on Next workout: its drawing, its name and its target.
-/// The exercise of the next set is ringed and its line is in blue.
+/// The exercise of the next set has its line in blue.
 struct ExerciseLine: View {
     let id: String
     let name: String
@@ -13,7 +13,7 @@ struct ExerciseLine: View {
 
     var body: some View {
         HStack(spacing: Space.s2) {
-            ExerciseIcon(id, size: size, style: current ? .current : .plain)
+            ExerciseIcon(id, size: size)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: name)
                     .font(.topsetFootnote.weight(.semibold))

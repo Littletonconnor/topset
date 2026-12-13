@@ -46,7 +46,6 @@ public struct AppScene: Scene {
         // The Live Activity's buttons run in this process, even in the background.
         WorkoutActivity.install(container: container)
         Catalog.warm()
-        Self.drawNewCatalogExercises()
         Self.styleNavigationBars()
         #if DEBUG
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
@@ -74,19 +73,6 @@ public struct AppScene: Scene {
         let metrics = UIFontMetrics(forTextStyle: .largeTitle)
         let large = UIFont.systemFont(ofSize: 34, weight: .heavy)
         UINavigationBar.appearance().largeTitleTextAttributes = [.font: metrics.scaledFont(for: large)]
-    }
-
-    /// Catalog exercises the design system has no drawing for yet get their
-    /// icon family's drawing ("squat" draws a back squat) rather than the
-    /// blank fallback. Read off the main thread, then registered on it; an
-    /// exercise with its own drawing keeps it.
-    private static func drawNewCatalogExercises() {
-        Task.detached(priority: .utility) {
-            let drawings = Catalog.all.map { (id: $0.id, drawing: ExerciseMovement.drawing(forIcon: $0.icon)) }
-            await MainActor.run {
-                for exercise in drawings { ExerciseIcon.register(drawing: exercise.drawing, for: exercise.id) }
-            }
-        }
     }
 
     /// Makes the lifter's own exercises findable and drawn everywhere.

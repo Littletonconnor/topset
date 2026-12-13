@@ -2,6 +2,7 @@ import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { onHeavy, onInRange, onTop } from "./effort.ts";
 import { judgedSets, liftedLoad, outcome, result } from "./judged.ts";
+import { onStall } from "./stall.ts";
 import type { Judged } from "./judged.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { clip, loadText, repList } from "./voice.ts";
@@ -75,7 +76,12 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
     assisted,
     hit: repList(sets.map((s) => s.reps ?? 0)),
   };
-  switch (outcome(sets, input)) {
+  const judgedOutcome = outcome(sets, input);
+  const stalled = judgedOutcome === "top" || judgedOutcome === "short" ? null : onStall(judged);
+  if (stalled !== null) {
+    return stalled;
+  }
+  switch (judgedOutcome) {
     case "top": {
       return onTop(judged);
     }

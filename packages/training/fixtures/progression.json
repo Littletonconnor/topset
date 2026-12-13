@@ -2583,6 +2583,898 @@
       }
     },
     {
+      "name": "stall: a second run of 3 sessions with no e1RM gain drops 5%",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-26",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-24",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-22",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-18",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-16",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 185
+      },
+      "expected": {
+        "load_lb": 175,
+        "decision": "drop",
+        "sets_delta": 0,
+        "because": "No e1RM gain in 6 sessions. Dropping to 175 to build back.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "stall: 2 or more reps short of the range drops 10%",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 4,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 4,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 4,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-26",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-24",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-22",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-18",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-16",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 185
+      },
+      "expected": {
+        "load_lb": 165,
+        "decision": "drop",
+        "sets_delta": 0,
+        "because": "No e1RM gain in 6 sessions. Dropping to 165 to build back.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "stall: from the third the load holds and a swap is offered",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-26",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-24",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-22",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-18",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-16",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-14",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-12",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 185
+      },
+      "expected": {
+        "load_lb": 185,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "No e1RM gain in 9 sessions. Same 185; try a swap next block.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "stall: the session after a stall drop does not drop again",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 185
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-11-30",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 175,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 175,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 175,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-28",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-26",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-24",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-22",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-18",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-16",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 175
+      },
+      "expected": {
+        "load_lb": 175,
+        "decision": "add_reps",
+        "sets_delta": 0,
+        "because": "Hit 7, 7, 7. Aim for 8 on every set.",
+        "rule_applied": "double"
+      }
+    },
+    {
       "name": "fixed: same weight",
       "input": {
         "rule": {

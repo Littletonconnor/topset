@@ -131,6 +131,9 @@ const headlineOf = (due: readonly { cadence: string }[]) =>
     ? "Nothing is due on Home. End the run."
     : `${plural(due.length, "thing")} due on Home: ${due.map((item) => item.cadence.replaceAll("_", " ")).join(", ")}.`;
 
+const CANNOT_POST =
+  "This connection can read Home but not post to it. The lifter can turn on Post findings to Home for this AI in Topset under You › AI connections.";
+
 export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output> {
   const now = deps.now();
   const [context, active, { layout, cadences }, lastAsk, live, held, goals] = await Promise.all([
@@ -173,7 +176,7 @@ export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output
   return {
     ...envelope(context, {
       headline,
-      caveats: canPost ? [] : ["This connection can read Home but not post: it wasn't granted home:write."],
+      caveats: canPost ? [] : [CANNOT_POST],
     }),
     stage: stageOf(context.athlete.experience, facts.workouts),
     can_post: canPost,

@@ -1,0 +1,119 @@
+{
+  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a last warm-up 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load.",
+  "layoff": [
+    {
+      "name": "61 days away: 4.7% off, 190.6 rounds down to 190",
+      "load_lb": 200,
+      "dates": {
+        "last": "2026-10-01",
+        "today": "2026-12-01"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 190,
+        "because": "8 weeks since last time. Starting at 190."
+      }
+    },
+    {
+      "name": "20 days away: as before",
+      "load_lb": 200,
+      "dates": {
+        "last": "2026-11-11",
+        "today": "2026-12-01"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 200,
+        "because": null
+      }
+    },
+    {
+      "name": "61 days away at 70: 2% a week",
+      "load_lb": 200,
+      "dates": {
+        "last": "2026-10-01",
+        "today": "2026-12-01",
+        "age": 70
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 180,
+        "because": "8 weeks since last time. Starting at 180."
+      }
+    },
+    {
+      "name": "a year away: the 20% cap",
+      "load_lb": 200,
+      "dates": {
+        "last": "2025-12-01",
+        "today": "2026-12-01"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 160,
+        "because": "52 weeks since last time. Starting at 160."
+      }
+    }
+  ],
+  "off_day": [
+    {
+      "name": "warm-up 2.5 points heavier than predicted: offer 5% off",
+      "lift": {
+        "planned_lb": 225,
+        "e1rm_lb": 250
+      },
+      "warmup": {
+        "load_lb": 200,
+        "reps": 3,
+        "rpe": 8
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 210,
+        "because": "Warm-up felt heavier than usual. A lighter day: 210."
+      }
+    },
+    {
+      "name": "warm-up as predicted: no offer",
+      "lift": {
+        "planned_lb": 225,
+        "e1rm_lb": 230
+      },
+      "warmup": {
+        "load_lb": 200,
+        "reps": 3,
+        "rpe": 7
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "warm-up not rated: no offer",
+      "lift": {
+        "planned_lb": 225,
+        "e1rm_lb": 250
+      },
+      "warmup": {
+        "load_lb": 200,
+        "reps": 3,
+        "rpe": null
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    }
+  ]
+}
