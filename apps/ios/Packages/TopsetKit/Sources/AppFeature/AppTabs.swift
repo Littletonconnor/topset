@@ -124,6 +124,16 @@ struct AppTabs: View {
         case .connectAI: sheet = .connectAI
         case .report(let id): sheet = .report(id)
         case .history: selection = .history
+        case .startAgain:
+            let book = ProgramBook(context: context)
+            if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
+        case .newProgram(let start):
+            selection = .programs
+            switch start {
+            case .build: programStart = .build
+            case .copy: programStart = .copy
+            case .ask: programStart = .ask
+            }
         }
     }
 

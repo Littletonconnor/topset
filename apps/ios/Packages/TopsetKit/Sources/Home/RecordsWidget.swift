@@ -62,7 +62,8 @@ struct VolumeWidget: View {
     private var verdict: Verdict? {
         let behind = data.volume.prefix(3).filter { $0.sets < $0.target }
         guard !data.volume.isEmpty else { return nil }
-        return behind.isEmpty ? .up("On track") : .neutral("\(behind.count) behind")
+        guard !behind.isEmpty else { return .up("On track") }
+        return .neutral(behind.count == 1 ? "1 group short" : "\(behind.count) groups short")
     }
 }
 

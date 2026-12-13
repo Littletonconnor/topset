@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// Today's card, first on Home. Topset owns it: the lifter never moves or
 /// removes it, and its one blue button (Start, then Resume in the same spot
@@ -112,14 +113,17 @@ struct TodayCard: View {
     private var detail: String? {
         if let running {
             let sets = running.exercises.flatMap(\.sets)
-            return "\(sets.count(where: \.isLogged)) of \(sets.count) sets"
+            let count = "\(sets.count(where: \.isLogged)) of \(sets.count) sets"
+            return Self.nextSet(in: running).map { "\(count)\n\($0)" } ?? count
         }
         switch today {
         case .noProgram:
             return String(
                 localized:
                     "Build a program, or just start lifting. Topset suggests next time’s weights from what you log.")
-        case .ended: return String(localized: "Start the next block from what you logged, or write a new one.")
+        case .ended:
+            return String(
+                localized: "Run it again from Monday: same days, and the weights pick up from what you logged.")
         case .startsLater(let day, _), .today(let day, _): return PlanText.summary(day)
         case .done(_, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
@@ -139,23 +143,57 @@ struct TodayCard: View {
             switch today {
             case .today(let day, _):
                 PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
-            case .noProgram, .ended:
+            case .noProgram:
                 PrimaryButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
-                HStack(spacing: Space.s6) {
+                textButtons {
                     Button("Empty workout", glyph: "plus") { onRoute(.startWorkout) }
                     Button("Ask your AI", glyph: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
                 }
-                .font(.topsetCallout.weight(.semibold))
-                .foregroundStyle(Palette.accentText)
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                .padding(.top, Space.s1)
+            case .ended:
+                PrimaryButton("Start again on Monday", systemImage: "play.fill", detail: nil) { onRoute(.startAgain) }
+                textButtons {
+                    Button("Edit it first") { onRoute(.newProgram(.copy)) }
+                    Button("Write a new one") { onRoute(.newProgram(.build)) }
+                    if hasAI { Button("Ask your AI", glyph: "sparkles") { onRoute(.newProgram(.ask)) } }
+                }
             case .startsLater(let day, _):
                 TintedButton(title: "Start \(day.name) now") { onRoute(.startDay(day)) }
             case .rest, .done:
                 TintedButton(title: String(localized: "Train anyway")) { onRoute(.startWorkout) }
             }
         }
+    }
+}
+
+extension TodayCard {
+    /// "Next: Front squat · set 2 · 185 × 5 @ 7": the first set not yet
+    /// logged, in the workout's order. Nil once every set is logged.
+    static func nextSet(in workout: Workout) -> String? {
+        for lift in workout.orderedExercises {
+            let sets = lift.orderedSets
+            guard let set = sets.first(where: { !$0.isLogged }) else { continue }
+            let working = sets.filter { $0.type != .warmup }
+            let label =
+                set.type == .warmup
+                ? String(localized: "warm-up")
+                : String(localized: "set \((working.firstIndex { $0.id == set.id } ?? 0) + 1)")
+            var figure = set.reps.map { reps in set.loadLb.map { "\(poundsText($0)) × \(reps)" } ?? "\(reps) reps" }
+            if let rpe = set.rpe, let shown = figure { figure = "\(shown) @ \(decimalText(rpe))" }
+            return (["Next: \(lift.name)", label] + [figure].compactMap { $0 }).joined(separator: " · ")
+        }
+        return nil
+    }
+
+    /// The quieter choices under the card's one blue button, side by side.
+    fileprivate func textButtons(@ViewBuilder _ buttons: () -> some View) -> some View {
+        HStack(spacing: Space.s5) { buttons() }
+            .font(.topsetCallout.weight(.semibold))
+            .foregroundStyle(Palette.accentText)
+            .buttonStyle(.plain)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+            .padding(.top, Space.s1)
     }
 }
 

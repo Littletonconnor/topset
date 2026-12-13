@@ -26,6 +26,16 @@ public enum HomeRoute: Equatable, Sendable {
     case report(id: String)
     /// The History tab, from the Calendar and Consistency widgets.
     case history
+    /// The finished program again, from next Monday.
+    case startAgain
+    /// A new program: built by the lifter, copied from one they had, or asked of their AI.
+    case newProgram(NewProgram)
+
+    public enum NewProgram: Equatable, Sendable {
+        case build
+        case copy
+        case ask
+    }
 }
 
 /// Home, in three layers with three owners. Today's card (Topset) opens the
@@ -65,6 +75,7 @@ public struct HomeScreen: View {
     @State var items: [HomeItemRecord] = []
     /// Outlines of widgets still to come, while Home is early and untouched.
     @State var upcoming: [WidgetType] = []
+    private let connectivity = Connectivity.shared
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now
@@ -80,6 +91,7 @@ public struct HomeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
                     if built, !editing { todayCard }
+                    if connectivity.isOffline, !editing { offlineLine }
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
@@ -113,6 +125,16 @@ public struct HomeScreen: View {
                 Button("Your AI on Home", glyph: "sparkles") { sheet = .aiSettings }
             }
         }
+    }
+
+    /// The one quiet line while offline: Home reads the phone's own data, so
+    /// nothing else changes and nothing spins.
+    private var offlineLine: some View {
+        Label("Offline · everything saves on your phone", glyph: "wifi.slash")
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.ink2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.s1)
     }
 
     private var todayCard: some View {

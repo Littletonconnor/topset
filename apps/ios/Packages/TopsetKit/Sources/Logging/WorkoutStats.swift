@@ -2,11 +2,13 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The line over the exercises: how long, how many sets, which lift. Only
-/// what tells you how far along you are; no volume, no calories.
+/// The line over the exercises: how long, how many sets, which lift, and
+/// about how long is left. Only what tells you how far along you are; no
+/// volume, no calories.
 struct WorkoutStats: View {
     let startedAt: Date
     let progress: WorkoutProgress
+    let minutesLeft: Int?
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.s6) {
@@ -19,6 +21,11 @@ struct WorkoutStats: View {
             if let lift = progress.liftNumber {
                 stat("Lift") {
                     Text(verbatim: "\(lift) of \(progress.entries.count)")
+                }
+            }
+            if let minutesLeft {
+                stat("Left") {
+                    Text(verbatim: "~\(minutesLeft) min")
                 }
             }
             Spacer(minLength: 0)
