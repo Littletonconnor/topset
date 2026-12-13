@@ -5,10 +5,11 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One exercise across time. On top, the latest estimated 1RM drawn as a
-/// loaded bar with the next milestone; then the climb toward it, weight and
-/// reps per session, rep maxes and every session's sets. Opened from a day
-/// in History, that day's sets lead and its session is marked.
+/// One exercise across time, on one page: the estimated 1RM climbing over
+/// the window you pick, your best weight for each rep count, every
+/// session's sets, then the 1RM drawn as a loaded bar with the next
+/// milestone, and weight and reps per session. Opened from a day in
+/// History, that day's sets lead and its session is marked.
 /// The figures load off the main thread; the screen draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.
@@ -55,14 +56,13 @@ public struct ExerciseScreen: View {
                     } else {
                         let milestone = Self.milestone(figures, loading: loading)
                         ExerciseDayCard(sessions: daySessions)
+                        climb(history, steps: figures.steps, milestone: milestone)
+                        if !maxes.isEmpty { repMaxSection }
+                        sessions(history)
                         ProgressHero(
                             history: history, figures: figures, milestone: milestone, loading: loading,
                             gym: Self.barGym(history, gym: gym, loading: loading))
-                        if figures.steps.count > 1 { stats(figures.steps) }
-                        climb(history, steps: figures.steps, milestone: milestone)
                         weightAndReps(figures.work)
-                        if !maxes.isEmpty { repMaxSection }
-                        sessions(history)
                     }
                 }
             }

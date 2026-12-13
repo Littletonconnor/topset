@@ -66,9 +66,7 @@ public struct WorkoutLog {
         context.insert(entry)
         let rows = Prefill.workingSets(
             sets: plan.sets, reps: plan.reps, loadLb: stats?.nextLoadLb, last: stats?.lastSets ?? [])
-        for (index, row) in rows.enumerated() {
-            insertSet(WorkoutSet(position: index + 1, row: row), into: entry)
-        }
+        insertSets(rows, into: entry, athlete: athlete)
         commit(workout)
         return entry
     }

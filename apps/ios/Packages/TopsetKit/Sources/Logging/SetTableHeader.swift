@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// The column titles over a set table: Set · Last time · lb · Reps · RPE.
+/// The column titles over a set table: Set · Last time · lb · Reps.
 /// Built from the same widths as `SetRow`, so every column lines up with
 /// the numbers under it; only Last time stretches, and it clips.
 struct SetTableHeader: View {
@@ -25,7 +25,6 @@ struct SetTableHeader: View {
                 column(LocalizedStringKey(WeightUnit.current.symbol)).frame(width: SetTable.load)
                 column("Reps").frame(width: SetTable.reps)
             }
-            column("RPE").frame(width: SetTable.rpe)
             Color.clear.frame(width: SetTable.check, height: 1)
         }
         .padding(.horizontal, Space.s1)

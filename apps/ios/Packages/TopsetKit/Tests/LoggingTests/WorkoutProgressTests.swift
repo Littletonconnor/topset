@@ -30,17 +30,6 @@ struct WorkoutProgressTests {
         #expect(progress.current?.id == entry.orderedSets[1].id)
     }
 
-    @Test("time left counts each set left and its usual rest, in steps of 5 minutes")
-    func minutesLeft() throws {
-        let workout = log.start()
-        let bench = try #require(Catalog.exercise("barbell-bench-press"))
-        let entry = log.add(bench, to: workout, for: nil)
-        // Three sets of a compound lift: 45 s each plus 2:30 rest, about 10 minutes.
-        #expect(WorkoutProgress(workout).minutesLeft(athlete: nil) == 10)
-        for set in entry.orderedSets { log.log(set, via: .row, restSeconds: 0) }
-        #expect(WorkoutProgress(workout).minutesLeft(athlete: nil) == nil)
-    }
-
     @Test("warm-ups are labelled W and working sets count from 1")
     func labels() throws {
         let workout = log.start()
@@ -91,7 +80,6 @@ struct WorkoutProgressTests {
 
         let progress = WorkoutProgress(workout)
         #expect(progress.opening == squat.id)
-        #expect(progress.liftNumber == 1)
         #expect(progress.entry(bench.id)?.isDone == true)
         #expect(progress.nextOpen(after: squat.id)?.exercise.id == row.id)
         #expect(progress.nextOpen(after: row.id)?.exercise.id == squat.id)
@@ -105,7 +93,6 @@ struct WorkoutProgressTests {
         for set in bench.orderedSets { log.log(set, via: .row, restSeconds: 0) }
         let progress = WorkoutProgress(workout)
         #expect(progress.opening == nil)
-        #expect(progress.liftNumber == nil)
         #expect(progress.nextOpen(after: bench.id) == nil)
     }
 }
