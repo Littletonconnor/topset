@@ -4,7 +4,7 @@ import SwiftData
 
 /// Ending a program and undoing changes.
 extension ProgramBook {
-    /// Ends the active program early. It stays under Your programs.
+    /// Ends the active program early. It stays under All programs.
     public func end(_ program: Program, at date: Date = .now) {
         guard program.status == .active else { return }
         program.status = .ended
@@ -13,7 +13,7 @@ extension ProgramBook {
         context.insert(
             ChangeEntry(
                 action: .programEnded, actorName: Actor.you.name, title: "You: ended \(program.name)",
-                detail: "Moved to Your programs", programID: program.id, at: date))
+                detail: "Moved to All programs", programID: program.id, at: date))
         upload(program, at: date)
         save()
     }

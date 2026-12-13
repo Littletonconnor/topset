@@ -4,7 +4,7 @@ import SwiftData
 import Training
 
 /// A named plan for a block of weeks. One is active at a time; the rest are
-/// kept under Your programs. Its plan lives in versions, which are never
+/// kept under All programs. Its plan lives in versions, which are never
 /// edited: every change writes the next number, so history stays true.
 @Model
 public final class Program {
@@ -22,7 +22,7 @@ public final class Program {
     var statusRaw: String
     /// Who made version 1: "You", "Claude", "ChatGPT".
     public var origin: String
-    /// The Monday of week 1, "2026-11-30".
+    /// The program's first day, "2026-12-16": the Monday of week 1 or a later day that week.
     public var startedOn: String
     public var endedAt: Date?
     public var createdAt: Date

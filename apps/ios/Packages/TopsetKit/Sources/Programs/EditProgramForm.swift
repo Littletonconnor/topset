@@ -92,7 +92,7 @@ struct EditProgramForm: View {
                 ) {
                     Button("End program", role: .destructive) { onEnd(program) }
                 } message: {
-                    Text("It moves to Your programs, with its history. You can undo this from the change log.")
+                    Text("It moves to All programs, with its history. You can undo this from the change log.")
                 }
         }
     }

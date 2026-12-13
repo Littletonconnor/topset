@@ -5,26 +5,35 @@ import SwiftData
 import Testing
 
 extension ProgramBookTests {
-    @Test("Start this week moves an AI's program from next Monday to this week")
-    func startThisWeekMovesStart() throws {
+    @Test("starting on a day moves a program that hasn't begun to that day")
+    func startOnMovesStart() throws {
         let nextMonday = ProgramCalendar.nextMonday(after: .now.addingTimeInterval(86_400))
         let program = book.start(Self.plan, startOn: nextMonday)
-        book.startThisWeek(program)
-        #expect(program.startedOn == LocalDate.string(for: Self.thisMonday))
+        book.start(program, on: .now)
+        #expect(program.startedOn == LocalDate.string(for: .now))
         #expect(program.calendar?.hasStarted() == true)
         #expect(program.status == .active)
     }
 
-    @Test("Start this week brings an ended program back and moves the running one aside")
-    func startThisWeekRestarts() throws {
+    @Test("running a program again brings it back and moves the running one aside")
+    func startOnRestarts() throws {
         let first = book.start(Self.plan, startOn: Self.thisMonday)
         book.end(first)
         let second = book.start(Self.plan, startOn: Self.thisMonday)
-        book.startThisWeek(first)
+        book.start(first, on: .now)
         #expect(first.status == .active)
         #expect(first.endedAt == nil)
         #expect(second.status == .inactive)
         #expect(book.activeProgram()?.id == first.id)
+    }
+
+    @Test("renaming trims the name and queues an upload; a blank name changes nothing")
+    func rename() throws {
+        let program = book.start(Self.plan, startOn: Self.thisMonday)
+        book.rename(program, to: "  Strength block  ")
+        #expect(program.name == "Strength block")
+        book.rename(program, to: "   ")
+        #expect(program.name == "Strength block")
     }
 
     @Test("deleting a program removes it and queues only the delete")

@@ -40,7 +40,7 @@ nonisolated extension HomeData {
             }
             program = Program(
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
-                startsOn: started ? nil : calendar.start)
+                startsOn: started ? nil : calendar.firstDay)
         }
         lifts = Self.lifts(inputs.workouts)
         mainLift = Self.mainLift(inputs.workouts)

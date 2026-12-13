@@ -64,7 +64,7 @@ struct ProgramBookTests {
         #expect(try changes().first?.title == "You: version 1")
     }
 
-    @Test("a new program moves the old one to Your programs")
+    @Test("a new program moves the old one to All programs")
     func replaces() {
         let first = book.start(Self.plan, startOn: .now)
         let second = book.start(Self.plan, startOn: .now)
