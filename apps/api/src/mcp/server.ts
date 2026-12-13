@@ -112,7 +112,8 @@ async function connectionCaller(deps: Deps, caller: Caller, options: McpOptions)
 
 export function mcpHandler(deps: Deps, options: McpOptions = {}) {
   return async (request: Request, signedIn: Caller): Promise<Response> => {
-    const caller = await connectionCaller(deps, signedIn, options);
+    // The unit is the athlete's, whichever connection asks, so both reads run at once.
+    const [caller, unit] = await Promise.all([connectionCaller(deps, signedIn, options), lifterUnits(deps, signedIn)]);
     if (caller === null) {
       return Response.json(
         { error: "forbidden", message: "Connect an AI to Topset to use its tools." },
@@ -128,7 +129,6 @@ export function mcpHandler(deps: Deps, options: McpOptions = {}) {
     // No sessionIdGenerator: stateless. JSON replies: no tool streams.
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     await server.connect(transport);
-    const unit = await lifterUnits(deps, caller);
     try {
       // Every display string in the reply reads the lifter's unit.
       return await inUnits(unit, () => transport.handleRequest(request));
