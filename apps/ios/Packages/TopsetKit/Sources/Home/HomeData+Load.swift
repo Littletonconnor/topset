@@ -14,22 +14,33 @@ nonisolated extension HomeData {
         var recent = WorkoutQuery.completed(in: window)
         recent.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = read { try context.fetch(recent) } ?? []
-        // Every set of those workouts in one read instead of one per exercise.
-        // Held until the build below, so the context keeps them loaded.
-        let exercises = read { try context.fetch(WorkoutQuery.exercises(in: window)) } ?? []
+        // Every logged set of those workouts in one read, grouped by exercise:
+        // walking each exercise's `sets` reads the store once per exercise.
+        let sets = read { try context.fetch(WorkoutQuery.sets(in: window)) } ?? []
         var oldest = WorkoutQuery.completed()
         oldest.sortBy = [SortDescriptor(\.startedAt)]
         oldest.fetchLimit = 1
         let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let inputs = Inputs(
             workouts: workouts,
+            loggedSets: Self.logged(sets),
             totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
             firstWorkoutAt: read { try context.fetch(oldest) }?.first?.startedAt,
             stats: read { try context.fetch(FetchDescriptor<ExerciseStats>()) } ?? [],
             program: programs.first { $0.status == .active },
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [])
-        return withExtendedLifetime(exercises) { HomeData(inputs, now: now) }
+        return HomeData(inputs, now: now)
+    }
+
+    /// Logged sets by the exercise they belong to, in planned order.
+    static func logged(_ sets: [WorkoutSet]) -> [PersistentIdentifier: [WorkoutSet]] {
+        var grouped: [PersistentIdentifier: [WorkoutSet]] = [:]
+        for set in sets where set.isLogged {
+            guard let exercise = set.exercise?.persistentModelID else { continue }
+            grouped[exercise, default: []].append(set)
+        }
+        return grouped
     }
 
     /// One read, or nil after reporting why it failed: Home then shows that

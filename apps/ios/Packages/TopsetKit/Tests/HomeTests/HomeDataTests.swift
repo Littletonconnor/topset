@@ -155,8 +155,10 @@ extension HomeDataTests {
         recent.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = (try? context.fetch(recent)) ?? []
         mark("workouts \(workouts.count)")
-        let exercises = (try? context.fetch(WorkoutQuery.exercises(in: window))) ?? []
-        mark("exercises \(exercises.count)")
+        let fetched = (try? context.fetch(WorkoutQuery.sets(in: window))) ?? []
+        mark("sets \(fetched.count)")
+        let logged = HomeData.logged(fetched)
+        mark("group \(logged.count)")
         _ = try? context.fetchCount(WorkoutQuery.completed())
         mark("count")
         var oldest = WorkoutQuery.completed()
@@ -172,14 +174,14 @@ extension HomeDataTests {
         mark("health")
         _ = try? context.fetch(FetchDescriptor<LifterGoal>())
         mark("goals")
-        var sets = 0
-        for workout in workouts { for exercise in workout.exercises { sets += exercise.orderedSets.count } }
-        mark("walk sets \(sets)")
-        _ = HomeData.lifts(workouts)
+        var walked = 0
+        for workout in workouts { walked += workout.exercises.count }
+        mark("walk exercises \(walked)")
+        _ = HomeData.lifts(workouts, sets: logged)
         mark("lifts")
         _ = HomeData.mainLift(workouts)
         mark("mainLift")
-        _ = HomeData.volume(workouts)
+        _ = HomeData.volume(workouts, sets: logged)
         mark("volume")
         _ = (0..<12).map { back in
             DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
@@ -187,7 +189,7 @@ extension HomeDataTests {
         mark("weekRanges")
         _ = HomeData.latestRecord(stats)
         mark("latestRecord")
-        return withExtendedLifetime(exercises) {
+        return withExtendedLifetime(fetched) {
             marks.map { name, time in
                 let micros =
                     Int(time.components.attoseconds / 1_000_000_000_000) + Int(time.components.seconds) * 1_000_000
