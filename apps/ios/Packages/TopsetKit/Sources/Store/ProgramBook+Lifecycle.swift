@@ -5,7 +5,7 @@ import SwiftData
 extension ProgramBook {
     /// Makes the program the active one from a day on: running a finished or
     /// replaced program again, or moving the start of one that hasn't begun.
-    /// Week 1 is the week of that day. The program it replaces moves to All programs.
+    /// Week 1 starts that day. The program it replaces moves to All programs.
     public func start(_ program: Program, on day: Date, at date: Date = .now, calendar: Calendar = .current) {
         if let previous = activeProgram(), previous.id != program.id {
             previous.status = .inactive

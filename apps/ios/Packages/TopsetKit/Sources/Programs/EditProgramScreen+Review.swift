@@ -32,7 +32,7 @@ extension EditProgramScreen {
         switch subject {
         case .program(let program):
             let week = draft.fromWeek
-            let date = program.calendar.map { $0.date(week: week, weekday: .mon) }
+            let date = program.calendar.map { $0.firstDate(week: week) }
             return (PlanText.starts(week: week, on: date), "Wk \(week)")
         case .proposal(let proposal):
             switch proposal.record?.payload {
@@ -42,9 +42,7 @@ extension EditProgramScreen {
                 return (PlanText.starts(on: date), date.formatted(.dateTime.month(.abbreviated).day()))
             case .programChange(let change):
                 let week = change.effectiveFromWeek ?? currentWeek
-                let date = ProgramBook(context: context).activeProgram()?.calendar.map {
-                    $0.date(week: week, weekday: .mon)
-                }
+                let date = ProgramBook(context: context).activeProgram()?.calendar.map { $0.firstDate(week: week) }
                 return (PlanText.starts(week: week, on: date), "Wk \(week)")
             case .sessionAdjustment, nil:
                 return (PlanText.starts(week: currentWeek, on: nil), "Wk \(currentWeek)")

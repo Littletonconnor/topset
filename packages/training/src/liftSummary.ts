@@ -8,7 +8,7 @@ import { blockWeek } from "./periods.ts";
 import type { BlockInput, CompareSpan } from "./periods.ts";
 import { periodPrs } from "./prs.ts";
 import type { PrHit, PrKind } from "./prs.ts";
-import { daysBetween } from "./weeks.ts";
+import { addDays, daysBetween } from "./weeks.ts";
 
 /** A report's sparkline shows this many weeks, the reported week last. */
 export const SPARKLINE_WEEKS = 6;
@@ -123,15 +123,24 @@ export function e1rmByWeek(exposures: readonly Exposure[]): E1rmWeek[] {
 }
 
 /**
+ * A calendar week's Monday, or the block's first day when the block starts
+ * later that week, so a Sunday start's first workout counts as week 1.
+ */
+function calendarWeekInBlock(monday: string, block: BlockInput): string {
+  return monday < block.start && addDays(monday, 6) >= block.start ? block.start : monday;
+}
+
+/**
  * e1RM from the first block week the lift has one to the last. Deload weeks
  * are left out, so a block that ends on a deload isn't read as a loss.
  */
 export function blockChange(weeks: readonly E1rmWeek[], block: BlockInput): BlockChange | null {
-  const isDeload = (w: E1rmWeek): boolean => block.deload_weeks.includes(blockWeek(block, w.week_of) ?? 0);
+  const weekNumber = (w: E1rmWeek): number | null => blockWeek(block, calendarWeekInBlock(w.week_of, block));
+  const isDeload = (w: E1rmWeek): boolean => block.deload_weeks.includes(weekNumber(w) ?? 0);
   const working = weeks.some((w) => !isDeload(w)) ? weeks.filter((w) => !isDeload(w)) : weeks;
   const first = working[0];
   const last = working.at(-1);
-  const fromWeek = first === undefined ? null : blockWeek(block, first.week_of);
+  const fromWeek = first === undefined ? null : weekNumber(first);
   if (first === undefined || last === undefined || fromWeek === null) {
     return null;
   }

@@ -4128,6 +4128,7 @@
             "maximum": 26
           },
           "start_on": {
+            "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
             "type": "string",
             "format": "date"
           },

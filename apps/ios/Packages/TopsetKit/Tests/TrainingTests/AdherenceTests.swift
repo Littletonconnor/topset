@@ -14,7 +14,8 @@ struct AdherenceTests {
                 sessions: try testCase["sessions"].decode(),
                 from: testCase["from"].text,
                 to: testCase["to"].text,
-                asOf: testCase["as_of"].text
+                asOf: testCase["as_of"].text,
+                weekFrom: testCase["week_from"] == .null ? nil : testCase["week_from"].text
             )
             try expectMatch(adherence, testCase["expected"], testCase["name"].text)
         }

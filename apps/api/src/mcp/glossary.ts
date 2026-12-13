@@ -74,7 +74,7 @@ is over 12. 315 × 5 @ 8 gives 315 × (1 + 7/30) ≈ 388.
 | Stall | No e1RM gain in 3 weeks of exposure. Prompts a change. |
 | Deload | A planned lighter week: fewer sets, or about −10% load. |
 | Block | Weeks with one goal: Week 3 of 6, hypertrophy block. |
-| Week | One cycle of the program's days, Monday to Sunday in the lifter's time zone. |
+| Week | One cycle of the program's days: 7 days from the day the program started, in the lifter's time zone. A program can start on any day. |
 
 ## Honesty
 

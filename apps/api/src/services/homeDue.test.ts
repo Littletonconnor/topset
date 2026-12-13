@@ -49,3 +49,15 @@ describe("lifter stage", () => {
     expect(stageOf("advanced", 40)).toBe("advanced");
   });
 });
+
+describe("a block that starts on a Sunday", () => {
+  test("the weekly check-in follows the program's week", () => {
+    const facts = { ...base, today: "2026-12-22", block: { start: "2026-12-13", weeks: 6, deload_weeks: [] } };
+    expect(dueItems(facts).map((item) => item.why)).toEqual(["Last week ended 2026-12-19 and has no check-in."]);
+    const done = {
+      ...facts,
+      mine: [{ series: "weekly_check_in" as const, updatedAt: new Date("2026-12-20T09:00:00Z") }],
+    };
+    expect(dueItems(done)).toEqual([]);
+  });
+});

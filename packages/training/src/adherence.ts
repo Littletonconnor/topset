@@ -1,9 +1,10 @@
 // Adherence: what was done against what the program planned. A logged session
-// fulfils a planned one when it has the same day_key in the same calendar week,
-// so a workout moved from Monday to Tuesday still counts.
+// fulfils a planned one when it has the same day_key in the same week, so a
+// workout moved from Monday to Tuesday still counts. Weeks are the program's
+// when week_from is given, else calendar weeks.
 import { didWork } from "./sets.ts";
 import type { SessionInput, SetInput } from "./types.ts";
-import { weekStart } from "./weeks.ts";
+import { weekStart, weekStartFrom } from "./weeks.ts";
 
 /** One planned workout, from the program version in force that week. */
 export interface PlannedSessionInput {
@@ -53,6 +54,8 @@ export interface AdherenceInput {
    * today's workout isn't called missed before the lifter has trained.
    */
   readonly as_of: string;
+  /** The program's first day, so its weeks pair planned and logged days; left out, weeks start Monday. */
+  readonly week_from?: string | null;
 }
 
 const inSpan = (date: string, from: string, to: string): boolean => date >= from && date <= to;
@@ -63,13 +66,13 @@ const byDate = <T extends { readonly local_date: string }>(a: T, b: T): number =
 function match(
   planned: readonly PlannedSessionInput[],
   sessions: readonly SessionInput[],
+  weekFrom: string | null,
 ): Map<PlannedSessionInput, SessionInput> {
+  const weekOf = (date: string): string => (weekFrom === null ? weekStart(date) : weekStartFrom(date, weekFrom));
   const matched = new Map<PlannedSessionInput, SessionInput>();
   for (const session of sessions) {
-    const week = weekStart(session.local_date);
-    const slot = planned.find(
-      (p) => !matched.has(p) && p.day_key === session.day_key && weekStart(p.local_date) === week,
-    );
+    const week = weekOf(session.local_date);
+    const slot = planned.find((p) => !matched.has(p) && p.day_key === session.day_key && weekOf(p.local_date) === week);
     if (slot !== undefined) {
       matched.set(slot, session);
     }
@@ -91,7 +94,7 @@ function unplanned(logged: readonly SessionInput[]): Adherence {
  * sessions that fulfilled a planned one, so an extra ad-hoc workout can't
  * hide a missed day.
  */
-export function adherence({ planned, sessions, from, to, as_of }: AdherenceInput): Adherence {
+export function adherence({ planned, sessions, from, to, as_of, week_from = null }: AdherenceInput): Adherence {
   const plan = planned.filter((p) => inSpan(p.local_date, from, to)).toSorted(byDate);
   const logged = sessions.filter((s) => isCompleted(s) && inSpan(s.local_date, from, to)).toSorted(byDate);
   if (plan.length === 0) {
@@ -100,6 +103,7 @@ export function adherence({ planned, sessions, from, to, as_of }: AdherenceInput
   const matched = match(
     plan,
     logged.filter((s) => (s.day_key ?? null) !== null),
+    week_from,
   );
   const due = plan.filter((p) => matched.has(p) || p.local_date < as_of);
   let setsPlanned = 0;

@@ -9,7 +9,6 @@ import type { BlockWeek } from "@topset/training/block.ts";
 import { trainingSummary } from "@topset/training/summary.ts";
 import type { TrainingSummary } from "@topset/training/summary.ts";
 import type { SessionInput } from "@topset/training/types.ts";
-import { weekStart } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import { hasScope } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -51,7 +50,7 @@ function plannedFor(
     return [];
   }
   const { span, series, adjustments } = scope;
-  const from = series && weekStart(block.start) < span.from ? weekStart(block.start) : span.from;
+  const from = series && block.start < span.from ? block.start : span.from;
   return plannedInputs(plannedDays({ version: active.version, block, adjustments }, { from, to: span.to }));
 }
 

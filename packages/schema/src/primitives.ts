@@ -38,7 +38,7 @@ export const LocalTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 /** An IANA time zone, "America/Chicago". */
 export const TimeZone = z.string().min(1).max(64);
 
-/** Weeks start Monday in the athlete's time zone. */
+/** A day of the week, in the athlete's time zone. Calendar weeks start Monday; a program's weeks start on its first day. */
 export const Weekday = z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
 
 export const Goal = z.enum(["strength", "muscle", "general"]);

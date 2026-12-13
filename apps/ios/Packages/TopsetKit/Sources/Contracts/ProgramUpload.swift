@@ -18,7 +18,7 @@ public struct ProgramUpload: Hashable, Sendable, Identifiable {
     public var name: String
     public var goal: String
     public var status: Status
-    /// The Monday of week 1, "2026-11-30".
+    /// The first day of week 1, any weekday, "2026-12-13".
     public var startedOn: String
     public var endedOn: String?
     public var origin: Origin

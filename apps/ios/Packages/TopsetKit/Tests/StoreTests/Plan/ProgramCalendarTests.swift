@@ -16,7 +16,7 @@ struct ProgramCalendarTests {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 9)) ?? .distantPast
     }
 
-    @Test("weeks count from the first Monday and stay inside the program")
+    @Test("weeks count from the first day and stay inside the program")
     func weeks() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-11-16", weeks: 8, calendar: calendar))
         #expect(program.week(of: date(2026, 11, 16)) == 1)
@@ -28,7 +28,7 @@ struct ProgramCalendarTests {
         #expect(calendar.isDate(program.date(week: 3, weekday: .wed), inSameDayAs: date(2026, 12, 2)))
     }
 
-    @Test("the program's span runs from its first Monday through its last week")
+    @Test("the program's span runs from its first day through its last week")
     func interval() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-11-16", weeks: 2, calendar: calendar))
         #expect(program.interval.start == calendar.startOfDay(for: date(2026, 11, 16)))
@@ -43,12 +43,15 @@ struct ProgramCalendarTests {
         #expect(calendar.isDate(fromTuesday, inSameDayAs: date(2026, 12, 14)))
     }
 
-    @Test("a mid-week start keeps calendar weeks from that Monday and starts on its day")
+    @Test("a mid-week start runs its weeks from that day")
     func midWeekStart() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-12-16", weeks: 8, calendar: calendar))
-        #expect(calendar.isDate(program.start, inSameDayAs: date(2026, 12, 14)))
-        #expect(program.week(of: date(2026, 12, 20)) == 1)
-        #expect(program.week(of: date(2026, 12, 21)) == 2)
+        #expect(calendar.isDate(program.start, inSameDayAs: date(2026, 12, 16)))
+        #expect(program.week(of: date(2026, 12, 22)) == 1)
+        #expect(program.week(of: date(2026, 12, 23)) == 2)
+        #expect(calendar.isDate(program.date(week: 1, weekday: .mon), inSameDayAs: date(2026, 12, 21)))
+        #expect(calendar.isDate(program.lastDate(week: 1), inSameDayAs: date(2026, 12, 22)))
+        #expect(program.inWeekOrder(PlanFixtures.plan.days).map(\.name) == ["Push A", "Legs A"])
         #expect(!program.hasStarted(now: date(2026, 12, 15)))
         #expect(program.hasStarted(now: date(2026, 12, 16)))
         #expect(!program.isInProgram(date(2026, 12, 14)))
@@ -69,6 +72,20 @@ struct ProgramCalendarTests {
         #expect(calendar.isDate(wednesday, inSameDayAs: date(2026, 12, 16)))
         let thursday = ProgramCalendar.defaultStart(for: days, now: date(2026, 12, 17), calendar: calendar)
         #expect(calendar.isDate(thursday, inSameDayAs: date(2026, 12, 21)))
+    }
+
+    @Test("a Sunday start runs Sunday to Saturday, with its first day first")
+    func sundayStart() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-13", weeks: 2, calendar: calendar))
+        #expect(program.week(of: date(2026, 12, 19)) == 1)
+        #expect(program.week(of: date(2026, 12, 20)) == 2)
+        #expect(program.offset(of: .sun) == 0)
+        #expect(calendar.isDate(program.date(week: 2, weekday: .mon), inSameDayAs: date(2026, 12, 21)))
+        #expect(program.interval.end == calendar.startOfDay(for: date(2026, 12, 27)))
+        let days = PlanFixtures.plan.days
+        #expect(ProgramCalendar.day(for: date(2026, 12, 13), in: days, calendar: program)?.name == "Legs A")
+        #expect(ProgramCalendar.day(for: date(2026, 12, 15), in: days, calendar: program)?.name == "Push A")
+        #expect(program.inWeekOrder(days).map(\.name) == ["Legs A", "Push A"])
     }
 
     @Test("today's day, else the next one this week")
