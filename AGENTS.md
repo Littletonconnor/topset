@@ -92,7 +92,9 @@ anything else (RFC 0002).
 - TypeScript files are named in camelCase after what they export, never
   `utils` or `helpers`. Topset's own lint rules live in `scripts/src/lint/`,
   one file and one test per rule (RFC 0004).
-- Pounds only, `load × reps @ RPE`, in anything a user reads.
+- Pounds only, `load × reps @ RPE`, in anything a user reads. Copy a lifter
+  reads says what helps them do next, never what Topset lacks; the voice is
+  in `rfc/0020-voice-and-tone.md` and `apps/ios/AGENTS.md`.
 - New code ships with its logs and error reports, never backfilled: the API
   logs through `apps/api/src/log.ts`, the app through `Diagnostics`, and both reach
   Sentry. Messages are fixed phrases; fields are counts, durations, statuses

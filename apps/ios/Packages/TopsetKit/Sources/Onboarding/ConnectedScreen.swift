@@ -44,7 +44,7 @@ struct ConnectedScreen: View {
             SetupTitle(
                 title: Text(verbatim: "\(connection.displayName) is connected"),
                 subtitle: Text(
-                    "It can read your training, propose programs and save notes. You approved this just now.")
+                    "It can read your training, propose programs and save notes.")
             )
             promptSection(connection)
             if !connection.offeredAutoAccept {

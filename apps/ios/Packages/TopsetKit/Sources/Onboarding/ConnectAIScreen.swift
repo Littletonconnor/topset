@@ -2,8 +2,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Connect your AI, first screen: Topset has no chatbot, so the lifter picks
-/// the AI app they already use. Every app then gets the same steps.
+/// Connect your AI, first screen: the lifter picks the AI app they already
+/// use. Every app then gets the same steps.
 struct ConnectAIScreen: View {
     let onChoose: (AIClient) -> Void
     /// Set in onboarding, where connecting can wait; nil in Settings.
@@ -14,7 +14,7 @@ struct ConnectAIScreen: View {
             SetupTitle(
                 title: Text("Connect your AI"),
                 subtitle: Text(
-                    "Topset has no chatbot. Connect the AI you already use and it can read your training, draft programs and report on progress."
+                    "Connect the AI you already use. It reads your training, drafts programs and reports on your progress."
                 )
             )
             Section {
@@ -71,7 +71,7 @@ struct ConnectAIScreen: View {
                 Button("I'll do this later", action: onLater)
                     .font(.topsetHeadline)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                Text("Everything works without AI. Connect any time in You › AI connections.")
+                Text("Connect any time in You › AI connections.")
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink3)
                     .multilineTextAlignment(.center)

@@ -26,8 +26,7 @@ extension AskAIScreen {
             step(1, Self.firstStepTitle(client), Self.firstStepDetail(client))
             step(
                 2, String(localized: "It reads your history"),
-                String(localized: "Through its Topset connection \(client.name) sees your workouts, bests and RPE.")
-                    + " " + String(localized: "Nothing else."))
+                String(localized: "\(client.name) reads your workouts, bests and RPE from Topset."))
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
             if choice.entries.count <= 1 { titleHeader(choice) }
@@ -82,19 +81,18 @@ extension AskAIScreen {
     }
 
     static func intro(_ choice: AskAIChoice, topic: AskTopic = .newProgram) -> String {
-        let lead = String(localized: "There's no chatbot in this app.")
-        if topic != .newProgram, let client = choice.selected {
-            let who = choice.entries.count == 1 ? client.name : String(localized: "the AI you already use")
-            return lead + " " + String(localized: "Tell \(who) what's going on, and it proposes the change here.")
-        }
         guard let client = choice.selected else {
-            return lead + " "
-                + String(localized: "The AI you already use builds the program, once it can read your Topset history.")
+            return String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
+        }
+        let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
+        if topic != .newProgram {
+            return String(localized: "Tell \(who) what's going on. The change comes back here for you to review.")
         }
         if choice.entries.count == 1 {
-            return lead + " " + String(localized: "You talk to \(client.name), and it builds the program here.")
+            return String(
+                localized: "\(client.name) drafts a program from your training. You review it here before it starts.")
         }
-        return lead + " " + String(localized: "You talk to the AI you already use, and it builds the program here.")
+        return String(localized: "Your AI drafts a program from your training. You review it here before it starts.")
     }
 
     static func firstStepTitle(_ client: AIClient) -> String {

@@ -3,8 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Setup's last step: there are no templates, so the first program is built
-/// by the lifter or by their AI. Or they skip it and just log a workout.
+/// Setup's last step: the lifter builds the first program, has their AI
+/// draft it, or skips ahead to log a workout.
 struct FirstProgramScreen: View {
     let onChoose: (OnboardingResult) -> Void
 
@@ -15,7 +15,7 @@ struct FirstProgramScreen: View {
         List {
             SetupTitle(
                 title: Text("Your first program"),
-                subtitle: Text("There are no templates. Your program is built for you, by you or your AI.")
+                subtitle: Text("Build one around your week, or have your AI draft it from your goal.")
             )
             Section {
                 OptionRow(
@@ -41,7 +41,7 @@ struct FirstProgramScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
-            Button("Skip, just log a workout") { onChoose(.home) }
+            Button("Skip and log a workout") { onChoose(.home) }
                 .font(.topsetHeadline)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 .padding(.horizontal, Space.s4)

@@ -37,7 +37,7 @@ struct HealthPrimerScreen: View {
             } header: {
                 SectionLabel("Topset reads")
             } footer: {
-                Text("Your AI never sees health data unless you turn on Health for that connection.")
+                Text("Your AI sees health data only if you turn on Health for that connection.")
             }
         }
     }

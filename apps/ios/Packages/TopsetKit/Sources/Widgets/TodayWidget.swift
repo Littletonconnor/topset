@@ -86,7 +86,7 @@ struct TodayRectangle: View {
         switch state {
         case .running(let running):
             [running.exercise, running.setText?.lowercased()].compactMap(\.self).joined(separator: " · ")
-        case .noProgram: "Ask your AI for one"
+        case .noProgram: "Build one in Topset"
         default: state.detail(now: now)
         }
     }

@@ -62,7 +62,7 @@ struct TrainingScreen: View {
             SectionLabel("Ask for RPE")
         } footer: {
             Text(
-                "RPE is how hard a set felt: 10 means nothing left, 8 means two more reps. Always optional, never asked on warm-ups."
+                "RPE counts the reps you had left: 10 means none, 8 means two. Optional, and skipped on warm-ups."
             )
         }
     }

@@ -43,7 +43,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .newProgram:
             (
                 String(localized: "A draft shows up here"),
-                String(localized: "Review the whole plan, edit anything, then accept. Until then nothing changes.")
+                String(localized: "Review the plan and edit anything. It starts once you accept.")
             )
         case .program:
             (
@@ -53,7 +53,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .day, .exercise:
             (
                 String(localized: "The change shows up here"),
-                String(localized: "It changes that day only, once you accept. The rest of the program stays as it is.")
+                String(localized: "Accept it to change that day only. The rest of your program stays the same.")
             )
         }
     }
