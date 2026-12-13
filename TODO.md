@@ -653,6 +653,8 @@ The API runs on Railway; the database stays on Supabase. See
 - [x] 🤖 Export everything as JSON.
 - [x] 🤖 Export sets as CSV.
 - [x] 🤖 Export in Settings › Your data.
+- [x] 🤖 Export screen: spreadsheet first, a range menu (this month to all
+      time) and custom months on the native month-and-year wheel.
 
 ### Import
 
