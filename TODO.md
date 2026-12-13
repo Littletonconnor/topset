@@ -36,9 +36,12 @@ Claude reads the same rules over MCP.**
 - [ ] 🤖 First session: light first load, last-warm-up RPE raises the first
       working set, set-to-set adjustment, optional capped rep-out, novice
       linear mode on barbell lifts.
-- [ ] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
+- [x] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
       at 2+ points off, reps first when the next step is over 10%, caps,
       rating tolerance until 4 near-failure sessions.
+- [ ] 🤖 Lower-body machines keep one point of extra rating tolerance (needs
+      the movement pattern in the progression input), and the app passes
+      the lift's calibration state to `nextTarget`.
 - [ ] 🤖 Stalls, early-deload offer, layoff discount, off-day trim from a
       heavy last warm-up.
 - [ ] 🤖 Block rules: RPE ramp, weekly set changes per muscle, 10 per

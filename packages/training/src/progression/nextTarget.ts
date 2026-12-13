@@ -1,4 +1,5 @@
-import { doubleProgression, judgedSets, liftedLoad } from "./double.ts";
+import { doubleProgression } from "./double.ts";
+import { judgedSets, liftedLoad } from "./judged.ts";
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { e1rmLoad, plannedLoad } from "./targetLoad.ts";
