@@ -1,49 +1,48 @@
 import Training
 
-/// The warm-up sets Topset fills in before a lift's first working set, ramping
-/// to its weight. A first lift for its muscles gets a full ramp: a barbell
-/// starts on the empty bar, then about half, 70% and 85% of the working
-/// weight; other kit ramps from half. A lift after another that trained the
-/// same muscles is already warm: a compound gets one lighter set, an
-/// isolation none. Bodyweight and timed work get none. Every load snaps down
-/// to what the gym can load.
+/// The warm-up sets Topset fills in before a lift's first working set. The
+/// sets come from the training math (`WarmUps`); this reads what it needs
+/// from the catalog and the workout: the lift's kit, whether it is pulled
+/// from the floor, and whether earlier lifts today already worked its muscles.
 public enum WarmUpPlan {
-    public struct Step: Equatable, Sendable {
-        public let loadLb: Double
-        public let reps: Int
+    public typealias Step = WarmUps.Set
+
+    /// The lift's first working set and how ready the lifter is for it.
+    public struct Work: Sendable {
+        public var loadLb: Double
+        public var reps: Int
+        /// Earlier lifts today already worked every main muscle group of it.
+        public var warm: Bool
+        /// The lift has no settled history yet; its last warm-up asks for RPE.
+        public var calibrating: Bool
+
+        public init(loadLb: Double, reps: Int, warm: Bool, calibrating: Bool) {
+            self.loadLb = loadLb
+            self.reps = reps
+            self.warm = warm
+            self.calibrating = calibrating
+        }
     }
 
-    /// The ramp to `workingLb` for `exercise`. `warm` is true when an earlier
-    /// lift in the workout already worked one of its main muscles.
+    /// The warm-ups before `work` on `exercise`, lightest first.
     public static func steps(
-        workingLb: Double, exercise: CatalogExercise, warm: Bool, gym: GymInput = WeightUnit.current.standardGym
+        _ exercise: CatalogExercise, before work: Work, gym: GymInput = WeightUnit.current.standardGym
     ) -> [Step] {
-        guard exercise.tracking == .weightReps, workingLb > 0 else { return [] }
-        let loading = exercise.loadingType
-        guard [.barbell, .dumbbell, .machine, .cable].contains(loading) else { return [] }
-        let ramp: [(share: Double, reps: Int)]
-        switch (exercise.mechanic, warm) {
-        case (.isolation, true): return []
-        case (.isolation, false): ramp = [(0.5, 10)]
-        case (.compound, true): ramp = [(0.6, 8)]
-        case (.compound, false): ramp = loading == .barbell ? [(0.5, 5), (0.7, 3), (0.85, 1)] : [(0.5, 8), (0.75, 3)]
-        }
-        var steps: [Step] = []
-        if loading == .barbell, !warm, workingLb > gym.barLb { steps.append(Step(loadLb: gym.barLb, reps: 10)) }
-        for (share, reps) in ramp {
-            let load = Loads.snap(workingLb * share, loadingType: loading, gym: gym, mode: .down)
-            // A step no lighter than the one before, or as heavy as the work, adds nothing.
-            guard load > 0, workingLb > load, load > (steps.last?.loadLb ?? 0) else { continue }
-            steps.append(Step(loadLb: load, reps: reps))
-        }
-        return steps
+        let floor = WarmUps.startsFromFloor(
+            id: exercise.id, movementPattern: exercise.movementPattern ?? "", loadingType: exercise.loadingType)
+        let input = WarmUps.Input(
+            workingLb: work.loadLb, reps: work.reps, loadingType: exercise.loadingType, tracking: exercise.tracking,
+            mechanic: exercise.mechanic, fromFloor: floor, warm: work.warm, calibrating: work.calibrating)
+        return WarmUps.sets(input, gym: gym)
     }
 
-    /// True when a lift before it today mainly worked the same muscle group
-    /// (chest, back, shoulders…) as `exercise`.
+    /// True when lifts before it today mainly worked every muscle group
+    /// (chest, back, shoulders…) that `exercise` mainly works.
     public static func isWarm(_ exercise: CatalogExercise, after earlier: [CatalogExercise]) -> Bool {
         let groups = mainGroups(exercise)
-        return earlier.contains { !groups.isDisjoint(with: mainGroups($0)) }
+        guard !groups.isEmpty else { return false }
+        let done = earlier.reduce(into: Set<MuscleGroup>()) { $0.formUnion(mainGroups($1)) }
+        return groups.isSubset(of: done)
     }
 
     private static func mainGroups(_ exercise: CatalogExercise) -> Set<MuscleGroup> {

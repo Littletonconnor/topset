@@ -60,7 +60,7 @@ extension LiveWorkoutScreen {
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         goNext = roundContinues
         logTick += 1
-        rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
+        rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: calibrating(set)) ? set : nil
         advance(from: set.exercise)
     }
 

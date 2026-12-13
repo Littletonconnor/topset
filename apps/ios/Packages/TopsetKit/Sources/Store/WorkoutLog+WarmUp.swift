@@ -20,17 +20,26 @@ extension WorkoutLog {
         if athlete?.preferences?.suggestWarmups == true { fillWarmUps(entry) }
     }
 
-    /// The ramp this lift would get now, before its first working set.
+    /// The warm-ups this lift would get now, before its first working set.
     public func warmUpSteps(for exercise: WorkoutExercise) -> [WarmUpPlan.Step] {
         guard let catalog = Catalog.exercise(exercise.exerciseID),
-            let working = exercise.orderedSets.first(where: { $0.type != .warmup })?.loadLb
+            let first = exercise.orderedSets.first(where: { $0.type != .warmup }),
+            let working = first.loadLb
         else { return [] }
         let earlier = (exercise.workout?.orderedExercises ?? [])
             .prefix { $0.id != exercise.id }
             .compactMap { Catalog.exercise($0.exerciseID) }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
-        return WarmUpPlan.steps(
-            workingLb: working, exercise: catalog, warm: WarmUpPlan.isWarm(catalog, after: Array(earlier)), gym: gym)
+        let work = WarmUpPlan.Work(
+            loadLb: working, reps: first.reps ?? 8, warm: WarmUpPlan.isWarm(catalog, after: Array(earlier)),
+            calibrating: isCalibrating(exercise))
+        return WarmUpPlan.steps(catalog, before: work, gym: gym)
+    }
+
+    /// A lift still finding its weight: no working sets logged in an earlier
+    /// workout. Its last warm-up asks for RPE.
+    public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {
+        ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)?.lastSets.isEmpty ?? true
     }
 
     /// Inserts the ramp before the working sets, after any warm-ups already

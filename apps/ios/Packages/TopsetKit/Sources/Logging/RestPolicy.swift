@@ -38,13 +38,23 @@ enum RestPolicy {
         [3.0, 2.0, 1.0].filter { $0 < remaining } + [0]
     }
 
-    /// True when the RPE strip should ask about this set. Never on warm-ups;
-    /// working sets by default; drop and failure sets too when asked every set.
-    static func asksForRPE(after set: WorkoutSet, athlete: Athlete?) -> Bool {
-        switch athlete?.preferences?.rpePrompt ?? .working {
+    /// True when the RPE strip should ask about this set. Working sets by
+    /// default; drop and failure sets too when asked every set. Warm-ups only
+    /// on a lift still finding its weight (`calibrating`), and only the last
+    /// one: its rating sets the first working load.
+    static func asksForRPE(after set: WorkoutSet, athlete: Athlete?, calibrating: Bool = false) -> Bool {
+        let prompt = athlete?.preferences?.rpePrompt ?? .working
+        if set.type == .warmup {
+            return calibrating && prompt != .never && isLastWarmUp(set)
+        }
+        switch prompt {
         case .never: false
         case .working: set.type == .working
         case .every: set.type != .warmup
         }
+    }
+
+    private static func isLastWarmUp(_ set: WorkoutSet) -> Bool {
+        set.exercise?.orderedSets.last { $0.type == .warmup }?.id == set.id
     }
 }
