@@ -114,5 +114,10 @@
     },
     "display": "4 green, 3 yellow"
   },
-  "caveats": ["Targets are typical hypertrophy ranges, not the lifter's own."]
+  "caveats": ["Targets are typical hypertrophy ranges, not the lifter's own."],
+  "deload": {
+    "due": false,
+    "reason": null,
+    "display": null
+  }
 }

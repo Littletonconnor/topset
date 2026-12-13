@@ -96,4 +96,21 @@ export const GetExerciseProgressOutput = z.object({
     }),
   ),
   flags: z.object({ stall: z.boolean(), rpe_drift: z.boolean() }),
+  /**
+   * How sure Topset is of this lift's strength, rebuilt from the logged sets.
+   * finding: 20% or more either way, so propose reps and RPE, not a load.
+   * null for lifts not logged with a load.
+   */
+  calibration: z
+    .object({
+      state: z.enum(["finding", "settling", "calibrated"]),
+      source: z.enum(["history", "related", "bodyweight", "floor"]),
+      /** The logged lift the first guess came from, for source related. */
+      from_exercise_id: z.string().nullable(),
+      e1rm_lb: z.number(),
+      low_lb: z.number(),
+      high_lb: z.number(),
+      display: z.string(),
+    })
+    .nullable(),
 });

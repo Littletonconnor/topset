@@ -55,9 +55,12 @@ Claude reads the same rules over MCP.**
       strength), RPE 10 on a barbell compound, no deload past 5 weeks.
 - [ ] 🤖 Block rules over a running program: RPE ramp across the block,
       adding a set a week per muscle (cap 20).
-- [ ] 🤖 MCP: `topset://methodology` resource; calibration and reason in
-      `get_exercise_progress`; stalls, set ramp and deload due in
-      `get_training_summary`; new `validate_program` checks; instructions.
+- [x] 🤖 MCP: `topset://methodology` resource; calibration in
+      `get_exercise_progress`; `get_program`'s next targets read each lift's
+      calibration; deload due in `get_training_summary`; instructions.
+- [ ] 🤖 MCP after block rules: the weekly set ramp per muscle in
+      `get_training_summary`, and the last `because` line in
+      `get_exercise_progress` (today it is on `get_program`'s slots).
 - [ ] 🤖 App: calibration state on the exercise, RPE on the last warm-up
       of a lift still finding its weight, every target's reason line.
 - [ ] 🤖 Build it for me: a rule-based program from goal, experience, days,

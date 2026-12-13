@@ -555,6 +555,11 @@
       }
     ]
   },
+  "deload": {
+    "due": false,
+    "reason": null,
+    "display": null
+  },
   "weeks": [
     {
       "week": 1,

@@ -1,4 +1,4 @@
-// The five resources: the glossary, the Home insight templates, the program's JSON Schema, the exercises
+// The six resources: the glossary, the training methodology, the Home insight templates, the program's JSON Schema, the exercises
 // (the lifter's own and the catalog) and the lifter's profile. Each is also reachable through a tool, for
 // clients that never read resources. The profile counts as a read.
 import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
@@ -10,6 +10,7 @@ import {
   EXERCISES_URI,
   GLOSSARY_URI,
   INSIGHT_TEMPLATES_URI,
+  METHODOLOGY_URI,
   PROGRAM_SCHEMA_URI,
   RESOURCES,
 } from "@topset/schema/mcp/resources.ts";
@@ -23,6 +24,7 @@ import { readLimited } from "../services/readLimit.ts";
 import type { CallContext } from "./calls.ts";
 import { GLOSSARY } from "./glossary.ts";
 import { insightTemplates } from "./homeCheck.ts";
+import { METHODOLOGY } from "./methodology.ts";
 
 type Read = (context: CallContext) => Promise<string> | string;
 
@@ -62,6 +64,7 @@ async function athlete({ deps, caller, readsPerMinute }: CallContext): Promise<s
 
 const READERS: Readonly<Record<string, Read>> = {
   [GLOSSARY_URI]: () => GLOSSARY,
+  [METHODOLOGY_URI]: () => METHODOLOGY,
   [PROGRAM_SCHEMA_URI]: () => {
     programSchema ??= JSON.stringify(programJsonSchema());
     return programSchema;

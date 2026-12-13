@@ -19,6 +19,7 @@ import { loadSessions } from "./history.ts";
 import { blockOf, spanOf } from "./periods.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
+import { deloadDue } from "./deloadDue.ts";
 import type { DayAdjustment } from "./dayAdjustments.ts";
 import { getActiveProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
@@ -122,6 +123,8 @@ export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Inp
 export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
   const { context, active, block, summary, caveats } = loaded;
   const span = summary.period;
+  const program = programLine(active, block, span.to < context.today ? span.to : context.today);
+  const weeks = program === null ? null : { week: program.week, deloads: active?.version.deload?.weeks ?? [] };
   return {
     ...envelope(context, { headline: summaryHeadline(summary), caveats }),
     period: summary.period,
@@ -129,7 +132,7 @@ export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
       summary.compare === null
         ? null
         : { label: summary.compare.label, from: summary.compare.from, to: summary.compare.to },
-    program: programLine(active, block, span.to < context.today ? span.to : context.today),
+    program,
     adherence: {
       sessions_done: summary.adherence.sessions_done,
       sessions_planned: summary.adherence.sessions_planned,
@@ -143,6 +146,7 @@ export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
     volume: volumeRows(summary.volume, input.volume_by),
     prs: summary.prs.map((pr) => ({ exercise: exerciseRef(pr.exercise_id), kind: pr.kind, display: pr.display })),
     recovery: recoveryOf(summary.recovery, input.series),
+    deload: deloadDue(summary.lifts, weeks),
     ...(summary.weeks === undefined ? {} : { weeks: summary.weeks.map(weekLine) }),
   };
 }

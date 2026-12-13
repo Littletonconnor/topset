@@ -1,6 +1,8 @@
 // get_exercise_progress: one exercise over time. Weekly best e1RM and its
-// trend, rep maxes, all-time PRs, RPE at familiar loads, stall and drift flags.
+// trend, rep maxes, all-time PRs, RPE at familiar loads, stall and drift
+// flags, and how sure Topset is of the lift's strength (its calibration).
 // The figures are packages/training's, so the app and every AI agree.
+import { ExerciseID } from "@topset/schema/ids.ts";
 import type { GetExerciseProgressInput, GetExerciseProgressOutput } from "@topset/schema/mcp/readTraining.ts";
 import { formatDay, formatLb, formatSet } from "@topset/training/display.ts";
 import { within } from "@topset/training/exposures.ts";
@@ -17,6 +19,8 @@ import type { CatalogRow } from "./catalog.ts";
 import { plural } from "./display.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
+import { calibrationChain, calibrationDisplay, countNearFailure, liftCalibrations } from "./liftCalibration.ts";
+import type { CalibrationScope } from "./liftCalibration.ts";
 import { repMaxes, rpeAtLoad } from "./liftRatings.ts";
 import { envelope, readContext } from "./readContext.ts";
 
@@ -67,13 +71,34 @@ function currentOf(latest: Exposure | undefined) {
   return { e1rm_lb: e1rm, from: formatSet(set), date: latest.local_date };
 }
 
+function calibrationOf(exercise: CatalogRow, scope: CalibrationScope): Output["calibration"] {
+  const found =
+    exercise.tracking === "weight_reps" ? liftCalibrations([exercise.id], scope).get(exercise.id) : undefined;
+  if (found === undefined) {
+    return null;
+  }
+  return {
+    state: found.state,
+    source: found.source,
+    from_exercise_id: found.from_exercise_id,
+    e1rm_lb: found.e1rm_lb,
+    low_lb: Math.round(found.e1rm_lb * (1 - found.spread)),
+    high_lb: Math.round(found.e1rm_lb * (1 + found.spread)),
+    display: calibrationDisplay(found),
+  };
+}
+
 export async function exerciseProgress(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
   const exercise = exerciseById(input.exercise_id);
   if (exercise === undefined) {
     return unknownExercise(input.exercise_id);
   }
   const context = await readContext(deps, caller);
-  const loaded = await loadSessions(deps, caller, { exerciseIds: [input.exercise_id], to: context.today });
+  const chain = ExerciseID.array().parse(calibrationChain(input.exercise_id));
+  const [loaded, nearFailure] = await Promise.all([
+    loadSessions(deps, caller, { exerciseIds: chain, to: context.today }),
+    countNearFailure(deps, caller, context.today),
+  ]);
   const all = historyOf(loaded).get(input.exercise_id) ?? [];
   const recent = within(all, addDays(weekStart(context.today), -7 * (input.weeks - 1)), context.today);
   const weeks = e1rmByWeek(recent);
@@ -101,5 +126,11 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
     },
     rpe_at_load: rpeAtLoad(recent),
     flags: liftFlags(all, context.today),
+    calibration: calibrationOf(exercise, {
+      athlete: context.athlete,
+      sessions: loaded,
+      nearFailure,
+      asOf: context.today,
+    }),
   };
 }
