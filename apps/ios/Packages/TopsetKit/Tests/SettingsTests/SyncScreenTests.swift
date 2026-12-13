@@ -1,0 +1,45 @@
+import Foundation
+import Store
+import Testing
+
+@testable import Settings
+
+@MainActor
+@Suite("Sync screen")
+struct SyncScreenTests {
+    private func item(_ state: SyncItem.State, kind: String? = "Workout") -> SyncItem {
+        SyncItem(id: UUID().uuidString, title: "Push day", kind: kind, changedAt: .now, state: state)
+    }
+
+    @Test("nothing waiting is one calm line")
+    func synced() {
+        let summary = SyncScreen.summary(status: .upToDate, items: [], syncedAt: nil)
+        #expect(summary.title == "Everything is synced")
+        #expect(summary.message == "Your training is backed up to your Topset account.")
+    }
+
+    @Test("waiting changes count in the right plural")
+    func sending() {
+        #expect(
+            SyncScreen.summary(status: .pending(1), items: [item(.sending)], syncedAt: nil).title == "Sending 1 change")
+        let two = SyncScreen.summary(status: .pending(2), items: [item(.sending), item(.retrying)], syncedAt: nil)
+        #expect(two.title == "Sending 2 changes")
+    }
+
+    @Test("offline is calm and a refusal says what happens next")
+    func trouble() {
+        let offline = SyncScreen.summary(status: .pending(2), items: [item(.offline), item(.sending)], syncedAt: nil)
+        #expect(offline.title == "Saved on this phone")
+        #expect(offline.message == "2 changes send when you’re back online. Keep logging as usual.")
+        let refused = SyncScreen.summary(status: .pending(2), items: [item(.refused), item(.offline)], syncedAt: nil)
+        #expect(refused.title == "1 change didn’t go through")
+    }
+
+    @Test("a row says what the change is and how it is going")
+    func rows() {
+        #expect(SyncScreen.detail(for: item(.refused)) == "Workout · the server didn’t accept it")
+        #expect(SyncScreen.detail(for: item(.sending, kind: nil)).hasPrefix("Changed "))
+        #expect(SyncScreen.value(for: .offline) == "Waiting")
+        #expect(SyncScreen.value(for: .refused) == nil)
+    }
+}

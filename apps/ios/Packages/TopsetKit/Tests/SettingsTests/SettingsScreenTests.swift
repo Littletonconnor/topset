@@ -13,7 +13,11 @@ struct SettingsScreenTests {
     func syncText() {
         #expect(SettingsScreen.text(for: .waitingForAccount) == "On this phone only")
         #expect(SettingsScreen.text(for: .upToDate) == "Up to date")
-        #expect(SettingsScreen.text(for: .pending(3)) == "3 changes waiting")
+        #expect(SettingsScreen.text(for: .pending(1)) == "Sending 1 change")
+        #expect(SettingsScreen.text(for: .pending(3)) == "Sending 3 changes")
+        #expect(SettingsScreen.text(for: .pending(1), trouble: .offline) == "1 change sends when you’re online")
+        #expect(SettingsScreen.text(for: .pending(2), trouble: .refused) == "A change didn’t go through")
+        #expect(SettingsScreen.text(for: .needsSignIn) == "Sign in again to sync")
         let now = Date.now
         #expect(
             SettingsScreen.text(for: .upToDate, syncedAt: now.addingTimeInterval(-20), now: now) == "Synced just now")

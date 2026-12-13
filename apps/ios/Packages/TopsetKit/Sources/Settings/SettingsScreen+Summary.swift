@@ -17,8 +17,10 @@ extension SettingsScreen {
         return ([first.prefix(1).uppercased() + first.dropFirst()] + on.dropFirst()).joined(separator: ", ")
     }
 
-    /// "Synced just now", "Synced 5 minutes ago", "2 changes waiting".
-    static func text(for status: SyncService.Status, syncedAt: Date? = nil, now: Date = .now) -> String {
+    /// "Synced just now", "Synced 5 minutes ago", "Sending 2 changes".
+    static func text(
+        for status: SyncService.Status, syncedAt: Date? = nil, trouble: OutboxEntry.Failure? = nil, now: Date = .now
+    ) -> String {
         switch status {
         case .waitingForAccount: String(localized: "On this phone only")
         case .upToDate:
@@ -30,8 +32,17 @@ extension SettingsScreen {
             } else {
                 String(localized: "Up to date")
             }
-        case .pending(let count): String(localized: "\(count) changes waiting")
-        case .needsSignIn: String(localized: "Sign in again")
+        case .pending(let count):
+            switch trouble {
+            case .refused: String(localized: "A change didn’t go through")
+            case .offline:
+                count == 1
+                    ? String(localized: "1 change sends when you’re online")
+                    : String(localized: "\(count) changes send when you’re online")
+            case .busy, nil:
+                count == 1 ? String(localized: "Sending 1 change") : String(localized: "Sending \(count) changes")
+            }
+        case .needsSignIn: String(localized: "Sign in again to sync")
         }
     }
 

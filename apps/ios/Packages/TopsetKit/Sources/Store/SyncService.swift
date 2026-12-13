@@ -41,6 +41,10 @@ public final class SyncService {
     public private(set) var status: Status = .waitingForAccount
     /// When the last pass left nothing waiting, for "Synced just now".
     public private(set) var syncedAt: Date?
+    /// The worst reason a waiting change last failed, or nil when none has.
+    public private(set) var trouble: OutboxEntry.Failure?
+    /// True while a pass is sending or reading, for Sync now's label.
+    public private(set) var isSyncing = false
     public var configuration: SyncConfiguration? {
         didSet { schedule() }
     }
@@ -49,6 +53,10 @@ public final class SyncService {
     private var pass: Task<Void, Never>?
     /// Counts passes, so a finished one clears `pass` only if no newer one replaced it.
     private var passes = 0
+    /// A change landed while a pass was out: run another as soon as it ends.
+    private var again = false
+    /// The pass now waiting was started straight after the last one, for `again`.
+    private var chained = false
 
     public init(container: ModelContainer, configuration: SyncConfiguration? = nil) {
         engine = SyncEngine(modelContainer: container)
@@ -56,10 +64,16 @@ public final class SyncService {
     }
 
     /// Asks for a sync pass soon. Calls in quick succession share one pass, so
-    /// a burst of logged sets becomes one request.
+    /// a burst of logged sets becomes one request. A pass already sending is
+    /// never cut short, because a request stopped halfway proves nothing about
+    /// the change: another pass follows it instead.
     public func schedule(after delay: Duration = .seconds(2)) {
         guard let configuration else {
             status = .waitingForAccount
+            return
+        }
+        if isSyncing {
+            again = true
             return
         }
         pass?.cancel()
@@ -69,15 +83,44 @@ public final class SyncService {
             defer { if self.passes == number { self.pass = nil } }
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
+            self.isSyncing = true
             let api: TopsetAPI
             do throws(AuthError) {
                 api = try await configuration.api()
             } catch {
+                self.isSyncing = false
                 self.record(error)
                 return
             }
             let outcome = await engine.drain(using: api, athleteID: configuration.athleteID)
-            self.record(outcome)
+            let waiting = await engine.waiting()
+            self.isSyncing = false
+            self.record(outcome, waiting: waiting, stopped: Task.isCancelled)
+        }
+    }
+
+    /// Tries every waiting change again now, refused ones too, and reads the
+    /// server. Returns when the pass is done.
+    public func syncNow() async {
+        guard configuration != nil else { return }
+        await engine.makeAllDue()
+        schedule(after: .zero)
+        await finishPasses()
+    }
+
+    /// Runs a pass now and returns when it is done, for leaving the app.
+    public func flush() async {
+        schedule(after: .zero)
+        await finishPasses()
+    }
+
+    /// Waits for the running pass and any pass it asked for after it.
+    private func finishPasses() async {
+        for _ in 0..<3 {
+            guard let current = pass else { return }
+            await current.value
+            // A retry waiting for its time is not this pass's business; one asked for meanwhile is.
+            guard chained else { return }
         }
     }
 
@@ -94,6 +137,44 @@ public final class SyncService {
         }
     }
 
+    /// A token couldn't be had: sign in again, or try again in a minute.
+    private func record(_ error: AuthError) {
+        if error == .signedOut {
+            status = .needsSignIn
+        } else {
+            if error == .offline { trouble = max(trouble ?? .offline, .offline) }
+            schedule(after: .seconds(error == .offline ? 15 : 60))
+        }
+    }
+
+    private func record(_ outcome: SyncEngine.Outcome, waiting: SyncEngine.Waiting, stopped: Bool) {
+        trouble = waiting.trouble
+        chained = false
+        switch outcome {
+        case .needsSignIn:
+            status = .needsSignIn
+            Diagnostics.note("sync stopped for sign-in", area: "sync")
+        case .sent(let sent, let remaining):
+            status = remaining == 0 ? .upToDate : .pending(remaining)
+            if remaining == 0 { syncedAt = .now }
+            Diagnostics.note("sync finished", area: "sync", ["sent": .int(sent), "remaining": .int(remaining)])
+            // A pass stopped on purpose, as for a delete, leaves the next one to whoever stopped it.
+            guard !stopped else { return }
+            if again {
+                again = false
+                schedule(after: .zero)
+                chained = true
+            } else if let next = waiting.nextAttempt {
+                // Look again when the soonest change is due: a short wait after a blip, never more than a minute.
+                let wait = min(60, max(1, next.timeIntervalSinceNow))
+                schedule(after: .seconds(wait))
+            }
+        }
+    }
+}
+
+/// Connections watching and deleting on the server.
+extension SyncService {
     /// Reads the lifter's AI connections every few seconds for as long as the
     /// calling task runs, so Connect your AI moves on soon after the lifter
     /// approves the sign-in in their AI app. Run it from a screen's `.task`,
@@ -161,29 +242,6 @@ public final class SyncService {
             SyncEngine.log.error("Could not delete on the server: \(String(describing: error), privacy: .public)")
             Diagnostics.report(error, area: "\(area)")
             return .failed
-        }
-    }
-
-    /// A token couldn't be had: sign in again, or try again in a minute.
-    private func record(_ error: AuthError) {
-        if error == .signedOut {
-            status = .needsSignIn
-        } else {
-            schedule(after: .seconds(60))
-        }
-    }
-
-    private func record(_ outcome: SyncEngine.Outcome) {
-        switch outcome {
-        case .needsSignIn:
-            status = .needsSignIn
-            Diagnostics.note("sync stopped for sign-in", area: "sync")
-        case .sent(let sent, let remaining):
-            status = remaining == 0 ? .upToDate : .pending(remaining)
-            if remaining == 0 { syncedAt = .now }
-            Diagnostics.note("sync finished", area: "sync", ["sent": .int(sent), "remaining": .int(remaining)])
-            // Entries that failed wait for their backoff; look again then.
-            if remaining > 0 { schedule(after: .seconds(60)) }
         }
     }
 }

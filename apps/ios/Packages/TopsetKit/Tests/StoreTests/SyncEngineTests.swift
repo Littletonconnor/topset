@@ -38,6 +38,15 @@ private struct DraftsOnlyTransport: HTTPTransport {
     }
 }
 
+/// Fails every request with `error`.
+private struct FailingTransport: HTTPTransport {
+    let error: any Error & Sendable
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        throw error
+    }
+}
+
 @MainActor
 @Suite("Sync engine")
 struct SyncEngineTests {
@@ -85,6 +94,52 @@ struct SyncEngineTests {
         )
         #expect(outcome == .sent(count: 1, remaining: 1))
         #expect(entries == 1)
+    }
+
+    @Test("a refused change waits a day, says why, and Sync now makes it due again")
+    func refused() async throws {
+        _ = log.start(at: .now.addingTimeInterval(-60))
+        let engine = SyncEngine(modelContainer: container)
+        let transport = FailingTransport(error: APIError.rejected(status: 422, message: nil))
+        let api = TopsetAPI(baseURL: URL(filePath: "/"), token: "dev", transport: transport)
+        let now = Date.now
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now)
+        let waiting = await engine.waiting()
+        #expect(waiting.trouble == .refused)
+        #expect((waiting.nextAttempt ?? now) > now.addingTimeInterval(80_000))
+
+        await engine.makeAllDue(now: now)
+        let due = try #require(await engine.waiting().nextAttempt)
+        #expect(abs(due.timeIntervalSince(now)) < 0.01)
+    }
+
+    @Test("a pass stopped halfway costs the change nothing")
+    func stopped() async throws {
+        _ = log.start(at: .now.addingTimeInterval(-60))
+        let engine = SyncEngine(modelContainer: container)
+        let api = TopsetAPI(
+            baseURL: URL(filePath: "/"), token: "dev", transport: FailingTransport(error: URLError(.cancelled)))
+        let now = Date.now
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now)
+        let entry = try #require(try container.mainContext.fetch(FetchDescriptor<OutboxEntry>()).first)
+        #expect(entry.attempts == 0)
+        #expect(entry.failure == nil)
+        #expect(entry.notBefore <= now)
+    }
+
+    @Test("no connection files the change as offline and retries in seconds")
+    func offline() async throws {
+        _ = log.start(at: .now.addingTimeInterval(-60))
+        let engine = SyncEngine(modelContainer: container)
+        let api = TopsetAPI(
+            baseURL: URL(filePath: "/"), token: "dev",
+            transport: FailingTransport(error: URLError(.notConnectedToInternet)))
+        let now = Date.now
+        _ = await engine.drain(using: api, athleteID: AthleteID(), now: now)
+        let waiting = await engine.waiting()
+        #expect(waiting.trouble == .offline)
+        let next = try #require(waiting.nextAttempt)
+        #expect(abs(next.timeIntervalSince(now) - 5) < 0.01)
     }
 
     @Test("a new program from an AI arrives, past a draft the phone can't read and reads that fail")

@@ -54,6 +54,8 @@ extension SyncEngine {
         program.markSent(upload, changes: log, at: .now)
         if program.hasUnsent(changes: log) {
             Outbox.enqueue(.putProgram, recordID: programID, in: modelContext)
+            // Saved now, so the acknowledgement sees the newer revision and keeps the entry for the rest.
+            save()
         }
     }
 

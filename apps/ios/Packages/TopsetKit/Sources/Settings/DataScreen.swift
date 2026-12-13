@@ -3,11 +3,11 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// You › Your data: sync, export, import and Delete all data. The change log
+/// You › Your data: sync (opens `SyncScreen`), export, import and Delete all data. The change log
 /// lives in Programs.
 struct DataScreen: View {
-    let syncStatus: SyncService.Status
-    var syncedAt: Date?
+    /// "Synced just now", "Sending 1 change": the Sync row's second line.
+    let syncDetail: String
     let onImport: () -> Void
     /// Deletes every workout and program, on the server and then this phone. Nil when done.
     let onDeleteAll: () async -> SyncService.DeleteFailure?
@@ -17,9 +17,9 @@ struct DataScreen: View {
     var body: some View {
         Form {
             Section {
-                SettingsLabel(
-                    "Sync", verbatimDetail: SettingsScreen.text(for: syncStatus, syncedAt: syncedAt),
-                    symbol: "externaldrive.badge.checkmark")
+                NavigationLink(value: SettingsPage.sync) {
+                    SettingsLabel("Sync", verbatimDetail: syncDetail, symbol: "externaldrive.badge.checkmark")
+                }
             } footer: {
                 Text("Logging works offline. Changes sync the moment you're back online.")
             }

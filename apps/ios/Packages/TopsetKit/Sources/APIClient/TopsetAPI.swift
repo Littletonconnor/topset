@@ -99,12 +99,21 @@ public struct TopsetAPI: Sendable {
             (data, response) = try await transport.send(request)
         } catch let error as APIError {
             throw error
+        } catch let error where Self.isCancellation(error) {
+            // Stopped on purpose, not offline: the caller decides what that means.
+            throw CancellationError()
         } catch {
             throw APIError.unavailable(status: nil)
         }
         guard !statuses.contains(response.statusCode) else { return data }
         let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
         throw APIError(status: response.statusCode, message: message)
+    }
+}
+
+extension TopsetAPI {
+    static func isCancellation(_ error: any Error) -> Bool {
+        error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 }
 

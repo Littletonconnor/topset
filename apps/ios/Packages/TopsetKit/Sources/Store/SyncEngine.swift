@@ -40,17 +40,25 @@ public actor SyncEngine {
             } catch APIError.unauthorized {
                 save()
                 return .needsSignIn
+            } catch  where Outbox.isCancellation(error) || Task.isCancelled {
+                // The pass was stopped, not refused: the change waits, due as before, with no penalty.
+                Self.log.info("Sync pass stopped: \(String(describing: error), privacy: .public)")
+                break
             } catch {
                 entry.attempts += 1
-                entry.lastError = String(describing: error)
-                let retryable = (error as? APIError)?.isRetryable ?? true
+                let failure = Outbox.failure(for: error)
+                entry.lastError = failure.rawValue
                 // A refusal won't change by resending; look again tomorrow in case the server does.
-                let wait = retryable ? Outbox.backoff(attempts: entry.attempts) : 86_400
+                let wait = failure == .refused ? 86_400 : Outbox.backoff(attempts: entry.attempts)
                 entry.notBefore = now.addingTimeInterval(wait)
                 Self.log.error(
-                    "Sync of \(entry.key, privacy: .public) failed: \(entry.lastError ?? "", privacy: .public)")
+                    "Sync of \(entry.key, privacy: .public) failed: \(String(describing: error), privacy: .public)")
                 Diagnostics.report(error, area: "sync.\(entry.kind)")
             }
+        }
+        guard !Task.isCancelled else {
+            save()
+            return .sent(count: sent, remaining: waitingCount())
         }
         // Each read stands alone, so drafts still arrive when, say, reports fail.
         let reads: [(String, () async throws -> Void)] = [
@@ -73,8 +81,7 @@ public actor SyncEngine {
             }
         }
         save()
-        let remaining = (try? modelContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? 0
-        return .sent(count: sent, remaining: remaining)
+        return .sent(count: sent, remaining: waitingCount())
     }
 
     private func send(_ entry: OutboxEntry, using api: TopsetAPI, athleteID: AthleteID) async throws {

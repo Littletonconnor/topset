@@ -12,6 +12,7 @@ public struct SettingsScreen: View {
     private let version: String
     private let syncStatus: SyncService.Status
     private let syncedAt: Date?
+    private let trouble: OutboxEntry.Failure?
     private let permissions: SystemPermissions
     /// Deletes on the server; nil in previews, where there is nothing to send.
     private let sync: SyncService?
@@ -38,6 +39,7 @@ public struct SettingsScreen: View {
         self.version = version
         self.syncStatus = sync.status
         self.syncedAt = sync.syncedAt
+        self.trouble = sync.trouble
         self.permissions = permissions
         self.sync = sync
         self.onRoute = onRoute
@@ -54,6 +56,7 @@ public struct SettingsScreen: View {
         self.version = version
         self.syncStatus = syncStatus
         self.syncedAt = syncedAt
+        self.trouble = nil
         self.permissions = permissions
         self.sync = nil
         self.onRoute = onRoute
@@ -102,7 +105,9 @@ public struct SettingsScreen: View {
                 symbol: "circle.lefthalf.filled")
         }
         Section(label: "Data") {
-            row(.data, "Your data", detail: Self.text(for: syncStatus, syncedAt: syncedAt), symbol: "externaldrive")
+            row(
+                .data, "Your data", detail: Self.text(for: syncStatus, syncedAt: syncedAt, trouble: trouble),
+                symbol: "externaldrive")
         }
         Section {
             row(.account, "Account", detail: Self.accountSummary(athlete), symbol: "person.crop.circle")
@@ -131,8 +136,10 @@ public struct SettingsScreen: View {
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:
             DataScreen(
-                syncStatus: syncStatus, syncedAt: syncedAt, onImport: { onRoute(.importHistory) },
-                onDeleteAll: { await delete(.deleteAllData) })
+                syncDetail: Self.text(for: syncStatus, syncedAt: syncedAt, trouble: trouble),
+                onImport: { onRoute(.importHistory) }, onDeleteAll: { await delete(.deleteAllData) })
+        case .sync:
+            SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync)
         case .account:
             AccountScreen(athlete: athlete, syncStatus: syncStatus) { await delete(.deleteAccount) }
         case .feedback: FeedbackScreen(version: version)
@@ -179,6 +186,8 @@ enum SettingsPage: Hashable {
     case notifications
     case appearance
     case data
+    /// What is waiting to reach the server, and Sync now.
+    case sync
     case account
     case feedback
     case about
@@ -188,7 +197,7 @@ enum SettingsPage: Hashable {
         let pages: [String: SettingsPage] = [
             "profile": .profile, "units": .units, "training": .training, "connections": .connections,
             "health": .health, "notifications": .notifications, "appearance": .appearance, "data": .data,
-            "account": .account, "feedback": .feedback, "about": .about,
+            "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
         ]
         guard let page = pages[name] else { return nil }
         self = page

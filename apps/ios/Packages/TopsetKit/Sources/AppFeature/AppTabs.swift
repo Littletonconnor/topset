@@ -91,7 +91,7 @@ struct AppTabs: View {
             case .background:
                 writeWidgets()
                 WeeklySummary.schedule(in: context)
-                sync.schedule(after: .zero)
+                BackgroundSync.flush(sync)
             default: break
             }
         }

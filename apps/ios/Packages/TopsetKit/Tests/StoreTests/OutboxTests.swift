@@ -1,3 +1,4 @@
+import APIClient
 import Foundation
 import SwiftData
 import Testing
@@ -25,6 +26,17 @@ struct OutboxTests {
         log.discard(log.start())
         let entries = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
         #expect(entries.map(\.kind) == [.deleteSession])
+    }
+
+    @Test("a failure is filed by what happens next")
+    func failures() {
+        #expect(Outbox.failure(for: URLError(.notConnectedToInternet)) == .offline)
+        #expect(Outbox.failure(for: APIError.unavailable(status: nil)) == .offline)
+        #expect(Outbox.failure(for: APIError.unavailable(status: 503)) == .busy)
+        #expect(Outbox.failure(for: APIError.rejected(status: 422, message: nil)) == .refused)
+        #expect(Outbox.isCancellation(URLError(.cancelled)))
+        #expect(Outbox.isCancellation(CancellationError()))
+        #expect(!Outbox.isCancellation(URLError(.timedOut)))
     }
 
     @Test("retries back off from 5 s to at most an hour")

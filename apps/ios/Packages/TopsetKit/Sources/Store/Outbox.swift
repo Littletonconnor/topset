@@ -1,3 +1,4 @@
+import APIClient
 import Foundation
 import SwiftData
 
@@ -36,6 +37,23 @@ enum Outbox {
         guard (try? context.fetchCount(FetchDescriptor(predicate: predicate))) ?? 0 > 0 else { return false }
         try? context.delete(model: OutboxEntry.self, where: predicate)
         return true
+    }
+
+    /// Why a send failed, in terms of what happens next.
+    static func failure(for error: any Error) -> OutboxEntry.Failure {
+        switch error {
+        case is URLError: .offline
+        case APIError.unavailable(status: nil): .offline
+        case APIError.rejected: .refused
+        default: .busy
+        }
+    }
+
+    /// True when `error` only means the pass was stopped, as when the app
+    /// went to the background or a delete took over: not the change's fault.
+    static func isCancellation(_ error: any Error) -> Bool {
+        if error is CancellationError { return true }
+        return (error as? URLError)?.code == .cancelled
     }
 
     /// How long to wait before retry number `attempts`: 5 s doubling, at most an hour.

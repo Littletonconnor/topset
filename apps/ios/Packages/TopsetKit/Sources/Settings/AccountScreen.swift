@@ -33,9 +33,11 @@ struct AccountScreen: View {
                 }
             }
             Section {
-                SettingsLabel(
-                    "Sync", verbatimDetail: SettingsScreen.text(for: syncStatus),
-                    symbol: "externaldrive.badge.checkmark")
+                NavigationLink(value: SettingsPage.sync) {
+                    SettingsLabel(
+                        "Sync", verbatimDetail: SettingsScreen.text(for: syncStatus),
+                        symbol: "externaldrive.badge.checkmark")
+                }
             } footer: {
                 Text("Logging works offline. Changes sync the moment you're back online.")
             }
