@@ -39,6 +39,7 @@ export const programVersions = topset
       parentVersionId: text("parent_version_id").$type<VersionID>(),
       weeks: integer("weeks").notNull(),
       deload: jsonb("deload").$type<Deload>(),
+      ramp: boolean("ramp").notNull().default(false),
       progression: jsonb("progression").$type<ProgressionRule>().notNull(),
       effectiveFromWeek: integer("effective_from_week").notNull(),
       reason: text("reason"),

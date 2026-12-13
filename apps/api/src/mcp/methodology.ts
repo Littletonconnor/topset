@@ -22,7 +22,7 @@ Topset runs these rules on the phone, with or without an AI. Program from the sa
 | Per session | At most 10 sets per muscle | Moderate–weak |
 | Sessions per muscle per week | max(2, ceil(weekly sets ÷ 10)) | Moderate–weak |
 
-validate_program warns when a program breaks these.
+validate_program warns when a program breaks these. Set ramp: true on a program and write week 1: Topset then raises RPE through each run of weeks between deloads and adds the earned sets itself, and get_program shows the coming week as it will run.
 
 ## Reps and effort
 

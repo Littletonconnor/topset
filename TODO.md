@@ -53,8 +53,11 @@ Claude reads the same rules over MCP.**
 - [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
       a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
       strength), RPE 10 on a barbell compound, no deload past 5 weeks.
-- [ ] 🤖 Block rules over a running program: RPE ramp across the block,
-      adding a set a week per muscle (cap 20).
+- [x] 🤖 Block rules over a running program: RPE ramp across the block,
+      adding a set a week per muscle (cap 20). A program opts in with
+      `ramp`; get_program and the app's program day run the ramped week.
+- [ ] 🤖 Show that a program ramps: a line in the program header, review
+      and editor, and a switch in the editor.
 - [x] 🤖 MCP: `topset://methodology` resource; calibration in
       `get_exercise_progress`; `get_program`'s next targets read each lift's
       calibration; deload due in `get_training_summary`; instructions.

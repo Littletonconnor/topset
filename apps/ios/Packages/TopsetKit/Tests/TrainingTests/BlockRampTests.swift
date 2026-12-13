@@ -8,6 +8,18 @@ struct BlockRampTests {
         let rpe: [RpeCase]
         let met: [MetCase]
         let sets: [SetsCase]
+        let plans: [PlanCase]
+    }
+
+    struct PlanCase: Decodable, Sendable, CustomTestStringConvertible {
+        let name: String
+        let prescriptions: [BlockRamp.Prescription]
+        let exercises: [String: BlockRamp.Exercise]
+        let at: BlockRamp.Week
+        let logged: [String: [String: [SetInput]]]
+        let expected: [String: BlockRamp.Ramped]
+
+        var testDescription: String { name }
     }
 
     struct RpeCase: Decodable, Sendable, CustomTestStringConvertible {
@@ -62,6 +74,16 @@ struct BlockRampTests {
         #expect(
             BlockRamp.met(reps: testCase.target.reps, rpe: testCase.target.rpe, sets: testCase.sets)
                 == testCase.expected)
+    }
+
+    @Test("ramped weeks match block-ramp.json", arguments: document?.plans ?? [])
+    func plan(_ testCase: PlanCase) {
+        let exercises = testCase.exercises
+        let logged = testCase.logged
+        let input = BlockRamp.PlanInput(
+            prescriptions: testCase.prescriptions, at: testCase.at, exercise: { exercises[$0] },
+            logged: { week, slot in logged[String(week)]?[slot] })
+        #expect(BlockRamp.plan(input) == testCase.expected)
     }
 
     @Test("set ramps match block-ramp.json", arguments: document?.sets ?? [])

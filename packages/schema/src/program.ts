@@ -113,6 +113,13 @@ export const ProgramSpec = z.object({
     "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
   ),
   deload: Deload.nullable().default(null),
+  /** Topset works out each week's RPE and sets; see topset://methodology. */
+  ramp: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+    ),
   progression: ProgressionRule.default({ kind: "double", miss_limit: 2, miss_action: "hold" }),
   days: z.array(ProgramDaySpec).min(1).max(7),
 });
@@ -143,6 +150,8 @@ export const ProgramVersion = z.object({
   parent_version_id: VersionID.nullable(),
   weeks: z.number().int().min(1).max(26),
   deload: Deload.nullable(),
+  /** RPE and sets climb through the block (blockRamp in packages/training). */
+  ramp: z.boolean().default(false),
   progression: ProgressionRule,
   /** Earlier weeks keep the older version, so history stays true. */
   effective_from_week: z.number().int().min(1),
