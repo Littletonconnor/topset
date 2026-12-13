@@ -120,39 +120,6 @@ struct ExportScreen: View {
         }
     }
 
-    @ViewBuilder
-    private func monthRow(
-        _ title: LocalizedStringKey, field: MonthField, month: Binding<Date>, bounds: ClosedRange<Date>
-    ) -> some View {
-        let open = wheel == field
-        Button {
-            withAnimation(.snappy) { wheel = open ? nil : field }
-        } label: {
-            LabeledContent(title) {
-                Text(month.wrappedValue, format: .dateTime.month(.wide).year())
-                    .foregroundStyle(open ? Palette.accentText : Palette.ink)
-                    .padding(.horizontal, Space.s3)
-                    .padding(.vertical, 6)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
-            }
-            .foregroundStyle(Palette.ink)
-        }
-        if open {
-            MonthWheel(month: month, range: bounds)
-                .onChange(of: from) { _, newValue in
-                    if through < newValue { through = newValue }
-                }
-        }
-    }
-
-    private func buttonTitle(_ workouts: Int) -> LocalizedStringKey {
-        switch workouts {
-        case 0: "Export"
-        case 1: "Export 1 workout"
-        default: "Export \(workouts) workouts"
-        }
-    }
-
     /// Counts what the range holds, off the main actor. A spinning wheel
     /// changes the interval many times a second, so custom months wait for
     /// it to settle first.
@@ -183,6 +150,42 @@ struct ExportScreen: View {
             Self.log.error("Could not export: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "settings.export")
             failed = true
+        }
+    }
+}
+
+// The month rows and the button title, outside the struct to keep its body short.
+extension ExportScreen {
+    @ViewBuilder
+    private func monthRow(
+        _ title: LocalizedStringKey, field: MonthField, month: Binding<Date>, bounds: ClosedRange<Date>
+    ) -> some View {
+        let open = wheel == field
+        Button {
+            withAnimation(.snappy) { wheel = open ? nil : field }
+        } label: {
+            LabeledContent(title) {
+                Text(month.wrappedValue, format: .dateTime.month(.wide).year())
+                    .foregroundStyle(open ? Palette.accentText : Palette.ink)
+                    .padding(.horizontal, Space.s3)
+                    .padding(.vertical, 6)
+                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
+            }
+            .foregroundStyle(Palette.ink)
+        }
+        if open {
+            MonthWheel(month: month, range: bounds)
+                .onChange(of: from) { _, newValue in
+                    if through < newValue { through = newValue }
+                }
+        }
+    }
+
+    private func buttonTitle(_ workouts: Int) -> LocalizedStringKey {
+        switch workouts {
+        case 0: "Export"
+        case 1: "Export 1 workout"
+        default: "Export \(workouts) workouts"
         }
     }
 }
