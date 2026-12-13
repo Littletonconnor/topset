@@ -6,7 +6,7 @@ import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/progr
 import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import { muscleCredits } from "@topset/training/muscles.ts";
 import { exerciseById } from "./catalog.ts";
-import { plural } from "./display.ts";
+import { num, plural } from "./display.ts";
 import type { Finding } from "./programNormalize.ts";
 
 /** Past this many hard sets for one muscle group in a session, more sets add little. */
@@ -40,7 +40,7 @@ function sessionVolume(days: readonly ProgramDay[]): Finding[] {
             {
               code: "session_volume_high",
               path: `days[${i}]`,
-              message: `${day.name} gives ${group} ${sets} hard sets. Up to ${SESSION_GROUP_SETS} a session works best; move the rest to another day.`,
+              message: `${day.name} gives ${group} ${num(sets)} hard sets. Up to ${SESSION_GROUP_SETS} a session works best; move the rest to another day.`,
             },
           ]
         : [],
@@ -67,7 +67,7 @@ function frequency(days: readonly ProgramDay[]): Finding[] {
           {
             code: "frequency_low",
             path: "days",
-            message: `${group} gets ${sets} hard sets on ${plural(trained, "day")} a week. Spread them over ${wanted} days or more.`,
+            message: `${group} gets ${num(sets)} hard sets on ${plural(trained, "day")} a week. Spread them over ${wanted} days or more.`,
           },
         ]
       : [];

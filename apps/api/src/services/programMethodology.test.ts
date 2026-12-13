@@ -73,6 +73,18 @@ describe("methodology warnings", () => {
     });
   });
 
+  test("half-set credits read as halves, never float noise", () => {
+    const bench = day("Bench", [
+      { id: "barbell-bench-press", sets: 7 },
+      { id: "dumbbell-bench-press", sets: 6 },
+    ]);
+    const days = [bench, lower];
+    const messages = methodologyWarnings(spec(days), days).map((f) => f.message);
+    expect(messages).toContain("shoulders gets 6.5 hard sets on 1 day a week. Spread them over 2 days or more.");
+  });
+});
+
+describe("prescription and block warnings", () => {
   test("reps outside 5–30, unless the goal is strength", () => {
     const heavy = day("Heavy", [{ id: "back-squat", sets: 3, reps: { min: 3, max: 5 } }]);
     const days = [heavy, heavy];
