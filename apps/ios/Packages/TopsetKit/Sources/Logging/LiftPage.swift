@@ -67,18 +67,7 @@ struct LiftPage: View {
                     .lineLimit(1).minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
-            Menu {
-                menu
-            } label: {
-                Image(glyph: "ellipsis")
-                    .font(.callout.weight(.bold))
-                    .foregroundStyle(Palette.ink2)
-                    .frame(width: 32, height: 32)
-                    .background(Palette.fillControl, in: .circle)
-                    .frame(width: HitTarget.min, height: HitTarget.min)
-                    .contentShape(.rect)
-            }
-            .accessibilityLabel("Options for \(exercise.name)")
+            MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
         }
         .padding(.leading, Space.s1)
     }
