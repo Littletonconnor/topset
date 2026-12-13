@@ -1,6 +1,6 @@
 # RFC 0021: The Apple Watch app
 
-Status: Proposed.
+Status: Accepted (13 Dec 2026).
 
 ## Summary
 

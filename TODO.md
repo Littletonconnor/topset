@@ -455,14 +455,21 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
       Stack.
 - [x] 🙋 Pick A, B or C on the canvas: A, one big next set (Connor,
       13 Dec; "we can always improve later"). The canvas keeps only A.
-- [ ] 🤖 RFC for the Watch app: its target, what it shares with
-      TopsetKit, how it syncs with the phone (Watch Connectivity or the
-      phone's store), and the Watch budgets beside RFC 0008's. With C,
-      there is no new target, so no RFC. A was picked, so this RFC is next.
-- [ ] 🤖 Start a workout from the Watch, log sets, run the rest timer and
-      finish, with or without the phone nearby.
-- [ ] 🤖 Heart rate and calories from the Watch's workout session, saved
-      with the workout to Apple Health.
+- [x] 🤖 RFC for the Watch app: [RFC 0021](rfc/0021-apple-watch-app.md),
+      accepted by Connor 13 Dec.
+- [ ] 🤖 `WatchSync` target (RFC 0021, parts 2 and 4): the copy, the
+      commands and `apply`, tested on Linux, including commands delivered
+      twice, out of order and missing.
+- [ ] 🤖 Phone side in `AppFeature`: send a copy after every workout write,
+      apply commands through `WorkoutLog` by the rule in RFC 0021, part 2.
+- [ ] 🤖 `Watch` target and the watch app: the next-set screen (Crown,
+      double tap), RPE, rest ring, Pause / Skip lift / Finish, summary.
+      Start asks the phone; logging keeps working with the phone out of
+      range.
+- [ ] 🤖 Heart rate and calories from the Watch's workout session,
+      mirrored to the phone, saved to Apple Health once (RFC 0021, part 3).
+- [ ] 🤖 The five watch budgets in `perf-budgets.json` with their tests
+      (RFC 0021, part 5).
 - [ ] 🤖 A complication that opens today's workout.
 - [ ] 🙋 Log a workout from the Watch and check it on the phone.
 
