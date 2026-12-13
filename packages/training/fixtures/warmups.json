@@ -1,0 +1,367 @@
+{
+  "about": "warmUpSets: the warm-up sets before a lift's first working set, lightest first. A gym of null is the default gym (45 lb bar; plates 45, 35, 25, 10, 5, 2.5; dumbbells 5–100 by 5; stack step 5). Tiers: none, feeler 55% × 8, building (8+ reps) 50% × 8 and 75% × 4 (dumbbells 70%), strength (7 or fewer) bar × 10 then 40/60/80% (dumbbells 30/50/70%, machines 30/50/70/85%), heavy (bar + 270 lb or 3 or fewer reps) adds 90% × 1. Loads round down; each set at least max(one step, 10 lb) over the last and max(one step, 5%, 10 lb) under the work; floor lifts swap steps under 135 lb for 135 × 5; a jump over max(45 lb, 25%) gets one midpoint; at most 5 sets, the heaviest kept.",
+  "cases": [
+    {
+      "name": "squat 225 × 5: strength tier with a bar set",
+      "working_lb": 225,
+      "reps": 5,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 45,
+          "reps": 10
+        },
+        {
+          "load_lb": 90,
+          "reps": 5
+        },
+        {
+          "load_lb": 135,
+          "reps": 4
+        },
+        {
+          "load_lb": 180,
+          "reps": 3
+        }
+      ]
+    },
+    {
+      "name": "bench 135 × 10: building tier",
+      "working_lb": 135,
+      "reps": 10,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 65,
+          "reps": 8
+        },
+        {
+          "load_lb": 100,
+          "reps": 4
+        }
+      ]
+    },
+    {
+      "name": "deadlift 315 × 3: heavy on the floor, 135 in place of 40%",
+      "working_lb": 315,
+      "reps": 3,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": true,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 135,
+          "reps": 5
+        },
+        {
+          "load_lb": 185,
+          "reps": 4
+        },
+        {
+          "load_lb": 250,
+          "reps": 3
+        },
+        {
+          "load_lb": 280,
+          "reps": 1
+        }
+      ]
+    },
+    {
+      "name": "squat 405 × 3: a midpoint after the bar, then the five heaviest",
+      "working_lb": 405,
+      "reps": 3,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 100,
+          "reps": 5
+        },
+        {
+          "load_lb": 160,
+          "reps": 5
+        },
+        {
+          "load_lb": 240,
+          "reps": 4
+        },
+        {
+          "load_lb": 320,
+          "reps": 3
+        },
+        {
+          "load_lb": 360,
+          "reps": 1
+        }
+      ]
+    },
+    {
+      "name": "squat 95 × 5: a set too close to the bar is dropped",
+      "working_lb": 95,
+      "reps": 5,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 45,
+          "reps": 10
+        },
+        {
+          "load_lb": 55,
+          "reps": 4
+        },
+        {
+          "load_lb": 75,
+          "reps": 3
+        }
+      ]
+    },
+    {
+      "name": "leg press 300 × 6: plate-loaded machine ramp",
+      "working_lb": 300,
+      "reps": 6,
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 90,
+          "reps": 8
+        },
+        {
+          "load_lb": 150,
+          "reps": 5
+        },
+        {
+          "load_lb": 210,
+          "reps": 3
+        },
+        {
+          "load_lb": 255,
+          "reps": 1
+        }
+      ]
+    },
+    {
+      "name": "dumbbell bench 60 × 8: lighter dumbbell steps",
+      "working_lb": 60,
+      "reps": 8,
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 30,
+          "reps": 8
+        },
+        {
+          "load_lb": 40,
+          "reps": 4
+        }
+      ]
+    },
+    {
+      "name": "incline bench 155 × 6, chest warm: one set at 70%",
+      "working_lb": 155,
+      "reps": 6,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": true,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 105,
+          "reps": 3
+        }
+      ]
+    },
+    {
+      "name": "barbell row 135 × 10, back warm: one feeler",
+      "working_lb": 135,
+      "reps": 10,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": true,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 70,
+          "reps": 8
+        }
+      ]
+    },
+    {
+      "name": "leg extension 100 × 12, quads warm: none",
+      "working_lb": 100,
+      "reps": 12,
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "mechanic": "isolation",
+      "from_floor": false,
+      "warm": true,
+      "calibrating": false,
+      "gym": null,
+      "expected": []
+    },
+    {
+      "name": "leg extension 100 × 12, quads warm, still calibrating: one feeler to rate",
+      "working_lb": 100,
+      "reps": 12,
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "mechanic": "isolation",
+      "from_floor": false,
+      "warm": true,
+      "calibrating": true,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 55,
+          "reps": 8
+        }
+      ]
+    },
+    {
+      "name": "lateral raise 20 × 15, cold: one feeler",
+      "working_lb": 20,
+      "reps": 15,
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps",
+      "mechanic": "isolation",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 10,
+          "reps": 8
+        }
+      ]
+    },
+    {
+      "name": "lateral raise 10 × 15: within two dumbbell steps, none",
+      "working_lb": 10,
+      "reps": 15,
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps",
+      "mechanic": "isolation",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": []
+    },
+    {
+      "name": "curl on the empty bar: none",
+      "working_lb": 45,
+      "reps": 10,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "isolation",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": []
+    },
+    {
+      "name": "pull-up: bodyweight, none",
+      "working_lb": 0,
+      "reps": 8,
+      "loading_type": "bodyweight",
+      "tracking": "reps",
+      "mechanic": "compound",
+      "from_floor": false,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": []
+    }
+  ],
+  "floor": [
+    {
+      "name": "deadlift",
+      "id": "deadlift",
+      "movement_pattern": "hinge",
+      "loading_type": "barbell",
+      "expected": true
+    },
+    {
+      "name": "sumo deadlift",
+      "id": "sumo-deadlift",
+      "movement_pattern": "hinge",
+      "loading_type": "barbell",
+      "expected": true
+    },
+    {
+      "name": "romanian deadlift starts from the hips",
+      "id": "romanian-deadlift",
+      "movement_pattern": "hinge",
+      "loading_type": "barbell",
+      "expected": false
+    },
+    {
+      "name": "stiff-leg deadlift",
+      "id": "stiff-leg-deadlift",
+      "movement_pattern": "hinge",
+      "loading_type": "barbell",
+      "expected": false
+    },
+    {
+      "name": "good morning",
+      "id": "good-morning",
+      "movement_pattern": "hinge",
+      "loading_type": "barbell",
+      "expected": false
+    },
+    {
+      "name": "dumbbell deadlift",
+      "id": "dumbbell-deadlift",
+      "movement_pattern": "hinge",
+      "loading_type": "dumbbell",
+      "expected": false
+    }
+  ]
+}

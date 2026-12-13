@@ -10,6 +10,8 @@ import { hardSetCredit } from "../src/sets.ts";
 import { DEFAULT_GYM } from "../src/types.ts";
 import type { ExerciseInput, GymInput, LoadingType, SessionInput, SetInput, Tracking } from "../src/types.ts";
 import { indexCatalog, weeklyVolume } from "../src/volume.ts";
+import { startsFromFloor, warmUpSets } from "../src/warmups.ts";
+import type { WarmUpInput, WarmUpSet } from "../src/warmups.ts";
 import { addDays } from "../src/weeks.ts";
 import { fixture } from "./loadFixture.ts";
 
@@ -108,5 +110,26 @@ describe("readiness.json", () => {
       }
     }
     expect(readiness(metrics, c.date)).toEqual(c.expected);
+  });
+});
+
+describe("warmups.json", () => {
+  interface C extends WarmUpInput {
+    name: string;
+    expected: WarmUpSet[];
+  }
+  interface F {
+    name: string;
+    id: string;
+    movement_pattern: string;
+    loading_type: LoadingType;
+    expected: boolean;
+  }
+  const doc = fixture("warmups") as Cases<C> & { floor: readonly F[] };
+  test.each(doc.cases)("$name", (c) => {
+    expect(warmUpSets({ ...c, gym: DEFAULT_GYM })).toEqual(c.expected);
+  });
+  test.each(doc.floor)("floor: $name", (c) => {
+    expect(startsFromFloor(c.id, c.movement_pattern, c.loading_type)).toBe(c.expected);
   });
 });
