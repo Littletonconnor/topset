@@ -32,7 +32,7 @@ What changes: a sheet has room for a short answer, what counts, the reason, and 
 
 ## Goals
 
-1. Every footer in the app is a consequence, an error or a live value. Checked by `pnpm check:repo`, which fails on a footer string longer than 90 characters, and by review against the rules below.
+1. Every footer in the app is a consequence, an error or a live value. Checked by `pnpm check:repo`, which fails on a footer string of more than two sentences or 25 words, the limit [RFC 0020](0020-voice-and-tone.md) sets for supporting text, and by review against the rules below.
 2. Each topic is explained in exactly one place. Checked by the `InfoTopic` list: a topic's copy exists once, and a test fails if two topics share a title.
 3. An info sheet is read in under 30 seconds. Checked by a test that fails on a sheet body over 120 words, sources excluded.
 4. No state is shown by colour alone, and no info button hides something the lifter needs to act. Checked by the accessibility audit in `pnpm ios:sweep`, and by review against the rules below.
@@ -133,7 +133,7 @@ Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summarie
 6. The gains shrink as sets rise. A 67-study meta-regression found diminishing returns for both growth and strength, more pronounced for strength [[10]](#sources). A review of trained men proposed 12 to 20 sets as a standard recommendation and found no significant difference between 12–20 and more than 20 for quadriceps and biceps [[9]](#sources).
 7. Sources disagree on the top of the range. One trial found more growth at 30 to 45 weekly sets than at 18 to 27, with no difference in strength [[7]](#sources); another found no significant differences between 9, 18 and 27 sets [[8]](#sources). The 10 to 20 band is therefore where most lifters grow well, not a ceiling, and the sheet says so.
 8. Strength needs fewer sets than size: strength gains were similar across volumes in source 7, and flatten earlier in source 10. The sheet tells a lifter training for strength that under 10 can be enough.
-9. Topset has 69 section footers in `apps/ios/Packages/TopsetKit/Sources`. Seventeen explain a topic and move to the eight sheets in part 5 of the proposal. Five repeat what the screen already shows ("Tap one to choose its exercises" under rows with chevrons), duplicate another screen word for word, or describe a readiness score the app no longer has; they are cut. The other 47 are consequences, errors, live values or consent lines, and stay, shortened where they run past 90 characters.
+9. Topset has 69 section footers in `apps/ios/Packages/TopsetKit/Sources`. Seventeen explain a topic and move to the eight sheets in part 5 of the proposal. Five repeat what the screen already shows ("Tap one to choose its exercises" under rows with chevrons), duplicate another screen word for word, or describe a readiness score the app no longer has; they are cut. The other 47 are consequences, errors, live values or consent lines, and stay, shortened where they run past 25 words.
 
 ## Alternatives considered
 
