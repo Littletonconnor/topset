@@ -37,12 +37,6 @@ extension ProgramScreen {
         return calendar.currentWeek()
     }
 
-    /// "Starts Monday 14 December" before the first day.
-    var startsText: Text? {
-        guard let calendar = program.calendar, !calendar.hasStarted() else { return nil }
-        return Text("Starts \(calendar.firstDay, format: .dateTime.weekday(.wide).day().month(.wide))")
-    }
-
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         let deload = PlanWeek.deload(in: plan, week: week)
         let done = Set(workouts.map { "\($0.localDate) \($0.name)" })

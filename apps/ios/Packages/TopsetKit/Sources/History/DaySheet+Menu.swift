@@ -5,19 +5,9 @@ import Training
 
 /// The day sheet's ⋯ menu and the dialogs it opens.
 extension DaySheet {
-    /// Delete asks first; the note is typed in an alert.
+    /// The note is typed in an alert, centred like every alert.
     func dialogs(on content: some View) -> some View {
         content
-            .confirmationDialog(
-                deleting.map { "Delete the \($0.name) workout started at \(time($0))?" } ?? "",
-                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                titleVisibility: .visible,
-                presenting: deleting
-            ) { workout in
-                Button("Delete workout", role: .destructive) { WorkoutLog(context: context).delete(workout) }
-            } message: { _ in
-                Text("Its sets leave your history and your AI's record. This can't be undone.")
-            }
             .alert(
                 noting?.note == nil ? "Add a note" : "Edit note",
                 isPresented: Binding(get: { noting != nil }, set: { if !$0 { noting = nil } }),
@@ -27,6 +17,16 @@ extension DaySheet {
                 Button("Save") { WorkoutLog(context: context).saveNote(note, on: workout) }
                 Button("Cancel", role: .cancel) {}
             }
+    }
+
+    /// Delete asks first, on what asked: the ⋯ menu (`source` nil) or a lift row's long press.
+    func deleteDialog(from source: String?) -> DeleteWorkoutDialog {
+        DeleteWorkoutDialog(
+            workout: deletingFrom == source ? deleting : nil,
+            time: time,
+            onCancel: { deleting = nil },
+            onDelete: { WorkoutLog(context: context).delete($0) }
+        )
     }
 
     var menu: some View {
@@ -47,6 +47,7 @@ extension DaySheet {
             Section {
                 ForEach(workouts) { workout in
                     Button(role: .destructive) {
+                        deletingFrom = nil
                         deleting = workout
                     } label: {
                         Label {
@@ -59,6 +60,7 @@ extension DaySheet {
                 }
             }
         }
+        .modifier(deleteDialog(from: nil))
     }
 
     func time(_ workout: Workout) -> String {
@@ -69,5 +71,26 @@ extension DaySheet {
     func setsText(_ workout: Workout) -> String {
         let count = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type != .warmup }.count
         return count == 1 ? "1 set" : "\(count) sets"
+    }
+}
+
+/// "Delete the Push workout started at 8:02?", pointed at what asked.
+struct DeleteWorkoutDialog: ViewModifier {
+    let workout: Workout?
+    let time: (Workout) -> String
+    let onCancel: () -> Void
+    let onDelete: (Workout) -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            workout.map { "Delete the \($0.name) workout started at \(time($0))?" } ?? "",
+            isPresented: Binding(get: { workout != nil }, set: { if !$0 { onCancel() } }),
+            titleVisibility: .visible,
+            presenting: workout
+        ) { workout in
+            Button("Delete workout", role: .destructive) { onDelete(workout) }
+        } message: { _ in
+            Text("Its sets leave your history and your AI's record. This can't be undone.")
+        }
     }
 }

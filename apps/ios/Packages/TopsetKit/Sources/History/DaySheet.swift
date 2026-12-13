@@ -18,6 +18,8 @@ struct DaySheet: View {
     @State private var path: [ExerciseScreen.Route] = []
     @State private var detent: PresentationDetent = .medium
     @State var deleting: Workout?
+    /// The lift row whose long press asked to delete, or nil for the ⋯ menu.
+    @State var deletingFrom: String?
     /// The workout whose note is being typed.
     @State var noting: Workout?
     @State var note = ""
@@ -101,10 +103,12 @@ struct DaySheet: View {
                 .contextMenu {
                     ForEach(workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }) { workout in
                         Button("Delete \(workout.name)", glyph: "trash", role: .destructive) {
+                            deletingFrom = lift.id
                             deleting = workout
                         }
                     }
                 }
+                .modifier(deleteDialog(from: lift.id))
             }
         }
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))

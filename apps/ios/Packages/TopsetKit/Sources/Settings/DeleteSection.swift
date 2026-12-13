@@ -31,19 +31,19 @@ struct DeleteSection: View {
             }
             .foregroundStyle(Palette.alert)
             .disabled(deleting)
+            .confirmationDialog(question, isPresented: $confirming, titleVisibility: .visible) {
+                Button(title, role: .destructive) {
+                    Task { await run() }
+                }
+            } message: {
+                Text(message)
+            }
         } footer: {
             if let failure {
                 Text(Self.advice(for: failure))
             } else {
                 Text(footer)
             }
-        }
-        .confirmationDialog(question, isPresented: $confirming, titleVisibility: .visible) {
-            Button(title, role: .destructive) {
-                Task { await run() }
-            }
-        } message: {
-            Text(message)
         }
     }
 
