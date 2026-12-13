@@ -21,7 +21,9 @@ extension LiveWorkoutScreen {
                 .equatable()
             }
             if !progress.entries.isEmpty {
-                WorkoutStats(startedAt: workout.startedAt, progress: progress)
+                WorkoutStats(
+                    startedAt: workout.startedAt, progress: progress,
+                    minutesLeft: progress.minutesLeft(athlete: athlete))
             }
             ForEach(rows) { (row: ExerciseRow) in
                 block(row, count: count).id(row.id)

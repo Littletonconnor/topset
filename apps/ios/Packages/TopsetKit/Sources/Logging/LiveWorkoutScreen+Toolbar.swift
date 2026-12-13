@@ -9,7 +9,7 @@ extension LiveWorkoutScreen {
         ContentUnavailableView {
             Label("Empty workout", glyph: "dumbbell")
         } description: {
-            Text("Add the first exercise. It shows last time and pre-fills the numbers, so logging a set is one tap.")
+            Text("Add the first exercise. It’ll show what you did last time and pre-fill the numbers.")
         }
     }
 

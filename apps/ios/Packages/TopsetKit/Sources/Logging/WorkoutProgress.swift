@@ -32,6 +32,21 @@ struct WorkoutProgress {
         totalCount = all.count
     }
 
+    /// "~25 min": about how long the sets left take, at 45 s a set plus the
+    /// rest after it, in steps of 5 minutes. Nil once every set is logged.
+    func minutesLeft(athlete: Athlete?) -> Int? {
+        let left = entries.flatMap(\.sets).filter { !$0.isLogged }
+        guard !left.isEmpty else { return nil }
+        let seconds = left.reduce(0) { total, set in
+            let rest =
+                set.type == .warmup
+                ? RestPolicy.warmupSeconds
+                : set.exercise.map { RestPolicy.usualSeconds(after: $0, athlete: athlete) } ?? 0
+            return total + 45 + rest
+        }
+        return max(5, Int((Double(seconds) / 300).rounded()) * 5)
+    }
+
     /// The exercise to open: the one with the next set, or nil once all are done.
     var opening: String? { current?.exercise?.id }
 
