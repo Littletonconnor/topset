@@ -147,9 +147,20 @@ public struct ProgramsScreen: View {
     }
 
     /// Changes when a recent workout or the running program's start or version does.
-    private var nextKey: [String] {
-        recent.map { "\($0.id):\($0.rev)" }
-            + [current.map { "\($0.id):\($0.startedOn):\($0.current?.number ?? 0)" } ?? ""]
+    /// Plain numbers and ids, so comparing it on each draw formats nothing.
+    private struct NextKey: Equatable {
+        let workouts: Int
+        let newest: String?
+        let revs: Int
+        let program: String?
+        let startedOn: String?
+        let version: Int
+    }
+
+    private var nextKey: NextKey {
+        NextKey(
+            workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
+            program: current?.id, startedOn: current?.startedOn, version: current?.current?.number ?? 0)
     }
 
     private func nextForCard() -> ProgramCard.Next? {
