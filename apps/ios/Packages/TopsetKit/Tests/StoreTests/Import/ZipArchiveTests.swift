@@ -33,4 +33,15 @@ struct ZipArchiveTests {
         #expect(throws: ZipArchive.Problem.damaged) { try ZipArchive(whole.prefix(whole.count / 2)) }
         #expect(throws: ZipArchive.Problem.damaged) { try ZipArchive(Data([0x50, 0x4B, 0x03, 0x04])) }
     }
+
+    @Test("a file claiming more than it could hold is damaged, before any memory is set aside")
+    func claimsTooMuch() throws {
+        var bytes = [UInt8](StoredZip.make([("xl/workbook.xml", "<workbook/>")]))
+        let central = try #require(
+            bytes.indices.dropLast(3).first { bytes[$0...($0 + 3)].elementsEqual([0x50, 0x4B, 0x01, 0x02]) })
+        bytes[central + 10] = 8  // deflated
+        for offset in 24...27 { bytes[central + offset] = 0xFF }  // 4 GB uncompressed
+        let archive = try ZipArchive(Data(bytes))
+        #expect(throws: ZipArchive.Problem.damaged) { try archive.file("xl/workbook.xml") }
+    }
 }

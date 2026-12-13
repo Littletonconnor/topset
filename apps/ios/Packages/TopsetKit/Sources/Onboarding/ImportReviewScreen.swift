@@ -41,7 +41,7 @@ struct ImportReviewScreen: View {
             if let problem {
                 ImportProblemView(
                     title: Self.title(problem), detail: Self.detail(problem),
-                    systemImage: "doc.badge.ellipsis", onDone: onDone)
+                    systemImage: "exclamationmark.circle", onDone: onDone)
             } else if let reading, reading.preview.summary.workouts == 0, reading.preview.duplicates > 0 {
                 ImportProblemView(
                     title: "Already in Topset",

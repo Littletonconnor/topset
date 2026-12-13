@@ -24,6 +24,9 @@ struct ZipArchive: Sendable {
         let localHeader: Int
     }
 
+    /// The largest file inside an archive that is read: 256 MB.
+    static let maxSize = 256 << 20
+
     private let bytes: [UInt8]
     private let entries: [String: Entry]
 
@@ -83,6 +86,10 @@ struct ZipArchive: Sendable {
     /// Raw DEFLATE, which Apple's zlib decoder reads as is.
     private static func inflate(_ packed: ArraySlice<UInt8>, size: Int) throws(Problem) -> Data {
         guard size > 0 else { return Data() }
+        // The size comes from the file itself, so a damaged one could ask for
+        // gigabytes. DEFLATE packs at most about 1,032 to 1, and no workout
+        // log comes near the ceiling.
+        guard size <= maxSize, size <= packed.count * 1_032 + 64 else { throw .damaged }
         #if canImport(Compression)
             var out = [UInt8](repeating: 0, count: size)
             let written = packed.withUnsafeBufferPointer { source in
