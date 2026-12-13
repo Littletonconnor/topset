@@ -29,7 +29,7 @@ extension LiveWorkoutScreen {
             if count > 0 {
                 SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }
                     .dropDestination(for: String.self) { items, _ in
-                        items.first.map { drop($0, before: nil) } ?? false
+                        drop(items, before: nil)
                     }
             }
         }
@@ -70,7 +70,7 @@ extension LiveWorkoutScreen {
                 .contextMenu { menu }
                 .draggable(LiftDrag.block(item.id))
                 .dropDestination(for: String.self) { items, _ in
-                    items.first.map { drop($0, before: item) } ?? false
+                    drop(items, before: item)
                 }
                 .transition(.opacity)
         }
@@ -101,10 +101,10 @@ extension LiveWorkoutScreen {
                 menu: menu,
                 liftMenu: { liftMenu($0, in: entries) },
                 onOpen: { _ in open = first.id },
-                onDrop: { drop($0, before: $1) }
+                onDrop: { drop([$0], before: $1) }
             )
             .dropDestination(for: String.self) { items, _ in
-                items.first.map { drop($0, before: first) } ?? false
+                drop(items, before: first)
             }
             .transition(.opacity)
         }

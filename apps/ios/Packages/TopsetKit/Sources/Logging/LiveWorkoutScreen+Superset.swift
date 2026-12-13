@@ -67,7 +67,7 @@ extension LiveWorkoutScreen {
     private func arrange(_ choice: SupersetSheet.Choice, was previous: [WorkoutExercise]) {
         let openHere = open == nil || choice.lifts.contains { $0.id == open } || previous.contains { $0.id == open }
         withAnimation(.snappy) {
-            log.arrangeSuperset(choice.lifts, restSeconds: choice.restSeconds)
+            _ = log.arrangeSuperset(choice.lifts, restSeconds: choice.restSeconds)
         }
         if openHere { open = WorkoutProgress(workout).opening ?? choice.lifts.first?.id }
         guard choice.fromNowOn, let plan,
@@ -99,11 +99,11 @@ extension LiveWorkoutScreen {
     }
 
     /// A dragged lift or superset dropped before `target` (nil: the end).
-    func drop(_ item: String, before target: WorkoutExercise?) -> Bool {
-        guard let drag = LiftDrag.parse(item), let lift = workout.exercises.first(where: { $0.id == drag.id })
-        else { return false }
+    func drop(_ items: [String], before target: WorkoutExercise?) {
+        guard let item = items.first, let drag = LiftDrag.parse(item),
+            let lift = workout.exercises.first(where: { $0.id == drag.id })
+        else { return }
         withAnimation(.snappy) { log.place(lift, before: target, wholeSuperset: drag.wholeSuperset) }
-        return true
     }
 
     /// The program's edits for a superset from now on: its slots side by
