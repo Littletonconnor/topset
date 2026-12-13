@@ -453,11 +453,12 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
       pick: Apple Watch" (13 Dec): A one big next set, B the phone's table
       on the wrist, C no Watch app, only the Live Activity in the Smart
       Stack.
-- [ ] 🙋 Pick A, B or C on the canvas. Nothing below starts before it.
+- [x] 🙋 Pick A, B or C on the canvas: A, one big next set (Connor,
+      13 Dec; "we can always improve later"). The canvas keeps only A.
 - [ ] 🤖 RFC for the Watch app: its target, what it shares with
       TopsetKit, how it syncs with the phone (Watch Connectivity or the
       phone's store), and the Watch budgets beside RFC 0008's. With C,
-      there is no new target, so no RFC.
+      there is no new target, so no RFC. A was picked, so this RFC is next.
 - [ ] 🤖 Start a workout from the Watch, log sets, run the rest timer and
       finish, with or without the phone nearby.
 - [ ] 🤖 Heart rate and calories from the Watch's workout session, saved
@@ -474,10 +475,26 @@ rest.**
 - [x] 🤖 Design three options on the canvas Workout page, under "Options to
       pick: supersets" (13 Dec): A one card with one table, B two linked
       cards, C a round at a time, plus how you make one.
-- [ ] 🙋 Pick A, B or C on the canvas. Nothing below starts before it.
-- [ ] 🤖 The workout shows a superset's lifts together and moves to the
-      next lift after each set; the rest timer starts after the round.
-- [ ] 🤖 Group or ungroup lifts mid-workout from the ⋯ menu.
+- [x] 🙋 Pick A, B or C on the canvas: A, one card with one table (Connor,
+      13 Dec). The canvas section "Supersets" (S.1 to S.9) is the design.
+- [ ] 🤖 The workout shows a superset as one card: A and B lines, then one
+      table whose rows alternate 1A, 1B, 2A. After A the rest bar says Go
+      and names B; the superset's rest starts after the round.
+- [ ] 🤖 Every column lines up exactly (Connor, 13 Dec): the A/B lines, the
+      header and every row share one grid, Last time is the only flexible
+      column and clips, and numbers never shift between rows.
+- [ ] 🤖 Make one from a lift's ⋯ › Superset with…, picking the lifts, the
+      rest after each round, and Today only or From now on.
+- [ ] 🤖 Edit everything a lifter expects: the Superset row's ⋯ (Edit
+      superset, Add round, Remove last round, Move up, Move down, Ungroup,
+      Remove both lifts) and each lift's ⋯ (Do it first or second, Take
+      out of superset, Swap, History, Note, Remove). Edit superset reorders
+      the lifts, adds a third for a giant set, sets the rest, and ungroups.
+- [ ] 🤖 Drag to move: touch and hold the Superset row to move the pair as
+      one block, or drag a lift out of it. Logged sets move with their
+      lift; Ungroup keeps them, with Undo.
+- [ ] 🤖 Swipe left on a row deletes that one set, as on any lift.
+- [ ] 🤖 The program day editor uses the same sheet and grouping.
 - [ ] 🤖 History, export and `get_sessions` keep the grouping.
 
 ### Every exercise type
