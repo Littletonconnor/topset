@@ -29,7 +29,8 @@ extension SettingsRecord {
                 newBests: preferences.notifyNewBests,
                 weeklySummary: preferences.notifyWeeklySummary
             ),
-            liveActivity: preferences.liveActivity
+            liveActivity: preferences.liveActivity,
+            units: preferences.units.rawValue
         )
     }
 

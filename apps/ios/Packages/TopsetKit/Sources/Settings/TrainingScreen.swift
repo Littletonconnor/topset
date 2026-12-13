@@ -103,7 +103,7 @@ struct TrainingScreen: View {
 
     private func stepPicker(_ title: LocalizedStringKey, selection: Binding<Double>) -> some View {
         Picker(title, selection: selection) {
-            ForEach(RestTimes.loadSteps, id: \.self) { Text(verbatim: "\(poundsText($0)) lb").tag($0) }
+            ForEach(WeightUnit.current.loadSteps, id: \.self) { Text(verbatim: loadLabel($0)).tag($0) }
         }
         .tint(Palette.ink2)
     }
@@ -117,7 +117,6 @@ struct TrainingScreen: View {
 enum RestTimes {
     static let range = 30...600
     static let step = 15
-    static let loadSteps: [Double] = [1.25, 2.5, 5, 10]
     static let choices = Array(stride(from: range.lowerBound, through: range.upperBound, by: step))
 
     static func text(_ seconds: Int) -> String {

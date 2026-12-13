@@ -111,7 +111,7 @@ public struct ExerciseChangeRow: View {
     VStack(spacing: 0) {
         ExerciseChangeRow(.added, exerciseID: "t-bar-row", name: "T-Bar Row", after: "3 × 4–6 @ 8 · 2:30 rest")
         ExerciseChangeRow(
-            .changed, exerciseID: "back-squat", name: "Back Squat", before: "4 × 4–6", after: "5 × 3–5 · 245 lb",
+            .changed, exerciseID: "back-squat", name: "Back Squat", before: "4 × 4–6", after: "5 × 3–5 · 245",
             tag: "Claude")
         ExerciseChangeRow(
             .removed, exerciseID: "single-arm-dumbbell-row", name: "Single-Arm Dumbbell Row", after: "3 × 10–12",

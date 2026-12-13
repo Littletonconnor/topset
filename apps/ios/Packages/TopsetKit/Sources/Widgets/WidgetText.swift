@@ -1,19 +1,20 @@
 import Activities
 import Foundation
 
-/// The words and numbers the widgets print, in pounds, kept apart from the
-/// views so they can be tested.
+/// The words and numbers the widgets print, in the lifter's unit, kept apart
+/// from the views so they can be tested.
 nonisolated enum WidgetText {
-    /// "245 lb".
-    static func pounds(_ value: Double) -> String {
-        "\(Int(value.rounded())) lb"
+    /// "245", "110": a lift's estimate as a whole number in the lifter's unit.
+    static func figure(_ lift: WidgetSnapshot.Lift) -> String {
+        String(Int(lift.shown(lift.e1rmLb).rounded()))
     }
 
-    /// "+15 lb", "−5 lb", or nil when nothing changed or there is no history.
-    static func change(_ value: Double?) -> String? {
-        guard let value, Int(value.rounded()) != 0 else { return nil }
-        let whole = Int(value.rounded())
-        return whole > 0 ? "+\(whole) lb" : "−\(-whole) lb"
+    /// "+15 lb", "−5 kg", or nil when nothing changed or there is no history.
+    static func change(_ lift: WidgetSnapshot.Lift) -> String? {
+        guard let pounds = lift.changeLb else { return nil }
+        let whole = Int(lift.shown(pounds).rounded())
+        guard whole != 0 else { return nil }
+        return whole > 0 ? "+\(whole) \(lift.unitSymbol)" : "−\(-whole) \(lift.unitSymbol)"
     }
 
     /// "2 of 4" with a program, "2" without.

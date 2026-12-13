@@ -42,12 +42,15 @@ extension SetEntrySheet {
 
     /// Round first weights: the bar and common plate pairs for a barbell,
     /// pairs of dumbbells, round machine and cable stacks.
-    static func startingWeights(_ loading: LoadingType?) -> [Double] {
-        switch loading {
-        case .barbell: [45, 95, 135, 185]
-        case .dumbbell: [15, 25, 35, 45]
-        case .machine, .cable: [50, 70, 90, 110]
-        case .bodyweight, .time, nil: []
-        }
+    static func startingWeights(_ loading: LoadingType?, unit: WeightUnit = .current) -> [Double] {
+        let pounds = unit == .pounds
+        let values: [Double] =
+            switch loading {
+            case .barbell: pounds ? [45, 95, 135, 185] : [20, 40, 60, 80]
+            case .dumbbell: pounds ? [15, 25, 35, 45] : [6, 10, 14, 20]
+            case .machine, .cable: pounds ? [50, 70, 90, 110] : [20, 30, 40, 50]
+            case .bodyweight, .time, nil: []
+            }
+        return values.map { unit.toPounds($0) }
     }
 }

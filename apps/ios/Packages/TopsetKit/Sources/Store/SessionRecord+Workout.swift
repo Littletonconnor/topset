@@ -63,7 +63,7 @@ extension SessionExerciseRecord {
             let range = rpe.min == rpe.max ? decimalText(rpe.min) : "\(decimalText(rpe.min))–\(decimalText(rpe.max))"
             text += " @ \(range)"
         }
-        if let load = exercise.targetLoadLb { text += " · \(poundsText(load)) lb" }
+        if let load = exercise.targetLoadLb { text += " · \(loadLabel(load))" }
         return String(text.prefix(80))
     }
 }

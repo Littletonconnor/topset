@@ -6,6 +6,7 @@ import Onboarding
 import Store
 import SwiftData
 import SwiftUI
+import Training
 import UserNotifications
 
 /// The app's root: onboarding until setup is finished, then the tabs. Setup
@@ -64,6 +65,10 @@ public struct RootView: View {
         .animation(.smooth, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
         .onAppear { PerfProbe.mark("first_frame") }
+        // Every load on screen reads the lifter's unit from here.
+        .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in
+            WeightUnitSetting.shared.unit = unit ?? .pounds
+        }
         // System blue as text is under 4.5:1 in light mode, so tinted controls use
         // the accent-text token, which deepens there.
         .tint(Palette.accentText)

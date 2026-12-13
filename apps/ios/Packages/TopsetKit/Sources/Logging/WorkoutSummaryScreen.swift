@@ -70,7 +70,7 @@ struct WorkoutSummaryScreen: View {
                                 .foregroundStyle(Palette.ink2)
                         }
                         Spacer(minLength: Space.s2)
-                        Text(verbatim: "\(poundsText(best.best.e1rmLb)) lb")
+                        Text(verbatim: "\(loadLabel(best.best.e1rmLb))")
                             .numberStyle(.sm)
                             .foregroundStyle(Palette.ink)
                     }
@@ -136,7 +136,7 @@ private struct NextTimeRow: View {
             }
             Spacer(minLength: Space.s2)
             if let load = next.loadLb {
-                Text(verbatim: "\(poundsText(load)) lb")
+                Text(verbatim: "\(loadLabel(load))")
                     .numberStyle(.sm)
                     .foregroundStyle(next.changesLoad ? Palette.accentText : Palette.ink)
             }

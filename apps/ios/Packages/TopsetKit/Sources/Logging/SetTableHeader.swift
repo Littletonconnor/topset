@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import Training
 
 /// The column titles over a set table: Set · Last time · lb · Reps · RPE.
 /// Built from the same widths as `SetRow`, so every column lines up with
@@ -21,7 +22,7 @@ struct SetTableHeader: View {
             if timed {
                 column("Time").frame(width: SetTable.load + SetTable.reps + Space.s1)
             } else {
-                column("lb").frame(width: SetTable.load)
+                column(WeightUnit.current.symbol).frame(width: SetTable.load)
                 column("Reps").frame(width: SetTable.reps)
             }
             column("RPE").frame(width: SetTable.rpe)

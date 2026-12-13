@@ -3,6 +3,7 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// Setup's progression step: the rule that suggests next time's weight, with
 /// a worked example, and when to ask for RPE.
@@ -60,9 +61,13 @@ struct ProgressionScreen: View {
 
     /// The worked example under the rules, for the one picked.
     private var example: LocalizedStringKey {
-        switch progression {
-        case .double: "Incline dumbbell press, 3 × 8–12: 135 × 12, 12, 12 today, so next time is 140 × 8."
-        case .fixed: "Incline dumbbell press, 3 × 8–12: 135 × 12, 12, 12 today, and next time is 135 again."
+        let kilograms = WeightUnit.current == .kilograms
+        let start = kilograms ? "60" : "135"
+        let next = kilograms ? "62.5" : "140"
+        return switch progression {
+        case .double:
+            "Incline dumbbell press, 3 × 8–12: \(start) × 12, 12, 12 today, so next time is \(next) × 8."
+        case .fixed: "Incline dumbbell press, 3 × 8–12: \(start) × 12, 12, 12 today, and next time is \(start) again."
         case .ai: "Your AI's draft arrives each week to review. Until one does, double progression carries on."
         }
     }

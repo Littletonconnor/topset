@@ -60,7 +60,7 @@ extension DemoSeed {
             author: Actor(kind: .ai, connectionId: "con_demo", name: "Claude"), programID: nil,
             title: "Strength block 2",
             reason:
-                "Squat and bench moved 15 lb in four weeks on 4–6 reps. Six weeks of 3–5 reps pushes the main lifts while accessories stay the same.",
+                "Squat and bench moved up every week on 4–6 reps. Six weeks of 3–5 reps pushes the main lifts while accessories stay the same.",
             diff: ProposalDiff(fromVersion: nil, toVersion: nil, effectiveFromWeek: nil, items: [], unchanged: nil),
             status: .pending, expiresAt: now.addingTimeInterval(7 * 86_400), payload: .newProgram(spec))
     }

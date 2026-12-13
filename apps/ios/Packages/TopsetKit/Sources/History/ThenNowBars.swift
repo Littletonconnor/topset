@@ -23,7 +23,7 @@ struct ThenNowBars: View {
 
     private var change: String {
         let diff = (last.e1rmLb - first.e1rmLb).rounded()
-        return diff == 0 ? "Same" : "\(diff > 0 ? "+" : "−")\(poundsText(abs(diff)))"
+        return diff == 0 ? "Same" : "\(diff > 0 ? "+" : "−")\(loadText(abs(diff)))"
     }
 
     private func bar(_ step: ExerciseHistory.Step, top: Double, on: Bool, trailing: String) -> some View {
@@ -43,7 +43,7 @@ struct ThenNowBars: View {
                     RoundedRectangle(cornerRadius: Radius.sm)
                         .fill(on ? Palette.accent : Palette.fillControlStrong)
                         .frame(width: proxy.size.width * step.e1rmLb / max(top, 1) * 0.92)
-                    Text(verbatim: poundsText(step.e1rmLb.rounded()))
+                    Text(verbatim: loadText(step.e1rmLb, whole: true))
                         .numberStyle(.sm)
                         .foregroundStyle(on ? Palette.onAccent : Palette.ink)
                         .padding(.leading, Space.s3)

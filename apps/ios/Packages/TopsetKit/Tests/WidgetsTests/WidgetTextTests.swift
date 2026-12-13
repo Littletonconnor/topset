@@ -6,11 +6,24 @@ import Testing
 
 struct WidgetTextTests {
     @Test func printsPoundsAndChanges() {
-        #expect(WidgetText.pounds(244.6) == "245 lb")
-        #expect(WidgetText.change(15.2) == "+15 lb")
-        #expect(WidgetText.change(-5) == "−5 lb")
-        #expect(WidgetText.change(0.3) == nil)
-        #expect(WidgetText.change(nil) == nil)
+        #expect(WidgetText.figure(lift(e1rm: 244.6, change: 15.2)) == "245")
+        #expect(WidgetText.change(lift(e1rm: 245, change: 15.2)) == "+15 lb")
+        #expect(WidgetText.change(lift(e1rm: 245, change: -5)) == "−5 lb")
+        #expect(WidgetText.change(lift(e1rm: 245, change: 0.3)) == nil)
+        #expect(WidgetText.change(lift(e1rm: 245, change: nil)) == nil)
+    }
+
+    @Test func printsKilogramsForAKilogramLifter() {
+        let lift = lift(e1rm: 220.462_262_185, change: 11.023_113_109, unit: "kg")
+        #expect(WidgetText.figure(lift) == "100")
+        #expect(WidgetText.change(lift) == "+5 kg")
+        #expect(lift.unitSymbol == "kg")
+    }
+
+    private func lift(e1rm: Double, change: Double?, unit: String? = nil) -> WidgetSnapshot.Lift {
+        WidgetSnapshot.Lift(
+            id: "back-squat", name: "Back Squat", shortName: "Squat", e1rmLb: e1rm, changeLb: change, history: [],
+            unit: unit)
     }
 
     @Test func countsSessionsAgainstThePlan() {

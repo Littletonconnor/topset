@@ -28,6 +28,7 @@ import { HOME_SCHEMAS } from "./homeContract.ts";
 export const NAMED_SCHEMAS = {
   ...ids,
   Lb: primitives.Lb,
+  WeightUnit: primitives.WeightUnit,
   Rpe: primitives.Rpe,
   Range: primitives.Range,
   Weekday: primitives.Weekday,

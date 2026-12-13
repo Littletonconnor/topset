@@ -41,7 +41,7 @@ struct ImportPreviewSections: View {
         } header: {
             SectionLabel("Which unit did \(file.source.title) use?")
         } footer: {
-            Text("\(file.source.title)'s file doesn't say. Kilograms are converted to pounds.")
+            Text("\(file.source.title)'s file doesn't say.")
         }
     }
 

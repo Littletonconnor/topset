@@ -13,10 +13,11 @@ test("pounds-only accepts the valid cases and reports the invalid ones", () => {
       { code: 'export const word = "background";', filename: "packages/schema/src/notes.ts" },
       { code: 'export const unit = "kg";', filename: "apps/api/test/voice.test.ts" },
       { code: 'export const unit = "kg";', filename: "scripts/src/lint/poundsOnly.ts" },
+      { code: 'export const units = ["lb", "kg"];', filename: "packages/schema/src/primitives.ts" },
     ],
     invalid: [
       {
-        code: 'export const unit = "kg";',
+        code: 'export const load = "100 kg";',
         filename: "apps/api/src/http/app.ts",
         errors: [{ message: message("kg") }],
       },

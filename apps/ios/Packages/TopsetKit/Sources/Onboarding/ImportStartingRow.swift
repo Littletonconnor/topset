@@ -23,7 +23,7 @@ struct ImportStartingRow: View {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer()
-            Text(verbatim: "\(HouseText.pounds(number.e1rmLb)) lb")
+            Text(verbatim: "\(HouseText.load(number.e1rmLb, whole: true)) \(WeightUnit.current.symbol)")
                 .font(.topsetHeadline).foregroundStyle(Palette.ink)
                 .monospacedDigit()
         }

@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import SwiftData
+import Training
 
 /// "This week only": one planned session changed for one week, without a new
 /// version. The session applies it when it starts; Undo takes it away.
@@ -59,7 +60,7 @@ extension ProgramBook {
             let count = abs(delta)
             return "\(name): \(count) \(count == 1 ? "set" : "sets") \(delta > 0 ? "more" : "fewer")"
         case .setLoad(_, let loadLb):
-            return "\(name): \(loadLb.formatted(.number.precision(.fractionLength(0...1)))) lb"
+            return "\(name): \(loadLabel(loadLb))"
         case .swapExercise(_, let exerciseID):
             return "\(name) → \(Catalog.name(exerciseID))"
         case .skipExercise:

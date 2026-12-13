@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 import UIKit
 
 /// Add widgets: every built-in widget with the question it answers, the
@@ -111,7 +112,8 @@ struct GoalSheet: View {
                     Text("Bodyweight").tag(String?.none)
                     ForEach(lifts, id: \.exerciseID) { lift in Text(lift.name).tag(Optional(lift.exerciseID)) }
                 }
-                TextField("Pounds", text: $load).keyboardType(.decimalPad)
+                TextField(WeightUnit.current == .kilograms ? "Kilograms" : "Pounds", text: $load).keyboardType(
+                    .decimalPad)
             }
             .navigationTitle("Set a goal")
             .navigationBarTitleDisplayMode(.inline)
@@ -119,14 +121,14 @@ struct GoalSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard let pounds = Double(load), pounds > 0 else { return }
+                        guard let typed = typedLoad(load), typed > 0 else { return }
                         onSave(
                             .init(
-                                kind: exerciseID == nil ? "bodyweight" : "e1rm", exerciseID: exerciseID, loadLb: pounds)
+                                kind: exerciseID == nil ? "bodyweight" : "e1rm", exerciseID: exerciseID, loadLb: typed)
                         )
                         dismiss()
                     }
-                    .disabled(Double(load) == nil)
+                    .disabled(typedLoad(load) == nil)
                 }
             }
         }

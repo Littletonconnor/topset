@@ -13,18 +13,22 @@ public struct NumberField: View {
     @Binding private var value: Double
     @FocusState private var focused: Bool
 
-    /// A weight or other number that can take a decimal, such as 2.5 lb.
+    /// A number that can take a decimal, such as a weight. `scale` turns the
+    /// stored value into the one shown: a load kept in pounds and read in
+    /// kilograms passes 0.45359237 and "kg". `range` is in stored units.
     public init(
-        _ title: LocalizedStringKey, value: Binding<Double>, unit: String? = "lb", in range: ClosedRange<Double>
+        _ title: LocalizedStringKey, value: Binding<Double>, unit: String?, scale: Double = 1,
+        in range: ClosedRange<Double>
     ) {
         self.title = title
         self.unit = unit
-        self.range = range
+        let shown = (range.lowerBound * scale)...(range.upperBound * scale)
+        self.range = shown
         decimals = true
         // The top of the range holds while typing: more digits only make it bigger.
         _value = Binding(
-            get: { value.wrappedValue },
-            set: { value.wrappedValue = min($0.isFinite ? $0 : range.lowerBound, range.upperBound) }
+            get: { value.wrappedValue * scale },
+            set: { value.wrappedValue = min($0.isFinite ? $0 : shown.lowerBound, shown.upperBound) / scale }
         )
     }
 

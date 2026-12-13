@@ -25,8 +25,8 @@ public enum PlanText {
     /// "185 lb", "BW + 25 lb", "RPE 8", "75% e1RM", or nil when there is nothing to say.
     public static func load(_ prescription: Prescription) -> String? {
         switch prescription.target {
-        case .load(let lb): "\(poundsText(lb)) lb"
-        case .bodyweight(let added): added.map { "BW + \(poundsText($0)) lb" } ?? "BW"
+        case .load(let lb): "\(loadLabel(lb))"
+        case .bodyweight(let added): added.map { "BW + \(loadLabel($0))" } ?? "BW"
         case .percentOfE1RM(let pct): "\(decimalText(pct))% e1RM"
         case .rpe: prescription.rpe.map { "RPE \(decimalText($0.max))" }
         case .time: nil
@@ -44,7 +44,7 @@ public enum PlanText {
         case .time: return nil
         case .bodyweight: return load(prescription)
         case .load, .percentOfE1RM, .rpe:
-            if let lb = lastLb ?? prescription.target.loadLb { return "\(poundsText(lb)) lb" }
+            if let lb = lastLb ?? prescription.target.loadLb { return "\(loadLabel(lb))" }
             return rpe(prescription.rpe)
         }
     }

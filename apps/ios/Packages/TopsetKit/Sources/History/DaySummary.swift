@@ -114,7 +114,7 @@ struct DaySummary {
         let whole = Int(seconds.rounded())
         let time = whole < 60 ? "\(whole) s" : "\(whole / 60):" + String(format: "%02d", whole % 60)
         guard let load = set.loadLb, load > 0 else { return time }
-        return "\(poundsText(load)) × \(time)"
+        return "\(loadText(load)) × \(time)"
     }
 
     /// The heaviest working set with a load, and the most reps at that load.

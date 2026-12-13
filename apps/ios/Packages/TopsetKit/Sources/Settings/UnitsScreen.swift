@@ -4,7 +4,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Units and equipment: pounds, and the gyms suggested weights snap to.
+/// You › Units and equipment: pounds or kilograms, and the gyms suggested
+/// weights snap to.
 struct UnitsScreen: View {
     let athlete: Athlete
 
@@ -17,9 +18,11 @@ struct UnitsScreen: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Units", value: String(localized: "Pounds"))
-            } footer: {
-                Text("Weights are in pounds. Imports in other units are converted.")
+                Picker("Units", selection: units) {
+                    ForEach(WeightUnit.allCases, id: \.self) { Text(Self.title($0)).tag($0) }
+                }
+                .pickerStyle(.menu)
+                .tint(Palette.accentText)
             }
             gymsSection
         }
@@ -37,6 +40,22 @@ struct UnitsScreen: View {
             }
         } message: {
             Text("It starts with a home gym's usual equipment. Change it next.")
+        }
+    }
+
+    /// The lifter's unit; choosing one converts their gyms and steps at once.
+    private var units: Binding<WeightUnit> {
+        Binding(
+            get: { athlete.preferences?.units ?? .pounds },
+            set: { unit in Profile(context: context).setUnits(unit, for: athlete) }
+        )
+    }
+
+    /// "Pounds", "Kilograms".
+    static func title(_ unit: WeightUnit) -> LocalizedStringKey {
+        switch unit {
+        case .pounds: "Pounds"
+        case .kilograms: "Kilograms"
         }
     }
 
@@ -80,10 +99,6 @@ struct UnitsScreen: View {
             }
         } header: {
             SectionLabel("Gyms")
-        } footer: {
-            Text(
-                "The default gym sets plate math, rounding and suggested weights. Press and hold a gym to make it the default."
-            )
         }
     }
 }

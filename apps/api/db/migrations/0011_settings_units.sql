@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."settings" ADD COLUMN "units" text DEFAULT 'lb' NOT NULL;

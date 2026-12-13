@@ -10205,6 +10205,11 @@ extension Components {
         package typealias VersionID = Swift.String
         /// - Remark: Generated from `#/components/schemas/Lb`.
         package typealias Lb = Swift.Double
+        /// - Remark: Generated from `#/components/schemas/WeightUnit`.
+        @frozen package enum WeightUnit: String, Codable, Hashable, Sendable, CaseIterable {
+            case lb = "lb"
+            case kg = "kg"
+        }
         /// - Remark: Generated from `#/components/schemas/Rpe`.
         package typealias Rpe = Swift.Double
         /// - Remark: Generated from `#/components/schemas/Range`.
@@ -11852,6 +11857,8 @@ extension Components {
             package var notify: Components.Schemas.Notify
             /// - Remark: Generated from `#/components/schemas/Settings/live_activity`.
             package var liveActivity: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Settings/units`.
+            package var units: Components.Schemas.WeightUnit
             /// Creates a new `Settings`.
             ///
             /// - Parameters:
@@ -11876,6 +11883,7 @@ extension Components {
             ///   - haptics:
             ///   - notify:
             ///   - liveActivity:
+            ///   - units:
             package init(
                 id: Components.Schemas.SettingsID,
                 athleteId: Components.Schemas.AthleteID,
@@ -11897,7 +11905,8 @@ extension Components {
                 appearance: Components.Schemas.Settings.AppearancePayload,
                 haptics: Components.Schemas.Settings.HapticsPayload,
                 notify: Components.Schemas.Notify,
-                liveActivity: Swift.Bool
+                liveActivity: Swift.Bool,
+                units: Components.Schemas.WeightUnit
             ) {
                 self.id = id
                 self.athleteId = athleteId
@@ -11920,6 +11929,7 @@ extension Components {
                 self.haptics = haptics
                 self.notify = notify
                 self.liveActivity = liveActivity
+                self.units = units
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -11943,6 +11953,7 @@ extension Components {
                 case haptics
                 case notify
                 case liveActivity = "live_activity"
+                case units
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -12030,6 +12041,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .liveActivity
                 )
+                self.units = try container.decode(
+                    Components.Schemas.WeightUnit.self,
+                    forKey: .units
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "athlete_id",
@@ -12051,7 +12066,8 @@ extension Components {
                     "appearance",
                     "haptics",
                     "notify",
-                    "live_activity"
+                    "live_activity",
+                    "units"
                 ])
             }
         }
@@ -12509,6 +12525,8 @@ extension Components {
             package var notify: Components.Schemas.Notify
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/live_activity`.
             package var liveActivity: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SettingsSpec/units`.
+            package var units: Components.Schemas.WeightUnit
             /// Creates a new `SettingsSpec`.
             ///
             /// - Parameters:
@@ -12526,6 +12544,7 @@ extension Components {
             ///   - haptics:
             ///   - notify:
             ///   - liveActivity:
+            ///   - units:
             package init(
                 id: Components.Schemas.SettingsID,
                 restCompoundS: Swift.Int,
@@ -12540,7 +12559,8 @@ extension Components {
                 appearance: Components.Schemas.SettingsSpec.AppearancePayload,
                 haptics: Components.Schemas.SettingsSpec.HapticsPayload,
                 notify: Components.Schemas.Notify,
-                liveActivity: Swift.Bool
+                liveActivity: Swift.Bool,
+                units: Components.Schemas.WeightUnit
             ) {
                 self.id = id
                 self.restCompoundS = restCompoundS
@@ -12556,6 +12576,7 @@ extension Components {
                 self.haptics = haptics
                 self.notify = notify
                 self.liveActivity = liveActivity
+                self.units = units
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -12572,6 +12593,7 @@ extension Components {
                 case haptics
                 case notify
                 case liveActivity = "live_activity"
+                case units
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -12631,6 +12653,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .liveActivity
                 )
+                self.units = try container.decode(
+                    Components.Schemas.WeightUnit.self,
+                    forKey: .units
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "rest_compound_s",
@@ -12645,7 +12671,8 @@ extension Components {
                     "appearance",
                     "haptics",
                     "notify",
-                    "live_activity"
+                    "live_activity",
+                    "units"
                 ])
             }
         }

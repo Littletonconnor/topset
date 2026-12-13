@@ -29,7 +29,7 @@ extension SetEntrySheet {
             return String(localized: "First time. \(ExerciseReadout.effortHint(rpe: rpe)).")
         case .reps:
             guard let last = context.lastTime, let reps = last.reps else { return nil }
-            let figure = last.loadLb.map { "\(poundsText($0)) × \(reps)" } ?? "\(reps)"
+            let figure = last.loadLb.map { "\(loadText($0)) × \(reps)" } ?? "\(reps)"
             return String(localized: "Set \(context.label) last time: \(figure)")
         case .rpe:
             return String(localized: "How many more reps could you have done?")
@@ -74,7 +74,7 @@ extension SetEntrySheet {
     var figure: String {
         guard canLog else { return loadsWeight && entry.loadLb == nil ? String(localized: "add a weight") : "" }
         let reps = timed ? "\(entry.reps) s" : entry.reps
-        let load = loadsWeight ? entry.loadLb.map { "\(poundsText($0)) × " } ?? "" : ""
+        let load = loadsWeight ? entry.loadLb.map { "\(loadText($0)) × " } ?? "" : ""
         let rpe = context.asksRPE ? entry.rpe.map { " @ \(decimalText($0))" } ?? "" : ""
         return "\(load)\(reps)\(rpe)"
     }

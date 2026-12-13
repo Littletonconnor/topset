@@ -39,9 +39,10 @@ public struct HistoryExport {
         return try encoder.encode(file)
     }
 
-    /// One row per logged set, oldest first. The header names the unit.
-    public func csv() -> String {
-        var lines = [Self.header.joined(separator: ",")]
+    /// One row per logged set, oldest first, loads in the lifter's unit. The
+    /// header names the unit: `load_lb` or `load_kg`.
+    public func csv(unit: WeightUnit = .current) -> String {
+        var lines = [Self.header(unit).joined(separator: ",")]
         for workout in finishedWorkouts() {
             let started = workout.startedAt.formatted(.iso8601)
             let ended = workout.endedAt?.formatted(.iso8601) ?? ""
@@ -49,7 +50,8 @@ public struct HistoryExport {
                 for (index, set) in exercise.orderedSets.filter(\.isLogged).enumerated() {
                     let fields = [
                         started, ended, workout.name, exercise.exerciseID, exercise.name, String(index + 1),
-                        set.type.rawValue, set.loadLb.map(Self.number) ?? "", set.reps.map(String.init) ?? "",
+                        set.type.rawValue, set.loadLb.map { Self.number(unit.fromPounds($0)) } ?? "",
+                        set.reps.map(String.init) ?? "",
                         set.rpe.map(Self.number) ?? "",
                     ]
                     lines.append(fields.map(Self.quoted).joined(separator: ","))
@@ -59,9 +61,12 @@ public struct HistoryExport {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    static let header = [
-        "started_at", "ended_at", "workout", "exercise_id", "exercise", "set", "type", "load_lb", "reps", "rpe",
-    ]
+    static func header(_ unit: WeightUnit) -> [String] {
+        [
+            "started_at", "ended_at", "workout", "exercise_id", "exercise", "set", "type", "load_\(unit.symbol)",
+            "reps", "rpe",
+        ]
+    }
 
     /// File names for the share sheet: "topset-2026-12-11.json" for all time,
     /// "topset-2026-12.csv" for one month, "topset-2026-09-to-2026-12.csv" for several.
@@ -123,9 +128,10 @@ public struct HistoryExport {
             carryForward: report.carryForward, next: report.next)
     }
 
-    /// "185" or "182.5": no trailing ".0".
+    /// "185", "182.5" or "100": no trailing ".0", and kilogram loads stored
+    /// as pounds read back to two places.
     static func number(_ value: Double) -> String {
-        value == value.rounded() ? String(Int(value)) : String(value)
+        decimalText(value)
     }
 
     /// A CSV field, quoted when it holds a comma, quote or line break.

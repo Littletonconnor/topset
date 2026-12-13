@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
 import { AthleteID, GymID, SettingsID } from "./ids.ts";
-import { Goal, Lb, LocalDate, LocalTime, TimeZone, Weekday } from "./primitives.ts";
+import { Goal, Lb, LocalDate, LocalTime, TimeZone, Weekday, WeightUnit } from "./primitives.ts";
 import { ProgressionRule } from "./program.ts";
 import { Equipment } from "./vocab.ts";
 
@@ -70,6 +70,8 @@ export const Settings = z.object({
   haptics: z.enum(["full", "minimal", "off"]),
   notify: Notify,
   live_activity: z.boolean(),
+  /** How loads read and are typed. Phones from before units existed send none. */
+  units: WeightUnit.default("lb"),
 });
 
 /** Any suggested load snaps to something this gym can load. */

@@ -54,9 +54,10 @@ struct ProgressHero: View {
                 }
             }
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: poundsText(e1rm.rounded())).numberStyle(.hero).fontDesign(.rounded)
+                Text(verbatim: loadText(e1rm, whole: true)).numberStyle(.hero).fontDesign(.rounded)
                     .foregroundStyle(Palette.ink)
-                Text("lb").font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(Palette.ink2)
+                Text(verbatim: WeightUnit.current.symbol).font(.system(.title3, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Palette.ink2)
             }
         }
         .accessibilityElement(children: .combine)
@@ -90,7 +91,7 @@ struct ProgressHero: View {
 
     /// "42 lb to go · a 25 a side".
     static func toGoText(_ next: Milestone, best e1rm: Double) -> String {
-        let toGo = "\(poundsText((next.loadLb - e1rm.rounded()).rounded(.up))) lb to go"
+        let toGo = "\(loadLabel((next.loadLb - e1rm.rounded()).rounded(.up))) to go"
         return next.plates.map { "\(toGo) · \($0)" } ?? toGo
     }
 
@@ -99,7 +100,7 @@ struct ProgressHero: View {
     static func barCaption(_ load: PlateLoad, e1rm: Double) -> String {
         let shown = e1rm.rounded()
         guard load.loadLb < shown else { return load.text }
-        return "\(load.text), the nearest load under \(poundsText(shown))"
+        return "\(load.text), the nearest load under \(loadText(shown))"
     }
 
     /// "Up 65 lb since Jul 18, with 12 new bests." The words follow the window
@@ -116,9 +117,9 @@ struct ProgressHero: View {
         let since = first.date.formatted(.dateTime.day().month(.abbreviated))
         let prs = steps.dropFirst().filter(\.isPR).count
         let bests = prs > 0 ? ", with \(prs) new best\(prs == 1 ? "" : "s")" : ""
-        if change > 0 { return "Up \(poundsText(change)) lb since \(since)\(bests)." }
+        if change > 0 { return "Up \(loadLabel(change)) since \(since)\(bests)." }
         if change < 0 {
-            return "\(poundsText(-change)) lb under \(since)\(bests). Your best is \(poundsText(last.bestLb))."
+            return "\(loadLabel(-change)) under \(since)\(bests). Your best is \(loadText(last.bestLb))."
         }
         return "Level since \(since)\(bests)."
     }

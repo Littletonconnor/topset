@@ -113,7 +113,8 @@ struct SetEntrySheet: View {
         HStack(spacing: Space.s2) {
             if loadsWeight {
                 EntryField(
-                    title: "Weight", text: entry.weight, unit: "lb", range: nil, focused: entry.field == .weight
+                    title: "Weight", text: entry.weight, unit: WeightUnit.current.symbol, range: nil,
+                    focused: entry.field == .weight
                 ) { entry.focus(.weight) }
             }
             EntryField(

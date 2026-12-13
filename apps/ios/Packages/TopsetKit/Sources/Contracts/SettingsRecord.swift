@@ -84,11 +84,13 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
     public var haptics: String
     public var notify: Notify
     public var liveActivity: Bool
+    /// "lb" or "kg": how loads read and are typed. Storage stays pounds.
+    public var units: String
 
     public init(
         id: SettingsID, restCompoundS: Int, restAccessoryS: Int, restAutostart: Bool, rpePrompt: String,
         progressionKind: String, steps: Steps, suggestWarmups: Bool, showLastTime: Bool, keepAwake: Bool,
-        appearance: String, haptics: String, notify: Notify, liveActivity: Bool
+        appearance: String, haptics: String, notify: Notify, liveActivity: Bool, units: String = "lb"
     ) {
         self.id = id
         self.restCompoundS = restCompoundS
@@ -104,10 +106,11 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         self.haptics = haptics
         self.notify = notify
         self.liveActivity = liveActivity
+        self.units = units
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, appearance, haptics, notify
+        case id, appearance, haptics, notify, units
         case restCompoundS = "rest_compound_s"
         case restAccessoryS = "rest_accessory_s"
         case restAutostart = "rest_autostart"
@@ -136,6 +139,7 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         haptics = try container.decode(String.self, forKey: .haptics)
         notify = try container.decode(Notify.self, forKey: .notify)
         liveActivity = try container.decode(Bool.self, forKey: .liveActivity)
+        units = try container.decodeIfPresent(String.self, forKey: .units) ?? "lb"
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -154,5 +158,6 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         try container.encode(haptics, forKey: .haptics)
         try container.encode(notify, forKey: .notify)
         try container.encode(liveActivity, forKey: .liveActivity)
+        try container.encode(units, forKey: .units)
     }
 }
