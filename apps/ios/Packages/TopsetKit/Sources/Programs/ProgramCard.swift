@@ -101,7 +101,7 @@ struct ProgramCard: View {
 
 extension String {
     /// "Built by you" → "built by you", for the middle of a line.
-    private var lowercasedFirst: String {
+    fileprivate var lowercasedFirst: String {
         prefix(1).lowercased() + dropFirst()
     }
 }

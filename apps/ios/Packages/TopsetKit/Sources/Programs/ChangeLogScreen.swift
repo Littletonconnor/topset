@@ -57,9 +57,10 @@ public struct ChangeLogScreen: View {
                 }
             }
         }
-        .confirmationDialog(
+        // Rows deep in cards ask, so a centred alert rather than a dialog pointing at the screen.
+        .alert(
             confirming.map { Text(verbatim: dialogTitle($0)) } ?? Text(verbatim: ""),
-            isPresented: confirmingShown, titleVisibility: .visible, presenting: confirming
+            isPresented: confirmingShown, presenting: confirming
         ) { entry in
             Button(entry.action == .proposalRejected ? "Bring it back" : "Undo") {
                 ProgramBook(context: context).undo(entry)

@@ -35,6 +35,8 @@ let package = Package(
         .library(name: "AppFeature", targets: ["AppFeature"]),
         // The widget extension's views; it links nothing that opens the database.
         .library(name: "Widgets", targets: ["Widgets"]),
+        // The share extension's hand-off to the app through the App Group.
+        .library(name: "Activities", targets: ["Activities"]),
     ],
     // The runtime the generated API types and client in Contracts/Generated and
     // APIClient/Generated are written against. Pinned exactly, like every

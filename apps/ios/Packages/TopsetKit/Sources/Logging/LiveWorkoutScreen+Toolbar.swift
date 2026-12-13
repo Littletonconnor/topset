@@ -46,6 +46,13 @@ extension LiveWorkoutScreen {
                 } message: {
                     Text(finishMessage)
                 }
+                .confirmationDialog(
+                    "Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible
+                ) {
+                    Button("Discard workout", role: .destructive, action: discard)
+                } message: {
+                    Text("No sets are logged yet, so no workout is saved.")
+                }
         }
     }
 }

@@ -1,9 +1,10 @@
 import Contracts
 import Foundation
-import Store
 import SwiftData
 import Testing
 import Training
+
+@testable import Store
 
 @MainActor
 @Suite("Profile")
@@ -127,5 +128,33 @@ struct ProfileTests {
         #expect(log.activeWorkout() == nil)
         #expect(try container.mainContext.fetchCount(FetchDescriptor<Gym>()) == 0)
         #expect(try container.mainContext.fetchCount(FetchDescriptor<Preferences>()) == 0)
+    }
+
+    @Test("deleting all data empties the training record and keeps the account and its queued sends")
+    func deleteTrainingData() throws {
+        let log = WorkoutLog(context: container.mainContext)
+        let workout = log.start()
+        log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: athlete)
+        Outbox.enqueue(.putSession, recordID: workout.id, in: container.mainContext)
+        profile.save()
+        profile.deleteTrainingData()
+        #expect(profile.current()?.id == athlete.id)
+        #expect(log.activeWorkout() == nil)
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Workout>()) == 0)
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Gym>()) == 1)
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Preferences>()) == 1)
+        #expect(queued.contains("put_profile:\(athlete.id)"))
+        #expect(!queued.contains("put_session:\(workout.id)"))
+    }
+
+    @Test("every model is either training data or part of the account")
+    func modelsAreSorted() {
+        let account: [any PersistentModel.Type] = [
+            Athlete.self, Preferences.self, Gym.self, AIConnection.self, FeedbackMessage.self, HomeLayoutState.self,
+            OutboxEntry.self,
+        ]
+        let names = { (models: [any PersistentModel.Type]) in Set(models.map { String(describing: $0) }) }
+        #expect(names(Profile.trainingModels).union(names(account)) == names(TopsetSchemaV1.models))
+        #expect(names(Profile.trainingModels).isDisjoint(with: names(account)))
     }
 }

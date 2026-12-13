@@ -1,6 +1,8 @@
 // The one module that calls Supabase Auth over the network: its published
-// signing keys, and the consent endpoints the consent page's decisions go to.
+// signing keys, the consent endpoints the consent page's decisions go to, and
+// removing a user when they delete their account.
 import type { ConsentApi } from "./consent.ts";
+import type { SignInRemover } from "./deleteAccount.ts";
 import type { KeySource } from "./supabaseTokens.ts";
 
 const TIMEOUT_MS = 5000;
@@ -31,5 +33,25 @@ export function supabaseConsentApi(issuer: string, publishableKey: string): Cons
   return {
     details: async (userToken, id) => call(userToken, encodeURIComponent(id)),
     decide: async (userToken, id, action) => call(userToken, `${encodeURIComponent(id)}/consent`, { action }),
+  };
+}
+
+/**
+ * Supabase Auth's admin endpoint that removes a user, which also ends every
+ * session and OAuth grant they hold. Called with the project's secret key,
+ * which never leaves the server.
+ */
+export function supabaseSignInRemover(issuer: string, secretKey: string): SignInRemover {
+  return async (userId) => {
+    const response = await fetch(`${issuer}/admin/users/${encodeURIComponent(userId)}`, {
+      method: "DELETE",
+      headers: { apikey: secretKey },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    // Already gone counts as removed: deleting the account can be sent again.
+    if (response.ok || response.status === 404) {
+      return;
+    }
+    throw new Error(`Supabase's admin users endpoint answered ${response.status}`);
   };
 }

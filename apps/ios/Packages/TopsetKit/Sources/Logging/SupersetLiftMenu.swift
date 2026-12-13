@@ -1,0 +1,51 @@
+import DesignSystem
+import SwiftUI
+
+/// What the ⋯ on one lift inside a superset does: look back, swap, note,
+/// change its turn in the round, take it out, or remove it.
+struct SupersetLiftMenu: View {
+    struct Actions {
+        let history: () -> Void
+        let swap: () -> Void
+        let note: () -> Void
+        let moveInside: (_ offset: Int) -> Void
+        let takeOut: () -> Void
+        let remove: () -> Void
+    }
+
+    let name: String
+    let hasNote: Bool
+    let canSwap: Bool
+    /// Its place in the superset, from 0, and how many lifts it has.
+    let index: Int
+    let count: Int
+    let actions: Actions
+
+    var body: some View {
+        Section {
+            Button("History", glyph: "clock.arrow.circlepath", action: actions.history)
+            Button("Swap exercise", glyph: "arrow.left.arrow.right", action: actions.swap)
+                .disabled(!canSwap)
+            Button(hasNote ? "Edit note" : "Add note", glyph: "note.text", action: actions.note)
+        }
+        Section {
+            if count == 2 {
+                Button(index == 0 ? "Do it second" : "Do it first", glyph: "arrow.up.arrow.down") {
+                    actions.moveInside(index == 0 ? 1 : -1)
+                }
+            } else {
+                Button("Earlier in the round", glyph: "arrow.up") { actions.moveInside(-1) }
+                    .disabled(index == 0)
+                Button("Later in the round", glyph: "arrow.down") { actions.moveInside(1) }
+                    .disabled(index == count - 1)
+            }
+            Button(action: actions.takeOut) {
+                Label("Take out of superset", glyph: "minus.circle")
+                Text("Stays in the workout on its own")
+            }
+        }
+        Section {
+            Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
+        }
+    }
+}

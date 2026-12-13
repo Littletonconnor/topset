@@ -45,12 +45,6 @@ struct ReviewChangesScreen: View {
         .toolbarTitleDisplayMode(.inline)
         .scrollEdgeEffectStyle(.hard, for: .all)
         .safeAreaBar(edge: .bottom) { dock }
-        .confirmationDialog(confirmTitle, isPresented: $confirming, titleVisibility: .visible) {
-            Button(confirmAction, role: .destructive, action: onDiscard)
-            Button("Keep editing", role: .cancel) {}
-        } message: {
-            Text(confirmMessage)
-        }
     }
 
     private var title: String {
@@ -123,17 +117,26 @@ struct ReviewChangesScreen: View {
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.alert)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                    .modifier(confirm)
                 Text("Version \(number - 1) stays in the change log. Your AI sees version \(number) from now on.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink3).multilineTextAlignment(.center)
             case .acceptEdited(let name):
                 PrimaryButton("Accept with your edit", systemImage: "checkmark", action: onSave)
                 SecondaryButton("Reject draft") { confirming = true }
+                    .modifier(confirm)
                 Text("\(name) sees that you edited its draft.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink3).multilineTextAlignment(.center)
             }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    /// Asks before discarding, on the button that asked, so iOS points the dialog at it.
+    private var confirm: ConfirmDiscard {
+        ConfirmDiscard(
+            title: confirmTitle, action: confirmAction, message: confirmMessage, isPresented: $confirming,
+            onDiscard: onDiscard)
     }
 
     private var confirmTitle: Text {
@@ -154,6 +157,24 @@ struct ReviewChangesScreen: View {
         switch mode {
         case .saveVersion: "Your program stays as it is."
         case .acceptEdited: "Your program stays as it is, and your edits are dropped."
+        }
+    }
+}
+
+/// "Discard your changes?" with its one destructive choice.
+private struct ConfirmDiscard: ViewModifier {
+    let title: Text
+    let action: LocalizedStringKey
+    let message: LocalizedStringKey
+    @Binding var isPresented: Bool
+    let onDiscard: () -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible) {
+            Button(action, role: .destructive, action: onDiscard)
+            Button("Keep editing", role: .cancel) {}
+        } message: {
+            Text(message)
         }
     }
 }

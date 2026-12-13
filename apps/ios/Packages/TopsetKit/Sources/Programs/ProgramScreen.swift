@@ -56,14 +56,14 @@ struct ProgramScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if isActive, calendar?.hasStarted() == false {
+                if startsLater {
                     startCard
                 }
                 if !isActive {
                     finishedSection
                 }
-                if let plan {
-                    WeekProgress(plan: plan, current: currentWeek, selected: $week, starts: startsText)
+                if let plan, !startsLater {
+                    WeekProgress(plan: plan, current: currentWeek, selected: $week)
                 }
                 if let change {
                     WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
@@ -91,13 +91,14 @@ struct ProgramScreen: View {
                 Button("Copy into a new program", glyph: "doc.on.doc") { onCopy(program) }
                 Button("Delete program", glyph: "trash", role: .destructive) { confirmingDelete = true }
             }
-        }
-        .confirmationDialog(
-            Text(verbatim: "Delete \(program.name)?"), isPresented: $confirmingDelete, titleVisibility: .visible
-        ) {
-            Button("Delete program", role: .destructive) { onDelete(program) }
-        } message: {
-            Text("Its versions go too. Workouts you logged on it stay in History.")
+            // On the button that asked, so iOS points the dialog at More.
+            .confirmationDialog(
+                Text(verbatim: "Delete \(program.name)?"), isPresented: $confirmingDelete, titleVisibility: .visible
+            ) {
+                Button("Delete program", role: .destructive) { onDelete(program) }
+            } message: {
+                Text("Its versions go too. Workouts you logged on it stay in History.")
+            }
         }
         .safeAreaBar(edge: .bottom) {
             if isActive, let next = nextDay {
@@ -137,6 +138,9 @@ struct ProgramScreen: View {
     }
 
     var isActive: Bool { program.status == .active }
+
+    /// In use but before its first day: one start card in place of the week bar's card.
+    var startsLater: Bool { isActive && program.calendar?.hasStarted() == false }
 
     private func openConnectIfAsked() {
         guard connectAfterAsk else { return }

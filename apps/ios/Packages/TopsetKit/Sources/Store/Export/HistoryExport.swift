@@ -3,14 +3,20 @@ import Foundation
 import SwiftData
 import Training
 
-/// The lifter's data, out of the app: everything as JSON, or every logged set
-/// as CSV that a spreadsheet opens and Import reads back.
+/// The lifter's data, out of the app: every logged set as CSV that a
+/// spreadsheet opens and Import reads back, or everything as JSON. A range
+/// limits the workouts, body measurements and reports; programs, gyms,
+/// settings and the lifter's own exercises always come along so the file
+/// reads on its own.
 @MainActor
 public struct HistoryExport {
     let context: ModelContext
+    let range: DateInterval?
 
-    public init(context: ModelContext) {
+    /// - Parameter range: the dates to export, nil for all time.
+    public init(context: ModelContext, range: DateInterval? = nil) {
         self.context = context
+        self.range = range
     }
 
     /// Everything, as one JSON document.
@@ -25,8 +31,8 @@ public struct HistoryExport {
             customExercises: all(CustomExercise.self).compactMap(\.record),
             sessions: finishedWorkouts().compactMap { SessionRecord(workout: $0, athleteID: athleteID) },
             programs: all(Program.self).map(Self.program),
-            metrics: all(BodyMetric.self).compactMap(\.record),
-            reports: all(SavedReport.self).map(Self.report)
+            metrics: all(BodyMetric.self).filter { covers($0.measuredAt) }.compactMap(\.record),
+            reports: all(SavedReport.self).filter(inRange).map(Self.report)
         )
         let encoder = WireFormat.encoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
@@ -57,15 +63,43 @@ public struct HistoryExport {
         "started_at", "ended_at", "workout", "exercise_id", "exercise", "set", "type", "load_lb", "reps", "rpe",
     ]
 
-    /// File names for the share sheet: "topset-2026-12-11.json".
-    public static func fileName(_ fileExtension: String, at date: Date = .now) -> String {
-        "topset-\(LocalDate.string(for: date)).\(fileExtension)"
+    /// File names for the share sheet: "topset-2026-12-11.json" for all time,
+    /// "topset-2026-12.csv" for one month, "topset-2026-09-to-2026-12.csv" for several.
+    public static func fileName(
+        _ fileExtension: String, range: DateInterval? = nil, at date: Date = .now, calendar: Calendar = .current
+    ) -> String {
+        guard let range else { return "topset-\(LocalDate.string(for: date, calendar: calendar)).\(fileExtension)" }
+        let first = month(range.start, calendar: calendar)
+        let last = month(range.end.addingTimeInterval(-1), calendar: calendar)
+        let span = first == last ? first : "\(first)-to-\(last)"
+        return "topset-\(span).\(fileExtension)"
+    }
+
+    private static func month(_ date: Date, calendar: Calendar) -> String {
+        String(LocalDate.string(for: date, calendar: calendar).prefix(7))
+    }
+
+    private func covers(_ date: Date) -> Bool {
+        guard let range else { return true }
+        return date >= range.start && date < range.end
+    }
+
+    /// A report belongs to the range when its period starts inside it.
+    private func inRange(_ report: SavedReport) -> Bool {
+        guard let range else { return true }
+        let calendar = Calendar.current
+        let from = LocalDate.string(for: range.start, calendar: calendar)
+        let until = LocalDate.string(for: range.end, calendar: calendar)
+        return report.periodFrom >= from && report.periodFrom < until
     }
 
     private func finishedWorkouts() -> [Workout] {
         let status = Workout.Status.completed.rawValue
+        let start = range?.start ?? .distantPast
+        let end = range?.end ?? .distantFuture
         let descriptor = FetchDescriptor<Workout>(
-            predicate: #Predicate { $0.statusRaw == status }, sortBy: [SortDescriptor(\.startedAt)])
+            predicate: #Predicate { $0.statusRaw == status && $0.startedAt >= start && $0.startedAt < end },
+            sortBy: [SortDescriptor(\.startedAt)])
         return (try? context.fetch(descriptor)) ?? []
     }
 

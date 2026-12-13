@@ -15,15 +15,19 @@ struct WorkoutProgress {
     }
 
     let entries: [Entry]
-    /// The first set not yet logged, in exercise order.
+    /// The lifts as the page shows them: a superset's lifts together.
+    let blocks: [[Entry]]
+    /// The first set not yet logged, in exercise order; a superset's in rounds.
     let current: WorkoutSet?
     let loggedCount: Int
     let totalCount: Int
 
     init(_ workout: Workout) {
-        entries = workout.orderedExercises.map { Entry(exercise: $0, sets: $0.orderedSets) }
+        let lifts = workout.blocks
+        blocks = lifts.map { block in block.map { Entry(exercise: $0, sets: $0.orderedSets) } }
+        entries = Array(blocks.joined())
         let all = entries.flatMap(\.sets)
-        current = all.first { !$0.isLogged }
+        current = lifts.lazy.flatMap { SupersetOrder.sets(of: $0) }.first { !$0.isLogged }
         loggedCount = all.count(where: \.isLogged)
         totalCount = all.count
     }
@@ -39,18 +43,33 @@ struct WorkoutProgress {
 
     func entry(_ id: String?) -> Entry? { entries.first { $0.exercise.id == id } }
 
-    /// The next exercise after `id` with a set left, wrapping round; nil once all are done.
-    func nextOpen(after id: String?) -> Entry? {
-        let start = (entries.firstIndex { $0.exercise.id == id } ?? -1) + 1
-        let order = entries[min(start, entries.count)...] + entries[..<min(start, entries.count)]
-        return order.first { $0.next != nil && $0.exercise.id != id }
+    /// The lifts shown with `id`: its superset, or just itself.
+    func block(of id: String?) -> [Entry]? {
+        blocks.first { block in block.contains { $0.exercise.id == id } }
     }
 
-    /// "W" for a warm-up; working sets count from 1, ignoring warm-ups.
+    /// True when every lift shown with `id` has all its sets logged.
+    func isBlockDone(_ id: String?) -> Bool {
+        block(of: id)?.allSatisfy(\.isDone) ?? false
+    }
+
+    /// The next exercise after `id`'s lift or superset with a set left,
+    /// wrapping round; nil once all are done.
+    func nextOpen(after id: String?) -> Entry? {
+        let skip = Set((block(of: id) ?? []).map(\.exercise.id))
+        let last = block(of: id)?.last?.exercise.id ?? id
+        let start = (entries.firstIndex { $0.exercise.id == last } ?? -1) + 1
+        let order = entries[min(start, entries.count)...] + entries[..<min(start, entries.count)]
+        return order.first { $0.next != nil && $0.exercise.id != id && !skip.contains($0.exercise.id) }
+    }
+
+    /// "W" for a warm-up; working sets count from 1, ignoring warm-ups. In
+    /// a superset the lift's letter follows: "2B", "WA".
     static func label(of set: WorkoutSet, in sets: [WorkoutSet]) -> String {
-        guard set.type != .warmup else { return "W" }
+        let place = set.exercise?.supersetPlace ?? ""
+        guard set.type != .warmup else { return "W" + place }
         let working = sets.filter { $0.type != .warmup }
-        return String((working.firstIndex { $0.id == set.id } ?? 0) + 1)
+        return String((working.firstIndex { $0.id == set.id } ?? 0) + 1) + place
     }
 
     /// "185 × 8": a set's numbers in one line; "8 reps" while it has no weight.

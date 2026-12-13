@@ -21,6 +21,19 @@ extension TopsetAPI {
         return try? WireFormat.decoder().decode(SettingsRecord.self, from: data)
     }
 
+    /// Deletes the lifter's account: everything the server keeps for them, every
+    /// AI connection and their sign-in. Idempotent: a 502 means only the
+    /// sign-in is left, and sending it again finishes.
+    public func deleteAccount() async throws {
+        try await send(.deleteMe)
+    }
+
+    /// Deletes every workout, program, draft, note, report and metric. The
+    /// account, settings, gyms and AI connections stay. Idempotent.
+    public func deleteAllData() async throws {
+        try await send(.deleteMyData)
+    }
+
     /// Creates or replaces the lifter's settings. Idempotent.
     public func putSettings(_ settings: SettingsRecord) async throws {
         try await send(.putSettings, body: settings)

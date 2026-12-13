@@ -26,6 +26,13 @@ public final class WorkoutExercise {
     /// The program slot this exercise fills today; nil when it was added
     /// mid-workout. A swap moves it to the new lift.
     public var slotKey: String?
+    /// The superset this lift is in: a letter its lifts share, done in turn
+    /// one set each ("A"). Nil on its own. A superset's lifts sit next to
+    /// each other in the workout.
+    public var superset: String?
+    /// The rest after each round of the superset, in seconds; nil uses the
+    /// last lift's usual rest. The same on every lift of the superset.
+    public var supersetRestSeconds: Int?
     public var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     public var sets: [WorkoutSet] = []

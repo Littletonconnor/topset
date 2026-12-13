@@ -44,6 +44,32 @@ extension AppTabs {
         }
     }
 
+    /// An export the share extension saved while Topset was closed opens the
+    /// import once Topset is in front and nothing else is open. The file
+    /// stays in the App Group while a sheet or the workout is up, and is
+    /// moved off the main thread.
+    func openSharedImport() async {
+        guard sheet == nil, workout == nil else { return }
+        let taken = await Task.detached(priority: .userInitiated) { () -> Result<URL?, any Error> in
+            Result { try SharedImport.take() }
+        }.value
+        switch taken {
+        case .success(let url?):
+            Diagnostics.note("shared export opened", area: "import")
+            if sheet == nil, workout == nil { sheet = .importFile(url) } else { pendingImport = url }
+        case .success(nil): break
+        case .failure(let error):
+            Diagnostics.report(error, area: "import")
+        }
+    }
+
+    /// A shared export taken while something opened meanwhile waits for it to close.
+    func openPendingImport() {
+        guard sheet == nil, workout == nil, let url = pendingImport else { return }
+        pendingImport = nil
+        sheet = .importFile(url)
+    }
+
     private func closable(_ screen: some View) -> some View {
         NavigationStack {
             screen.toolbar {

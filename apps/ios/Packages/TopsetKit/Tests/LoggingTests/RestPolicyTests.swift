@@ -67,6 +67,18 @@ struct RestPolicyTests {
         #expect(!RestPolicy.asksForRPE(after: set, athlete: nil))
     }
 
+    @Test("a superset rests only after the round, for the superset's rest")
+    func superset() throws {
+        let workout = log.start()
+        let press = log.add(try #require(Catalog.exercise("leg-press")), to: workout, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: workout, for: nil)
+        log.arrangeSuperset([press, curl], restSeconds: 75)
+        let first = try #require(press.orderedSets.first)
+        #expect(RestPolicy.seconds(after: first, athlete: nil) == 0)
+        log.log(first, via: .row, restSeconds: 0)
+        #expect(RestPolicy.seconds(after: try #require(curl.orderedSets.first), athlete: nil) == 75)
+    }
+
     @Test("the countdown taps only at marks still ahead")
     func countdownMarks() {
         #expect(RestPolicy.countdownMarks(remaining: 150) == [3, 2, 1, 0])

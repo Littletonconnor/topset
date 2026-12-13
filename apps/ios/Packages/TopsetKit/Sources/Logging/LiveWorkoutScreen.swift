@@ -1,3 +1,4 @@
+import Activities
 import DesignSystem
 import Foundation
 import Store
@@ -8,7 +9,8 @@ import UIKit
 
 /// The live workout, every exercise on one page. Only the lift you're on is
 /// open, as a table of its sets beside last time's (Hevy's layout); finished
-/// lifts fold to one line and the rest show their target. Logging a lift's
+/// lifts fold to one line and the rest show their target. A superset opens
+/// as one card, its sets in rounds, resting after the round. Logging a lift's
 /// last set folds it and opens the next. Each lift's ⋯ menu holds history,
 /// swap, notes, sets, order, changes from now on, Ask your AI, skip and
 /// remove. Rest runs in a glass dock at the bottom.
@@ -33,6 +35,11 @@ struct LiveWorkoutScreen: View {
     @State var confirmingDiscard = false
     @State var confirmingFinish = false
     @State var removing: WorkoutExercise?
+    /// A superset whose lifts Remove all lifts is asking about.
+    @State var removingSuperset: WorkoutExercise?
+    /// A superset's lift was just logged and the next lift of the round
+    /// follows with no rest: the dock says Go.
+    @State var goNext = false
     @State var logTick = 0
     @State var restOverTick = 0
     /// Light taps at 3, 2 and 1 seconds of rest left.
@@ -52,6 +59,12 @@ struct LiveWorkoutScreen: View {
 
     var body: some View {
         let progress = WorkoutProgress(workout)
+        lifecycle(haptics(screen(progress)), progress: progress)
+    }
+
+    /// The list, dock, toast, toolbar and sheets. The body is split in three so
+    /// the compiler type-checks each chain of modifiers on its own.
+    private func screen(_ progress: WorkoutProgress) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 list(progress)
@@ -63,7 +76,8 @@ struct LiveWorkoutScreen: View {
             .scrollIndicators(.hidden)
             .onChange(of: open) { _, id in
                 guard let id else { return }
-                withAnimation(.snappy) { proxy.scrollTo(id, anchor: .top) }
+                let row = progress.block(of: id)?.first?.exercise.id ?? id
+                withAnimation(.snappy) { proxy.scrollTo(row, anchor: .top) }
             }
         }
         .overlay {
@@ -84,48 +98,39 @@ struct LiveWorkoutScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet, content: sheetContent)
         .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
-        .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-            Button("Discard workout", role: .destructive, action: discard)
-        } message: {
-            Text("No sets are logged yet, so no workout is saved.")
-        }
-        .confirmationDialog(
-            Text(removing.map { "Remove \($0.name)?" } ?? ""),
-            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-            titleVisibility: .visible,
-            presenting: removing
-        ) { exercise in
-            Button("Remove from today", role: .destructive) { remove(exercise) }
-            if canRemoveFromProgram(exercise) {
-                Button("Remove from today and the program", role: .destructive) { removeFromProgram(exercise) }
+    }
+
+    /// The haptics. Each dialog sits on the control that asks: Finish in the
+    /// toolbar, and each exercise's card for Remove.
+    private func haptics(_ content: some View) -> some View {
+        content
+            .sensoryFeedback(.success, trigger: logTick)
+            .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
+            .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
+    }
+
+    /// The rest timer, Live Activity, rest notification, plan and screen-awake work.
+    private func lifecycle(_ content: some View, progress: WorkoutProgress) -> some View {
+        content
+            .task(id: workout.restEndsAt) { await waitForRestToEnd() }
+            .onChange(of: activityKey, initial: true) {
+                WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
+                if !didOpen || (open != nil && progress.entry(open) == nil) {
+                    open = progress.opening
+                    didOpen = true
+                }
             }
-            if exercise.sets.contains(where: \.isLogged) {
-                Button("Skip, keep the logged sets") { skip(exercise) }
+            .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
+            .onChange(of: workout.restEndsAt, initial: true) { _, ends in
+                RestNotification.follow(
+                    restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
             }
-        } message: { exercise in
-            Text(removeMessage(exercise))
-        }
-        .sensoryFeedback(.success, trigger: logTick)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
-        .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
-        .task(id: workout.restEndsAt) { await waitForRestToEnd() }
-        .onChange(of: activityKey, initial: true) {
-            WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
-            if !didOpen || (open != nil && progress.entry(open) == nil) {
-                open = progress.opening
-                didOpen = true
+            .onAppear {
+                loadPlan()
+                UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
+                if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
             }
-        }
-        .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
-        .onChange(of: workout.restEndsAt, initial: true) { _, ends in
-            RestNotification.follow(restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
-        }
-        .onAppear {
-            loadPlan()
-            UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
-            if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
-        }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.

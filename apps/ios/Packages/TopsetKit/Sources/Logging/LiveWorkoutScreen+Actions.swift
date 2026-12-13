@@ -13,6 +13,8 @@ extension LiveWorkoutScreen {
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
+        /// Superset with… on a lift on its own; Edit superset on one in a superset.
+        case superset(WorkoutExercise)
         case link(WorkoutLink)
         case picker
         case rest
@@ -24,6 +26,7 @@ extension LiveWorkoutScreen {
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
+            case .superset(let exercise): "superset-\(exercise.id)"
             case .link(let link): "link-\(link.hashValue)"
             case .picker: "picker"
             case .rest: "rest"
@@ -41,6 +44,7 @@ extension LiveWorkoutScreen {
             sheet = .edit(set, .weight)
             return
         }
+        goNext = false
         guard !set.isLogged else {
             log.unlog(set)
             if rpeSet?.id == set.id { rpeSet = nil }
@@ -48,39 +52,24 @@ extension LiveWorkoutScreen {
         }
         restExercise = set.exercise?.name
         restOverAt = nil
+        // In a superset the next lift of the round follows straight away.
+        let roundContinues = SupersetOrder.roundContinues(after: set)
+        if roundContinues, workout.restEndsAt != nil { log.endRest(of: workout) }
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
+        goNext = roundContinues
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
         advance(from: set.exercise)
     }
 
-    /// The lift's last set was just logged: fold it and open the next one with sets left.
+    /// The lift's last set, or the superset's, was just logged: fold it and
+    /// open the next one with sets left.
     private func advance(from exercise: WorkoutExercise?) {
         let progress = WorkoutProgress(workout)
-        guard let exercise, exercise.id == open, progress.entry(exercise.id)?.isDone == true else { return }
+        guard let exercise, progress.block(of: open)?.contains(where: { $0.exercise.id == exercise.id }) == true,
+            progress.isBlockDone(exercise.id)
+        else { return }
         open = progress.nextOpen(after: exercise.id)?.exercise.id
-    }
-
-    /// What the ⋯ menu on `exercise` does.
-    func menuActions(_ exercise: WorkoutExercise) -> ExerciseMenu.Actions {
-        ExerciseMenu.Actions(
-            history: { sheet = .history(exercise) },
-            swap: { sheet = .swap(exercise) },
-            note: { sheet = .note(exercise) },
-            addSet: { warmup in
-                log.addSet(to: exercise, warmup: warmup)
-                open = exercise.id
-            },
-            move: { offset in log.move(exercise, by: offset) },
-            changeFromNowOn: {
-                if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
-            },
-            ask: {
-                if let plan { sheet = .link(.ask(plan, exerciseID: exercise.exerciseID)) }
-            },
-            skip: { skip(exercise) },
-            remove: { removing = exercise }
-        )
     }
 
     func skip(_ exercise: WorkoutExercise) {
@@ -175,6 +164,8 @@ extension LiveWorkoutScreen {
             }
         case .link(let link):
             links.content(link) { entry in savedFromNowOn(entry) }
+        case .superset(let exercise):
+            supersetSheet(exercise)
         case .note(let exercise):
             NoteSheet(initial: exercise.note ?? "", prompt: String(localized: "How did \(exercise.name) feel?")) {
                 log.saveNote($0, on: exercise)
@@ -210,7 +201,7 @@ extension LiveWorkoutScreen {
                 .init(title: "Mark as not done", systemImage: "arrow.uturn.backward") { toggle(set, via: .row) })
         }
         return OptionsSheet(
-            title: label == "W" ? "Warm-up" : "Set \(label)",
+            title: label.hasPrefix("W") ? "Warm-up" : "Set \(label)",
             options: options,
             destructive: ("Delete set", "Delete this set?", { log.delete(set) })
         )

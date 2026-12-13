@@ -13,6 +13,8 @@ public struct SettingsScreen: View {
     private let syncStatus: SyncService.Status
     private let syncedAt: Date?
     private let permissions: SystemPermissions
+    /// Deletes on the server; nil in previews, where there is nothing to send.
+    private let sync: SyncService?
     private let onRoute: (SettingsRoute) -> Void
 
     @Environment(\.modelContext) private var context
@@ -33,9 +35,12 @@ public struct SettingsScreen: View {
         permissions: SystemPermissions,
         onRoute: @escaping (SettingsRoute) -> Void
     ) {
-        self.init(
-            version: version, syncStatus: sync.status, syncedAt: sync.syncedAt, permissions: permissions,
-            onRoute: onRoute)
+        self.version = version
+        self.syncStatus = sync.status
+        self.syncedAt = sync.syncedAt
+        self.permissions = permissions
+        self.sync = sync
+        self.onRoute = onRoute
     }
 
     /// The same, with sync's state given directly, for previews.
@@ -50,6 +55,7 @@ public struct SettingsScreen: View {
         self.syncStatus = syncStatus
         self.syncedAt = syncedAt
         self.permissions = permissions
+        self.sync = nil
         self.onRoute = onRoute
     }
 
@@ -124,11 +130,26 @@ public struct SettingsScreen: View {
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:
-            DataScreen(syncStatus: syncStatus, syncedAt: syncedAt) { onRoute(.importHistory) }
-        case .account: AccountScreen(athlete: athlete, syncStatus: syncStatus) { onRoute(.deleteAccount) }
+            DataScreen(
+                syncStatus: syncStatus, syncedAt: syncedAt, onImport: { onRoute(.importHistory) },
+                onDeleteAll: { await delete(.deleteAllData) })
+        case .account:
+            AccountScreen(athlete: athlete, syncStatus: syncStatus) { await delete(.deleteAccount) }
         case .feedback: FeedbackScreen(version: version)
         case .about: AboutScreen(athlete: athlete, version: version)
         }
+    }
+
+    /// Deletes the server's copy first, then asks `AppFeature` to delete this
+    /// phone's, so a failure leaves everything where it was. Nil when done.
+    private func delete(_ route: SettingsRoute) async -> SyncService.DeleteFailure? {
+        if let sync {
+            let failure = route == .deleteAccount ? await sync.deleteAccount() : await sync.deleteAllData()
+            if let failure { return failure }
+        }
+        path = []
+        onRoute(route)
+        return nil
     }
 
     /// The athlete's saved preferences, made and attached if an older record has none,

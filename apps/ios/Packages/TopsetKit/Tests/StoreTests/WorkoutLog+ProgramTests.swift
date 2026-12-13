@@ -40,4 +40,25 @@ struct WorkoutLogProgramTests {
         #expect(workout.orderedExercises.map(\.exerciseID) == ["barbell-bench-press"])
         #expect(workout.orderedExercises.first?.orderedSets.count == 2)
     }
+
+    @Test("a superset in the plan starts as one, resting after the round as long as its last lift")
+    func startsSuperset() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let reps = WireRange(min: 10, max: 12)
+        let day = ProgramDay(
+            dayKey: "legs", name: "Legs", weekday: .wed,
+            prescriptions: [
+                Prescription(
+                    slotKey: "legs.1", exerciseID: "leg-press", sets: 3, reps: reps, target: .rpe, restSeconds: 30,
+                    superset: "A"),
+                Prescription(
+                    slotKey: "legs.2", exerciseID: "lying-leg-curl", sets: 3, reps: reps, target: .rpe,
+                    restSeconds: 90, superset: "A"),
+            ])
+        let workout = log.start(day, for: nil)
+        #expect(workout.blocks.count == 1)
+        #expect(workout.orderedExercises.map(\.superset) == ["A", "A"])
+        #expect(workout.orderedExercises.map(\.supersetRestSeconds) == [90, 90])
+    }
 }

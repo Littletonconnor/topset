@@ -41,4 +41,33 @@ struct HistoryExportTests {
         #expect((object["sessions"] as? [Any])?.count == 1)
         #expect((object["athlete"] as? [String: Any])?["display_name"] as? String == "Connor")
     }
+
+    @Test("A range keeps only its workouts")
+    func range() throws {
+        let context = container.mainContext
+        let march = ExportRange.months.interval(from: date("2024-03-15"), through: date("2024-03-15"))
+        let april = ExportRange.months.interval(from: date("2024-04-15"), through: date("2024-04-15"))
+        let inside = HistoryExport(context: context, range: march)
+        #expect(inside.csv().split(separator: "\n").count == 2)
+        let outside = HistoryExport(context: context, range: april)
+        #expect(outside.csv().split(separator: "\n").count == 1)
+        let json = try #require(try JSONSerialization.jsonObject(with: outside.json()) as? [String: Any])
+        #expect((json["sessions"] as? [Any])?.isEmpty == true)
+        #expect(json["athlete"] != nil)
+    }
+
+    @Test("File names name the month or months a range covers")
+    func fileNames() {
+        let one = ExportRange.months.interval(from: date("2026-12-02"), through: date("2026-12-02"))
+        let several = ExportRange.months.interval(from: date("2026-09-02"), through: date("2026-12-02"))
+        #expect(HistoryExport.fileName("csv", range: one) == "topset-2026-12.csv")
+        #expect(HistoryExport.fileName("json", range: several) == "topset-2026-09-to-2026-12.json")
+        #expect(HistoryExport.fileName("csv", at: date("2026-12-11")) == "topset-2026-12-11.csv")
+    }
+
+    private func date(_ text: String) -> Date {
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        let components = DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)
+        return Calendar.current.date(from: components) ?? .distantPast
+    }
 }

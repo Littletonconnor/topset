@@ -14,6 +14,8 @@ extension HistoryFile {
         private(set) var loads = LoadEvidence()
         private var order: [String] = []
         private var byKey: [String: Workout] = [:]
+        /// Each start date read once: every set of a workout repeats it.
+        private var startDates: [String: Date?] = [:]
 
         init(columns: Columns, unit: Unit, timeZone: TimeZone) {
             self.columns = columns
@@ -22,7 +24,7 @@ extension HistoryFile {
         }
 
         mutating func add(_ row: [String]) {
-            guard let started = columns.value(columns.date, in: row).flatMap(startDate),
+            guard let started = columns.value(columns.date, in: row).flatMap({ startDate($0) }),
                 let name = columns.value(columns.exercise, in: row),
                 let set = loggedSet(row)
             else {
@@ -45,9 +47,11 @@ extension HistoryFile {
 
         /// A date with no time, as MacroFactor writes, is placed at noon so the
         /// workout lands on its own day in every nearby time zone.
-        private func startDate(_ text: String) -> Date? {
-            guard let date = dates.date(text) else { return nil }
-            return text.contains(":") ? date : date.addingTimeInterval(12 * 3600)
+        private mutating func startDate(_ text: String) -> Date? {
+            if let known = startDates[text] { return known }
+            let date = dates.date(text).map { text.contains(":") ? $0 : $0.addingTimeInterval(12 * 3600) }
+            startDates[text] = .some(date)
+            return date
         }
 
         func workouts() -> [Workout] {

@@ -3,8 +3,8 @@ import Store
 import SwiftUI
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
-/// and its long press: look back, swap, note, add sets, reorder, change it
-/// from now on, ask your AI, skip or remove. The same items in both places,
+/// and its long press: look back, swap, note, add sets, superset it with
+/// another lift, reorder, change it from now on, ask your AI, skip or remove. The same items in both places,
 /// as iOS menus do.
 struct ExerciseMenu: View {
     struct Actions {
@@ -12,6 +12,7 @@ struct ExerciseMenu: View {
         let swap: () -> Void
         let note: () -> Void
         let addSet: (_ warmup: Bool) -> Void
+        let superset: () -> Void
         let move: (_ offset: Int) -> Void
         let changeFromNowOn: () -> Void
         let ask: () -> Void
@@ -28,6 +29,8 @@ struct ExerciseMenu: View {
     let canSwap: Bool
     /// The lift fills a slot of the running program, so the program can change with it.
     let inProgram: Bool
+    /// Another lift on its own and not started yet, to pair it with.
+    let canSuperset: Bool
     let actions: Actions
 
     var body: some View {
@@ -40,6 +43,9 @@ struct ExerciseMenu: View {
         Section {
             Button("Add set", glyph: "plus") { actions.addSet(false) }
             Button("Add warm-up set", glyph: "thermometer.low") { actions.addSet(true) }
+            if canSuperset {
+                Button("Superset with…", glyph: "link", action: actions.superset)
+            }
             Button("Move up", glyph: "arrow.up") { actions.move(-1) }.disabled(isFirst)
             Button("Move down", glyph: "arrow.down") { actions.move(1) }.disabled(isLast)
         }

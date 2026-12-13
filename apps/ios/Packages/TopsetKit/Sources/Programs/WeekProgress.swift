@@ -4,14 +4,13 @@ import SwiftUI
 
 /// Where you are in the block at a glance: "Week 4 of 8", one segment a
 /// week (done, now, to come, deloads striped), and what this week asks.
-/// Tapping a segment shows that week's days below.
+/// Tapping a segment shows that week's days below. Before the program
+/// starts, the start card shows the segments alone.
 struct WeekProgress: View {
     let plan: ProgramSpec
-    /// The calendar's week now, or nil before the program starts.
+    /// The calendar's week now.
     let current: Int?
     @Binding var selected: Int
-    /// "Starts Monday 14 December", or nil once started.
-    let starts: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
@@ -25,20 +24,31 @@ struct WeekProgress: View {
                         .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
                 }
             }
-            HStack(spacing: Space.s1) {
-                ForEach(1...max(1, plan.weeks), id: \.self) { week in
-                    segment(week)
-                }
-            }
-            .sensoryFeedback(.selection, trigger: selected)
-            if let starts {
-                starts.font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            } else if let note = PlanWeek.note(plan, week: selected) {
+            WeekSegments(plan: plan, current: current, selected: $selected)
+            if let note = PlanWeek.note(plan, week: selected) {
                 Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         }
         .padding(Space.s4)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+    }
+}
+
+/// One segment a week: done, now, to come, deloads striped. Tapping one
+/// selects that week.
+struct WeekSegments: View {
+    let plan: ProgramSpec
+    /// The calendar's week now, or nil before the program starts.
+    let current: Int?
+    @Binding var selected: Int
+
+    var body: some View {
+        HStack(spacing: Space.s1) {
+            ForEach(1...max(1, plan.weeks), id: \.self) { week in
+                segment(week)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selected)
     }
 
     private func segment(_ week: Int) -> some View {

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Workouts read from another app's export: MacroFactor, Strong, Hevy,
-/// Fitbod, or a CSV with one row per set (Topset's own export reads back in). Reading is pure, so it
+/// Workouts read from another app's export: MacroFactor (an Excel workbook
+/// or CSV), Strong, Hevy, Fitbod, or a CSV with one row per set (Topset's own export reads back in). Reading is pure, so it
 /// runs off the main actor and is tested without a database.
 public struct HistoryFile: Sendable {
     public enum Source: String, Sendable, CaseIterable {
@@ -74,6 +74,9 @@ public struct HistoryFile: Sendable {
         case empty
         /// The header matches none of the formats Topset reads.
         case unknownFormat
+        /// A spreadsheet with no sheet of sets, such as MacroFactor's
+        /// nutrition-only export.
+        case noWorkoutSheet
     }
 
     public let source: Source
@@ -122,7 +125,10 @@ public struct HistoryFile: Sendable {
     public static func read(_ text: String, unit: Unit = .pounds, timeZone: TimeZone = .current) throws(Problem)
         -> HistoryFile
     {
-        let rows = HistoryCSV.rows(Self.repaired(text))
+        try read(rows: HistoryCSV.rows(Self.repaired(text)), unit: unit, timeZone: timeZone)
+    }
+
+    static func read(rows: [[String]], unit: Unit, timeZone: TimeZone) throws(Problem) -> HistoryFile {
         guard let header = rows.first else { throw .empty }
         guard let columns = Columns(header: header) else { throw .unknownFormat }
         guard rows.count > 1 else { throw .empty }

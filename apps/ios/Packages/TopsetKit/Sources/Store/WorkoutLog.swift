@@ -127,6 +127,12 @@ public struct WorkoutLog {
     /// Appends a set: a copy of the last one, or a warm-up before the first working set.
     public func addSet(to exercise: WorkoutExercise, warmup: Bool = false) {
         guard let workout = exercise.workout else { return }
+        appendSet(to: exercise, warmup: warmup)
+        commit(workout)
+    }
+
+    /// `addSet` without the save, so a superset's round is one write.
+    func appendSet(to exercise: WorkoutExercise, warmup: Bool = false) {
         let sets = exercise.orderedSets
         if warmup {
             let first = sets.first { $0.type != .warmup }
@@ -141,7 +147,6 @@ public struct WorkoutLog {
             let position = (sets.map(\.position).max() ?? 0) + 1
             insertSet(WorkoutSet(position: position, row: Prefill.nextRow(after: rows)), into: exercise)
         }
-        commit(workout)
     }
 
     public func delete(_ set: WorkoutSet) {
@@ -150,9 +155,13 @@ public struct WorkoutLog {
         commit(workout)
     }
 
+    /// Takes a lift out of the workout. A superset left with one lift is
+    /// no superset, so that lift goes back to being on its own.
     public func remove(_ exercise: WorkoutExercise) {
         guard let workout = exercise.workout else { return }
+        let order = workout.orderedExercises.filter { $0.id != exercise.id }
         context.delete(exercise)
+        tidySupersets(order)
         commit(workout)
     }
 
