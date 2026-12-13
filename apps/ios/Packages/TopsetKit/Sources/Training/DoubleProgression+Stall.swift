@@ -1,0 +1,62 @@
+// Stalls, ported from packages/training/src/progression/stall.ts: three
+// sessions in a row with no e1RM above the best before them. The second
+// stall takes 5% off (10% when 2 or more reps short of the range); from the
+// third the load holds and a swap next block is offered.
+
+extension DoubleProgression {
+    static let stallSessions = 3
+
+    private static func bestE1rm(_ input: NextTargetInput, _ exposure: Exposure) -> Double? {
+        judgedSets(exposure, scheme: input.prescription.scheme).compactMap { set in
+            try? E1RM.estimate(set, tracking: input.tracking, loadingType: input.loadingType).get().e1rmLb
+        }.max()
+    }
+
+    /// Stalls in a row, newest first: each run of 3 sessions with no e1RM above every session before it.
+    static func stallCount(_ input: NextTargetInput) -> Int {
+        let bests = input.history.filter { !$0.deload }.compactMap { bestE1rm(input, $0) }
+        var count = 0
+        var start = 0
+        while start + stallSessions < bests.count {
+            let recent = bests[start..<(start + stallSessions)].max() ?? 0
+            let before = bests[(start + stallSessions)...].max() ?? 0
+            if recent > before { break }
+            count += 1
+            start += stallSessions
+        }
+        return count
+    }
+
+    /// The last 3 sessions were all at today's load, so a drop happens once
+    /// and the next one waits for 3 new sessions.
+    private static func heldForStall(_ judged: Judged) -> Bool {
+        let input = judged.input
+        let recent = input.history.filter { !$0.deload }.prefix(stallSessions)
+        return recent.count == stallSessions
+            && recent.allSatisfy { exposure in
+                let sets = judgedSets(exposure, scheme: input.prescription.scheme)
+                return !sets.isEmpty && liftedLoad(sets, assisted: input.isAssisted) == judged.load
+            }
+    }
+
+    /// The second stall drops the load; from the third it holds and a swap is offered. Nil otherwise.
+    static func onStall(_ judged: Judged) -> NextTargetResult? {
+        let input = judged.input
+        let load = judged.load
+        guard !input.isAssisted, load > 0 else { return nil }
+        let stalls = stallCount(input)
+        let sessions = stalls * stallSessions
+        if stalls >= stallSessions {
+            return judged.result(
+                load, .hold, "No e1RM gain in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
+        }
+        guard stalls >= 2, heldForStall(judged) else { return nil }
+        let minimum = Int(input.prescription.reps?.min ?? 0)
+        let short = minimum - (judged.sets.map { $0.reps ?? 0 }.min() ?? 0)
+        let pct = short >= 2 ? 0.1 : 0.05
+        let dropped = Loads.snap(load * (1 - pct), loadingType: input.loadingType, gym: input.gym, mode: .down)
+        guard dropped < load else { return nil }
+        return judged.result(
+            dropped, .drop, "No e1RM gain in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back.")
+    }
+}
