@@ -5,30 +5,27 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// A superset, open: one card with the rest after each round and ⋯ for the
-/// whole superset, a line per lift (its letter over the Set column, its ⋯
-/// over the check), then one table in the order the sets are done: 1A, 1B,
-/// 2A, 2B. Every column has the same fixed width as a single lift's table,
-/// so the numbers line up row to row; only Last time stretches, and it
-/// clips. Tap the Superset row to fold it.
+/// A superset's page on the live workout: its title with the rest after each
+/// round and ⋯ for the whole superset, a line per lift (its letter over the
+/// Set column, its ⋯ over the check), then one table in the order the sets
+/// are done: 1A, 1B, 2A, 2B. Every column has the same fixed width as a
+/// single lift's table, so the numbers line up row to row; only Last time
+/// stretches, and it clips.
 struct SupersetCard: View {
     let lifts: [WorkoutExercise]
-    /// Shared with the folded group, so the drawings glide between the two.
-    let icons: Namespace.ID
     let showsLastTime: Bool
     let menu: SupersetMenu
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
-    let actions: ExerciseCard.Actions
+    let actions: LiftPage.Actions
 
     /// Each lift's stats, for last time.
     @Query private var stats: [ExerciseStats]
 
     init(
-        lifts: [WorkoutExercise], icons: Namespace.ID, showsLastTime: Bool, menu: SupersetMenu,
-        liftMenu: @escaping (WorkoutExercise) -> SupersetLiftMenu, actions: ExerciseCard.Actions
+        lifts: [WorkoutExercise], showsLastTime: Bool, menu: SupersetMenu,
+        liftMenu: @escaping (WorkoutExercise) -> SupersetLiftMenu, actions: LiftPage.Actions
     ) {
         self.lifts = lifts
-        self.icons = icons
         self.showsLastTime = showsLastTime
         self.menu = menu
         self.liftMenu = liftMenu
@@ -71,36 +68,27 @@ struct SupersetCard: View {
             .buttonStyle(.plain)
             .padding(.top, Space.s1)
         }
-        .padding(.horizontal, Space.s2)
-        .padding(.vertical, Space.s3)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
     }
 
-    /// "Superset · rest 1:30 after each round", and ⋯ for the superset.
+    /// "Superset", "rest 1:30 after each round", and ⋯ for the superset.
     private var header: some View {
-        HStack(spacing: Space.s1) {
-            Button(action: actions.fold) {
-                HStack(spacing: Space.s1) {
-                    Text("Superset").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: "· " + Self.restLine(lifts))
-                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: HitTarget.min)
-                .contentShape(.rect)
+        HStack(alignment: .top, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Superset").font(.topsetTitle1).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: Self.restLine(lifts))
+                    .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
+                    .lineLimit(1)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityHint("Folds the superset")
+            Spacer(minLength: 0)
             Menu {
                 menu
             } label: {
-                dots.frame(width: SetTable.check, height: HitTarget.min)
+                dots.frame(width: HitTarget.min, height: HitTarget.min)
             }
             .accessibilityLabel("Options for the superset")
         }
-        .padding(.horizontal, Space.s1)
+        .padding(.leading, Space.s1)
         .contextMenu { menu }
     }
 
@@ -116,10 +104,9 @@ struct SupersetCard: View {
                 .frame(width: SetTable.supersetSet)
                 .accessibilityHidden(true)
             ExerciseIcon(lift.exerciseID, size: 32)
-                .matchedGeometryEffect(id: lift.id, in: icons)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(verbatim: ExerciseCard.planLine(lift))
+                Text(verbatim: LiftPage.planLine(lift))
                     .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2).lineLimit(1)
             }
             .padding(.leading, Space.s1)

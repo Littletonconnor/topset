@@ -2,8 +2,8 @@ import Store
 import SwiftUI
 
 /// A screen from another feature that the live workout opens over itself:
-/// Ask your AI, an exercise's plan from now on, or your AI's change to
-/// today. `AppFeature` builds them, so features never depend on each other.
+/// Ask your AI, an exercise's plan from now on, your AI's change to today,
+/// or a lift's whole history. `AppFeature` builds them, so features never depend on each other.
 public enum WorkoutLink: Hashable, Identifiable {
     /// Ask your AI about today's session, or one exercise in it.
     case ask(WorkoutPlan, exerciseID: String?)
@@ -11,6 +11,8 @@ public enum WorkoutLink: Hashable, Identifiable {
     case editFromNowOn(WorkoutPlan, slotKey: String)
     /// Your AI's change to today, waiting for a decision.
     case review(proposalID: String)
+    /// One lift's whole history: charts, best weight for each rep count, every session.
+    case exerciseHistory(exerciseID: String)
 
     public var id: Self { self }
 }

@@ -2,39 +2,44 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
-/// One row on the live workout's page: a lift (the open card, or a folded
-/// line) or a superset (one open card, or its folded lifts held together),
-/// each with its ⋯ menus. Folded rows drag to a new place.
+/// The live workout's lifts: the strip across the top, and the page of the
+/// lift or superset you're on under it, each with its ⋯ menus.
 extension LiveWorkoutScreen {
-    /// The page's list: your AI's waiting change, the stats, every lift and
-    /// Add exercise. Its own function, with each row's type spelled out, so
+    /// The strip: every lift and superset, the one on screen ringed.
+    func strip(_ progress: WorkoutProgress) -> some View {
+        let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
+        return LiftStrip(
+            rows: rows,
+            selected: shownRow(rows)?.id,
+            onSelect: { row in open = row.id },
+            onAdd: { sheet = .picker },
+            onDrop: { items, before in drop(items, before: before) }
+        )
+    }
+
+    /// The row on screen: the one holding the open lift, else the last one.
+    func shownRow(_ rows: [ExerciseRow]) -> ExerciseRow? {
+        rows.first { row in row.entries.contains { $0.exercise.id == open } } ?? rows.last
+    }
+
+    /// The page under the strip: your AI's waiting change, then the lift or
+    /// superset on screen. Its own function, with each type spelled out, so
     /// the body type-checks quickly.
-    func list(_ progress: WorkoutProgress) -> some View {
+    func page(_ progress: WorkoutProgress) -> some View {
         let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
         let count: Int = rows.count
-        // Not lazy: a lazy stack guesses the heights of rows off screen, so
-        // a card opening while the page scrolls to it lands in the wrong place.
-        return VStack(alignment: .leading, spacing: Space.s3) {
+        let row: ExerciseRow? = shownRow(rows)
+        return VStack(alignment: .leading, spacing: Space.s4) {
             if plan != nil {
                 WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
                     sheet = .link(.review(proposalID: id))
                 }
                 .equatable()
             }
-            if !progress.entries.isEmpty {
-                WorkoutStats(
-                    startedAt: workout.startedAt, progress: progress,
-                    minutesLeft: progress.minutesLeft(athlete: athlete))
-            }
-            ForEach(rows) { (row: ExerciseRow) in
-                block(row, count: count).id(row.id)
-            }
-            if count > 0 {
-                SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }
-                    .dropDestination(for: String.self) { items, _ in
-                        drop(items, before: nil)
-                    }
+            if let row {
+                block(row, count: count)
             }
         }
     }
@@ -69,16 +74,30 @@ extension LiveWorkoutScreen {
 
     private func exerciseRow(_ entry: WorkoutProgress.Entry, menu: ExerciseMenu) -> some View {
         let item = entry.exercise
-        return ExerciseCard(
+        return LiftPage(
             entry: entry,
-            isOpen: item.id == open,
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
             menu: menu,
-            actions: cardActions(open: { open = item.id }, addSet: { log.addSet(to: item) })
+            pills: pills(entry),
+            actions: cardActions(addSet: { log.addSet(to: item) })
         )
-        .dropDestination(for: String.self) { items, _ in
-            drop(items, before: item)
-        }
+    }
+
+    /// The pills under the lift's name.
+    private func pills(_ entry: WorkoutProgress.Entry) -> LiftPage.Pills {
+        let item = entry.exercise
+        let tracking = Catalog.exercise(item.exerciseID)?.tracking
+        var ask: (() -> Void)?
+        if let plan { ask = { sheet = .link(.ask(plan, exerciseID: item.exerciseID)) } }
+        return LiftPage.Pills(
+            ask: ask,
+            history: { sheet = .history(item) },
+            warmUp: { sheet = .warmUp(item) },
+            swap: { sheet = .swap(item) },
+            note: { sheet = .note(item) },
+            canSwap: entry.loggedCount == 0 || !entry.isDone,
+            warmsUp: tracking == nil || tracking == .weightReps
+        )
     }
 
     @ViewBuilder
@@ -107,34 +126,16 @@ extension LiveWorkoutScreen {
         }
     }
 
-    @ViewBuilder
     private func supersetRow(_ entries: [WorkoutProgress.Entry], menu: SupersetMenu) -> some View {
         let lifts = entries.map(\.exercise)
         let first = lifts[0]
-        if lifts.contains(where: { $0.id == open }) {
-            SupersetCard(
-                lifts: lifts,
-                icons: liftIcons,
-                showsLastTime: athlete?.preferences?.showLastTime ?? true,
-                menu: menu,
-                liftMenu: { liftMenu($0, in: entries) },
-                actions: cardActions(addSet: { log.addRound(first) })
-            )
-            .motionTransition(.fade)
-        } else {
-            SupersetFoldGroup(
-                entries: entries,
-                icons: liftIcons,
-                menu: menu,
-                liftMenu: { liftMenu($0, in: entries) },
-                onOpen: { _ in open = first.id },
-                onDrop: { drop([$0], before: $1) }
-            )
-            .dropDestination(for: String.self) { items, _ in
-                drop(items, before: first)
-            }
-            .motionTransition(.fade)
-        }
+        return SupersetCard(
+            lifts: lifts,
+            showsLastTime: athlete?.preferences?.showLastTime ?? true,
+            menu: menu,
+            liftMenu: { liftMenu($0, in: entries) },
+            actions: cardActions(addSet: { log.addRound(first) })
+        )
     }
 
     /// "Remove Bench Press?" on the card whose ⋯ asked, so iOS points the dialog at it.
@@ -154,16 +155,14 @@ extension LiveWorkoutScreen {
         )
     }
 
-    /// The card's actions; `addSet` adds a set, or a round to a superset.
-    func cardActions(open: @escaping () -> Void = {}, addSet: @escaping () -> Void) -> ExerciseCard.Actions {
+    /// The page's actions; `addSet` adds a set, or a round to a superset.
+    func cardActions(addSet: @escaping () -> Void) -> LiftPage.Actions {
         .init(
             check: { toggle($0, via: .row) },
             edit: { sheet = .edit($0, $1) },
             setOptions: { sheet = .setOptions($0) },
             delete: { set in Motion.animate(.layout) { log.delete(set) } },
             addSet: addSet,
-            open: open,
-            fold: { self.open = nil },
             asksRPE: rpeSet,
             rate: { rate($0) }
         )
@@ -205,7 +204,7 @@ extension LiveWorkoutScreen {
     }
 }
 
-/// One row in the list with its place: a lift on its own, or a superset's
+/// One lift or superset in the strip, with its place: a lift on its own, or a superset's
 /// lifts. Keyed by its first lift, so moving it keeps its card.
 struct ExerciseRow: Identifiable {
     let id: WorkoutExercise.ID

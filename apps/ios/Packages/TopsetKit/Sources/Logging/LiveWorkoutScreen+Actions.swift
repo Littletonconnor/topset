@@ -13,6 +13,7 @@ extension LiveWorkoutScreen {
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
+        case warmUp(WorkoutExercise)
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
         case superset(WorkoutExercise)
         case link(WorkoutLink)
@@ -26,6 +27,7 @@ extension LiveWorkoutScreen {
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
+            case .warmUp(let exercise): "warm-up-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
             case .link(let link): "link-\(link.hashValue)"
             case .picker: "picker"
@@ -157,7 +159,7 @@ extension LiveWorkoutScreen {
         case .setOptions(let set):
             setOptions(set)
         case .history(let exercise):
-            LiftHistorySheet(exercise: exercise)
+            LiftHistorySheet(exercise: exercise, links: links)
         case .swap(let exercise):
             SwapSheet(exercise: exercise, plan: exercise.slotKey == nil ? nil : plan) { choice, fromNowOn in
                 swap(exercise, to: choice, fromNowOn: fromNowOn)
@@ -170,6 +172,8 @@ extension LiveWorkoutScreen {
             NoteSheet(initial: exercise.note ?? "", prompt: String(localized: "How did \(exercise.name) feel?")) {
                 log.saveNote($0, on: exercise)
             }
+        case .warmUp(let exercise):
+            WarmUpSheet(exercise: exercise) { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
         case .rest:
             RestTimerSheet(
                 workout: workout,

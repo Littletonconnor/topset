@@ -4,27 +4,44 @@ import Store
 import SwiftUI
 import Training
 
-/// The progress cards: counts, the climb toward the next milestone, weight and reps.
+/// The progress cards: the 1RM climb with its change, weight and reps.
 extension ExerciseScreen {
-    /// Change, new bests and sessions in the window, History's counts card.
-    func stats(_ steps: [ExerciseHistory.Step]) -> some View {
-        let change = ((steps.last?.e1rmLb ?? 0) - (steps.first?.e1rmLb ?? 0)).rounded()
-        let since = steps.first?.date.formatted(.dateTime.day().month(.abbreviated)) ?? ""
-        let prs = steps.filter(\.isPR).count
-        return StatCells(cells: [
-            .init(
-                value: change == 0 ? "0" : "\(change > 0 ? "+" : "−")\(loadText(abs(change), whole: true))",
-                label: "\(WeightUnit.current.symbol) since \(since)", accent: change > 0),
-            .init(value: "\(prs)", label: prs == 1 ? "New best" : "New bests"),
-            .init(value: "\(steps.count)", label: "Sessions"),
-        ])
+    /// "Est. 1RM", the latest estimate large, and how far it moved in the
+    /// window: "+28 lb since Sep 2".
+    func climbHeader(_ steps: [ExerciseHistory.Step]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Est. 1RM").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
+            if let last = steps.last {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                    Text(verbatim: loadText(last.e1rmLb, whole: true))
+                        .numberStyle(.hero).fontDesign(.rounded)
+                        .foregroundStyle(Palette.ink)
+                    Text(verbatim: WeightUnit.current.symbol)
+                        .font(.topsetHeadline).foregroundStyle(Palette.ink3)
+                }
+                if let change = Self.changeText(steps) {
+                    Text(verbatim: change).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "+28 lb since Sep 2", "−5 lb since Sep 2", or nil with one session or no change.
+    static func changeText(_ steps: [ExerciseHistory.Step]) -> String? {
+        guard steps.count > 1, let first = steps.first, let last = steps.last else { return nil }
+        let change = (last.e1rmLb - first.e1rmLb).rounded()
+        guard change != 0 else { return nil }
+        let since = first.date.formatted(.dateTime.day().month(.abbreviated))
+        let sign = change > 0 ? "+" : "−"
+        return "\(sign)\(loadLabel(abs(change), whole: true)) since \(since)"
     }
 
     /// The climb toward the next milestone. Three sessions draw the chart,
     /// two are a then-and-now, one is a starting line with what beats it.
     func climb(_ history: ExerciseHistory, steps: [ExerciseHistory.Step], milestone: Milestone) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel(verbatim: "Toward \(loadText(milestone.loadLb))")
+            climbHeader(steps)
             if steps.count >= 3 {
                 ClimbChart(figures: figures, milestone: milestone)
                 Text("Your best so far only steps up. Dots are sessions; ringed dots are new bests.")

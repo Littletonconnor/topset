@@ -23,6 +23,9 @@ extension WorkoutLog {
             add(exercise, to: workout, slot: slot, position: index + 1)
         }
         tidySupersets(workout.orderedExercises)
+        if athlete?.preferences?.suggestWarmups == true {
+            for exercise in workout.orderedExercises { fillWarmUps(exercise) }
+        }
         // A superset rests after the round, as long as its last lift's rest.
         for block in workout.blocks where block.count > 1 {
             let rest = block.last?.supersetRestSeconds

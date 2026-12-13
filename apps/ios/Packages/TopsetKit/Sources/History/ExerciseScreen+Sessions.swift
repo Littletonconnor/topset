@@ -4,18 +4,33 @@ import Store
 import SwiftUI
 import Training
 
-/// Rep maxes and every session's sets.
+/// Best weight for each rep count, and every session's sets.
 extension ExerciseScreen {
+    /// "Best weight for": the heaviest you've lifted for each rep count, one
+    /// tile each, the newest record in blue.
     var repMaxSection: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("Rep maxes")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 3), spacing: Space.s2)
-            {
-                ForEach(maxes) { best in
-                    StatTile(
-                        LocalizedStringKey(best.reps == 1 ? "1 rep" : "\(best.reps) reps"),
-                        value: loadText(best.loadLb), unit: WeightUnit.current.symbol,
-                        detail: best.date.formatted(.dateTime.day().month(.abbreviated)))
+        let newest = maxes.max { $0.date < $1.date }?.reps
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            SectionLabel("Best weight for")
+            HStack(spacing: Space.s2) {
+                ForEach(maxes.prefix(5)) { best in
+                    VStack(spacing: 1) {
+                        Text(best.reps == 1 ? "1 rep" : "\(best.reps) reps")
+                            .font(.topsetMicro).foregroundStyle(Palette.ink3)
+                        Text(verbatim: loadText(best.loadLb))
+                            .font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
+                            .foregroundStyle(best.reps == newest ? Palette.accentText : Palette.ink)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(verbatim: best.date.formatted(.dateTime.day().month(.abbreviated)))
+                            .font(.topsetMicro).foregroundStyle(Palette.ink3)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Space.s2)
+                    .background(
+                        best.reps == newest ? Palette.accentText.opacity(0.12) : Palette.surface1,
+                        in: .rect(cornerRadius: Radius.md)
+                    )
+                    .accessibilityElement(children: .combine)
                 }
             }
         }

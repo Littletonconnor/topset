@@ -11,12 +11,12 @@ import Training
 struct ExerciseSets: View {
     let exercise: WorkoutExercise
     let showsLastTime: Bool
-    let actions: ExerciseCard.Actions
+    let actions: LiftPage.Actions
 
     /// The lift's stats, for last time.
     @Query private var stats: [ExerciseStats]
 
-    init(exercise: WorkoutExercise, showsLastTime: Bool, actions: ExerciseCard.Actions) {
+    init(exercise: WorkoutExercise, showsLastTime: Bool, actions: LiftPage.Actions) {
         self.exercise = exercise
         self.showsLastTime = showsLastTime
         self.actions = actions
@@ -46,6 +46,7 @@ struct ExerciseSets: View {
                     last: last.isEmpty ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last) }),
                     timed: timed,
                     asksRPE: actions.asksRPE?.id == set.id,
+                    targetRPE: targetRPE,
                     onRate: actions.rate,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
@@ -62,6 +63,13 @@ struct ExerciseSets: View {
             }
             .buttonStyle(.plain)
             .padding(.top, Space.s1)
+        }
+    }
+
+    /// "8" or "7–8": the effort the plan asks for, or nil without one.
+    private var targetRPE: String? {
+        exercise.rpeRange.map { range in
+            range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
         }
     }
 

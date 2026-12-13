@@ -25,6 +25,20 @@ struct ExerciseScreenTests {
         #expect(ExerciseScreen.milestone(figures, loading: .barbell).loadLb == 405)
     }
 
+    @Test("the climb's header says how far the estimate moved in the window, and nothing for one session")
+    func changeText() {
+        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
+        let history = ExerciseHistory(
+            [
+                (id: "a", date: day(0), sets: [single(300)]),
+                (id: "b", date: day(7), sets: [single(320)]),
+            ], traits: traits)
+        let steps = ExerciseHistory.Figures(history, since: day(0)).steps
+        let since = day(0).formatted(.dateTime.day().month(.abbreviated))
+        #expect(ExerciseScreen.changeText(steps) == "+20 lb since \(since)")
+        #expect(ExerciseScreen.changeText(Array(steps.prefix(1))) == nil)
+    }
+
     @Test("the weight and reps sentence says what changed since last time")
     func workSentence() {
         let before = ExerciseHistory.Work(id: "a", date: day(0), topLoadLb: 250, reps: [4, 4, 4, 4])
