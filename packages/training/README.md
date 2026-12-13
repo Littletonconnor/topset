@@ -27,6 +27,7 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 | `src/recovery.ts`     | Readiness for each day of a period                                                            |
 | `src/block.ts`        | A block review's sets by week                                                                 |
 | `src/warmups.ts`      | Warm-up sets before a lift's first working set                                                |
+| `src/calibration/`    | How sure Topset is of each lift's strength, and the load a lift with little history starts at |
 
 ## The formulas, in plain words
 
@@ -75,8 +76,12 @@ Runs when a workout finishes and answers "what do I lift next time?" for each ex
 **Double progression** (the default): work in a rep range, say 6–8.
 
 - Every set hit the top (8) at or under the target RPE → add the step (5 lb by default, snapped to your plates).
-- Hit the top reps but harder than the target RPE → same weight until it feels right.
+- Hit the top reps but harder than the target RPE → same weight until it feels right. Until the lift's ratings are **trusted** (4 sessions with a set at RPE 9 or 10), ratings within 2 points of target count as on target, so the load moves on reps alone.
 - Inside the range → same weight, aim for more reps.
+- **Reading effort**, once ratings are trusted, from the median of the last 2–3 rated sessions at this weight (one session is not a trend): 2 or more points of room at the top adds two steps; 2 or more points too hard, at the top or inside the range, drops 4% per point (20% at most).
+- **Big steps**: when the next step is over 10% of the weight (20 → 25 lb dumbbells), every set first reaches the top of the range plus 2 reps.
+- **Caps**: a weight rises at most 5% a session once calibrated, 10% while the lift is still settling; one step is always allowed.
+- Sets of more than 15 reps are judged by reps, not RPE.
 - Fewer sets than planned → same weight, no penalty.
 - Under the bottom of the range → same weight. If that happens `miss_limit` times in a row (default 2) at the same weight, apply `miss_action`: hold, drop 5%, or drop 10%.
 - For top set + back-offs, only the top set is judged. For assisted lifts, "adding weight" means taking assistance away.
@@ -103,6 +108,7 @@ The server computes every number in a weekly check-in or block review; the AI on
 - **Hard sets against targets.** Typical weekly ranges for building muscle (chest 10–14, back 10–16, shoulders, quads and arms 8–14, the rest 6–12), not the lifter's own; the caveats say so. Status uses validate_program's words: low, low_edge (within 1 set of the bottom), ok, high_edge, high.
 - **Block change** is e1RM from the first week a lift has one to the last, leaving deload weeks out so a block that ends on a deload isn't read as a loss. A lift added later says which week it starts.
 - **Warm-ups** follow the working set. Isolation work gets one feeler at 55% × 8, or none once its muscle has worked this session (unless the lift is still finding its weight, when the feeler is the set it rates). A compound for 8+ reps gets 50% × 8 and 75% × 4; for 7 or fewer it gets the empty bar × 10, then 40%, 60% and 80%, with 90% × 1 on top at 3 or fewer reps or 270 lb over the bar. Dumbbells and machines start lighter. A compound whose muscles already worked gets one set. Loads round down, each set clears the one before by a step or 10 lb and sits a step, 5% or 10 lb under the work, deadlifts from the floor start at 135, a jump over 45 lb or a quarter of the work gets a midpoint, and five sets is the most. Bodyweight, timed work and loads too light to ramp get none.
+- **Calibration** says how sure Topset is of a lift: an e1RM and its spread (0.10 means about ±10%). It is rebuilt from the logged sets every time, nothing stored. With no sessions of its own, a lift starts from a related lift the lifter has logged (incline is 0.85 × bench, deadlift 1.2 × squat), else their bodyweight (a new man's bench is 0.6 × bodyweight; a woman's, or no sex set, uses the lower row), else its floor (the bar, the lightest dumbbell, one stack plate, 135 from the floor). Each session's best working set of 1–12 reps at RPE 7 or harder then pulls the estimate toward itself, more when the guess is wide and less when the set is noisy (isolation, dumbbells, lower-body machines, 11+ reps, no RPE, which is read as two in reserve). New lifters are assumed to call sets a rep harder than they are until they have six sessions near failure. Time away adds doubt, and past four weeks the e1RM drops 1% a week (20% at most). The state is **finding** at a spread of 0.20 or more, **calibrated** at 0.06 or less with 3 hard sets over 2 sessions, **settling** between. The working load for reps @ RPE is e1RM × 30 / (30 + reps + RIR), taken from the light end of the spread while finding, halfway while settling, rounded down and never under the floor.
 - **Lifts** come ranked: PRs first, then stalls and drift, then most hard sets. The caller shows the first few.
 
 ## Commands

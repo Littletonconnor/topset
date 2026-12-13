@@ -1,0 +1,133 @@
+// Double progression that reads effort, ported from
+// packages/training/src/progression/effort.ts. Top reps earn load, and once
+// the lifter's ratings are trusted, two or more RPE points of room earn two
+// steps while two or more points too hard take load off. A step over 10% of
+// the load waits for two extra reps. Each session's rise is capped.
+
+extension DoubleProgression {
+    /// Sessions with a set at RPE 9 or 10 before this lift's ratings move load.
+    static let trustedSessions = 4
+    /// Ratings within this many points of target count as on target until trusted.
+    static let untrustedTolerance = 2.0
+    static let perPoint = 0.04
+    static let maxDrop = 0.2
+    static let bigStep = 0.1
+    static let bigStepExtraReps = 2
+
+    /// Whether this lift's ratings are practised enough to move load: 4 sessions with a set at RPE 9+.
+    static func trustedRatings(_ judged: Judged) -> Bool {
+        let near = judged.input.history.filter { exposure in
+            !exposure.deload && exposure.sets.contains { $0.type != .warmup && ($0.rpe ?? 0) >= 9 }
+        }
+        return near.count >= trustedSessions
+    }
+
+    /// Same-load, non-deload exposures from the most recent back, while the load holds.
+    static func atThisLoad(_ judged: Judged, limit: Int) -> [[SetInput]] {
+        let input = judged.input
+        var found: [[SetInput]] = []
+        for exposure in input.history where !exposure.deload {
+            let sets = judgedSets(exposure, scheme: input.prescription.scheme)
+            guard !sets.isEmpty, liftedLoad(sets, assisted: input.isAssisted) == judged.load, found.count < limit
+            else { break }
+            found.append(sets)
+        }
+        return found
+    }
+
+    /// Points of room under the RPE target (negative: over it), the median of
+    /// the last 2–3 rated sessions at this load. Nil with fewer than 2.
+    static func effortRoom(_ judged: Judged) -> Double? {
+        guard let top = judged.input.prescription.rpe?.max else { return nil }
+        let rooms = atThisLoad(judged, limit: 3).compactMap { sets in
+            sets.compactMap(ratedRpe).max().map { top - $0 }
+        }
+        guard rooms.count >= 2 else { return nil }
+        let sorted = rooms.sorted()
+        let mid = sorted.count / 2
+        return sorted.count % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+    }
+
+    /// The most a load may rise in one session: 5% once calibrated, 10% before.
+    private static func cap(_ judged: Judged) -> Double {
+        judged.input.calibrationState == .calibrated ? 0.05 : 0.1
+    }
+
+    private static func adding(_ judged: Judged, _ up: Double, felt: String) -> NextTargetResult {
+        let change =
+            judged.input.isAssisted ? "Assist down to \(loadText(up))." : "Adding \(loadLabel(up - judged.load))."
+        return judged.result(up, .addLoad, "Hit \(judged.hit)\(felt). \(change)")
+    }
+
+    /// A step over 10% of the load waits until every set beats the top of the range by two reps.
+    private static func waitForBigStep(_ judged: Judged, _ up: Double) -> NextTargetResult? {
+        let load = judged.load
+        let top = Int(judged.input.prescription.reps?.max ?? 0)
+        let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
+        let aim = top + bigStepExtraReps
+        guard !judged.input.isAssisted, load > 0, (up - load) / load > bigStep, fewest < aim else { return nil }
+        return judged.result(load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load)).")
+    }
+
+    /// Two steps when trusted ratings show two or more points of room, within the session cap.
+    private static func twoSteps(_ judged: Judged, _ up: Double) -> NextTargetResult? {
+        guard !judged.input.isAssisted, let room = effortRoom(judged), room >= 2, trustedRatings(judged),
+            let twice = nextLoadUp(up, judged.input), twice <= judged.load * (1 + cap(judged))
+        else { return nil }
+        let felt = (judged.input.prescription.rpe?.max ?? 0) - room
+        return adding(judged, twice, felt: " at RPE \(decimalText(felt))")
+    }
+
+    /// Top reps: one step, two with trusted room to spare, reps first when the step is big.
+    static func onTop(_ judged: Judged) -> NextTargetResult {
+        let load = judged.load
+        // A bodyweight lift logged as reps alone earns more reps, never a load
+        // the lifter didn't choose to add.
+        if judged.input.tracking == .reps, load == 0 {
+            let more = (judged.sets.map { $0.reps ?? 0 }.min() ?? 0) + 1
+            return judged.result(
+                load, .addReps, "Hit \(judged.hit). Aim for \(more) on every set, or add weight when you want it.")
+        }
+        guard let up = nextLoadUp(load, judged.input) else {
+            return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
+        }
+        return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? adding(judged, up, felt: "")
+    }
+
+    private static func hardest(_ judged: Judged) -> Double {
+        judged.sets.map { ratedRpe($0) ?? 0 }.max() ?? 0
+    }
+
+    /// Two or more points too hard across recent sessions, with trusted ratings: the load that fits.
+    private static func tooHard(_ judged: Judged) -> Double? {
+        guard !judged.input.isAssisted, trustedRatings(judged), let room = effortRoom(judged), room <= -2
+        else { return nil }
+        let pct = min(perPoint * (-room).rounded(.down), maxDrop)
+        let input = judged.input
+        let dropped = Loads.snap(judged.load * (1 - pct), loadingType: input.loadingType, gym: input.gym, mode: .down)
+        return dropped < judged.load ? dropped : nil
+    }
+
+    private static func dropping(_ judged: Judged, _ load: Double) -> NextTargetResult {
+        let felt = decimalText(hardest(judged))
+        return judged.result(load, .drop, "Hit \(judged.hit) at RPE \(felt). Dropping to \(loadText(load)).")
+    }
+
+    /// Top reps above the RPE range: moves on reps until ratings are trusted, then holds or drops.
+    static func onHeavy(_ judged: Judged) -> NextTargetResult {
+        let top = judged.input.prescription.rpe?.max ?? 10
+        if !trustedRatings(judged), hardest(judged) - top <= untrustedTolerance { return onTop(judged) }
+        if let lighter = tooHard(judged) { return dropping(judged, lighter) }
+        let felt = decimalText(hardest(judged))
+        let load = loadText(judged.load)
+        return judged.result(
+            judged.load, .hold, "Hit \(judged.hit) at RPE \(felt). Same \(load) until it's RPE \(decimalText(top)).")
+    }
+
+    /// Inside the range: more reps, unless trusted ratings say the load is two or more points too hard.
+    static func onInRange(_ judged: Judged) -> NextTargetResult {
+        if let lighter = tooHard(judged) { return dropping(judged, lighter) }
+        let goal = judged.input.prescription.reps.map { " Aim for \(decimalText($0.max)) on every set." } ?? ""
+        return judged.result(judged.load, .addReps, "Hit \(judged.hit).\(goal)")
+    }
+}

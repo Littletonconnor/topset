@@ -84,7 +84,7 @@ struct ProgramScreen: View {
             if isActive {
                 Button("Edit") { editing = true }
             }
-            Menu("More", glyph: "ellipsis") {
+            MoreMenu {
                 if isActive {
                     Button("Ask your AI to change it", glyph: "sparkles") {
                         asking = .program(programID: program.id)

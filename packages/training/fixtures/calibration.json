@@ -1,0 +1,724 @@
+{
+  "description": "Calibration: how sure Topset is of a lift's strength, from its own sessions or a first guess, and the working load that asks for. Histories are most recent first.",
+  "exercises": {
+    "back-squat": {
+      "id": "back-squat",
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "movement_pattern": "squat"
+    },
+    "barbell-bench-press": {
+      "id": "barbell-bench-press",
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "movement_pattern": "push_horizontal"
+    },
+    "incline-barbell-bench-press": {
+      "id": "incline-barbell-bench-press",
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "movement_pattern": "push_horizontal"
+    },
+    "deadlift": {
+      "id": "deadlift",
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "movement_pattern": "hinge"
+    },
+    "romanian-deadlift": {
+      "id": "romanian-deadlift",
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "movement_pattern": "hinge"
+    },
+    "leg-extension": {
+      "id": "leg-extension",
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "mechanic": "isolation",
+      "movement_pattern": "knee_extension"
+    },
+    "leg-press": {
+      "id": "leg-press",
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "movement_pattern": "squat"
+    }
+  },
+  "cases": [
+    {
+      "name": "New lifter, bench, nothing logged: a guess from bodyweight",
+      "lifter": {
+        "experience": "new",
+        "sex": "male",
+        "bodyweight_lb": 180,
+        "near_failure_sessions": 0
+      },
+      "as_of": "2026-12-01",
+      "histories": {},
+      "id": "barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 6
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "bodyweight",
+          "from_exercise_id": null,
+          "e1rm_lb": 108,
+          "spread": 0.3,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 50
+      }
+    },
+    {
+      "name": "No sex set: the bodyweight guess is wider",
+      "lifter": {
+        "experience": "new",
+        "sex": null,
+        "bodyweight_lb": 150,
+        "near_failure_sessions": 0
+      },
+      "as_of": "2026-12-01",
+      "histories": {},
+      "id": "barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 6
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "bodyweight",
+          "from_exercise_id": null,
+          "e1rm_lb": 45,
+          "spread": 0.35,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 45
+      }
+    },
+    {
+      "name": "Leg extension, nothing logged: starts at one stack plate",
+      "lifter": {
+        "experience": "new",
+        "sex": "male",
+        "bodyweight_lb": 180,
+        "near_failure_sessions": 0
+      },
+      "as_of": "2026-12-01",
+      "histories": {},
+      "id": "leg-extension",
+      "target": {
+        "reps": 12,
+        "rpe": 7
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "floor",
+          "from_exercise_id": null,
+          "e1rm_lb": 5,
+          "spread": 0.4,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 5
+      }
+    },
+    {
+      "name": "Deadlift, no bodyweight: starts at 135 from the floor",
+      "lifter": {
+        "experience": "new",
+        "sex": "male",
+        "bodyweight_lb": null,
+        "near_failure_sessions": 0
+      },
+      "as_of": "2026-12-01",
+      "histories": {},
+      "id": "deadlift",
+      "target": {
+        "reps": 5,
+        "rpe": 7
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "floor",
+          "from_exercise_id": null,
+          "e1rm_lb": 135,
+          "spread": 0.4,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 135
+      }
+    },
+    {
+      "name": "Incline from three weeks of bench",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "barbell-bench-press": [
+          {
+            "local_date": "2026-11-27",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-13",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "incline-barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 7
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "related",
+          "from_exercise_id": "barbell-bench-press",
+          "e1rm_lb": 206,
+          "spread": 0.112,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 140
+      }
+    },
+    {
+      "name": "Bench, three hard sessions: calibrated",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "barbell-bench-press": [
+          {
+            "local_date": "2026-11-27",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-13",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "calibrated",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 242,
+          "spread": 0.051,
+          "qualifying_sets": 7,
+          "sessions": 3
+        },
+        "load_lb": 180
+      }
+    },
+    {
+      "name": "Squat, one session: settling",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "back-squat": [
+          {
+            "local_date": "2026-11-29",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "back-squat",
+      "target": {
+        "reps": 5,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 276,
+          "spread": 0.084,
+          "qualifying_sets": 3,
+          "sessions": 1
+        },
+        "load_lb": 210
+      }
+    },
+    {
+      "name": "Bench after ten weeks off: lighter and wider",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "barbell-bench-press": [
+          {
+            "local_date": "2026-09-18",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 8,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-09-11",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-09-04",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 180,
+                "reps": 7,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 226,
+          "spread": 0.15,
+          "qualifying_sets": 7,
+          "sessions": 3
+        },
+        "load_lb": 155
+      }
+    },
+    {
+      "name": "Sets with no RPE count, read as two in reserve, and noisier",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "back-squat": [
+          {
+            "local_date": "2026-11-29",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": null
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-22",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 215,
+                "reps": 5,
+                "rpe": null
+              }
+            ]
+          }
+        ]
+      },
+      "id": "back-squat",
+      "target": {
+        "reps": 5,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 266,
+          "spread": 0.113,
+          "qualifying_sets": 3,
+          "sessions": 2
+        },
+        "load_lb": 200
+      }
+    },
+    {
+      "name": "Deload sessions, warm-ups and easy sets say nothing",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "back-squat": [
+          {
+            "local_date": "2026-11-29",
+            "deload": true,
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 5,
+                "rpe": 6
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-27",
+            "sets": [
+              {
+                "type": "warmup",
+                "load_lb": 135,
+                "reps": 5,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 185,
+                "reps": 5,
+                "rpe": 5
+              },
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 15,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "back-squat",
+      "target": {
+        "reps": 5,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "bodyweight",
+          "from_exercise_id": null,
+          "e1rm_lb": 231,
+          "spread": 0.3,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 130
+      }
+    },
+    {
+      "name": "Romanian deadlift from a deadlift that came from squat",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "back-squat": [
+          {
+            "local_date": "2026-11-29",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 225,
+                "reps": 5,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-25",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 220,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 220,
+                "reps": 5,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "romanian-deadlift",
+      "target": {
+        "reps": 10,
+        "rpe": 7
+      },
+      "expected": {
+        "calibration": {
+          "state": "finding",
+          "source": "related",
+          "from_exercise_id": "deadlift",
+          "e1rm_lb": 230,
+          "spread": 0.257,
+          "qualifying_sets": 0,
+          "sessions": 0
+        },
+        "load_lb": 115
+      }
+    },
+    {
+      "name": "Leg press with a history: a lower-body machine reads noisy",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "leg-press": [
+          {
+            "local_date": "2026-11-29",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 360,
+                "reps": 10,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 360,
+                "reps": 10,
+                "rpe": 9
+              }
+            ]
+          }
+        ]
+      },
+      "id": "leg-press",
+      "target": {
+        "reps": 10,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 429,
+          "spread": 0.157,
+          "qualifying_sets": 2,
+          "sessions": 1
+        },
+        "load_lb": 280
+      }
+    }
+  ]
+}

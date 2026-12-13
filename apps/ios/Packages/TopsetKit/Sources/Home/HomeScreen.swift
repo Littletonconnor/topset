@@ -120,7 +120,7 @@ public struct HomeScreen: View {
             Button("Add widgets", glyph: "plus") { sheet = .gallery }
             Button("Done") { editing = false }.buttonStyle(.glassProminent)
         } else {
-            Menu("More", glyph: "ellipsis") {
+            MoreMenu {
                 Button("Edit Home", glyph: "square.grid.2x2") { editing = true }
                 Button("Add widgets", glyph: "plus") { sheet = .gallery }
                 Button("Your AI on Home", glyph: "sparkles") { sheet = .aiSettings }

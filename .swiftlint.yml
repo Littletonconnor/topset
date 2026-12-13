@@ -95,6 +95,11 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Motion\\+Access\\.swift"
     message: "Animate with a motion token: .motion(_:value:), Motion.animate or .motionTransition, which follow Reduce Motion."
     severity: error
+  more_menu:
+    name: "More menu outside MoreMenu"
+    regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(glyph|systemName): \"ellipsis(\\.circle)?\""
+    message: "Use MoreMenu for a screen's or row's hidden actions: one ⋯ glyph, never the word More."
+    severity: error
   unchecked_sendable:
     name: "@unchecked Sendable"
     regex: "@unchecked\\s+Sendable"

@@ -121,6 +121,9 @@ public struct NextTargetInput: Hashable, Sendable {
     public var aiQuietDays: Int?
     /// For `.ai`: the connection's name in messages ("Claude").
     public var aiName: String?
+    /// How sure Topset is of this lift's strength; a lift still settling may
+    /// rise 10% a session, not 5%.
+    public var calibrationState: CalibrationState
 
     public init(
         rule: ProgressionRule,
@@ -134,7 +137,8 @@ public struct NextTargetInput: Hashable, Sendable {
         steps: LoadSteps = .standard,
         deloadNext: Deload? = nil,
         aiQuietDays: Int? = nil,
-        aiName: String? = nil
+        aiName: String? = nil,
+        calibrationState: CalibrationState = .calibrated
     ) {
         self.rule = rule
         self.prescription = prescription
@@ -148,6 +152,7 @@ public struct NextTargetInput: Hashable, Sendable {
         self.deloadNext = deloadNext
         self.aiQuietDays = aiQuietDays
         self.aiName = aiName
+        self.calibrationState = calibrationState
     }
 
     var isAssisted: Bool { tracking == .assistedReps }

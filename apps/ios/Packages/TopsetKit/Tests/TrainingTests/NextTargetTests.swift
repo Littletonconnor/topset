@@ -80,6 +80,7 @@ extension NextTargetTests {
         let deloadNext: Deload?
         let aiQuietDays: Int?
         let aiName: String?
+        let calibrationState: CalibrationState?
     }
 
     struct Expected: Decodable, Sendable {
@@ -127,7 +128,8 @@ extension NextTargetTests.Input {
             steps: steps ?? .standard,
             deloadNext: deloadNext,
             aiQuietDays: aiQuietDays,
-            aiName: aiName
+            aiName: aiName,
+            calibrationState: calibrationState ?? .calibrated
         )
     }
 }

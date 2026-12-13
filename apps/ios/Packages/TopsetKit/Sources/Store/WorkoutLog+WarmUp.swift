@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Training
 
 extension WorkoutLog {
@@ -36,10 +37,16 @@ extension WorkoutLog {
         return WarmUpPlan.steps(catalog, before: work, gym: gym)
     }
 
-    /// A lift still finding its weight: no working sets logged in an earlier
-    /// workout. Its last warm-up asks for RPE.
+    /// A lift Topset isn't sure of yet: its last
+    /// warm-up asks for RPE. Worked out once per lift per workout, since it
+    /// reads only sessions from before the workout began, so a tap reads it
+    /// from memory.
     public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {
-        ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)?.lastSets.isEmpty ?? true
+        let key = CalibrationCache.key(exercise)
+        if let state = CalibrationCache.states[key] { return state != .calibrated }
+        let state = calibration(of: exercise)?.state ?? .finding
+        CalibrationCache.states[key] = state
+        return state != .calibrated
     }
 
     /// Inserts the ramp before the working sets, after any warm-ups already

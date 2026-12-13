@@ -54,6 +54,8 @@ export interface NextTargetInput {
   readonly ai_quiet_days?: number | null;
   /** For "ai": the connection's name in messages ("Claude"). */
   readonly ai_name?: string;
+  /** How sure Topset is of this lift's strength; a lift still settling may rise 10% a session, not 5%. Default calibrated. */
+  readonly calibration_state?: "finding" | "settling" | "calibrated";
 }
 
 export type Decision = "add_load" | "add_reps" | "hold" | "drop" | "deload" | "first_time";
