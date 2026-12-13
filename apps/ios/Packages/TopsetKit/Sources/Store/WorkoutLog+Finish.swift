@@ -109,7 +109,8 @@ extension WorkoutLog {
             history: history,
             currentLoadLb: exercise.targetLoadLb,
             gym: loading.gym,
-            steps: loading.steps
+            steps: loading.steps,
+            calibrationState: calibration(of: exercise)?.state ?? .calibrated
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)

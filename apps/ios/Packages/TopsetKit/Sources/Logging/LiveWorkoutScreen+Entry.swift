@@ -28,6 +28,7 @@ extension LiveWorkoutScreen {
         lastSessions = Dictionary(
             stats.map { ($0.exerciseID, (performedAt: $0.lastPerformedAt, sets: $0.lastSets)) },
             uniquingKeysWith: { first, _ in first })
+        calibrating = Set(workout.exercises.filter { log.isCalibrating($0) }.map(\.exerciseID))
     }
 
     /// A weight typed on a set fills the same kind of sets after it that
@@ -54,10 +55,10 @@ extension LiveWorkoutScreen {
         )
     }
 
-    /// A warm-up on a lift still finding its weight: its last warm-up asks for RPE.
+    /// A warm-up on a lift Topset isn't sure of yet, read from memory.
     func calibrating(_ set: WorkoutSet) -> Bool {
         guard set.type == .warmup, let exercise = set.exercise else { return false }
-        return log.isCalibrating(exercise)
+        return calibrating.contains(exercise.exerciseID)
     }
 
     /// The same working set last session, from before this workout began.

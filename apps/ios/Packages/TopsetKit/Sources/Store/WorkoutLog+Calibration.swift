@@ -38,14 +38,3 @@ extension WorkoutLog {
     /// Hard sets read to find them: ten a workout covers the cap.
     static let nearFailureScan = 60
 }
-
-/// Each lift's calibration state for the workout in progress, keyed by
-/// workout and exercise, so logging a warm-up never fetches history.
-@MainActor
-enum CalibrationCache {
-    static var states: [String: CalibrationState] = [:]
-
-    static func key(_ exercise: WorkoutExercise) -> String {
-        "\(exercise.workout?.id ?? "")|\(exercise.exerciseID)"
-    }
-}
