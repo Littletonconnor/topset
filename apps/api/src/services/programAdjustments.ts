@@ -6,7 +6,7 @@ import type { ProgramDay } from "@topset/schema/program.ts";
 import type { z } from "zod";
 import { DAY_NAMES, weekdayOf } from "./adjustmentChecks.ts";
 import type { DayAdjustment } from "./dayAdjustments.ts";
-import { lb, shortDate } from "./display.ts";
+import { loadText, shortDate } from "./display.ts";
 import { opsFor } from "./dayAdjustments.ts";
 import { plannedOn } from "./plan.ts";
 import type { PlanScope } from "./plan.ts";
@@ -35,7 +35,7 @@ function describe(op: AdjustOp, names: ReadonlyMap<string, string>, slots: Reado
       return `${slotName(op.slot_key)}: ${sets(op.delta)}`;
     }
     case "set_load": {
-      return `${slotName(op.slot_key)}: ${lb(op.load_lb)}`;
+      return `${slotName(op.slot_key)}: ${loadText(op.load_lb)}`;
     }
     case "swap_exercise": {
       return `${slotName(op.slot_key)} → ${names.get(op.exercise_id) ?? op.exercise_id}`;

@@ -6,7 +6,7 @@ import { ProposalStatus, Scope } from "../audit.ts";
 import { ExerciseID, ProgramID, ProposalID } from "../ids.ts";
 import { ReadinessBand } from "../log.ts";
 import { MetricType } from "../body.ts";
-import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday } from "../primitives.ts";
+import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
 import { Prescription } from "../program.ts";
 import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
 import { ExerciseRef, readEnvelope } from "./envelope.ts";
@@ -24,6 +24,9 @@ export const GetAthleteOutput = z.object({
     constraints: z.array(Constraint),
     bodyweight_lb: Lb.nullable(),
     bodyweight_display: z.string().nullable(),
+    units: WeightUnit.describe(
+      "The unit the lifter reads loads in. Write loads in your words and reasons in it; every `_lb` field stays pounds.",
+    ),
   }),
   gym: z.object({
     name: z.string(),

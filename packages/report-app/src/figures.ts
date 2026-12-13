@@ -15,7 +15,7 @@ const Count = z.number().check(z.gte(0));
 export const Tile = z.object({
   label: z.string(),
   value: z.string(),
-  /** Smaller text after the value: "of 58", "lb". */
+  /** Smaller text after the value: "of 58", "lb" or "kg". */
   suffix: z.nullable(z.string()),
   /** The line under it: "98%", "+3% vs wk 1". */
   detail: z.nullable(z.string()),
@@ -95,6 +95,8 @@ export const ProposalCard = z.object({
 });
 
 export const ReportFigures = z.object({
+  /** How the lifter reads loads; every `_lb` field stays pounds. Reports saved before units existed have none: pounds. */
+  units: z.optional(z.enum(["lb", "kg"])),
   program: z.string(),
   /** The AI that wrote the words: "Claude". */
   author: z.string(),

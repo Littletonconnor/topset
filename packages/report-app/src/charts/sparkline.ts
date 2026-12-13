@@ -4,7 +4,8 @@
 // draws dots only, because a line through one or two sessions implies a trend
 // that is not there.
 import type { Lift } from "../figures.ts";
-import { shortDay, wholeLb } from "../format.ts";
+import { shortDay, wholeLoad } from "../format.ts";
+import type { WeightUnit } from "../format.ts";
 import { coord, html } from "../html.ts";
 import type { Html } from "../html.ts";
 
@@ -38,13 +39,13 @@ function points(weeks: Lift["e1rm_by_week"]): Point[] {
   });
 }
 
-function label(lift: Lift, locale: string): string {
+function label(lift: Lift, locale: string, unit: WeightUnit): string {
   const values = lift.e1rm_by_week.map((week) =>
-    week.e1rm_lb === null ? "no session" : wholeLb(week.e1rm_lb, locale),
+    week.e1rm_lb === null ? "no session" : wholeLoad(week.e1rm_lb, locale, unit),
   );
   const weeks = lift.e1rm_by_week.length;
   const span = weeks > 1 ? `by week, last ${weeks} weeks` : "this week";
-  return `${lift.exercise.name}, best e1RM ${span}: ${values.join(", ")} lb`;
+  return `${lift.exercise.name}, best e1RM ${span}: ${values.join(", ")} ${unit}`;
 }
 
 export function hasTrend(lift: Lift): boolean {
@@ -69,7 +70,7 @@ function line(all: readonly Point[]): Html {
   return html`<polyline class="spark-line" points="${path}" />${tail}`;
 }
 
-function hits(all: readonly Point[], locale: string): Html[] {
+function hits(all: readonly Point[], locale: string, unit: WeightUnit): Html[] {
   return all.map(
     (point) =>
       html`<circle
@@ -77,12 +78,12 @@ function hits(all: readonly Point[], locale: string): Html[] {
         cx="${coord(point.x)}"
         cy="${coord(point.y)}"
         r="10"
-        data-tip="${`Week of ${shortDay(point.week, locale)}: ${wholeLb(point.lb, locale)} lb`}"
+        data-tip="${`Week of ${shortDay(point.week, locale)}: ${wholeLoad(point.lb, locale, unit)} ${unit}`}"
       />`,
   );
 }
 
-export function sparkline(lift: Lift, locale: string): Html {
+export function sparkline(lift: Lift, locale: string, unit: WeightUnit): Html {
   const all = points(lift.e1rm_by_week);
   const trend = hasTrend(lift);
   const lastIsReported = lift.e1rm_by_week.at(-1)?.e1rm_lb !== null;
@@ -98,7 +99,7 @@ export function sparkline(lift: Lift, locale: string): Html {
       r="${now ? 4 : 3}"
     />`;
   });
-  return html`<svg class="spark" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${label(lift, locale)}">
-    ${trend ? line(all) : null}${dots}${hits(all, locale)}
+  return html`<svg class="spark" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${label(lift, locale, unit)}">
+    ${trend ? line(all) : null}${dots}${hits(all, locale, unit)}
   </svg>`;
 }

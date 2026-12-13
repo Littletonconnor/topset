@@ -436,7 +436,7 @@ const topsetRules = [
   "topset/log-shape",
   "topset/no-ambient-time",
   "topset/no-catch-all-names",
-  "topset/pounds-only",
+  "topset/weight-unit-from-setting",
 ];
 
 const errors = (names: readonly string[]) => Object.fromEntries(names.map((name) => [name, "error" as const]));

@@ -1,5 +1,6 @@
 import { DEFAULT_STEPS } from "./types.ts";
 import type { GymInput, LoadingType, StepsInput } from "./types.ts";
+import { gymQuarterLb } from "./units.ts";
 
 export type SnapMode = "nearest" | "down" | "up";
 
@@ -10,15 +11,15 @@ const barbellCache = new Map<string, readonly number[]>();
  * Every barbell total this gym can load: the bar plus matching plates on each
  * side, any number of each plate size. Built once per plate set, then cached.
  */
-export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">): readonly number[] {
-  const key = `${gym.bar_lb}|${gym.plates_lb.toSorted((a, b) => a - b).join(",")}`;
+export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">, quarter = 0.25): readonly number[] {
+  const key = `${gym.bar_lb}|${quarter}|${gym.plates_lb.toSorted((a, b) => a - b).join(",")}`;
   const hit = barbellCache.get(key);
   if (hit !== undefined) {
     return hit;
   }
-  // Work in quarter pounds per side so 1.25 lb plates stay exact.
-  const plates = gym.plates_lb.map((p) => Math.round(p * 4)).filter((p) => p > 0);
-  const maxSide = Math.floor(((MAX_LB - gym.bar_lb) / 2) * 4);
+  // Work in quarter units per side so 1.25 lb and 1.25 kg plates stay exact.
+  const plates = gym.plates_lb.map((p) => Math.round(p / quarter)).filter((p) => p > 0);
+  const maxSide = Math.floor((MAX_LB - gym.bar_lb) / 2 / quarter);
   const reachable = new Uint8Array(maxSide + 1);
   reachable[0] = 1;
   for (let side = 1; side <= maxSide; side += 1) {
@@ -32,7 +33,7 @@ export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">): reado
   const loads: number[] = [];
   for (const [side, ok] of reachable.entries()) {
     if (ok === 1) {
-      loads.push(gym.bar_lb + (side * 2) / 4);
+      loads.push(gym.bar_lb + side * 2 * quarter);
     }
   }
   barbellCache.set(key, loads);
@@ -111,7 +112,7 @@ export interface SnapTo {
 export function snapLoad(target: number, { loadingType, gym, mode = "nearest" }: SnapTo): number {
   switch (loadingType) {
     case "barbell": {
-      return pick(barbellLoads(gym), Math.max(target, gym.bar_lb), mode);
+      return pick(barbellLoads(gym, gymQuarterLb(gym)), Math.max(target, gym.bar_lb), mode);
     }
     case "dumbbell": {
       const { min_lb, max_lb, step_lb } = gym.dumbbells;

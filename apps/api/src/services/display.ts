@@ -1,7 +1,9 @@
-// House notation for every string an AI or the app shows: pounds only,
-// `load × reps @ RPE`, ranges with an en dash, numbers with thousands commas.
+// House notation for every string an AI or the app shows: loads in the lifter's
+// unit (stored in pounds), `load × reps @ RPE`, ranges with an en dash, numbers
+// with thousands commas.
 import type { Range } from "@topset/schema/primitives.ts";
 import { formatSet } from "@topset/training/display.ts";
+import { displayUnit, fromPounds } from "@topset/training/units.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -10,8 +12,11 @@ export function num(value: number): string {
   return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
-/** "185 lb". */
-export const lb = (value: number): string => `${num(value)} lb`;
+/** "185 lb", or "84 kg" for a lifter in kilograms. Takes pounds. */
+export function loadText(pounds: number): string {
+  const unit = displayUnit();
+  return `${num(fromPounds(pounds, unit))} ${unit}`;
+}
 
 /** "6–8", or "8" when min = max. */
 export function range(value: Range): string {

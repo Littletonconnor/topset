@@ -1,6 +1,7 @@
 // Instant is a core principle (rfc 0008). These budgets hold the math to it on
 // any machine: they are pure-logic medians, far under what a person can notice.
 import { describe, expect, test } from "vitest";
+import { formatSet } from "../src/display.ts";
 import { setE1rm } from "../src/e1rm.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import { readiness } from "../src/readiness.ts";
@@ -9,6 +10,7 @@ import { trainingSummary } from "../src/summary.ts";
 import type { SummaryInput } from "../src/summary.ts";
 import type { ExerciseInput, SessionInput } from "../src/types.ts";
 import { indexCatalog, weeklyVolume } from "../src/volume.ts";
+import { useDisplayUnit } from "../src/units.ts";
 import { addDays } from "../src/weeks.ts";
 import { readFileSync } from "node:fs";
 
@@ -132,5 +134,17 @@ describe("budgets", () => {
   test("readiness from a year of hourly HRV samples ≤ 5 ms", () => {
     const metrics = hourlyHrv("2025-12-02");
     expect(medianMs(() => readiness(metrics, "2026-12-01"), 20)).toBeLessThan(5);
+  });
+});
+
+describe("display budgets", () => {
+  test("10,000 loads into display strings in kilograms ≤ 10 ms", () => {
+    useDisplayUnit(() => "kg");
+    try {
+      const loads = Array.from({ length: 10_000 }, (_, i) => 45 + (i % 400) * 1.25);
+      expect(medianMs(() => loads.map((load) => formatSet({ load_lb: load, reps: 5, rpe: 8 })), 20)).toBeLessThan(10);
+    } finally {
+      useDisplayUnit(() => "lb");
+    }
   });
 });

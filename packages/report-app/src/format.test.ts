@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { dateRange, longDay, sets, signed, weekdayInitial, wholeLb } from "./format.ts";
+import { dateRange, longDay, sets, signed, signedLoad, weekdayInitial, wholeLoad } from "./format.ts";
 
 describe("format", () => {
-  it("writes whole pounds with grouping", () => {
-    expect(wholeLb(1240.4, "en-US")).toBe("1,240");
+  it("writes whole loads in the lifter's unit with grouping", () => {
+    expect(wholeLoad(1240.4, "en-US", "lb")).toBe("1,240");
+    expect(wholeLoad(220.462262, "en-US", "kg")).toBe("100");
+    expect(signedLoad(11.023, "en-US", "kg")).toBe("+5");
+    expect(signedLoad(0.4, "en-US", "kg")).toBe("=");
   });
 
   it("signs changes with a true minus, and = for none", () => {

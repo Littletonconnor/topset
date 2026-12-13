@@ -15,7 +15,8 @@
     },
     "constraints": [],
     "bodyweight_lb": 185,
-    "bodyweight_display": "185 lb (9 Dec)"
+    "bodyweight_display": "185 lb (9 Dec)",
+    "units": "lb"
   },
   "gym": {
     "name": "Commercial gym",

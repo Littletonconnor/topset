@@ -1,21 +1,61 @@
-// House notation for numbers a person reads: whole pounds, "×" and "@", a real
-// minus sign, "=" for no change. Models quote these strings rather than format.
+// House notation for numbers a person reads: loads in the lifter's unit (whole
+// pounds, or kilograms to the plate), "×" and "@", a real minus sign, "=" for no
+// change. Models quote these strings rather than format.
+import { displayUnit, fromPounds } from "./units.ts";
 
 const MINUS = "−";
 
 /** 12400 → "12,400". Grouped by hand so every runtime prints the same. */
-export function formatLb(value: number): string {
-  const sign = value < 0 ? MINUS : "";
-  const digits = String(Math.abs(Math.round(value)));
-  return sign + digits.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ",");
+function grouped(value: number, negative: boolean): string {
+  const sign = negative ? MINUS : "";
+  const text = String(Math.abs(value));
+  if (Math.abs(value) < 1000) {
+    return sign + text;
+  }
+  const dot = text.indexOf(".");
+  const whole = dot === -1 ? text : text.slice(0, dot);
+  const digits = whole.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + digits + (dot === -1 ? "" : text.slice(dot));
 }
 
-/** A change: "+6", "−9", or "=" for none. */
-export function formatDelta(value: number): string {
+/**
+ * A load stored in pounds, in the lifter's unit, without the unit:
+ * 12400 → "12,400" in pounds (whole); 220.462 → "100" and 182.5 → "82.78" in
+ * kilograms (two places, so 1.25 kg plates read exactly). `whole` rounds an
+ * estimate such as e1RM to a whole number in either unit.
+ */
+export function formatLb(pounds: number, whole = false): string {
+  const unit = displayUnit();
+  const value = fromPounds(pounds, unit);
+  const shown = unit === "lb" || whole ? Math.abs(Math.round(value)) : Math.abs(Math.round(value * 100)) / 100;
+  return grouped(shown, pounds < 0);
+}
+
+/** A change in pounds, in the lifter's unit: "+6", "−9", or "=" for none. */
+export function formatDelta(pounds: number, whole = false): string {
+  if (pounds === 0) {
+    return "=";
+  }
+  const shown = formatLb(pounds, whole);
+  return pounds > 0 ? `+${shown}` : shown;
+}
+
+/** A count or a percentage, whole and grouped: 12400 → "12,400". Never converted. */
+export function formatCount(value: number): string {
+  return grouped(Math.abs(Math.round(value)), value < 0);
+}
+
+/** A change in a count or percentage: "+6", "−9", or "=" for none. */
+export function formatCountDelta(value: number): string {
   if (value === 0) {
     return "=";
   }
-  return value > 0 ? `+${formatLb(value)}` : formatLb(value);
+  return value > 0 ? `+${formatCount(value)}` : formatCount(value);
+}
+
+/** "lb" or "kg": the symbol after a load. */
+export function unitSymbol(): string {
+  return displayUnit();
 }
 
 /** "315 × 5 @ 8", "315 × 5" without RPE, "× 12" for a set with no load. */

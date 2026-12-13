@@ -2,7 +2,8 @@
 // shared axis in pounds, so a longer bar is always a bigger change. A lift
 // that lost strength draws left of zero; no change draws a hairline and "=".
 import type { Lift } from "../figures.ts";
-import { signed, wholeLb } from "../format.ts";
+import { signedLoad, wholeLoad } from "../format.ts";
+import type { WeightUnit } from "../format.ts";
 import { html } from "../html.ts";
 import type { Html } from "../html.ts";
 
@@ -30,31 +31,45 @@ function bar(change: number, low: number, high: number): Html {
   return html`<span class="st-bar${change < 0 ? " st-down" : ""}" style="left:${left}%;width:${width}%"></span>`;
 }
 
-function row(lift: BlockLift, axis: { low: number; high: number; lastWeek: number }, locale: string): Html {
+interface Axis {
+  readonly low: number;
+  readonly high: number;
+  readonly lastWeek: number;
+}
+
+function row(lift: BlockLift, axis: Axis, reading: { locale: string; unit: WeightUnit }): Html {
+  const { locale, unit } = reading;
   const { start_lb: start, end_lb: end, change_lb: change } = lift.block;
   const note = span(lift, axis.lastWeek);
-  const range = `${wholeLb(start, locale)} → ${wholeLb(end, locale)}${note === null ? "" : ` · ${note}`}`;
+  const ends = `${wholeLoad(start, locale, unit)} → ${wholeLoad(end, locale, unit)}`;
+  const range = `${ends}${note === null ? "" : ` · ${note}`}`;
   return html`<div
     class="st-row"
-    data-tip="${`${lift.exercise.name}: ${wholeLb(start, locale)} → ${wholeLb(end, locale)} lb (${signed(change, locale)})`}"
+    data-tip="${`${lift.exercise.name}: ${ends} ${unit} (${signedLoad(change, locale, unit)})`}"
   >
     <span class="st-name"
       ><span class="lift-name">${lift.exercise.name}</span><span class="meta num">${range}</span></span
     >
     <span class="st-track">${bar(change, axis.low, axis.high)}</span>
-    <span class="st-change num">${signed(change, locale)}</span>
+    <span class="st-change num">${signedLoad(change, locale, unit)}</span>
   </div>`;
 }
 
-function label(lifts: readonly BlockLift[], locale: string): string {
-  const rows = lifts.map(
-    (lift) =>
-      `${lift.exercise.name} ${wholeLb(lift.block.start_lb, locale)} to ${wholeLb(lift.block.end_lb, locale)} lb, ${signed(lift.block.change_lb, locale)}`,
-  );
+function label(lifts: readonly BlockLift[], locale: string, unit: WeightUnit): string {
+  const rows = lifts.map((lift) => {
+    const { start_lb: start, end_lb: end, change_lb: change } = lift.block;
+    const from = wholeLoad(start, locale, unit);
+    return `${lift.exercise.name} ${from} to ${wholeLoad(end, locale, unit)} ${unit}, ${signedLoad(change, locale, unit)}`;
+  });
   return `e1RM change across the block: ${rows.join("; ")}`;
 }
 
-export function strength(lifts: readonly Lift[], lastWeek: number, locale: string): Html | null {
+export function strength(
+  lifts: readonly Lift[],
+  lastWeek: number,
+  reading: { locale: string; unit: WeightUnit },
+): Html | null {
+  const { locale, unit } = reading;
   const withBlock = lifts.flatMap((lift) => (lift.block === null ? [] : [{ ...lift, block: lift.block }]));
   if (withBlock.length === 0) {
     return null;
@@ -66,9 +81,9 @@ export function strength(lifts: readonly Lift[], lastWeek: number, locale: strin
       <h2 class="sec-title">Strength</h2>
       <span class="sec-meta">e1RM change, week 1 → ${lastWeek}</span>
     </div>
-    <div class="st" role="img" aria-label="${label(withBlock, locale)}">
-      ${withBlock.map((lift) => row(lift, axis, locale))}
+    <div class="st" role="img" aria-label="${label(withBlock, locale, unit)}">
+      ${withBlock.map((lift) => row(lift, axis, reading))}
     </div>
-    <p class="caption">Best e1RM in week 1 against week ${lastWeek}, in pounds, on one scale.</p>
+    <p class="caption">Best e1RM in week 1 against week ${lastWeek}, in ${unit}, on one scale.</p>
   </section>`;
 }

@@ -2,7 +2,7 @@
 // "Bench Press · 3 × 6–8 @ 8 · 185 lb".
 import type { Deload, Prescription, ProgressionRule, Target } from "@topset/schema/program.ts";
 import { exerciseById } from "./catalog.ts";
-import { clock, lb, num, plural, range } from "./display.ts";
+import { clock, loadText, num, plural, range } from "./display.ts";
 
 export function exerciseName(id: string): string {
   return exerciseById(id)?.name ?? id;
@@ -11,7 +11,7 @@ export function exerciseName(id: string): string {
 export function targetLine(target: Target): string {
   switch (target.kind) {
     case "load": {
-      return lb(target.load_lb);
+      return loadText(target.load_lb);
     }
     case "pct_e1rm": {
       return `${num(target.pct)}% of e1RM`;
@@ -20,7 +20,7 @@ export function targetLine(target: Target): string {
       return "load by RPE";
     }
     case "bodyweight": {
-      return target.added_lb === null || target.added_lb === 0 ? "BW" : `BW + ${lb(target.added_lb)}`;
+      return target.added_lb === null || target.added_lb === 0 ? "BW" : `BW + ${loadText(target.added_lb)}`;
     }
     case "time": {
       return clock(target.seconds);

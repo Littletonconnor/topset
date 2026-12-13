@@ -24,16 +24,17 @@ and rounds in it ([RFC 0022](rfc/0022-weight-units.md)). **Done when switching
 to Kilograms shows a 20 kg bar, kilogram plate math and kilogram loads on
 every screen, widget and export, and Claude quotes your loads in kilograms.**
 
-- [ ] 🤖 `units` setting, synced, with the region's unit for a new lifter.
-- [ ] 🤖 Native Units menu; footers under Units and Gyms removed.
-- [ ] 🤖 One load formatter and typed-load reader on the phone; every screen,
+- [x] 🤖 `units` setting, synced, with the region's unit for a new lifter.
+- [x] 🤖 Native Units menu; footers under Units and Gyms removed.
+- [x] 🤖 One load formatter and typed-load reader on the phone; every screen,
       widget, Live Activity and the CSV export use it.
-- [ ] 🤖 Plate math, rounding, milestones and starting weights on the
+- [x] 🤖 Plate math, rounding, milestones and starting weights on the
       lifter's unit's grid; switching moves gyms and steps to that unit.
-- [ ] 🤖 Lint: no hard-coded weight unit outside the formatter, in Swift and
-      TypeScript.
-- [ ] 🤖 Perf test: 10,000 loads format in under 10 ms.
-- [ ] 🤖 Server display strings, report figures and insight checks in the
+- [x] 🤖 Lint: Swift strings name no weight unit outside the formatter.
+- [ ] 🤖 Lint: TypeScript display strings name no weight unit outside the
+      formatter (today the rule only stops metric words).
+- [x] 🤖 Perf test: 10,000 loads format in under 10 ms.
+- [x] 🤖 Server display strings, report figures and insight checks in the
       lifter's unit; `get_athlete` returns `units`; AI-written loads round to
       the lifter's default gym; instructions and glossary updated.
 - [ ] 🙋 Switch to Kilograms on your phone and log a set.

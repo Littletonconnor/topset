@@ -1,11 +1,28 @@
-// House notation for the few figures the app formats itself: whole pounds,
-// signed changes with a true minus sign, and dates in the chat's locale.
+// House notation for the few figures the app formats itself: whole loads in
+// the lifter's unit, signed changes with a true minus sign, and dates in the
+// chat's locale. Loads arrive in pounds (`_lb`) and are converted here.
 
 const MINUS = "−";
 
-/** Whole pounds with grouping: 1,240. Pounds only, never kg. */
-export function wholeLb(value: number, locale: string): string {
+/** How the lifter reads loads. Reports saved before units existed read pounds. */
+export type WeightUnit = "lb" | "kg";
+
+const KG_PER_LB = 0.45359237;
+
+const inUnit = (pounds: number, unit: WeightUnit): number => (unit === "kg" ? pounds * KG_PER_LB : pounds);
+
+function whole(value: number, locale: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(value));
+}
+
+/** A load in pounds, whole and grouped in the lifter's unit: 1,240. */
+export function wholeLoad(pounds: number, locale: string, unit: WeightUnit): string {
+  return whole(inUnit(pounds, unit), locale);
+}
+
+/** A change in pounds, signed in the lifter's unit: "+6", "−9", or "=". */
+export function signedLoad(pounds: number, locale: string, unit: WeightUnit): string {
+  return signed(inUnit(pounds, unit), locale);
 }
 
 /** "+6", "−9", or "=" for no change. */
@@ -14,7 +31,7 @@ export function signed(value: number, locale: string): string {
   if (rounded === 0) {
     return "=";
   }
-  const digits = wholeLb(Math.abs(rounded), locale);
+  const digits = whole(Math.abs(rounded), locale);
   return rounded > 0 ? `+${digits}` : `${MINUS}${digits}`;
 }
 

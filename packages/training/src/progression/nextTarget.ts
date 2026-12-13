@@ -4,7 +4,7 @@ import { DEFAULT_GYM } from "../types.ts";
 import { e1rmLoad, plannedLoad } from "./targetLoad.ts";
 import { AI_FALLBACK_DAYS } from "./types.ts";
 import type { NextTargetInput, NextTargetResult, ProgressionRule } from "./types.ts";
-import { clip, lb } from "./voice.ts";
+import { clip, loadText } from "./voice.ts";
 
 type Applied = NextTargetResult["rule_applied"];
 
@@ -13,7 +13,7 @@ function firstTime(input: NextTargetInput, applied: Applied): NextTargetResult {
   const load = e1rmLoad(input) ?? plannedLoad(input);
   const base = { reps, sets_delta: 0, decision: "first_time" as const, rule_applied: applied };
   if (load !== null) {
-    return { ...base, load_lb: load, because: clip(`First time. Start at ${lb(load)}.`) };
+    return { ...base, load_lb: load, because: clip(`First time. Start at ${loadText(load)}.`) };
   }
   const effort = input.prescription.rpe?.max ?? 8;
   const count = reps?.max ?? 8;
@@ -27,7 +27,7 @@ function fixed(input: NextTargetInput, lifted: number): NextTargetResult {
     reps: input.prescription.reps,
     sets_delta: 0,
     decision: "hold",
-    because: clip(`Fixed weight: ${lb(load)} again.`),
+    because: clip(`Fixed weight: ${loadText(load)} again.`),
     rule_applied: "fixed",
   };
 }
@@ -47,14 +47,14 @@ function autoregulated(input: NextTargetInput, { lifted, load }: Loads, applied:
   }
   const how =
     input.prescription.target.kind === "pct_e1rm"
-      ? `${input.prescription.target.pct}% is ${lb(load)}`
-      : `${lb(load)} should land your RPE`;
+      ? `${input.prescription.target.pct}% is ${loadText(load)}`
+      : `${loadText(load)} should land your RPE`;
   return {
     load_lb: load,
     reps: input.prescription.reps,
     sets_delta: 0,
     decision,
-    because: clip(`e1RM ${lb(input.e1rm_lb ?? 0)}. ${how}.`),
+    because: clip(`e1RM ${loadText(input.e1rm_lb ?? 0)}. ${how}.`),
     rule_applied: applied,
   };
 }
@@ -80,7 +80,7 @@ function byRule(rule: ProgressionRule, input: NextTargetInput, lifted: number): 
         reps: input.prescription.reps,
         sets_delta: 0,
         decision: "hold",
-        because: clip(`${lb(load)} until ${who} sends this week's update.`),
+        because: clip(`${loadText(load)} until ${who} sends this week's update.`),
         rule_applied: "ai",
       };
     }
@@ -101,7 +101,7 @@ function afterDeload(input: NextTargetInput, applied: Applied): NextTargetResult
     reps: input.prescription.reps,
     sets_delta: 0,
     decision: "hold",
-    because: clip(`Deload done. Back to ${lb(load)}.`),
+    because: clip(`Deload done. Back to ${loadText(load)}.`),
     rule_applied: applied,
   };
 }
@@ -161,7 +161,7 @@ export function nextTarget(input: NextTargetInput): NextTargetResult {
         });
   const fewer =
     deload.sets_delta === 0 ? "" : ` and ${-deload.sets_delta} ${deload.sets_delta === -1 ? "set" : "sets"} fewer`;
-  const shown = load === null ? "lighter" : lb(load);
+  const shown = load === null ? "lighter" : loadText(load);
   return {
     ...result,
     load_lb: load,

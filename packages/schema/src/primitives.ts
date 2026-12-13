@@ -1,4 +1,4 @@
-// Value types every entity shares. Pounds only: every load field ends in _lb,
+// Value types every entity shares. Loads are stored in pounds: every load field ends in _lb,
 // and there is no unit field to misread.
 import { z } from "zod";
 

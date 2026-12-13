@@ -4,8 +4,8 @@ import { contractInSchema } from "./contractInSchema.ts";
 import { logShape } from "./logShape.ts";
 import { noAmbientTime } from "./noAmbientTime.ts";
 import { noCatchAllNames } from "./noCatchAllNames.ts";
-import { poundsOnly } from "./poundsOnly.ts";
 import { serviceCaller } from "./serviceCaller.ts";
+import { weightUnitFromSetting } from "./weightUnitFromSetting.ts";
 
 const plugin = {
   meta: { name: "topset" },
@@ -15,8 +15,8 @@ const plugin = {
     "log-shape": logShape,
     "no-ambient-time": noAmbientTime,
     "no-catch-all-names": noCatchAllNames,
-    "pounds-only": poundsOnly,
     "service-caller": serviceCaller,
+    "weight-unit-from-setting": weightUnitFromSetting,
   },
 };
 

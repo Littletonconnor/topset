@@ -16,7 +16,7 @@ import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { hasScope, writer } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
-import { plural } from "./display.ts";
+import { loadText, plural } from "./display.ts";
 import { dueItems, stageOf } from "./homeDue.ts";
 import { cadencesOf, listGoals } from "./homeLayout.ts";
 import { activeSuppressions, liveInsights, toInsight } from "./insightRows.ts";
@@ -105,8 +105,8 @@ function goalLine(goal: LifterGoal): Output["goals"][number] {
   const { target } = goal;
   const display =
     target.kind === "e1rm"
-      ? `${exerciseById(target.exercise_id)?.name ?? target.exercise_id} ${target.load_lb} lb`
-      : `Bodyweight ${target.load_lb} lb`;
+      ? `${exerciseById(target.exercise_id)?.name ?? target.exercise_id} ${loadText(target.load_lb)}`
+      : `Bodyweight ${loadText(target.load_lb)}`;
   return { id: goal.id, target, by: goal.by, status: goal.status, display };
 }
 
