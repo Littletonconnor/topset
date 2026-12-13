@@ -82,8 +82,8 @@ extension HomeLayoutRecord.Cadence {
         switch self {
         case .beforeTraining: String(localized: "On days you train, before you start")
         case .afterTraining: String(localized: "Once a workout is done")
-        case .weekly: String(localized: "Mondays, a look back at last week")
-        case .monthly: String(localized: "On the 1st, a look back at last month")
+        case .weekly: String(localized: "Each week, a look back at last week")
+        case .monthly: String(localized: "Each month, a look back at last month")
         case .endOfBlock: String(localized: "When a block ends, how it went")
         }
     }
