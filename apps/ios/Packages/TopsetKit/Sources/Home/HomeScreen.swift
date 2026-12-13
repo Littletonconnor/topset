@@ -149,7 +149,7 @@ public struct HomeScreen: View {
     /// Changes whenever anything a widget draws does.
     private var rebuildKey: [String] {
         recent.map { "\($0.id):\($0.rev)" } + stats.map { "\($0.exerciseID):\($0.bestAt?.timeIntervalSince1970 ?? 0)" }
-            + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status)" }
+            + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status):\($0.startedOn)" }
             + health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
             + goals.map { "\($0.id):\($0.status.rawValue)" } + ["\(insights.isEmpty)"]
     }

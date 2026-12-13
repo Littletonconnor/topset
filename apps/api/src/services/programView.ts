@@ -2,7 +2,6 @@
 // slot's next target, and the stable keys an AI addresses changes by.
 import type { ProgramID } from "@topset/schema/ids.ts";
 import type { GetProgramInput, GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
-import { addDays } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
@@ -16,7 +15,7 @@ import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
-import { plannedDays, plannedInputs } from "./plan.ts";
+import { nextUndone, plannedDays, plannedInputs } from "./plan.ts";
 import { adjustedDays } from "./programAdjustments.ts";
 import { programHeader } from "./programHeader.ts";
 import type { PlanScope } from "./plan.ts";
@@ -34,11 +33,8 @@ type Output = z.input<typeof GetProgramOutput>;
 
 /** The next planned session not yet done, within two weeks. */
 function nextSession(scope: PlanScope, sessions: readonly LoggedSession[], today: string) {
-  const done = new Set(sessions.map((session) => `${session.local_date}/${session.day_key ?? ""}`));
-  const next = plannedDays(scope, { from: today, to: addDays(today, 13) }).find(
-    (day) => !done.has(`${day.date}/${day.dayKey}`),
-  );
-  return next === undefined ? null : { date: next.date, day_key: next.dayKey, name: next.name, week: next.week };
+  const next = nextUndone(scope, sessions, today);
+  return next === null ? null : { date: next.date, day_key: next.dayKey, name: next.name, week: next.week };
 }
 
 function headlineOf(found: ActiveProgram, week: number | null): string {

@@ -39,7 +39,8 @@ extension ProgramScreen {
 
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
         let deload = PlanWeek.deload(in: plan, week: week)
-        let done = Set(workouts.map { "\($0.localDate) \($0.name)" })
+        let done = calendar.done(
+            week: week, days: plan.days, log: ProgramLog(programID: program.id, workouts: workouts))
         let first = calendar.firstDate(week: week)
         let last = calendar.lastDate(week: week)
         return VStack(alignment: .leading, spacing: Space.s3) {
@@ -56,7 +57,7 @@ extension ProgramScreen {
                     ProgramDayRow(
                         day: day,
                         date: day.weekday.map { calendar.date(week: week, weekday: $0) },
-                        done: isDone(day, calendar: calendar, done: done),
+                        done: done[day.dayKey] != nil,
                         thisWeek: DayWeek(
                             day: day, deload: deload,
                             changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
@@ -65,13 +66,6 @@ extension ProgramScreen {
             }
             .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
         }
-    }
-
-    /// - Parameter done: "2026-12-07 Push A" for each finished workout.
-    private func isDone(_ day: ProgramDay, calendar: ProgramCalendar, done: Set<String>) -> Bool {
-        guard let weekday = day.weekday else { return false }
-        let date = LocalDate.string(for: calendar.date(week: week, weekday: weekday))
-        return done.contains("\(date) \(day.name)")
     }
 
     /// The plan in two lines: goal and days a week, then how weights go up.

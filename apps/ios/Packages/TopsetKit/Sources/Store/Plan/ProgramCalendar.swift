@@ -10,7 +10,7 @@ public struct ProgramCalendar: Sendable {
     /// The day the program starts; the same day as `start`.
     public var firstDay: Date { start }
     public let weeks: Int
-    private let calendar: Calendar
+    let calendar: Calendar
 
     /// - Parameter startedOn: "2026-12-16", the program's first day.
     public init?(startedOn: String, weeks: Int, calendar: Calendar = .current) {
