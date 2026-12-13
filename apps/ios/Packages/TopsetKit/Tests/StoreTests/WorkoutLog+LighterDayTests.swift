@@ -32,14 +32,17 @@ struct WorkoutLogLighterDayTests {
         }
     }
 
-    /// Today's press: 3 working sets at 100 and a last warm-up at 70 × 5, logged.
-    private func today(warmUpRpe: Double) throws -> (WorkoutExercise, WorkoutSet) {
+    /// Today's press: 3 working sets at 100 and a last warm-up, 70 × 5 unless
+    /// given, logged and rated.
+    private func today(warmUpRpe: Double, warmUp set: (loadLb: Double, reps: Int) = (70, 5)) throws -> (
+        WorkoutExercise, WorkoutSet
+    ) {
         let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: log.start(), for: nil)
         while entry.orderedSets.count < 3 { log.addSet(to: entry) }
         for set in entry.orderedSets { log.update(set, loadLb: 100, reps: 8) }
         log.addSet(to: entry, warmup: true)
         let warmUp = try #require(entry.orderedSets.last { $0.type == .warmup })
-        log.update(warmUp, loadLb: 70, reps: 5)
+        log.update(warmUp, loadLb: set.loadLb, reps: set.reps)
         log.log(warmUp, via: .row, restSeconds: 0)
         log.rate(warmUp, rpe: warmUpRpe)
         return (entry, warmUp)
@@ -58,8 +61,16 @@ struct WorkoutLogLighterDayTests {
         #expect(working.allSatisfy { $0.loadLb == 100 })
     }
 
-    @Test("a warm-up that felt as expected offers nothing")
+    @Test("a warm-up that felt as its e1RM predicts offers nothing")
     func asExpected() throws {
+        try history()
+        // e1RM about 133: 120 × 3 should feel near RPE 9.
+        let (_, warmUp) = try today(warmUpRpe: 9, warmUp: (120, 3))
+        #expect(log.lighterDay(after: warmUp) == nil)
+    }
+
+    @Test("4 or more reps left offers nothing, however light the warm-up")
+    func openEnded() throws {
         try history()
         let (_, warmUp) = try today(warmUpRpe: 6)
         #expect(log.lighterDay(after: warmUp) == nil)
