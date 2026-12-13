@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Training
 
 extension WorkoutLog {
