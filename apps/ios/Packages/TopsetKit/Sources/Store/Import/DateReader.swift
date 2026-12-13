@@ -33,9 +33,14 @@ struct DateReader {
         return formatters.lazy.compactMap { $0.date(from: text) }.first
     }
 
-    /// A duration as Strong writes it, "1h 5m" or "45m 10s", or plain seconds.
+    /// A duration as Strong writes it, "1h 5m" or "45m 10s", a clock-style
+    /// "1:05:00" or "45:10", or plain seconds.
     static func seconds(_ text: String) -> TimeInterval? {
         if let plain = Double(text) { return plain }
+        let clock = text.split(separator: ":").map { Double($0) }
+        if clock.count > 1, clock.count <= 3, !clock.contains(nil) {
+            return clock.reduce(0) { $0 * 60 + ($1 ?? 0) }
+        }
         var total = 0.0
         var number = ""
         for character in text {

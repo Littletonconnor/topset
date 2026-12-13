@@ -17,7 +17,8 @@ struct ImportReviewScreen: View {
     @State private var unit: HistoryFile.Unit?
     @State private var needsUnit = false
     @State private var reading: Reading?
-    @State private var unreadable = false
+    /// Why the file brings nothing in, once a read has failed.
+    @State private var problem: HistoryFile.Problem?
     @State private var resolutions: [String: String] = [:]
     @State private var checking = false
     @State private var checked = false
@@ -37,12 +38,10 @@ struct ImportReviewScreen: View {
 
     var body: some View {
         Group {
-            if unreadable {
+            if let problem {
                 ImportProblemView(
-                    title: "Topset can't read this file",
-                    detail:
-                        "“\(choice.fileName)” isn't a workout export Topset knows. Export again as CSV, from MacroFactor, Strong, Hevy or Fitbod.",
-                    systemImage: "exclamationmark.circle", onDone: onDone)
+                    title: Self.title(problem), detail: Self.detail(problem),
+                    systemImage: "doc.badge.ellipsis", onDone: onDone)
             } else if let reading, reading.preview.summary.workouts == 0, reading.preview.duplicates > 0 {
                 ImportProblemView(
                     title: "Already in Topset",
@@ -116,13 +115,13 @@ struct ImportReviewScreen: View {
     /// read also settles the unit: the header's, else the loads', else the
     /// phone's history, else the lifter's answer.
     private func read(_ key: ReadKey) async {
-        guard !unreadable, key != lastRead else { return }
-        let text = choice.text
+        guard problem == nil, key != lastRead else { return }
+        let data = choice.data
         let resolutions = key.resolutions
         if let snapshot, let current = reading?.file {
             let unit = key.unit ?? .pounds
             let (file, preview) = await Task.detached(priority: .userInitiated) {
-                let file = (try? HistoryFile.read(text, unit: unit)) ?? current
+                let file = (try? HistoryFile.read(data, unit: unit)) ?? current
                 return (file, HistoryImporter.preview(file, resolutions: resolutions, snapshot: snapshot))
             }.value
             guard !Task.isCancelled else { return }
@@ -131,18 +130,28 @@ struct ImportReviewScreen: View {
             return
         }
         let taken = HistoryImporter(context: context).snapshot()
-        let first = await Task.detached(priority: .userInitiated) { () -> (HistoryFile, Preview, Unit?)? in
-            guard let file = try? HistoryFile.read(text) else { return nil }
+        let first = await Task.detached(priority: .userInitiated) {
+            () -> Result<(HistoryFile, Preview, Unit?), HistoryFile.Problem> in
+            // A file that is not an export is part of normal use: the screen says so, nothing is reported.
+            let file: HistoryFile
+            switch Result(catching: { () throws(HistoryFile.Problem) in try HistoryFile.read(data) }) {
+            case .success(let read): file = read
+            case .failure(let problem): return .failure(problem)
+            }
             let unit: Unit? =
                 file.needsUnit ? file.unitFromLoads ?? HistoryImporter.unitFromHistory(file, snapshot: taken) : .pounds
-            let settled = unit == .kilograms ? (try? HistoryFile.read(text, unit: .kilograms)) ?? file : file
-            return (settled, HistoryImporter.preview(settled, resolutions: resolutions, snapshot: taken), unit)
+            let settled = unit == .kilograms ? (try? HistoryFile.read(data, unit: .kilograms)) ?? file : file
+            return .success(
+                (settled, HistoryImporter.preview(settled, resolutions: resolutions, snapshot: taken), unit))
         }.value
-        guard let first else {
-            unreadable = true
+        let read: (HistoryFile, Preview, Unit?)
+        switch first {
+        case .success(let value): read = value
+        case .failure(let error):
+            problem = error
             return
         }
-        let (file, preview, unit) = first
+        let (file, preview, unit) = read
         snapshot = taken
         needsUnit = file.needsUnit
         lastRead = ReadKey(unit: unit, resolutions: resolutions)
