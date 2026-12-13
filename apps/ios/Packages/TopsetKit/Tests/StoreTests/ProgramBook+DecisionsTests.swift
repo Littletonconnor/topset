@@ -56,6 +56,18 @@ extension ProgramBookTests {
         #expect(book.activeProgram()?.originText == "Built by Claude")
     }
 
+    @Test("a new program's preview gives every exercise its own key, as the review lists them")
+    func previewNewKeysSlots() throws {
+        let draft = try proposal(.newProgram(Self.plan))
+        let after = try #require(book.preview(draft).after)
+        let slots = after.days.flatMap { $0.prescriptions.map(\.slotKey) }
+        #expect(slots == ["push-a.1", "push-a.2"])
+        #expect(
+            after.days.flatMap { $0.prescriptions.map(\.exerciseID) } == [
+                "barbell-bench-press", "incline-dumbbell-bench-press",
+            ])
+    }
+
     @Test("an accepted new program keeps the id the server gave it")
     func acceptNewKeepsID() throws {
         let id = ProgramID()
