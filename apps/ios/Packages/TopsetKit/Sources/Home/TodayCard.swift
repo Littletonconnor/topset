@@ -177,7 +177,7 @@ extension TodayCard {
                 set.type == .warmup
                 ? String(localized: "warm-up")
                 : String(localized: "set \((working.firstIndex { $0.id == set.id } ?? 0) + 1)")
-            var figure = set.reps.map { reps in set.loadLb.map { "\(poundsText($0)) × \(reps)" } ?? "\(reps) reps" }
+            var figure = set.reps.map { reps in set.loadLb.map { "\(loadText($0)) × \(reps)" } ?? "\(reps) reps" }
             if let rpe = set.rpe, let shown = figure { figure = "\(shown) @ \(decimalText(rpe))" }
             return (["Next: \(lift.name)", label] + [figure].compactMap { $0 }).joined(separator: " · ")
         }
