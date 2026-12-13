@@ -436,8 +436,9 @@ arrives as drawn.**
 
 What Strong, Hevy, MacroFactor Workouts, Fitbod and Apple Fitness ship that
 Topset doesn't yet, checked against each app's App Store page on 13 Dec 2026
-and ranked for Topset (Connor agreed the order, 13 Dec). Every section works
-fully without an AI; where an AI gains something, it's a read in MCP, never
+and ranked for Topset (Connor agreed the order, 13 Dec). Each section's
+screens are drawn on the canvas and picked by Connor before its RFC or
+code (Connor, 13 Dec). Every section works fully without an AI; where an AI gains something, it's a read in MCP, never
 a new screen. Each screen change updates its canvas boards in the same work.
 Left out on purpose: a social feed, licensed exercise videos, a built-in
 program library or templates, nutrition, and any in-app AI coach.
@@ -448,11 +449,15 @@ Strong, Hevy and Apple's own Workout app log on the Watch; MacroFactor is
 building one. **Done when Connor logs a whole workout from his Watch with
 the phone in his bag, and it lands on the phone and in Apple Health.**
 
+- [x] 🤖 Design three options on the canvas Workout page, under "Options to
+      pick: Apple Watch" (13 Dec): A one big next set, B the phone's table
+      on the wrist, C no Watch app, only the Live Activity in the Smart
+      Stack.
+- [ ] 🙋 Pick A, B or C on the canvas. Nothing below starts before it.
 - [ ] 🤖 RFC for the Watch app: its target, what it shares with
       TopsetKit, how it syncs with the phone (Watch Connectivity or the
-      phone's store), and the Watch budgets beside RFC 0008's.
-- [ ] 🤖 Design the Watch screens on the canvas: today's next set, log it
-      in one tap or with the Digital Crown, the rest timer, heart rate.
+      phone's store), and the Watch budgets beside RFC 0008's. With C,
+      there is no new target, so no RFC.
 - [ ] 🤖 Start a workout from the Watch, log sets, run the rest timer and
       finish, with or without the phone nearby.
 - [ ] 🤖 Heart rate and calories from the Watch's workout session, saved
@@ -466,7 +471,10 @@ Programs can store a superset, but the live workout doesn't group them.
 **Done when a superset in a program runs as one round: lift A, lift B, then
 rest.**
 
-- [ ] 🤖 Design the grouped exercises on the canvas Workout page.
+- [x] 🤖 Design three options on the canvas Workout page, under "Options to
+      pick: supersets" (13 Dec): A one card with one table, B two linked
+      cards, C a round at a time, plus how you make one.
+- [ ] 🙋 Pick A, B or C on the canvas. Nothing below starts before it.
 - [ ] 🤖 The workout shows a superset's lifts together and moves to the
       next lift after each set; the rest timer starts after the round.
 - [ ] 🤖 Group or ungroup lifts mid-workout from the ⋯ menu.
