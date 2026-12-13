@@ -65,18 +65,6 @@ extension LiveWorkoutScreen {
         advance(from: set.exercise)
     }
 
-    /// While a lift finds its weight, a rated set moves the sets still to
-    /// come. The toast says why, with Undo.
-    func adjustLoads(after set: WorkoutSet, warmupRpe: Double? = nil) {
-        guard let id = set.exercise?.exerciseID, calibrating.contains(id),
-            let change = log.adjustLoads(after: set, warmupRpe: warmupRpe)
-        else { return }
-        toast = UndoToast.Message(
-            text: change.because,
-            redo: { [context] in WorkoutLog(context: context).undo(change) },
-            actionTitle: String(localized: "Undo"))
-    }
-
     /// The lift's last set, or the superset's, was just logged: fold it and
     /// open the next one with sets left.
     private func advance(from exercise: WorkoutExercise?) {

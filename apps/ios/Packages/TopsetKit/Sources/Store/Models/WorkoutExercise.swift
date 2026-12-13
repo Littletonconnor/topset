@@ -23,6 +23,10 @@ public final class WorkoutExercise {
     /// "185 × 8, 8, 7 @ 9", frozen when the exercise was added.
     public var lastTime: String?
     public var note: String?
+    /// Why the target load is what it is, in the house voice: the progression's
+    /// "Hit 8, 8, 8. Adding 5." or "6 weeks since last time. Starting at 170."
+    /// Nil when nothing set it.
+    public var targetReason: String?
     /// The program slot this exercise fills today; nil when it was added
     /// mid-workout. A swap moves it to the new lift.
     public var slotKey: String?

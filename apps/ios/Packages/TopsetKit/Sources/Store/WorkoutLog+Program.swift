@@ -44,9 +44,21 @@ extension WorkoutLog {
 
     private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int) {
         let prescription = slot.prescription
+        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
         let planned = slot.load(from: stats?.nextLoadLb ?? prescription.target.loadLb)
-        let load = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
+        var load = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
+        var reason = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil ? stats?.because : nil
+        // Weeks away: the first load back is lighter, and says why.
+        if let base = load, let last = stats?.lastPerformedAt {
+            let back = SessionStart.afterLayoff(
+                base, dates: (LocalDate.string(for: last), LocalDate.string(for: workout.startedAt)),
+                kit: (exercise.loadingType, gym))
+            if back.because != nil {
+                load = back.loadLb
+                reason = back.because
+            }
+        }
         let reps = prescription.reps.map { Bounds(min: $0.min, max: $0.max) }
         let plan = PrescriptionInput(
             sets: prescription.sets,
@@ -63,6 +75,7 @@ extension WorkoutLog {
         )
         entry.workout = workout
         entry.note = prescription.note
+        entry.targetReason = reason?.isEmpty == false ? reason : nil
         entry.slotKey = prescription.slotKey
         entry.superset = prescription.superset
         entry.supersetRestSeconds = prescription.superset == nil ? nil : prescription.restSeconds

@@ -10,6 +10,8 @@ import { clip, loadText } from "./voice.ts";
 const LAYOFF_FREE_DAYS = 28;
 const MAX_LAYOFF_DROP = 0.2;
 const OFF_DAY_POINTS = 2;
+/** A rating this low or lower is "4 or more reps left", not an exact count. */
+const OPEN_ENDED_RPE = 6;
 const OFF_DAY_DROP = 0.05;
 
 function snapDown(load: number, kit: Kit): number {
@@ -56,7 +58,8 @@ export function offDayOffer(
   kit: Kit,
 ): InSessionLoad | null {
   const planned = lift.planned_lb;
-  if (warmup.rpe === null || warmup.load_lb <= 0) {
+  // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
+  if (warmup.rpe === null || warmup.rpe <= OPEN_ENDED_RPE || warmup.load_lb <= 0) {
     return null;
   }
   if (warmup.rpe - expectedRpe(lift.e1rm_lb, warmup) < OFF_DAY_POINTS) {

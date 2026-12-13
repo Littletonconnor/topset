@@ -47,9 +47,11 @@ Claude reads the same rules over MCP.**
       the lift's calibration state to `nextTarget`.
 - [x] 🤖 Stalls, layoff discount, off-day offer from a heavy last warm-up
       (`stall.ts`, `sessionStart.ts`).
+- [x] 🤖 The app applies `afterLayoff` when a program day starts (the
+      exercise keeps the reason in `targetReason`) and offers
+      `offDayOffer`'s lighter day after a heavy last warm-up (Go lighter).
 - [ ] 🤖 Early-deload offer when 2 or more lifts stall in the same week
-      (summary + Home), and the app applies `afterLayoff` and
-      `offDayOffer` when a lift starts.
+      (summary + Home); show `targetReason` on the live workout's lift.
 - [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
       a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
       strength), RPE 10 on a barbell compound, no deload past 5 weeks.
