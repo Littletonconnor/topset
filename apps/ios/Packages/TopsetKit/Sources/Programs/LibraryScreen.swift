@@ -52,15 +52,6 @@ struct LibraryScreen: View {
                 if let renaming { ProgramBook(context: context).rename(renaming, to: newName) }
             }
         }
-        .confirmationDialog(
-            Text(verbatim: "Delete \(deleting?.name ?? "")?"), isPresented: deleteShown, titleVisibility: .visible
-        ) {
-            Button("Delete program", role: .destructive) {
-                if let deleting { onDelete(deleting) }
-            }
-        } message: {
-            Text("Its versions go too. Workouts you logged on it stay in History.")
-        }
     }
 
     private func row(_ program: Program) -> some View {
@@ -80,6 +71,14 @@ struct LibraryScreen: View {
             Divider()
             Button("Delete", glyph: "trash", role: .destructive) { deleting = program }
         }
+        // On the row that was pressed, so iOS points the dialog at it.
+        .confirmationDialog(
+            Text(verbatim: "Delete \(program.name)?"), isPresented: deleteShown(program), titleVisibility: .visible
+        ) {
+            Button("Delete program", role: .destructive) { onDelete(program) }
+        } message: {
+            Text("Its versions go too. Workouts you logged on it stay in History.")
+        }
     }
 
     /// One count per program when the list opens, never per render.
@@ -93,7 +92,7 @@ struct LibraryScreen: View {
         Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })
     }
 
-    private var deleteShown: Binding<Bool> {
-        Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+    private func deleteShown(_ program: Program) -> Binding<Bool> {
+        Binding(get: { deleting?.id == program.id }, set: { if !$0 { deleting = nil } })
     }
 }

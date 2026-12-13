@@ -42,13 +42,7 @@ struct AboutScreen: View {
                         "Topset and AI", detail: "What your AI reads, proposes and never does", symbol: "sparkles")
                 }
             }
-            Section {
-                Button("Show the welcome again") { confirmingReplay = true }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.accentText)
-            } footer: {
-                Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
-            }
+            replaySection
             Section {
                 Link(destination: Self.privacyURL) { linkRow("Privacy") }
                 Link(destination: Self.termsURL) { linkRow("Terms") }
@@ -60,11 +54,6 @@ struct AboutScreen: View {
         .background(Palette.bg)
         .navigationTitle("About Topset")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Show the welcome again?", isPresented: $confirmingReplay, titleVisibility: .visible) {
-            Button("Show setup") { Profile(context: context).replaySetup(for: athlete) }
-        } message: {
-            Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
-        }
     }
 
     static let privacyURL = URL(string: "https://gettopset.app/privacy") ?? URL(fileURLWithPath: "/")
@@ -79,20 +68,38 @@ struct AboutScreen: View {
         .contentShape(.rect)
     }
 
+    /// Show the welcome again, asking first on the button itself.
+    private var replaySection: some View {
+        Section {
+            Button("Show the welcome again") { confirmingReplay = true }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
+                .confirmationDialog(
+                    "Show the welcome again?", isPresented: $confirmingReplay, titleVisibility: .visible
+                ) {
+                    Button("Show setup") { Profile(context: context).replaySetup(for: athlete) }
+                } message: {
+                    Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
+                }
+        } footer: {
+            Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
+        }
+    }
+
     /// TestFlight builds only: proves a crash reaches the report, with Topset's file and line.
     @ViewBuilder private var testCrash: some View {
         if Diagnostics.canCrashForTest {
             Section {
                 Button("Send a test crash", role: .destructive) { confirmingCrash = true }
+                    .confirmationDialog(
+                        "Close Topset with a test crash?", isPresented: $confirmingCrash, titleVisibility: .visible
+                    ) {
+                        Button("Crash now", role: .destructive) { Diagnostics.crashForTest() }
+                    } message: {
+                        Text("Nothing is lost. Open Topset again to send the report.")
+                    }
             } footer: {
                 Text("TestFlight builds only. Topset closes at once, and the report is sent when you open it again.")
-            }
-            .confirmationDialog(
-                "Close Topset with a test crash?", isPresented: $confirmingCrash, titleVisibility: .visible
-            ) {
-                Button("Crash now", role: .destructive) { Diagnostics.crashForTest() }
-            } message: {
-                Text("Nothing is lost. Open Topset again to send the report.")
             }
         }
     }

@@ -6,14 +6,18 @@ import SwiftUI
 
 /// The parts of a program's screen before it starts and after it ends.
 extension ProgramScreen {
-    /// "Week 1 starts in 2 days" and the start date in the native date
-    /// picker. Picking a day moves the start at once; picking today starts it.
+    /// "Week 1 starts in 2 days", the weeks to come, and the start date in
+    /// the native date picker. Picking a day moves the start at once; picking
+    /// today starts it.
     var startCard: some View {
         let start = Binding(
             get: { pickedStart ?? program.calendar?.firstDay ?? .now },
             set: { pickedStart = $0 })
         return VStack(alignment: .leading, spacing: Space.s3) {
             Text(verbatim: countdown).font(.topsetTitle3).foregroundStyle(Palette.ink)
+            if let plan = program.current?.plan {
+                WeekSegments(plan: plan, current: nil, selected: $week)
+            }
             StartDateRow(
                 date: start, note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? []))
         }

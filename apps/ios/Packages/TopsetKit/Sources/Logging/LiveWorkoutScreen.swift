@@ -59,7 +59,7 @@ struct LiveWorkoutScreen: View {
 
     var body: some View {
         let progress = WorkoutProgress(workout)
-        lifecycle(dialogs(screen(progress)), progress: progress)
+        lifecycle(haptics(screen(progress)), progress: progress)
     }
 
     /// The list, dock, toast, toolbar and sheets. The body is split in three so
@@ -100,40 +100,10 @@ struct LiveWorkoutScreen: View {
         .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
     }
 
-    /// The discard and remove dialogs, and the haptics.
-    private func dialogs(_ content: some View) -> some View {
+    /// The haptics. Each dialog sits on the control that asks: Finish in the
+    /// toolbar, and each exercise's card for Remove.
+    private func haptics(_ content: some View) -> some View {
         content
-            .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                Button("Discard workout", role: .destructive, action: discard)
-            } message: {
-                Text("No sets are logged yet, so no workout is saved.")
-            }
-            .confirmationDialog(
-                Text(removing.map { "Remove \($0.name)?" } ?? ""),
-                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                titleVisibility: .visible,
-                presenting: removing
-            ) { exercise in
-                Button("Remove from today", role: .destructive) { remove(exercise) }
-                if canRemoveFromProgram(exercise) {
-                    Button("Remove from today and the program", role: .destructive) { removeFromProgram(exercise) }
-                }
-                if exercise.sets.contains(where: \.isLogged) {
-                    Button("Skip, keep the logged sets") { skip(exercise) }
-                }
-            } message: { exercise in
-                Text(removeMessage(exercise))
-            }
-            .confirmationDialog(
-                "Remove the superset's lifts?",
-                isPresented: Binding(get: { removingSuperset != nil }, set: { if !$0 { removingSuperset = nil } }),
-                titleVisibility: .visible,
-                presenting: removingSuperset
-            ) { exercise in
-                Button("Remove from today", role: .destructive) { removeSuperset(exercise) }
-            } message: { _ in
-                Text("Their logged sets go with them. Only today changes. Your program stays the same.")
-            }
             .sensoryFeedback(.success, trigger: logTick)
             .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
             .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)

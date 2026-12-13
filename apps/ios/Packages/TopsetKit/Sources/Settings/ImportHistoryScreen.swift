@@ -37,16 +37,6 @@ struct ImportHistoryScreen: View {
         .background(Palette.bg)
         .navigationTitle("Import history")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(
-            "Undo this import?", isPresented: .init(get: { undoing != nil }, set: { if !$0 { undoing = nil } }),
-            titleVisibility: .visible, presenting: undoing
-        ) { batch in
-            Button("Remove \(batch.workoutCount) workouts", role: .destructive) {
-                HistoryImporter(context: context).undo(batch)
-            }
-        } message: { _ in
-            Text("They leave this phone and your AI's view. Workouts you logged in Topset stay.")
-        }
     }
 
     private func row(_ batch: ImportBatch) -> some View {
@@ -63,6 +53,17 @@ struct ImportHistoryScreen: View {
             Button("Undo") { undoing = batch }
                 .buttonStyle(.pill)
                 .accessibilityLabel(Text("Undo the \(batch.source.title) import"))
+                .confirmationDialog(
+                    "Undo this import?",
+                    isPresented: .init(get: { undoing?.id == batch.id }, set: { if !$0 { undoing = nil } }),
+                    titleVisibility: .visible
+                ) {
+                    Button("Remove \(batch.workoutCount) workouts", role: .destructive) {
+                        HistoryImporter(context: context).undo(batch)
+                    }
+                } message: {
+                    Text("They leave this phone and your AI's view. Workouts you logged in Topset stay.")
+                }
         }
     }
 

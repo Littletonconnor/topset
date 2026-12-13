@@ -57,6 +57,15 @@ extension LiveWorkoutScreen {
             canSuperset: !supersetCandidates(for: [item]).isEmpty,
             actions: menuActions(item)
         )
+        Group {
+            exerciseRow(entry, menu: menu)
+        }
+        .modifier(removeDialog(for: [item]))
+    }
+
+    @ViewBuilder
+    private func exerciseRow(_ entry: WorkoutProgress.Entry, menu: ExerciseMenu) -> some View {
+        let item = entry.exercise
         if item.id == open {
             ExerciseCard(
                 exercise: item,
@@ -86,6 +95,26 @@ extension LiveWorkoutScreen {
             canRemoveRound: WorkoutLog.canRemoveRound(first),
             actions: supersetActions(first)
         )
+        Group {
+            supersetRow(entries, menu: menu)
+        }
+        .modifier(removeDialog(for: lifts))
+        .confirmationDialog(
+            "Remove the superset's lifts?",
+            isPresented: Binding(
+                get: { removingSuperset?.id == first.id }, set: { if !$0 { removingSuperset = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Remove from today", role: .destructive) { removeSuperset(first) }
+        } message: {
+            Text("Their logged sets go with them. Only today changes. Your program stays the same.")
+        }
+    }
+
+    @ViewBuilder
+    private func supersetRow(_ entries: [WorkoutProgress.Entry], menu: SupersetMenu) -> some View {
+        let lifts = entries.map(\.exercise)
+        let first = lifts[0]
         if lifts.contains(where: { $0.id == open }) {
             SupersetCard(
                 lifts: lifts,
@@ -108,6 +137,23 @@ extension LiveWorkoutScreen {
             }
             .transition(.opacity)
         }
+    }
+
+    /// "Remove Bench Press?" on the card whose ⋯ asked, so iOS points the dialog at it.
+    func removeDialog(for lifts: [WorkoutExercise]) -> RemoveExerciseDialog {
+        let ids = Set(lifts.map(\.id))
+        let asked = removing.flatMap { ids.contains($0.id) ? $0 : nil }
+        return RemoveExerciseDialog(
+            exercise: asked,
+            message: asked.map(removeMessage) ?? "",
+            canRemoveFromProgram: asked.map(canRemoveFromProgram) ?? false,
+            actions: .init(
+                cancel: { removing = nil },
+                remove: { remove($0) },
+                removeFromProgram: { removeFromProgram($0) },
+                skip: { skip($0) }
+            )
+        )
     }
 
     /// The open card's set actions; `addSet` adds a set, or a round to a superset.

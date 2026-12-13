@@ -45,16 +45,7 @@ struct ConnectionScreen: View {
                 }
                 .buttonStyle(.plain)
             }
-            Section {
-                Button(role: .destructive) {
-                    confirming = true
-                } label: {
-                    Text(verbatim: String(localized: "Disconnect \(connection.displayName)"))
-                        .font(.topsetHeadline)
-                        .foregroundStyle(Palette.alert)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                }
-            }
+            disconnectSection
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -62,18 +53,32 @@ struct ConnectionScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: connection.autoAcceptSessionTweaks) { Profile(context: context).save() }
         .onChange(of: connection.sharesHealth) { Profile(context: context).save() }
-        .confirmationDialog(
-            "Disconnect \(connection.displayName)?", isPresented: $confirming, titleVisibility: .visible
-        ) {
-            Button("Disconnect", role: .destructive) {
-                Profile(context: context).disconnect(connection)
-                dismiss()
+    }
+
+    /// Disconnect, asking first on the button itself.
+    private var disconnectSection: some View {
+        Section {
+            Button(role: .destructive) {
+                confirming = true
+            } label: {
+                Text(verbatim: String(localized: "Disconnect \(connection.displayName)"))
+                    .font(.topsetHeadline)
+                    .foregroundStyle(Palette.alert)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             }
-        } message: {
-            Text(
-                verbatim:
-                    "\(connection.displayName) stops reading your training. Programs it made stay, and you can connect again any time."
-            )
+            .confirmationDialog(
+                "Disconnect \(connection.displayName)?", isPresented: $confirming, titleVisibility: .visible
+            ) {
+                Button("Disconnect", role: .destructive) {
+                    Profile(context: context).disconnect(connection)
+                    dismiss()
+                }
+            } message: {
+                Text(
+                    verbatim:
+                        "\(connection.displayName) stops reading your training. Programs it made stay, and you can connect again any time."
+                )
+            }
         }
     }
 

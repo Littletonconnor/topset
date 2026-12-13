@@ -49,13 +49,14 @@ struct EditProgramScreen: View {
                         Button("Cancel") {
                             if draft?.changes.isEmpty ?? true { dismiss() } else { confirmingDiscard = true }
                         }
+                        .confirmationDialog(
+                            "Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible
+                        ) {
+                            Button("Discard changes", role: .destructive) { dismiss() }
+                            Button("Keep editing", role: .cancel) {}
+                        }
                     }
                 }
-                .confirmationDialog("Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible)
-            {
-                Button("Discard changes", role: .destructive) { dismiss() }
-                Button("Keep editing", role: .cancel) {}
-            }
                 .navigationDestination(for: Step.self) { destination($0) }
                 .alert("Couldn't save", isPresented: showsFailure) {
                     Button("OK") { failure = nil }
