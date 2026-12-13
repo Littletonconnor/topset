@@ -58,7 +58,7 @@ The Import screen lists the export path for each app in that app's words, so the
 
 `HistoryFile` gains a format registry: each source is a value with a header fingerprint, a column map and its own rules, in its own file. Detection reads the header, normalized, and picks the source whose required columns are all present, most specific first.
 
-- **MacroFactor.** Repair double-encoded text when the byte-order mark appears as `ï»¿`, and only then. A workout is a run of rows sharing date, duration and workout name. The load is `Weight` plus `Exercise Base Weight`. RPE is `10 − RIR`, rounded to a whole number; an RIR of 4 or more maps to RPE 6, Topset's floor, which already means four or more reps left. Loads of exercises done with two dumbbells are halved, because the export records both dumbbells together [[10]](#sources) and Topset logs one dumbbell's weight. The start time is unknown, so the workout is placed at noon local time and marked as having no time. The title is the day name in brackets, `Push/Pull/Legs (Push)` becoming `Push`.
+- **MacroFactor.** Repair double-encoded text when the byte-order mark appears as `ï»¿`, and only then. A workout is a run of rows sharing date, duration and workout name. The load is `Weight` plus `Exercise Base Weight`. RPE is `10 − RIR`, rounded to a whole number; an RIR of 4 or more maps to RPE 6, Topset's floor, which already means four or more reps left. Loads of exercises done with two dumbbells are halved, because the export records both dumbbells together [[10]](#sources) and Topset logs one dumbbell's weight. The start time is unknown, so the workout is placed at noon local time and marked as having no time. The title is the day name in brackets, `Push/Pull/Legs (Push)` becoming `Push`. The export arrives as an Excel workbook (`.xlsx`, a zip of XML files) whose `Workout Log` sheet holds the same columns [[13]](#sources); the reader opens it on the phone without a new dependency, using the zip's directory, a small XML reader and Apple's Compression framework, and turns date-formatted cells back into dates.
 - **Fitbod.** Kilograms always; `isWarmup` marks warm-ups; dates carry their own offset.
 - **Strong, Hevy, Topset.** As today.
 - **Any CSV.** As today, by column synonyms.
@@ -119,8 +119,9 @@ The import is written by a background model actor, a SwiftData context that runs
 10. macro-hevy 2026, MacroFactor-to-Hevy importer, repository notes on the MacroFactor workout log export (github.com/rafaelmmedeiros/macro-hevy). Engineering report: columns, encoding, base weight, set types, no start time.
 11. Fitbod-to-Hevy migration script 2021 (gist.github.com/Mikulas/155b1fa36b3aab10cd0857f281ae85ca). Engineering report: Fitbod CSV column order and formats.
 12. [Apple, HKWorkout](https://developer.apple.com/documentation/healthkit/hkworkout). Official docs, iOS 26: activity type, dates, duration, energy, distance, events; no set data.
+13. MacroFactor workbook readers 2026 (github.com/joshuawyadao/MacroFactor-Workout-Bridge, github.com/steradrian/gains pull 114). Engineering reports: the workout export is `.xlsx` with a `Workout Log` sheet and pound headers `Weight (lb)` or `Weight (lbs)`.
 
-Sources 10 and 11 are read from code and notes, not from the apps' own documentation; neither MacroFactor nor Fitbod publishes its column layout. The MacroFactor claim that two-dumbbell exercises export the total of both dumbbells comes from source 10 alone.
+Sources 10, 11 and 13 are read from code and notes, not from the apps' own documentation; neither MacroFactor nor Fitbod publishes its column layout. The MacroFactor claim that two-dumbbell exercises export the total of both dumbbells comes from source 10 alone.
 
 ### What we learned
 
