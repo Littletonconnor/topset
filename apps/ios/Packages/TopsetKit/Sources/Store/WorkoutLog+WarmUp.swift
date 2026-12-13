@@ -38,10 +38,10 @@ extension WorkoutLog {
     }
 
     /// A lift Topset isn't sure of yet: its last warm-up asks for RPE. Reads
-    /// the lift's history, so screens work it out when the workout opens,
-    /// never on a tap.
+    /// the lift's history, so screens use `calibratingLifts(in:)` when the
+    /// workout opens, never on a tap.
     public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {
-        (calibration(of: exercise)?.state ?? .finding) != .calibrated
+        calibrationState(of: exercise) != .calibrated
     }
 
     /// Inserts the ramp before the working sets, after any warm-ups already

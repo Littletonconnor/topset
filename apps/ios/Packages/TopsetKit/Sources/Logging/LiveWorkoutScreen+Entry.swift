@@ -28,7 +28,7 @@ extension LiveWorkoutScreen {
         lastSessions = Dictionary(
             stats.map { ($0.exerciseID, (performedAt: $0.lastPerformedAt, sets: $0.lastSets)) },
             uniquingKeysWith: { first, _ in first })
-        calibrating = Set(workout.exercises.filter { log.isCalibrating($0) }.map(\.exerciseID))
+        calibrating = log.calibratingLifts(in: workout)
     }
 
     /// A weight typed on a set fills the same kind of sets after it that
