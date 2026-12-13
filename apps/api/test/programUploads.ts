@@ -28,6 +28,7 @@ export function versionUpload(
     number,
     parent_version_id: parent,
     weeks: 8,
+    ramp: false,
     deload: null,
     progression: { kind: "double", miss_limit: 2, miss_action: "hold" },
     effective_from_week: 1,

@@ -17,6 +17,7 @@ export interface PlanState {
   days: ProgramDay[];
   weeks: number;
   deload: Deload | null;
+  ramp: boolean;
   progression: ProgressionRule;
 }
 

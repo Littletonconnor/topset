@@ -13826,6 +13826,10 @@ extension Components {
             package var startOn: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/deload`.
             package var deload: Components.Schemas.Deload?
+            /// Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/ramp`.
+            package var ramp: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/progression`.
             package var progression: Components.Schemas.ProgressionRule
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/days`.
@@ -13838,6 +13842,7 @@ extension Components {
             ///   - weeks:
             ///   - startOn: First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
             ///   - deload:
+            ///   - ramp: Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
             ///   - progression:
             ///   - days:
             package init(
@@ -13846,6 +13851,7 @@ extension Components {
                 weeks: Swift.Int,
                 startOn: Swift.String? = nil,
                 deload: Components.Schemas.Deload? = nil,
+                ramp: Swift.Bool,
                 progression: Components.Schemas.ProgressionRule,
                 days: [Components.Schemas.ProgramDaySpec]
             ) {
@@ -13854,6 +13860,7 @@ extension Components {
                 self.weeks = weeks
                 self.startOn = startOn
                 self.deload = deload
+                self.ramp = ramp
                 self.progression = progression
                 self.days = days
             }
@@ -13863,6 +13870,7 @@ extension Components {
                 case weeks
                 case startOn = "start_on"
                 case deload
+                case ramp
                 case progression
                 case days
             }
@@ -13888,6 +13896,10 @@ extension Components {
                     Components.Schemas.Deload.self,
                     forKey: .deload
                 )
+                self.ramp = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .ramp
+                )
                 self.progression = try container.decode(
                     Components.Schemas.ProgressionRule.self,
                     forKey: .progression
@@ -13902,6 +13914,7 @@ extension Components {
                     "weeks",
                     "start_on",
                     "deload",
+                    "ramp",
                     "progression",
                     "days"
                 ])
@@ -14129,6 +14142,8 @@ extension Components {
             package var weeks: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ProgramVersion/deload`.
             package var deload: Components.Schemas.Deload?
+            /// - Remark: Generated from `#/components/schemas/ProgramVersion/ramp`.
+            package var ramp: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ProgramVersion/progression`.
             package var progression: Components.Schemas.ProgressionRule
             /// - Remark: Generated from `#/components/schemas/ProgramVersion/effective_from_week`.
@@ -14157,6 +14172,7 @@ extension Components {
             ///   - parentVersionId:
             ///   - weeks:
             ///   - deload:
+            ///   - ramp:
             ///   - progression:
             ///   - effectiveFromWeek:
             ///   - reason:
@@ -14177,6 +14193,7 @@ extension Components {
                 parentVersionId: Components.Schemas.VersionID? = nil,
                 weeks: Swift.Int,
                 deload: Components.Schemas.Deload? = nil,
+                ramp: Swift.Bool,
                 progression: Components.Schemas.ProgressionRule,
                 effectiveFromWeek: Swift.Int,
                 reason: Swift.String? = nil,
@@ -14197,6 +14214,7 @@ extension Components {
                 self.parentVersionId = parentVersionId
                 self.weeks = weeks
                 self.deload = deload
+                self.ramp = ramp
                 self.progression = progression
                 self.effectiveFromWeek = effectiveFromWeek
                 self.reason = reason
@@ -14218,6 +14236,7 @@ extension Components {
                 case parentVersionId = "parent_version_id"
                 case weeks
                 case deload
+                case ramp
                 case progression
                 case effectiveFromWeek = "effective_from_week"
                 case reason
@@ -14279,6 +14298,10 @@ extension Components {
                     Components.Schemas.Deload.self,
                     forKey: .deload
                 )
+                self.ramp = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .ramp
+                )
                 self.progression = try container.decode(
                     Components.Schemas.ProgressionRule.self,
                     forKey: .progression
@@ -14317,6 +14340,7 @@ extension Components {
                     "parent_version_id",
                     "weeks",
                     "deload",
+                    "ramp",
                     "progression",
                     "effective_from_week",
                     "reason",
@@ -14780,6 +14804,8 @@ extension Components {
             package var weeks: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/deload`.
             package var deload: Components.Schemas.Deload?
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/ramp`.
+            package var ramp: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/progression`.
             package var progression: Components.Schemas.ProgressionRule
             /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/effective_from_week`.
@@ -14802,6 +14828,7 @@ extension Components {
             ///   - parentVersionId:
             ///   - weeks:
             ///   - deload:
+            ///   - ramp:
             ///   - progression:
             ///   - effectiveFromWeek:
             ///   - reason:
@@ -14815,6 +14842,7 @@ extension Components {
                 parentVersionId: Components.Schemas.VersionID? = nil,
                 weeks: Swift.Int,
                 deload: Components.Schemas.Deload? = nil,
+                ramp: Swift.Bool,
                 progression: Components.Schemas.ProgressionRule,
                 effectiveFromWeek: Swift.Int,
                 reason: Swift.String? = nil,
@@ -14828,6 +14856,7 @@ extension Components {
                 self.parentVersionId = parentVersionId
                 self.weeks = weeks
                 self.deload = deload
+                self.ramp = ramp
                 self.progression = progression
                 self.effectiveFromWeek = effectiveFromWeek
                 self.reason = reason
@@ -14842,6 +14871,7 @@ extension Components {
                 case parentVersionId = "parent_version_id"
                 case weeks
                 case deload
+                case ramp
                 case progression
                 case effectiveFromWeek = "effective_from_week"
                 case reason
@@ -14871,6 +14901,10 @@ extension Components {
                 self.deload = try container.decodeIfPresent(
                     Components.Schemas.Deload.self,
                     forKey: .deload
+                )
+                self.ramp = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .ramp
                 )
                 self.progression = try container.decode(
                     Components.Schemas.ProgressionRule.self,
@@ -14906,6 +14940,7 @@ extension Components {
                     "parent_version_id",
                     "weeks",
                     "deload",
+                    "ramp",
                     "progression",
                     "effective_from_week",
                     "reason",

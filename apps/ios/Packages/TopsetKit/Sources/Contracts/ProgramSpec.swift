@@ -218,6 +218,8 @@ public struct ProgramSpec: Hashable, Sendable {
     /// The first day of week 1, any day, "2026-12-13". nil = next Monday.
     public var startOn: String?
     public var deload: PlanDeload?
+    /// RPE and sets climb through the block (Training's `BlockRamp`).
+    public var ramp: Bool
     public var progression: PlanProgression
     public var days: [ProgramDay]
 
@@ -227,6 +229,7 @@ public struct ProgramSpec: Hashable, Sendable {
         weeks: Int,
         startOn: String? = nil,
         deload: PlanDeload? = nil,
+        ramp: Bool = false,
         progression: PlanProgression = .double(),
         days: [ProgramDay]
     ) {
@@ -235,6 +238,7 @@ public struct ProgramSpec: Hashable, Sendable {
         self.weeks = weeks
         self.startOn = startOn
         self.deload = deload
+        self.ramp = ramp
         self.progression = progression
         self.days = days
     }

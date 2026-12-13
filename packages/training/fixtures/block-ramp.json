@@ -1,5 +1,5 @@
 {
-  "about": "Block ramp. rpe: a slot's RPE range climbs with its run of training weeks between deloads: shift = round(points x index / (length - 1)), points 1 for barbell compounds and isolation, 2 for other compounds; the top is capped at 9 (10 for isolation and machines, or the written top if higher). met: every working set reached the bottom of the reps at or under the top RPE. sets: for each earlier week of the run, every muscle whose slots all met their target gains one set on its slot with the fewest added (program order breaks ties), if no muscle passes the weekly cap (secondary sets count 0.5); a slot holds at most 10.",
+  "about": "Block ramp. rpe: a slot's RPE range climbs with its run of training weeks between deloads: shift = round(points x index / (length - 1)), points 1 for barbell compounds and isolation, 2 for other compounds; the top is capped at 9 (10 for isolation and machines, or the written top if higher). met: every working set reached the bottom of the reps at or under the top RPE. sets: for each earlier week of the run, every muscle whose slots all met their target gains one set on its slot with the fewest added (program order breaks ties), if no muscle passes the weekly cap (secondary sets count 0.5); a slot holds at most 10. plans: a ramping program's week, each slot's sets and RPE, from the slots met in the run's earlier weeks (judged against that week's ramped RPE), with a weekly cap of 20.",
   "rpe": [
     {
       "name": "barbell compound, week 1 of 5: as written",
@@ -649,6 +649,459 @@
       "cap": 20,
       "expected": {
         "push.2": 1
+      }
+    }
+  ],
+  "plans": [
+    {
+      "name": "week 3: chest met in week 1 only, so bench gains a set; RPE climbs",
+      "prescriptions": [
+        {
+          "slot_key": "push.1",
+          "exercise_id": "barbell-bench-press",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        {
+          "slot_key": "push.2",
+          "exercise_id": "cable-fly",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 9
+          }
+        }
+      ],
+      "exercises": {
+        "barbell-bench-press": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "chest"
+          ],
+          "secondary_muscles": [
+            "triceps",
+            "front_delts"
+          ]
+        },
+        "cable-fly": {
+          "mechanic": "isolation",
+          "loading_type": "cable",
+          "primary_muscles": [
+            "chest"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 3,
+        "weeks": 5,
+        "deloads": []
+      },
+      "logged": {
+        "1": {
+          "push.1": [
+            {
+              "type": "warmup",
+              "load_lb": 45,
+              "reps": 10,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            }
+          ],
+          "push.2": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 11,
+              "rpe": 9
+            }
+          ]
+        },
+        "2": {
+          "push.1": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 7,
+              "rpe": 8
+            }
+          ],
+          "push.2": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            }
+          ]
+        }
+      },
+      "expected": {
+        "push.1": {
+          "sets": 4,
+          "rpe": {
+            "min": 8,
+            "max": 9
+          }
+        },
+        "push.2": {
+          "sets": 3,
+          "rpe": {
+            "min": 9,
+            "max": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "week 1: as written",
+      "prescriptions": [
+        {
+          "slot_key": "push.1",
+          "exercise_id": "barbell-bench-press",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        {
+          "slot_key": "push.2",
+          "exercise_id": "cable-fly",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 9
+          }
+        }
+      ],
+      "exercises": {
+        "barbell-bench-press": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "chest"
+          ],
+          "secondary_muscles": [
+            "triceps",
+            "front_delts"
+          ]
+        },
+        "cable-fly": {
+          "mechanic": "isolation",
+          "loading_type": "cable",
+          "primary_muscles": [
+            "chest"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 1,
+        "weeks": 5,
+        "deloads": []
+      },
+      "logged": {},
+      "expected": {
+        "push.1": {
+          "sets": 3,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "push.2": {
+          "sets": 3,
+          "rpe": {
+            "min": 8,
+            "max": 9
+          }
+        }
+      }
+    },
+    {
+      "name": "deload week: as written, whatever was logged",
+      "prescriptions": [
+        {
+          "slot_key": "push.1",
+          "exercise_id": "barbell-bench-press",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        {
+          "slot_key": "push.2",
+          "exercise_id": "cable-fly",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15
+          },
+          "rpe": {
+            "min": 8,
+            "max": 9
+          }
+        }
+      ],
+      "exercises": {
+        "barbell-bench-press": {
+          "mechanic": "compound",
+          "loading_type": "barbell",
+          "primary_muscles": [
+            "chest"
+          ],
+          "secondary_muscles": [
+            "triceps",
+            "front_delts"
+          ]
+        },
+        "cable-fly": {
+          "mechanic": "isolation",
+          "loading_type": "cable",
+          "primary_muscles": [
+            "chest"
+          ],
+          "secondary_muscles": []
+        }
+      },
+      "at": {
+        "week": 6,
+        "weeks": 6,
+        "deloads": [
+          6
+        ]
+      },
+      "logged": {
+        "1": {
+          "push.1": [
+            {
+              "type": "warmup",
+              "load_lb": 45,
+              "reps": 10,
+              "rpe": null
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            }
+          ],
+          "push.2": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 11,
+              "rpe": 9
+            }
+          ]
+        },
+        "2": {
+          "push.1": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 8,
+              "rpe": 8
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 7,
+              "rpe": 8
+            }
+          ],
+          "push.2": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            },
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 9
+            }
+          ]
+        }
+      },
+      "expected": {
+        "push.1": {
+          "sets": 3,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "push.2": {
+          "sets": 3,
+          "rpe": {
+            "min": 8,
+            "max": 9
+          }
+        }
+      }
+    },
+    {
+      "name": "an exercise outside the catalog keeps its sets and RPE",
+      "prescriptions": [
+        {
+          "slot_key": "own.1",
+          "exercise_id": "cus_landmine-press",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        }
+      ],
+      "exercises": {},
+      "at": {
+        "week": 5,
+        "weeks": 5,
+        "deloads": []
+      },
+      "logged": {
+        "1": {
+          "own.1": [
+            {
+              "type": "working",
+              "load_lb": 100,
+              "reps": 12,
+              "rpe": 7
+            }
+          ]
+        }
+      },
+      "expected": {
+        "own.1": {
+          "sets": 3,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        }
       }
     }
   ]

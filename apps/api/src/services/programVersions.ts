@@ -42,6 +42,7 @@ export async function writeVersion({ tx, caller, now }: Write, version: NewVersi
     parentVersionId: version.parent.id,
     weeks: version.plan.weeks,
     deload: version.plan.deload,
+    ramp: version.plan.ramp,
     progression: version.plan.progression,
     effectiveFromWeek: version.effectiveFromWeek,
     reason: version.reason,

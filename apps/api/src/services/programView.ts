@@ -27,6 +27,8 @@ import type { ActiveProgram } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
 import type { ReadContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
+import { rampedSlot, rampedWeek } from "./programRamp.ts";
+import type { RampedSlot } from "@topset/training/rampPlan.ts";
 import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import type { Setup } from "./setup.ts";
 
@@ -48,6 +50,7 @@ function headlineOf(found: ActiveProgram, week: number | null): string {
 
 type DaysContext = SlotContext & {
   detail: "outline" | "full";
+  ramped: ReadonlyMap<string, RampedSlot> | null;
   setup: Setup;
   names: ReadonlyMap<string, string>;
 };
@@ -57,14 +60,15 @@ function daysOf(found: ActiveProgram, slots: DaysContext) {
     day_key: day.day_key,
     name: day.name,
     weekday: day.weekday,
-    slots: day.prescriptions.map((slot) => {
+    slots: day.prescriptions.map((written) => {
+      const slot = rampedSlot(written, slots.ramped);
       const exercise = exerciseById(slot.exercise_id);
       return {
         slot_key: slot.slot_key,
         exercise: { id: slot.exercise_id, name: slots.names.get(slot.exercise_id) ?? slot.exercise_id },
         prescription: prescriptionLine(slot, exercise, slots.setup),
         next: slotNext(slot, slots),
-        ...(slots.detail === "full" ? { full: slot } : {}),
+        ...(slots.detail === "full" ? { full: written } : {}),
       };
     }),
   }));
@@ -156,7 +160,8 @@ export async function programView(
     asOf: context.today,
   });
   const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations };
-  const shown = { ...slots, detail: input.detail, names };
+  const ramped = rampedWeek({ version: found.version, block, sessions, week: nextWeek ?? week });
+  const shown = { ...slots, detail: input.detail, names, ramped };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week), caveats }),

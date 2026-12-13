@@ -57,12 +57,15 @@ extension DayScreen {
     }
 
     /// Works the day out once per change, so `body` only reads: this week's
-    /// exercises (swapped ones start from their own history) and each
+    /// exercises (a ramping program's sets and RPE, swapped ones starting
+    /// from their own history) and each
     /// override's line with its AI's name and reason.
     func resolve() {
         let overrides = overrides
         let stats: (String) -> Double? = { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
-        let week = DayWeek(day: day, deload: deload, changes: overrides.flatMap(\.changes), startingLoad: stats)
+        let thisWeek = ProgramBook(context: context).ramped(day, in: program, week: self.week)
+        let week = DayWeek(
+            day: thisWeek, deload: deload, changes: overrides.flatMap(\.changes), startingLoad: stats)
         let lines = overrides.map { override in
             let proposal = override.proposalID.flatMap(proposal(id:))
             return DayChangesCard.Line(

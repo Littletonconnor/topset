@@ -4133,6 +4133,11 @@
                   }
                 ]
               },
+              "ramp": {
+                "default": false,
+                "description": "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+                "type": "boolean"
+              },
               "progression": {
                 "default": {
                   "kind": "double",
@@ -4893,6 +4898,11 @@
                     "type": "null"
                   }
                 ]
+              },
+              "ramp": {
+                "default": false,
+                "description": "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+                "type": "boolean"
               },
               "progression": {
                 "default": {

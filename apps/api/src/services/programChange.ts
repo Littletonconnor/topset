@@ -44,11 +44,12 @@ export function applySlotOp(op: SlotOp, context: Context): Failure | null {
 const applyOp = (op: ChangeOp, context: Context): Failure | null =>
   isSlotOp(op) ? applySlotOp(op, context) : applyDayOp(op, context);
 
-export function planOf(version: Pick<ProgramVersion, "days" | "weeks" | "deload" | "progression">): PlanState {
+export function planOf(version: Pick<ProgramVersion, "days" | "weeks" | "deload" | "ramp" | "progression">): PlanState {
   return structuredClone({
     days: version.days,
     weeks: version.weeks,
     deload: version.deload,
+    ramp: version.ramp,
     progression: version.progression,
   });
 }
