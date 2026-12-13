@@ -31,5 +31,7 @@ struct RPETests {
         #expect(RPE.warmUpAnswers.map(\.rpe) == [10, 9, 8, 7, 6, 5, 2])
         #expect(RPE.warmUpStored(2) == 6)
         #expect(RPE.warmUpStored(8) == 8)
+        #expect(RPE.warmUpSaid(2) == "8+")
+        #expect(RPE.warmUpSaid(6.5) == nil)
     }
 }
