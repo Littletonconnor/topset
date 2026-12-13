@@ -14,7 +14,7 @@ Unit errors are a known source of expensive failure: a spacecraft was lost becau
 
 ### One unit for every lifter
 
-Weightlifting's international federation specifies bars of 20 kg and 15 kg and discs from 25 kg down to 0.5 kg [[2]](#sources); gyms outside the United States are equipped the same way. A kilogram lifter in a pounds-only app converts each set before logging it, which costs time between sets and invites the exact errors the importer already guards against when it reads kilogram files ([RFC 0017](0017-history-import.md)). Every widely used strength log offers the choice: one converts all weights, history and plates when the unit changes [[3]](#sources), another sets a global unit with a per-exercise override [[4]](#sources). What changes: the lifter picks a unit once, and Topset shows and accepts that unit everywhere.
+Competition rules specify bars of 20 kg and 15 kg and discs from 25 kg down to 0.5 kg [[2]](#sources), and gyms outside the United States are equipped the same way. A kilogram lifter in a pounds-only app converts each set before logging it, which costs time between sets and invites the exact errors the importer already guards against when it reads kilogram files ([RFC 0017](0017-history-import.md)). Every widely used strength log offers the choice: one converts all weights, history and plates when the unit changes [[3]](#sources), another sets a global unit with a per-exercise override [[4]](#sources). What changes: the lifter picks a unit once, and Topset shows and accepts that unit everywhere.
 
 ### Rounding a converted value
 
@@ -31,6 +31,7 @@ A step of 2.5 kg expressed in pounds is 5.51155655 lb. Topset's rounding to the 
 3. **No stray remainders.** Every load Topset suggests for a kilogram lifter is a multiple of that gym's kilogram step. Checked by the training fixtures run in both units.
 4. **History unchanged.** Switching units changes no logged set. Checked by a store test that switches twice and compares every stored load.
 5. **AI speaks the lifter's unit.** Every display string an MCP tool returns uses the lifter's unit, and `get_athlete` names it. Checked by MCP contract tests for a kilogram athlete.
+6. **Still instant.** Formatting a load stays within RFC 0008's budgets (tap to visible change in one frame with at most 8 ms of main-thread work; log a set in at most 50 ms). The formatter is a pure function over a number and the unit, with no formatter object made per call or per view body. Checked by a perf test that formats 10,000 loads in under 10 ms.
 
 ## Proposal
 
@@ -42,7 +43,7 @@ This comes first because every other part relies on it: a value that is lossless
 
 ### 2. One setting, chosen natively
 
-`Settings` gains `units: "lb" | "kg"`, synced like every other setting. A new lifter starts with the unit their phone's region uses for body weight, read from `Locale.measurementSystem` (metric gives kilograms, US gives pounds) [[8]](#sources). You › Units and equipment shows a single row, Units, as a SwiftUI `Picker` (the native equivalent of an HTML `<select>`) in menu style: the current value with an up-down chevron, opening a system menu with Pounds and Kilograms. Apple recommends a pull-down menu over a full picker for a short list of choices, and shown in place rather than on another screen [[9]](#sources)[[10]](#sources). The footer text under the row is removed: the menu is self-explanatory, and the voice rules ([RFC 0020](0020-voice-and-tone.md)) keep supporting text for what the lifter cannot see.
+`Settings` gains `units: "lb" | "kg"`, synced like every other setting. A new lifter starts with the unit their phone's region uses for body weight, read from `Locale.measurementSystem` (metric gives kilograms, US gives pounds) [[8]](#sources). You › Units and equipment shows a single row, Units, as a SwiftUI `Picker` (the native equivalent of an HTML `<select>`) in menu style: the current value with an up-down chevron, opening a system menu with Pounds and Kilograms. A pull-down menu is the recommended control for a short list of choices, shown in place rather than on another screen [[9]](#sources)[[10]](#sources). The footer text under the row is removed: the menu is self-explanatory, and the voice rules ([RFC 0020](0020-voice-and-tone.md)) keep supporting text for what the lifter cannot see.
 
 ### 3. Convert at the edges, compute in the lifter's unit
 
@@ -56,11 +57,15 @@ Switching changes how numbers read, and never a logged set. Equipment follows th
 
 ### 5. AI tools
 
-`get_athlete` returns `units`. Every display string a tool returns (sets, e1RM, changes, report figures, insight figures) uses the lifter's unit, so a model that quotes Topset quotes the lifter's numbers. Numeric fields stay pounds under their `_lb` names, so a tool's schema means the same thing for every lifter. The server instructions tell the model to write to the lifter in their unit and to put loads into `_lb` fields as pounds; for a kilogram lifter the server rounds each AI-written load to the nearest 0.5 kg, the smallest jump common kilogram change plates make [[2]](#sources), so a converted 220 lb lands on 100 kg. The insight check that every number in an AI's text appears in the figures reads `kg` as well as `lb`.
+`get_athlete` returns `units`. Every display string a tool returns (sets, e1RM, changes, report figures, insight figures) uses the lifter's unit, so a model that quotes Topset quotes the lifter's numbers. Numeric fields stay pounds under their `_lb` names, so a tool's schema means the same thing for every lifter. The server instructions tell the model to write to the lifter in their unit and to put loads into `_lb` fields as pounds; the server then rounds each AI-written load to what the lifter's default gym can load, with the same rounding Topset uses for its own suggestions (part 3), so a converted 220 lb lands on 100 kg on a kilogram gym and never on a weight the plates cannot make. The insight check that every number in an AI's text appears in the figures reads `kg` as well as `lb`.
 
 ### 6. Guardrails
 
 The `pounds_only` SwiftLint rule and the `topset/pounds-only` lint rule are replaced by one rule each way: a user-facing string may not spell a weight unit (`lb`, `kg`, pounds, kilograms) outside the load formatter, so a new screen cannot hard-code either unit.
+
+### 7. Decisions this replaces
+
+This RFC supersedes the pounds-only parts of earlier decisions, which otherwise stand: the "Units in the type" rule in [RFC 0003](0003-types.md) (loads stay in a pounds type, and display converts), the pounds-only lint rules in [RFC 0004](0004-lint.md) (replaced by part 6), the "pounds only" voice check in [RFC 0006](0006-runtime-verification.md) and the "Pounds only" voice rule in [RFC 0020](0020-voice-and-tone.md) (both now read "the lifter's unit"). The root `AGENTS.md` rule "Pounds only" is rewritten to match on acceptance.
 
 ## Research
 
@@ -82,8 +87,8 @@ The `pounds_only` SwiftLint rule and the `topset/pounds-only` lint rule are repl
 1. Unit failures come from interfaces where a number travels without its unit, not from offering more than one unit [[1]](#sources)[[6]](#sources). Topset keeps one unit at every machine interface and converts only for people.
 2. Popular logs either convert everything on a switch [[3]](#sources) or let the unit vary per exercise [[4]](#sources). A per-exercise unit makes every comparison across lifts a conversion, so this RFC keeps one unit per lifter.
 3. Rounding in storage loses kilogram values; full precision keeps them [[5]](#sources)[[7]](#sources).
-4. Kilogram gyms load in 0.5 kg to 2.5 kg jumps [[2]](#sources), so suggestions must be computed on that grid, not converted from a pound grid.
-5. Apple's guidance favours an in-place menu for a two-item choice [[9]](#sources)[[10]](#sources).
+4. Kilogram gyms load in jumps set by their smallest plates, 1 kg to 2.5 kg for a pair [[2]](#sources), so suggestions must be computed on the gym's own grid, not converted from a pound grid.
+5. Platform guidance favours an in-place menu for a two-item choice [[9]](#sources)[[10]](#sources).
 
 ## Alternatives considered
 

@@ -32,9 +32,10 @@ every screen, widget and export, and Claude quotes your loads in kilograms.**
       lifter's unit's grid; switching moves gyms and steps to that unit.
 - [ ] 🤖 Lint: no hard-coded weight unit outside the formatter, in Swift and
       TypeScript.
+- [ ] 🤖 Perf test: 10,000 loads format in under 10 ms.
 - [ ] 🤖 Server display strings, report figures and insight checks in the
-      lifter's unit; `get_athlete` returns `units`; AI-written loads for a
-      kilogram lifter round to 0.5 kg; instructions and glossary updated.
+      lifter's unit; `get_athlete` returns `units`; AI-written loads round to
+      the lifter's default gym; instructions and glossary updated.
 - [ ] 🙋 Switch to Kilograms on your phone and log a set.
 
 ## Import from other apps
