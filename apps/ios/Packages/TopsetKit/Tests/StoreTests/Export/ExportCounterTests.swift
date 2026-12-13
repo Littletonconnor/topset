@@ -22,16 +22,16 @@ struct ExportCounterTests {
     }
 
     @Test("A range counts its workouts and logged sets; an empty one names the last workout")
-    func counts() async {
+    func counts() async throws {
         let counter = ExportCounter(modelContainer: container)
         let march = ExportRange.months.interval(from: date(2024, 3), through: date(2024, 3))
-        let inside = await counter.count(march)
+        let inside = try #require(await counter.count(march))
         #expect(inside.range == march)
         #expect(inside.workouts == 1)
         #expect(inside.sets == 2)
         #expect(inside.lastWorkout == nil)
         let april = ExportRange.months.interval(from: date(2024, 4), through: date(2024, 4))
-        let outside = await counter.count(april)
+        let outside = try #require(await counter.count(april))
         #expect(outside.workouts == 0)
         #expect(outside.first == nil)
         #expect(outside.lastWorkout == inside.first)
@@ -53,7 +53,7 @@ struct ExportCounterTests {
         let counter = ExportCounter(modelContainer: container)
         let clock = ContinuousClock()
         let start = clock.now
-        let summary = await counter.count(nil)
+        let summary = try #require(await counter.count(nil))
         let elapsed = clock.now - start
         #expect(summary.workouts == 301)
         // Off the main actor, so no frame waits on it; this keeps the number on screen prompt.

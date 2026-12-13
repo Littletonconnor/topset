@@ -16,6 +16,7 @@ struct ExportScreen: View {
     @State private var through = Date.now
     @State private var wheel: MonthField?
     @State private var counted: ExportCounter.Summary?
+    @State private var countFailed = false
     @State private var export: (document: ExportDocument, name: String)?
     @State private var failed = false
 
@@ -41,6 +42,8 @@ struct ExportScreen: View {
             } footer: {
                 if failed {
                     Text("That export couldn't be made. Try again.")
+                } else if countFailed {
+                    Text("The count couldn't be made. Export still makes the file.")
                 }
             }
         }
@@ -52,7 +55,7 @@ struct ExportScreen: View {
             PrimaryButton(buttonTitle(summary?.workouts ?? 0), systemImage: "square.and.arrow.up") {
                 make()
             }
-            .disabled((summary?.workouts ?? 0) == 0)
+            .disabled(!countFailed && (summary?.workouts ?? 0) == 0)
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s2)
         }
@@ -146,6 +149,7 @@ struct ExportScreen: View {
         let counter = ExportCounter(modelContainer: context.container)
         let summary = await counter.count(interval)
         guard !Task.isCancelled else { return }
+        countFailed = summary == nil
         counted = summary
     }
 

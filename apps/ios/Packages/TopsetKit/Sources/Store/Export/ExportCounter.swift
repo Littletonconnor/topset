@@ -1,10 +1,13 @@
 import Foundation
 import SwiftData
+import os
 
 /// Counts what an export would hold, off the main actor, so the range menu
 /// and the month wheel never wait on a walk through years of sets.
 @ModelActor
 public actor ExportCounter {
+    private static let log = Logger(subsystem: "app.topset.Topset", category: "export")
+
     /// The workouts and logged sets in a range, the dates they span, and,
     /// when the range is empty, when the last workout was.
     public struct Summary: Equatable, Sendable {
@@ -28,15 +31,23 @@ public actor ExportCounter {
         }
     }
 
-    /// Walks the relationships unsorted: order doesn't change a count.
-    public func count(_ range: DateInterval?) -> Summary {
+    /// Walks the relationships unsorted: order doesn't change a count. Nil
+    /// when the store can't be read; the failure is logged and reported.
+    public func count(_ range: DateInterval?) -> Summary? {
         let status = Workout.Status.completed.rawValue
         let start = range?.start ?? .distantPast
         let end = range?.end ?? .distantFuture
         let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.statusRaw == status && $0.startedAt >= start && $0.startedAt < end },
             sortBy: [SortDescriptor(\.startedAt)])
-        let workouts = (try? modelContext.fetch(descriptor)) ?? []
+        let workouts: [Workout]
+        do {
+            workouts = try modelContext.fetch(descriptor)
+        } catch {
+            Self.log.error("Could not count an export: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "settings.export")
+            return nil
+        }
         let sets = workouts.reduce(0) { total, workout in
             total + workout.exercises.reduce(0) { $0 + $1.sets.count(where: \.isLogged) }
         }
@@ -50,6 +61,12 @@ public actor ExportCounter {
         var descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.statusRaw == status }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         descriptor.fetchLimit = 1
-        return (try? modelContext.fetch(descriptor))?.first?.startedAt
+        do {
+            return try modelContext.fetch(descriptor).first?.startedAt
+        } catch {
+            Self.log.error("Could not read the last workout: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "settings.export")
+            return nil
+        }
     }
 }
