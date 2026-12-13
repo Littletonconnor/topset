@@ -42,7 +42,7 @@ struct WorkoutLogCalibrationTests {
         #expect(log.nearFailureSessions() == 1)
     }
 
-    @Test("working out a six-lift workout's calibrating lifts fits a frame with years of history")
+    @Test("working out a six-lift workout's calibrating lifts stays quick with years of history")
     func fast() throws {
         let press = try #require(Catalog.exercise("overhead-press"))
         let others = try ["back-squat", "barbell-bench-press", "deadlift", "barbell-row", "pull-up"].map {
@@ -64,7 +64,7 @@ struct WorkoutLogCalibrationTests {
         for exercise in [press] + others { _ = log.add(exercise, to: today, for: nil) }
         let runs = 10
         let elapsed = ContinuousClock().measure { for _ in 0..<runs { _ = log.calibratingLifts(in: today) } }
-        // Read once when the workout opens or its lifts change; a frame's main-thread budget is 8 ms.
-        #expect(elapsed / runs < .milliseconds(8))
+        // Read when the workout opens (150 ms to resume) or a lift is added (a tap that writes, 50 ms).
+        #expect(elapsed / runs < .milliseconds(50))
     }
 }

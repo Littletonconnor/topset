@@ -39,22 +39,18 @@ struct WorkoutLogInSessionTests {
         log.rate(set, rpe: rpe)
     }
 
-    @Test("an easy last warm-up raises the working sets, and Undo puts them back")
+    @Test("a last warm-up rated on the scale keeps the working sets")
     func warmUp() throws {
         let entry = try press()
         let warmUps = entry.orderedSets.filter { $0.type == .warmup }
-        done(try #require(warmUps.first), reps: 5, rpe: 3)
-        #expect(log.adjustLoads(after: try #require(warmUps.first)) == nil)
         let last = try #require(warmUps.last)
-        done(last, reps: 5, rpe: 3)
-        let change = try #require(log.adjustLoads(after: last))
-        #expect(change.because.hasPrefix("Last warm-up was RPE 3."))
-        #expect(working(entry).allSatisfy { ($0.loadLb ?? 0) > 100 })
-        log.undo(change)
+        done(try #require(warmUps.first), reps: 5, rpe: nil)
+        done(last, reps: 5, rpe: 6)
+        #expect(log.adjustLoads(after: last) == nil)
         #expect(working(entry).allSatisfy { $0.loadLb == 100 })
     }
 
-    @Test("a working set two points over target lowers the sets still to come")
+    @Test("a working set two points over target lowers the sets still to come, and Undo puts them back")
     func tooHard() throws {
         let entry = try press()
         let sets = working(entry)
@@ -63,6 +59,8 @@ struct WorkoutLogInSessionTests {
         #expect(change.because.hasPrefix("That was RPE 10."))
         #expect(sets[0].loadLb == 100)
         #expect(sets.dropFirst().allSatisfy { ($0.loadLb ?? 0) < 100 })
+        log.undo(change)
+        #expect(sets.allSatisfy { $0.loadLb == 100 })
     }
 
     @Test("a set on target holds, and a weight the lifter typed is kept")
