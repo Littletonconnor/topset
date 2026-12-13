@@ -67,6 +67,19 @@ struct RestPolicyTests {
         #expect(!RestPolicy.asksForRPE(after: set, athlete: nil))
     }
 
+    @Test("a lift finding its weight asks for RPE on its last warm-up only")
+    func calibratingWarmUp() throws {
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        for set in entry.orderedSets { log.update(set, loadLb: 135, reps: 10) }
+        log.setWarmUps(entry, on: true)
+        let warmups = entry.orderedSets.filter { $0.type == .warmup }
+        let last = try #require(warmups.last)
+        #expect(warmups.count == 2)
+        #expect(RestPolicy.asksForRPE(after: last, athlete: nil, calibrating: true))
+        #expect(!RestPolicy.asksForRPE(after: last, athlete: nil, calibrating: false))
+        #expect(!RestPolicy.asksForRPE(after: try #require(warmups.first), athlete: nil, calibrating: true))
+    }
+
     @Test("a superset rests only after the round, for the superset's rest")
     func superset() throws {
         let workout = log.start()

@@ -17,6 +17,9 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     public let equipmentBadge: String?
     /// The schema's drawing family: "squat", "horizontal-press".
     public let icon: String?
+    /// The catalog's movement: "hinge", "squat", "horizontal_push". Nil on
+    /// custom exercises saved before it was read.
+    public let movementPattern: String?
 
     public init(
         id: String,
@@ -30,7 +33,8 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         laterality: Laterality,
         tracking: Tracking,
         equipmentBadge: String? = nil,
-        icon: String? = nil
+        icon: String? = nil,
+        movementPattern: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -44,6 +48,7 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         self.tracking = tracking
         self.equipmentBadge = equipmentBadge
         self.icon = icon
+        self.movementPattern = movementPattern
     }
 
     public var traits: ExerciseTraits {

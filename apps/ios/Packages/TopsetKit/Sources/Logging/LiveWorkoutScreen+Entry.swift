@@ -49,9 +49,15 @@ extension LiveWorkoutScreen {
             target: set.exercise.flatMap(SetEntrySheet.target),
             lastTime: showsLastTime ? lastTime(of: set) : nil,
             previous: before.map { (label: label(of: $0), loadLb: $0.loadLb, reps: $0.reps) },
-            asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete),
+            asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: calibrating(set)),
             gym: isBarbell(set) ? athlete?.defaultGym?.input ?? .standard : nil
         )
+    }
+
+    /// A warm-up on a lift still finding its weight: its last warm-up asks for RPE.
+    func calibrating(_ set: WorkoutSet) -> Bool {
+        guard set.type == .warmup, let exercise = set.exercise else { return false }
+        return log.isCalibrating(exercise)
     }
 
     /// The same working set last session, from before this workout began.
