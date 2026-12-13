@@ -96,6 +96,8 @@ Runs when a workout finishes and answers "what do I lift next time?" for each ex
 
 Every result has a `because` line in the house voice, 80 characters max: "Hit 8, 8, 8. Adding 5 lb."
 
+**Within a session** (`src/progression/inSession.ts`), while a lift finds its weight: a last warm-up rated RPE 5 or easier raises the first working load 4% per point below 6 (20% at most). After a working set, two or more points off target (each rep short of the range counts as a point) moves the next set 4% a point, at most 10% up and 15% down; a first set 3 or more reps short, or at RPE 10 short of the range, drops the full 15%. One point off holds, and two changes is the most.
+
 ### Progress reports (trainingSummary)
 
 The server computes every number in a weekly check-in or block review; the AI only writes the words. `trainingSummary` takes the whole history (PRs are judged against all of it), the period, what it's compared with, the plan and the block, and returns adherence, tonnage, lifts, hard sets, PRs, readiness and, with `series`, the weekly data the charts draw.

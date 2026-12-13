@@ -1,0 +1,397 @@
+{
+  "about": "Moves within one session while a lift finds its weight. warmup: the rated last warm-up raises a light first working load (4% a point below RPE 6, at most 20%, rounded down). set_to_set: a working set 2+ points off target (each rep short of the range is a point) moves the next set 4% a point, at most +10% and -15%; a first set 3+ reps short, or at RPE 10 short of the range, drops 15%; two changes at most. Target in set_to_set cases: 6-8 reps @ RPE 7-8.",
+  "warmup": [
+    {
+      "name": "last warm-up at RPE 3: up 12%, 56 rounds down to 55",
+      "planned_lb": 50,
+      "warmup_rpe": 3,
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 55,
+        "because": "Last warm-up was RPE 3. Starting at 55."
+      }
+    },
+    {
+      "name": "last warm-up at RPE 1: the 20% cap",
+      "planned_lb": 50,
+      "warmup_rpe": 1,
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 60,
+        "because": "Last warm-up was RPE 1. Starting at 60."
+      }
+    },
+    {
+      "name": "last warm-up at RPE 6: as planned",
+      "planned_lb": 50,
+      "warmup_rpe": 6,
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 50,
+        "because": null
+      }
+    },
+    {
+      "name": "warm-up not rated: as planned",
+      "planned_lb": 50,
+      "warmup_rpe": null,
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 50,
+        "because": null
+      }
+    },
+    {
+      "name": "dumbbells: 8% of 20 doesn't reach the next pair",
+      "planned_lb": 20,
+      "warmup_rpe": 4,
+      "kit": {
+        "loading_type": "dumbbell"
+      },
+      "expected": {
+        "load_lb": 20,
+        "because": null
+      }
+    }
+  ],
+  "set_to_set": [
+    {
+      "name": "on target holds",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 8
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 135,
+        "because": null
+      }
+    },
+    {
+      "name": "one point over is noise and holds",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 9
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 135,
+        "because": null
+      }
+    },
+    {
+      "name": "two points over: 8% lighter, rounded down",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 120,
+        "because": "That was RPE 10. Next set 120."
+      }
+    },
+    {
+      "name": "first set at RPE 10 short of the range: 15% lighter",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 5,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 110,
+        "because": "5 of 6 at RPE 10. Next set 110."
+      }
+    },
+    {
+      "name": "first set 3 reps short, unrated: 15% lighter",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 3,
+          "rpe": null
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 110,
+        "because": "3 of 6. Next set 110."
+      }
+    },
+    {
+      "name": "two reps short plus a point over: 12% lighter",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 4,
+          "rpe": 9
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 115,
+        "because": "4 of 6 at RPE 9. Next set 115."
+      }
+    },
+    {
+      "name": "two points under: 8% heavier",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 5
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 145,
+        "because": "That was RPE 5. Next set 145."
+      }
+    },
+    {
+      "name": "three points under: capped at 10%",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 4
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 145,
+        "because": "That was RPE 4. Next set 145."
+      }
+    },
+    {
+      "name": "one point under holds",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 6
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 135,
+        "because": null
+      }
+    },
+    {
+      "name": "after two changes the load stays",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 2,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 135,
+        "because": null
+      }
+    },
+    {
+      "name": "once a set landed on target the load stays",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": true
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 135,
+        "because": null
+      }
+    }
+  ]
+}

@@ -33,9 +33,12 @@ Claude reads the same rules over MCP.**
 - [x] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
       chain (own history, related lift ratio, anchor ratio, bodyweight,
       floor), weighted update, related lifts moving with it, three states.
-- [ ] 🤖 First session: light first load, last-warm-up RPE raises the first
-      working set, set-to-set adjustment, optional capped rep-out, novice
-      linear mode on barbell lifts.
+- [x] 🤖 First session math: light first load, last-warm-up RPE raises the
+      first working set, set-to-set adjustment (`inSession.ts`).
+- [ ] 🤖 App uses it: the live workout prefills the first working set from
+      `afterLastWarmup` and the next set from `nextSetLoad`, showing the
+      `because` line.
+- [ ] 🤖 Optional capped rep-out and novice linear mode on barbell lifts.
 - [x] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
       at 2+ points off, reps first when the next step is over 10%, caps,
       rating tolerance until 4 near-failure sessions.
