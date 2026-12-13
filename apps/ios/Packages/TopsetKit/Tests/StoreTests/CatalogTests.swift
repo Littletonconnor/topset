@@ -4,9 +4,9 @@ import Testing
 
 @Suite("Catalog")
 struct CatalogTests {
-    @Test("all 672 exercises load from the bundled catalog")
+    @Test("all 677 exercises load from the bundled catalog")
     func loads() {
-        #expect(Catalog.all.count == 672)
+        #expect(Catalog.all.count == 677)
         #expect(Catalog.exercise("barbell-bench-press")?.name == "Barbell Bench Press")
     }
 

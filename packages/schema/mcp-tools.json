@@ -3128,7 +3128,7 @@
         "type": "object",
         "properties": {
           "query": {
-            "description": "A name or alias, such as \"incline press\", \"ohp\" or \"rdl\".",
+            "description": "A name or alias, such as \"incline press\", \"ohp\" or \"rdl\", or another app's name, such as \"Skullcrusher (EZ Bar)\".",
             "type": "string",
             "minLength": 1,
             "maxLength": 80

@@ -27,7 +27,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 672-exercise catalog",
+      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 677-exercise catalog",
       "reason": "Each keystroke is a tap: it must fit the tap budget so the list updates on the next frame.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/CatalogTests.swift"
     },

@@ -1,4 +1,5 @@
 import Foundation
+import Training
 
 /// How sure an imported exercise name is of its catalog match. Record linkage
 /// sorts pairs into three bands so a person reviews only the middle one: a
@@ -28,27 +29,14 @@ struct NameScore: Sendable {
     private let weights: [String: Double]
     private let fallbackWeight: Double
 
-    /// The equipment words in a catalog exercise's equipment list:
-    /// "smith_machine" → ["smith", "machine"], "plate_loaded_machine" → ["plate", "machine"].
+    /// The equipment words in a catalog exercise's equipment list, each once:
+    /// "smith_machine" → ["smith"], "plate_loaded_machine" → ["plate", "machine"].
     static func gear(_ equipment: [String]) -> [String] {
-        equipment.flatMap(words).filter { Self.equipment.contains($0) || $0 == "plate" }
+        ExerciseNames.equipmentGear(equipment)
     }
 
-    /// Words that name equipment, after abbreviations are expanded.
-    static let equipment: Set<String> = [
-        "barbell", "dumbbell", "cable", "machine", "kettlebell", "smith", "band", "bodyweight", "trap", "ez",
-    ]
-
-    private static let abbreviations: [String: [String]] = [
-        "db": ["dumbbell"], "dbs": ["dumbbell"], "bb": ["barbell"], "kb": ["kettlebell"], "bw": ["bodyweight"],
-        "ohp": ["overhead", "press"], "rdl": ["romanian", "deadlift"], "sldl": ["stiff", "leg", "deadlift"],
-        "dl": ["deadlift"], "bp": ["bench", "press"], "ext": ["extension"], "dumbbells": ["dumbbell"],
-        "cables": ["cable"], "machines": ["machine"], "situp": ["sit", "up"], "pullup": ["pull", "up"],
-        "pushup": ["push", "up"], "chinup": ["chin", "up"],
-    ]
-
-    /// Words that carry no meaning for matching.
-    private static let filler: Set<String> = ["the", "a", "with", "on", "of", "and", "to", "x"]
+    /// Words that name equipment or an attachment.
+    static let equipment = ExerciseNames.gear
 
     init(names: [String]) {
         var counts: [String: Int] = [:]
@@ -60,16 +48,10 @@ struct NameScore: Sendable {
         fallbackWeight = log(1 + total)
     }
 
-    /// Lowercase words with abbreviations expanded and plurals trimmed:
+    /// Canonical words, shared with the server's search (`ExerciseNames`):
     /// "DB Incline Press (Dumbbells)" → ["dumbbell", "incline", "press", "dumbbell"].
     static func words(_ name: String) -> [String] {
-        ExerciseMatch.normalized(name).split(separator: " ").flatMap { part -> [String] in
-            let word = String(part)
-            if let expanded = abbreviations[word] { return expanded }
-            if filler.contains(word) { return [] }
-            if word.count > 4, word.hasSuffix("s"), !word.hasSuffix("ss") { return [String(word.dropLast())] }
-            return [word]
-        }
+        ExerciseNames.words(name)
     }
 
     /// 0 to 1: how alike the two names are.
