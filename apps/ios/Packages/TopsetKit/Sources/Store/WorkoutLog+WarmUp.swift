@@ -37,10 +37,16 @@ extension WorkoutLog {
         return WarmUpPlan.steps(catalog, before: work, gym: gym)
     }
 
-    /// A lift Topset isn't sure of yet (RFC 0023 calibration): its last
-    /// warm-up asks for RPE.
+    /// A lift Topset isn't sure of yet: its last
+    /// warm-up asks for RPE. Worked out once per lift per workout, since it
+    /// reads only sessions from before the workout began, so a tap reads it
+    /// from memory.
     public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {
-        (calibration(of: exercise)?.state ?? .finding) != .calibrated
+        let key = CalibrationCache.key(exercise)
+        if let state = CalibrationCache.states[key] { return state != .calibrated }
+        let state = calibration(of: exercise)?.state ?? .finding
+        CalibrationCache.states[key] = state
+        return state != .calibrated
     }
 
     /// Inserts the ramp before the working sets, after any warm-ups already

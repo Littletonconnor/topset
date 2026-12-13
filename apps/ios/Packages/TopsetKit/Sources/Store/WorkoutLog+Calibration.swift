@@ -21,12 +21,31 @@ extension WorkoutLog {
         return Calibrate.calibrate(input, history: history, context: CalibrationContext(lifter: lifter, asOf: asOf))
     }
 
-    /// Workouts with a set logged at RPE 9 or harder: how well the lifter
-    /// knows what near failure feels like.
+    /// Recent workouts with a set logged at RPE 9 or harder: how well the
+    /// lifter knows what near failure feels like. Calibration stops counting
+    /// at `nearFailureCap`, so only the latest sets are read.
     public func nearFailureSessions() -> Int {
-        let descriptor = FetchDescriptor<WorkoutSet>(
-            predicate: #Predicate { $0.completedAt != nil && ($0.rpe ?? 0) >= 9 })
+        var descriptor = FetchDescriptor<WorkoutSet>(
+            predicate: #Predicate { $0.completedAt != nil && ($0.rpe ?? 0) >= 9 },
+            sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
+        descriptor.fetchLimit = Self.nearFailureScan
         let sets = (try? context.fetch(descriptor)) ?? []
-        return Set(sets.compactMap { $0.exercise?.workout?.id }).count
+        return min(Set(sets.compactMap { $0.exercise?.workout?.id }).count, Self.nearFailureCap)
+    }
+
+    /// Calibration's rir bias stops changing after this many sessions.
+    static let nearFailureCap = 6
+    /// Hard sets read to find them: ten a workout covers the cap.
+    static let nearFailureScan = 60
+}
+
+/// Each lift's calibration state for the workout in progress, keyed by
+/// workout and exercise, so logging a warm-up never fetches history.
+@MainActor
+enum CalibrationCache {
+    static var states: [String: CalibrationState] = [:]
+
+    static func key(_ exercise: WorkoutExercise) -> String {
+        "\(exercise.workout?.id ?? "")|\(exercise.exerciseID)"
     }
 }
