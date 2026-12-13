@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
-import { plannedDays, plannedOn } from "./plan.ts";
+import { nextUndone, plannedDays, plannedOn } from "./plan.ts";
 import { programErrors } from "./programChecks.ts";
 
 const squat = { slot_key: "s.1", exercise_id: "back-squat", sets: 3, reps: null, target: { kind: "rpe" } };
@@ -50,5 +50,23 @@ describe("a program that starts on a Sunday", () => {
     expect(programErrors(spec("2026-12-13"), [], context)).toEqual([]);
     expect(programErrors(spec("2026-12-16"), [], context)).toEqual([]);
     expect(programErrors(spec("2026-12-12"), [], context).map((f) => f.code)).toEqual(["start_in_past"]);
+  });
+});
+
+describe("the next session", () => {
+  test("a day done early in its week is not asked for again", () => {
+    // Day 2 (Tuesday) was logged on Monday, so on Tuesday the next is day 3.
+    const sessions = [{ local_date: "2026-12-14", day_key: "day-2" }];
+    expect(nextUndone(sundayStart, sessions, "2026-12-15")).toMatchObject({ date: "2026-12-17", dayKey: "day-3" });
+  });
+
+  test("a day done late still counts in its week, and next week's comes up again", () => {
+    // Day 1 (Sunday) was logged on Wednesday; the next week's day 1 is still planned.
+    const sessions = [{ local_date: "2026-12-16", day_key: "day-1" }];
+    expect(nextUndone(sundayStart, sessions, "2026-12-18")).toMatchObject({ date: "2026-12-20", dayKey: "day-1" });
+  });
+
+  test("with nothing logged, today's day is next", () => {
+    expect(nextUndone(sundayStart, [], "2026-12-13")).toMatchObject({ date: "2026-12-13", dayKey: "day-1" });
   });
 });

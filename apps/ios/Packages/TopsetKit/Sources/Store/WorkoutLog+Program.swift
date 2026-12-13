@@ -15,6 +15,11 @@ extension WorkoutLog {
         context.insert(workout)
         let book = ProgramBook(context: context)
         let program = book.activeProgram()
+        // A planned day done before the program's first day starts the program
+        // that day, so it counts as week 1 everywhere: Home, Programs and the server.
+        if let program, program.calendar?.hasStarted(now: date) == false {
+            book.start(program, on: date, at: date)
+        }
         workout.programID = program?.id
         workout.dayKey = program == nil ? nil : day.dayKey
         let plan = program.map { book.thisWeek(day, in: $0, at: date) } ?? SessionPlan(day: day, changes: [])

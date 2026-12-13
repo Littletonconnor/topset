@@ -28,6 +28,18 @@ struct WorkoutLogProgramTests {
         #expect(bench.orderedSets.first?.loadLb == 185)
     }
 
+    @Test("starting a day before the program's first day starts the program today")
+    func startsEarly() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let book = ProgramBook(context: container.mainContext)
+        let later = ProgramCalendar.nextMonday(after: .now.addingTimeInterval(86_400))
+        let program = book.start(ProgramBookTests.plan, startOn: later)
+        let day = try #require(program.current?.plan.days.first)
+        let workout = WorkoutLog(context: container.mainContext).start(day, for: nil)
+        #expect(program.startedOn == LocalDate.string(for: .now))
+        #expect(book.plan(of: workout)?.week == 1)
+    }
+
     @Test("this week's changes to the day apply when it starts")
     func appliesThisWeek() throws {
         let container = try TopsetStore.makeContainer(inMemory: true)

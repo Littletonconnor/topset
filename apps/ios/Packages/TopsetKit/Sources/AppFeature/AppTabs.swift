@@ -84,6 +84,7 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                ProgramBook(context: context).catchUpEarlyStart()
                 Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:

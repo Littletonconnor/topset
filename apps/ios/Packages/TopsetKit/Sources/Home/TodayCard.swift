@@ -74,7 +74,9 @@ struct TodayCard: View {
         case .ended: return String(localized: "Block done")
         case .startsLater(_, let date): return "Program starts \(date.formatted(.dateTime.weekday(.wide)))"
         case .today: return "Today\(ofWeeks)"
-        case .done: return "Done today\(ofWeeks)"
+        case .done(_, let on, _):
+            let when = Calendar.current.isDateInToday(on) ? "today" : on.formatted(.dateTime.weekday(.wide))
+            return "Done \(when)\(ofWeeks)"
         case .rest: return "Rest day\(ofWeeks)"
         }
     }
@@ -84,7 +86,7 @@ struct TodayCard: View {
         case .noProgram: return String(localized: "What will you train?")
         case .ended(let name): return "\(name) is done"
         case .startsLater(let day, _), .today(let day, _): return day.name
-        case .done(let name, _): return name
+        case .done(let name, _, _): return name
         case .rest(let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" } ?? "Rest"
         }
@@ -100,7 +102,7 @@ struct TodayCard: View {
             return String(
                 localized: "Run it again from Monday: same days, and the weights pick up from what you logged.")
         case .startsLater(let day, _), .today(let day, _): return PlanText.summary(day)
-        case .done(_, let next):
+        case .done(_, _, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
         case .rest(let next): return next.map { PlanText.summary($0.day) }
         }

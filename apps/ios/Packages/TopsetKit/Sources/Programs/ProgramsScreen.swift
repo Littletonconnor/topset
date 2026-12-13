@@ -14,7 +14,8 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
-    @Query private var today: [Workout]
+    /// The last two weeks' workouts: enough to tell which days of this program week are done.
+    @Query private var recent: [Workout]
     @Binding var newProgram: ProgramStart?
     @State private var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
@@ -31,7 +32,9 @@ public struct ProgramsScreen: View {
     public init(newProgram: Binding<ProgramStart?>, onRoute: @escaping (ProgramsRoute) -> Void) {
         _newProgram = newProgram
         self.onRoute = onRoute
-        _today = Query(WorkoutQuery.completed(onDay: LocalDate.string(for: .now)))
+        let now = Date.now
+        _recent = Query(
+            WorkoutQuery.completed(in: DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: .distantFuture)))
     }
 
     public var body: some View {
@@ -119,8 +122,10 @@ public struct ProgramsScreen: View {
         List {
             if let current {
                 Section {
-                    NavigationLink(value: current) { ProgramCard(program: current, doneToday: today.map(\.name)) }
-                        .listRowBackground(Palette.surface1)
+                    NavigationLink(value: current) {
+                        ProgramCard(program: current, logged: recent.map { LoggedDay($0) })
+                    }
+                    .listRowBackground(Palette.surface1)
                 }
             } else {
                 Section { EmptyProgramCard(askDetail: askChoice.buildsDetail) { newProgram = $0 } }

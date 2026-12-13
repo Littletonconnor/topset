@@ -46,7 +46,10 @@ extension HomeScreen {
         data = await HomeData.load(from: context.container, now: now)
         let week = WeekDays(containing: now).interval
         today =
-            HomeSnapshot(program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, now: now)
+            HomeSnapshot(
+                program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, recent: recent,
+                now: now
+            )
             .today
         built = true
         grow()

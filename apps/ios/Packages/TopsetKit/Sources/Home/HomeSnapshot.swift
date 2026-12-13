@@ -22,12 +22,15 @@ struct HomeSnapshot {
 
     init() {}
 
-    init(program: Program?, thisWeek: [Workout], now: Date) {
+    /// - Parameter recent: finished workouts reaching back at least a week, so
+    ///   a program day done early or late in its week still counts.
+    init(program: Program?, thisWeek: [Workout], recent: [Workout], now: Date) {
         let plan = program?.current?.plan
         let date = LocalDate.string(for: now)
         let done = thisWeek.filter { $0.localDate == date }.reversed()
         hasPlan = plan != nil
-        today = HomeToday.resolve(program: plan, calendar: program?.calendar, doneToday: done.map(\.name), now: now)
+        let log = ProgramLog(programID: program?.id ?? "", workouts: recent)
+        today = HomeToday.resolve(program: plan, calendar: program?.calendar, log: log, now: now)
         tally = plan != nil || !thisWeek.isEmpty ? WeekTally(thisWeek, program: plan) : nil
         trainedOn = Set(thisWeek.map(\.localDate))
         planned = plan.map { Set($0.days.compactMap { $0.weekday?.number }) }
@@ -43,6 +46,6 @@ struct HomeSnapshot {
     /// Changes whenever a workout this week or the active program does.
     static func key(programs: [Program], thisWeek: [Workout]) -> [String] {
         thisWeek.map { "\($0.id):\($0.rev)" }
-            + programs.filter { $0.status == .active }.map { "\($0.id):\($0.current?.number ?? 0)" }
+            + programs.filter { $0.status == .active }.map { "\($0.id):\($0.current?.number ?? 0):\($0.startedOn)" }
     }
 }
