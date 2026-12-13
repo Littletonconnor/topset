@@ -2,7 +2,10 @@
 // any machine: they are pure-logic medians, far under what a person can notice.
 import { describe, expect, test } from "vitest";
 import { formatSet } from "../src/display.ts";
+import { calibrateMany } from "../src/calibration/firstLoad.ts";
+import type { CalibrationExercise } from "../src/calibration/types.ts";
 import { setE1rm } from "../src/e1rm.ts";
+import type { Exposure } from "../src/progression/types.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import { readiness } from "../src/readiness.ts";
 import type { MetricInput } from "../src/readiness.ts";
@@ -157,5 +160,24 @@ describe("exercise names", () => {
     };
     const index = new NameIndex(named.exercises);
     expect(medianMs(() => index.rank("Overhead Triceps Extension (Rope)"), 50)).toBeLessThan(2);
+  });
+});
+
+describe("calibration budgets", () => {
+  test("calibration for 40 lifts over a year of history (208 sessions) ≤ 5 ms", () => {
+    const histories: Record<string, Exposure[]> = {};
+    for (const session of yearOfSessions().toReversed()) {
+      for (const done of session.exercises) {
+        (histories[done.exercise_id] ??= []).push({ local_date: session.local_date, sets: done.sets });
+      }
+    }
+    const byId = new Map(exercises.map((e) => [e.id, e]));
+    const exercise = (id: string): CalibrationExercise | undefined => {
+      const found = byId.get(id);
+      return found === undefined ? undefined : { ...found, mechanic: "compound", movement_pattern: "push_horizontal" };
+    };
+    const lifter = { experience: "intermediate", sex: "male", bodyweight_lb: 185, near_failure_sessions: 6 } as const;
+    const run = () => calibrateMany(Object.keys(histories), { lifter, as_of: "2026-12-31", histories, exercise });
+    expect(medianMs(run, 20)).toBeLessThan(5);
   });
 });
