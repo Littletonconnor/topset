@@ -17,7 +17,7 @@ struct CurrentProgramRow: View {
             }
             Text(verbatim: program.name).font(.topsetTitle2).foregroundStyle(Palette.ink)
             if let plan {
-                Text(verbatim: nextText(plan, calendar: calendar))
+                Text(verbatim: Self.nextText(plan, calendar: calendar))
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Text(verbatim: originLine).font(.topsetFootnote).foregroundStyle(Palette.ink3)
@@ -34,13 +34,19 @@ struct CurrentProgramRow: View {
         program.current.map { "\(program.originText) · version \($0.number)" } ?? program.originText
     }
 
-    /// "4 days a week · next: Push A today".
-    private func nextText(_ plan: ProgramSpec, calendar: ProgramCalendar?) -> String {
+    /// "4 days a week · next: Push A today", or "5 days a week · first: Push on Mon"
+    /// before the program begins, so a day is never "today" ahead of its start.
+    static func nextText(_ plan: ProgramSpec, calendar: ProgramCalendar?, now: Date = .now) -> String {
         let days = "\(plan.days.count) day\(plan.days.count == 1 ? "" : "s") a week"
-        guard let calendar, let next = ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar) else {
-            return days
+        guard let calendar else { return days }
+        guard calendar.hasStarted(now: now) else {
+            guard let first = ProgramCalendar.day(for: calendar.start, in: plan.days, calendar: calendar) else {
+                return days
+            }
+            return "\(days) · first: \(first.name)\(first.weekday.map { " on \($0.name)" } ?? "")"
         }
-        let today = next.weekday == calendar.weekday(of: .now)
+        guard let next = ProgramCalendar.day(for: now, in: plan.days, calendar: calendar) else { return days }
+        let today = next.weekday == calendar.weekday(of: now)
         return "\(days) · next: \(next.name)\(today ? " today" : next.weekday.map { " \($0.name)" } ?? "")"
     }
 
