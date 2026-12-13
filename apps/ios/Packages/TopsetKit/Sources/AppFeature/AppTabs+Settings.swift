@@ -2,7 +2,7 @@ import Settings
 import SwiftUI
 
 extension AppTabs {
-    /// Opens what You asks for: a sheet another feature owns, or deleting the account.
+    /// Opens what You asks for: a sheet another feature owns, or deleting data or the account.
     func open(_ route: SettingsRoute) {
         switch route {
         case .connectAI: sheet = .connectAI
@@ -10,6 +10,7 @@ extension AppTabs {
         case .importHistory: sheet = .importHistory
         case .changeLog: sheet = .changeLog
         case .deleteAccount: onDeleteAccount()
+        case .deleteAllData: onDeleteAllData()
         }
     }
 }

@@ -11,7 +11,7 @@ import { aiConnections } from "../db/connections.ts";
 import { aiCaller, userCaller } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { connectionOf } from "./connections.ts";
-import { encodeBase32 } from "./ids.ts";
+import { decodeBase32, encodeBase32 } from "./ids.ts";
 import type { TokenClaims, TokenVerifier } from "./supabaseTokens.ts";
 
 /** How tokens are checked: the dev shortcut, or Supabase Auth's signed tokens. */
@@ -30,6 +30,19 @@ export const devToken = (athleteId: AthleteID): string => `${DEV_PREFIX}${athlet
 export function athleteIdForUser(userId: string): AthleteID {
   const bits = BigInt(`0x${userId.replaceAll("-", "")}`);
   return AthleteID.parse(`ath_${encodeBase32(bits, 26)}`);
+}
+
+/**
+ * The Supabase user an athlete id was made from, the inverse of
+ * athleteIdForUser. Null for an id no user maps to, such as a seeded one.
+ */
+export function userIdForAthlete(athleteId: AthleteID): string | null {
+  const bits = decodeBase32(athleteId.slice("ath_".length));
+  if (bits === null || bits >= 1n << 128n) {
+    return null;
+  }
+  const hex = bits.toString(16).padStart(32, "0");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
 async function devCaller(deps: Deps, token: string): Promise<Caller | null> {

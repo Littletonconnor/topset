@@ -44,6 +44,31 @@ export const PROFILE_ROUTES: readonly Route[] = [
     },
   },
   {
+    operationId: "deleteMe",
+    method: "delete",
+    path: "/v1/me",
+    summary:
+      "Deletes the lifter's account: everything Topset keeps for them, every AI connection, and their sign-in. " +
+      "Idempotent, so the app can send it again.",
+    responses: {
+      204: { description: "Deleted." },
+      502: {
+        description: "Their data is deleted, but the sign-in could not be removed yet. Send it again.",
+        body: "HttpError",
+      },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "deleteMyData",
+    method: "delete",
+    path: "/v1/me/data",
+    summary:
+      "Deletes every workout, program, draft, note, report, metric and Home card. The account, settings, gyms " +
+      "and AI connections stay. Idempotent.",
+    responses: { 204: { description: "Deleted." }, ...lifterOnly },
+  },
+  {
     operationId: "getSettings",
     method: "get",
     path: "/v1/settings",

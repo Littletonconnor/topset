@@ -38,6 +38,10 @@ enum Route: Sendable {
     case listReports
     /// Creates or replaces the signed-in lifter's profile. Idempotent, so the outbox can resend.
     case putMe
+    /// Deletes the lifter's account: everything Topset keeps for them, every AI connection, and their sign-in. Idempotent, so the app can send it again.
+    case deleteMe
+    /// Deletes every workout, program, draft, note, report, metric and Home card. The account, settings, gyms and AI connections stay. Idempotent.
+    case deleteMyData
     /// The lifter's settings.
     case getSettings
     /// Creates or replaces the lifter's settings. Idempotent.
@@ -92,6 +96,8 @@ enum Route: Sendable {
         case .undoChange: "POST"
         case .listReports: "GET"
         case .putMe: "PUT"
+        case .deleteMe: "DELETE"
+        case .deleteMyData: "DELETE"
         case .getSettings: "GET"
         case .putSettings: "PUT"
         case .listGyms: "GET"
@@ -132,6 +138,8 @@ enum Route: Sendable {
         case .undoChange(let id): "v1/changes/\(id)/undo"
         case .listReports: "v1/reports"
         case .putMe: "v1/me"
+        case .deleteMe: "v1/me"
+        case .deleteMyData: "v1/me/data"
         case .getSettings: "v1/settings"
         case .putSettings: "v1/settings"
         case .listGyms: "v1/gyms"
@@ -172,6 +180,8 @@ enum Route: Sendable {
         case .undoChange: [200]
         case .listReports: [200]
         case .putMe: [204]
+        case .deleteMe: [204]
+        case .deleteMyData: [204]
         case .getSettings: [200]
         case .putSettings: [204]
         case .listGyms: [200]

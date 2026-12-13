@@ -5,14 +5,16 @@ import SwiftUI
 import UniformTypeIdentifiers
 import os
 
-/// You › Your data: sync, export and import. The change log lives in
-/// Programs.
+/// You › Your data: sync, export, import and Delete all data. The change log
+/// lives in Programs.
 struct DataScreen: View {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "export")
 
     let syncStatus: SyncService.Status
     var syncedAt: Date?
     let onImport: () -> Void
+    /// Deletes every workout and program, on the server and then this phone. Nil when done.
+    let onDeleteAll: () async -> SyncService.DeleteFailure?
 
     @Environment(\.modelContext) private var context
     @Query(HistoryImporter.history) private var batches: [ImportBatch]
@@ -58,6 +60,7 @@ struct DataScreen: View {
                         symbol: "square.and.arrow.down")
                 }
             }
+            deleteSection
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -69,6 +72,15 @@ struct DataScreen: View {
             contentType: export?.document.contentType ?? .json,
             defaultFilename: export?.name
         ) { _ in export = nil }
+    }
+
+    private var deleteSection: some View {
+        DeleteSection(
+            title: "Delete all data",
+            footer: "Removes every workout, program and report. Your account, settings and AI connections stay.",
+            question: "Delete all your training data?",
+            message: "Every workout, program and report is deleted for good. Export first to keep a copy.",
+            delete: onDeleteAll)
     }
 
     /// The latest import, "Strong · 214 workouts", or where imports come from.

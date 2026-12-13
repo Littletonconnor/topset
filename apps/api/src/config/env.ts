@@ -18,6 +18,12 @@ export const Env = z
     SUPABASE_URL: z.url().optional(),
     /** The project's publishable key. Public: the consent page sends it to Supabase Auth. */
     SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_").optional(),
+    /**
+     * The project's secret key. Only Delete account uses it, to remove the
+     * lifter's sign-in and every grant their AI apps hold. Unset: the
+     * account's data is still deleted, and the sign-in stays.
+     */
+    SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_").optional(),
     /** Where this API is reached, https://mcp.gettopset.app. Names the MCP resource AI apps sign in for. */
     PUBLIC_URL: z.url().optional(),
     /**

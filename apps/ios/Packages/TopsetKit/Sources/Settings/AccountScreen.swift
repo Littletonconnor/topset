@@ -3,13 +3,13 @@ import Store
 import SwiftUI
 
 /// You › Account: how you signed in, sync, and deleting the account. Deleting
-/// asks first, in the same place.
+/// asks first, in the same place, and removes the account on the server too,
+/// as the App Store requires.
 struct AccountScreen: View {
     let athlete: Athlete
     let syncStatus: SyncService.Status
-    let onDelete: () -> Void
-
-    @State private var confirmingDelete = false
+    /// Deletes the account on the server, then everything on this phone. Nil when done.
+    let onDelete: () async -> SyncService.DeleteFailure?
 
     var body: some View {
         Form {
@@ -39,23 +39,16 @@ struct AccountScreen: View {
             } footer: {
                 Text("Logging works offline. Changes sync the moment you're back online.")
             }
-            Section {
-                Button("Delete account and all data", role: .destructive) { confirmingDelete = true }
-                    .foregroundStyle(Palette.alert)
-            } footer: {
-                Text("Deletes every workout, program and AI connection on this phone. This can't be undone.")
-            }
+            DeleteSection(
+                title: "Delete account",
+                footer: "Removes your account, training data and AI connections, here and on Topset.",
+                question: "Delete your account?",
+                message: "Everything is deleted for good and your AI loses access. Export first to keep a copy.",
+                delete: onDelete)
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Delete your account?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete account", role: .destructive) {
-                onDelete()
-            }
-        } message: {
-            Text("Every workout, program and AI connection is deleted. This can't be undone.")
-        }
     }
 }
