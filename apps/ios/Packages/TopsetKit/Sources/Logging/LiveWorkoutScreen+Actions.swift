@@ -42,7 +42,7 @@ extension LiveWorkoutScreen {
     /// A set that needs a weight and has none opens the keypad instead, so
     /// nothing is logged as "–".
     func toggle(_ set: WorkoutSet, via: WorkoutSet.Via) {
-        if !set.isLogged, set.loadLb == nil, SetEntrySheet.loadsWeight(set) {
+        if !set.isLogged, set.loadLb == nil, SetEntrySheet.needsWeight(set) {
             sheet = .edit(set, .weight)
             return
         }

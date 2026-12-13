@@ -32,6 +32,8 @@ struct SetEntrySheet: View {
     /// The content's height, so the sheet is exactly as tall as the keypad needs.
     @State private var height: CGFloat = 640
     let loadsWeight: Bool
+    /// False on a bodyweight lift's added weight, which can stay blank.
+    let needsWeight: Bool
     let timed: Bool
     let planned: Double?
 
@@ -39,6 +41,7 @@ struct SetEntrySheet: View {
         self.context = context
         self.onCommit = onCommit
         loadsWeight = Self.loadsWeight(context.set)
+        needsWeight = Self.needsWeight(context.set)
         timed = context.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
         planned = context.set.loadLb
         _entry = State(
@@ -113,7 +116,8 @@ struct SetEntrySheet: View {
         HStack(spacing: Space.s2) {
             if loadsWeight {
                 EntryField(
-                    title: "Weight", text: entry.weight, unit: WeightUnit.current.symbol, range: nil,
+                    title: needsWeight ? "Weight" : "Added", text: entry.weight, unit: WeightUnit.current.symbol,
+                    range: nil,
                     focused: entry.field == .weight
                 ) { entry.focus(.weight) }
             }
@@ -151,10 +155,16 @@ extension SetEntrySheet {
         }
     }
 
-    /// False for sets counted in reps or seconds alone, such as pull-ups or a plank.
+    /// False for sets counted in reps or seconds alone, such as pull-ups or a
+    /// plank; true for a pull-up with weight added.
     static func loadsWeight(_ set: WorkoutSet) -> Bool {
-        guard let exercise = set.exercise.flatMap({ Catalog.exercise($0.exerciseID) }) else { return true }
-        return exercise.tracking != .reps && exercise.tracking != .time
+        set.exercise.map { $0.loadMode != .repsOnly } ?? true
+    }
+
+    /// True when the set can't log without a weight: a bodyweight lift's
+    /// added weight can stay blank.
+    static func needsWeight(_ set: WorkoutSet) -> Bool {
+        set.exercise.map { $0.loadMode == .weight } ?? true
     }
 
     /// "Target 4–6 reps @ 7–8", from the plan the exercise started with.

@@ -64,6 +64,7 @@ extension LiveWorkoutScreen {
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             canSuperset: !supersetCandidates(for: [item]).isEmpty,
+            loadMode: item.canSwitchLoad ? item.loadMode : nil,
             actions: menuActions(item)
         )
         Group {
@@ -178,6 +179,7 @@ extension LiveWorkoutScreen {
                 log.addSet(to: exercise, warmup: warmup)
                 open = exercise.id
             },
+            addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
             superset: { sheet = .superset(exercise) },
             move: { offset in Motion.animate(.layout) { log.move(exercise, by: offset) } },
             changeFromNowOn: {
@@ -199,6 +201,7 @@ extension LiveWorkoutScreen {
             canSwap: entry.map { $0.loggedCount == 0 || !$0.isDone } ?? true,
             index: entries.firstIndex { $0.exercise.id == lift.id } ?? 0,
             count: entries.count,
+            loadMode: lift.canSwitchLoad ? lift.loadMode : nil,
             actions: liftActions(lift)
         )
     }
