@@ -26,6 +26,7 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 | `src/periodVolume.ts` | Hard sets a week per group against typical target bands                                       |
 | `src/recovery.ts`     | Readiness for each day of a period                                                            |
 | `src/block.ts`        | A block review's sets by week                                                                 |
+| `src/warmups.ts`      | Warm-up sets before a lift's first working set                                                |
 
 ## The formulas, in plain words
 
@@ -101,6 +102,7 @@ The server computes every number in a weekly check-in or block review; the AI on
 - **Adherence.** A logged workout fulfils the planned day with the same `day_key` in the same week (the program's week, from its first day), so moving Monday to Tuesday still counts. Sets count only in workouts that fulfilled a planned day, so an extra workout can't hide a missed one. A planned day is due once it has passed or once it's logged, so today's workout is never called missed. Percent rounds half up and stops at 100. With nothing planned, everything logged counts and there's no percent.
 - **Hard sets against targets.** Typical weekly ranges for building muscle (chest 10–14, back 10–16, shoulders, quads and arms 8–14, the rest 6–12), not the lifter's own; the caveats say so. Status uses validate_program's words: low, low_edge (within 1 set of the bottom), ok, high_edge, high.
 - **Block change** is e1RM from the first week a lift has one to the last, leaving deload weeks out so a block that ends on a deload isn't read as a loss. A lift added later says which week it starts.
+- **Warm-ups** follow the working set. Isolation work gets one feeler at 55% × 8, or none once its muscle has worked this session (unless the lift is still finding its weight, when the feeler is the set it rates). A compound for 8+ reps gets 50% × 8 and 75% × 4; for 7 or fewer it gets the empty bar × 10, then 40%, 60% and 80%, with 90% × 1 on top at 3 or fewer reps or 270 lb over the bar. Dumbbells and machines start lighter. A compound whose muscles already worked gets one set. Loads round down, each set clears the one before by a step or 10 lb and sits a step, 5% or 10 lb under the work, deadlifts from the floor start at 135, a jump over 45 lb or a quarter of the work gets a midpoint, and five sets is the most. Bodyweight, timed work and loads too light to ramp get none.
 - **Lifts** come ranked: PRs first, then stalls and drift, then most hard sets. The caller shows the first few.
 
 ## Commands
