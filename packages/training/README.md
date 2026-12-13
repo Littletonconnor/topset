@@ -28,6 +28,7 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 | `src/block.ts`        | A block review's sets by week                                                                 |
 | `src/warmups.ts`      | Warm-up sets before a lift's first working set                                                |
 | `src/calibration/`    | How sure Topset is of each lift's strength, and the load a lift with little history starts at |
+| `src/blockRamp.ts`    | A ramping block: each week's RPE range, and the sets a muscle earns by meeting its targets    |
 
 ## The formulas, in plain words
 
@@ -101,6 +102,8 @@ Every result has a `because` line in the house voice, 80 characters max: "Hit 8,
 **Session start** (`src/progression/sessionStart.ts`): after more than 4 weeks away the first load drops 1% a week beyond the fourth (2% from age 65), at most 20%. A last warm-up 2 or more RPE points harder than the lift's e1RM predicts offers a lighter day, 5% off; the lifter decides.
 
 **Within a session** (`src/progression/inSession.ts`), while a lift finds its weight: a last warm-up rated RPE 5 or easier raises the first working load 4% per point below 6 (20% at most). Logged RPE stops at 6, so the app asks this one question as reps left: "5+" and "8+" are passed in as RPE 5 and 2, and the set is stored at RPE 6. After a working set, two or more points off target (each rep short of the range counts as a point) moves the next set 4% a point, at most 10% up and 15% down; a first set 3 or more reps short, or at RPE 10 short of the range, drops the full 15%. One point off holds, and two changes is the most.
+
+**A ramping block** (`src/blockRamp.ts`): effort climbs over each run of training weeks between deloads, by round(points × week index ÷ (run length − 1)). Barbell compounds and isolation climb 1 point and other compounds 2. The top stops at 9, or at 10 on isolation and machines. A muscle gains one set a week for each earlier week of the run in which every slot training it met its target, meaning every working set reached the bottom of the reps at or under the top RPE. The set goes to that muscle's slot with the fewest sets added so far, and only while no muscle passes the weekly cap of 20 (a set where the muscle helps counts 0.5) and the slot stays at 10 sets or fewer.
 
 ### Progress reports (trainingSummary)
 
