@@ -25,12 +25,12 @@ never logged starts light, the last warm-up asks how it felt, the first
 working set lands near its RPE target, every target shows its reason, and
 Claude reads the same rules over MCP.**
 
-- [ ] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
+- [x] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
       rounding, floor lifts, warm muscles, caps; shared fixtures (squat,
       bench, deadlift, isolation). The app's warm-up rows use it.
-- [ ] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
+- [x] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
       with a lifter's reps-in-reserve bias.
-- [ ] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
+- [x] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
       chain (own history, related lift ratio, anchor ratio, bodyweight,
       floor), weighted update, related lifts moving with it, three states.
 - [ ] 🤖 First session: light first load, last-warm-up RPE raises the first
@@ -54,6 +54,26 @@ Claude reads the same rules over MCP.**
       for me.
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.
+
+## Workout complete screen
+
+The screen after Finish should read as a clear end to the session and tell
+the lifter what changes next time, with no dead space. **Done when every lift
+in the workout shows its next target and why, new bests read plainly, and the
+layout is redrawn on the canvas first and then built to match.**
+
+- [ ] 🤖 Canvas first: redraw the Workout complete boards on the Workout
+      page as options to pick (summary, new bests, next time, note, Done).
+- [ ] 🤖 Next time lists every lift, not just the ones that moved, each with
+      its target and the reason line from the new progression rules
+      (add weight, add reps, hold, lighter), instead of "3 other exercises
+      unchanged".
+- [ ] 🤖 New bests explain themselves in plain words (an e1RM best from
+      105 × 7 @ 8 reads as a best, not a bare "Est. 1RM 137 lb").
+- [ ] 🤖 Use the empty space well: the session's lifts and sets at a glance,
+      and lifts still finding their weight say so.
+- [ ] 🤖 Build the picked design and update its canvas boards to match.
+- [ ] 🙋 Pick an option on the canvas.
 
 ## Pounds or kilograms
 
