@@ -12,7 +12,7 @@ struct SupersetFoldGroup: View {
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
     let onOpen: (WorkoutExercise) -> Void
     /// A dragged lift or superset ("lift:…" or "block:…") dropped on a lift here.
-    let onDrop: (String, WorkoutExercise) -> Bool
+    let onDrop: (String, WorkoutExercise) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
@@ -22,7 +22,7 @@ struct SupersetFoldGroup: View {
                     .contextMenu { liftMenu(entry.exercise) }
                     .draggable(LiftDrag.lift(entry.exercise.id))
                     .dropDestination(for: String.self) { items, _ in
-                        items.first.map { onDrop($0, entry.exercise) } ?? false
+                        if let item = items.first { onDrop(item, entry.exercise) }
                     }
             }
         }
