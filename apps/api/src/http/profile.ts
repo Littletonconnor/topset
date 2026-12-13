@@ -1,11 +1,13 @@
 // /v1/me, /v1/settings, /v1/gyms and /v1/connections: who the lifter is and
 // how the app is set up, sent from the phone so their AI reads the same week,
-// limits, gym and progression rule. Thin: parse, call a service.
+// limits, gym and progression rule; and deleting their data or account.
+// Thin: parse, call a service.
 import { Hono } from "hono";
 import { AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
 import { ConnectionPreferences } from "@topset/schema/audit.ts";
 import { ConnectionID, GymID } from "@topset/schema/ids.ts";
 import { getAthlete, saveAthlete } from "../services/athletes.ts";
+import { SignInNotRemoved, deleteAccount, deleteTrainingData } from "../services/deleteAccount.ts";
 import { listConnections, revokeConnection, setConnectionPreferences } from "../services/connectionPreferences.ts";
 import { deleteGym, listGyms, saveGym } from "../services/gyms.ts";
 import { getSettings, saveSettings } from "../services/settings.ts";
@@ -14,8 +16,8 @@ import { lifterOnly } from "./lifterOnly.ts";
 
 const body = async (c: { req: { json: () => Promise<unknown> } }): Promise<unknown> => c.req.json().catch(() => null);
 
-export function meRoutes(options: Pick<HttpOptions, "deps">) {
-  const { deps } = options;
+export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeSignIn">) {
+  const { deps, logger, removeSignIn } = options;
   return new Hono<HttpEnv>()
     .get("/", async (c) => {
       const athlete = await getAthlete(deps, c.get("caller"));
@@ -27,6 +29,23 @@ export function meRoutes(options: Pick<HttpOptions, "deps">) {
         return c.json({ error: "invalid_input", message: "Send a whole AthleteProfile." }, 400);
       }
       await saveAthlete(deps, c.get("caller"), profile.data);
+      return c.body(null, 204);
+    })
+    .delete("/", lifterOnly, async (c) => {
+      try {
+        await deleteAccount(deps, c.get("caller"), removeSignIn);
+      } catch (error) {
+        if (!(error instanceof SignInNotRemoved)) {
+          throw error;
+        }
+        // The rows are gone; only the sign-in is left, and the app sends the delete again.
+        logger.log("error", "sign-in not removed", { route: "/v1/me", err: error });
+        return c.json({ error: "sign_in_not_removed", message: "Your data is deleted. Try again to finish." }, 502);
+      }
+      return c.body(null, 204);
+    })
+    .delete("/data", lifterOnly, async (c) => {
+      await deleteTrainingData(deps, c.get("caller"));
       return c.body(null, 204);
     });
 }

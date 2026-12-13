@@ -1,0 +1,109 @@
+// You › Your data › Delete all data, and You › Account › Delete account. Both
+// remove rows outright rather than marking them deleted, because the lifter
+// asked for the data to be gone. Only the lifter calls them, from the app.
+import { eq } from "drizzle-orm";
+import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+import type { AthleteID } from "@topset/schema/ids.ts";
+import { athletes } from "../db/athletes.ts";
+import { changeEvents } from "../db/changes.ts";
+import type { Database } from "../db/client.ts";
+import { aiConnections } from "../db/connections.ts";
+import { customExercises } from "../db/customExercises.ts";
+import { feedback } from "../db/feedback.ts";
+import { goals, homeLayouts, insightEvents, insights, suppressions } from "../db/home.ts";
+import { idempotencyKeys } from "../db/idempotency.ts";
+import { dataSources, metrics } from "../db/metrics.ts";
+import { notes } from "../db/notes.ts";
+import { programVersions, programs } from "../db/programs.ts";
+import { proposals } from "../db/proposals.ts";
+import { sessionOverrides } from "../db/sessionOverrides.ts";
+import { sessionExercises, sessions, sets } from "../db/sessions.ts";
+import { gyms, settings } from "../db/settings.ts";
+import { userIdForAthlete } from "./auth.ts";
+import type { Caller, Deps } from "./caller.ts";
+
+/** Removes a Supabase user and everything they are signed in to. Throws when Supabase refuses. */
+export type SignInRemover = (userId: string) => Promise<void>;
+
+/** The account's rows are deleted, but Supabase did not remove the sign-in. Sending the delete again retries it. */
+export class SignInNotRemoved extends Error {
+  constructor(cause: unknown) {
+    super("Supabase did not remove the sign-in", { cause });
+    this.name = "SignInNotRemoved";
+  }
+}
+
+type Owned = PgTable & { readonly athleteId: PgColumn };
+
+/**
+ * The lifter's training record, children before their parents so no foreign
+ * key is left pointing at a deleted row.
+ */
+export const TRAINING_TABLES: readonly Owned[] = [
+  sets,
+  sessionExercises,
+  sessions,
+  sessionOverrides,
+  programVersions,
+  programs,
+  proposals,
+  changeEvents,
+  notes,
+  customExercises,
+  metrics,
+  insightEvents,
+  insights,
+  goals,
+  suppressions,
+  idempotencyKeys,
+];
+
+/** What makes the account: kept by Delete all data, removed with the account, athletes last. */
+export const ACCOUNT_TABLES: readonly Owned[] = [
+  homeLayouts,
+  dataSources,
+  feedback,
+  aiConnections,
+  gyms,
+  settings,
+  athletes,
+];
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/** One table at a time, in order: a child must go before its parent. */
+async function deleteFrom(tx: Transaction, tables: readonly Owned[], athleteId: AthleteID): Promise<void> {
+  await tables.reduce<Promise<unknown>>(
+    async (previous, table) => previous.then(async () => tx.delete(table).where(eq(table.athleteId, athleteId))),
+    Promise.resolve(),
+  );
+}
+
+/**
+ * Deletes every workout, program, draft, change, note, report, metric and Home
+ * card the caller has. Their profile, settings, gyms and AI connections stay,
+ * so they log the next workout straight away and their AI stays connected.
+ */
+export async function deleteTrainingData(deps: Deps, caller: Caller): Promise<void> {
+  await deps.db.transaction(async (tx) => deleteFrom(tx, TRAINING_TABLES, caller.athleteId));
+}
+
+/**
+ * Deletes the caller's account: every row Topset keeps for them, then their
+ * Supabase sign-in, which ends every AI app's access too. The rows go first,
+ * in one transaction, so a failure at Supabase leaves nothing of theirs behind
+ * and sending it again only retries the sign-in (SignInNotRemoved). Without a remover (dev
+ * sign-in) there is no sign-in to remove.
+ */
+export async function deleteAccount(deps: Deps, caller: Caller, removeSignIn?: SignInRemover): Promise<void> {
+  await deps.db.transaction(async (tx) => deleteFrom(tx, [...TRAINING_TABLES, ...ACCOUNT_TABLES], caller.athleteId));
+  const userId = userIdForAthlete(caller.athleteId);
+  if (removeSignIn === undefined || userId === null) {
+    return;
+  }
+  try {
+    await removeSignIn(userId);
+  } catch (error) {
+    throw new SignInNotRemoved(error);
+  }
+}

@@ -107,6 +107,50 @@
             "bearer": []
           }
         ]
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "summary": "Deletes the lifter's account: everything Topset keeps for them, every AI connection, and their sign-in. Idempotent, so the app can send it again.",
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Their data is deleted, but the sign-in could not be removed yet. Send it again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/v1/sessions": {
@@ -1096,6 +1140,42 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/data": {
+      "delete": {
+        "operationId": "deleteMyData",
+        "summary": "Deletes every workout, program, draft, note, report, metric and Home card. The account, settings, gyms and AI connections stay. Idempotent.",
+        "responses": {
+          "204": {
+            "description": "Deleted."
           },
           "401": {
             "description": "No valid bearer token. Sign in again.",

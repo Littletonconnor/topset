@@ -26,6 +26,7 @@ struct AppTabs: View {
     /// Where onboarding's last step asked to go; opened once, then cleared.
     @Binding var handoff: OnboardingResult?
     let onDeleteAccount: () -> Void
+    let onDeleteAllData: () -> Void
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
