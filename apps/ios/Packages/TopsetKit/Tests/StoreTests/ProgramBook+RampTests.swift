@@ -23,4 +23,48 @@ extension ProgramBookTests {
         let day = try #require(program.current?.plan.days.first)
         #expect(book.ramped(day, in: program, week: 5) == day)
     }
+
+    @Test("working out a ramping week stays inside a tap with 20 weeks of logged workouts")
+    func rampBudget() throws {
+        let limit = try Self.budget("program_week_ramp")
+        var plan = Self.plan
+        plan.ramp = true
+        plan.weeks = 26
+        plan.deload = nil
+        let start = Calendar.current.date(byAdding: .day, value: -140, to: Self.thisMonday) ?? .now
+        let program = book.start(plan, startOn: start)
+        let day = try #require(program.current?.plan.days.first)
+        let bench = try #require(Catalog.exercise("barbell-bench-press"))
+        let log = WorkoutLog(context: container.mainContext)
+        for session in 0..<60 {
+            let date =
+                Calendar.current.date(byAdding: .day, value: session / 3 * 7 + session % 3 * 2, to: start) ?? .now
+            let workout = log.start(name: "Push A", at: date)
+            let entry = log.add(bench, to: workout, for: nil)
+            entry.slotKey = "push-a.1"
+            for set in entry.orderedSets {
+                log.update(set, loadLb: 185, reps: 8)
+                log.log(set, via: .row, restSeconds: 90, at: date)
+            }
+            _ = log.finish(workout, at: date)
+            workout.programID = program.id
+            workout.dayKey = "push-a"
+        }
+        let clock = ContinuousClock()
+        let times = (0..<5).map { _ in clock.measure { _ = book.ramped(day, in: program, week: 21) } }
+        let slowest = try #require(times.max())
+        #expect(slowest < .milliseconds(limit), "program_week_ramp took \(slowest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/ProgramBook+RampTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
+    }
 }

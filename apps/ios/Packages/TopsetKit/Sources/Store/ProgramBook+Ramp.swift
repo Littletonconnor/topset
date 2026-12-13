@@ -16,10 +16,11 @@ extension ProgramBook {
                 Catalog.exercise(slot.exerciseID).map { (slot.exerciseID, Self.rampExercise($0)) }
             }
         ) { first, _ in first }
-        let logged = loggedByWeek(program)
+        let at = BlockRamp.Week(week: week, weeks: plan.weeks, deloads: plan.deload?.weeks ?? [])
+        let logged = loggedInRun(program, at: at)
         let input = BlockRamp.PlanInput(
             prescriptions: slots.map(Self.rampPrescription),
-            at: BlockRamp.Week(week: week, weeks: plan.weeks, deloads: plan.deload?.weeks ?? []),
+            at: at,
             exercise: { exercises[$0] },
             logged: { week, slotKey in logged["\(week):\(slotKey)"] })
         let weekPlan = BlockRamp.plan(input)
@@ -34,10 +35,21 @@ extension ProgramBook {
         return day
     }
 
-    /// Logged sets of the program's finished workouts, by "week:slot".
-    private func loggedByWeek(_ program: Program) -> [String: [SetInput]] {
-        guard let calendar = program.calendar else { return [:] }
-        let workouts = (try? context.fetch(WorkoutQuery.completed(programID: program.id))) ?? []
+    /// Logged sets of the program's finished workouts by "week:slot", only
+    /// from the earlier weeks of `at`'s run: at most a block's worth, however
+    /// long the program's history.
+    private func loggedInRun(_ program: Program, at: BlockRamp.Week) -> [String: [SetInput]] {
+        guard let calendar = program.calendar, let run = BlockRamp.run(of: at), run.index > 0,
+            let from = calendar.calendar.date(byAdding: .day, value: (at.week - run.index - 1) * 7, to: calendar.start),
+            let until = calendar.calendar.date(byAdding: .day, value: (at.week - 1) * 7, to: calendar.start)
+        else { return [:] }
+        let status = Workout.Status.completed.rawValue
+        let id: String? = program.id
+        let descriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate {
+                $0.statusRaw == status && $0.programID == id && $0.startedAt >= from && $0.startedAt < until
+            })
+        let workouts = (try? context.fetch(descriptor)) ?? []
         var logged: [String: [SetInput]] = [:]
         for workout in workouts {
             let week = calendar.week(of: workout.startedAt)

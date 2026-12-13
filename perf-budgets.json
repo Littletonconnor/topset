@@ -42,6 +42,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ExerciseBook+GuessTests.swift"
     },
     {
+      "id": "program_week_ramp",
+      "path": "A ramping program's day: this week's sets and RPE worked out, as a day starts or its screen opens",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the slowest of five workings-out of week 21 of a ramping program with 20 weeks of logged workouts, three a week",
+      "reason": "It runs on the main actor inside the tap that starts a day or opens it, so it must fit the tap budget.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+RampTests.swift"
+    },
+    {
       "id": "cold_launch",
       "path": "Cold launch to first frame",
       "limit": 400,
