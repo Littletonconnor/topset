@@ -56,7 +56,7 @@ struct ConnectAIScreen: View {
                 Text(verbatim: client.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer()
-            Image(systemName: "chevron.forward")
+            Image(glyph: "chevron.forward")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Palette.ink3)
         }

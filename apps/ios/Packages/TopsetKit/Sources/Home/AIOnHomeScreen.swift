@@ -43,7 +43,7 @@ struct AIOnHomeScreen: View {
 
     private var promptSection: some View {
         Section {
-            Button(copied ? "Copied" : "Copy the daily check-in prompt", systemImage: "doc.on.doc") {
+            Button(copied ? "Copied" : "Copy the daily check-in prompt", glyph: "doc.on.doc") {
                 UIPasteboard.general.string = Self.prompt
                 copied = true
             }

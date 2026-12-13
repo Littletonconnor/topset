@@ -74,7 +74,7 @@ struct PrimerRow: View {
                 Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         } icon: {
-            Image(systemName: systemImage).foregroundStyle(Palette.accentText)
+            Image(glyph: systemImage).foregroundStyle(Palette.accentText)
         }
         .padding(.vertical, 2)
     }

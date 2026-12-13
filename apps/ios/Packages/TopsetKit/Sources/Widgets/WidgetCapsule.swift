@@ -12,7 +12,7 @@ struct WidgetCapsule: View {
         Label {
             Text(verbatim: title)
         } icon: {
-            Image(systemName: systemImage)
+            Image(glyph: systemImage)
         }
         .font(.topsetFootnote.weight(.bold))
         .labelStyle(.titleAndIcon)

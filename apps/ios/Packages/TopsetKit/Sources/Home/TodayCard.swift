@@ -24,7 +24,7 @@ struct TodayCard: View {
                     } label: {
                         HStack(spacing: 3) {
                             Text("See program")
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                            Image(glyph: "chevron.right").font(.caption.weight(.bold))
                         }
                     }
                     .font(.topsetCallout.weight(.semibold))
@@ -144,8 +144,8 @@ struct TodayCard: View {
             case .noProgram, .ended:
                 PrimaryButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
                 HStack(spacing: Space.s6) {
-                    Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
-                    Button("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
+                    Button("Empty workout", glyph: "plus") { onRoute(.startWorkout) }
+                    Button("Ask your AI", glyph: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
                 }
                 .font(.topsetCallout.weight(.semibold))
                 .foregroundStyle(Palette.accentText)
@@ -170,7 +170,7 @@ private struct TintedButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: "play.fill")
+            Label(title, glyph: "play.fill")
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.accentText)
                 .lineLimit(1)

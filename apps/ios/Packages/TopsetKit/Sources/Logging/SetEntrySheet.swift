@@ -62,7 +62,7 @@ struct SetEntrySheet: View {
                     }
                     .disabled(!canLog)
                     .opacity(canLog ? 1 : 0.5)
-                    capsule(Label(logTitle, systemImage: "checkmark"), prominent: true, action: commit)
+                    capsule(Label(logTitle, glyph: "checkmark"), prominent: true, action: commit)
                         .layoutPriority(1)
                         .disabled(!canLog)
                         .opacity(canLog ? 1 : 0.5)
@@ -97,7 +97,7 @@ struct SetEntrySheet: View {
                 }
             }
             Spacer(minLength: Space.s2)
-            Button("Close", systemImage: "xmark") { dismiss() }
+            Button("Close", glyph: "xmark") { dismiss() }
                 .labelStyle(.iconOnly)
                 .font(.callout.weight(.bold))
                 .foregroundStyle(Palette.ink2)

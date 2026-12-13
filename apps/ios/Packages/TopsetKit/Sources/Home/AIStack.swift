@@ -82,11 +82,11 @@ struct InsightMenu: View {
     let handlers: InsightHandlers
 
     var body: some View {
-        Button("Not now", systemImage: "clock") { handlers.notNow(insight) }
-        Button(insight.pinned ? "Unpin" : "Pin to Home", systemImage: insight.pinned ? "pin.slash" : "pin") {
+        Button("Not now", glyph: "clock") { handlers.notNow(insight) }
+        Button(insight.pinned ? "Unpin" : "Pin to Home", glyph: insight.pinned ? "pin.slash" : "pin") {
             handlers.pin(insight, !insight.pinned)
         }
-        Button("Show less like this", systemImage: "hand.thumbsdown") { handlers.showLess(insight) }
-        Button("Dismiss", systemImage: "xmark.circle", role: .destructive) { handlers.dismiss(insight) }
+        Button("Show less like this", glyph: "hand.thumbsdown") { handlers.showLess(insight) }
+        Button("Dismiss", glyph: "xmark.circle", role: .destructive) { handlers.dismiss(insight) }
     }
 }

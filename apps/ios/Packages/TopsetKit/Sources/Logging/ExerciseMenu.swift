@@ -32,34 +32,34 @@ struct ExerciseMenu: View {
 
     var body: some View {
         Section {
-            Button("History", systemImage: "clock.arrow.circlepath", action: actions.history)
-            Button("Swap exercise", systemImage: "arrow.left.arrow.right", action: actions.swap)
+            Button("History", glyph: "clock.arrow.circlepath", action: actions.history)
+            Button("Swap exercise", glyph: "arrow.left.arrow.right", action: actions.swap)
                 .disabled(!canSwap)
-            Button(hasNote ? "Edit note" : "Add note", systemImage: "note.text", action: actions.note)
+            Button(hasNote ? "Edit note" : "Add note", glyph: "note.text", action: actions.note)
         }
         Section {
-            Button("Add set", systemImage: "plus") { actions.addSet(false) }
-            Button("Add warm-up set", systemImage: "thermometer.low") { actions.addSet(true) }
-            Button("Move up", systemImage: "arrow.up") { actions.move(-1) }.disabled(isFirst)
-            Button("Move down", systemImage: "arrow.down") { actions.move(1) }.disabled(isLast)
+            Button("Add set", glyph: "plus") { actions.addSet(false) }
+            Button("Add warm-up set", glyph: "thermometer.low") { actions.addSet(true) }
+            Button("Move up", glyph: "arrow.up") { actions.move(-1) }.disabled(isFirst)
+            Button("Move down", glyph: "arrow.down") { actions.move(1) }.disabled(isLast)
         }
         if inProgram {
             Section {
                 Button(action: actions.changeFromNowOn) {
-                    Label("Change from now on", systemImage: "square.and.pencil")
+                    Label("Change from now on", glyph: "square.and.pencil")
                     Text("Sets, reps and weight in your program")
                 }
                 Button(action: actions.ask) {
-                    Label("Ask your AI", systemImage: "sparkles")
+                    Label("Ask your AI", glyph: "sparkles")
                     Text("About this lift, today only")
                 }
             }
         }
         Section {
             if canSkip {
-                Button("Skip the rest", systemImage: "forward", action: actions.skip)
+                Button("Skip the rest", glyph: "forward", action: actions.skip)
             }
-            Button("Remove from workout", systemImage: "trash", role: .destructive, action: actions.remove)
+            Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
         }
     }
 }

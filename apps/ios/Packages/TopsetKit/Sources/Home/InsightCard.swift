@@ -18,10 +18,10 @@ struct InsightCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
-                Image(systemName: record.kind.systemImage)
+                Image(glyph: record.kind.systemImage)
                 Text(record.kind.title)
                 Spacer(minLength: Space.s2)
-                Label(record.author, systemImage: "sparkles").labelStyle(.titleAndIcon).foregroundStyle(Palette.ink3)
+                Label(record.author, glyph: "sparkles").labelStyle(.titleAndIcon).foregroundStyle(Palette.ink3)
                     .lineLimit(1)
             }
             .font(.topsetLabel)
@@ -59,7 +59,7 @@ struct InsightCard: View {
                     Text(action.label).font(.topsetCallout.weight(.semibold))
                     Spacer()
                     if let aside = action.aside { Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink3) }
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold))
+                    Image(glyph: "chevron.right").font(.footnote.weight(.bold))
                 }
                 .foregroundStyle(Palette.accentText)
                 .frame(minHeight: HitTarget.min)

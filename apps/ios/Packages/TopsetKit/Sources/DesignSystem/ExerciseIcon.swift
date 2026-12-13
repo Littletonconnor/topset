@@ -1,16 +1,16 @@
 import SwiftUI
 import os
 
-/// The pictogram for an exercise: 76 drawings plus a fallback, and every
-/// catalog exercise mapped to one. Drawn as template images, so they take the
-/// foreground colour; far limbs and equipment are lighter by their own alpha.
+/// The pictogram for an exercise: 77 drawings plus a fallback, and every
+/// catalog exercise mapped to one. Each drawing is two template images: the
+/// lifter in ink, with the far limbs lighter by their own alpha, and the kit
+/// (bar, plates, bench, cable) in blue, so the lift reads at a glance. The
+/// drawing fills its square with no tile behind it.
 public struct ExerciseIcon: View {
     public enum Style {
-        /// The bare figure, for inline use at 20–24 pt.
+        /// Ink lifter, blue kit: lists, cards and history.
         case plain
-        /// On a rounded surface-2 tile, for lists.
-        case tile
-        /// On a blue tile, for the exercise being logged now.
+        /// All blue: the exercise being logged now.
         case current
     }
 
@@ -20,8 +20,8 @@ public struct ExerciseIcon: View {
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
-    ///   - size: the tile's side in points; never below 20.
-    public init(_ exerciseID: String, size: CGFloat = 48, style: Style = .tile) {
+    ///   - size: the drawing's square side in points; never below 20.
+    public init(_ exerciseID: String, size: CGFloat = 48, style: Style = .plain) {
         self.exerciseID = exerciseID
         self.size = max(size, 20)
         self.style = style
@@ -34,24 +34,22 @@ public struct ExerciseIcon: View {
     }
 
     public var body: some View {
-        switch style {
-        case .plain:
-            figure(side: size)
-        case .tile, .current:
-            figure(side: size * 0.78)
-                .foregroundStyle(style == .current ? Palette.onAccent : Palette.ink)
-                .frame(width: size, height: size)
-                .background(style == .current ? Palette.accent : Palette.surface2, in: .rect(cornerRadius: Radius.sm))
+        let drawing = ExerciseIconMap.drawing(for: exerciseID)
+        ZStack {
+            layer("exercise-\(drawing)")
+                .foregroundStyle(style == .current ? Palette.accentText : Palette.ink)
+            layer("exercise-\(drawing)-kit")
+                .foregroundStyle(style == .current ? Palette.accentText.opacity(0.55) : Palette.accentText)
         }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 
-    private func figure(side: CGFloat) -> some View {
-        Image("exercise-\(ExerciseIconMap.drawing(for: exerciseID))", bundle: .module)
+    private func layer(_ name: String) -> some View {
+        Image(name, bundle: .module)
             .renderingMode(.template)
             .resizable()
             .scaledToFit()
-            .frame(width: side, height: side)
-            .accessibilityHidden(true)
     }
 }
 
@@ -84,7 +82,7 @@ enum ExerciseIconMap {
     HStack {
         ExerciseIcon("barbell-bench-press")
         ExerciseIcon("barbell-back-squat", style: .current)
-        ExerciseIcon("unknown-exercise", size: 24, style: .plain)
+        ExerciseIcon("unknown-exercise", size: 24)
     }
     .padding()
     .background(Palette.bg)

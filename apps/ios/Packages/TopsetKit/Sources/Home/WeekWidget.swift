@@ -81,8 +81,8 @@ struct CalendarWidget: View {
 
     private var pager: some View {
         HStack(spacing: Space.s2) {
-            Button("Earlier week", systemImage: "chevron.left") { offset -= 1 }.disabled(offset <= -11)
-            Button("Later week", systemImage: "chevron.right") { offset += 1 }.disabled(offset >= 0)
+            Button("Earlier week", glyph: "chevron.left") { offset -= 1 }.disabled(offset <= -11)
+            Button("Later week", glyph: "chevron.right") { offset += 1 }.disabled(offset >= 0)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
@@ -148,7 +148,7 @@ private struct WeekDisc: View {
                     .monospacedDigit()
                     .foregroundStyle(day.trained ? Palette.onAccent : (day.isToday ? Palette.ink : Palette.ink2))
             } else if day.trained {
-                Image(systemName: "checkmark").font(.caption2.weight(.heavy)).imageScale(.small)
+                Image(glyph: "checkmark").font(.caption2.weight(.heavy)).imageScale(.small)
                     .foregroundStyle(Palette.onAccent)
             }
         }

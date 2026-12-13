@@ -48,7 +48,7 @@ extension AskAIScreen {
         } footer: {
             // The button connects, so the prompt is copied from here for
             // later, or for an AI already connected somewhere else.
-            Button("Copy the prompt for later", systemImage: "doc.on.doc", action: copy)
+            Button("Copy the prompt for later", glyph: "doc.on.doc", action: copy)
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.accentText)
                 .padding(.top, Space.s1)

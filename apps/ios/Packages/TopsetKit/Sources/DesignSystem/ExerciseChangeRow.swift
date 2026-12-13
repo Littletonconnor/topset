@@ -56,7 +56,7 @@ public struct ExerciseChangeRow: View {
                     if let before {
                         Text(verbatim: before).strikethrough(color: Palette.ink3).foregroundStyle(Palette.ink3)
                             .accessibilityLabel(Text("Was \(before)"))
-                        Image(systemName: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
+                        Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
                             .accessibilityHidden(true)
                     }
                     Text(verbatim: after)
@@ -97,7 +97,7 @@ public struct ExerciseChangeRow: View {
         case .removed: (symbol, fill) = ("minus", Palette.alert)
         case .changed: (symbol, fill) = ("arrow.left.arrow.right", Palette.ink)
         }
-        return Image(systemName: symbol)
+        return Image(glyph: symbol)
             .font(.system(size: 10, weight: .heavy))
             .foregroundStyle(kind == .changed ? Palette.bg : .white)
             .frame(width: 22, height: 22)

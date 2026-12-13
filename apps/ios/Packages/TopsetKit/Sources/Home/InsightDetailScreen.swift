@@ -16,7 +16,7 @@ struct InsightDetailScreen: View {
             if let record = insight.record {
                 List {
                     Section {
-                        Label(record.kind.title, systemImage: record.kind.systemImage).font(.topsetLabel)
+                        Label(record.kind.title, glyph: record.kind.systemImage).font(.topsetLabel)
                             .foregroundStyle(record.kind.tint)
                         Text(InsightHeadline.text(record.headline, figures: record.figures)).font(.topsetTitle3)
                         if let why = record.body { Text(why).font(.topsetBody).foregroundStyle(Palette.ink2) }

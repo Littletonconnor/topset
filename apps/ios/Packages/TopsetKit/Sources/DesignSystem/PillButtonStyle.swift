@@ -43,7 +43,7 @@ extension ButtonStyle where Self == PillButtonStyle {
 
 #Preview {
     HStack {
-        Button("Connect Apple Health", systemImage: "heart.fill") {}.buttonStyle(.pill)
+        Button("Connect Apple Health", glyph: "heart.fill") {}.buttonStyle(.pill)
         Button("Review") {}.buttonStyle(.pillProminent)
     }
     .padding()

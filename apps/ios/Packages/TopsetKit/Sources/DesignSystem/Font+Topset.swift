@@ -23,6 +23,12 @@ extension Font {
     /// The "topset" wordmark beside the Stack mark. A fixed size: it is a
     /// logo, not text that reflows. Pair with `.tracking(-1.2)`.
     public static let topsetWordmark = Font.system(size: 24, weight: .heavy)
+    /// A drawn glyph in a list row (``RowIcon``, log links). Fixed: the row keeps its rhythm.
+    public static let topsetGlyphRow = Font.system(size: 19)
+    /// A drawn glyph that leads a card, such as the first-program choices.
+    public static let topsetGlyphCard = Font.system(size: 24)
+    /// The drawn glyph above an empty state's title.
+    public static let topsetGlyphEmpty = Font.system(size: 40)
 }
 
 extension View {

@@ -65,7 +65,7 @@ extension SetEntrySheet {
                     taps += 1
                     entry.press(.delete)
                 } label: {
-                    Image(systemName: "delete.left").font(.title3).foregroundStyle(Palette.ink2)
+                    Image(glyph: "delete.left").font(.title3).foregroundStyle(Palette.ink2)
                 }
                 .buttonRepeatBehavior(.enabled)
                 .accessibilityLabel("Delete")

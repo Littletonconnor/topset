@@ -30,7 +30,7 @@ extension DaySheet {
     }
 
     var menu: some View {
-        Menu("More", systemImage: "ellipsis") {
+        Menu("More", glyph: "ellipsis") {
             ForEach(workouts) { workout in
                 Button {
                     note = workout.note ?? ""
@@ -40,7 +40,7 @@ extension DaySheet {
                         Text(workout.note == nil ? "Add a note" : "Edit note")
                         if workouts.count > 1 { Text("\(workout.name) · \(labels[workout.id]?.time ?? "")") }
                     } icon: {
-                        Image(systemName: "square.and.pencil")
+                        Image(glyph: "square.and.pencil")
                     }
                 }
             }
@@ -53,7 +53,7 @@ extension DaySheet {
                             Text("Delete \(workout.name)")
                             Text(labels[workout.id]?.detail ?? "")
                         } icon: {
-                            Image(systemName: "trash")
+                            Image(glyph: "trash")
                         }
                     }
                 }

@@ -66,11 +66,10 @@ private struct OptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: systemImage)
-                    .font(.topsetTitle3)
-                    .foregroundStyle(Palette.onAccent)
+                Image(glyph: systemImage)
+                    .font(.topsetGlyphCard)
+                    .foregroundStyle(Palette.accentText)
                     .frame(width: 40, height: 40)
-                    .background(Palette.accent, in: .rect(cornerRadius: Radius.sm, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.s1) {
                     HStack(spacing: Space.s2) {
@@ -82,7 +81,7 @@ private struct OptionRow: View {
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
+                Image(glyph: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Palette.ink3)
             }
