@@ -15,12 +15,28 @@ struct ExportScreen: View {
     @State private var from = ExportRange.monthStart(of: .now)
     @State private var through = Date.now
     @State private var wheel: MonthField?
-    @State private var counted: ExportCounter.Summary?
-    @State private var countFailed = false
+    @State private var counting: Counting?
     @State private var export: (document: ExportDocument, name: String)?
     @State private var failed = false
 
     enum MonthField { case from, through }
+
+    /// The last count, for the range it was made for: a failure belongs to
+    /// its range too, so it can't outlive it.
+    enum Counting {
+        case counted(ExportCounter.Summary)
+        case failed(DateInterval?)
+    }
+
+    /// The last finished count, whatever range it was for: shown dimmed while a new one runs.
+    private var counted: ExportCounter.Summary? {
+        if case .counted(let summary) = counting { summary } else { nil }
+    }
+
+    /// The count for this range couldn't be made, so Export works without it.
+    private var countFailed: Bool {
+        if case .failed(let range) = counting { range == interval } else { false }
+    }
 
     private var interval: DateInterval? {
         range.interval(from: from, through: through)
@@ -142,15 +158,14 @@ struct ExportScreen: View {
     /// it to settle first.
     private func count() async {
         let interval = interval
-        if range == .months, counted != nil {
+        if range == .months, counting != nil {
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled else { return }
         }
         let counter = ExportCounter(modelContainer: context.container)
         let summary = await counter.count(interval)
         guard !Task.isCancelled else { return }
-        countFailed = summary == nil
-        counted = summary
+        counting = summary.map { Counting.counted($0) } ?? .failed(interval)
     }
 
     private func make() {
