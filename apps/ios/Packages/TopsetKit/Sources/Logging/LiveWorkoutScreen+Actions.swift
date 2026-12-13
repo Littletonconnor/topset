@@ -67,8 +67,9 @@ extension LiveWorkoutScreen {
 
     /// While a lift finds its weight, a rated set moves the sets still to
     /// come. The toast says why, with Undo.
-    func adjustLoads(after set: WorkoutSet) {
-        guard let id = set.exercise?.exerciseID, calibrating.contains(id), let change = log.adjustLoads(after: set)
+    func adjustLoads(after set: WorkoutSet, warmupRpe: Double? = nil) {
+        guard let id = set.exercise?.exerciseID, calibrating.contains(id),
+            let change = log.adjustLoads(after: set, warmupRpe: warmupRpe)
         else { return }
         toast = UndoToast.Message(
             text: change.because,
@@ -118,8 +119,10 @@ extension LiveWorkoutScreen {
 
     func rate(_ rpe: Double?) {
         if let set = rpeSet, let rpe {
-            log.rate(set, rpe: rpe)
-            adjustLoads(after: set)
+            // A warm-up's answer can sit below the scale: it moves the loads, the set keeps at least 6.
+            let warmUp = set.type == .warmup
+            log.rate(set, rpe: warmUp ? RPE.warmUpStored(rpe) : rpe)
+            adjustLoads(after: set, warmupRpe: warmUp ? rpe : nil)
         }
         rpeSet = nil
     }

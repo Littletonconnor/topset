@@ -24,4 +24,12 @@ struct RPETests {
         #expect(RPE.reserveLabel(8) == "2 left")
         #expect(RPE.reserveLabel(10) == "Max")
     }
+
+    @Test("a warm-up asks reps left past 4, and the set keeps a rating on the scale")
+    func warmUp() {
+        #expect(RPE.warmUpAnswers.map(\.label) == ["0", "1", "2", "3", "4", "5+", "8+"])
+        #expect(RPE.warmUpAnswers.map(\.rpe) == [10, 9, 8, 7, 6, 5, 2])
+        #expect(RPE.warmUpStored(2) == 6)
+        #expect(RPE.warmUpStored(8) == 8)
+    }
 }

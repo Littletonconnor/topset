@@ -15,8 +15,9 @@ extension LiveWorkoutScreen {
         if let loadLb { carry(loadLb, after: set) }
         guard !set.isLogged else { return }
         toggle(set, via: .row)
-        // The keypad had its own RPE field, so the dock never asks again.
-        rpeSet = nil
+        // The keypad had its own RPE field, so the row never asks again. A
+        // warm-up's reps-left question lives only in the row.
+        if set.type != .warmup { rpeSet = nil }
     }
 
     /// Last session's sets for every lift in the workout, read once when the
@@ -50,7 +51,7 @@ extension LiveWorkoutScreen {
             target: set.exercise.flatMap(SetEntrySheet.target),
             lastTime: showsLastTime ? lastTime(of: set) : nil,
             previous: before.map { (label: label(of: $0), loadLb: $0.loadLb, reps: $0.reps) },
-            asksRPE: RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: calibrating(set)),
+            asksRPE: set.type != .warmup && RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: false),
             gym: isBarbell(set) ? athlete?.defaultGym?.input ?? .standard : nil
         )
     }
