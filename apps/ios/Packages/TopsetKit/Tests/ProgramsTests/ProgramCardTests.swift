@@ -76,4 +76,23 @@ struct ProgramCardTests {
             plan, calendar: program, log: ProgramLog(programID: "prg", logged: [pull]), now: try day(12, 19))
         #expect(next?.label == "Push · Monday")
     }
+
+    @Test("working out the next day from two weeks of workouts fits a frame")
+    func nextIsFast() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        let start = try day(12, 14)
+        let logged = (0..<28).map { index in
+            LoggedDay(
+                date: start.addingTimeInterval(Double(index) * 12 * 3_600), programID: "prg",
+                dayKey: index.isMultiple(of: 2) ? "push" : "pull", name: "Push")
+        }
+        let log = ProgramLog(programID: "prg", logged: logged)
+        let now = try day(12, 26)
+        let runs = 20
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<runs { _ = ProgramCard.next(plan, calendar: program, log: log, now: now) }
+        }
+        // The tab works it out when its workouts change; a frame's main-thread budget is 8 ms.
+        #expect(elapsed / runs < .milliseconds(8))
+    }
 }

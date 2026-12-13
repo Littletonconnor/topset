@@ -19,8 +19,9 @@ public enum WidgetSnapshotBuilder {
         let recent = (try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: since, end: now)))) ?? []
         let trained = Set(thisWeek.map(\.localDate))
         let today = LocalDate.string(for: now, calendar: calendar)
-        let twoWeeks = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now.addingTimeInterval(86_400))
-        let logged = ((try? context.fetch(WorkoutQuery.completed(in: twoWeeks))) ?? []).map { LoggedDay($0) }
+        // Two weeks reach back past the start of any program week.
+        let twoWeeksAgo = now.addingTimeInterval(-14 * 86_400)
+        let logged = recent.filter { $0.startedAt >= twoWeeksAgo }.map { LoggedDay($0) }
         let next = program.flatMap { nextSession(in: $0, logged: logged, now: now, calendar: calendar) }
         return WidgetSnapshot(
             writtenAt: now,

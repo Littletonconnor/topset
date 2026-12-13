@@ -16,6 +16,8 @@ public struct ProgramsScreen: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     /// The last two weeks' workouts: enough to tell which days of this program week are done.
     @Query private var recent: [Workout]
+    /// The hero card's next day, worked out when the workouts or the program change, never in `body`.
+    @State private var cardNext: ProgramCard.Next?
     @Binding var newProgram: ProgramStart?
     @State private var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
@@ -69,6 +71,7 @@ public struct ProgramsScreen: View {
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
+        .onChange(of: nextKey, initial: true) { cardNext = nextForCard() }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
@@ -123,7 +126,7 @@ public struct ProgramsScreen: View {
             if let current {
                 Section {
                     NavigationLink(value: current) {
-                        ProgramCard(program: current, logged: recent.map { LoggedDay($0) })
+                        ProgramCard(program: current, next: cardNext)
                     }
                     .listRowBackground(Palette.surface1)
                 }
@@ -141,6 +144,17 @@ public struct ProgramsScreen: View {
             }
             records
         }
+    }
+
+    /// Changes when a recent workout or the running program's start or version does.
+    private var nextKey: [String] {
+        recent.map { "\($0.id):\($0.rev)" }
+            + [current.map { "\($0.id):\($0.startedOn):\($0.current?.number ?? 0)" } ?? ""]
+    }
+
+    private func nextForCard() -> ProgramCard.Next? {
+        guard let current, let plan = current.current?.plan, let calendar = current.calendar else { return nil }
+        return ProgramCard.next(plan, calendar: calendar, log: ProgramLog(programID: current.id, workouts: recent))
     }
 
     var current: Program? {
