@@ -47,7 +47,7 @@ public enum WidgetSnapshotBuilder {
             guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
             let week = schedule.week(of: date)
             let localDate = LocalDate.string(for: date, calendar: calendar)
-            guard week >= 1, week <= schedule.weeks, !(offset == 0 && done.contains(localDate)),
+            guard schedule.isInProgram(date), !(offset == 0 && done.contains(localDate)),
                 let day = plan.days.first(where: { $0.weekday == schedule.weekday(of: date) })
             else { continue }
             return session(day, on: localDate, week: "Week \(week) of \(schedule.weeks)")

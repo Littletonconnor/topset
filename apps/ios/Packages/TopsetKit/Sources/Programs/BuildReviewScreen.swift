@@ -6,52 +6,52 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Step 3 of building: the whole block at a glance, when it starts, and Save.
+/// Step 3 of building: the block at a glance, when it starts and its days,
+/// then Save. It starts today when today is one of its days.
 struct BuildReviewScreen: View {
     let draft: PlanDraft
     let onSave: (Date) -> Void
 
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
-    @State private var startOn = ProgramCalendar.nextMonday()
-    @State private var week = 1
+    @State private var startOn: Date
     /// The connected AIs the footer names, worked out when they change.
     @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
+
+    init(draft: PlanDraft, onSave: @escaping (Date) -> Void) {
+        self.draft = draft
+        self.onSave = onSave
+        _startOn = State(initialValue: ProgramCalendar.defaultStart(for: draft.plan.days))
+    }
 
     var body: some View {
         let plan = draft.plan
         List {
             overviewSection
-            Section(label: "Days") {
-                ForEach(plan.days) { day in
-                    DayRow(day: day).listRowBackground(Palette.surface1)
-                }
-            }
             Section {
-                Picker("Start on", selection: $startOn) {
-                    ForEach(mondays, id: \.self) { monday in
-                        Text(verbatim: monday.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                            .tag(monday)
-                    }
-                }
-                .listRowBackground(Palette.surface1)
-                if let current {
-                    LabeledContent("Replaces current program") {
-                        Text(verbatim: current.name)
-                    }
+                LabeledContent("Deload", value: PlanText.deload(plan.deload)).listRowBackground(Palette.surface1)
+                StartDateRow(date: $startOn, note: StartDateRow.note(for: startOn, days: plan.days))
                     .listRowBackground(Palette.surface1)
+                if let current {
+                    LabeledContent("Replaces") { Text(verbatim: current.name) }
+                        .listRowBackground(Palette.surface1)
                 }
             } header: {
                 SectionLabel("When")
             } footer: {
                 Text(footer)
             }
+            Section(label: "Days") {
+                ForEach(plan.days) { day in
+                    DayRow(day: day).listRowBackground(Palette.surface1)
+                }
+            }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("Review")
         .navigationBarTitleDisplayMode(.inline)
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
@@ -63,26 +63,26 @@ struct BuildReviewScreen: View {
         }
     }
 
+    /// "Step 3 of 3 · Review", the program's name as the title, then three figures.
     private var overviewSection: some View {
         let plan = draft.plan
         return Section {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: plan.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            .listRowBackground(Color.clear)
-            WeekChips(weeks: plan.weeks, current: nil, deload: plan.deload, selected: $week)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             HStack(spacing: Space.s2) {
-                StatTile("Sessions", value: "\(plan.days.count * plan.weeks)")
+                StatTile("Weeks", value: "\(plan.weeks)")
                 StatTile("Sets a week", value: "\(plan.days.reduce(0) { $0 + PlanText.sets(in: $1) })")
-                StatTile("Per session", value: "~\(averageMinutes)", unit: "min")
+                StatTile("Per workout", value: "~\(averageMinutes)", unit: "min")
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
         } header: {
-            StepHeader(step: 3, title: "Review")
+            VStack(alignment: .leading, spacing: Space.s1) {
+                SectionLabel(verbatim: "Step 3 of 3 · Review", accent: true)
+                Text(verbatim: plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink).textCase(nil)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
+            }
+            .padding(.bottom, Space.s3)
+            .listRowInsets(EdgeInsets())
         }
     }
 
@@ -103,23 +103,13 @@ struct BuildReviewScreen: View {
         return total / days.count
     }
 
-    /// This week's Monday and the five after it.
-    private var mondays: [Date] {
-        let calendar = Calendar.current
-        let next = ProgramCalendar.nextMonday()
-        let thisWeek = calendar.date(byAdding: .day, value: -7, to: next) ?? next
-        let first = calendar.isDateInToday(next) ? next : thisWeek
-        return (0..<6).compactMap { calendar.date(byAdding: .day, value: 7 * $0, to: first) }
-    }
-
     private var saveTitle: String {
         if Calendar.current.isDateInToday(startOn) { return "Save and start today" }
-        if startOn < .now { return "Save and start this week" }
         return "Save and start \(startOn.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))"
     }
 
     private var footer: String {
-        let replaced = current.map { "\($0.name) moves to Your programs. " } ?? ""
+        let replaced = current.map { "\($0.name) moves to All programs. " } ?? ""
         return replaced + Self.aiFooter(askChoice)
     }
 

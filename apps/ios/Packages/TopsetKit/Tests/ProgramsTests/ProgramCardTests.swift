@@ -1,0 +1,61 @@
+import Contracts
+import Foundation
+import Store
+import Testing
+
+@testable import Programs
+
+@MainActor
+@Suite("Program card")
+struct ProgramCardTests {
+    let calendar = Calendar.current
+
+    func day(_ month: Int, _ day: Int, hour: Int = 9) throws -> Date {
+        try #require(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour)))
+    }
+
+    var plan: ProgramSpec {
+        let press = Prescription(
+            slotKey: "push.1", exerciseID: "barbell-bench-press", sets: 3, reps: WireRange(min: 6, max: 8), target: .rpe
+        )
+        return ProgramSpec(
+            name: "Test", goal: "muscle", weeks: 8, deload: nil,
+            days: [
+                ProgramDay(dayKey: "push", name: "Push", weekday: .mon, prescriptions: [press]),
+                ProgramDay(dayKey: "pull", name: "Pull", weekday: .sat, prescriptions: [press]),
+            ])
+    }
+
+    @Test("before the start the eyebrow counts down, then counts weeks")
+    func eyebrow() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        #expect(ProgramCard.eyebrow(program, now: try day(12, 12)) == "Starts Monday · in 2 days")
+        #expect(ProgramCard.eyebrow(program, now: try day(12, 13)) == "Starts Monday · tomorrow")
+        #expect(ProgramCard.eyebrow(program, now: try day(12, 30)) == "Running · week 3 of 8")
+    }
+
+    @Test("before the start next names the first day, never today")
+    func firstDay() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        let next = ProgramCard.next(plan, calendar: program, doneToday: [], now: try day(12, 12))
+        #expect(next?.label == "Push · first day")
+    }
+
+    @Test("once running, a done day hands over to the next one")
+    func running() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        let saturday = try day(12, 19)
+        #expect(ProgramCard.next(plan, calendar: program, doneToday: [], now: saturday)?.label == "Pull · today")
+        let after = ProgramCard.next(plan, calendar: program, doneToday: ["Pull"], now: saturday)
+        #expect(after?.label == "Push · Monday")
+        let friday = try day(12, 18)
+        #expect(ProgramCard.next(plan, calendar: program, doneToday: [], now: friday)?.label == "Pull · tomorrow")
+    }
+
+    @Test("a program that starts mid-week begins with its first day on or after the start")
+    func midWeek() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-16", weeks: 8))
+        let next = ProgramCard.next(plan, calendar: program, doneToday: [], now: try day(12, 15))
+        #expect(next?.label == "Pull · first day")
+    }
+}

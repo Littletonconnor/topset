@@ -9,16 +9,13 @@ import Training
 /// weights go up. Every control is a system one.
 struct BasicsForm: View {
     @Bindable var draft: PlanDraft
+    /// The program a copy came from, named in a banner above the form.
+    var copiedFrom: CopySource?
     let onNext: () -> Void
 
     var body: some View {
         Form {
-            Section {
-                TextField("Name", text: $draft.plan.name, prompt: Text("Upper/Lower"))
-                    .textInputAutocapitalization(.words)
-            } header: {
-                StepHeader(step: 1, title: "The basics")
-            }
+            nameSection
             Section {
                 Picker("Goal", selection: $draft.goal) {
                     Text("Strength").tag(Goal.strength)
@@ -53,7 +50,7 @@ struct BasicsForm: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("New program")
+        .navigationTitle(copiedFrom == nil ? "New program" : "Copy a program")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: draft.goal)
         .safeAreaBar(edge: .bottom) {
@@ -61,6 +58,21 @@ struct BasicsForm: View {
                 .disabled(draft.plan.name.trimmingCharacters(in: .whitespaces).isEmpty || draft.plan.days.isEmpty)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+        }
+    }
+
+    /// What a copy came from, then the name under "Step 1 of 3".
+    @ViewBuilder private var nameSection: some View {
+        if let copiedFrom {
+            Section { CopyBanner(source: copiedFrom) }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+        }
+        Section {
+            TextField("Name", text: $draft.plan.name, prompt: Text("Upper/Lower"))
+                .textInputAutocapitalization(.words)
+        } header: {
+            StepHeader(step: 1, title: "The basics")
         }
     }
 

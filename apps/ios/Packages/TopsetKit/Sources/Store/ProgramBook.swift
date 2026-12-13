@@ -72,7 +72,7 @@ public struct ProgramBook {
     // MARK: Writes
 
     /// Starts a program and makes it the active one. The program it replaces
-    /// moves to Your programs; nothing is deleted.
+    /// moves to All programs; nothing is deleted.
     @discardableResult
     public func start(_ plan: ProgramSpec, startOn: Date, at date: Date = .now) -> Program {
         start(plan, startOn: startOn, by: .you, at: date)
