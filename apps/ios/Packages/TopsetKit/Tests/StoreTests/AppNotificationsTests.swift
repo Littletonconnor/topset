@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-import Training
 
 @testable import Store
 
@@ -13,13 +12,15 @@ struct AppNotificationsTests {
         #expect(message.link == "topset://proposals/pro_1")
     }
 
-    @Test("new bests list each lift in pounds, and none means no notification")
-    func bests() {
-        let best = PersonalBest(e1rmLb: 245, fromSet: "225 × 5 @ 8")
-        let message = AppNotifications.newBests([(name: "Bench Press", best: best)])
-        #expect(message?.title == "New best: Bench Press")
-        #expect(message?.body == "Bench Press · 245 lb e1RM from 225 × 5 @ 8")
-        #expect(AppNotifications.newBests([]) == nil)
+    @Test("still running names the workout and where to pick up")
+    func stillRunning() {
+        let message = AppNotifications.stillRunning(workout: "Upper B", next: "Barbell Row")
+        #expect(message.title == "Upper B is still running")
+        #expect(message.body == "Finish it, or pick up at Barbell Row.")
+        #expect(message.link == "topset://workout")
+        #expect(
+            AppNotifications.stillRunning(workout: "Upper B", next: nil).body
+                == "Finish it, or keep going where you left off.")
     }
 
     @Test("the weekly summary leads with the AI's headline when there is one")

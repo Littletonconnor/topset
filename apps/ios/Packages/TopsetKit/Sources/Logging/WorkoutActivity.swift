@@ -8,7 +8,7 @@ import os
 
 /// The running workout on the Lock Screen and in the Dynamic Island. Started
 /// when a workout opens, updated from every write, ended on Finish or Discard.
-/// Its Log set and +15 s buttons write through `WorkoutLog`, like the dock.
+/// Its Log set button writes through `WorkoutLog`, like the dock.
 public enum WorkoutActivity {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "live-activity")
 
@@ -119,15 +119,8 @@ public enum WorkoutActivity {
             guard let workout = workoutLog.activeWorkout(), let set = WorkoutProgress(workout).current else { return }
             let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
             workoutLog.log(set, via: .liveActivity, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
-            RestNotification.follow(restEndsAt: workout.restEndsAt, exercise: set.exercise?.name, athlete: athlete)
-            sync(workout)
-        }
-        actions.addRest = { seconds in
-            let workoutLog = WorkoutLog(context: container.mainContext)
-            guard let workout = workoutLog.activeWorkout() else { return }
-            workoutLog.adjustRest(of: workout, by: seconds)
-            let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
-            RestNotification.follow(restEndsAt: workout.restEndsAt, exercise: nil, athlete: athlete)
+            RestNotification.follow(
+                restEndsAt: workout.restEndsAt, next: state(of: workout).next, athlete: athlete)
             sync(workout)
         }
     }

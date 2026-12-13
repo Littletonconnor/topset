@@ -3,9 +3,8 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// This week: workouts done against the program's plan, the seven days, and
-/// what comes next. On the Lock Screen, a ring of workouts done or a line
-/// with the days.
+/// This week: workouts done against the program's plan and the seven days.
+/// On the Lock Screen, a ring with one arc per planned workout.
 public struct WeekWidget: Widget {
     public static let kind = "week"
 
@@ -16,8 +15,8 @@ public struct WeekWidget: Widget {
             WeekView(week: entry.snapshot.week, now: entry.date)
         }
         .configurationDisplayName("This week")
-        .description("Workouts done this week, the days trained and the next one.")
-        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
+        .description("Workouts done this week and the days trained.")
+        .supportedFamilies([.systemSmall, .accessoryCircular])
     }
 }
 
@@ -32,8 +31,7 @@ struct WeekView: View {
 
     @ViewBuilder private var content: some View {
         switch family {
-        case .accessoryCircular: circular
-        case .accessoryRectangular: rectangular
+        case .accessoryCircular: WeekRing(week: week)
         default: small
         }
     }
@@ -43,42 +41,65 @@ struct WeekView: View {
             WidgetLabel(text: "This week", accent: true)
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Text(verbatim: "\(week.done)").numberStyle(.lg).foregroundStyle(Palette.ink)
-                if let target = week.target {
-                    Text(verbatim: "of \(target)").numberStyle(.sm).foregroundStyle(Palette.ink3)
-                }
+                Text(verbatim: unit).font(.topsetTitle3).foregroundStyle(Palette.ink2)
             }
             .padding(.top, Space.s1)
-            Text(verbatim: week.done == 1 ? "workout" : "workouts").font(.topsetFootnote).foregroundStyle(Palette.ink2)
             Spacer(minLength: Space.s1)
             WeekDots(week: week, now: now)
-            Text(verbatim: week.next.map { "Next · \($0)" } ?? "No plan yet")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-                .lineLimit(1)
-                .padding(.top, Space.s2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var rectangular: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: "This week · \(WidgetText.sessions(week))").font(.caption2.weight(.bold)).widgetAccentable()
-            Text(verbatim: week.next.map { "Next: \($0)" } ?? "No plan yet").font(.headline).lineLimit(1)
-            WeekDots(week: week, now: now, size: 12)
+    /// "of 4" against a plan; "workouts" without one.
+    private var unit: String {
+        week.target.map { "of \($0)" } ?? (week.done == 1 ? "workout" : "workouts")
+    }
+}
+
+/// The week on the Lock Screen: one arc per planned workout, filled as each
+/// is done, with the count in the middle. Without a plan, a full ring when
+/// anything is logged. Drawn in the system tint, so done is the primary
+/// style and to-do the faint one.
+struct WeekRing: View {
+    let week: WidgetSnapshot.Week
+
+    var body: some View {
+        let arcs = max(week.target ?? 1, 1)
+        let filled = week.target == nil ? (week.done > 0 ? 1 : 0) : min(week.done, arcs)
+        ZStack {
+            AccessoryWidgetBackground()
+            ForEach(0..<arcs, id: \.self) { index in
+                Circle()
+                    .trim(from: Self.start(index, of: arcs), to: Self.end(index, of: arcs))
+                    .stroke(style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .foregroundStyle(index < filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+                    .widgetAccentable(index < filled)
+            }
+            .padding(5)
+            VStack(spacing: -2) {
+                Text(verbatim: "\(week.done)").font(.system(.title2, design: .rounded, weight: .bold))
+                if let target = week.target {
+                    Text(verbatim: "of \(target)").font(.system(size: 10, weight: .semibold)).foregroundStyle(
+                        .secondary)
+                }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: "\(WidgetText.sessions(week)) workouts this week"))
     }
 
-    private var circular: some View {
-        let target = Double(max(week.target ?? week.done, 1))
-        return Gauge(value: min(Double(week.done), target), in: 0...target) {
-            Text(verbatim: "Week")
-        } currentValueLabel: {
-            Text(verbatim: week.target.map { "\(week.done)/\($0)" } ?? "\(week.done)")
-        }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .widgetAccentable()
+    /// Where an arc starts and ends, as a share of the circle, leaving a gap
+    /// between arcs; one arc is the whole circle.
+    static func start(_ index: Int, of count: Int) -> CGFloat {
+        count == 1 ? 0 : CGFloat(index) / CGFloat(count) + gap / 2
     }
+
+    static func end(_ index: Int, of count: Int) -> CGFloat {
+        count == 1 ? 1 : CGFloat(index + 1) / CGFloat(count) - gap / 2
+    }
+
+    private static let gap: CGFloat = 0.04
 }
 
 #Preview("Small", as: .systemSmall) {
@@ -87,7 +108,7 @@ struct WeekView: View {
     SnapshotEntry.sample
 }
 
-#Preview("Lock Screen", as: .accessoryRectangular) {
+#Preview("Lock Screen", as: .accessoryCircular) {
     WeekWidget()
 } timeline: {
     SnapshotEntry.sample

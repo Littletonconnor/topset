@@ -5,10 +5,10 @@ import Training
 
 /// The one-line values under each row of You.
 extension SettingsScreen {
-    /// "Rest done, drafts", "Reminders, weekly summary", or "Off".
+    /// "Rest over, drafts", "Reminders, weekly summary", or "Off".
     static func notificationsSummary(restDone: Bool, drafts: Bool, reminders: Bool, weekly: Bool) -> String {
         let on = [
-            restDone ? String(localized: "rest done") : nil,
+            restDone ? String(localized: "rest over") : nil,
             drafts ? String(localized: "drafts") : nil,
             reminders ? String(localized: "reminders") : nil,
             weekly ? String(localized: "weekly summary") : nil,

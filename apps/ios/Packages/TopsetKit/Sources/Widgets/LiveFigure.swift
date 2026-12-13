@@ -5,8 +5,9 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// The middle row: the set in big type with its target and last time, or
-/// the rest counting down over its draining bar.
+/// The top row: on the left which set and its figure in big type, on the
+/// right the rest counting down in blue, how long you've been over, or the
+/// target and last time.
 struct LiveFigure: View {
     let state: WorkoutActivityAttributes.ContentState
     let phase: WorkoutActivityAttributes.Phase
@@ -14,40 +15,28 @@ struct LiveFigure: View {
     var body: some View {
         switch phase {
         case .resting(let span):
-            VStack(spacing: Space.s1) {
-                HStack(alignment: .lastTextBaseline) {
-                    Text(timerInterval: span, countsDown: true)
-                        .font(.liveNumber)
-                        .foregroundStyle(Palette.accentText)
-                    Spacer(minLength: Space.s2)
-                    detail(top: String(localized: "Next"), bottom: state.next?.figure, emphasised: true)
-                }
-                RestBar(span: span)
+            row {
+                Text(timerInterval: span, countsDown: true).font(.liveNumber).foregroundStyle(Palette.accentText)
+            } label: {
+                Text("Rest")
             }
         case .restOver(let since):
-            HStack(alignment: .lastTextBaseline) {
-                Text(verbatim: state.next?.figure ?? "").font(.liveNumber).foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s2)
-                // Counts up from the end of the rest: how long you've been over.
-                Text("Over \(Text(since, style: .timer))")
-                    .font(.topsetFootnote.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.accentText)
+            // Counts up from the end of the rest: how long you've been over.
+            row {
+                Text("+\(Text(since, style: .timer))").font(.liveNumber).foregroundStyle(Palette.accentText)
+            } label: {
+                Text("Rest over").foregroundStyle(Palette.accentText)
             }
         case .ready:
-            HStack(alignment: .lastTextBaseline) {
-                Text(verbatim: state.next?.figure ?? "")
-                    .font(.liveNumber)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: Space.s2)
-                detail(
-                    top: state.next?.target,
-                    bottom: state.next?.lastTime.map { String(localized: "Last time \($0)") }, emphasised: false)
+            row {
+                Text(verbatim: state.next?.lastTime.map { String(localized: "Last \($0)") } ?? "")
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+            } label: {
+                Text(verbatim: state.next?.target ?? "")
             }
         case .allLogged:
-            HStack(alignment: .lastTextBaseline) {
+            HStack(alignment: .lastTextBaseline, spacing: Space.s1) {
                 Text(verbatim: "\(state.setsDone)").font(.liveNumber).foregroundStyle(Palette.ink)
                 Text(verbatim: String(localized: "of \(state.setsTotal) sets"))
                     .font(.topsetTitle3)
@@ -63,21 +52,25 @@ struct LiveFigure: View {
         }
     }
 
-    private func detail(top: String?, bottom: String?, emphasised: Bool) -> some View {
-        VStack(alignment: .trailing, spacing: 0) {
-            if let top {
-                Text(verbatim: top).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+    /// The set on the left; a small label over a value on the right.
+    private func row(@ViewBuilder value: () -> some View, @ViewBuilder label: () -> some View) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: state.next?.title ?? state.name).font(.topsetFootnote.weight(.semibold))
+                    .foregroundStyle(Palette.ink2)
+                Text(verbatim: state.next?.figure ?? "")
+                    .font(.liveNumber)
+                    .foregroundStyle(Palette.ink)
+                    .minimumScaleFactor(0.7)
             }
-            if let bottom {
-                Text(verbatim: bottom)
-                    .font(emphasised ? .topsetTitle3 : .topsetFootnote)
-                    .monospacedDigit()
-                    .foregroundStyle(emphasised ? Palette.ink : Palette.ink2)
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 0) {
+                label().font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
+                value().monospacedDigit().minimumScaleFactor(0.7)
             }
+            .multilineTextAlignment(.trailing)
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .multilineTextAlignment(.trailing)
     }
 }
 

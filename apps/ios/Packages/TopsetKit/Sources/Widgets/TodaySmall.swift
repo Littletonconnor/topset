@@ -3,77 +3,55 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// Next workout, small: what the day holds in three lines and one figure.
+/// Next workout, small: a label, the workout, one line under it, and at the
+/// bottom the lift that comes first or next.
 struct TodaySmall: View {
     let state: TodayState
     let now: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WidgetLabel(text: state.eyebrow(now: now), accent: accent)
+            WidgetLabel(text: state.eyebrow, accent: true)
             Text(verbatim: state.title)
-                .font(state == .noProgram ? .topsetHeadline : .topsetTitle2)
+                .font(.topsetTitle2)
                 .foregroundStyle(Palette.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .padding(.top, 2)
+            Text(verbatim: state.detail(now: now))
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .lineLimit(1)
             Spacer(minLength: Space.s1)
-            figure
-            Spacer(minLength: 0)
             footer
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var accent: Bool {
-        switch state {
-        case .rest, .finished, .noProgram: false
-        default: true
-        }
-    }
-
-    @ViewBuilder private var figure: some View {
+    @ViewBuilder private var footer: some View {
         switch state {
         case .running(let running):
-            caption(running.setText.map { "Next · \($0.lowercased())" } ?? "Next set")
-            Text(verbatim: running.figure ?? "–").numberStyle(.md).foregroundStyle(Palette.ink)
+            if let id = running.exerciseID, let name = running.exercise {
+                ExerciseLine(id: id, name: name, detail: running.figure ?? "", current: true)
+            }
         case .done(let done):
-            caption("Top set")
-            Text(verbatim: done.topSet ?? "–").numberStyle(.md).foregroundStyle(Palette.ink)
+            if let top = done.topSet { caption(top: "Top set", bottom: top) }
         case .today(let session), .rest(let session):
             if let first = session.exercises.first {
-                ExerciseLine(id: first.id, name: first.name, detail: TodayState.line(first))
+                ExerciseLine(id: first.id, name: first.name, detail: first.load ?? first.target)
             }
-        case .finished, .noProgram:
+        case .noProgram:
+            WidgetCapsule(title: "Start", systemImage: "plus")
+        case .finished:
             EmptyView()
         }
     }
 
-    @ViewBuilder private var footer: some View {
-        switch state {
-        case .running(let running):
-            let share = Double(running.setsDone) / Double(max(running.setsTotal, 1))
-            Capsule()
-                .fill(Palette.fillControlStrong)
-                .frame(height: 6)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule().fill(Palette.accent).frame(width: proxy.size.width * min(share, 1))
-                    }
-                    .widgetAccentable()
-                }
-                .accessibilityLabel(Text(verbatim: "\(running.setsDone) of \(running.setsTotal) sets"))
-        case .noProgram:
-            WidgetCapsule(title: "Start empty", systemImage: "plus")
-        default:
-            caption(state.detail(now: now))
+    private func caption(top: String, bottom: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: top).font(.topsetMicro).foregroundStyle(Palette.ink2)
+            Text(verbatim: bottom).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink)
         }
-    }
-
-    private func caption(_ text: String) -> some View {
-        Text(verbatim: text)
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-            .lineLimit(2)
+        .lineLimit(1)
     }
 }
