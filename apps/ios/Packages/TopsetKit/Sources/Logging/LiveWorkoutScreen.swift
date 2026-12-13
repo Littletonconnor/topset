@@ -9,7 +9,8 @@ import UIKit
 
 /// The live workout, every exercise on one page. Only the lift you're on is
 /// open, as a table of its sets beside last time's (Hevy's layout); finished
-/// lifts fold to one line and the rest show their target. Logging a lift's
+/// lifts fold to one line and the rest show their target. A superset opens
+/// as one card, its sets in rounds, resting after the round. Logging a lift's
 /// last set folds it and opens the next. Each lift's ⋯ menu holds history,
 /// swap, notes, sets, order, changes from now on, Ask your AI, skip and
 /// remove. Rest runs in a glass dock at the bottom.
@@ -34,6 +35,11 @@ struct LiveWorkoutScreen: View {
     @State var confirmingDiscard = false
     @State var confirmingFinish = false
     @State var removing: WorkoutExercise?
+    /// A superset whose lifts Remove all lifts is asking about.
+    @State var removingSuperset: WorkoutExercise?
+    /// A superset's lift was just logged and the next lift of the round
+    /// follows with no rest: the dock says Go.
+    @State var goNext = false
     @State var logTick = 0
     @State var restOverTick = 0
     /// Light taps at 3, 2 and 1 seconds of rest left.
@@ -70,7 +76,8 @@ struct LiveWorkoutScreen: View {
             .scrollIndicators(.hidden)
             .onChange(of: open) { _, id in
                 guard let id else { return }
-                withAnimation(.snappy) { proxy.scrollTo(id, anchor: .top) }
+                let row = progress.block(of: id)?.first?.exercise.id ?? id
+                withAnimation(.snappy) { proxy.scrollTo(row, anchor: .top) }
             }
         }
         .overlay {
@@ -116,6 +123,16 @@ struct LiveWorkoutScreen: View {
                 }
             } message: { exercise in
                 Text(removeMessage(exercise))
+            }
+            .confirmationDialog(
+                "Remove the superset's lifts?",
+                isPresented: Binding(get: { removingSuperset != nil }, set: { if !$0 { removingSuperset = nil } }),
+                titleVisibility: .visible,
+                presenting: removingSuperset
+            ) { exercise in
+                Button("Remove from today", role: .destructive) { removeSuperset(exercise) }
+            } message: { _ in
+                Text("Their logged sets go with them. Only today changes. Your program stays the same.")
             }
             .sensoryFeedback(.success, trigger: logTick)
             .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)

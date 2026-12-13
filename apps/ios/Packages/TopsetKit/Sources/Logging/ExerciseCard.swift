@@ -19,6 +19,8 @@ struct ExerciseCard: View {
         let check: (WorkoutSet) -> Void
         let edit: (WorkoutSet, SetEntry.Field) -> Void
         let setOptions: (WorkoutSet) -> Void
+        /// Swipe left on a set.
+        let delete: (WorkoutSet) -> Void
         let addSet: () -> Void
         let fold: () -> Void
         /// The set whose RPE is still to ask, and how to record it.
@@ -50,7 +52,7 @@ struct ExerciseCard: View {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
-            tableHeader
+            SetTableHeader(showsLastTime: !lastSets.isEmpty, timed: timed)
             ForEach(sets) { set in
                 let index = working.firstIndex { $0.id == set.id }
                 SetRow(
@@ -63,7 +65,8 @@ struct ExerciseCard: View {
                     onRate: actions.rate,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
-                    onOptions: { actions.setOptions(set) }
+                    onOptions: { actions.setOptions(set) },
+                    onDelete: { actions.delete(set) }
                 )
             }
             Button(action: actions.addSet) {
@@ -139,9 +142,13 @@ struct ExerciseCard: View {
         .contextMenu { menu }
     }
 
-    /// "3 × 8–10 @ 8 · rest 2:00".
-    private var planLine: String {
+    private var planLine: String { Self.planLine(exercise) }
+
+    /// "3 × 8–10 @ 8 · rest 2:00"; in a superset, without the rest, which
+    /// comes after the round.
+    static func planLine(_ exercise: WorkoutExercise) -> String {
         let rpe = exercise.rpeRange.map(Self.rpeText) ?? ""
+        guard exercise.superset == nil else { return "\(exercise.planText)\(rpe)" }
         let rest = PlanText.rest(Catalog.defaultRest(exercise.exerciseID))
         return "\(exercise.planText)\(rpe) · rest \(rest)"
     }
@@ -150,31 +157,5 @@ struct ExerciseCard: View {
     private static func rpeText(_ range: Bounds) -> String {
         let high = decimalText(range.max)
         return range.min == range.max ? " @ \(high)" : " @ \(decimalText(range.min))–\(high)"
-    }
-
-    private var tableHeader: some View {
-        HStack(spacing: Space.s1) {
-            column("Set").frame(width: SetTable.set)
-            if lastSets.isEmpty {
-                Spacer(minLength: 0)
-            } else {
-                column("Last time").frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if timed {
-                column("Time").frame(width: SetTable.load + SetTable.reps)
-            } else {
-                column("lb").frame(width: SetTable.load)
-                column("Reps").frame(width: SetTable.reps)
-            }
-            column("RPE").frame(width: SetTable.rpe)
-            Color.clear.frame(width: SetTable.check, height: 1)
-        }
-        .padding(.horizontal, Space.s1)
-        .padding(.top, Space.s1)
-        .accessibilityHidden(true)
-    }
-
-    private func column(_ title: LocalizedStringKey) -> some View {
-        Text(title).font(.topsetMicro).textCase(.uppercase).tracking(0.6).foregroundStyle(Palette.ink3)
     }
 }

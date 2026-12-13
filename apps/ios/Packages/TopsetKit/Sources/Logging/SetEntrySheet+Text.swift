@@ -61,12 +61,13 @@ extension SetEntrySheet {
 
     var title: String {
         let name = context.set.exercise?.name ?? ""
-        return context.label == "W" ? "\(name) · Warm-up" : "\(name) · Set \(context.label)"
+        return context.label.hasPrefix("W") ? "\(name) · Warm-up" : "\(name) · Set \(context.label)"
     }
 
     var logTitle: String {
         guard !context.set.isLogged else { return String(localized: "Save") }
-        return context.label == "W" ? String(localized: "Log warm-up") : String(localized: "Log set \(context.label)")
+        return context.label.hasPrefix("W")
+            ? String(localized: "Log warm-up") : String(localized: "Log set \(context.label)")
     }
 
     /// "240 × 5 @ 8", what Log will save.

@@ -12,6 +12,8 @@ struct RestDock: View {
     enum Phase: Equatable {
         case resting(endsAt: Date, totalSeconds: Int)
         case over(since: Date)
+        /// A superset's lift was logged and its partner is next: Go, no timer.
+        case superset
     }
 
     let phase: Phase
@@ -41,7 +43,9 @@ struct RestDock: View {
                     resting(remaining: remaining, total: total)
                 }
             case .over(let since):
-                over(seconds: Int(context.date.timeIntervalSince(since)))
+                over(label: String(localized: "\(Self.clock(Int(context.date.timeIntervalSince(since)))) over"))
+            case .superset:
+                over(label: String(localized: "Superset · no rest"))
             }
         }
         .animation(.snappy, value: tucked)
@@ -118,7 +122,7 @@ struct RestDock: View {
 
 /// Rest's up, and the bits both bars share.
 extension RestDock {
-    private func over(seconds: Int) -> some View {
+    private func over(label: String) -> some View {
         HStack(spacing: Space.s3) {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
@@ -126,7 +130,7 @@ extension RestDock {
                         .numberStyle(.lg)
                         .fontWeight(.bold)
                         .frame(minWidth: 68, alignment: .leading)
-                    next(label: String(localized: "\(Self.clock(seconds)) over"))
+                    next(label: label)
                 }
                 .foregroundStyle(Palette.onAccent)
                 .frame(maxWidth: .infinity, alignment: .leading)

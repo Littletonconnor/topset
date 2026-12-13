@@ -20,14 +20,19 @@ extension LiveWorkoutScreen {
                     action: { perform(action) },
                     skipRest: {
                         restOverAt = nil
+                        goNext = false
                         log.endRest(of: workout)
                     },
                     openRest: { sheet = .rest },
                     logNext: {
                         restOverAt = nil
+                        goNext = false
                         if let next = progress.current { toggle(next, via: .dock) }
                     },
-                    dismissRest: { restOverAt = nil }
+                    dismissRest: {
+                        restOverAt = nil
+                        goNext = false
+                    }
                 )
             )
         }
@@ -54,18 +59,21 @@ extension LiveWorkoutScreen {
                 upNext: next.map(upNext),
                 logTitle: nil)
         }
-        guard let since = restOverAt, let next else { return nil }
-        return WorkoutDock.Rest(
-            phase: .over(since: since),
-            upNext: upNext(next),
-            logTitle: label(of: next) == "W"
-                ? String(localized: "Log warm-up") : String(localized: "Log set \(label(of: next))"))
+        guard let next else { return nil }
+        let logTitle =
+            label(of: next).hasPrefix("W")
+            ? String(localized: "Log warm-up") : String(localized: "Log set \(label(of: next))")
+        if goNext {
+            return WorkoutDock.Rest(phase: .superset, upNext: upNext(next), logTitle: logTitle)
+        }
+        guard let since = restOverAt else { return nil }
+        return WorkoutDock.Rest(phase: .over(since: since), upNext: upNext(next), logTitle: logTitle)
     }
 
     /// "Back Squat" and "Set 2 · 240 × 4".
     func upNext(_ set: WorkoutSet) -> (lift: String, set: String) {
         let label = label(of: set)
-        let which = label == "W" ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
         return (set.exercise?.name ?? "", "\(which) · \(WorkoutProgress.figure(of: set))")
     }
 

@@ -477,25 +477,27 @@ rest.**
       cards, C a round at a time, plus how you make one.
 - [x] 🙋 Pick A, B or C on the canvas: A, one card with one table (Connor,
       13 Dec). The canvas section "Supersets" (S.1 to S.9) is the design.
-- [ ] 🤖 The workout shows a superset as one card: A and B lines, then one
+- [x] 🤖 The workout shows a superset as one card: A and B lines, then one
       table whose rows alternate 1A, 1B, 2A. After A the rest bar says Go
       and names B; the superset's rest starts after the round.
-- [ ] 🤖 Every column lines up exactly (Connor, 13 Dec): the A/B lines, the
+- [x] 🤖 Every column lines up exactly (Connor, 13 Dec): the A/B lines, the
       header and every row share one grid, Last time is the only flexible
       column and clips, and numbers never shift between rows.
-- [ ] 🤖 Make one from a lift's ⋯ › Superset with…, picking the lifts, the
+- [x] 🤖 Make one from a lift's ⋯ › Superset with…, picking the lifts, the
       rest after each round, and Today only or From now on.
-- [ ] 🤖 Edit everything a lifter expects: the Superset row's ⋯ (Edit
+- [x] 🤖 Edit everything a lifter expects: the Superset row's ⋯ (Edit
       superset, Add round, Remove last round, Move up, Move down, Ungroup,
       Remove both lifts) and each lift's ⋯ (Do it first or second, Take
       out of superset, Swap, History, Note, Remove). Edit superset reorders
       the lifts, adds a third for a giant set, sets the rest, and ungroups.
-- [ ] 🤖 Drag to move: touch and hold the Superset row to move the pair as
+- [x] 🤖 Drag to move: touch and hold the Superset row to move the pair as
       one block, or drag a lift out of it. Logged sets move with their
       lift; Ungroup keeps them, with Undo.
-- [ ] 🤖 Swipe left on a row deletes that one set, as on any lift.
+- [x] 🤖 Swipe left on a row deletes that one set, as on any lift.
 - [ ] 🤖 The program day editor uses the same sheet and grouping.
-- [ ] 🤖 History, export and `get_sessions` keep the grouping.
+- [x] 🤖 The phone syncs each lift's superset letter, so `get_sessions`
+      keeps the grouping.
+- [ ] 🤖 History and export show the grouping.
 
 ### Every exercise type
 

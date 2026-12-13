@@ -49,6 +49,21 @@ struct SessionRecordTests {
         #expect(again == session)
     }
 
+    @Test("sends a superset's letter, and null for a lift on its own")
+    func superset() throws {
+        var session = try WireFormat.decoder().decode(SessionRecord.self, from: Self.schemaFixture())
+        #expect(try Self.firstExercise(session)?["superset"] is NSNull)
+        session.exercises[0].superset = "A"
+        #expect(try Self.firstExercise(session)?["superset"] as? String == "A")
+        let again = try WireFormat.decoder().decode(SessionRecord.self, from: WireFormat.encoder().encode(session))
+        #expect(again.exercises.first?.superset == "A")
+    }
+
+    private static func firstExercise(_ session: SessionRecord) throws -> [String: Any]? {
+        let encoded = try JSONSerialization.jsonObject(with: WireFormat.encoder().encode(session)) as? [String: Any]
+        return (encoded?["exercises"] as? [[String: Any]])?.first
+    }
+
     @Test("reads instants with fractional seconds too")
     func fractionalSeconds() throws {
         let json = Data(#"["2026-12-02T19:02:11.250Z", "2026-12-02T19:02:11Z"]"#.utf8)

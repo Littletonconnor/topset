@@ -48,6 +48,8 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
     /// A catalog slug, "barbell-bench-press".
     public var exerciseId: String
     public var position: Int
+    /// The superset's letter, shared by the lifts done in turn; nil on its own.
+    public var superset: String?
     public var prescribed: PrescriptionSnapshot?
     public var note: String?
     public var sets: [LoggedSetRecord]
@@ -57,6 +59,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         meta: RowMeta,
         exerciseId: String,
         position: Int,
+        superset: String? = nil,
         prescribed: PrescriptionSnapshot?,
         note: String?,
         sets: [LoggedSetRecord]
@@ -65,6 +68,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         self.meta = meta
         self.exerciseId = exerciseId
         self.position = position
+        self.superset = superset
         self.prescribed = prescribed
         self.note = note
         self.sets = sets
@@ -82,6 +86,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         meta = try RowMeta(from: decoder)
         exerciseId = try container.decode(String.self, forKey: .exerciseId)
         position = try container.decode(Int.self, forKey: .position)
+        superset = try container.decodeIfPresent(String.self, forKey: .superset)
         prescribed = try container.decodeIfPresent(PrescriptionSnapshot.self, forKey: .prescribed)
         note = try container.decodeIfPresent(String.self, forKey: .note)
         sets = try container.decode([LoggedSetRecord].self, forKey: .sets)
@@ -94,7 +99,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         try container.encode(exerciseId, forKey: .exerciseId)
         try container.encodeNil(forKey: .slotKey)
         try container.encode(position, forKey: .position)
-        try container.encodeNil(forKey: .superset)
+        try container.encode(superset, forKey: .superset)
         try container.encode(prescribed, forKey: .prescribed)
         try container.encode(note, forKey: .note)
         try container.encode(sets, forKey: .sets)
