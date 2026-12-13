@@ -22,6 +22,15 @@ struct WorkoutLogCalibrationTests {
         #expect(log.isCalibrating(entry))
     }
 
+    @Test("a lift the catalog doesn't know counts as known: no RPE ask, plain progression")
+    func unknownLift() throws {
+        let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: log.start(), for: nil)
+        entry.exerciseID = "my-own-lift"
+        #expect(log.calibration(of: entry) == nil)
+        #expect(log.calibrationState(of: entry) == .calibrated)
+        #expect(!log.isCalibrating(entry))
+    }
+
     @Test("near-failure sessions count workouts with a set at RPE 9 or harder")
     func nearFailure() throws {
         let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: log.start(), for: nil)
@@ -33,9 +42,12 @@ struct WorkoutLogCalibrationTests {
         #expect(log.nearFailureSessions() == 1)
     }
 
-    @Test("asking whether a lift is still calibrating fits a frame with years of history")
+    @Test("working out a six-lift workout's calibrating lifts fits a frame with years of history")
     func fast() throws {
         let press = try #require(Catalog.exercise("overhead-press"))
+        let others = try ["back-squat", "barbell-bench-press", "deadlift", "barbell-row", "pull-up"].map {
+            try #require(Catalog.exercise($0))
+        }
         let day: TimeInterval = 86_400
         for index in 0..<300 {
             let date = Date.now.addingTimeInterval(-Double(300 - index) * 2 * day)
@@ -48,10 +60,11 @@ struct WorkoutLogCalibrationTests {
             }
             _ = log.finish(workout, at: date)
         }
-        let entry = log.add(press, to: log.start(), for: nil)
+        let today = log.start()
+        for exercise in [press] + others { _ = log.add(exercise, to: today, for: nil) }
         let runs = 10
-        let elapsed = ContinuousClock().measure { for _ in 0..<runs { _ = log.isCalibrating(entry) } }
-        // Read once when the workout opens; a frame's main-thread budget is 8 ms.
+        let elapsed = ContinuousClock().measure { for _ in 0..<runs { _ = log.calibratingLifts(in: today) } }
+        // Read once when the workout opens or its lifts change; a frame's main-thread budget is 8 ms.
         #expect(elapsed / runs < .milliseconds(8))
     }
 }

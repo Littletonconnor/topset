@@ -7,7 +7,7 @@ extension WorkoutLog {
     /// the phone: the next target from the latest one, the best e1RM from all.
     /// Runs after workouts arrive or leave in bulk (an import, or its undo).
     func rebuildStats(for exerciseIDs: Set<String>) {
-        let loading = LoadingSettings(athlete: Profile(context: context).current())
+        let loading = LoadingSettings(athlete: Profile(context: context).current(), nearFailure: nearFailureSessions())
         for id in exerciseIDs {
             let existing = ExerciseStatsQuery.stats(for: id, in: context)
             let history = ExerciseStatsQuery.exposures(of: id, before: .distantFuture, in: context, limit: .max)

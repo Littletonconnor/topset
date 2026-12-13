@@ -23,7 +23,7 @@ extension WorkoutLog {
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
         let athlete = Profile(context: context).current()
-        let loading = LoadingSettings(athlete: athlete)
+        let loading = LoadingSettings(athlete: athlete, nearFailure: nearFailureSessions())
         for exercise in done {
             let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
@@ -110,7 +110,7 @@ extension WorkoutLog {
             currentLoadLb: exercise.targetLoadLb,
             gym: loading.gym,
             steps: loading.steps,
-            calibrationState: calibration(of: exercise)?.state ?? .calibrated
+            calibrationState: calibrationState(of: exercise, nearFailure: loading.nearFailure)
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
@@ -145,10 +145,13 @@ struct LoadingSettings {
     var rule: ProgressionRule
     var gym: GymInput
     var steps: LoadSteps
+    /// Recent workouts with a near-failure set, read once for every lift.
+    var nearFailure: Int
 
-    init(athlete: Athlete?) {
+    init(athlete: Athlete?, nearFailure: Int) {
         rule = athlete?.preferences?.progressionRule ?? .double()
         gym = athlete?.defaultGym?.input ?? .standard
         steps = athlete?.preferences?.steps ?? .standard
+        self.nearFailure = nearFailure
     }
 }

@@ -3,9 +3,27 @@ import SwiftData
 import Training
 
 extension WorkoutLog {
+    /// Where Topset stands on this lift. A lift the catalog doesn't know
+    /// can't be calibrated, so it counts as known and follows the plain
+    /// rules: no RPE ask on its warm-ups, no larger first steps.
+    public func calibrationState(of exercise: WorkoutExercise, nearFailure: Int? = nil) -> CalibrationState {
+        calibration(of: exercise, nearFailure: nearFailure)?.state ?? .calibrated
+    }
+
+    /// The lifts in this workout Topset isn't sure of yet, whose last warm-up
+    /// asks for RPE. Reads each lift's history, so screens call it when the
+    /// workout opens or its lifts change, never on a tap.
+    public func calibratingLifts(in workout: Workout) -> Set<String> {
+        let nearFailure = nearFailureSessions()
+        return Set(
+            workout.exercises.filter { calibrationState(of: $0, nearFailure: nearFailure) != .calibrated }
+                .map(\.exerciseID))
+    }
+
     /// How sure Topset is of this lift's strength, from its sessions before
-    /// this workout. Nil for an exercise the catalog doesn't know.
-    public func calibration(of exercise: WorkoutExercise) -> Calibration? {
+    /// this workout. Nil for an exercise the catalog doesn't know. Pass
+    /// `nearFailure` when asking for several lifts, so it's read once.
+    public func calibration(of exercise: WorkoutExercise, nearFailure: Int? = nil) -> Calibration? {
         guard let catalog = Catalog.exercise(exercise.exerciseID) else { return nil }
         let started = exercise.workout?.startedAt ?? .now
         let history = ExerciseStatsQuery.exposures(of: exercise.exerciseID, before: started, in: context).map {
@@ -13,7 +31,7 @@ extension WorkoutLog {
         }
         let lifter = CalibrationLifter(
             experience: Profile(context: context).current()?.experience ?? .intermediate, sex: nil, bodyweightLb: nil,
-            nearFailureSessions: nearFailureSessions())
+            nearFailureSessions: nearFailure ?? nearFailureSessions())
         let asOf = exercise.workout?.localDate ?? LocalDate.string(for: started)
         let input = CalibrationExercise(
             id: catalog.id, loadingType: catalog.loadingType, tracking: catalog.tracking, mechanic: catalog.mechanic,
