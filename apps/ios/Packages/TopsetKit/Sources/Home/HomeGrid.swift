@@ -34,7 +34,13 @@ struct HomeGrid: View {
         }
     }
 
-    private var rows: [HomeGridRows.Row] { HomeGridRows.rows(items + outlines) }
+    private var rows: [HomeGridRows.Row] { HomeGridRows.rows(shown + outlines) }
+
+    /// A connected AI with nothing to say takes no space; edit mode still shows its place.
+    private var shown: [HomeItemRecord] {
+        guard !editing, content.hasAI, content.stacked.isEmpty else { return items }
+        return items.filter { if case .aiStack = $0 { false } else { true } }
+    }
 
     private var outlines: [HomeItemRecord] {
         guard !editing else { return [] }

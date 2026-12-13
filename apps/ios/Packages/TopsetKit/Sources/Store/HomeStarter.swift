@@ -64,7 +64,7 @@ public enum HomeStarter {
 
     /// This week and Calendar draw the same seven days, so Topset adds only
     /// one: This week for a lifter with a program, Calendar for one without.
-    static func twin(of type: WidgetType) -> WidgetType? {
+    public static func twin(of type: WidgetType) -> WidgetType? {
         switch type {
         case .week: .calendar
         case .calendar: .week

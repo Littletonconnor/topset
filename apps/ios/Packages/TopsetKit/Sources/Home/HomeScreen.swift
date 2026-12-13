@@ -28,8 +28,9 @@ public enum HomeRoute: Equatable, Sendable {
     case history
 }
 
-/// Home, in three layers with three owners. Today's card (Topset) is pinned
-/// above the tab bar with the one blue button. The lifter's widgets fill a
+/// Home, in three layers with three owners. Today's card (Topset) opens the
+/// page with the one blue button and scrolls away with everything else, so it
+/// never covers a widget. The lifter's widgets fill a
 /// two-column grid they arrange like the iPhone Home Screen. Their connected
 /// AI's findings land in one AI stack the lifter places. Home is complete
 /// with no AI, no Health and no history: each widget shows its own empty state.
@@ -78,6 +79,7 @@ public struct HomeScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
+                    if built, !editing { todayCard }
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
@@ -92,7 +94,6 @@ public struct HomeScreen: View {
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
-            .safeAreaBar(edge: .bottom) { if built, !editing { todayCard } }
             .task(id: rebuildKey) { await rebuild() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) { items = layouts.first?.items ?? [] }

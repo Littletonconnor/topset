@@ -125,12 +125,16 @@ struct WidgetNumber: View {
 struct EmptyWidgetBody: View {
     let sentence: String
     var fix: (title: String, action: () -> Void)?
+    /// The dashed outline of the picture still to come; off where no picture ever comes.
+    var outline = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            RoundedRectangle(cornerRadius: Radius.sm)
-                .strokeBorder(Palette.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                .frame(height: 36)
+            if outline {
+                RoundedRectangle(cornerRadius: Radius.sm)
+                    .strokeBorder(Palette.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                    .frame(height: 36)
+            }
             Text(sentence).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 .lineLimit(3).fixedSize(horizontal: false, vertical: true)
             if let fix {
