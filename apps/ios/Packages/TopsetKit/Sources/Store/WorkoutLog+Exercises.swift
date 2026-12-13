@@ -6,15 +6,17 @@ import Training
 /// another lift, note it, or skip the rest of its sets. Each change is one
 /// write, queued for sync like a logged set.
 extension WorkoutLog {
-    /// Moves an exercise one place up (`-1`) or down (`+1`) in the workout.
+    /// Moves an exercise one place up (`-1`) or down (`+1`) in the workout,
+    /// past the next lift or the whole next superset. A lift in a superset
+    /// moves the superset with it, so a superset never splits.
     public func move(_ exercise: WorkoutExercise, by offset: Int) {
-        guard let workout = exercise.workout else { return }
-        var order = workout.orderedExercises
-        guard let from = order.firstIndex(where: { $0.id == exercise.id }) else { return }
-        let to = from + offset
-        guard order.indices.contains(to) else { return }
-        order.swapAt(from, to)
-        renumber(order)
+        guard let workout = exercise.workout, offset != 0 else { return }
+        var blocks = workout.blocks
+        guard let from = blocks.firstIndex(where: { block in block.contains { $0.id == exercise.id } }) else { return }
+        let to = from + (offset < 0 ? -1 : 1)
+        guard blocks.indices.contains(to) else { return }
+        blocks.swapAt(from, to)
+        renumber(Array(blocks.joined()))
         commit(workout)
     }
 
@@ -35,6 +37,11 @@ extension WorkoutLog {
         trim(added, to: keeps ? left : max(left, 1))
         added.slotKey = exercise.slotKey
         exercise.slotKey = nil
+        // The new lift takes the old one's place in its superset.
+        added.superset = exercise.superset
+        added.supersetRestSeconds = exercise.supersetRestSeconds
+        exercise.superset = nil
+        exercise.supersetRestSeconds = nil
         var order = workout.orderedExercises.filter { $0.id != added.id }
         let index = (order.firstIndex { $0.id == exercise.id } ?? order.count - 1) + 1
         order.insert(added, at: min(index, order.count))
@@ -45,7 +52,7 @@ extension WorkoutLog {
             order.removeAll { $0.id == exercise.id }
             context.delete(exercise)
         }
-        renumber(order)
+        tidySupersets(order)
         commit(workout)
         return added
     }
@@ -77,13 +84,13 @@ extension WorkoutLog {
         workout.exercises.reduce(0) { total, exercise in total + exercise.sets.count(where: { !$0.isLogged }) }
     }
 
-    private func trim(_ exercise: WorkoutExercise, to count: Int) {
+    func trim(_ exercise: WorkoutExercise, to count: Int) {
         let working = exercise.orderedSets.filter { $0.type != .warmup }
         for set in working.dropFirst(count) { context.delete(set) }
         exercise.plannedSets = min(exercise.plannedSets, count)
     }
 
-    private func renumber(_ order: [WorkoutExercise]) {
+    func renumber(_ order: [WorkoutExercise]) {
         for (index, entry) in order.enumerated() { entry.position = index + 1 }
     }
 }

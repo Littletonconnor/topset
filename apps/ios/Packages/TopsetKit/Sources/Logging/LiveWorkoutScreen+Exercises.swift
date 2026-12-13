@@ -3,14 +3,15 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One exercise on the live workout's page: the open card for the lift
-/// you're on, a folded line for the rest, each with the same ⋯ menu.
+/// One row on the live workout's page: a lift (the open card, or a folded
+/// line) or a superset (one open card, or its folded lifts held together),
+/// each with its ⋯ menus. Folded rows drag to a new place.
 extension LiveWorkoutScreen {
     /// The page's list: your AI's waiting change, the stats, every lift and
     /// Add exercise. Its own function, with each row's type spelled out, so
     /// the body type-checks quickly.
     func list(_ progress: WorkoutProgress) -> some View {
-        let rows: [ExerciseRow] = ExerciseRow.rows(progress.entries)
+        let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
         let count: Int = rows.count
         return LazyVStack(alignment: .leading, spacing: Space.s3) {
             if plan != nil {
@@ -19,15 +20,27 @@ extension LiveWorkoutScreen {
                 }
                 .equatable()
             }
-            if count > 0 {
+            if !progress.entries.isEmpty {
                 WorkoutStats(startedAt: workout.startedAt, progress: progress)
             }
             ForEach(rows) { (row: ExerciseRow) in
-                exercise(row.entry, index: row.index, count: count).id(row.id)
+                block(row, count: count).id(row.id)
             }
             if count > 0 {
                 SecondaryButton("Add exercise", systemImage: "plus") { sheet = .picker }
+                    .dropDestination(for: String.self) { items, _ in
+                        items.first.map { drop($0, before: nil) } ?? false
+                    }
             }
+        }
+    }
+
+    @ViewBuilder
+    func block(_ row: ExerciseRow, count: Int) -> some View {
+        if row.entries.count > 1 {
+            superset(row.entries, index: row.index, count: count)
+        } else if let entry = row.entries.first {
+            exercise(entry, index: row.index, count: count)
         }
     }
 
@@ -41,6 +54,7 @@ extension LiveWorkoutScreen {
             canSkip: entry.loggedCount > 0 && !entry.isDone,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
+            canSuperset: !supersetCandidates(for: [item]).isEmpty,
             actions: menuActions(item)
         )
         if item.id == open {
@@ -48,33 +62,114 @@ extension LiveWorkoutScreen {
                 exercise: item,
                 showsLastTime: athlete?.preferences?.showLastTime ?? true,
                 menu: menu,
-                actions: .init(
-                    check: { toggle($0, via: .row) },
-                    edit: { sheet = .edit($0, $1) },
-                    setOptions: { sheet = .setOptions($0) },
-                    addSet: { log.addSet(to: item) },
-                    fold: { open = nil },
-                    asksRPE: rpeSet,
-                    rate: { rate($0) }
-                )
+                actions: cardActions(addSet: { log.addSet(to: item) })
             )
             .transition(.opacity)
         } else {
             ExerciseFoldRow(entry: entry) { open = item.id }
                 .contextMenu { menu }
+                .draggable(LiftDrag.block(item.id))
+                .dropDestination(for: String.self) { items, _ in
+                    items.first.map { drop($0, before: item) } ?? false
+                }
                 .transition(.opacity)
         }
     }
+
+    @ViewBuilder
+    func superset(_ entries: [WorkoutProgress.Entry], index: Int, count: Int) -> some View {
+        let lifts = entries.map(\.exercise)
+        let first = lifts[0]
+        let menu = SupersetMenu(
+            isFirst: index == 0,
+            isLast: index == count - 1,
+            canRemoveRound: WorkoutLog.canRemoveRound(first),
+            actions: supersetActions(first)
+        )
+        if lifts.contains(where: { $0.id == open }) {
+            SupersetCard(
+                lifts: lifts,
+                showsLastTime: athlete?.preferences?.showLastTime ?? true,
+                menu: menu,
+                liftMenu: { liftMenu($0, in: entries) },
+                actions: cardActions(addSet: { log.addRound(first) })
+            )
+            .transition(.opacity)
+        } else {
+            SupersetFoldGroup(
+                entries: entries,
+                menu: menu,
+                liftMenu: { liftMenu($0, in: entries) },
+                onOpen: { _ in open = first.id },
+                onDrop: { drop($0, before: $1) }
+            )
+            .dropDestination(for: String.self) { items, _ in
+                items.first.map { drop($0, before: first) } ?? false
+            }
+            .transition(.opacity)
+        }
+    }
+
+    /// The open card's set actions; `addSet` adds a set, or a round to a superset.
+    func cardActions(addSet: @escaping () -> Void) -> ExerciseCard.Actions {
+        .init(
+            check: { toggle($0, via: .row) },
+            edit: { sheet = .edit($0, $1) },
+            setOptions: { sheet = .setOptions($0) },
+            delete: { set in withAnimation(.snappy) { log.delete(set) } },
+            addSet: addSet,
+            fold: { open = nil },
+            asksRPE: rpeSet,
+            rate: { rate($0) }
+        )
+    }
+
+    /// What the ⋯ menu on `exercise` does.
+    func menuActions(_ exercise: WorkoutExercise) -> ExerciseMenu.Actions {
+        ExerciseMenu.Actions(
+            history: { sheet = .history(exercise) },
+            swap: { sheet = .swap(exercise) },
+            note: { sheet = .note(exercise) },
+            addSet: { warmup in
+                log.addSet(to: exercise, warmup: warmup)
+                open = exercise.id
+            },
+            superset: { sheet = .superset(exercise) },
+            move: { offset in withAnimation(.snappy) { log.move(exercise, by: offset) } },
+            changeFromNowOn: {
+                if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
+            },
+            ask: {
+                if let plan { sheet = .link(.ask(plan, exerciseID: exercise.exerciseID)) }
+            },
+            skip: { skip(exercise) },
+            remove: { removing = exercise }
+        )
+    }
+
+    private func liftMenu(_ lift: WorkoutExercise, in entries: [WorkoutProgress.Entry]) -> SupersetLiftMenu {
+        let entry = entries.first { $0.exercise.id == lift.id }
+        return SupersetLiftMenu(
+            name: lift.name,
+            hasNote: lift.note != nil,
+            canSwap: entry.map { $0.loggedCount == 0 || !$0.isDone } ?? true,
+            index: entries.firstIndex { $0.exercise.id == lift.id } ?? 0,
+            count: entries.count,
+            actions: liftActions(lift)
+        )
+    }
 }
 
-/// One lift in the list with its place, keyed by the exercise so moving a
-/// lift keeps its card.
+/// One row in the list with its place: a lift on its own, or a superset's
+/// lifts. Keyed by its first lift, so moving it keeps its card.
 struct ExerciseRow: Identifiable {
     let id: WorkoutExercise.ID
     let index: Int
-    let entry: WorkoutProgress.Entry
+    let entries: [WorkoutProgress.Entry]
 
-    static func rows(_ entries: [WorkoutProgress.Entry]) -> [ExerciseRow] {
-        entries.indices.map { ExerciseRow(id: entries[$0].exercise.id, index: $0, entry: entries[$0]) }
+    static func rows(_ blocks: [[WorkoutProgress.Entry]]) -> [ExerciseRow] {
+        blocks.indices.compactMap { index in
+            blocks[index].first.map { ExerciseRow(id: $0.exercise.id, index: index, entries: blocks[index]) }
+        }
     }
 }

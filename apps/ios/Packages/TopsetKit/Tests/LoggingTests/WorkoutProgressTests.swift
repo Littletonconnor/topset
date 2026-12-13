@@ -40,6 +40,25 @@ struct WorkoutProgressTests {
         #expect(sets.map { WorkoutProgress.label(of: $0, in: sets) } == ["W", "1", "2", "3"])
     }
 
+    @Test("a superset goes in rounds, labels its sets 1A and 1B, and opens as one")
+    func superset() throws {
+        let workout = log.start()
+        let press = log.add(try #require(Catalog.exercise("leg-press")), to: workout, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: workout, for: nil)
+        let plank = log.add(try #require(Catalog.exercise("plank")), to: workout, for: nil)
+        log.arrangeSuperset([press, curl], restSeconds: 90)
+        let first = try #require(press.orderedSets.first)
+        log.log(first, via: .row, restSeconds: 0)
+
+        let progress = WorkoutProgress(workout)
+        #expect(progress.current?.id == curl.orderedSets.first?.id)
+        #expect(progress.blocks.map(\.count) == [2, 1])
+        #expect(WorkoutProgress.label(of: first, in: press.orderedSets) == "1A")
+        #expect(progress.block(of: curl.id)?.map(\.exercise.id) == [press.id, curl.id])
+        #expect(progress.nextOpen(after: press.id)?.exercise.id == plank.id)
+        #expect(!progress.isBlockDone(curl.id))
+    }
+
     @Test("a set's figure reads load × reps, or just reps before it has a weight")
     func figure() throws {
         let workout = log.start()

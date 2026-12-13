@@ -4,7 +4,8 @@ import Training
 
 /// How long to rest after a set: the lifter's setting for compound or
 /// accessory work. Warm-ups get a short breather instead, and no timer starts
-/// when the lifter turned that off.
+/// when the lifter turned that off. In a superset there's no rest until the
+/// round is done, then the superset's own rest.
 enum RestPolicy {
     static let warmupSeconds = 60
 
@@ -12,7 +13,18 @@ enum RestPolicy {
         let preferences = athlete?.preferences
         guard preferences?.restAutostart ?? true else { return 0 }
         if set.type == .warmup { return warmupSeconds }
-        let mechanic = set.exercise.flatMap { Catalog.exercise($0.exerciseID)?.mechanic }
+        guard let lift = set.exercise, lift.superset != nil else { return usual(after: set.exercise, preferences) }
+        if SupersetOrder.roundContinues(after: set) { return 0 }
+        return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, preferences)
+    }
+
+    /// The lift's usual rest by the lifter's settings, ignoring supersets.
+    static func usualSeconds(after lift: WorkoutExercise, athlete: Athlete?) -> Int {
+        usual(after: lift, athlete?.preferences)
+    }
+
+    private static func usual(after lift: WorkoutExercise?, _ preferences: Preferences?) -> Int {
+        let mechanic = lift.flatMap { Catalog.exercise($0.exerciseID)?.mechanic }
         switch mechanic {
         case .isolation: return preferences?.restAccessorySeconds ?? 90
         case .compound, nil: return preferences?.restCompoundSeconds ?? 150

@@ -25,6 +25,10 @@ struct SetRow: View {
     let onCheck: () -> Void
     let onEdit: (SetEntry.Field) -> Void
     let onOptions: () -> Void
+    /// Swipe left to delete; nil turns the swipe off.
+    var onDelete: (() -> Void)?
+    /// The Set column: wider in a superset, for "1A".
+    var labelWidth: CGFloat = SetTable.set
 
     @State private var rating = false
 
@@ -32,8 +36,8 @@ struct SetRow: View {
         HStack(spacing: Space.s1) {
             Text(verbatim: label)
                 .font(.topsetCallout.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(label == "W" ? Palette.caution : Palette.ink2)
-                .frame(width: SetTable.set)
+                .foregroundStyle(label.hasPrefix("W") ? Palette.caution : Palette.ink2)
+                .frame(width: labelWidth)
             if let last {
                 Text(verbatim: last ?? "–")
                     .font(.topsetFootnote).monospacedDigit()
@@ -44,7 +48,8 @@ struct SetRow: View {
                 Spacer(minLength: 0)
             }
             if timed {
-                cell(set.reps.map { "\($0) s" } ?? "–", field: .reps).frame(width: SetTable.load + SetTable.reps)
+                cell(set.reps.map { "\($0) s" } ?? "–", field: .reps)
+                    .frame(width: SetTable.load + SetTable.reps + Space.s1)
             } else {
                 cell(set.loadLb.map(poundsText) ?? "–", field: .weight).frame(width: SetTable.load)
                 cell(set.reps.map(String.init) ?? "–", field: .reps).frame(width: SetTable.reps)
@@ -64,6 +69,7 @@ struct SetRow: View {
             }
         }
         .contentShape(.rect)
+        .modifier(SwipeToDelete(onDelete: onDelete))
         .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Options", onOptions)
@@ -114,7 +120,7 @@ struct SetRow: View {
 
     /// "Set 1 · 240 × 4".
     private var rpeTitle: String {
-        let which = label == "W" ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
         return "\(which) · \(WorkoutProgress.figure(of: set))"
     }
 
@@ -133,9 +139,12 @@ struct SetRow: View {
     }
 }
 
-/// Column widths shared by the table header and its rows.
+/// Column widths shared by the table header and its rows. Every column but
+/// Last time is fixed, so the numbers line up row to row and card to card.
 enum SetTable {
     static let set: CGFloat = 28
+    /// The Set column in a superset, wide enough for "10B".
+    static let supersetSet: CGFloat = 36
     static let load: CGFloat = 62
     static let reps: CGFloat = 48
     static let rpe: CGFloat = 40

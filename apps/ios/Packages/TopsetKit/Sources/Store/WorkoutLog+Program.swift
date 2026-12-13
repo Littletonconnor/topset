@@ -22,6 +22,12 @@ extension WorkoutLog {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             add(exercise, to: workout, slot: slot, position: index + 1)
         }
+        tidySupersets(workout.orderedExercises)
+        // A superset rests after the round, as long as its last lift's rest.
+        for block in workout.blocks where block.count > 1 {
+            let rest = block.last?.supersetRestSeconds
+            for lift in block { lift.supersetRestSeconds = rest }
+        }
         commit(workout, at: date)
         Diagnostics.note(
             "workout started", area: "workout", ["plan": .name("program"), "exercises": .int(plan.slots.count)])
@@ -50,6 +56,8 @@ extension WorkoutLog {
         entry.workout = workout
         entry.note = prescription.note
         entry.slotKey = prescription.slotKey
+        entry.superset = prescription.superset
+        entry.supersetRestSeconds = prescription.superset == nil ? nil : prescription.restSeconds
         context.insert(entry)
         let rows = Prefill.workingSets(sets: plan.sets, reps: reps, loadLb: load, last: stats?.lastSets ?? [])
         for (index, row) in rows.enumerated() {

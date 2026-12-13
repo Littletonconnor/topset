@@ -47,6 +47,7 @@ extension SessionExerciseRecord {
             meta: RowMeta(athleteId: athleteID, createdAt: created, updatedAt: updated, rev: 1),
             exerciseId: exercise.exerciseID,
             position: position,
+            superset: exercise.superset,
             prescribed: prescribed,
             note: exercise.note,
             sets: logged.enumerated().compactMap { index, set in
