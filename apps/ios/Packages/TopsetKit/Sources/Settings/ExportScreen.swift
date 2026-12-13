@@ -15,29 +15,29 @@ struct ExportScreen: View {
     @State private var from = ExportRange.monthStart(of: .now)
     @State private var through = Date.now
     @State private var wheel: MonthField?
-    @State private var counted: Counted?
+    @State private var counted: ExportCounter.Summary?
     @State private var export: (document: ExportDocument, name: String)?
     @State private var failed = false
 
     enum MonthField { case from, through }
 
-    /// The summary for one interval, worked out once per change, never in `body`.
-    struct Counted {
-        var summary: HistoryExport.Summary
-        var lastWorkout: Date?
-    }
-
     private var interval: DateInterval? {
         range.interval(from: from, through: through)
     }
 
+    /// The count for the range on screen; nil while a new count runs, so
+    /// Export never makes a file the numbers don't describe.
+    private var current: ExportCounter.Summary? {
+        counted?.range == interval ? counted : nil
+    }
+
     var body: some View {
-        let summary = counted?.summary
+        let summary = current
         Form {
             formatSection
             rangeSection
             Section(label: "In this file") {
-                ExportSummaryView(summary: summary, lastWorkout: counted?.lastWorkout)
+                ExportSummaryView(summary: counted, isStale: summary == nil)
             } footer: {
                 if failed {
                     Text("That export couldn't be made. Try again.")
@@ -134,23 +134,24 @@ struct ExportScreen: View {
         }
     }
 
-    /// Counts what the range holds. A spinning wheel changes the interval
-    /// many times a second, so custom months wait for it to settle first.
+    /// Counts what the range holds, off the main actor. A spinning wheel
+    /// changes the interval many times a second, so custom months wait for
+    /// it to settle first.
     private func count() async {
         let interval = interval
         if range == .months, counted != nil {
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled else { return }
         }
-        let exporter = HistoryExport(context: context, range: interval)
-        let summary = exporter.summary()
-        counted = Counted(
-            summary: summary, lastWorkout: summary.workouts == 0 ? exporter.lastWorkout() : nil)
+        let counter = ExportCounter(modelContainer: context.container)
+        let summary = await counter.count(interval)
+        guard !Task.isCancelled else { return }
+        counted = summary
     }
 
     private func make() {
         let exporter = HistoryExport(context: context, range: interval)
-        let workouts = counted?.summary.workouts ?? 0
+        let workouts = current?.workouts ?? 0
         do {
             let data = format == .spreadsheet ? Data(exporter.csv().utf8) : try exporter.json()
             let name = HistoryExport.fileName(format.fileExtension, range: interval)

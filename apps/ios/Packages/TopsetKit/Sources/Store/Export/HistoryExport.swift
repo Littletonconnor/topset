@@ -19,42 +19,6 @@ public struct HistoryExport {
         self.range = range
     }
 
-    /// What an export would hold: counted from the phone's own data.
-    public struct Summary: Equatable, Sendable {
-        public var workouts: Int
-        public var sets: Int
-        public var first: Date?
-        public var last: Date?
-
-        public init(workouts: Int, sets: Int, first: Date?, last: Date?) {
-            self.workouts = workouts
-            self.sets = sets
-            self.first = first
-            self.last = last
-        }
-    }
-
-    /// The workouts and logged sets in the range, and the first and last
-    /// dates. Walks the relationships unsorted: order doesn't change a count.
-    public func summary() -> Summary {
-        let workouts = finishedWorkouts()
-        let sets = workouts.reduce(0) { total, workout in
-            total + workout.exercises.reduce(0) { $0 + $1.sets.count(where: \.isLogged) }
-        }
-        return Summary(
-            workouts: workouts.count, sets: sets, first: workouts.first?.startedAt, last: workouts.last?.startedAt)
-    }
-
-    /// When the lifter last finished a workout, in any range: what an empty
-    /// range points them to.
-    public func lastWorkout() -> Date? {
-        let status = Workout.Status.completed.rawValue
-        var descriptor = FetchDescriptor<Workout>(
-            predicate: #Predicate { $0.statusRaw == status }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
-        descriptor.fetchLimit = 1
-        return (try? context.fetch(descriptor))?.first?.startedAt
-    }
-
     /// Everything, as one JSON document.
     public func json(at date: Date = .now) throws -> Data {
         let athlete = Profile(context: context).current()

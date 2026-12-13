@@ -12,15 +12,15 @@ struct ExportSummaryViewTests {
     @Test("One day shows that day; several show the span")
     func span() {
         let style = Date.FormatStyle.dateTime.month(.abbreviated).day()
-        let one = HistoryExport.Summary(workouts: 1, sets: 12, first: first, last: first)
+        let one = ExportCounter.Summary(range: nil, workouts: 1, sets: 12, first: first, last: first)
         #expect(ExportSummaryView.span(one) == first.formatted(style))
         let later = first.addingTimeInterval(12 * 86_400)
-        let many = HistoryExport.Summary(workouts: 5, sets: 118, first: first, last: later)
+        let many = ExportCounter.Summary(range: nil, workouts: 5, sets: 118, first: first, last: later)
         #expect(ExportSummaryView.span(many) == (first..<later).formatted(.interval.month(.abbreviated).day()))
     }
 
     @Test("An empty range has no span")
     func empty() {
-        #expect(ExportSummaryView.span(.init(workouts: 0, sets: 0, first: nil, last: nil)).isEmpty)
+        #expect(ExportSummaryView.span(.init(range: nil, workouts: 0, sets: 0, first: nil, last: nil)).isEmpty)
     }
 }
