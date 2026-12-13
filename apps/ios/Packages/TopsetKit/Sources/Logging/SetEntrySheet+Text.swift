@@ -57,7 +57,7 @@ extension SetEntrySheet {
             ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
     }
 
-    var canLog: Bool { entry.isComplete(needsWeight: loadsWeight) }
+    var canLog: Bool { entry.isComplete(needsWeight: needsWeight) }
 
     var title: String {
         let name = context.set.exercise?.name ?? ""
@@ -72,10 +72,16 @@ extension SetEntrySheet {
 
     /// "240 × 5 @ 8", what Log will save.
     var figure: String {
-        guard canLog else { return loadsWeight && entry.loadLb == nil ? String(localized: "add a weight") : "" }
+        guard canLog else { return needsWeight && entry.loadLb == nil ? String(localized: "add a weight") : "" }
         let reps = timed ? "\(entry.reps) s" : entry.reps
-        let load = loadsWeight ? entry.loadLb.map { "\(loadText($0)) × " } ?? "" : ""
+        let load = loadsWeight ? entry.loadLb.flatMap { loadFigure($0) } ?? "" : ""
         let rpe = context.asksRPE ? entry.rpe.map { " @ \(decimalText($0))" } ?? "" : ""
         return "\(load)\(reps)\(rpe)"
+    }
+
+    /// "240 × ", or "+25 × " for weight added to bodyweight; nil for none added.
+    private func loadFigure(_ load: Double) -> String? {
+        if needsWeight { return "\(loadText(load)) × " }
+        return load > 0 ? "+\(loadText(load)) × " : nil
     }
 }

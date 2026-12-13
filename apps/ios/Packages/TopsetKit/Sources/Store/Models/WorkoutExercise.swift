@@ -33,6 +33,9 @@ public final class WorkoutExercise {
     /// The rest after each round of the superset, in seconds; nil uses the
     /// last lift's usual rest. The same on every lift of the superset.
     public var supersetRestSeconds: Int?
+    /// On a bodyweight lift: `.added` after Add weight, `.repsOnly` after
+    /// Bodyweight only, nil to decide from the lift and its sets (see `loadMode`).
+    public var chosenLoadMode: LoadMode?
     public var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     public var sets: [WorkoutSet] = []

@@ -1191,7 +1191,7 @@
    }
   },
   {
-   "name": "double: bodyweight pull-ups start adding load",
+   "name": "double: bodyweight pull-ups logged as reps add reps, not load",
    "input": {
     "rule": {
      "kind": "double"
@@ -1239,13 +1239,7 @@
      }
     ]
    },
-   "expected": {
-    "load_lb": 5,
-    "decision": "add_load",
-    "sets_delta": 0,
-    "because": "Hit 10, 10, 10. Adding 5 lb.",
-    "rule_applied": "double"
-   }
+   "expected": { "load_lb": 0, "decision": "add_reps", "sets_delta": 0, "because": "Hit 10, 10, 10. Aim for 11 on every set, or add weight when you want it.", "rule_applied": "double" }
   },
   {
    "name": "double: top + back-off judges the top set only",

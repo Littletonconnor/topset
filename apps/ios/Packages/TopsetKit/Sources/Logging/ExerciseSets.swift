@@ -29,6 +29,7 @@ struct ExerciseSets: View {
         let next = sets.first { !$0.isLogged }
         let working = sets.filter { $0.type != .warmup }
         let last = lastSets
+        let mode = exercise.loadMode
         return VStack(alignment: .leading, spacing: Space.s2) {
             if let cue { Text(cue).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1) }
             if let note = exercise.note {
@@ -36,14 +37,15 @@ struct ExerciseSets: View {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
-            SetTableHeader(showsLastTime: !last.isEmpty, timed: timed)
+            SetTableHeader(showsLastTime: !last.isEmpty, timed: timed, loadMode: mode)
             ForEach(sets) { set in
                 let index = working.firstIndex { $0.id == set.id }
                 SetRow(
                     set: set,
                     label: WorkoutProgress.label(of: set, in: sets),
                     phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
-                    last: last.isEmpty ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last) }),
+                    last: last.isEmpty
+                        ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last, added: mode == .added) }),
                     timed: timed,
                     asksRPE: actions.asksRPE?.id == set.id,
                     targetRPE: targetRPE,
@@ -51,7 +53,8 @@ struct ExerciseSets: View {
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
                     onOptions: { actions.setOptions(set) },
-                    onDelete: { actions.delete(set) }
+                    onDelete: { actions.delete(set) },
+                    loadMode: mode
                 )
             }
             Button(action: actions.addSet) {
@@ -87,11 +90,13 @@ struct ExerciseSets: View {
     /// "Last time 185 × 10 · 10 · 9". With no history: that it's the first
     /// time and, for a lift planned by effort, what the RPE means for the weight.
     private var cue: String? {
-        if let line = ExerciseReadout.line(lastSets) { return String(localized: "Last time \(line)") }
+        if let line = ExerciseReadout.line(lastSets, added: exercise.loadMode == .added) {
+            return String(localized: "Last time \(line)")
+        }
         guard showsLastTime, stats.isEmpty else {
             return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
         }
-        let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && catalog?.tracking != .reps && !timed
+        let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && exercise.loadMode == .weight
         if needsWeight, let rpe = exercise.rpeRange {
             return String(localized: "First time on this lift. \(ExerciseReadout.effortHint(rpe: rpe)).")
         }

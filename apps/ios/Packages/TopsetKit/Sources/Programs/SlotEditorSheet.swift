@@ -92,10 +92,11 @@ struct SlotEditorSheet: View {
                 }
             }
             .tint(Palette.ink2)
-            Toggle("Set a starting weight", isOn: hasLoad).tint(Palette.accent)
-            if case .load = draft.target {
+            Toggle(isBodyweight ? "Add weight" : "Set a starting weight", isOn: hasLoad).tint(Palette.accent)
+            if hasLoad.wrappedValue {
                 NumberField(
-                    "Weight", value: load, unit: WeightUnit.current.symbol, scale: WeightUnit.current.fromPounds(1),
+                    isBodyweight ? "Added" : "Weight", value: load, unit: WeightUnit.current.symbol,
+                    scale: WeightUnit.current.fromPounds(1),
                     in: 0...1500)
             }
         } header: {
@@ -132,30 +133,6 @@ struct SlotEditorSheet: View {
         )
     }
 
-    private var hasLoad: Binding<Bool> {
-        Binding(
-            get: { if case .load = draft.target { true } else { false } },
-            set: { on in
-                let lb =
-                    original.target.loadLb
-                    ?? Loads.snap(
-                        WeightUnit.current.bars[0], loadingType: loadingType, gym: WeightUnit.current.standardGym)
-                draft.target = on ? .load(lb: lb) : .rpe
-            }
-        )
-    }
-
-    private var loadingType: LoadingType {
-        Catalog.exercise(draft.exerciseID)?.loadingType ?? .barbell
-    }
-
-    private var load: Binding<Double> {
-        Binding(
-            get: { draft.target.loadLb ?? 0 },
-            set: { draft.target = .load(lb: $0) }
-        )
-    }
-
     /// Common rests, plus the current one if it is not among them.
     static func rests(including current: Int) -> [Int] {
         Set([30, 45, 60, 90, 120, 150, 180, 240, 300, current]).sorted()
@@ -172,6 +149,47 @@ struct SlotEditorSheet: View {
         Binding(
             get: { draft.rpe?.max },
             set: { value in draft.rpe = value.map { WireRange(min: $0, max: $0) } }
+        )
+    }
+}
+
+extension SlotEditorSheet {
+    /// A starting weight, or on a bodyweight lift the weight added with a
+    /// belt or vest; off, a bodyweight lift logs reps alone.
+    fileprivate var hasLoad: Binding<Bool> {
+        Binding(
+            get: {
+                switch draft.target {
+                case .load: true
+                case .bodyweight(let added): added != nil
+                case .percentOfE1RM, .rpe, .time: false
+                }
+            },
+            set: { on in
+                if isBodyweight {
+                    draft.target = .bodyweight(addedLb: on ? original.target.loadLb ?? 0 : nil)
+                    return
+                }
+                let lb =
+                    original.target.loadLb
+                    ?? Loads.snap(
+                        WeightUnit.current.bars[0], loadingType: loadingType, gym: WeightUnit.current.standardGym)
+                draft.target = on ? .load(lb: lb) : .rpe
+            }
+        )
+    }
+
+    fileprivate var loadingType: LoadingType {
+        Catalog.exercise(draft.exerciseID)?.loadingType ?? .barbell
+    }
+
+    /// Push-ups, pull-ups, dips: weight is what's added to bodyweight.
+    fileprivate var isBodyweight: Bool { loadingType == .bodyweight }
+
+    fileprivate var load: Binding<Double> {
+        Binding(
+            get: { draft.target.loadLb ?? 0 },
+            set: { draft.target = isBodyweight ? .bodyweight(addedLb: $0) : .load(lb: $0) }
         )
     }
 }

@@ -38,6 +38,7 @@ extension LiveWorkoutScreen {
             history: { sheet = .history(lift) },
             swap: { sheet = .swap(lift) },
             note: { sheet = .note(lift) },
+            addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: lift) } },
             moveInside: { offset in Motion.animate(.layout) { log.moveInSuperset(lift, by: offset) } },
             takeOut: { Motion.animate(.layout) { log.takeOutOfSuperset(lift) } },
             remove: { removing = lift }
