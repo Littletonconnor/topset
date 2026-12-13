@@ -6,6 +6,7 @@ import { setE1rm } from "../src/e1rm.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import { readiness } from "../src/readiness.ts";
 import type { MetricInput } from "../src/readiness.ts";
+import { NameIndex } from "../src/exerciseNameIndex.ts";
 import { trainingSummary } from "../src/summary.ts";
 import type { SummaryInput } from "../src/summary.ts";
 import type { ExerciseInput, SessionInput } from "../src/types.ts";
@@ -146,5 +147,15 @@ describe("display budgets", () => {
     } finally {
       useDisplayUnit(() => "lb");
     }
+  });
+});
+
+describe("exercise names", () => {
+  test("ranking another app's exercise name against the whole catalog ≤ 2 ms", () => {
+    const named = JSON.parse(readFileSync(new URL("../../catalog/exercises.json", import.meta.url), "utf8")) as {
+      exercises: { name: string; aliases: string[]; equipment: string[] }[];
+    };
+    const index = new NameIndex(named.exercises);
+    expect(medianMs(() => index.rank("Overhead Triceps Extension (Rope)"), 50)).toBeLessThan(2);
   });
 });

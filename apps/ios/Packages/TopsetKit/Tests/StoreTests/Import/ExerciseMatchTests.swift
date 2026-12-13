@@ -66,6 +66,43 @@ struct ExerciseMatchTests {
         #expect(curls.classify("Leg Curl").band == .possible)
     }
 
+    static let arms = ExerciseMatch([
+        exercise(
+            "ez-bar-skull-crusher", "EZ-Bar Skull Crusher", aliases: ["skull crusher"], equipment: ["ez_bar", "bench"]),
+        exercise("dumbbell-skull-crusher", "Dumbbell Skull Crusher", equipment: ["dumbbell", "bench"]),
+        exercise(
+            "overhead-cable-triceps-extension", "Overhead Cable Triceps Extension",
+            aliases: ["overhead rope extension"], equipment: ["cable", "rope_attachment"]),
+        exercise("overhead-dumbbell-triceps-extension", "Overhead Dumbbell Triceps Extension", equipment: ["dumbbell"]),
+        exercise("lying-cable-triceps-extension", "Lying Cable Triceps Extension", equipment: ["cable", "bench"]),
+    ])
+
+    @Test(
+        "another app's spelling with its equipment or attachment is a sure match",
+        arguments: [
+            ("Skullcrusher (EZ Bar)", "ez-bar-skull-crusher"),
+            ("EZ bar skull crushers", "ez-bar-skull-crusher"),
+            ("Skullcrusher (Dumbbell)", "dumbbell-skull-crusher"),
+            ("Rope overhead extensions", "overhead-cable-triceps-extension"),
+            ("Overhead Triceps Extension (Rope)", "overhead-cable-triceps-extension"),
+        ])
+    func otherApps(name: String, id: String) {
+        let result = Self.arms.classify(name)
+        #expect(result.band == .sure)
+        #expect(result.exercise?.id == id)
+    }
+
+    @Test("a name that fits two variants equally is a guess for the lifter to confirm")
+    func ambiguous() {
+        let result = Self.arms.classify("Triceps Extension (Cable)")
+        #expect(result.band == .possible)
+        #expect(result.exercise?.id == "overhead-cable-triceps-extension")
+        #expect(
+            Self.arms.candidates(for: "Triceps Extension (Cable)").prefix(2).map(\.id) == [
+                "overhead-cable-triceps-extension", "lying-cable-triceps-extension",
+            ])
+    }
+
     @Test("candidates come best first")
     func candidates() {
         #expect(Self.match.candidates(for: "DB Bench").first?.id == "dumbbell-bench-press")
