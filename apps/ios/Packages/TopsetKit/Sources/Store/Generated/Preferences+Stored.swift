@@ -52,7 +52,7 @@ public final class Preferences {
     /// `live_activity`
     public var liveActivity: Bool = true
     /// `units`
-    var unitsRaw: String = ""
+    var unitsRaw: String = "lb"
 
     // On the phone only.
     public var athlete: Athlete? = nil

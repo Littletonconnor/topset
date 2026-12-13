@@ -78,6 +78,7 @@ const settingsSpec: SettingsSpec = {
   show_last_time: true,
   keep_awake: false,
   appearance: "dark",
+  units: "lb",
   haptics: "minimal",
   notify: {
     rest_done: true,
@@ -117,11 +118,12 @@ describe("settings", () => {
   it("keeps one row however many ids the phone sends, and the AI's setup follows it", async () => {
     const before = Settings.parse(await (await call("GET", "/v1/settings")).json());
     expect((await call("PUT", "/v1/settings", settingsSpec)).status).toBe(204);
-    const reinstalled = { ...settingsSpec, id: newId("stg", SettingsID), rest_compound_s: 200 };
+    const reinstalled = { ...settingsSpec, id: newId("stg", SettingsID), rest_compound_s: 200, units: "kg" as const };
     expect((await call("PUT", "/v1/settings", reinstalled)).status).toBe(204);
     const read = Settings.parse(await (await call("GET", "/v1/settings")).json());
     expect(read.id).toBe(before.id);
     expect(read.rest_compound_s).toBe(200);
+    expect(read.units).toBe("kg");
     const setup = await getSetup(database.deps, lifter);
     expect(setup.defaulted).not.toContain("settings");
     expect(setup.settings.default_progression).toEqual({ kind: "fixed" });
