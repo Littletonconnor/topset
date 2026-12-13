@@ -4,12 +4,13 @@ import SwiftUI
 
 /// What an export holds: workouts, sets and the dates they span. An empty
 /// range says when the last workout was, so the lifter knows where to look.
+/// Nil while the first count runs: the tiles keep their place.
 struct ExportSummaryView: View {
-    let summary: HistoryExport.Summary
+    let summary: HistoryExport.Summary?
     var lastWorkout: Date?
 
     var body: some View {
-        if summary.workouts == 0 {
+        if let summary, summary.workouts == 0 {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text("No workouts in this range").font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Group {
@@ -27,9 +28,9 @@ struct ExportSummaryView: View {
             .padding(.vertical, Space.s2)
         } else {
             HStack(alignment: .top, spacing: Space.s2) {
-                StatTile("Workouts", value: summary.workouts.formatted())
-                StatTile("Sets", value: summary.sets.formatted())
-                StatTile("Dates", value: Self.span(summary))
+                StatTile("Workouts", value: summary?.workouts.formatted() ?? "–")
+                StatTile("Sets", value: summary?.sets.formatted() ?? "–")
+                StatTile("Dates", value: summary.map(Self.span) ?? "–")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, Space.s2)

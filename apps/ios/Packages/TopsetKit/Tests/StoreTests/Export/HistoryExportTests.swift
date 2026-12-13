@@ -69,6 +69,26 @@ struct HistoryExportTests {
         #expect(HistoryExport.fileName("csv", at: date("2026-12-11")) == "topset-2026-12-11.csv")
     }
 
+    @Test("Counting two years of training for the range menu stays fast")
+    func summaryIsFast() throws {
+        let lifts = ["Bench Press (Barbell)", "Squat (Barbell)", "Deadlift (Barbell)", "Overhead Press (Barbell)"]
+        var lines = ["Date,Workout Name,Exercise Name,Set Order,Weight (lbs),Reps"]
+        for day in 0..<300 {
+            let date = String(format: "2025-%02d-%02d 07:00:00", 1 + day / 28, 1 + day % 28)
+            for lift in lifts {
+                for set in 1...5 { lines.append("\(date),Day \(day),\(lift),\(set),\(135 + day % 50),5") }
+            }
+        }
+        let file = try HistoryFile.read(lines.joined(separator: "\n"))
+        HistoryImporter(context: container.mainContext).apply(file, fileName: "two-years.csv")
+        let export = HistoryExport(context: container.mainContext)
+        let summary = export.summary()
+        #expect(summary.workouts == 301)
+        let elapsed = ContinuousClock().measure { _ = export.summary() }
+        // Runs once per range change, after the frame; a few frames at most.
+        #expect(elapsed < .milliseconds(50), "summary took \(elapsed)")
+    }
+
     private func date(_ text: String) -> Date {
         let parts = text.split(separator: "-").compactMap { Int($0) }
         let components = DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)
