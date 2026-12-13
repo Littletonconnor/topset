@@ -19,7 +19,7 @@ struct HomeDataTests {
     }
 
     /// A finished workout with three logged sets of each lift at `load` × 5.
-    fileprivate func workout(_ lifts: [String], load: Double, daysAgo: Double) throws {
+    private func workout(_ lifts: [String], load: Double, daysAgo: Double) throws {
         let start = now.addingTimeInterval(-daysAgo * 86_400 - 3600)
         let workout = log.start(at: start)
         for id in lifts {
@@ -123,79 +123,5 @@ struct HomeDataTests {
         let budgets = object?["budgets"] as? [[String: Any]] ?? []
         let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
         return try #require(limit)
-    }
-}
-
-extension HomeDataTests {
-    @Test("probe: where home_data spends its time")
-    func probe() async throws {
-        for day in stride(from: 1, to: 365, by: 2) {
-            try workout(
-                ["back-squat", "barbell-bench-press", "deadlift"], load: 135 + Double(day / 10), daysAgo: Double(day))
-        }
-        _ = await HomeData.load(from: container, now: now)
-        let report = await Self.stages(container, now: now)
-        Issue.record("PROBE \(report)")
-    }
-
-    @concurrent
-    nonisolated private static func stages(_ container: ModelContainer, now: Date) async -> String {
-        let clock = ContinuousClock()
-        var marks: [(String, Duration)] = []
-        var last = clock.now
-        func mark(_ name: String) {
-            let time = clock.now
-            marks.append((name, time - last))
-            last = time
-        }
-        let context = ModelContext(container)
-        mark("context")
-        let window = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
-        var recent = WorkoutQuery.completed(in: window)
-        recent.relationshipKeyPathsForPrefetching = [\.exercises]
-        let workouts = (try? context.fetch(recent)) ?? []
-        mark("workouts \(workouts.count)")
-        let fetched = (try? context.fetch(WorkoutQuery.sets(in: window))) ?? []
-        mark("sets \(fetched.count)")
-        let logged = HomeData.logged(fetched)
-        mark("group \(logged.count)")
-        _ = try? context.fetchCount(WorkoutQuery.completed())
-        mark("count")
-        var oldest = WorkoutQuery.completed()
-        oldest.sortBy = [SortDescriptor(\.startedAt)]
-        oldest.fetchLimit = 1
-        _ = try? context.fetch(oldest)
-        mark("oldest")
-        let stats = (try? context.fetch(FetchDescriptor<ExerciseStats>())) ?? []
-        mark("stats \(stats.count)")
-        _ = try? context.fetch(ProgramQuery.all())
-        mark("programs")
-        _ = try? context.fetch(HomeData.healthDays(endingOn: now))
-        mark("health")
-        _ = try? context.fetch(FetchDescriptor<LifterGoal>())
-        mark("goals")
-        var walked = 0
-        for workout in workouts { walked += workout.exercises.count }
-        mark("walk exercises \(walked)")
-        _ = HomeData.lifts(workouts, sets: logged)
-        mark("lifts")
-        _ = HomeData.mainLift(workouts)
-        mark("mainLift")
-        _ = HomeData.volume(workouts, sets: logged)
-        mark("volume")
-        _ = (0..<12).map { back in
-            DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
-        }
-        mark("weekRanges")
-        _ = HomeData.latestRecord(stats)
-        mark("latestRecord")
-        return withExtendedLifetime(fetched) {
-            marks.map { name, time in
-                let micros =
-                    Int(time.components.attoseconds / 1_000_000_000_000) + Int(time.components.seconds) * 1_000_000
-                return "\(name)=\(micros)us"
-            }
-            .joined(separator: " ")
-        }
     }
 }
