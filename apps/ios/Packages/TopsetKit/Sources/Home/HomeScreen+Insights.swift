@@ -99,9 +99,13 @@ extension HomeScreen {
                 }
             }
         case .aiSettings:
-            AIOnHomeScreen(cadences: layouts.first?.cadences ?? HomeLayoutRecord.Cadence.defaults) { cadence, on in
-                board.set(cadence, on: on)
-            }
+            AIOnHomeScreen(
+                cadences: layouts.first?.cadences ?? HomeLayoutRecord.Cadence.defaults,
+                onSet: { cadence, on in board.set(cadence, on: on) },
+                onConnect: {
+                    self.sheet = nil
+                    onRoute(.connectAI)
+                })
         case .insight(let insight):
             InsightDetailScreen(insight: insight, handlers: handlers)
         }
