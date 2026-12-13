@@ -76,8 +76,12 @@ Runs when a workout finishes and answers "what do I lift next time?" for each ex
 **Double progression** (the default): work in a rep range, say 6–8.
 
 - Every set hit the top (8) at or under the target RPE → add the step (5 lb by default, snapped to your plates).
-- Hit the top reps but harder than the target RPE → same weight until it feels right.
+- Hit the top reps but harder than the target RPE → same weight until it feels right. Until the lift's ratings are **trusted** (4 sessions with a set at RPE 9 or 10), ratings within 2 points of target count as on target, so the load moves on reps alone.
 - Inside the range → same weight, aim for more reps.
+- **Reading effort**, once ratings are trusted, from the median of the last 2–3 rated sessions at this weight (one session is not a trend): 2 or more points of room at the top adds two steps; 2 or more points too hard, at the top or inside the range, drops 4% per point (20% at most).
+- **Big steps**: when the next step is over 10% of the weight (20 → 25 lb dumbbells), every set first reaches the top of the range plus 2 reps.
+- **Caps**: a weight rises at most 5% a session once calibrated, 10% while the lift is still settling; one step is always allowed.
+- Sets of more than 15 reps are judged by reps, not RPE.
 - Fewer sets than planned → same weight, no penalty.
 - Under the bottom of the range → same weight. If that happens `miss_limit` times in a row (default 2) at the same weight, apply `miss_action`: hold, drop 5%, or drop 10%.
 - For top set + back-offs, only the top set is judged. For assisted lifts, "adding weight" means taking assistance away.
