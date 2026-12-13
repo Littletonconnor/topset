@@ -5,7 +5,9 @@ import SwiftUI
 
 /// Where every connected AI's findings land: at most three, the top one
 /// showing and the others a swipe away. With nothing to say it stays quiet,
-/// and with no AI connected it offers to connect one; Home is complete either way.
+/// (Home leaves it out until there is a finding, and shows it only while
+/// editing), and with no AI connected it offers to connect one; Home is
+/// complete either way.
 struct AIStack: View {
     let insights: [HomeInsight]
     let size: WidgetSizeClass
@@ -20,7 +22,7 @@ struct AIStack: View {
                     sentence: hasAI
                         ? "Nothing new. Your AI posts here when it finds something in your training."
                         : "Connect Claude or ChatGPT to get findings about your training here.",
-                    fix: hasAI ? nil : ("Connect your AI", handlers.connectAI))
+                    fix: hasAI ? nil : ("Connect your AI", handlers.connectAI), outline: false)
             }
         } else {
             ScrollView(.horizontal) {

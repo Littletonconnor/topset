@@ -13,7 +13,7 @@ struct WeekWidget: View {
     var body: some View {
         WidgetTile(
             label: "This week", systemImage: "calendar", tint: Palette.accentText, size: size,
-            corner: data.weekRanges.first, verdict: verdict
+            corner: size == .small ? nil : data.weekRanges.first, verdict: verdict
         ) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 WeekDiscs(data: data, offset: 0, diameter: size == .small ? 16 : 22)
@@ -71,7 +71,7 @@ struct CalendarWidget: View {
 
     private var range: String? { data.weekRanges.indices.contains(-offset) ? data.weekRanges[-offset] : nil }
 
-    private var title: String { offset == 0 ? "This week" : range ?? "" }
+    private var title: String { offset == 0 ? "Calendar" : range ?? "" }
 
     private var verdict: Verdict {
         let week = WeekDays(containing: shown, trainedOn: data.liftedOn)
