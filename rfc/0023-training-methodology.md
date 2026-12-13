@@ -1,6 +1,6 @@
 # RFC 0023: Training methodology, calibration and warm-ups
 
-Status: Proposed.
+Status: Accepted (2026-12-13).
 
 ## Summary
 
