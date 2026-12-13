@@ -1,12 +1,30 @@
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
 /// The open card's body: the cue, the note, the table of sets and Add set.
-extension ExerciseCard {
-    var details: some View {
+/// Its own view, so only the open lift queries its stats; folded cards on
+/// a resumed workout cost nothing to build.
+struct ExerciseSets: View {
+    let exercise: WorkoutExercise
+    let showsLastTime: Bool
+    let actions: ExerciseCard.Actions
+
+    /// The lift's stats, for last time.
+    @Query private var stats: [ExerciseStats]
+
+    init(exercise: WorkoutExercise, showsLastTime: Bool, actions: ExerciseCard.Actions) {
+        self.exercise = exercise
+        self.showsLastTime = showsLastTime
+        self.actions = actions
+        let exerciseID = exercise.exerciseID
+        _stats = Query(FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.exerciseID == exerciseID }))
+    }
+
+    var body: some View {
         let sets = exercise.orderedSets
         let next = sets.first { !$0.isLogged }
         let working = sets.filter { $0.type != .warmup }

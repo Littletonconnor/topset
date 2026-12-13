@@ -1,7 +1,6 @@
 import DesignSystem
 import Foundation
 import Store
-import SwiftData
 import SwiftUI
 import Training
 
@@ -34,26 +33,14 @@ struct ExerciseCard: View {
         let rate: (Double) -> Void
     }
 
-    /// The lift's stats, for last time.
-    @Query var stats: [ExerciseStats]
-
-    init(entry: WorkoutProgress.Entry, isOpen: Bool, showsLastTime: Bool, menu: ExerciseMenu, actions: Actions) {
-        self.entry = entry
-        self.isOpen = isOpen
-        self.showsLastTime = showsLastTime
-        self.menu = menu
-        self.actions = actions
-        let exerciseID = entry.exercise.exerciseID
-        _stats = Query(FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.exerciseID == exerciseID }))
-    }
-
     var exercise: WorkoutExercise { entry.exercise }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             header
             if isOpen {
-                details.motionTransition(.fade)
+                ExerciseSets(exercise: exercise, showsLastTime: showsLastTime, actions: actions)
+                    .motionTransition(.fade)
             }
         }
         .padding(.horizontal, Space.s2)
