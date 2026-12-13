@@ -75,7 +75,7 @@ public struct HomeScreen: View {
     @State var items: [HomeItemRecord] = []
     /// Outlines of widgets still to come, while Home is early and untouched.
     @State var upcoming: [WidgetType] = []
-    @State private var connectivity = Connectivity()
+    private let connectivity = Connectivity.shared
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
         self.now = now

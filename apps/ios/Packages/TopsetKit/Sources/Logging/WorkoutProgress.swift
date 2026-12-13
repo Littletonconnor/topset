@@ -34,15 +34,16 @@ struct WorkoutProgress {
 
     /// "~25 min": about how long the sets left take, at 45 s a set plus the
     /// rest after it, in steps of 5 minutes. Nil once every set is logged.
+    /// One pass over the lifts already gathered, with each lift's rest looked
+    /// up once, so it adds next to nothing to the page's body.
     func minutesLeft(athlete: Athlete?) -> Int? {
-        let left = entries.flatMap(\.sets).filter { !$0.isLogged }
-        guard !left.isEmpty else { return nil }
-        let seconds = left.reduce(0) { total, set in
-            let rest =
-                set.type == .warmup
-                ? RestPolicy.warmupSeconds
-                : set.exercise.map { RestPolicy.usualSeconds(after: $0, athlete: athlete) } ?? 0
-            return total + 45 + rest
+        guard loggedCount < totalCount else { return nil }
+        let seconds = entries.reduce(0) { total, entry in
+            let left = entry.sets.filter { !$0.isLogged }
+            guard !left.isEmpty else { return total }
+            let warmups = left.count(where: { $0.type == .warmup })
+            let usual = RestPolicy.usualSeconds(after: entry.exercise, athlete: athlete)
+            return total + left.count * 45 + warmups * RestPolicy.warmupSeconds + (left.count - warmups) * usual
         }
         return max(5, Int((Double(seconds) / 300).rounded()) * 5)
     }
