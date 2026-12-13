@@ -77,7 +77,7 @@ struct WeekProgress: View {
 }
 
 /// Diagonal lines over a deload week's segment.
-private struct Stripes: View {
+struct Stripes: View {
     var body: some View {
         Canvas { context, size in
             var path = Path()

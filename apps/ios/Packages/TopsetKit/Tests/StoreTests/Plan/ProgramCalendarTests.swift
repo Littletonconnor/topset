@@ -43,6 +43,34 @@ struct ProgramCalendarTests {
         #expect(calendar.isDate(fromTuesday, inSameDayAs: date(2026, 12, 14)))
     }
 
+    @Test("a mid-week start keeps calendar weeks from that Monday and starts on its day")
+    func midWeekStart() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-16", weeks: 8, calendar: calendar))
+        #expect(calendar.isDate(program.start, inSameDayAs: date(2026, 12, 14)))
+        #expect(program.week(of: date(2026, 12, 20)) == 1)
+        #expect(program.week(of: date(2026, 12, 21)) == 2)
+        #expect(!program.hasStarted(now: date(2026, 12, 15)))
+        #expect(program.hasStarted(now: date(2026, 12, 16)))
+        #expect(!program.isInProgram(date(2026, 12, 14)))
+        #expect(program.isInProgram(date(2026, 12, 17)))
+        let first = try #require(program.firstSession(in: PlanFixtures.plan.days))
+        #expect(first.day.name == "Push A")
+        #expect(calendar.isDate(first.date, inSameDayAs: date(2026, 12, 16)))
+        let fromThursday = try #require(ProgramCalendar(startedOn: "2026-12-17", weeks: 8, calendar: calendar))
+        let next = try #require(fromThursday.firstSession(in: PlanFixtures.plan.days))
+        #expect(next.day.name == "Legs A")
+        #expect(calendar.isDate(next.date, inSameDayAs: date(2026, 12, 21)))
+    }
+
+    @Test("a new program starts today on a training day, else next Monday")
+    func defaultStart() {
+        let days = [ProgramDay(dayKey: "push", name: "Push", weekday: .wed, prescriptions: [])]
+        let wednesday = ProgramCalendar.defaultStart(for: days, now: date(2026, 12, 16), calendar: calendar)
+        #expect(calendar.isDate(wednesday, inSameDayAs: date(2026, 12, 16)))
+        let thursday = ProgramCalendar.defaultStart(for: days, now: date(2026, 12, 17), calendar: calendar)
+        #expect(calendar.isDate(thursday, inSameDayAs: date(2026, 12, 21)))
+    }
+
     @Test("today's day, else the next one this week")
     func today() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-11-30", weeks: 8, calendar: calendar))

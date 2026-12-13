@@ -50,6 +50,17 @@ final class PlanDraft {
         return draft
     }
 
+    /// A new plan that starts as a copy of a program's latest version, named "… 2".
+    /// Logged workouts, versions and this-week-only changes stay with the original.
+    static func copy(
+        of program: Program, experience: Experience, startingLoad: @escaping (String) -> Double?
+    ) -> PlanDraft? {
+        guard var plan = program.current?.plan else { return nil }
+        plan.name = String("\(program.name) 2".prefix(60))
+        plan.startOn = nil
+        return PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
+    }
+
     var goal: Goal {
         get { Goal(rawValue: plan.goal) ?? .general }
         set { plan.goal = newValue.rawValue }

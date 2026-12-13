@@ -34,9 +34,8 @@ enum HomeToday: Equatable {
         guard let program, let calendar else { return .noProgram }
         let days = program.days.filter { $0.weekday != nil }
         if !calendar.hasStarted(now: now) {
-            let first = days.min { ($0.weekday?.number ?? 8) < ($1.weekday?.number ?? 8) }
-            guard let first, let weekday = first.weekday else { return .noProgram }
-            return .startsLater(day: first, on: calendar.date(week: 1, weekday: weekday))
+            guard let first = calendar.firstSession(in: days) else { return .noProgram }
+            return .startsLater(day: first.day, on: first.date)
         }
         guard calendar.week(of: now) <= calendar.weeks else { return .ended(name: program.name) }
         let weekday = calendar.weekday(of: now)

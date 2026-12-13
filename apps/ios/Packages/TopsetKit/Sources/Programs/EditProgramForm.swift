@@ -67,14 +67,14 @@ struct EditProgramForm: View {
             ForEach(draft.plan.days) { day in
                 NavigationLink(value: EditProgramScreen.Step.day(day.dayKey)) { DayRow(day: day) }
                     .contextMenu {
-                        Button("Delete day", systemImage: "trash", role: .destructive) {
+                        Button("Delete day", glyph: "trash", role: .destructive) {
                             withAnimation { draft.removeDay(day.dayKey) }
                         }
                         .disabled(draft.plan.days.count == 1)
                     }
             }
             if draft.plan.days.count < 7 {
-                Button("Add a day", systemImage: "plus") { withAnimation { draft.addDay() } }
+                Button("Add a day", glyph: "plus") { withAnimation { draft.addDay() } }
                     .foregroundStyle(Palette.accentText)
             }
         } header: {
@@ -92,7 +92,7 @@ struct EditProgramForm: View {
                 ) {
                     Button("End program", role: .destructive) { onEnd(program) }
                 } message: {
-                    Text("It moves to Your programs, with its history. You can undo this from the change log.")
+                    Text("It moves to All programs, with its history. You can undo this from the change log.")
                 }
         }
     }

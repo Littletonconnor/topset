@@ -4,20 +4,33 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Add exercise: recent exercises first, then the whole catalog, searchable
-/// by name or alias ("rdl", "bench"). Tapping one adds it and closes.
+/// Add exercise: recent exercises first, then the lifter's own, then the
+/// whole catalog, searchable by name or alias ("rdl", "bench"). Tapping one
+/// adds it and closes; New exercise makes one the catalog lacks.
 struct ExercisePicker: View {
     let onPick: (CatalogExercise) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Query(ExerciseStatsQuery.recent()) private var recent: [ExerciseStats]
     @State private var query = ""
+    @State private var creating = false
+    /// Matches for the query, worked out once per keystroke rather than in `body`.
+    @State private var results: [CatalogExercise] = []
+    /// The lifter's own exercises that log weight and reps.
+    private let custom: [CatalogExercise]
+    /// Everything a search reads: the lifter's own first, then the catalog.
+    private let searchable: [CatalogExercise]
 
     /// Logging is weight and reps for now, so timed and distance work waits.
-    private static let loggable: [CatalogExercise] = {
-        let kinds: Set<Tracking> = [.weightReps, .reps, .assistedReps]
-        return Catalog.all.filter { kinds.contains($0.tracking) }
-    }()
+    private static let kinds: Set<Tracking> = [.weightReps, .reps, .assistedReps]
+    private static let loggable = Catalog.all.filter { kinds.contains($0.tracking) }
+
+    init(onPick: @escaping (CatalogExercise) -> Void) {
+        self.onPick = onPick
+        let own = Catalog.customExercises.filter { Self.kinds.contains($0.tracking) }
+        custom = own
+        searchable = own + Self.loggable
+    }
 
     var body: some View {
         NavigationStack {
@@ -27,8 +40,19 @@ struct ExercisePicker: View {
                         ForEach(recentExercises) { row($0) }
                     }
                 }
+                if query.isEmpty, !custom.isEmpty {
+                    Section(label: "Your exercises") {
+                        ForEach(custom) { row($0) }
+                    }
+                }
                 Section(query.isEmpty ? "All exercises" : "Results") {
-                    ForEach(Catalog.search(query, in: Self.loggable)) { row($0) }
+                    ForEach(query.isEmpty ? Self.loggable : results) { row($0) }
+                }
+                Section {
+                    Button("New exercise", glyph: "plus") { creating = true }
+                        .listRowBackground(Palette.surface1)
+                } footer: {
+                    Text("Can't find it? Make your own. It works like any other exercise.")
                 }
             }
             .listStyle(.insetGrouped)
@@ -40,6 +64,13 @@ struct ExercisePicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                }
+            }
+            .onChange(of: query) { _, typed in results = Catalog.search(typed, in: searchable) }
+            .sheet(isPresented: $creating) {
+                NewExerciseSheet(name: query) { exercise in
+                    onPick(exercise)
+                    dismiss()
                 }
             }
         }

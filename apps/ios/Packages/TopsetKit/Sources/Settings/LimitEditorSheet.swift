@@ -39,7 +39,7 @@ struct LimitEditorSheet: View {
                         Button(role: .close) {
                             dismiss()
                         } label: {
-                            Label("Close", systemImage: "xmark")
+                            Label("Close", glyph: "xmark")
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
@@ -72,7 +72,7 @@ struct LimitEditorSheet: View {
                         onRemove()
                         dismiss()
                     } label: {
-                        Label("Remove", systemImage: "trash")
+                        Label("Remove", glyph: "trash")
                             .font(.topsetHeadline)
                             .foregroundStyle(Palette.alert)
                             .frame(maxWidth: .infinity, minHeight: HitTarget.min)

@@ -59,6 +59,7 @@ extension SyncEngine {
             hasActive = hasActive || program.status == .active
             merge(record, into: program, at: date)
         }
+        save()
     }
 
     /// The records with a change of this kind still waiting to be sent.

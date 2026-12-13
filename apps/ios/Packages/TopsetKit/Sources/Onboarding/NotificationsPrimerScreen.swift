@@ -18,7 +18,7 @@ struct NotificationsPrimerScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Only the useful nudges",
-            subtitle: "Topset sends a few kinds of notification, and nothing promotional.",
+            subtitle: "Three kinds, each about your training.",
             primary: "Turn on notifications",
             footnote: "iOS asks next. Change any time in You › Notifications.",
             secondary: "Not now",
@@ -26,7 +26,7 @@ struct NotificationsPrimerScreen: View {
             onPrimary: allow
         ) {
             Section {
-                PrimerRow("Rest done", detail: "When you've left the app mid-rest", systemImage: "timer")
+                PrimerRow("Rest over", detail: "When a rest ends and you're out of the app", systemImage: "timer")
                 PrimerRow("Drafts to review", detail: "When your AI proposes something", systemImage: "sparkles")
                 PrimerRow("Workout reminders", detail: "Off until you set a time", systemImage: "bell")
             }

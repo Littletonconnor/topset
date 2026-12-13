@@ -2,14 +2,16 @@
 // and AI connections. Part of ROUTE_CASES in sweepRoutes.ts.
 import { AthleteProfile, GymSpec, Settings, SettingsSpec } from "@topset/schema/athlete.ts";
 import { AiConnection } from "@topset/schema/audit.ts";
-import { GymID } from "@topset/schema/ids.ts";
+import { AthleteID, GymID } from "@topset/schema/ids.ts";
 import { ConnectionList, GymList, SavedReportList } from "@topset/schema/profileRoutes.ts";
 import { getAthlete } from "../src/services/athletes.ts";
+import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { listGyms } from "../src/services/gyms.ts";
 import { newId } from "../src/services/ids.ts";
 import { getSettings } from "../src/services/settings.ts";
 import { connectAi } from "./aiConnection.ts";
+import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import type { SweepContext } from "./sweepCases.ts";
 import type { RouteCase } from "./sweepRoutes.ts";
 
@@ -38,6 +40,13 @@ async function seededSpecs(ctx: SweepContext) {
   return { profile: AthleteProfile.parse(athlete), settings: SettingsSpec.parse(settings), gym: GymSpec.parse(gym) };
 }
 
+/** A delete of a whole week3 lifter, seeded fresh each call so the sweep's own lifter keeps their data. */
+async function deleteOfFreshLifter(ctx: SweepContext, path: string): Promise<Request> {
+  const id = newId("ath", AthleteID);
+  await seedWeek3(ctx.deps, { id, name: "Deleted" });
+  return new Request(`${ctx.url}${path}`, { method: "DELETE", headers: { authorization: `Bearer ${devToken(id)}` } });
+}
+
 const SWEPT_FEEDBACK = {
   id: "fbk_01JQ0000000000000000000001",
   body: "Sweep: the rest timer kept running.",
@@ -56,6 +65,18 @@ export const PROFILE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
       const body = JSON.stringify({ ...profile, goal_note: "Swept." });
       return new Request(`${ctx.url}/v1/me`, { method: "PUT", headers: json(ctx), body });
     },
+  },
+  "DELETE /v1/me": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: async (ctx) => deleteOfFreshLifter(ctx, "/v1/me"),
+  },
+  "DELETE /v1/me/data": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: async (ctx) => deleteOfFreshLifter(ctx, "/v1/me/data"),
   },
   "GET /v1/settings": {
     budget: "mcp_read",

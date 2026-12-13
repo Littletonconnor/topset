@@ -7,7 +7,7 @@
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<key>NSExtensionActivationRule</key>
-			<string>SUBQUERY (extensionItems, $item, SUBQUERY ($item.attachments, $file, ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "public.comma-separated-values-text" OR ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "public.tab-separated-values-text" OR ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count &gt;= 1).@count &gt;= 1</string>
+			<string>SUBQUERY (extensionItems, $item, SUBQUERY ($item.attachments, $file, ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "org.openxmlformats.spreadsheetml.sheet" OR ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "public.comma-separated-values-text" OR ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "public.tab-separated-values-text" OR ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count &gt;= 1).@count &gt;= 1</string>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>

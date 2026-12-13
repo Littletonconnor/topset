@@ -32,14 +32,14 @@ public struct ProposalReviewScreen: View {
                 if let proposal = proposals.first, let record = proposal.record {
                     content(proposal, record: record)
                 } else {
-                    ContentUnavailableView("Draft not found", systemImage: "doc.questionmark")
+                    ContentUnavailableView("Draft not found", glyph: "doc.questionmark")
                 }
             }
             .background(Palette.bg)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button("Close", glyph: "xmark") { dismiss() }
                 }
             }
             .alert("Couldn't accept", isPresented: showsFailure) {

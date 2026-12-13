@@ -16,11 +16,13 @@ public nonisolated enum SharedImport {
             .appending(path: folderName, directoryHint: .isDirectory)
     }
 
-    /// True when the text starts with a header row of at least two columns,
-    /// as every export does. A shared note or link is refused before it
-    /// reaches the import.
+    /// True for an Excel workbook (a zip, as MacroFactor exports), or text
+    /// that starts with a header row of at least two columns, as every CSV
+    /// export does. A shared note or link is refused before it reaches the
+    /// import, which checks a workbook's sheets itself.
     public static func looksLikeExport(_ data: Data) -> Bool {
         guard !data.isEmpty else { return false }
+        if data.prefix(4).elementsEqual([0x50, 0x4B, 0x03, 0x04]) { return true }
         let head = String(decoding: data.prefix(4096), as: UTF8.self)
         guard let header = head.split(whereSeparator: \.isNewline).first else { return false }
         return header.contains(",") || header.contains("\t") || header.contains(";")

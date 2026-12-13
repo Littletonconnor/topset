@@ -1,0 +1,34 @@
+import SwiftData
+
+extension Profile {
+    /// Deletes every workout, program, draft, change, note, report, metric,
+    /// import and Home card on this phone. The lifter, their preferences,
+    /// gyms and AI connections stay, so the next workout starts straight
+    /// away. Queued sends for deleted data go too; the profile's stay.
+    public func deleteTrainingData() {
+        for model in Self.trainingModels {
+            deleteAll(model)
+        }
+        let queued = (try? context.fetch(FetchDescriptor<OutboxEntry>())) ?? []
+        for entry in queued where !Self.accountSends.contains(entry.kind) {
+            context.delete(entry)
+        }
+        // Not through save(): the server deletes its own copy when asked.
+        commit()
+    }
+
+    /// The models Delete all data empties: everything but the account.
+    static var trainingModels: [any PersistentModel.Type] {
+        [
+            WorkoutSet.self, WorkoutExercise.self, Workout.self, ExerciseStats.self, ProgramVersion.self, Program.self,
+            Proposal.self, ChangeEntry.self, SessionOverride.self, CustomExercise.self, BodyMetric.self,
+            SavedReport.self, ImportBatch.self, HomeInsightEvent.self, HomeInsight.self, InsightBlock.self,
+            LifterGoal.self,
+        ]
+    }
+
+    /// Queued sends about the account, which Delete all data keeps.
+    static let accountSends: Set<OutboxEntry.Kind> = [
+        .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection, .putFeedback, .putHomeLayout,
+    ]
+}

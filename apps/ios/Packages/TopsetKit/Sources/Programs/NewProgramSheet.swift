@@ -7,7 +7,8 @@ import SwiftUI
 import Training
 
 /// New program: build it yourself in three steps (basics, your week, review),
-/// or ask your AI. Nothing is saved until the last step.
+/// copy one you've had into the same steps, or ask your AI. Nothing is saved
+/// until the last step.
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
@@ -17,6 +18,8 @@ struct NewProgramSheet: View {
     }
 
     let start: ProgramStart
+    /// The program to copy, when Copy came from that program; else the sheet asks which.
+    var source: Program?
     /// Ask your AI with nothing connected: close and open Connect your AI.
     var onConnect: () -> Void = {}
 
@@ -25,6 +28,7 @@ struct NewProgramSheet: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var draft: PlanDraft?
     @State private var path: [Step] = []
+    @State private var copiedFrom: CopySource?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -35,6 +39,12 @@ struct NewProgramSheet: View {
                 case .build:
                     if let draft {
                         BasicsForm(draft: draft) { path.append(.week) }
+                    }
+                case .copy:
+                    if let draft, let copiedFrom {
+                        BasicsForm(draft: draft, copiedFrom: copiedFrom) { path.append(.week) }
+                    } else {
+                        CopyPickScreen { copy($0) }
                     }
                 }
             }
@@ -59,19 +69,35 @@ struct NewProgramSheet: View {
                 }
             }
         }
-        .onAppear {
-            guard draft == nil else { return }
+        .onAppear(perform: begin)
+        .interactiveDismissDisabled(start != .ask)
+    }
+
+    private func begin() {
+        guard draft == nil else { return }
+        switch start {
+        case .ask: return
+        case .copy:
+            if let source { copy(source) }
+        case .build:
             let athlete = athletes.first
             let blank = PlanDraft.blank(
-                goal: athlete?.goal ?? .general,
-                experience: athlete?.experience ?? .intermediate,
-                startingLoad: { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
-            )
+                goal: athlete?.goal ?? .general, experience: athlete?.experience ?? .intermediate,
+                startingLoad: startingLoad)
             // Start from the lifter's own week and rule, when setup or Settings has them.
             if let days = athlete?.trainingDays, !days.isEmpty { blank.setWeekdays(days) }
             if let preferences = athlete?.preferences { blank.plan.progression = preferences.planProgression }
             draft = blank
         }
-        .interactiveDismissDisabled(start == .build)
+    }
+
+    private func copy(_ program: Program) {
+        draft = PlanDraft.copy(
+            of: program, experience: athletes.first?.experience ?? .intermediate, startingLoad: startingLoad)
+        copiedFrom = draft == nil ? nil : CopySource(program)
+    }
+
+    private var startingLoad: (String) -> Double? {
+        { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb }
     }
 }

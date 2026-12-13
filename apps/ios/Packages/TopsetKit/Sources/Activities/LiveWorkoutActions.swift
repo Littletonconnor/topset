@@ -8,8 +8,6 @@ public final class LiveWorkoutActions {
 
     /// Logs the next planned set as shown, starting the rest timer.
     public var logNextSet: () -> Void = {}
-    /// Adds seconds to the running rest timer.
-    public var addRest: (Int) -> Void = { _ in }
 
     private init() {}
 }

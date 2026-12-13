@@ -5,20 +5,25 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The Programs tab: the current program, drafts from your AI waiting for a
-/// decision, ways to start a new program, and past programs.
+/// The Programs tab, a hub: the program running or about to start, drafts
+/// from your AI waiting for a decision, then All programs, Reports and the
+/// change log. With nothing running it offers the ways to start one.
 public struct ProgramsScreen: View {
     private let onRoute: (ProgramsRoute) -> Void
 
-    @Query(ProgramQuery.all()) private var programs: [Program]
+    @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
+    @Query private var today: [Workout]
     @Binding var newProgram: ProgramStart?
     @State private var path = NavigationPath()
+    /// The program Copy or Run it again was asked for, while its sheet shows.
+    @State private var copying: Program?
+    @State private var runningAgain: Program?
     /// Ask your AI asked for Connect your AI; it opens once the sheet is gone.
     @State private var connectAfterClose = false
     /// Which AIs Ask your AI names, worked out when the connections change.
-    @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
+    @State var askChoice = AskAIChoice(connections: [], remembered: nil)
     @Environment(\.modelContext) private var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
@@ -26,31 +31,29 @@ public struct ProgramsScreen: View {
     public init(newProgram: Binding<ProgramStart?>, onRoute: @escaping (ProgramsRoute) -> Void) {
         _newProgram = newProgram
         self.onRoute = onRoute
+        _today = Query(WorkoutQuery.completed(onDay: LocalDate.string(for: .now)))
     }
 
     public var body: some View {
         NavigationStack(path: $path) {
-            programList
+            hub
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
                 .navigationTitle("Programs")
                 .navigationDestination(for: Program.self) { program in
-                    ProgramScreen(program: program, onRoute: onRoute, onDelete: delete)
+                    ProgramScreen(
+                        program: program, onRoute: onRoute, onDelete: delete,
+                        onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 })
                 }
-                .navigationDestination(for: ProgramsPath.self) { path in
-                    switch path {
-                    case .reports: ReportsScreen()
-                    case .changeLog:
-                        ChangeLogScreen(
-                            onReview: { onRoute(.review(proposalID: $0)) },
-                            onStart: { newProgram = $0 })
-                    }
-                }
+                .navigationDestination(for: ProgramsPath.self) { destination($0) }
                 .toolbar {
-                    Menu("New program", systemImage: "plus") {
-                        Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
-                        Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
+                    Menu("New program", glyph: "plus") {
+                        Button("Build it yourself", glyph: "square.and.pencil") { newProgram = .build }
+                        if !programs.isEmpty {
+                            Button("Copy a program", glyph: "doc.on.doc") { newProgram = .copy }
+                        }
+                        Button("Ask your AI", glyph: "sparkles") { newProgram = .ask }
                     }
                 }
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
@@ -59,10 +62,25 @@ public struct ProgramsScreen: View {
                         newProgram = nil
                     }
                 }
+                .sheet(item: $runningAgain) { RunAgainSheet(program: $0) }
         }
+        .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ path: ProgramsPath) -> some View {
+        switch path {
+        case .library:
+            LibraryScreen(onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 }, onDelete: delete)
+        case .reports: ReportsScreen()
+        case .changeLog:
+            ChangeLogScreen(
+                onReview: { onRoute(.review(proposalID: $0)) },
+                onStart: { newProgram = $0 })
         }
     }
 
@@ -90,19 +108,23 @@ public struct ProgramsScreen: View {
         case "program": if let current { path.append(current) }
         case "build": newProgram = .build
         case "ask": newProgram = .ask
+        case "library": path.append(ProgramsPath.library)
         case "changelog": path.append(ProgramsPath.changeLog)
         case "reports": path.append(ProgramsPath.reports)
         default: break
         }
     }
 
-    private var programList: some View {
+    private var hub: some View {
         List {
             if let current {
                 Section {
-                    NavigationLink(value: current) { CurrentProgramRow(program: current) }
+                    NavigationLink(value: current) { ProgramCard(program: current, doneToday: today.map(\.name)) }
                         .listRowBackground(Palette.surface1)
                 }
+            } else {
+                Section { EmptyProgramCard(askDetail: askChoice.buildsDetail) { newProgram = $0 } }
+                    .listRowBackground(Palette.surface1)
             }
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
@@ -112,32 +134,12 @@ public struct ProgramsScreen: View {
                     }
                 }
             }
-            Section(label: "Start a new program") {
-                startRow(
-                    "Build it yourself", detail: String(localized: "Pick days and exercises"),
-                    systemImage: "square.and.pencil",
-                    start: .build)
-                startRow(
-                    "Ask your AI", detail: askChoice.buildsDetail, systemImage: "sparkles", start: .ask)
-            }
-            if !past.isEmpty {
-                Section(label: "Your programs") {
-                    ForEach(past) { program in
-                        NavigationLink(value: program) { PastProgramRow(program: program) }
-                            .listRowBackground(Palette.surface1)
-                    }
-                }
-            }
             records
         }
     }
 
-    private var current: Program? {
+    var current: Program? {
         programs.first { $0.status == .active }
-    }
-
-    private var past: [Program] {
-        programs.filter { $0.status != .active }
     }
 
     private var waiting: [Proposal] {
@@ -148,6 +150,7 @@ public struct ProgramsScreen: View {
 
 /// Screens pushed from the Programs tab that are not a program.
 enum ProgramsPath: Hashable {
+    case library
     case reports
     case changeLog
 }

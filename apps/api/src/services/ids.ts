@@ -15,6 +15,19 @@ export function encodeBase32(value: bigint, length: number): string {
   return out;
 }
 
+/** The number a Crockford base32 string spells, or null when it has a character outside the alphabet. */
+export function decodeBase32(text: string): bigint | null {
+  let value = 0n;
+  for (const char of text) {
+    const digit = ALPHABET.indexOf(char);
+    if (digit < 0) {
+      return null;
+    }
+    value = value * 32n + BigInt(digit);
+  }
+  return value;
+}
+
 /** 48 bits of milliseconds and 80 random bits, in Crockford base32. */
 export function ulid(now: number = Date.now(), random: Uint8Array = randomBytes(10)): string {
   const entropy = [...random].reduce((acc, byte) => (acc << 8n) | BigInt(byte), 0n);

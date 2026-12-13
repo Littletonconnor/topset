@@ -120,7 +120,7 @@ struct SetRow: View {
 
     private var check: some View {
         Button(action: onCheck) {
-            Image(systemName: "checkmark")
+            Image(glyph: "checkmark")
                 .font(.footnote.weight(.heavy))
                 .foregroundStyle(set.isLogged ? Palette.onAccent : Palette.ink3)
                 .frame(width: 32, height: 32)

@@ -1,22 +1,63 @@
+import Foundation
 import Store
 import Testing
 
 @Suite("Catalog")
 struct CatalogTests {
-    @Test("all 332 exercises load from the bundled catalog")
+    @Test("all 672 exercises load from the bundled catalog")
     func loads() {
-        #expect(Catalog.all.count == 332)
+        #expect(Catalog.all.count == 672)
         #expect(Catalog.exercise("barbell-bench-press")?.name == "Barbell Bench Press")
     }
 
-    @Test("a search puts names that start with the query first")
+    @Test("a search puts an exact name or alias first")
     func search() {
-        let results = Catalog.search("bench")
-        #expect(results.first?.id == "barbell-bench-press")
+        #expect(Catalog.search("bench").first?.id == "barbell-bench-press")
+        #expect(Catalog.search("ohp").first?.id == "overhead-press")
+        #expect(Catalog.search("Muscle-Up").first?.id == "muscle-up")
     }
 
     @Test("an alias finds its exercise")
     func alias() {
         #expect(Catalog.search("rdl").contains { $0.id.contains("romanian-deadlift") })
+        #expect(Catalog.search("trx push").first?.id == "suspension-push-up")
+    }
+
+    @Test("hyphens, spaces and apostrophes don't matter")
+    func punctuation() {
+        #expect(Catalog.search("pull up").first?.id == "pull-up")
+        #expect(Catalog.search("farmers carry").first?.id == "farmer-s-carry")
+        #expect(Catalog.search("t bar").prefix(3).contains { $0.id == "t-bar-row" })
+    }
+
+    @Test("names whose words start with the query come before aliases that do")
+    func tiers() {
+        #expect(Catalog.search("lat raise").first?.id == "dumbbell-lateral-raise")
+        #expect(Catalog.search("incline db").first?.id == "incline-dumbbell-bench-press")
+    }
+
+    @Test("a search over the whole catalog stays inside one tap's budget for every keystroke")
+    func searchBudget() throws {
+        let limit = try Self.budget("exercise_search")
+        _ = Catalog.search("warm")
+        let typed = "incline dumbbell press"
+        let clock = ContinuousClock()
+        let times = (1...typed.count).map { length in
+            clock.measure { _ = Catalog.search(String(typed.prefix(length))) }
+        }
+        let slowest = try #require(times.max())
+        #expect(slowest < .milliseconds(limit), "exercise_search took \(slowest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/CatalogTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
     }
 }

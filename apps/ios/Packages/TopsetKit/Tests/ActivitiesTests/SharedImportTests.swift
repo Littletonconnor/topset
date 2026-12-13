@@ -14,6 +14,7 @@ struct SharedImportTests {
     func looksLikeExport() {
         #expect(SharedImport.looksLikeExport(Data("Date,Exercise Name,Weight,Reps\n2026-01-01,Bench,135,5".utf8)))
         #expect(SharedImport.looksLikeExport(Data("Date\tExercise\tReps\n".utf8)))
+        #expect(SharedImport.looksLikeExport(Data([0x50, 0x4B, 0x03, 0x04, 0x14, 0x00])))
         #expect(!SharedImport.looksLikeExport(Data("Remember to stretch".utf8)))
         #expect(!SharedImport.looksLikeExport(Data("https://example.com".utf8)))
         #expect(!SharedImport.looksLikeExport(Data()))

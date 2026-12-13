@@ -22,7 +22,7 @@ public struct RootView: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     /// Where onboarding's last step asked to go, for the tabs to open.
     @State private var handoff: OnboardingResult?
-    /// Set while the account is deleted, so no screen reads a deleted row.
+    /// Set while the account or all data is deleted, so no screen reads a deleted row.
     @State private var deleting = false
 
     /// - Parameters:
@@ -50,7 +50,8 @@ public struct RootView: View {
                     health: health,
                     permissions: permissions,
                     handoff: $handoff,
-                    onDeleteAccount: { deleteAccount() }
+                    onDeleteAccount: { deleteAccount() },
+                    onDeleteAllData: { deleteAllData() }
                 )
                 .transition(.opacity)
             } else {
@@ -72,6 +73,20 @@ public struct RootView: View {
     /// reminders, rest alerts, the Live Activity and the widgets' data
     /// included; Welcome opens.
     private func deleteAccount() {
+        signIn.signOut()
+        closeTabs { Profile(context: context).deleteEverything() }
+    }
+
+    /// Closes the tabs, deletes every workout, program and report on this
+    /// phone with the Live Activity, rest alerts and widgets' data, and opens
+    /// the tabs again on an empty Home. The account and settings stay.
+    private func deleteAllData() {
+        closeTabs { Profile(context: context).deleteTrainingData() }
+    }
+
+    /// Takes the tabs down without animation, so no screen holds a row about
+    /// to go, clears what iOS shows outside the app, then runs `delete`.
+    private func closeTabs(then delete: @escaping @MainActor () -> Void) {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) { deleting = true }
@@ -80,10 +95,9 @@ public struct RootView: View {
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
         WidgetSnapshotStore.write(.empty)
-        signIn.signOut()
         Task {
             await Task.yield()
-            Profile(context: context).deleteEverything()
+            delete()
             deleting = false
         }
     }

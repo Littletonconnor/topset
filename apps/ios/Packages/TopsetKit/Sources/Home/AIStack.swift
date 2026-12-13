@@ -5,7 +5,9 @@ import SwiftUI
 
 /// Where every connected AI's findings land: at most three, the top one
 /// showing and the others a swipe away. With nothing to say it stays quiet,
-/// and with no AI connected it offers to connect one; Home is complete either way.
+/// (Home leaves it out until there is a finding, and shows it only while
+/// editing), and with no AI connected it offers to connect one; Home is
+/// complete either way.
 struct AIStack: View {
     let insights: [HomeInsight]
     let size: WidgetSizeClass
@@ -20,7 +22,7 @@ struct AIStack: View {
                     sentence: hasAI
                         ? "Nothing new. Your AI posts here when it finds something in your training."
                         : "Connect Claude or ChatGPT to get findings about your training here.",
-                    fix: hasAI ? nil : ("Connect your AI", handlers.connectAI))
+                    fix: hasAI ? nil : ("Connect your AI", handlers.connectAI), outline: false)
             }
         } else {
             ScrollView(.horizontal) {
@@ -82,11 +84,11 @@ struct InsightMenu: View {
     let handlers: InsightHandlers
 
     var body: some View {
-        Button("Not now", systemImage: "clock") { handlers.notNow(insight) }
-        Button(insight.pinned ? "Unpin" : "Pin to Home", systemImage: insight.pinned ? "pin.slash" : "pin") {
+        Button("Not now", glyph: "clock") { handlers.notNow(insight) }
+        Button(insight.pinned ? "Unpin" : "Pin to Home", glyph: insight.pinned ? "pin.slash" : "pin") {
             handlers.pin(insight, !insight.pinned)
         }
-        Button("Show less like this", systemImage: "hand.thumbsdown") { handlers.showLess(insight) }
-        Button("Dismiss", systemImage: "xmark.circle", role: .destructive) { handlers.dismiss(insight) }
+        Button("Show less like this", glyph: "hand.thumbsdown") { handlers.showLess(insight) }
+        Button("Dismiss", glyph: "xmark.circle", role: .destructive) { handlers.dismiss(insight) }
     }
 }

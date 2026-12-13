@@ -7,7 +7,7 @@ import SwiftUI
 extension LiveWorkoutScreen {
     var emptyState: some View {
         ContentUnavailableView {
-            Label("Empty workout", systemImage: "dumbbell")
+            Label("Empty workout", glyph: "dumbbell")
         } description: {
             Text("Add the first exercise. It shows last time and pre-fills the numbers, so logging a set is one tap.")
         }
@@ -16,7 +16,7 @@ extension LiveWorkoutScreen {
     @ToolbarContentBuilder
     func toolbar(_ progress: WorkoutProgress) -> some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("Minimize", systemImage: "chevron.down", action: onMinimize)
+            Button("Minimize", glyph: "chevron.down", action: onMinimize)
         }
         ToolbarItem(placement: .principal) {
             VStack(spacing: 0) {
@@ -30,7 +30,7 @@ extension LiveWorkoutScreen {
         }
         if let plan {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Ask your AI", systemImage: "sparkles") { sheet = .link(.ask(plan, exerciseID: nil)) }
+                Button("Ask your AI", glyph: "sparkles") { sheet = .link(.ask(plan, exerciseID: nil)) }
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }

@@ -6,7 +6,8 @@ import type { OAuthOptions } from "./http/context.ts";
 import type { Logger } from "./log.ts";
 import { mcpHandler } from "./mcp/server.ts";
 import type { SignIn } from "./services/auth.ts";
-import { publishedKeys, supabaseConsentApi } from "./services/supabaseAuth.ts";
+import type { SignInRemover } from "./services/deleteAccount.ts";
+import { publishedKeys, supabaseConsentApi, supabaseSignInRemover } from "./services/supabaseAuth.ts";
 import { supabaseVerifier } from "./services/supabaseTokens.ts";
 
 type ServerEnv = Pick<
@@ -16,12 +17,13 @@ type ServerEnv = Pick<
   | "AUTH_MODE"
   | "SUPABASE_URL"
   | "SUPABASE_PUBLISHABLE_KEY"
+  | "SUPABASE_SECRET_KEY"
   | "PUBLIC_URL"
   | "DEVELOPER_ATHLETE_IDS"
 >;
 
 /** Supabase sign-in and the OAuth pieces AI apps use, or dev sign-in. The env parser has checked the values. */
-function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions } {
+function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions; removeSignIn?: SignInRemover } {
   const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key, PUBLIC_URL: publicUrl } = env;
   if (env.AUTH_MODE === "dev") {
     return { signIn: { mode: "dev" } };
@@ -38,10 +40,17 @@ function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions } {
       publishableKey: key,
       consentApi: supabaseConsentApi(issuer, key),
     },
+    ...(env.SUPABASE_SECRET_KEY === undefined
+      ? {}
+      : { removeSignIn: supabaseSignInRemover(issuer, env.SUPABASE_SECRET_KEY) }),
   };
 }
 
 export function createServer(env: ServerEnv, logger: Logger) {
+  if (env.AUTH_MODE === "supabase" && env.SUPABASE_SECRET_KEY === undefined) {
+    // Delete account still deletes every row; only the Supabase user stays.
+    logger.log("warn", "no secret key", { effect: "delete_account_keeps_sign_in" });
+  }
   const database = openDatabase({ url: env.DATABASE_URL, poolMax: env.DATABASE_POOL_MAX });
   const deps = { db: database.db, now: () => new Date() };
   const app = createHttpApp({

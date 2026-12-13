@@ -34,7 +34,13 @@ struct HomeGrid: View {
         }
     }
 
-    private var rows: [HomeGridRows.Row] { HomeGridRows.rows(items + outlines) }
+    private var rows: [HomeGridRows.Row] { HomeGridRows.rows(shown + outlines) }
+
+    /// A connected AI with nothing to say takes no space; edit mode still shows its place.
+    private var shown: [HomeItemRecord] {
+        guard !editing, content.hasAI, content.stacked.isEmpty else { return items }
+        return items.filter { if case .aiStack = $0 { false } else { true } }
+    }
 
     private var outlines: [HomeItemRecord] {
         guard !editing else { return [] }
@@ -61,7 +67,7 @@ struct HomeGrid: View {
     }
 
     private func removeBadge(_ item: HomeItemRecord) -> some View {
-        Button("Remove", systemImage: "minus") { actions.remove(item.id) }
+        Button("Remove", glyph: "minus") { actions.remove(item.id) }
             .labelStyle(.iconOnly)
             .font(.footnote.weight(.heavy))
             .foregroundStyle(Palette.ink)
@@ -138,14 +144,14 @@ struct WidgetMenu: View {
             Button {
                 actions.resize(item.id, size)
             } label: {
-                Label(size.title, systemImage: item.size == size ? "checkmark" : size.systemImage)
+                Label(size.title, glyph: item.size == size ? "checkmark" : size.systemImage)
             }
         }
         Divider()
-        Button("Move up", systemImage: "arrow.up") { actions.shift(item.id, -1) }
-        Button("Move down", systemImage: "arrow.down") { actions.shift(item.id, 1) }
-        Button("Edit Home", systemImage: "square.grid.2x2") { actions.edit() }
-        Button("Remove", systemImage: "minus.circle", role: .destructive) { actions.remove(item.id) }
+        Button("Move up", glyph: "arrow.up") { actions.shift(item.id, -1) }
+        Button("Move down", glyph: "arrow.down") { actions.shift(item.id, 1) }
+        Button("Edit Home", glyph: "square.grid.2x2") { actions.edit() }
+        Button("Remove", glyph: "minus.circle", role: .destructive) { actions.remove(item.id) }
     }
 
     private var sizes: [WidgetSize] {

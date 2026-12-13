@@ -9,7 +9,7 @@ struct WaitingChange: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: Space.s3) {
-            Image(systemName: "sparkles").foregroundStyle(Palette.accentText)
+            Image(glyph: "sparkles").foregroundStyle(Palette.accentText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "Change from \(proposal.authorName)").font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: proposal.title).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)

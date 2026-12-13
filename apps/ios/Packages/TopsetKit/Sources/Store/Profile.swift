@@ -157,7 +157,7 @@ public struct Profile {
         commit()
     }
 
-    private func deleteAll<Model: PersistentModel>(_ type: Model.Type) {
+    func deleteAll<Model: PersistentModel>(_ type: Model.Type) {
         let rows = (try? context.fetch(FetchDescriptor<Model>())) ?? []
         for row in rows { context.delete(row) }
     }
@@ -188,7 +188,7 @@ public struct Profile {
         }
     }
 
-    private func commit() {
+    func commit() {
         do {
             try context.save()
         } catch {

@@ -30,19 +30,19 @@ struct TodayStateTests {
             running: running, doneToday: done, finishedProgram: finished)
     }
 
-    @Test func todayReadsTheWeekAndTheSize() {
+    @Test func todayReadsTheSizeAndTheFirstLift() {
         let state = TodayState(snapshot(next: session(on: "2026-12-09")), now: now, calendar: calendar)
-        #expect(state.eyebrow(now: now) == "Today · Week 3 of 8")
-        #expect(state.eyebrow(now: now, short: true) == "Today · Week 3")
+        #expect(state.eyebrow == "Today")
         #expect(state.detail(now: now, calendar: calendar) == "1 exercise · 45 min")
-        #expect(state.inline(now: now, calendar: calendar) == "Deadlift today")
+        #expect(state.inline == "Deadlift today")
+        #expect(state.session.flatMap(TodayState.first) == "Deadlift 315 lb")
     }
 
     @Test func aLaterDayIsARestDay() {
         let state = TodayState(snapshot(next: session(on: "2026-12-11")), now: now, calendar: calendar)
-        #expect(state.eyebrow(now: now) == "Rest day")
+        #expect(state.eyebrow == "Rest day")
         #expect(state.detail(now: now, calendar: calendar) == "Friday · 1 exercise · 45 min")
-        #expect(state.inline(now: now, calendar: calendar) == "Deadlift on Friday")
+        #expect(state.inline == "Rest day")
     }
 
     @Test func aRunningWorkoutComesFirst() {
@@ -52,22 +52,31 @@ struct TodayStateTests {
         let done = WidgetSnapshot.Done(name: "Upper", detail: "13 sets · 44 min", topSet: nil)
         let state = TodayState(
             snapshot(next: session(on: "2026-12-09"), running: running, done: done), now: now, calendar: calendar)
-        #expect(state.eyebrow(now: now) == "In progress · 18 min")
+        #expect(state.eyebrow == "In progress")
         #expect(state.detail(now: now) == "4 of 13 sets")
-        #expect(state.inline(now: now) == "Deadlift · Set 2 of 3")
+        #expect(state.inline == "Deadlift today")
     }
 
     @Test func doneTodayBeatsTheNextPlan() {
         let done = WidgetSnapshot.Done(name: "Deadlift", detail: "13 sets · 44 min", topSet: "315 × 5")
         let state = TodayState(snapshot(next: session(on: "2026-12-11"), done: done), now: now, calendar: calendar)
         #expect(state == .done(done))
-        #expect(state.eyebrow(now: now) == "Done today")
+        #expect(state.eyebrow == "Done today")
+        #expect(state.inline == "Done today")
     }
 
     @Test func withoutAPlanItSaysWhatToDo() {
         #expect(TodayState(snapshot(finished: "Strength starter"), now: now) == .finished("Strength starter"))
         let none = TodayState(snapshot(), now: now)
         #expect(none == .noProgram)
-        #expect(none.title == "Ask your AI for a program")
+        #expect(none.title == "Workout")
+        #expect(none.inline == "Start a workout")
+    }
+
+    @Test func theWeekRingLeavesAGapBetweenArcs() {
+        #expect(WeekRing.start(0, of: 1) == 0)
+        #expect(WeekRing.end(0, of: 1) == 1)
+        #expect(WeekRing.start(1, of: 4) > 0.25)
+        #expect(WeekRing.end(1, of: 4) < 0.5)
     }
 }

@@ -1,19 +1,18 @@
 import Foundation
 
-/// A file the lifter picked to import: its text and its name.
+/// A file the lifter picked to import: its bytes and its name.
 struct ImportChoice: Hashable, Identifiable, Sendable {
     let fileName: String
-    let text: String
+    /// The file's bytes as they came: CSV text or an Excel workbook.
+    let data: Data
 
-    var id: String { fileName + String(text.count) }
+    var id: String { fileName + String(data.count) }
 
     /// Reads a file from the Files picker, which hands out access for the
     /// duration of the read only.
     nonisolated static func load(_ url: URL) throws -> ImportChoice {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: url)
-        let text = String(decoding: data, as: UTF8.self)
-        return ImportChoice(fileName: url.lastPathComponent, text: text)
+        return ImportChoice(fileName: url.lastPathComponent, data: try Data(contentsOf: url))
     }
 }

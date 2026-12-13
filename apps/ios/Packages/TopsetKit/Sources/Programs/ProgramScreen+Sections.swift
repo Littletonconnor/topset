@@ -10,7 +10,7 @@ extension ProgramScreen {
         VStack(alignment: .leading, spacing: Space.s1) {
             HStack(spacing: Space.s2) {
                 if program.origin != Actor.you.name {
-                    Image(systemName: "sparkles")
+                    Image(glyph: "sparkles")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Palette.accentText)
                         .frame(width: 28, height: 28)
@@ -40,7 +40,7 @@ extension ProgramScreen {
     /// "Starts Monday 14 December" before the first day.
     var startsText: Text? {
         guard let calendar = program.calendar, !calendar.hasStarted() else { return nil }
-        return Text("Starts \(calendar.start, format: .dateTime.weekday(.wide).day().month(.wide))")
+        return Text("Starts \(calendar.firstDay, format: .dateTime.weekday(.wide).day().month(.wide))")
     }
 
     func weekDays(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {

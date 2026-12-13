@@ -90,7 +90,7 @@ struct GymScreen: View {
     private var defaultSection: some View {
         Section {
             if gym.isDefault {
-                Label("This is the default gym", systemImage: "checkmark.circle.fill")
+                Label("This is the default gym", glyph: "checkmark.circle.fill")
                     .foregroundStyle(Palette.ink2)
             } else {
                 Button("Make this the default gym") { Profile(context: context).makeDefault(gym, for: athlete) }

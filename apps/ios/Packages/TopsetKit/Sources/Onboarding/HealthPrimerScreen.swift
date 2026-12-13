@@ -37,7 +37,7 @@ struct HealthPrimerScreen: View {
             } header: {
                 SectionLabel("Topset reads")
             } footer: {
-                Text("Your AI never sees health data unless you turn on Health for that connection.")
+                Text("Your AI sees health data only if you turn on Health for that connection.")
             }
         }
     }
@@ -74,7 +74,7 @@ struct PrimerRow: View {
                 Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         } icon: {
-            Image(systemName: systemImage).foregroundStyle(Palette.accentText)
+            Image(glyph: systemImage).foregroundStyle(Palette.accentText)
         }
         .padding(.vertical, 2)
     }

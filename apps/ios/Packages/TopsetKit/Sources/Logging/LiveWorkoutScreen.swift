@@ -47,7 +47,7 @@ struct LiveWorkoutScreen: View {
     @State var didOpen = false
     /// True while the rest timer runs; the dock shows it.
     @State var resting = false
-    /// The exercise whose set started the rest, for the Rest done notification.
+    /// The exercise whose set started the rest, for the rest timer sheet.
     @State var restExercise: String?
 
     var body: some View {
@@ -87,7 +87,7 @@ struct LiveWorkoutScreen: View {
         .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
             Button("Discard workout", role: .destructive, action: discard)
         } message: {
-            Text("Nothing is logged yet, so there is nothing to keep.")
+            Text("No sets are logged yet, so no workout is saved.")
         }
         .confirmationDialog(
             Text(removing.map { "Remove \($0.name)?" } ?? ""),
@@ -118,7 +118,7 @@ struct LiveWorkoutScreen: View {
         }
         .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
         .onChange(of: workout.restEndsAt, initial: true) { _, ends in
-            RestNotification.follow(restEndsAt: ends, exercise: restExercise, athlete: athlete)
+            RestNotification.follow(restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
         }
         .onAppear {
             loadPlan()

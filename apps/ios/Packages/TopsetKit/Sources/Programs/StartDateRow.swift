@@ -1,0 +1,39 @@
+import Contracts
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+
+/// "Starts" and the date in the native compact date picker: tap the date and
+/// the iOS calendar opens to pick any day from today. Every screen that sets
+/// when a program starts uses this row.
+struct StartDateRow: View {
+    @Binding var date: Date
+    /// What week 1 starts with on that date, under the row.
+    var note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            DatePicker(
+                "Starts", selection: $date, in: Calendar.current.startOfDay(for: .now)...,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.compact)
+            .tint(Palette.accentText)
+            if let note {
+                Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        }
+    }
+
+    /// "Week 1 starts with Push on Wednesday", or "Push on Sunday is today".
+    static func note(for date: Date, days: [ProgramDay]) -> String? {
+        guard let calendar = ProgramCalendar(startedOn: LocalDate.string(for: date), weeks: 1),
+            let first = calendar.firstSession(in: days), let weekday = first.day.weekday
+        else { return nil }
+        if Calendar.current.isDateInToday(first.date) {
+            return String(localized: "Week 1 is this week: \(first.day.name) is today.")
+        }
+        return String(localized: "Week 1 starts with \(first.day.name) on \(weekday.name).")
+    }
+}

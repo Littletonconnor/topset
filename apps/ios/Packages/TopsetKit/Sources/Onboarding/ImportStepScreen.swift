@@ -25,10 +25,12 @@ struct ImportStepScreen: View {
     ]
 
     /// Every file the picker lets the lifter choose. Exports arrive as `.csv`,
-    /// `.txt` or with no extension at all, and Files shows a file outside this
+    /// `.xlsx` (MacroFactor), `.txt` or with no extension at all, and Files shows a file outside this
     /// list greyed out and leaves it out of search, so any data file is
     /// allowed and the reader says when one isn't an export.
-    static let pickable: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText, .text, .data]
+    static let pickable: [UTType] = [
+        .commaSeparatedText, .tabSeparatedText, .spreadsheet, .plainText, .text, .data,
+    ]
 
     var body: some View {
         SetupScaffold(
@@ -47,7 +49,7 @@ struct ImportStepScreen: View {
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 } icon: {
-                    Image(systemName: "square.and.arrow.up").foregroundStyle(Palette.accentText)
+                    Image(glyph: "square.and.arrow.up").foregroundStyle(Palette.accentText)
                 }
                 .padding(.vertical, 2)
             }
@@ -64,7 +66,7 @@ struct ImportStepScreen: View {
                     .padding(.vertical, 2)
                 }
                 PrimerRow(
-                    "Any other app", detail: "A CSV with a row per set: date, exercise, weight, reps",
+                    "Any other app", detail: "A CSV or Excel file with a row per set: date, exercise, weight, reps",
                     systemImage: "tablecells")
             } header: {
                 SectionLabel("Where each app keeps its export")

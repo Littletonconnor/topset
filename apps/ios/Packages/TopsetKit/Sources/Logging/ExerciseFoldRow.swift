@@ -13,7 +13,7 @@ struct ExerciseFoldRow: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: Space.s3) {
-                ExerciseIcon(entry.exercise.exerciseID, size: 36, style: .tile)
+                ExerciseIcon(entry.exercise.exerciseID, size: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.exercise.name)
                         .font(.topsetHeadline)
@@ -26,14 +26,14 @@ struct ExerciseFoldRow: View {
                 }
                 Spacer(minLength: Space.s2)
                 if entry.isDone {
-                    Image(systemName: "checkmark")
+                    Image(glyph: "checkmark")
                         .font(.footnote.weight(.heavy))
                         .foregroundStyle(Palette.onAccent)
                         .frame(width: 32, height: 32)
                         .background(Palette.accent, in: .rect(cornerRadius: Radius.xs))
                         .accessibilityLabel("Done")
                 } else {
-                    Image(systemName: "chevron.down")
+                    Image(glyph: "chevron.down")
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(Palette.ink3)
                         .accessibilityHidden(true)

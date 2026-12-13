@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Generator: Topset glyphs-->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 263 1156)">Medium</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1951)">Requires Xcode 13 or greater</text>
+  <text id="descriptive-name" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1969)">Topset minus.circle</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1987)">Typeset at 100 points</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1396.4500" x2="1396.4500" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1503.2500" x2="1503.2500" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(4.45 0 0 4.45 1396.4500 1037.3700)">
+   <path d="M21.625 12 C21.625 14.658 20.6853 16.9267 18.806 18.806 C16.9267 20.6853 14.658 21.625 12 21.625 C9.342 21.625 7.0733 20.6853 5.194 18.806 C3.3147 16.9267 2.375 14.658 2.375 12 C2.375 9.342 3.3147 7.0733 5.194 5.194 C7.0733 3.3147 9.342 2.375 12 2.375 C14.658 2.375 16.9267 3.3147 18.806 5.194 C20.6853 7.0733 21.625 9.342 21.625 12 Z M19.875 12 C19.875 9.8253 19.106 7.9693 17.568 6.432 C16.0307 4.894 14.1747 4.125 12 4.125 C9.8253 4.125 7.9693 4.894 6.432 6.432 C4.894 7.9693 4.125 9.8253 4.125 12 C4.125 14.1747 4.894 16.0307 6.432 17.568 C7.9693 19.106 9.8253 19.875 12 19.875 C14.1747 19.875 16.0307 19.106 17.568 17.568 C19.106 16.0307 19.875 14.1747 19.875 12 Z M8 11.125 L16 11.125 C16.2413 11.125 16.4477 11.2103 16.619 11.381 C16.7897 11.5523 16.875 11.7587 16.875 12 C16.875 12.2413 16.7897 12.4477 16.619 12.619 C16.4477 12.7897 16.2413 12.875 16 12.875 L8 12.875 C7.7587 12.875 7.5523 12.7897 7.381 12.619 C7.2103 12.4477 7.125 12.2413 7.125 12 C7.125 11.7587 7.2103 11.5523 7.381 11.381 C7.5523 11.2103 7.7587 11.125 8 11.125 Z"/>
+  </g>
+ </g>
+</svg>

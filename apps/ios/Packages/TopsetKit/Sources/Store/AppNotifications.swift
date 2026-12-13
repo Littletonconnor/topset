@@ -1,13 +1,13 @@
 import Foundation
-import Training
 import UserNotifications
 
-/// The app's own notifications besides "Rest done": an AI's draft waiting,
-/// a workout left running, new bests, and Sunday's weekly summary. Each has
-/// its switch in Settings › Notifications and asks nothing of the server.
-/// Drafts are reviewed in the app, so no notification carries an Accept.
+/// The app's own notifications besides "Rest over": an AI's draft waiting,
+/// a workout left running, and Sunday's weekly summary. Each has its switch
+/// in Settings › Notifications and asks nothing of the server. Drafts are
+/// reviewed in the app, so no notification carries an Accept. New bests send
+/// none: they show on the workout summary, where the lifter already is.
 public enum AppNotifications {
-    static let stillRunning = "workout-still-running"
+    static let stillRunningID = "workout-still-running"
     static let weeklySummary = "weekly-summary"
     /// A workout open this long without a set is probably forgotten.
     static let stillRunningAfter: TimeInterval = 3 * 3600
@@ -29,14 +29,13 @@ public enum AppNotifications {
             link: "topset://proposals/\(proposalID)")
     }
 
-    /// "New best: Bench Press 245 lb e1RM", one line per lift.
-    public static func newBests(_ bests: [(name: String, best: PersonalBest)]) -> Message? {
-        guard let first = bests.first else { return nil }
-        let title =
-            bests.count == 1
-            ? String(localized: "New best: \(first.name)") : String(localized: "\(bests.count) new bests")
-        let lines = bests.map { "\($0.name) · \(Self.pounds($0.best.e1rmLb)) lb e1RM from \($0.best.fromSet)" }
-        return Message(title: title, body: lines.joined(separator: "\n"), link: nil)
+    /// "Upper B is still running" / "Finish it, or pick up at Barbell Row."
+    public static func stillRunning(workout: String, next exercise: String?) -> Message {
+        Message(
+            title: String(localized: "\(workout) is still running"),
+            body: exercise.map { String(localized: "Finish it, or pick up at \($0).") }
+                ?? String(localized: "Finish it, or keep going where you left off."),
+            link: "topset://workout")
     }
 
     /// Sunday's summary. With an AI's latest check-in, its headline leads.
@@ -51,10 +50,6 @@ public enum AppNotifications {
         return Message(title: headline, body: numbers, link: "topset://reports")
     }
 
-    static func pounds(_ value: Double) -> String {
-        value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value)
-    }
-
     // MARK: Posting
 
     /// Shows a draft that just arrived, if the lifter wants those.
@@ -63,22 +58,13 @@ public enum AppNotifications {
         post(message, id: "draft-\(id)", after: nil)
     }
 
-    /// Shows new bests from a finished workout, if the lifter wants those.
-    public static func bests(_ message: Message?, enabled: Bool) {
-        guard enabled, let message else { return }
-        post(message, id: "bests-\(UUID().uuidString)", after: nil)
-    }
-
     /// Reminds the lifter of a workout still open hours after it started;
     /// moved on with each set, and taken back when it ends.
-    public static func followWorkout(lastActivity: Date?, enabled: Bool, now: Date = .now) {
-        center?.removePendingNotificationRequests(withIdentifiers: [stillRunning])
-        guard enabled, let lastActivity else { return }
+    public static func followWorkout(_ message: Message?, lastActivity: Date?, enabled: Bool, now: Date = .now) {
+        center?.removePendingNotificationRequests(withIdentifiers: [stillRunningID])
+        guard enabled, let message, let lastActivity else { return }
         let fireIn = lastActivity.addingTimeInterval(stillRunningAfter).timeIntervalSince(now)
-        let message = Message(
-            title: String(localized: "Workout still running"),
-            body: String(localized: "Finish it, or keep going where you left off."), link: "topset://workout")
-        post(message, id: stillRunning, after: max(60, fireIn))
+        post(message, id: stillRunningID, after: max(60, fireIn))
     }
 
     /// Schedules (or takes back) Sunday 6 PM's summary with this week's numbers.
@@ -86,6 +72,9 @@ public enum AppNotifications {
         center?.removePendingNotificationRequests(withIdentifiers: [weeklySummary])
         guard enabled else { return }
         let content = content(of: message)
+        // A summary can wait: no sound, no lit screen.
+        content.interruptionLevel = .passive
+        content.sound = nil
         // Sunday is weekday 1 in the Gregorian calendar.
         let when = DateComponents(hour: 18, minute: 0, weekday: 1)
         let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)

@@ -22,6 +22,26 @@
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {
+      "id": "exercise_search",
+      "path": "Search exercises: results for each keystroke over the whole catalog",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 672-exercise catalog",
+      "reason": "Each keystroke is a tap: it must fit the tap budget so the list updates on the next frame.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/CatalogTests.swift"
+    },
+    {
+      "id": "new_exercise_guess",
+      "path": "New exercise: the choices filled in from the name, for each keystroke",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the slowest keystroke of typing \"single arm cable hip flexion\" one letter at a time, each a full guess over the catalog",
+      "reason": "Each keystroke is a tap: the guess runs on the main actor, so it must fit the tap budget.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ExerciseBook+GuessTests.swift"
+    },
+    {
       "id": "cold_launch",
       "path": "Cold launch to first frame",
       "limit": 400,

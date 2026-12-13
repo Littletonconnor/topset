@@ -74,7 +74,7 @@ struct DayScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if canAsk {
-                Button("Ask your AI", systemImage: "sparkles") { asking = dayTopic }
+                Button("Ask your AI", glyph: "sparkles") { asking = dayTopic }
             }
         }
         .safeAreaBar(edge: .bottom) { dock(thisWeek) }

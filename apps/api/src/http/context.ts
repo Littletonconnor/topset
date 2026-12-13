@@ -4,6 +4,7 @@ import type { Logger } from "../log.ts";
 import type { SignIn } from "../services/auth.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import type { ConsentApi } from "../services/consent.ts";
+import type { SignInRemover } from "../services/deleteAccount.ts";
 
 /** Where AI apps sign in, when Supabase Auth runs sign-in. Absent in dev mode. */
 export interface OAuthOptions {
@@ -20,6 +21,8 @@ export interface HttpOptions {
   readonly signIn: SignIn;
   readonly oauth?: OAuthOptions;
   readonly logger: Logger;
+  /** Removes a lifter's Supabase sign-in when they delete their account. Absent in dev mode, or without the secret key. */
+  readonly removeSignIn?: SignInRemover;
   /** The MCP endpoint, called with the signed-in caller. Passed in, because http/ may not import mcp/. */
   readonly mcp: (request: Request, caller: Caller) => Promise<Response>;
 }

@@ -9,16 +9,20 @@ import Training
 /// One program: where you are in the block, the selected week's days as
 /// rows you tick through, a waiting change from your AI, and what the plan
 /// is. A day opens its exercises; Edit opens the editor; Start begins the
-/// next planned day.
+/// next planned day. Before it starts, its start date can move; once
+/// finished, it shows what the run came to and can run again or be copied.
 struct ProgramScreen: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
     /// Leaves this screen, then deletes the program.
     let onDelete: (Program) -> Void
+    let onCopy: (Program) -> Void
+    let onRunAgain: (Program) -> Void
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    @Query(ProgramQuery.changes()) var changes: [ChangeEntry]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query var workouts: [Workout]
     @State var week = 1
@@ -27,11 +31,21 @@ struct ProgramScreen: View {
     @State private var confirmingDelete = false
     @State private var asking: AskTopic?
     @State private var connectAfterAsk = false
+    /// What a finished program's run came to, counted when the screen opens.
+    @State var run: ProgramRun?
+    @State var showingVersions = false
+    /// A start date just picked; the program moves to it.
+    @State var pickedStart: Date?
 
-    init(program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void) {
+    init(
+        program: Program, onRoute: @escaping (ProgramsRoute) -> Void, onDelete: @escaping (Program) -> Void,
+        onCopy: @escaping (Program) -> Void, onRunAgain: @escaping (Program) -> Void
+    ) {
         self.program = program
         self.onRoute = onRoute
         self.onDelete = onDelete
+        self.onCopy = onCopy
+        self.onRunAgain = onRunAgain
         let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
         _workouts = Query(WorkoutQuery.completed(in: span))
     }
@@ -42,6 +56,12 @@ struct ProgramScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
+                if isActive, calendar?.hasStarted() == false {
+                    startCard
+                }
+                if !isActive {
+                    finishedSection
+                }
                 if let plan {
                     WeekProgress(plan: plan, current: currentWeek, selected: $week, starts: startsText)
                 }
@@ -62,19 +82,14 @@ struct ProgramScreen: View {
             if isActive {
                 Button("Edit") { editing = true }
             }
-            Menu("More", systemImage: "ellipsis") {
+            Menu("More", glyph: "ellipsis") {
                 if isActive {
-                    Button("Ask your AI to change it", systemImage: "sparkles") {
+                    Button("Ask your AI to change it", glyph: "sparkles") {
                         asking = .program(programID: program.id)
                     }
                 }
-                if !isActive || calendar?.hasStarted() != true {
-                    Button("Start this week", systemImage: "play") {
-                        ProgramBook(context: context).startThisWeek(program)
-                        week = program.calendar?.currentWeek() ?? 1
-                    }
-                }
-                Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                Button("Copy into a new program", glyph: "doc.on.doc") { onCopy(program) }
+                Button("Delete program", glyph: "trash", role: .destructive) { confirmingDelete = true }
             }
         }
         .confirmationDialog(
@@ -91,6 +106,8 @@ struct ProgramScreen: View {
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+            } else if !isActive {
+                finishedDock
             }
         }
         .sheet(isPresented: $editing) {
@@ -105,7 +122,18 @@ struct ProgramScreen: View {
         .navigationDestination(item: $openDay) { day in
             dayScreen(day)
         }
-        .onAppear { week = calendar?.currentWeek() ?? 1 }
+        .onChange(of: pickedStart) {
+            guard let pickedStart else { return }
+            ProgramBook(context: context).start(program, on: pickedStart)
+            week = program.calendar?.currentWeek() ?? 1
+        }
+        .navigationDestination(isPresented: $showingVersions) {
+            ProgramHistoryScreen(program: program, entries: changes)
+        }
+        .onAppear {
+            week = calendar?.currentWeek() ?? 1
+            if !isActive { run = ProgramRun.of(program, in: context) }
+        }
     }
 
     var isActive: Bool { program.status == .active }

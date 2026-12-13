@@ -32,13 +32,13 @@ public struct WorkoutAccessory: View {
                     HStack(spacing: Space.s3) {
                         if let ends = workout.restEndsAt, ends > now {
                             let seconds = Int(ends.timeIntervalSince(now).rounded(.up))
-                            Image(systemName: "timer").foregroundStyle(Palette.accentText)
+                            Image(glyph: "timer").foregroundStyle(Palette.accentText)
                             Text(verbatim: RestDock.clock(seconds))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
                             detail(next, or: String(localized: "Rest"))
                         } else {
-                            Image(systemName: "figure.strengthtraining.traditional").foregroundStyle(Palette.accentText)
+                            Image(glyph: "figure.strengthtraining.traditional").foregroundStyle(Palette.accentText)
                             Text(verbatim: RestDock.clock(max(0, Int(now.timeIntervalSince(workout.startedAt)))))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
                             detail(next, or: workout.name)

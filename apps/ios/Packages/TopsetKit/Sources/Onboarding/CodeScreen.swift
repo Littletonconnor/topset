@@ -53,7 +53,7 @@ struct CodeScreen: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Text("Enter the code we sent to \(Text(verbatim: email).foregroundStyle(Palette.ink).bold()).")
+            Text("Enter the 6-digit code sent to \(Text(verbatim: email).foregroundStyle(Palette.ink).bold()).")
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink2)
             Button("Change email") { dismiss() }

@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// Opens what a tapped notification links to, and shows drafts and bests as
+/// Opens what a tapped notification links to, and shows drafts and reminders as
 /// banners while the app is open (iOS hides them in the foreground otherwise).
 @Observable
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
@@ -21,7 +21,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        // "Rest done" stays quiet while the lifter is looking at the timer.
+        // "Rest over" stays quiet while the lifter is looking at the timer.
         notification.request.identifier == "rest-done" ? [] : [.banner, .sound]
     }
 }

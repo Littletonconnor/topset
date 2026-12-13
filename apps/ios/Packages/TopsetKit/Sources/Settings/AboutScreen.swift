@@ -127,8 +127,10 @@ private struct HowAIWorksScreen: View {
         Form {
             Section {
             } footer: {
-                Text("Topset has no chatbot. The AI you already use connects to Topset and works with your training.")
-                    .font(.topsetFootnote)
+                Text(
+                    "The AI you already use connects to Topset to read your training and propose changes. You decide what goes live."
+                )
+                .font(.topsetFootnote)
             }
             Section(label: "It reads") {
                 line("Workouts, sets and notes", symbol: "list.bullet")

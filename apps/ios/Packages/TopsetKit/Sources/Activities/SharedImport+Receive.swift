@@ -7,7 +7,7 @@ extension SharedImport {
     public enum Outcome: Sendable, Equatable {
         /// Saved; the import opens when Topset does.
         case saved
-        /// Text or a file with no header row: not an export.
+        /// Text or a file with no header row, and not a workbook: not an export.
         case notExport
         /// An export larger than `maxBytes`.
         case tooLarge
@@ -17,7 +17,9 @@ extension SharedImport {
 
     /// Types the extension reads, most specific first. Its activation rule in
     /// TopsetShare/Info.plist lists the same ones.
-    static let readable: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText]
+    static let readable: [UTType] = [
+        UTType("org.openxmlformats.spreadsheetml.sheet"), .commaSeparatedText, .tabSeparatedText, .plainText,
+    ].compactMap(\.self)
 
     /// The extension links no crash reporting, so a failed save is logged on
     /// the phone only, as a fixed phrase.

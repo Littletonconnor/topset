@@ -20,7 +20,7 @@ struct WidgetTile<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
-                Image(systemName: systemImage).font(.caption.weight(.bold))
+                Image(glyph: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1)
                 if let corner {
                     Spacer(minLength: Space.s1)
@@ -83,7 +83,7 @@ struct VerdictText: View {
     var onEvent = false
 
     var body: some View {
-        Label(verdict.words, systemImage: glyph)
+        Label(verdict.words, glyph: glyph)
             .font(.topsetFootnote.weight(.semibold))
             .lineLimit(1)
             .foregroundStyle(onEvent ? Palette.onRecord : colour)
@@ -125,12 +125,16 @@ struct WidgetNumber: View {
 struct EmptyWidgetBody: View {
     let sentence: String
     var fix: (title: String, action: () -> Void)?
+    /// The dashed outline of the picture still to come; off where no picture ever comes.
+    var outline = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            RoundedRectangle(cornerRadius: Radius.sm)
-                .strokeBorder(Palette.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                .frame(height: 36)
+            if outline {
+                RoundedRectangle(cornerRadius: Radius.sm)
+                    .strokeBorder(Palette.ink3, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                    .frame(height: 36)
+            }
             Text(sentence).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 .lineLimit(3).fixedSize(horizontal: false, vertical: true)
             if let fix {

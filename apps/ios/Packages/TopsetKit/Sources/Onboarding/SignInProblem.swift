@@ -36,7 +36,7 @@ struct SignInProblem: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.s3) {
-            Image(systemName: error.symbol)
+            Image(glyph: error.symbol)
                 .font(.topsetHeadline)
                 .foregroundStyle(error == .offline ? Palette.ink2 : Palette.alert)
                 .accessibilityHidden(true)

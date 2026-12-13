@@ -267,7 +267,7 @@ publishes from Claude shows in the AI stack with numbers Topset checked.**
       `resolve_insight`, the `topset://insight-templates` resource, the
       `home:write` scope and the number check; `save_report` updates the
       weekly check-in series.
-- [ ] 🤖 iPhone: Home layout with the pinned Today card, the ten built-in
+- [ ] 🤖 iPhone: Home layout with the Today card first, the ten built-in
       widgets (Calendar included) with starting widgets by stage, edit mode (drag, resize, stack, remove), the widget gallery and
       auto-add until the first edit.
 - [ ] 🤖 iPhone: the AI stack with insight kinds and one action row,
@@ -413,6 +413,24 @@ row. Let the lifter use a photo instead.
 - [ ] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
       `.you` and `.aiEditedByYou`, and the You tab's Account row.
 - [ ] 🤖 Draw the photo on the canvas You and Programs boards.
+
+## Notifications, the rest of the redesign
+
+The Lock Screen, widgets and notifications redesign (canvas, Widgets and
+notifications page) shipped its Lock Screen, widgets, Rest over, Still running
+and weekly summary parts. **Done when every notification on the canvas's list
+arrives as drawn.**
+
+- [ ] 🤖 Training-day reminders name the day and its first set: "Upper B
+      today", "Bench Press first: 185 × 8." Without a program they stay
+      "Training day".
+- [ ] 🤖 "Move Lower B to tomorrow?" at 8 PM on a planned day with nothing
+      logged, once, with Move to tomorrow and Skip it.
+- [ ] 🤖 Touch-and-hold actions: Finish and Keep going on Still running,
+      Review and Reject on an AI's draft (never Accept).
+- [ ] 🙋 Turn on Time Sensitive Notifications for `app.topset.Topset` in the
+      developer portal, so Rest over gets through a Focus; then 🤖 add the
+      entitlement.
 
 ## Later
 
@@ -635,6 +653,8 @@ The API runs on Railway; the database stays on Supabase. See
 - [x] 🤖 Export everything as JSON.
 - [x] 🤖 Export sets as CSV.
 - [x] 🤖 Export in Settings › Your data.
+- [x] 🤖 Export screen: spreadsheet first, a range menu (this month to all
+      time) and custom months on the native month-and-year wheel.
 
 ### Import
 
@@ -703,8 +723,8 @@ Setup and Settings save on the phone only so far, like programs did.
 
 ### Live Activity
 
-- [x] 🤖 Rest timer on the Lock Screen and in the Dynamic Island, with Log
-      set and +15 s buttons.
+- [x] 🤖 Rest timer on the Lock Screen and in the Dynamic Island, with one
+      Log set button.
 
 ### Widgets
 

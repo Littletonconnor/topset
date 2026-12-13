@@ -22,14 +22,16 @@ struct VersionScreen: View {
     @State private var review: PlanReview?
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: with no review yet a Group holds no view, so
+        // its onChange never runs and the screen stays blank.
+        ZStack {
+            Palette.bg.ignoresSafeArea()
             if let version {
                 if let review { content(version, review: review) }
             } else {
-                ContentUnavailableView("Version not found", systemImage: "doc.questionmark")
+                ContentUnavailableView("Version not found", glyph: "doc.questionmark")
             }
         }
-        .background(Palette.bg)
         .navigationTitle(Text(verbatim: "Version \(number)"))
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: number, initial: true) {

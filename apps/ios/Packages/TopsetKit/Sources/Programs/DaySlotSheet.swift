@@ -49,7 +49,7 @@ struct DaySlotSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button("Close", glyph: "xmark") { dismiss() }
                 }
             }
         }
@@ -108,7 +108,7 @@ struct DaySlotSheet: View {
                     }
                 }
             } icon: {
-                Image(systemName: systemImage)
+                Image(glyph: systemImage)
             }
         }
     }

@@ -3,8 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Setup's last step: there are no templates, so the first program is built
-/// by the lifter or by their AI. Or they skip it and just log a workout.
+/// Setup's last step: the lifter builds the first program, has their AI
+/// draft it, or skips ahead to log a workout.
 struct FirstProgramScreen: View {
     let onChoose: (OnboardingResult) -> Void
 
@@ -15,7 +15,7 @@ struct FirstProgramScreen: View {
         List {
             SetupTitle(
                 title: Text("Your first program"),
-                subtitle: Text("There are no templates. Your program is built for you, by you or your AI.")
+                subtitle: Text("Build one around your week, or have your AI draft it from your goal.")
             )
             Section {
                 OptionRow(
@@ -41,7 +41,7 @@ struct FirstProgramScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
-            Button("Skip, just log a workout") { onChoose(.home) }
+            Button("Skip and log a workout") { onChoose(.home) }
                 .font(.topsetHeadline)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 .padding(.horizontal, Space.s4)
@@ -66,11 +66,10 @@ private struct OptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: systemImage)
-                    .font(.topsetTitle3)
-                    .foregroundStyle(Palette.onAccent)
+                Image(glyph: systemImage)
+                    .font(.topsetGlyphCard)
+                    .foregroundStyle(Palette.accentText)
                     .frame(width: 40, height: 40)
-                    .background(Palette.accent, in: .rect(cornerRadius: Radius.sm, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.s1) {
                     HStack(spacing: Space.s2) {
@@ -82,7 +81,7 @@ private struct OptionRow: View {
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
+                Image(glyph: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Palette.ink3)
             }

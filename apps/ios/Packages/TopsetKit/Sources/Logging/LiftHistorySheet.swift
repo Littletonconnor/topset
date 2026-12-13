@@ -18,7 +18,7 @@ struct LiftHistorySheet: View {
             Group {
                 if let sessions, sessions.isEmpty {
                     ContentUnavailableView {
-                        Label("No history yet", systemImage: "clock.arrow.circlepath")
+                        Label("No history yet", glyph: "clock.arrow.circlepath")
                     } description: {
                         Text("After today, every session of \(exercise.name) shows here.")
                     }
@@ -43,7 +43,7 @@ struct LiftHistorySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button("Close", glyph: "xmark") { dismiss() }
                 }
             }
         }

@@ -65,7 +65,7 @@ struct ImportPreviewSections: View {
             if !preview.checks.isEmpty {
                 Button(action: onCheck) {
                     LabeledContent {
-                        Image(systemName: "chevron.right").foregroundStyle(Palette.ink3)
+                        Image(glyph: "chevron.right").foregroundStyle(Palette.ink3)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(preview.checks.count) names to check").foregroundStyle(Palette.ink)
