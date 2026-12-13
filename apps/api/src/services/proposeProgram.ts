@@ -133,7 +133,10 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
         baseVersionId: null,
         title,
         reason: input.reason,
-        payload: input.program,
+        // The days as the version stores them, keyed and snapped, so every
+        // reader of the draft (the app's review, the accept) sees one exercise
+        // per slot under the same keys the draft program has.
+        payload: { ...input.program, days: checked.days },
         diff: newProgramDiff(checked.days),
         warnings: checked.output.warnings.map((warning) => warning.message),
         expiresAt: new Date(write.now.getTime() + PROPOSAL_LIFETIME_DAYS * DAY_MS),
