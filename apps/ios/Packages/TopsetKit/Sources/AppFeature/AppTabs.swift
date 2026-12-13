@@ -84,7 +84,8 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
-                ProgramBook(context: context).catchUpEarlyStart()
+                // After the first frame: it reads the database, and launch must not wait for it.
+                Task { ProgramBook(context: context).catchUpEarlyStart() }
                 Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:

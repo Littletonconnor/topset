@@ -8,9 +8,9 @@ import SwiftUI
 /// are in it, and what's next. It always answers "what do I do next".
 struct ProgramCard: View {
     let program: Program
-    /// Workouts finished in the last two weeks, so a day done, early or late,
-    /// hands over to the next one.
-    var logged: [LoggedDay] = []
+    /// The day up next, from `next(_:calendar:log:now:)`. The tab works it out
+    /// when its workouts or the program change, so `body` only reads it.
+    var next: Next?
 
     var body: some View {
         let plan = program.current?.plan
@@ -24,11 +24,7 @@ struct ProgramCard: View {
             }
             if let plan, let calendar = program.calendar {
                 WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
-                if let next = Self.next(
-                    plan, calendar: calendar, log: ProgramLog(programID: program.id, logged: logged))
-                {
-                    nextRow(next, plan: plan)
-                }
+                if let next { nextRow(next, plan: plan) }
             }
         }
         .padding(.vertical, Space.s2)

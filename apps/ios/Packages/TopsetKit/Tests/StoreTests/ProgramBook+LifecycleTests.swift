@@ -30,6 +30,24 @@ extension ProgramBookTests {
         #expect(!book.catchUpEarlyStart())
     }
 
+    @Test("the catch-up on becoming active fits a frame, started or not")
+    func catchUpIsFast() throws {
+        let nextMonday = ProgramCalendar.nextMonday(after: .now.addingTimeInterval(86_400))
+        let program = book.start(Self.plan, startOn: nextMonday)
+        for index in 0..<60 {
+            let workout = Workout(name: "Push A", startedAt: .now.addingTimeInterval(-Double(index + 10) * 86_400))
+            workout.status = .completed
+            container.mainContext.insert(workout)
+        }
+        let runs = 10
+        let waiting = ContinuousClock().measure { for _ in 0..<runs { book.catchUpEarlyStart() } }
+        // It runs after the first frame on becoming active; a frame's main-thread budget is 8 ms.
+        #expect(waiting / runs < .milliseconds(8))
+        book.start(program, on: .now)
+        let started = ContinuousClock().measure { for _ in 0..<runs { book.catchUpEarlyStart() } }
+        #expect(started / runs < .milliseconds(8))
+    }
+
     @Test("running a program again brings it back and moves the running one aside")
     func startOnRestarts() throws {
         let first = book.start(Self.plan, startOn: Self.thisMonday)
