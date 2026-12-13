@@ -1,6 +1,6 @@
 # RFC 0016: Home as a training journal
 
-Status: Accepted (12 Dec 2026). Amended (12 Dec 2026): insight kinds, one action per insight, lifter stages, the Calendar widget.
+Status: Accepted (12 Dec 2026). Amended (12 Dec 2026): insight kinds, one action per insight, lifter stages, the Calendar widget. Amended (13 Dec 2026): Home leaves out the Today card while a workout runs.
 
 ## Summary
 
@@ -34,7 +34,7 @@ On iPhone, a long press opens a widget's menu with Edit Widget, its sizes and Re
 
 ## Goals
 
-1. **Training is always one tap away.** In every Home state and with any layout from 0 to 20 items, Start or Resume is visible without scrolling. Checked by a UI test over layout fixtures.
+1. **Training is always one tap away.** In every Home state and with any layout from 0 to 20 items, Start is visible without scrolling, and while a workout runs, the workout bar above the tabs resumes it. Checked by a UI test over layout fixtures.
 2. **The AI cannot undo the lifter's choices.** Publishing to a dismissed topic, a removed series or a full stack fails with a named error. Checked by API tests.
 3. **The AI never moves the lifter's widgets.** No MCP tool writes the layout; an insight enters only the AI stack. Checked by an API test that publishing leaves `home_layouts` unchanged.
 4. **Every number in an insight is Topset's.** An insight whose text quotes a load, rep count or e1RM not present in its resolved figures is rejected. Checked by validation tests.
@@ -53,7 +53,7 @@ The parts are ordered by what the rest depends on. Today's guarantee comes first
 
 Today's workout is the first card on Home, above the widgets, and it scrolls with them. An earlier design pinned it above the tab bar for thumb reach, but there it covered the widgets behind it, so it moved into the page. That card is not part of the layout data: it cannot be moved, resized, stacked or removed, and edit mode shows it dimmed with a lock. Its content is `HomeToday`'s state, extended with the states the new layers need: program finished (block review and next program), workout underway, and workout done.
 
-While a workout is underway, Home switches to a focused form: the card grows to show elapsed time, sets done of planned, and the next exercise and set, with Resume; the AI stack collapses to its title row; nothing animates. Interruption research finds content judged unimportant is dismissed and that interruptions mid-task are the most disruptive [[11]](#sources), and the mixed-initiative principles ask a system to defer what would distract [[3]](#sources).
+While a workout is underway, the workout bar above the tab bar already shows its rest timer and next set and opens it again with one tap, so Home leaves out the Today card and shows only the widgets; a second Resume on the page would say the same thing twice. Every other start point (a program, a program day) steps aside the same way. The AI stack collapses to its title row; nothing animates. Interruption research finds content judged unimportant is dismissed and that interruptions mid-task are the most disruptive [[11]](#sources), and the mixed-initiative principles ask a system to defer what would distract [[3]](#sources).
 
 ### 2. A small built-in library, each widget answering one question
 

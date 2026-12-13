@@ -126,31 +126,3 @@ enum HomeSheet: Identifiable {
         }
     }
 }
-
-/// While a workout is open, Home shows its exercises first; the widgets wait below.
-struct ThisWorkoutList: View {
-    let workout: Workout
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text("This workout").font(.topsetHeadline)
-            VStack(spacing: 0) {
-                ForEach(workout.orderedExercises) { exercise in
-                    let done = exercise.sets.count(where: \.isLogged)
-                    HStack {
-                        Text(exercise.name).font(.topsetBody).lineLimit(1)
-                        Spacer()
-                        Text("\(done) of \(exercise.sets.count) sets").font(.topsetFootnote).foregroundStyle(
-                            Palette.ink2)
-                        if done == exercise.sets.count, done > 0 {
-                            Image(glyph: "checkmark.circle.fill").foregroundStyle(Palette.statusUp)
-                        }
-                    }
-                    .padding(.horizontal, Space.s4)
-                    .frame(minHeight: HitTarget.min)
-                }
-            }
-            .homeCard()
-        }
-    }
-}

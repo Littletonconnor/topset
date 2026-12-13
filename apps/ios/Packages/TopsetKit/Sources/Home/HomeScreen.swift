@@ -10,7 +10,6 @@ import Training
 /// destination and `AppFeature` decides what opens.
 public enum HomeRoute: Equatable, Sendable {
     case startWorkout
-    case resumeWorkout
     case programs
     /// Today's day from the active program.
     case startDay(ProgramDay)
@@ -40,7 +39,8 @@ public enum HomeRoute: Equatable, Sendable {
 
 /// Home, in three layers with three owners. Today's card (Topset) opens the
 /// page with the one blue button and scrolls away with everything else, so it
-/// never covers a widget. The lifter's widgets fill a
+/// never covers a widget; while a workout runs, the workout bar above the tabs
+/// takes its place. The lifter's widgets fill a
 /// two-column grid they arrange like the iPhone Home Screen. Their connected
 /// AI's findings land in one AI stack the lifter places. Home is complete
 /// with no AI, no Health and no history: each widget shows its own empty state.
@@ -90,12 +90,13 @@ public struct HomeScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    if built, !editing { todayCard }
+                    // While a workout runs, the bar above the tabs is the way back to it,
+                    // so Home leaves out Today's card rather than say the same thing twice.
+                    if built, !editing, running.isEmpty { todayCard }
                     if connectivity.isOffline, !editing { offlineLine }
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
-                    if let workout = running.first { ThisWorkoutList(workout: workout) }
                     if built { grid }
                 }
                 .padding(.horizontal, Space.s4)
@@ -139,7 +140,7 @@ public struct HomeScreen: View {
 
     private var todayCard: some View {
         TodayCard(
-            today: today, running: running.first, week: data.program.map { (now: $0.week, of: $0.weeks) },
+            today: today, week: data.program.map { (now: $0.week, of: $0.weeks) },
             hasAI: !connections.isEmpty, onRoute: onRoute)
     }
 

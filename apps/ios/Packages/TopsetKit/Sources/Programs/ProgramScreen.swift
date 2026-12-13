@@ -25,6 +25,8 @@ struct ProgramScreen: View {
     @Query(ProgramQuery.changes()) var changes: [ChangeEntry]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query var workouts: [Workout]
+    /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
+    @Query(WorkoutQuery.inProgress()) private var running: [Workout]
     @State var week = 1
     @State var openDay: ProgramDay?
     @State private var editing = false
@@ -101,7 +103,7 @@ struct ProgramScreen: View {
             }
         }
         .safeAreaBar(edge: .bottom) {
-            if isActive, let next = nextDay {
+            if isActive, running.isEmpty, let next = nextDay {
                 PrimaryButton("Start \(next.name)", systemImage: "play.fill", detail: nil) {
                     onRoute(.startDay(next))
                 }

@@ -13,7 +13,7 @@ public enum WorkoutQuery {
         )
     }
 
-    /// The workout in progress, for @Query on Home: at most one row.
+    /// The workout in progress, for @Query on Home and Programs: at most one row.
     public static func inProgress() -> FetchDescriptor<Workout> {
         let status = Workout.Status.inProgress.rawValue
         var descriptor = FetchDescriptor<Workout>(
