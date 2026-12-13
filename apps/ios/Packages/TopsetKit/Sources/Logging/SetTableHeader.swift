@@ -22,7 +22,7 @@ struct SetTableHeader: View {
             if timed {
                 column("Time").frame(width: SetTable.load + SetTable.reps + Space.s1)
             } else {
-                column(WeightUnit.current.symbol).frame(width: SetTable.load)
+                column(LocalizedStringKey(WeightUnit.current.symbol)).frame(width: SetTable.load)
                 column("Reps").frame(width: SetTable.reps)
             }
             column("RPE").frame(width: SetTable.rpe)

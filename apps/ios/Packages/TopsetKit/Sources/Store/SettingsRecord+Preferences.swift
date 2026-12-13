@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Training
 
 extension SettingsRecord {
     /// What PUT /v1/settings sends for the lifter's preferences.
