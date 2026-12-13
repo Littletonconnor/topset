@@ -52,6 +52,12 @@ struct LiveWorkoutScreen: View {
 
     var body: some View {
         let progress = WorkoutProgress(workout)
+        lifecycle(dialogs(screen(progress)), progress: progress)
+    }
+
+    /// The list, dock, toast, toolbar and sheets. The body is split in three so
+    /// the compiler type-checks each chain of modifiers on its own.
+    private func screen(_ progress: WorkoutProgress) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 list(progress)
@@ -84,48 +90,59 @@ struct LiveWorkoutScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet, content: sheetContent)
         .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
-        .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-            Button("Discard workout", role: .destructive, action: discard)
-        } message: {
-            Text("No sets are logged yet, so no workout is saved.")
-        }
-        .confirmationDialog(
-            Text(removing.map { "Remove \($0.name)?" } ?? ""),
-            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-            titleVisibility: .visible,
-            presenting: removing
-        ) { exercise in
-            Button("Remove from today", role: .destructive) { remove(exercise) }
-            if canRemoveFromProgram(exercise) {
-                Button("Remove from today and the program", role: .destructive) { removeFromProgram(exercise) }
+    }
+
+    /// The discard and remove dialogs, and the haptics.
+    private func dialogs(_ content: some View) -> some View {
+        content
+            .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("Discard workout", role: .destructive, action: discard)
+            } message: {
+                Text("No sets are logged yet, so no workout is saved.")
             }
-            if exercise.sets.contains(where: \.isLogged) {
-                Button("Skip, keep the logged sets") { skip(exercise) }
+            .confirmationDialog(
+                Text(removing.map { "Remove \($0.name)?" } ?? ""),
+                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                titleVisibility: .visible,
+                presenting: removing
+            ) { exercise in
+                Button("Remove from today", role: .destructive) { remove(exercise) }
+                if canRemoveFromProgram(exercise) {
+                    Button("Remove from today and the program", role: .destructive) { removeFromProgram(exercise) }
+                }
+                if exercise.sets.contains(where: \.isLogged) {
+                    Button("Skip, keep the logged sets") { skip(exercise) }
+                }
+            } message: { exercise in
+                Text(removeMessage(exercise))
             }
-        } message: { exercise in
-            Text(removeMessage(exercise))
-        }
-        .sensoryFeedback(.success, trigger: logTick)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
-        .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
-        .task(id: workout.restEndsAt) { await waitForRestToEnd() }
-        .onChange(of: activityKey, initial: true) {
-            WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
-            if !didOpen || (open != nil && progress.entry(open) == nil) {
-                open = progress.opening
-                didOpen = true
+            .sensoryFeedback(.success, trigger: logTick)
+            .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
+            .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
+    }
+
+    /// The rest timer, Live Activity, rest notification, plan and screen-awake work.
+    private func lifecycle(_ content: some View, progress: WorkoutProgress) -> some View {
+        content
+            .task(id: workout.restEndsAt) { await waitForRestToEnd() }
+            .onChange(of: activityKey, initial: true) {
+                WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
+                if !didOpen || (open != nil && progress.entry(open) == nil) {
+                    open = progress.opening
+                    didOpen = true
+                }
             }
-        }
-        .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
-        .onChange(of: workout.restEndsAt, initial: true) { _, ends in
-            RestNotification.follow(restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
-        }
-        .onAppear {
-            loadPlan()
-            UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
-            if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
-        }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
+            .onChange(of: workout.restEndsAt, initial: true) { _, ends in
+                RestNotification.follow(
+                    restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
+            }
+            .onAppear {
+                loadPlan()
+                UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
+                if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
+            }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
