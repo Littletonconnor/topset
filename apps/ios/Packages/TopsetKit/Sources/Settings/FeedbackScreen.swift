@@ -42,7 +42,7 @@ struct FeedbackScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s2)
         }
-        .animation(.snappy, value: sent)
+        .motion(.layout, value: sent)
         .onAppear { focused = !sent }
     }
 

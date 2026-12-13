@@ -48,8 +48,8 @@ struct RestDock: View {
                 over(label: String(localized: "Superset · no rest"))
             }
         }
-        .animation(.snappy, value: tucked)
-        .animation(.snappy, value: phase)
+        .motion(.layout, value: tucked)
+        .motion(.layout, value: phase)
     }
 
     private func resting(remaining: TimeInterval, total: Int) -> some View {
@@ -109,8 +109,8 @@ struct RestDock: View {
         .padding(.horizontal, Space.s3)
         .gesture(swipeDown { tucked = true })
         .accessibilityAction(named: "Tuck away") { tucked = true }
-        .animation(.snappy, value: hot)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .motion(.tap, value: hot)
+        .motionTransition(.slide(.bottom))
     }
 
     /// "1:52".
@@ -221,6 +221,6 @@ struct RestPill: View {
         .padding(.horizontal, Space.s4)
         .accessibilityLabel("Rest, \(seconds) seconds left")
         .accessibilityHint("Shows the rest bar")
-        .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
+        .motionTransition(.pop(.bottomTrailing))
     }
 }

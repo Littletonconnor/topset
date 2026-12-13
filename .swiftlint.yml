@@ -88,6 +88,13 @@ file_name:
   suffix_pattern: "\\+.*"
 
 custom_rules:
+  raw_animation:
+    name: "Animation outside the motion tokens"
+    regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("
+    excluded:
+      - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Motion\\+Access\\.swift"
+    message: "Animate with a motion token: .motion(_:value:), Motion.animate or .motionTransition, which follow Reduce Motion."
+    severity: error
   unchecked_sendable:
     name: "@unchecked Sendable"
     regex: "@unchecked\\s+Sendable"

@@ -22,7 +22,7 @@ public struct StackLoader: View {
                 bar(width: 16, fill: tint, on: lit >= 2)
                 bar(width: 22, fill: tint, on: lit >= 1)
             }
-            .animation(.easeOut(duration: 0.18), value: lit)
+            .motion(.tap, value: lit)
         }
         .frame(width: 22, height: 17)
         .accessibilityHidden(true)

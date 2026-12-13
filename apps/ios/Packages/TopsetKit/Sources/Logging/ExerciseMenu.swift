@@ -1,9 +1,11 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
-/// and its long press: look back, swap, note, add sets, superset it with
+/// and its long press: look back, swap, note, add sets, add weight to a
+/// bodyweight lift or take it off, superset it with
 /// another lift, reorder, change it from now on, ask your AI, skip or remove. The same items in both places,
 /// as iOS menus do.
 struct ExerciseMenu: View {
@@ -12,6 +14,8 @@ struct ExerciseMenu: View {
         let swap: () -> Void
         let note: () -> Void
         let addSet: (_ warmup: Bool) -> Void
+        /// Add weight (true) or Bodyweight only (false), on a bodyweight lift.
+        let addsWeight: (Bool) -> Void
         let superset: () -> Void
         let move: (_ offset: Int) -> Void
         let changeFromNowOn: () -> Void
@@ -31,6 +35,9 @@ struct ExerciseMenu: View {
     let inProgram: Bool
     /// Another lift on its own and not started yet, to pair it with.
     let canSuperset: Bool
+    /// How a bodyweight lift logs its weight, so the menu can switch it; nil
+    /// on a lift that always logs a weight.
+    var loadMode: LoadMode?
     let actions: Actions
 
     var body: some View {
@@ -43,6 +50,7 @@ struct ExerciseMenu: View {
         Section {
             Button("Add set", glyph: "plus") { actions.addSet(false) }
             Button("Add warm-up set", glyph: "thermometer.low") { actions.addSet(true) }
+            LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
             if canSuperset {
                 Button("Superset with…", glyph: "link", action: actions.superset)
             }
@@ -66,6 +74,34 @@ struct ExerciseMenu: View {
                 Button("Skip the rest", glyph: "forward", action: actions.skip)
             }
             Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
+        }
+    }
+}
+
+/// Add weight on a bodyweight lift logged in reps alone; Bodyweight only on
+/// one with weight added. Nothing on a lift that always logs a weight.
+struct LoadSwitch: View {
+    let mode: LoadMode?
+    let onChange: (Bool) -> Void
+
+    var body: some View {
+        switch mode {
+        case .repsOnly:
+            Button {
+                onChange(true)
+            } label: {
+                Label("Add weight", glyph: "plus.circle")
+                Text("Log a belt or vest as added weight")
+            }
+        case .added:
+            Button {
+                onChange(false)
+            } label: {
+                Label("Bodyweight only", glyph: "figure")
+                Text("Log reps alone")
+            }
+        case .weight, nil:
+            EmptyView()
         }
     }
 }

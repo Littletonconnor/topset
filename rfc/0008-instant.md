@@ -1,6 +1,6 @@
 # RFC 0008: Instant
 
-Status: Accepted (11 Dec 2026).
+Status: Accepted (11 Dec 2026). Part 7, motion, accepted 13 Dec 2026.
 
 ## Summary
 
@@ -22,6 +22,10 @@ The most common way an app becomes slow is the simplest: a tap starts a request 
 
 iOS draws the screen and handles touches on one thread, the main thread. Anything else running there, such as decoding a large response, aggregating months of sets for a chart, or merging a sync, delays the next frame [[5]](#sources). SwiftUI recomputes a view's `body` whenever its inputs change; Apple's SwiftUI instrument flags a body that takes over 500 microseconds and marks one over a millisecond in red [[7]](#sources). In Swift 6, code is placed on or off the main thread by actor isolation, so placement is visible to the compiler, but only if the code says where it belongs.
 
+### Motion that fights the tap
+
+An animation is part of a tap's answer, so it can make a fast tap feel slow or broken. Three practices cause most of the harm. Animations that run longer than the change needs make the lifter wait; interface motion is best kept between 100 and 500 ms, around 100 ms for small feedback such as a checkbox, with exits shorter than entries [[13]](#sources) [[14]](#sources). Two copies of the same thing cross-fading in different places, such as a folded row and an open card each drawing the exercise, look like the drawing jumps, because the eye tracks objects by continuity of motion [[15]](#sources) [[16]](#sources). And motion added to interactions that happen many times a session becomes a cost paid on every repeat [[12]](#sources) [[17]](#sources). Motion can also make people unwell: some people with vestibular disorders get dizziness, nausea or headaches from interface motion, which is why iOS has a Reduce Motion setting [[18]](#sources).
+
 ### Slowness that arrives one change at a time
 
 No single change makes an app slow. Each adds a few milliseconds, and nobody notices until the app feels heavy. Without a number to fail against, there is nothing to stop the drift.
@@ -33,6 +37,7 @@ No single change makes an app slow. Each adds a few milliseconds, and nobody not
 3. **Every critical path has a budget.** Each row of the table in part 5 is in `perf-budgets.json` and has a test that measures it. A path without a test fails a check.
 4. **Budgets only tighten.** Raising a budget is an edit to `perf-budgets.json` with a reason in the same change.
 5. **Real use is measured.** Launch, hang and hitch metrics from the field reach the API and can be printed with one command.
+6. **Every animation comes from a motion token.** A raw `withAnimation`, `.animation` or `.transition` outside the design system fails SwiftLint, and no token is longer than 0.5 s, which `pnpm gen` checks.
 
 ## Proposal
 
@@ -98,6 +103,39 @@ A **signpost** is a named interval the app marks in its own code with Apple's `O
 
 What lint cannot check stays in `apps/ios/AGENTS.md`: if a feature seems to need a loading state, move the work earlier instead of showing one; when a budget fails, fix the code.
 
+### 7. Motion
+
+Motion is the last frame of a tap's answer, so it follows the same rule as the rest of this RFC: it never makes the lifter wait.
+
+**One set of springs.** A spring is an animation modelled on a weight on a spring: it starts from whatever speed the view already has, so a tap that interrupts an animation redirects it instead of restarting it, and nothing waits for an animation to finish [[19]](#sources). SwiftUI, Apple's interface framework, has used springs as its default since iOS 17 and names two presets this design uses: `smooth`, with no bounce, and `snappy`, with a little [[19]](#sources) [[20]](#sources). The tokens live in `packages/tokens/tokens.json` beside the colours, and `pnpm gen` writes them to Swift as the `Motion` enum. A duration here is perceptual: about when the change looks finished.
+
+| Token    | Spring | Seconds | For                                                                |
+| -------- | ------ | ------- | ------------------------------------------------------------------ |
+| `tap`    | snappy | 0.2     | A control answers: a check fills, a pill changes, a button presses |
+| `fade`   | smooth | 0.2     | Text or an icon swaps in place, with no movement                   |
+| `number` | smooth | 0.3     | Digits roll to a new value                                         |
+| `enter`  | smooth | 0.3     | A toast, banner or dock arrives                                    |
+| `exit`   | smooth | 0.2     | It leaves; shorter, because nobody waits for something to go       |
+| `layout` | smooth | 0.35    | Something opens, folds, reorders or is inserted, and content moves |
+| `scroll` | smooth | 0.35    | The page scrolls itself to what opened, landing with the layout    |
+
+The durations sit inside the 100 to 500 ms range the evidence supports, with small feedback shortest and exits shorter than entries [[13]](#sources) [[14]](#sources). Bounce stays low because exaggerated bounce reads as playful, not precise, and Apple advises caution above 0.4 [[19]](#sources).
+
+**Rules.**
+
+- **Animate state, not time.** Each animation is tied to the value that changed (`.motion(.layout, value: open)`) or to the write that changed it (`Motion.animate(.layout) { log.move(...) }`), never to a whole screen.
+- **One view per thing.** Something that changes shape, like a lift folding into one line, stays the same view and changes its layout. Where two views must stand for one thing, such as a superset's folded and open forms, the shared parts are matched (`matchedGeometryEffect`, which moves one view into the other's place) so the drawing glides instead of cross-fading in two spots [[15]](#sources).
+- **Fixed slots.** Icons, checks and chevrons sit in fixed-size frames, so swapping one never pushes the text beside it.
+- **Numbers roll, never slide.** A changed number uses a numeric text transition, and digits are tabular so the width never jitters.
+- **Repeated taps stay small.** Logging a set animates the check, the row and the next set's ring together for 0.2 s and moves nothing else; the haptic carries the rest [[12]](#sources) [[17]](#sources).
+- **Content under bars stops at an edge.** On a screen whose title carries live text, such as the workout clock, scrolled content meets a hard edge under the bar instead of showing through behind the title.
+- **No staging, no stagger.** Everything that a change moves moves together. Staggered starts did not help people track moving objects and sometimes hurt [[16]](#sources).
+- **No motion that loops** while the lifter works, apart from the timers and the progress mark of part 3.
+
+**Reduce Motion.** With the setting on, nothing slides, grows or scrolls by itself: `layout` and `scroll` changes land at once, `enter` and `exit` become fades, and slides and pops become fades. `tap`, `fade` and `number` stay, because they move nothing across the screen. Information never travels by motion alone; the haptic and the state itself carry it [[12]](#sources) [[18]](#sources). The three entry points, `.motion(_:value:)`, `Motion.animate` and `.motionTransition`, apply this, so a screen cannot forget it.
+
+**Enforcement.** A SwiftLint rule fails on `withAnimation`, `.animation(` and `.transition(` anywhere but the design system's motion file, and the tokens parser refuses a duration over 0.5 s or a curve other than `smooth` or `snappy`. Each screen in the sweep of [RFC 0006](0006-runtime-verification.md) already runs with Reduce Motion on.
+
 ## Research
 
 ### Sources
@@ -113,8 +151,17 @@ What lint cannot check stays in `apps/ios/AGENTS.md`: if a feature seems to need
 9. [WWDC 2019, Optimizing app launch](https://developer.apple.com/videos/play/wwdc2019/423/). Official video. Render the first frame within 400 ms.
 10. [WWDC 2020, Eliminate animation hitches with XCTest](https://developer.apple.com/videos/play/wwdc2020/10077/). Official video. Hitch time ratio under 5 ms/s is good; 5 to 10 should be investigated; 10 or more needs immediate action.
 11. [Apple, MetricKit](https://developer.apple.com/documentation/metrickit). Official docs. Field launch, hang and hitch metrics.
+12. [Apple, Human Interface Guidelines: Motion](https://developer.apple.com/design/human-interface-guidelines/motion). Official guidance. Add motion purposefully; make it optional with haptics as an alternative; keep feedback brief and precise; avoid motion on frequent interactions; let people cancel it.
+13. [Nielsen Norman Group, Executing UX animations: duration and motion characteristics](https://www.nngroup.com/articles/animation-duration/). Practitioner research. Most interface animations 100 to 400 ms, about 100 ms for small feedback, 200 to 300 ms for large changes, entries longer than exits; 500 ms starts to drag.
+14. [Google, Material Design: duration and easing](https://m1.material.io/motion/duration-easing.html). Official design system documentation. Mobile transitions about 300 ms, entering 225 ms, leaving 195 ms; over 400 ms feels slow.
+15. [Heer and Robertson 2007, Animated transitions in statistical data graphics](https://homes.cs.washington.edu/~jheer/files/2007-AnimatedTrans-InfoVis.pdf). Peer-reviewed (IEEE InfoVis). Animated transitions beat static ones for tracking objects through a change; simple transitions beat elaborate multi-stage ones.
+16. [Chevalier, Dragicevic and Franconeri 2014, The not-so-staggering effect of staggered animated transitions on visual tracking](https://visualcognition.psych.northwestern.edu/publications/ChevalierDragicevicFranconeri2014.pdf). Peer-reviewed (IEEE InfoVis). Staggering start times gave negligible or negative tracking benefit, losing predictability and common motion.
+17. [Freiberg, Invisible details of interaction design](https://rauno.me/craft/interaction-design). Engineering report. Repeated animations on frequent actions become a cognitive cost; removing motion from core keyboard interactions made a tool feel faster; good motion is interruptible.
+18. [W3C, Understanding WCAG 2.3.3: Animation from interactions](https://www.w3.org/WAI/WCAG21/Understanding/animation-from-interactions). Specification guidance. Motion triggered by interaction can cause dizziness, nausea and headaches for people with vestibular disorders; it should be possible to turn off non-essential motion.
+19. [WWDC 2023, Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/). Official video. Springs keep velocity when retargeted, are SwiftUI's default animation, are set by perceptual duration and bounce; bounce 0 is the versatile default, be cautious above 0.4.
+20. [Apple, SwiftUI Animation](https://developer.apple.com/documentation/swiftui/animation). Official docs. The `smooth` (no bounce) and `snappy` (small bounce) presets and their tunable durations.
 
-Source 2 summarises older research and is secondary for the numbers it quotes; one critic argues the commonly cited thresholds rest on little direct experiment, which is why source 4 is included. Source 8 was read through its summary and is self-reported.
+Source 2 summarises older research and is secondary for the numbers it quotes; one critic argues the commonly cited thresholds rest on little direct experiment, which is why source 4 is included. Source 8 was read through its summary and is self-reported. Sources 13 and 14 are guidance distilled from practice, not experiments; they agree with each other on ranges. Sources 15 and 16 study charts with many moving marks, a harder tracking task than a phone screen, and used durations of one second or more; they inform how things move, not how long. Source 17 is one practitioner's report. Source 19 and 20 cover iOS 17 and later; Topset targets iOS 26.
 
 ### What we learned
 
@@ -122,12 +169,17 @@ Source 2 summarises older research and is secondary for the numbers it quotes; o
 2. Waiting on a network cannot meet that bound; keeping the user's data on the device can [6] [8].
 3. Apple publishes concrete targets for launch, hitches, hangs and view-body cost [3] [7] [9] [10], and measures them in tests and in the field [11].
 4. No source covers enforcing "no network in features" through module dependencies. That is this RFC applying [RFC 0002](0002-architecture.md)'s layering to a performance goal.
+5. Interface motion should be short, with small feedback shortest and exits shorter than entries [13] [14]; brief, interruptible, and absent from frequent interactions where it adds nothing [12] [17]. Springs give interruptibility for free [19].
+6. Continuity is what lets the eye follow a change: animated beats static, simple beats staged, and stagger does not help [15] [16]. Two copies of one object cross-fading break that continuity.
+7. Motion must be optional for people it makes unwell, with information carried another way [12] [18].
 
 ## Alternatives considered
 
 - **Optimistic updates over a network-first design.** The screen shows the change immediately and rolls back if the request fails, without a local database. Simpler than an outbox. Not chosen because it still needs a connection to load anything, so a session started in a basement shows nothing.
 - **CloudKit sync built into SwiftData.** Apple syncs the database between a user's devices with no server code. Not chosen because AI clients read and write through Topset's API, so the server must hold the data, and CloudKit would be a second, parallel copy.
 - **A full CRDT sync engine.** Conflict-free replicated data types merge concurrent edits automatically [6]. Not chosen because a training log has one writer per record most of the time, and AI changes arrive as proposals; a CRDT would add complexity for conflicts that rarely happen.
+- **No motion at all.** Instant state changes are the fastest possible answer and suit keyboard-driven tools [17]. Not chosen because on a phone, layout that jumps without motion loses the lifter's place, and animated transitions measurably help people follow a change [15]; Reduce Motion gives this option to anyone who wants it.
+- **Per-screen animation values.** Each screen tunes its own curves. Not chosen because that is how the app came to use five different curves with no Reduce Motion handling; one table is easier to keep consistent and to lint.
 - **Budgets on a real device in CI.** More realistic numbers. Not chosen now because device farms add cost and setup; the Simulator is a reliable regression alarm and the phone confirms feel.
 
 ## Tradeoffs and risks

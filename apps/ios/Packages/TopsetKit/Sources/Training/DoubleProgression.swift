@@ -70,6 +70,13 @@ enum DoubleProgression {
 
     private static func onTop(_ judged: Judged) -> NextTargetResult {
         let load = judged.load
+        // A bodyweight lift logged as reps alone earns more reps, never a load
+        // the lifter didn't choose to add.
+        if judged.input.tracking == .reps, load == 0 {
+            let more = (judged.sets.map { $0.reps ?? 0 }.min() ?? 0) + 1
+            return judged.result(
+                load, .addReps, "Hit \(judged.hit). Aim for \(more) on every set, or add weight when you want it.")
+        }
         guard let up = nextLoadUp(load, judged.input) else {
             return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
         }

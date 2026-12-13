@@ -17,6 +17,44 @@ so more people can join later without a rewrite.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
 
+## Smart progression, calibration and warm-ups
+
+Every workout pushes the lifter from the first session, with or without an AI
+([RFC 0023](rfc/0023-training-methodology.md)). **Done when a lift you have
+never logged starts light, the last warm-up asks how it felt, the first
+working set lands near its RPE target, every target shows its reason, and
+Claude reads the same rules over MCP.**
+
+- [ ] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
+      rounding, floor lifts, warm muscles, caps; shared fixtures (squat,
+      bench, deadlift, isolation). The app's warm-up rows use it.
+- [ ] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
+      with a lifter's reps-in-reserve bias.
+- [ ] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
+      chain (own history, related lift ratio, anchor ratio, bodyweight,
+      floor), weighted update, related lifts moving with it, three states.
+- [ ] 🤖 First session: light first load, last-warm-up RPE raises the first
+      working set, set-to-set adjustment, optional capped rep-out, novice
+      linear mode on barbell lifts.
+- [ ] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
+      at 2+ points off, reps first when the next step is over 10%, caps,
+      rating tolerance until 4 near-failure sessions.
+- [ ] 🤖 Stalls, early-deload offer, layoff discount, off-day trim from a
+      heavy last warm-up.
+- [ ] 🤖 Block rules: RPE ramp, weekly set changes per muscle, 10 per
+      session and 20 per week caps, deload after 5 weeks.
+- [ ] 🤖 MCP: `topset://methodology` resource; calibration and reason in
+      `get_exercise_progress`; stalls, set ramp and deload due in
+      `get_training_summary`; new `validate_program` checks; instructions.
+- [ ] 🤖 App: calibration state on the exercise, RPE on the last warm-up
+      of a lift still finding its weight, every target's reason line.
+- [ ] 🤖 Build it for me: a rule-based program from goal, experience, days,
+      session length and gym, reviewed like any draft.
+- [ ] 🤖 Canvas boards for the calibration states, warm-up RPE and Build it
+      for me.
+- [ ] 🙋 Log a lift you have never done and check the first working set
+      landed near its target.
+
 ## Pounds or kilograms
 
 Lifters pick their unit in You › Units and equipment; every load reads, types

@@ -94,7 +94,7 @@ struct SupersetSheet: View {
         Section {
             ForEach(remaining) { lift in
                 Button {
-                    withAnimation { lifts.append(lift) }
+                    Motion.animate(.layout) { lifts.append(lift) }
                 } label: {
                     Label(lift.name, glyph: "plus")
                 }

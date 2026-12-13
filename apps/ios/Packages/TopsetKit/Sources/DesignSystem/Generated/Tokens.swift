@@ -146,3 +146,38 @@ public enum NumberStyle: CaseIterable, Sendable {
         }
     }
 }
+
+/// Springs for every animation, so the app moves one way. Durations are perceptual: about when the
+/// change looks finished. Only `tap` has a little bounce, because a training log is a tool, not a
+/// toy. Views use them through `.motion(_:value:)`, `Motion.animate` and `.motionTransition`, which
+/// apply Reduce Motion.
+public enum Motion: CaseIterable, Sendable {
+    /// A control answers a tap: a check fills, a pill or segment changes, a button presses.
+    case tap
+    /// Digits roll to a new value with a numeric text transition.
+    case number
+    /// A crossfade with no movement: text or an icon swaps in place.
+    case fade
+    /// Something opens, folds, grows, reorders or is inserted in place, and the content around it
+    /// moves.
+    case layout
+    /// An overlay arrives: a toast, a banner, the rest dock.
+    case enter
+    /// An overlay leaves. Shorter than enter, because nobody waits for something to go.
+    case exit
+    /// The screen scrolls itself to what just opened. Same length as layout, so both land together.
+    case scroll
+
+    /// The spring as tokens.json writes it, before Reduce Motion.
+    public var spring: Animation {
+        switch self {
+        case .tap: .snappy(duration: 0.2)
+        case .number: .smooth(duration: 0.3)
+        case .fade: .smooth(duration: 0.2)
+        case .layout: .smooth(duration: 0.35)
+        case .enter: .smooth(duration: 0.3)
+        case .exit: .smooth(duration: 0.2)
+        case .scroll: .smooth(duration: 0.35)
+        }
+    }
+}

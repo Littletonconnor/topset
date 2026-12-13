@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import Training
 
 /// What the ⋯ on one lift inside a superset does: look back, swap, note,
 /// change its turn in the round, take it out, or remove it.
@@ -8,6 +9,8 @@ struct SupersetLiftMenu: View {
         let history: () -> Void
         let swap: () -> Void
         let note: () -> Void
+        /// Add weight (true) or Bodyweight only (false), on a bodyweight lift.
+        let addsWeight: (Bool) -> Void
         let moveInside: (_ offset: Int) -> Void
         let takeOut: () -> Void
         let remove: () -> Void
@@ -19,6 +22,8 @@ struct SupersetLiftMenu: View {
     /// Its place in the superset, from 0, and how many lifts it has.
     let index: Int
     let count: Int
+    /// How a bodyweight lift logs its weight; nil on a lift that always logs one.
+    var loadMode: LoadMode?
     let actions: Actions
 
     var body: some View {
@@ -27,6 +32,7 @@ struct SupersetLiftMenu: View {
             Button("Swap exercise", glyph: "arrow.left.arrow.right", action: actions.swap)
                 .disabled(!canSwap)
             Button(hasNote ? "Edit note" : "Add note", glyph: "note.text", action: actions.note)
+            LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
         }
         Section {
             if count == 2 {

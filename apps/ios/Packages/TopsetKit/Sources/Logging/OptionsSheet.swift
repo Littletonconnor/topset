@@ -40,7 +40,7 @@ struct OptionsSheet: View {
                     if let destructive {
                         Section {
                             Button(role: .destructive) {
-                                withAnimation(.snappy) { confirming = true }
+                                Motion.animate(.layout) { confirming = true }
                             } label: {
                                 Label(destructive.title, glyph: "trash")
                             }
@@ -71,7 +71,7 @@ struct OptionsSheet: View {
                 Label(destructive.title, glyph: "trash")
             }
             Button("Cancel") {
-                withAnimation(.snappy) { confirming = false }
+                Motion.animate(.layout) { confirming = false }
             }
             .foregroundStyle(Palette.ink)
         } header: {

@@ -74,10 +74,10 @@ public struct ChangeLogScreen: View {
                 UndoToast(message: toast) { self.toast = nil }
                     .padding(.horizontal, Space.s5)
                     .padding(.bottom, Space.s4)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .motionTransition(.slide(.bottom))
             }
         }
-        .animation(.snappy, value: toast)
+        .motion(toast == nil ? .exit : .enter, value: toast)
         .onChange(of: ChangeLogData.key(programs: programs, changes: changes, proposals: proposals), initial: true) {
             data = ChangeLogData(programs: programs, changes: changes, proposals: proposals)
         }

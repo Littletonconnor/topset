@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Foundation
 import Store
 import SwiftData
@@ -39,7 +40,7 @@ extension DayEditorScreen {
 
     func changeThisWeek(_ changes: [AdjustOp]) {
         guard let thisWeek, let context = thisWeek.modelContext, let day = programDay else { return }
-        withAnimation { _ = ProgramBook(context: context).changeThisWeek(changes, day: day, in: thisWeek) }
+        Motion.animate(.layout) { _ = ProgramBook(context: context).changeThisWeek(changes, day: day, in: thisWeek) }
     }
 }
 

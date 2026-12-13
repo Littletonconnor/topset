@@ -5,11 +5,11 @@ import Training
 /// the top set. Pure, so the page only lays out strings.
 enum ExerciseReadout {
     /// "235 × 6", "– × 6" before a weight is typed, "45 s" for timed work.
-    static func set(loadLb: Double?, reps: Int?, timed: Bool = false) -> String {
+    static func set(loadLb: Double?, reps: Int?, timed: Bool = false, added: Bool = false) -> String {
         if timed { return reps.map { "\($0) s" } ?? "–" }
         let count = reps.map(String.init) ?? "–"
-        guard let loadLb else { return "\(count) reps" }
-        return "\(loadText(loadLb)) × \(count)"
+        guard let loadLb, !added || loadLb > 0 else { return "\(count) reps" }
+        return added ? "+\(loadText(loadLb)) × \(count)" : "\(loadText(loadLb)) × \(count)"
     }
 
     /// "Target 4–6 reps @ 8", "Target 8–10 reps @ 7–8", or nil with no plan.
@@ -40,23 +40,23 @@ enum ExerciseReadout {
     }
 
     /// "230 × 6 · 6 · 5 · 5" when the weight held, else "230 × 6 · 225 × 5".
-    static func line(_ sets: [SetInput]) -> String? {
+    static func line(_ sets: [SetInput], added: Bool = false) -> String? {
         let working = sets.filter { $0.type != .warmup && $0.reps != nil }
         guard let first = working.first else { return nil }
-        var parts = [set(loadLb: first.loadLb, reps: first.reps)]
+        var parts = [set(loadLb: first.loadLb, reps: first.reps, added: added)]
         for (previous, current) in zip(working, working.dropFirst()) {
             let sameLoad = previous.loadLb == current.loadLb
             let reps = current.reps.map(String.init) ?? "–"
-            parts.append(sameLoad ? reps : set(loadLb: current.loadLb, reps: current.reps))
+            parts.append(sameLoad ? reps : set(loadLb: current.loadLb, reps: current.reps, added: added))
         }
         return parts.joined(separator: " · ")
     }
 
     /// The working set at `index` last time, "230 × 6", or nil past the end.
-    static func last(_ index: Int, of sets: [SetInput]) -> String? {
+    static func last(_ index: Int, of sets: [SetInput], added: Bool = false) -> String? {
         let working = sets.filter { $0.type != .warmup }
         guard index >= 0, index < working.count, working[index].reps != nil else { return nil }
-        return set(loadLb: working[index].loadLb, reps: working[index].reps)
+        return set(loadLb: working[index].loadLb, reps: working[index].reps, added: added)
     }
 
     /// The heaviest set, then the most reps at that weight.

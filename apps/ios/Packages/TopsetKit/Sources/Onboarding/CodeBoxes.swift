@@ -24,7 +24,7 @@ struct CodeBoxes: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .animation(.snappy, value: look)
+        .motion(.tap, value: look)
         .accessibilityHidden(true)
     }
 
@@ -39,7 +39,7 @@ struct CodeBoxes: View {
                 Text(verbatim: String(digit))
                     .numberStyle(.md)
                     .foregroundStyle(look == .accepted ? Palette.onAccent : Palette.ink)
-                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    .motionTransition(.pop(.center))
             } else if isNext {
                 Caret()
             }

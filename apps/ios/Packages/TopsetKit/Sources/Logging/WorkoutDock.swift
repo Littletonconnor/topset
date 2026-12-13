@@ -44,18 +44,18 @@ struct WorkoutDock: View {
                     onDismiss: handlers.dismissRest
                 )
                 .padding(.bottom, Space.s2)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .motionTransition(.slide(.bottom))
             } else if let action {
                 primary(action)
                     .padding(Space.s3)
                     .glassEffect(.regular, in: .rect(cornerRadius: Radius.dock))
                     .padding(.horizontal, Space.s2)
                     .padding(.bottom, Space.s1)
-                    .transition(.opacity)
+                    .motionTransition(.fade)
             }
         }
-        .animation(.snappy, value: rest?.phase)
-        .animation(.snappy, value: action)
+        .motion(.layout, value: rest?.phase)
+        .motion(.layout, value: action)
     }
 
     @ViewBuilder

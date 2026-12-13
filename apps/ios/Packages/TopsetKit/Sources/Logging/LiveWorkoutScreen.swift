@@ -7,13 +7,14 @@ import SwiftUI
 import Training
 import UIKit
 
-/// The live workout, every exercise on one page. Only the lift you're on is
-/// open, as a table of its sets beside last time's (Hevy's layout); finished
-/// lifts fold to one line and the rest show their target. A superset opens
-/// as one card, its sets in rounds, resting after the round. Logging a lift's
-/// last set folds it and opens the next. Each lift's ⋯ menu holds history,
-/// swap, notes, sets, order, changes from now on, Ask your AI, skip and
-/// remove. Rest runs in a glass dock at the bottom.
+/// The live workout, one lift at a time. A strip of every lift runs across
+/// the top, a tick per set under each; the lift you're on fills the page
+/// under it, warm-ups first, every set beside last time's. A superset is one
+/// page, its sets in rounds, resting after the round. Logging a lift's last
+/// set moves on to the next lift with sets left; tap the strip to go to any
+/// other. Each lift's ⋯ menu holds history, swap, notes, sets, order,
+/// changes from now on, Ask your AI, skip and remove. Rest runs in a glass
+/// dock at the bottom.
 struct LiveWorkoutScreen: View {
     let workout: Workout
     let athlete: Athlete?
@@ -48,9 +49,9 @@ struct LiveWorkoutScreen: View {
     @State var restOverAt: Date?
     /// Each lift's last session, for the keypad; see `loadLastSessions`.
     @State var lastSessions: [String: (performedAt: Date, sets: [SetInput])] = [:]
-    /// The open exercise's id; nil folds every lift.
+    /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
-    /// False until the screen has opened the first lift, so folding all stays folded.
+    /// False until the screen has shown the first lift with sets left.
     @State var didOpen = false
     /// True while the rest timer runs; the dock shows it.
     @State var resting = false
@@ -65,21 +66,22 @@ struct LiveWorkoutScreen: View {
     /// The list, dock, toast, toolbar and sheets. The body is split in three so
     /// the compiler type-checks each chain of modifiers on its own.
     private func screen(_ progress: WorkoutProgress) -> some View {
-        ScrollViewReader { proxy in
+        VStack(spacing: Space.s2) {
+            if !progress.entries.isEmpty { strip(progress) }
             ScrollView {
-                list(progress)
+                page(progress)
                     .padding(.horizontal, Space.s4)
                     .padding(.top, Space.s2)
                     .padding(.bottom, Space.s8)
-                    .animation(.snappy, value: open)
             }
             .scrollIndicators(.hidden)
-            .onChange(of: open) { _, id in
-                guard let id else { return }
-                let row = progress.block(of: id)?.first?.exercise.id ?? id
-                withAnimation(.snappy) { proxy.scrollTo(row, anchor: .top) }
-            }
+            // Content passing under the strip stops at a crisp edge instead of showing through.
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            // A new lift is a new page, starting at its top.
+            .id(shownRow(ExerciseRow.rows(progress.blocks))?.id)
+            .motionTransition(.fade)
         }
+        .motion(.enter, value: shownRow(ExerciseRow.rows(progress.blocks))?.id)
         .overlay {
             if progress.entries.isEmpty { emptyState }
         }
@@ -90,10 +92,10 @@ struct LiveWorkoutScreen: View {
                 UndoToast(message: toast) { self.toast = nil }
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s3)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .motionTransition(.slide(.bottom))
             }
         }
-        .animation(.snappy, value: toast)
+        .motion(toast == nil ? .exit : .enter, value: toast)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet, content: sheetContent)

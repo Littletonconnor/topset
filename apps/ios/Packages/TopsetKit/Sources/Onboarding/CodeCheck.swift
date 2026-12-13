@@ -1,3 +1,4 @@
+import DesignSystem
 import Observation
 import Store
 import SwiftUI
@@ -80,7 +81,7 @@ final class CodeCheck {
                 phase = .typing
                 return
             }
-            withAnimation(.snappy) { phase = .verified }
+            Motion.animate(.layout) { phase = .verified }
             try? await Task.sleep(for: pause)
             guard !Task.isCancelled else { return }
             onVerified()
@@ -90,7 +91,7 @@ final class CodeCheck {
                 phase = .typing
                 return
             }
-            withAnimation(.snappy) { phase = .failed(error) }
+            Motion.animate(.layout) { phase = .failed(error) }
             shakes += 1
         }
     }

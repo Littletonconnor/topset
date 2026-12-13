@@ -1,3 +1,4 @@
+import DesignSystem
 import Store
 import SwiftUI
 
@@ -30,7 +31,7 @@ public struct WorkoutFlow: View {
                     workout: workout,
                     athlete: athlete,
                     onMinimize: onClose,
-                    onFinished: { finished in withAnimation(.snappy) { result = finished } },
+                    onFinished: { finished in Motion.animate(.layout) { result = finished } },
                     onDiscarded: onClose,
                     links: links
                 )

@@ -3,9 +3,12 @@ import Store
 import SwiftUI
 import Training
 
-/// One set in an open exercise's table: Set · Last time · lb · Reps · RPE · ✓.
-/// Today's plan is already typed in, in grey, so the check logs it as shown;
-/// tap a number to type over it. Press and hold for the set's options.
+/// One set in a lift's table: Set · Last time · lb · Reps · ✓. The set's
+/// number sits in a disc, a warm-up's W in an outline. Today's plan is
+/// already typed in, in grey, so the check logs it as shown; tap a number to
+/// type over it. Effort rides on Reps as a small tag: the target in outline,
+/// the RPE you logged in blue; tap it to change it. Press and hold for the
+/// set's options.
 struct SetRow: View {
     enum Phase {
         case upcoming, current, done
@@ -18,9 +21,11 @@ struct SetRow: View {
     /// a lift with no history; `.some(nil)` shows a dash for a set past the end.
     let last: String??
     let timed: Bool
-    /// Logged with its check and its RPE still to ask: the RPE cell shows a
-    /// blue tag that opens the five RPE keys.
+    /// Logged with its check and its RPE still to ask: the tag on Reps says
+    /// RPE in blue and opens the five RPE keys.
     let asksRPE: Bool
+    /// The target RPE ("8", "7–8"), shown on Reps until one is logged.
+    var targetRPE: String?
     let onRate: (Double) -> Void
     let onCheck: () -> Void
     let onEdit: (SetEntry.Field) -> Void
@@ -29,15 +34,15 @@ struct SetRow: View {
     var onDelete: (() -> Void)?
     /// The Set column: wider in a superset, for "1A".
     var labelWidth: CGFloat = SetTable.set
+    /// A bodyweight lift logs reps alone (Reps takes the weight's room) or
+    /// the weight added, "+25".
+    var loadMode: LoadMode = .weight
 
     @State private var rating = false
 
     var body: some View {
         HStack(spacing: Space.s1) {
-            Text(verbatim: label)
-                .font(.topsetCallout.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(label.hasPrefix("W") ? Palette.caution : Palette.ink2)
-                .frame(width: labelWidth)
+            badge
             if let last {
                 Text(verbatim: last ?? "–")
                     .font(.topsetFootnote).monospacedDigit()
@@ -49,15 +54,18 @@ struct SetRow: View {
             }
             if timed {
                 cell(set.reps.map { "\($0) s" } ?? "–", field: .reps)
+                    .overlay(alignment: .topTrailing) { effort }
+                    .frame(width: SetTable.load + SetTable.reps + Space.s1)
+            } else if loadMode == .repsOnly {
+                cell(set.reps.map(String.init) ?? "–", field: .reps)
+                    .overlay(alignment: .topTrailing) { effort }
                     .frame(width: SetTable.load + SetTable.reps + Space.s1)
             } else {
-                cell(set.loadLb.map { loadText($0) } ?? "–", field: .weight).frame(width: SetTable.load)
-                cell(set.reps.map(String.init) ?? "–", field: .reps).frame(width: SetTable.reps)
+                cell(loadCell, field: .weight).frame(width: SetTable.load)
+                cell(set.reps.map(String.init) ?? "–", field: .reps)
+                    .overlay(alignment: .topTrailing) { effort }
+                    .frame(width: SetTable.reps)
             }
-            Group {
-                if asksRPE { rpeTag } else { cell(set.rpe.map(decimalText) ?? "–", field: .rpe) }
-            }
-            .frame(width: SetTable.rpe)
             check
         }
         .padding(.horizontal, Space.s1)
@@ -69,6 +77,8 @@ struct SetRow: View {
             }
         }
         .contentShape(.rect)
+        // The fill, ring and check change together, as one tap's answer.
+        .motion(.tap, value: phase)
         .modifier(SwipeToDelete(onDelete: onDelete))
         .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
         .accessibilityElement(children: .contain)
@@ -88,40 +98,74 @@ struct SetRow: View {
             Text(verbatim: text)
                 .font(.system(.body, weight: phase == .done ? .semibold : .medium))
                 .monospacedDigit()
+                .contentTransition(.numericText())
+                .motion(.number, value: text)
                 .foregroundStyle(ink)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var rpeTag: some View {
-        Button {
-            rating = true
-        } label: {
-            Text("RPE")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Palette.onAccent)
-                .frame(maxWidth: .infinity, minHeight: 28)
-                .background(Palette.accent, in: .capsule)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
                 .frame(minHeight: HitTarget.min)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Add RPE for set \(label)")
-        .popover(isPresented: $rating, arrowEdge: .bottom) {
-            RPEStrip(title: rpeTitle) { value in
-                rating = false
-                onRate(value)
+    }
+
+    /// The set's number in a disc; a warm-up's W in an outline.
+    private var badge: some View {
+        let warmup = label.hasPrefix("W")
+        return Text(verbatim: label)
+            .font(.system(warmup ? .footnote : .callout, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(warmup ? Palette.ink3 : Palette.ink2)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(width: min(labelWidth, 30), height: 30)
+            .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
+            .overlay {
+                if warmup { Capsule().strokeBorder(Palette.fillControlStrong, lineWidth: 1.5) }
             }
-            .presentationCompactAdaptation(.popover)
+            .frame(width: labelWidth)
+            .accessibilityLabel(Text(warmup ? "Warm-up" : "Set \(label)"))
+    }
+
+    /// The small tag on Reps: RPE to ask in blue, the logged RPE in blue,
+    /// or the target in outline. Warm-ups carry none.
+    @ViewBuilder
+    private var effort: some View {
+        if asksRPE {
+            Button {
+                rating = true
+            } label: {
+                tag("RPE", filled: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add RPE for set \(label)")
+            .popover(isPresented: $rating, arrowEdge: .bottom) {
+                RPEStrip(title: rpeTitle) { value in
+                    rating = false
+                    onRate(value)
+                }
+                .presentationCompactAdaptation(.popover)
+            }
+        } else if let text = set.rpe.map(decimalText) ?? (label.hasPrefix("W") ? nil : targetRPE) {
+            Button {
+                onEdit(.rpe)
+            } label: {
+                tag("@\(text)", filled: set.rpe != nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(set.rpe == nil ? "Target RPE \(text)" : "RPE \(text)"))
         }
     }
 
-    /// "Set 1 · 240 × 4".
-    private var rpeTitle: String {
-        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
-        return "\(which) · \(WorkoutProgress.figure(of: set))"
+    private func tag(_ text: String, filled: Bool) -> some View {
+        Text(verbatim: text)
+            .font(.caption2.weight(.bold)).monospacedDigit()
+            .foregroundStyle(filled ? Palette.onAccent : Palette.ink3)
+            .padding(.horizontal, 4)
+            .frame(minHeight: 16)
+            .background(filled ? Palette.accent : Palette.bg, in: .capsule)
+            .overlay {
+                if !filled { Capsule().strokeBorder(Palette.fillControlStrong, lineWidth: 1) }
+            }
+            .offset(x: 4, y: 2)
     }
 
     private var check: some View {
@@ -139,14 +183,28 @@ struct SetRow: View {
     }
 }
 
+extension SetRow {
+    /// "185"; on a bodyweight lift "+25", or a dash for bodyweight alone.
+    fileprivate var loadCell: String {
+        guard let load = set.loadLb else { return "–" }
+        guard loadMode == .added else { return loadText(load) }
+        return load > 0 ? "+\(loadText(load))" : "–"
+    }
+
+    /// "Set 1 · 240 × 4".
+    fileprivate var rpeTitle: String {
+        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        return "\(which) · \(WorkoutProgress.figure(of: set))"
+    }
+}
+
 /// Column widths shared by the table header and its rows. Every column but
 /// Last time is fixed, so the numbers line up row to row and card to card.
 enum SetTable {
-    static let set: CGFloat = 28
+    static let set: CGFloat = 34
     /// The Set column in a superset, wide enough for "10B".
     static let supersetSet: CGFloat = 36
-    static let load: CGFloat = 62
-    static let reps: CGFloat = 48
-    static let rpe: CGFloat = 40
+    static let load: CGFloat = 70
+    static let reps: CGFloat = 64
     static let check: CGFloat = 40
 }
