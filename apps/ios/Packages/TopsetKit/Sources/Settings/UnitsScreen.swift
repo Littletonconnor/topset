@@ -19,7 +19,7 @@ struct UnitsScreen: View {
             Section {
                 LabeledContent("Units", value: String(localized: "Pounds"))
             } footer: {
-                Text("Topset is pounds only. Imports in other units are converted.")
+                Text("Weights are in pounds. Imports in other units are converted.")
             }
             gymsSection
         }

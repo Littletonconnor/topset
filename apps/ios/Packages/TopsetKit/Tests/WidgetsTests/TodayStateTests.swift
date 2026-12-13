@@ -68,6 +68,6 @@ struct TodayStateTests {
         #expect(TodayState(snapshot(finished: "Strength starter"), now: now) == .finished("Strength starter"))
         let none = TodayState(snapshot(), now: now)
         #expect(none == .noProgram)
-        #expect(none.title == "Ask your AI for a program")
+        #expect(none.title == "Build a program")
     }
 }

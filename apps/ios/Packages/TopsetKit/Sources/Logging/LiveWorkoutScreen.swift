@@ -87,7 +87,7 @@ struct LiveWorkoutScreen: View {
         .confirmationDialog("Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
             Button("Discard workout", role: .destructive, action: discard)
         } message: {
-            Text("Nothing is logged yet, so there is nothing to keep.")
+            Text("No sets are logged yet, so no workout is saved.")
         }
         .confirmationDialog(
             Text(removing.map { "Remove \($0.name)?" } ?? ""),

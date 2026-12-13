@@ -57,7 +57,7 @@ nonisolated enum TodayState: Equatable {
         case .done(let done): done.name
         case .today(let session), .rest(let session): session.name
         case .finished(let name): name
-        case .noProgram: "Ask your AI for a program"
+        case .noProgram: "Build a program"
         }
     }
 
@@ -68,7 +68,7 @@ nonisolated enum TodayState: Equatable {
         case .done(let done): done.detail
         case .today(let session): Self.size(session)
         case .rest(let session): "\(WidgetText.when(session, now: now, calendar: calendar)) · \(Self.size(session))"
-        case .finished: "Ask your AI for the next block."
+        case .finished: "Build the next block, or ask your AI."
         case .noProgram: "Or start an empty workout in Topset."
         }
     }

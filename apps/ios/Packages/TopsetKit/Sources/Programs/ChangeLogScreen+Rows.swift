@@ -18,7 +18,7 @@ extension ChangeLogScreen {
                 .font(.topsetTitle3).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(
-                "When you build a program, edit one, or accept a draft from your AI, it shows up here with who made it. You can undo any change."
+                "Every program change lands here with who made it. Undo any of them."
             )
             .font(.topsetBody).foregroundStyle(Palette.ink2)
             .multilineTextAlignment(.center)

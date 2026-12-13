@@ -51,7 +51,7 @@ struct ProgressionScreen: View {
             } header: {
                 SectionLabel("Ask for RPE")
             } footer: {
-                Text("RPE is how hard a set felt, a whole number from 6 to 10. Always optional, never on warm-ups.")
+                Text("RPE counts the reps you had left: 10 means none, 8 means two. Optional, and skipped on warm-ups.")
             }
         }
         .sensoryFeedback(.selection, trigger: progression)
