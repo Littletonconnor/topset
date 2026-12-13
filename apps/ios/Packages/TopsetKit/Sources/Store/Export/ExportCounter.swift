@@ -31,8 +31,10 @@ public actor ExportCounter {
         }
     }
 
-    /// Walks the relationships unsorted: order doesn't change a count. Nil
-    /// when the store can't be read; the failure is logged and reported.
+    /// Counts the logged sets in the store, never by walking each workout's
+    /// lifts and sets: faulting thousands of rows one by one took over a
+    /// second for two years of training. Nil when the store can't be read;
+    /// the failure is logged and reported.
     public func count(_ range: DateInterval?) -> Summary? {
         let status = Workout.Status.completed.rawValue
         let start = range?.start ?? .distantPast
@@ -41,15 +43,23 @@ public actor ExportCounter {
             predicate: #Predicate { $0.statusRaw == status && $0.startedAt >= start && $0.startedAt < end },
             sortBy: [SortDescriptor(\.startedAt)])
         let workouts: [Workout]
+        let sets: Int
         do {
             workouts = try modelContext.fetch(descriptor)
+            let ids = workouts.map(\.id)
+            // A predicate can't use optional chaining, so the lift and its workout go through flatMap.
+            sets = try modelContext.fetchCount(
+                FetchDescriptor<WorkoutSet>(
+                    predicate: #Predicate { set in
+                        set.completedAt != nil
+                            && set.exercise.flatMap { lift in
+                                lift.workout.flatMap { workout in ids.contains(workout.id) }
+                            } == true
+                    }))
         } catch {
             Self.log.error("Could not count an export: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "settings.export")
             return nil
-        }
-        let sets = workouts.reduce(0) { total, workout in
-            total + workout.exercises.reduce(0) { $0 + $1.sets.count(where: \.isLogged) }
         }
         return Summary(
             range: range, workouts: workouts.count, sets: sets, first: workouts.first?.startedAt,
