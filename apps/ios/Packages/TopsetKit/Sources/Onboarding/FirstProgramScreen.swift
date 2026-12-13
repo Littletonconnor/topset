@@ -67,7 +67,7 @@ private struct OptionRow: View {
         Button(action: action) {
             HStack(alignment: .top, spacing: Space.s3) {
                 Image(glyph: systemImage)
-                    .font(.system(size: 24))
+                    .font(.topsetGlyphCard)
                     .foregroundStyle(Palette.accentText)
                     .frame(width: 40, height: 40)
                     .accessibilityHidden(true)

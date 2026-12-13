@@ -53,12 +53,20 @@ extension Image {
 
 extension Label where Title == Text, Icon == Image {
     public init(_ titleKey: LocalizedStringKey, glyph name: String) {
-        self.init { Text(titleKey) } icon: { Glyph.image(name) }
+        self.init {
+            Text(titleKey)
+        } icon: {
+            Glyph.image(name)
+        }
     }
 
     @_disfavoredOverload
     public init<S: StringProtocol>(_ title: S, glyph name: String) {
-        self.init { Text(title) } icon: { Glyph.image(name) }
+        self.init {
+            Text(title)
+        } icon: {
+            Glyph.image(name)
+        }
     }
 }
 

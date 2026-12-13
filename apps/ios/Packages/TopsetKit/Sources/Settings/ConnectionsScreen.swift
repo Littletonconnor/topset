@@ -60,7 +60,7 @@ struct ConnectionsScreen: View {
         } header: {
             VStack(spacing: Space.s3) {
                 Image(glyph: "sparkles")
-                    .font(.system(size: 40))
+                    .font(.topsetGlyphEmpty)
                     .foregroundStyle(Palette.ink3)
                     .frame(width: 64, height: 64)
                     .accessibilityHidden(true)

@@ -17,7 +17,7 @@ struct LogLinkRow: View {
                 ReviewAvatar(who)
             } else {
                 Image(glyph: symbol)
-                    .font(.system(size: 21))
+                    .font(.topsetGlyphRow)
                     .foregroundStyle(Palette.ink2)
                     .frame(width: 36, height: 36)
                     .accessibilityHidden(true)

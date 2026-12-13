@@ -14,7 +14,7 @@ public struct RowIcon: View {
 
     public var body: some View {
         Image(glyph: systemImage)
-            .font(.system(size: 19))
+            .font(.topsetGlyphRow)
             .foregroundStyle(prominent ? Palette.accentText : Palette.ink2)
             .frame(width: 30, height: 30)
             .accessibilityHidden(true)

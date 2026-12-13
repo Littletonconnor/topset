@@ -1,3 +1,6 @@
+import DesignSystem
+import SwiftUI
+
 /// The four tabs, in order. Settings sits behind You instead of a fifth tab,
 /// and actions such as Start workout are buttons on screens, never tabs.
 public enum AppTab: String, CaseIterable, Hashable, Sendable {
@@ -27,5 +30,10 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
             case .you: "person"
             }
         return selected ? outline + ".fill" : outline
+    }
+
+    /// The tab's title over Topset's glyph, filled while it is the selected tab.
+    func label(selection: AppTab) -> some View {
+        Label(title, glyph: symbol(selected: selection == self))
     }
 }

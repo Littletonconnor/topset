@@ -44,22 +44,22 @@ struct AppTabs: View {
             Tab(value: AppTab.home) {
                 HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: open)
             } label: {
-                tabLabel(.home)
+                AppTab.home.label(selection: selection)
             }
             Tab(value: AppTab.programs) {
                 ProgramsScreen(newProgram: $programStart, onRoute: open)
             } label: {
-                tabLabel(.programs)
+                AppTab.programs.label(selection: selection)
             }
             Tab(value: AppTab.history) {
                 HistoryScreen()
             } label: {
-                tabLabel(.history)
+                AppTab.history.label(selection: selection)
             }
             Tab(value: AppTab.you) {
                 SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
             } label: {
-                tabLabel(.you)
+                AppTab.you.label(selection: selection)
             }
         }
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
@@ -100,11 +100,6 @@ struct AppTabs: View {
         }
         .onChange(of: workout?.id) { if workout != nil { minimized = nil } }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
-    }
-
-    /// The tab's title over Topset's glyph, filled while it is selected.
-    private func tabLabel(_ tab: AppTab) -> some View {
-        Label(tab.title, glyph: tab.symbol(selected: selection == tab))
     }
 
     func open(_ route: HomeRoute) {
@@ -154,9 +149,26 @@ struct AppTabs: View {
         }
     }
 
+    private func reopen() {
+        workout = minimized
+        minimized = nil
+    }
+
+    /// Closes the workout to the bar above the tabs; it keeps running.
+    func minimizeWorkout() { close() }
+
+    private func close() {
+        minimized = WorkoutLog(context: context).activeWorkout()
+        workout = nil
+        sync.schedule()
+        afterWorkout()
+    }
+}
+
+extension AppTabs {
     /// Debug builds launched with -TopsetScreen open that tab, sheet or the
     /// live workout, for CI screenshots.
-    private func openTour() {
+    func openTour() {
         guard let screen = ScreenTour.current else { return }
         // "history-day" opens the History tab, "programs-program" Programs.
         if let tab = AppTab(rawValue: String(screen.prefix { $0 != "-" })) {
@@ -178,20 +190,5 @@ struct AppTabs: View {
         } else if screen == "review", let draft = try? context.fetch(ProgramQuery.pendingProposals()).first {
             sheet = .review(draft.id)
         }
-    }
-
-    private func reopen() {
-        workout = minimized
-        minimized = nil
-    }
-
-    /// Closes the workout to the bar above the tabs; it keeps running.
-    func minimizeWorkout() { close() }
-
-    private func close() {
-        minimized = WorkoutLog(context: context).activeWorkout()
-        workout = nil
-        sync.schedule()
-        afterWorkout()
     }
 }

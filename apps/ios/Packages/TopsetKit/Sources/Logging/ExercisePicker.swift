@@ -40,7 +40,7 @@ struct ExercisePicker: View {
                     }
                 }
                 Section {
-                    Button("New exercise", systemImage: "plus") { creating = true }
+                    Button("New exercise", glyph: "plus") { creating = true }
                         .listRowBackground(Palette.surface1)
                 } footer: {
                     Text("Can't find it? Make your own. It works like any other exercise.")
