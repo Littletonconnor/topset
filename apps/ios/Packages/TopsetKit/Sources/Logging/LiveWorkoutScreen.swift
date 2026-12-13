@@ -1,3 +1,4 @@
+import Activities
 import DesignSystem
 import Foundation
 import Store
