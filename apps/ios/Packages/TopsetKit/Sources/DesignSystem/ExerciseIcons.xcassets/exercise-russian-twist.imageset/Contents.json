@@ -2,24 +2,49 @@
   "images": [
     {
       "idiom": "universal",
-      "scale": "1x"
+      "filename": "russian-twist-light.svg"
     },
     {
-      "filename": "exercise-russian-twist@2x.png",
       "idiom": "universal",
-      "scale": "2x"
+      "filename": "russian-twist-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     },
     {
-      "filename": "exercise-russian-twist@3x.png",
       "idiom": "universal",
-      "scale": "3x"
+      "filename": "russian-twist-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "russian-twist-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
   "properties": {
-    "template-rendering-intent": "template"
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
   }
 }
