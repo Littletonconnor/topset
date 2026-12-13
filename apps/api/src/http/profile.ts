@@ -16,8 +16,8 @@ import { lifterOnly } from "./lifterOnly.ts";
 
 const body = async (c: { req: { json: () => Promise<unknown> } }): Promise<unknown> => c.req.json().catch(() => null);
 
-export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeSignIn">) {
-  const { deps, logger, removeSignIn } = options;
+export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeSignIn" | "signIn">) {
+  const { deps, logger, removeSignIn, signIn } = options;
   return new Hono<HttpEnv>()
     .get("/", async (c) => {
       const athlete = await getAthlete(deps, c.get("caller"));
@@ -41,6 +41,10 @@ export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeS
         // The rows are gone; only the sign-in is left, and the app sends the delete again.
         logger.log("error", "sign-in not removed", { route: "/v1/me", err: error });
         return c.json({ error: "sign_in_not_removed", message: "Your data is deleted. Try again to finish." }, 502);
+      }
+      if (signIn.mode === "supabase" && removeSignIn === undefined) {
+        // The rows are gone, but without SUPABASE_SECRET_KEY the Supabase user stays.
+        logger.log("warn", "sign-in kept", { route: "/v1/me", reason: "no_secret_key" });
       }
       return c.body(null, 204);
     })

@@ -47,6 +47,10 @@ function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions; remov
 }
 
 export function createServer(env: ServerEnv, logger: Logger) {
+  if (env.AUTH_MODE === "supabase" && env.SUPABASE_SECRET_KEY === undefined) {
+    // Delete account still deletes every row; only the Supabase user stays.
+    logger.log("warn", "no secret key", { effect: "delete_account_keeps_sign_in" });
+  }
   const database = openDatabase({ url: env.DATABASE_URL, poolMax: env.DATABASE_POOL_MAX });
   const deps = { db: database.db, now: () => new Date() };
   const app = createHttpApp({
