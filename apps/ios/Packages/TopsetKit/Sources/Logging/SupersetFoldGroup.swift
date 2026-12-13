@@ -8,6 +8,8 @@ import SwiftUI
 /// whole superset, or drag one lift out of it.
 struct SupersetFoldGroup: View {
     let entries: [WorkoutProgress.Entry]
+    /// Shared with the open card, so the drawings glide between the two.
+    let icons: Namespace.ID
     let menu: SupersetMenu
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
     let onOpen: (WorkoutExercise) -> Void
@@ -18,7 +20,7 @@ struct SupersetFoldGroup: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             header
             ForEach(entries, id: \.exercise.id) { entry in
-                ExerciseFoldRow(entry: entry) { onOpen(entry.exercise) }
+                ExerciseFoldRow(entry: entry, icons: icons) { onOpen(entry.exercise) }
                     .contextMenu { liftMenu(entry.exercise) }
                     .draggable(LiftDrag.lift(entry.exercise.id))
                     .dropDestination(for: String.self) { items, _ in

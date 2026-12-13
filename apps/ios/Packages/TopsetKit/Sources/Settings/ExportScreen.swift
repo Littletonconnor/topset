@@ -162,7 +162,7 @@ extension ExportScreen {
     ) -> some View {
         let open = wheel == field
         Button {
-            withAnimation(.snappy) { wheel = open ? nil : field }
+            Motion.animate(.layout) { wheel = open ? nil : field }
         } label: {
             LabeledContent(title) {
                 Text(month.wrappedValue, format: .dateTime.month(.wide).year())

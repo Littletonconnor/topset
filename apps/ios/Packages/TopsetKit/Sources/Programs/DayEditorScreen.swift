@@ -53,7 +53,7 @@ struct DayEditorScreen: View {
         .toolbar {
             if reordering {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { withAnimation { reordering = false } }
+                    Button("Done") { Motion.animate(.layout) { reordering = false } }
                 }
             }
         }
@@ -141,11 +141,11 @@ struct DayEditorScreen: View {
         switch action {
         case .edit: editing = prescription
         case .swap: swapping = SwapRequest(prescription: prescription, thisWeekOnly: false)
-        case .move(let dayKey): withAnimation { draft.moveSlot(prescription.slotKey, toDay: dayKey) }
-        case .reorder: withAnimation { reordering = true }
-        case .superset: withAnimation { draft.toggleSuperset(prescription.slotKey) }
+        case .move(let dayKey): Motion.animate(.layout) { draft.moveSlot(prescription.slotKey, toDay: dayKey) }
+        case .reorder: Motion.animate(.layout) { reordering = true }
+        case .superset: Motion.animate(.layout) { draft.toggleSuperset(prescription.slotKey) }
         case .history: onRoute?(.exercise(id: prescription.exerciseID))
-        case .delete: withAnimation { draft.remove(prescription.slotKey) }
+        case .delete: Motion.animate(.layout) { draft.remove(prescription.slotKey) }
         case .adjustThisWeek: adjusting = prescription
         case .swapThisWeek: swapping = SwapRequest(prescription: prescription, thisWeekOnly: true)
         case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: prescription.slotKey)])

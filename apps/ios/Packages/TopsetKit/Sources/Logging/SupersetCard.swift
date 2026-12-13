@@ -13,6 +13,8 @@ import Training
 /// clips. Tap the Superset row to fold it.
 struct SupersetCard: View {
     let lifts: [WorkoutExercise]
+    /// Shared with the folded group, so the drawings glide between the two.
+    let icons: Namespace.ID
     let showsLastTime: Bool
     let menu: SupersetMenu
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
@@ -22,10 +24,11 @@ struct SupersetCard: View {
     @Query private var stats: [ExerciseStats]
 
     init(
-        lifts: [WorkoutExercise], showsLastTime: Bool, menu: SupersetMenu,
+        lifts: [WorkoutExercise], icons: Namespace.ID, showsLastTime: Bool, menu: SupersetMenu,
         liftMenu: @escaping (WorkoutExercise) -> SupersetLiftMenu, actions: ExerciseCard.Actions
     ) {
         self.lifts = lifts
+        self.icons = icons
         self.showsLastTime = showsLastTime
         self.menu = menu
         self.liftMenu = liftMenu
@@ -113,6 +116,7 @@ struct SupersetCard: View {
                 .frame(width: SetTable.supersetSet)
                 .accessibilityHidden(true)
             ExerciseIcon(lift.exerciseID, size: 32)
+                .matchedGeometryEffect(id: lift.id, in: icons)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(verbatim: ExerciseCard.planLine(lift))

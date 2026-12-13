@@ -1,0 +1,74 @@
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+import Training
+
+/// The open card's body: the cue, the note, the table of sets and Add set.
+extension ExerciseCard {
+    var details: some View {
+        let sets = exercise.orderedSets
+        let next = sets.first { !$0.isLogged }
+        let working = sets.filter { $0.type != .warmup }
+        let last = lastSets
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            if let cue { Text(cue).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1) }
+            if let note = exercise.note {
+                Label(note, glyph: "note.text")
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
+            }
+            SetTableHeader(showsLastTime: !last.isEmpty, timed: timed)
+            ForEach(sets) { set in
+                let index = working.firstIndex { $0.id == set.id }
+                SetRow(
+                    set: set,
+                    label: WorkoutProgress.label(of: set, in: sets),
+                    phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
+                    last: last.isEmpty ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last) }),
+                    timed: timed,
+                    asksRPE: actions.asksRPE?.id == set.id,
+                    onRate: actions.rate,
+                    onCheck: { actions.check(set) },
+                    onEdit: { actions.edit(set, $0) },
+                    onOptions: { actions.setOptions(set) },
+                    onDelete: { actions.delete(set) }
+                )
+            }
+            Button(action: actions.addSet) {
+                Label("Add set", glyph: "plus")
+                    .font(.topsetCallout.weight(.semibold))
+                    .foregroundStyle(Palette.ink2)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, Space.s1)
+        }
+    }
+
+    private var catalog: CatalogExercise? { Catalog.exercise(exercise.exerciseID) }
+    private var timed: Bool { catalog?.tracking == .time }
+
+    /// Last session's working sets, from before this workout began.
+    private var lastSets: [SetInput] {
+        guard showsLastTime, let stats = stats.first, let started = exercise.workout?.startedAt,
+            stats.lastPerformedAt < started
+        else { return [] }
+        return stats.lastSets
+    }
+
+    /// "Last time 185 × 10 · 10 · 9". With no history: that it's the first
+    /// time and, for a lift planned by effort, what the RPE means for the weight.
+    private var cue: String? {
+        if let line = ExerciseReadout.line(lastSets) { return String(localized: "Last time \(line)") }
+        guard showsLastTime, stats.isEmpty else {
+            return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
+        }
+        let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && catalog?.tracking != .reps && !timed
+        if needsWeight, let rpe = exercise.rpeRange {
+            return String(localized: "First time on this lift. \(ExerciseReadout.effortHint(rpe: rpe)).")
+        }
+        return String(localized: "First time on this lift.")
+    }
+}

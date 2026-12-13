@@ -13,7 +13,9 @@ extension LiveWorkoutScreen {
     func list(_ progress: WorkoutProgress) -> some View {
         let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
         let count: Int = rows.count
-        return LazyVStack(alignment: .leading, spacing: Space.s3) {
+        // Not lazy: a lazy stack guesses the heights of rows off screen, so
+        // a card opening while the page scrolls to it lands in the wrong place.
+        return VStack(alignment: .leading, spacing: Space.s3) {
             if plan != nil {
                 WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
                     sheet = .link(.review(proposalID: id))
@@ -65,25 +67,17 @@ extension LiveWorkoutScreen {
         .modifier(removeDialog(for: [item]))
     }
 
-    @ViewBuilder
     private func exerciseRow(_ entry: WorkoutProgress.Entry, menu: ExerciseMenu) -> some View {
         let item = entry.exercise
-        if item.id == open {
-            ExerciseCard(
-                exercise: item,
-                showsLastTime: athlete?.preferences?.showLastTime ?? true,
-                menu: menu,
-                actions: cardActions(addSet: { log.addSet(to: item) })
-            )
-            .transition(.opacity)
-        } else {
-            ExerciseFoldRow(entry: entry) { open = item.id }
-                .contextMenu { menu }
-                .draggable(LiftDrag.block(item.id))
-                .dropDestination(for: String.self) { items, _ in
-                    drop(items, before: item)
-                }
-                .transition(.opacity)
+        return ExerciseCard(
+            entry: entry,
+            isOpen: item.id == open,
+            showsLastTime: athlete?.preferences?.showLastTime ?? true,
+            menu: menu,
+            actions: cardActions(open: { open = item.id }, addSet: { log.addSet(to: item) })
+        )
+        .dropDestination(for: String.self) { items, _ in
+            drop(items, before: item)
         }
     }
 
@@ -120,15 +114,17 @@ extension LiveWorkoutScreen {
         if lifts.contains(where: { $0.id == open }) {
             SupersetCard(
                 lifts: lifts,
+                icons: liftIcons,
                 showsLastTime: athlete?.preferences?.showLastTime ?? true,
                 menu: menu,
                 liftMenu: { liftMenu($0, in: entries) },
                 actions: cardActions(addSet: { log.addRound(first) })
             )
-            .transition(.opacity)
+            .motionTransition(.fade)
         } else {
             SupersetFoldGroup(
                 entries: entries,
+                icons: liftIcons,
                 menu: menu,
                 liftMenu: { liftMenu($0, in: entries) },
                 onOpen: { _ in open = first.id },
@@ -137,7 +133,7 @@ extension LiveWorkoutScreen {
             .dropDestination(for: String.self) { items, _ in
                 drop(items, before: first)
             }
-            .transition(.opacity)
+            .motionTransition(.fade)
         }
     }
 
@@ -158,15 +154,16 @@ extension LiveWorkoutScreen {
         )
     }
 
-    /// The open card's set actions; `addSet` adds a set, or a round to a superset.
-    func cardActions(addSet: @escaping () -> Void) -> ExerciseCard.Actions {
+    /// The card's actions; `addSet` adds a set, or a round to a superset.
+    func cardActions(open: @escaping () -> Void = {}, addSet: @escaping () -> Void) -> ExerciseCard.Actions {
         .init(
             check: { toggle($0, via: .row) },
             edit: { sheet = .edit($0, $1) },
             setOptions: { sheet = .setOptions($0) },
-            delete: { set in withAnimation(.snappy) { log.delete(set) } },
+            delete: { set in Motion.animate(.layout) { log.delete(set) } },
             addSet: addSet,
-            fold: { open = nil },
+            open: open,
+            fold: { self.open = nil },
             asksRPE: rpeSet,
             rate: { rate($0) }
         )
@@ -183,7 +180,7 @@ extension LiveWorkoutScreen {
                 open = exercise.id
             },
             superset: { sheet = .superset(exercise) },
-            move: { offset in withAnimation(.snappy) { log.move(exercise, by: offset) } },
+            move: { offset in Motion.animate(.layout) { log.move(exercise, by: offset) } },
             changeFromNowOn: {
                 if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
             },

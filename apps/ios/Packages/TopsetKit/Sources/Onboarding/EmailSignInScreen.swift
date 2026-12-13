@@ -28,12 +28,12 @@ struct EmailSignInScreen: View {
                 }
                 if let problem {
                     SignInProblem(error: problem)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .motionTransition(.slide(.top))
                 }
             }
             .padding(.horizontal, Space.s4)
             .padding(.top, Space.s2)
-            .animation(.snappy, value: problem)
+            .motion(problem == nil ? .exit : .enter, value: problem)
         }
         .background(Palette.bg)
         .navigationTitle("Your email")

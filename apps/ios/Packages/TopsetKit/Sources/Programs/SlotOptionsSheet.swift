@@ -102,7 +102,7 @@ struct SlotOptionsSheet: View {
                 changeSection
                 Section {
                     Button("Delete from program", glyph: "trash", role: .destructive) {
-                        withAnimation(.snappy) { confirming = true }
+                        Motion.animate(.layout) { confirming = true }
                     }
                 }
             }
@@ -118,7 +118,7 @@ struct SlotOptionsSheet: View {
             if week != nil {
                 Button("Delete from this week only", role: .destructive) { run(.skipThisWeek) }
             }
-            Button("Cancel") { withAnimation(.snappy) { confirming = false } }
+            Button("Cancel") { Motion.animate(.layout) { confirming = false } }
                 .foregroundStyle(Palette.ink)
         } header: {
             SectionLabel(verbatim: "Delete \(Catalog.name(prescription.exerciseID))?")

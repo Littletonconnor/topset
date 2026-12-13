@@ -52,6 +52,8 @@ struct LiveWorkoutScreen: View {
     @State var open: String?
     /// False until the screen has opened the first lift, so folding all stays folded.
     @State var didOpen = false
+    /// Each superset lift's drawing, matched between the folded group and the open card.
+    @Namespace var liftIcons
     /// True while the rest timer runs; the dock shows it.
     @State var resting = false
     /// The exercise whose set started the rest, for the rest timer sheet.
@@ -71,13 +73,17 @@ struct LiveWorkoutScreen: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.top, Space.s2)
                     .padding(.bottom, Space.s8)
-                    .animation(.snappy, value: open)
+                    .motion(.layout, value: open)
             }
             .scrollIndicators(.hidden)
+            // Content passing under the title stops at a crisp edge instead
+            // of showing through, so the stats never ghost behind the clock.
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .onChange(of: open) { _, id in
                 guard let id else { return }
                 let row = progress.block(of: id)?.first?.exercise.id ?? id
-                withAnimation(.snappy) { proxy.scrollTo(row, anchor: .top) }
+                // Same length as the card opening, so the page and the card land together.
+                Motion.animate(.scroll) { proxy.scrollTo(row, anchor: .top) }
             }
         }
         .overlay {
@@ -90,10 +96,10 @@ struct LiveWorkoutScreen: View {
                 UndoToast(message: toast) { self.toast = nil }
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s3)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .motionTransition(.slide(.bottom))
             }
         }
-        .animation(.snappy, value: toast)
+        .motion(toast == nil ? .exit : .enter, value: toast)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet, content: sheetContent)

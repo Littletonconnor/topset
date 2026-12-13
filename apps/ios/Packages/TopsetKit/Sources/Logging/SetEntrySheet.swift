@@ -84,7 +84,7 @@ struct SetEntrySheet: View {
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.surface2)
-        .animation(.snappy(duration: 0.2), value: entry.field)
+        .motion(.tap, value: entry.field)
     }
 
     private var header: some View {

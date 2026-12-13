@@ -81,7 +81,7 @@ private struct SolidAccentStyle: ButtonStyle {
             .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
             .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.45)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .motion(.tap, value: configuration.isPressed)
             .contentShape(.rect(cornerRadius: Radius.xl))
     }
 }

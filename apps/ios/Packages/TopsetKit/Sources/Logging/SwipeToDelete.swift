@@ -27,7 +27,7 @@ struct SwipeToDelete: ViewModifier {
 
     private func deleteButton(_ onDelete: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.snappy) { offset = 0 }
+            Motion.animate(.tap) { offset = 0 }
             onDelete()
         } label: {
             Text("Delete")
@@ -49,7 +49,7 @@ struct SwipeToDelete: ViewModifier {
             }
             .onEnded { value in
                 let full = value.translation.width < -Self.width * 2.5
-                withAnimation(.snappy) {
+                Motion.animate(.tap) {
                     offset = !full && offset < -Self.width / 2 ? -Self.width : 0
                 }
                 if full { onDelete() }
