@@ -12,6 +12,7 @@ import { feedbackRoutes } from "./feedback.ts";
 import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { metricRoutes } from "./metrics.ts";
 import { oauthRoutes } from "./oauth.ts";
+import { privacyRoutes } from "./privacyPage.ts";
 import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
 import { reportRoutes } from "./reports.ts";
 import { exerciseRoutes, programRoutes } from "./programs.ts";
@@ -48,6 +49,7 @@ export function createHttpApp(options: HttpOptions) {
   );
 
   app.route("/", appLinkRoutes());
+  app.route("/", privacyRoutes());
 
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
