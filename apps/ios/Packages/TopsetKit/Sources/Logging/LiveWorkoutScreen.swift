@@ -49,7 +49,7 @@ struct LiveWorkoutScreen: View {
     @State var restOverAt: Date?
     /// Each lift's last session, for the keypad; see `loadLastSessions`.
     @State var lastSessions: [String: (performedAt: Date, sets: [SetInput])] = [:]
-    /// Lifts Topset isn't sure of yet, whose last warm-up asks for RPE; see `loadLastSessions`.
+    /// Lifts Topset isn't sure of yet: their last warm-up asks for RPE and their loads move as sets are rated; see `loadLastSessions`.
     @State var calibrating: Set<String> = []
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?

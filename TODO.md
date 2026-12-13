@@ -35,9 +35,9 @@ Claude reads the same rules over MCP.**
       floor), weighted update, related lifts moving with it, three states.
 - [x] 🤖 First session math: light first load, last-warm-up RPE raises the
       first working set, set-to-set adjustment (`inSession.ts`).
-- [ ] 🤖 App uses it: the live workout prefills the first working set from
-      `afterLastWarmup` and the next set from `nextSetLoad`, showing the
-      `because` line.
+- [x] 🤖 App uses it: on a lift still finding its weight, a rated last
+      warm-up or working set moves the sets still to come, with the
+      `because` line in a toast that offers Undo.
 - [ ] 🤖 Optional capped rep-out and novice linear mode on barbell lifts.
 - [x] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
       at 2+ points off, reps first when the next step is over 10%, caps,
