@@ -60,8 +60,8 @@ xcodebuild archive -quiet \
 # Export reads each bundle's identity from its existing signature. An ad hoc
 # signature with the App ID, team and capabilities gives it one without any
 # certificate; export then replaces it with the real distribution signature
-# and a profile carrying the same capabilities. The widget extension is
-# signed first, because the app's signature covers it.
+# and a profile carrying the same capabilities. The widget and share
+# extensions are signed first, because the app's signature covers them.
 app="$archive/Products/Applications/Topset.app"
 group="group.$bundle_id"
 adhoc_sign() { # <bundle> <bundle id> <extra entitlements>
@@ -89,6 +89,7 @@ for framework in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
 done
 shopt -u nullglob
 adhoc_sign "$app/PlugIns/TopsetWidgets.appex" "$bundle_id.Widgets" ""
+adhoc_sign "$app/PlugIns/TopsetShare.appex" "$bundle_id.Share" ""
 adhoc_sign "$app" "$bundle_id" \
   "<key>com.apple.developer.associated-domains</key><array><string>applinks:mcp.gettopset.app</string></array>
   <key>com.apple.developer.applesignin</key><array><string>Default</string></array>
