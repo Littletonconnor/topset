@@ -36,7 +36,11 @@ extension WorkoutLog {
                 progress: Self.progress(before: set, in: sets, target: target),
                 kit: (catalog.loadingType, gym))
         }
-        guard let because = load.because else { return nil }
+        guard var because = load.because else { return nil }
+        if set.type == .warmup, let rating = warmupRpe, let said = RPE.warmUpSaid(rating) {
+            // Said the way the lifter answered: "Last warm-up had 8+ left. Starting at 80."
+            because = "Last warm-up had \(said) left. Starting at \(loadText(load.loadLb))."
+        }
         let moving = coming.filter { $0.loadLb == from }
         guard !moving.isEmpty else { return nil }
         let change = LoadChange(because: because, previous: moving.map { ($0, from) })

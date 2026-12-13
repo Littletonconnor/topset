@@ -57,7 +57,7 @@ struct WorkoutLogInSessionTests {
         done(last, reps: 5, rpe: RPE.warmUpStored(2))
         #expect(last.rpe == 6)
         let change = try #require(log.adjustLoads(after: last, warmupRpe: 2))
-        #expect(change.because.hasPrefix("Last warm-up was RPE 2."))
+        #expect(change.because.hasPrefix("Last warm-up had 8+ left. Starting at "))
         #expect(working(entry).allSatisfy { ($0.loadLb ?? 0) > 100 })
         log.undo(change)
         #expect(working(entry).allSatisfy { $0.loadLb == 100 })

@@ -12,6 +12,11 @@ public enum RPE {
         ("0", 10), ("1", 9), ("2", 8), ("3", 7), ("4", 6), ("5+", 5), ("8+", 2),
     ]
 
+    /// The answer a warm-up rating came from: "8+" for 2. Nil for any other rating.
+    public static func warmUpSaid(_ rating: Double) -> String? {
+        warmUpAnswers.first { $0.rpe == rating }?.label
+    }
+
     /// What a warm-up answer saves on the set: the rating, at least 6.
     public static func warmUpStored(_ rating: Double) -> Double {
         max(values[0], rating)
