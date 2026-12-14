@@ -31,7 +31,7 @@ extension LiveWorkoutScreen {
         }
         if let plan {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Ask your AI", glyph: "sparkles") { sheet = .link(.ask(plan, exerciseID: nil)) }
+                Button("Ask your AI", glyph: "sparkles") { sheet = .link(.ask(plan)) }
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }

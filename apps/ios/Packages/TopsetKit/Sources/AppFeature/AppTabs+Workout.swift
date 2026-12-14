@@ -12,9 +12,9 @@ extension AppTabs {
     var workoutLinks: WorkoutLinks {
         WorkoutLinks { link, onSaved in
             switch link {
-            case .ask(let plan, let exerciseID):
+            case .ask(let plan):
                 AnyView(
-                    AskAISheet(topic: .workout(plan, exerciseID: exerciseID)) {
+                    AskAISheet(topic: .workout(plan, exerciseID: nil)) {
                         connectAfterWorkout = true
                         minimizeWorkout()
                     })
