@@ -6,7 +6,7 @@ public enum LoadMode: String, Codable, Sendable {
     case weight
     /// Weight added to bodyweight, "+25"; left blank, the set is bodyweight.
     case added
-    /// Reps (or seconds, on a timed lift) alone: no weight column.
+    /// Reps (or time and distance, on a hold or cardio) alone: no weight column.
     case repsOnly = "reps_only"
 
     /// The mode a lift is logged in.
@@ -18,7 +18,7 @@ public enum LoadMode: String, Codable, Sendable {
     ///   - isNew: the lifter has never done the lift.
     public static func of(_ lift: ExerciseTraits, chosen: LoadMode?, loaded: Bool, isNew: Bool) -> LoadMode {
         guard canSwitch(lift) else {
-            return lift.tracking == .time ? .repsOnly : .weight
+            return lift.tracking == .time || lift.tracking == .distanceTime ? .repsOnly : .weight
         }
         if let chosen, chosen != .weight { return chosen }
         // A weighted pull-up starts weighted; done without weight it stays so.

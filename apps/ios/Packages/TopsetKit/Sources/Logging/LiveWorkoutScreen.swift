@@ -59,6 +59,11 @@ struct LiveWorkoutScreen: View {
     @State var resting = false
     /// The exercise whose set started the rest, for the rest timer sheet.
     @State var restExercise: String?
+    /// The hold timer running on a plank's set, while it runs.
+    @State var hold: HoldTimer?
+    /// Light taps at 3, 2 and 1 of the hold's lead-in, then one at the planned time.
+    @State var holdTick = 0
+    @State var holdDoneTick = 0
 
     var body: some View {
         let progress = WorkoutProgress(workout)
@@ -111,12 +116,15 @@ struct LiveWorkoutScreen: View {
             .sensoryFeedback(.success, trigger: logTick)
             .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
             .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
+            .sensoryFeedback(.impact(weight: .light), trigger: holdTick)
+            .sensoryFeedback(.success, trigger: holdDoneTick)
     }
 
     /// The rest timer, Live Activity, rest notification, plan and screen-awake work.
     private func lifecycle(_ content: some View, progress: WorkoutProgress) -> some View {
         content
             .task(id: workout.restEndsAt) { await waitForRestToEnd() }
+            .task(id: hold) { await followHold() }
             .onChange(of: activityKey, initial: true) {
                 WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
                 if !didOpen || (open != nil && progress.entry(open) == nil) {

@@ -608,7 +608,7 @@ piece can be planned, logged and charted.**
       cardio on the canvas (ET.0–ET.C1; Connor picked A).
 - [x] 🤖 Server: seconds held in `reps` read as seconds; a synced set
       missing its type's field is stored and reported.
-- [ ] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
+- [x] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
       `duration_s` and `distance_m`.
 - [x] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
       formatter in the lifter's system.
@@ -617,10 +617,10 @@ piece can be planned, logged and charted.**
       kind against the exercise.
 - [x] 🤖 Progression for holds, weighted holds, carries, assisted and
       cardio, with shared fixtures in `packages/training`.
-- [ ] 🤖 The set table's columns by type, with the hold timer in the row
+- [x] 🤖 The set table's columns by type, with the hold timer in the row
       and pace under Last time.
-- [ ] 🤖 The picker, chooser and Swap list all 677 exercises, with the
-      type under the name.
+- [x] 🤖 Add exercise lists all 677, with the type under the name.
+- [ ] 🤖 The program chooser and Swap list all 677 too.
 - [ ] 🤖 Each type in the program editor, History charts, the summary,
       MCP reads and Apple Health workout activities.
 - [ ] 🤖 Canvas: replace the options with the built boards.

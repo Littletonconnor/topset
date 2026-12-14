@@ -27,9 +27,14 @@ extension SetEntrySheet {
             }
             guard planned == nil, context.lastTime == nil, let rpe = context.set.exercise?.rpeRange else { return nil }
             return String(localized: "First time. \(ExerciseReadout.effortHint(rpe: rpe)).")
-        case .reps:
-            guard let last = context.lastTime, let reps = last.reps else { return nil }
-            let figure = last.loadLb.map { "\(loadText($0)) × \(reps)" } ?? "\(reps)"
+        case .reps, .time, .distance:
+            guard let last = context.lastTime, context.columns.isComplete(last, needsWeight: false) else { return nil }
+            var figure = context.columns.figure(of: last)
+            if context.columns.isCardio, let metres = last.distanceM, let seconds = last.durationS,
+                let pace = Piece(metres: metres, seconds: seconds, scale: entry.scale ?? .long).paceText()
+            {
+                figure += " · \(pace)"
+            }
             return String(localized: "Set \(context.label) last time: \(figure)")
         case .rpe:
             return String(localized: "How many more reps could you have done?")
@@ -38,17 +43,59 @@ extension SetEntrySheet {
 
     func name(of field: SetEntry.Field) -> LocalizedStringKey {
         switch field {
-        case .weight: "Weight"
-        case .reps: timed ? "Seconds" : "Reps"
-        case .rpe: "RPE"
+        case .weight:
+            if context.columns.columns.contains(.load(.assist)) { return "Help" }
+            return needsWeight ? "Weight" : "Added"
+        case .reps: return "Reps"
+        case .time: return "Time"
+        case .distance: return "Distance"
+        case .rpe: return "RPE"
         }
     }
 
-    var repRange: String? {
-        guard !timed, let range = context.set.exercise?.repRange else { return nil }
-        let low = Int(range.min)
-        let high = Int(range.max)
-        return low == high ? "\(low)" : "\(low)–\(high)"
+    /// What a field shows while typing: "240", "8", "1:30", "40".
+    func text(of field: SetEntry.Field) -> String {
+        switch field {
+        case .weight: entry.weight
+        case .reps: entry.reps
+        case .time: entry.timeText
+        case .distance: entry.distance
+        case .rpe: entry.rpeText
+        }
+    }
+
+    /// The unit after a field's number: "lb", "yd"; none for reps and time.
+    func unit(of column: SetColumns.Column) -> String? {
+        switch column {
+        case .load: WeightUnit.current.symbol
+        case .distance(let scale): scale.symbol().rawValue
+        case .reps, .time: nil
+        }
+    }
+
+    /// The plan's range for a field: "4–6" reps, "0:30–1:00", "40–60".
+    func range(of field: SetEntry.Field) -> String? {
+        guard let exercise = context.set.exercise else { return nil }
+        switch field {
+        case .reps:
+            guard let range = exercise.repRange else { return nil }
+            let low = Int(range.min)
+            let high = Int(range.max)
+            return low == high ? "\(low)" : "\(low)–\(high)"
+        case .time:
+            guard let range = exercise.measure?.seconds else { return nil }
+            return range.min == range.max ? timeText(range.min) : "\(timeText(range.min))–\(timeText(range.max))"
+        case .distance:
+            guard let range = exercise.measure?.distanceM, let scale = entry.scale else { return nil }
+            let low = groupedDistance(range.min, scale)
+            return range.min == range.max ? low : "\(low)–\(groupedDistance(range.max, scale))"
+        case .weight, .rpe:
+            return nil
+        }
+    }
+
+    private func groupedDistance(_ metres: Double, _ scale: DistanceUnit) -> String {
+        decimalText(scale.value(ofMetres: metres))
     }
 
     var rpeRange: String? {
@@ -70,18 +117,14 @@ extension SetEntrySheet {
             ? String(localized: "Log warm-up") : String(localized: "Log set \(context.label)")
     }
 
-    /// "240 × 5 @ 8", what Log will save.
+    /// "240 × 5 @ 8", "1:30", "70 × 40 yd", what Log will save.
     var figure: String {
-        guard canLog else { return needsWeight && entry.loadLb == nil ? String(localized: "add a weight") : "" }
-        let reps = timed ? "\(entry.reps) s" : entry.reps
-        let load = loadsWeight ? entry.loadLb.flatMap { loadFigure($0) } ?? "" : ""
+        guard canLog else {
+            return needsWeight && loadsWeight && entry.loadLb == nil ? String(localized: "add a weight") : ""
+        }
+        var typed = entry.input
+        if !loadsWeight { typed.loadLb = nil }
         let rpe = context.asksRPE ? entry.rpe.map { " @ \(decimalText($0))" } ?? "" : ""
-        return "\(load)\(reps)\(rpe)"
-    }
-
-    /// "240 × ", or "+25 × " for weight added to bodyweight; nil for none added.
-    private func loadFigure(_ load: Double) -> String? {
-        if needsWeight { return "\(loadText(load)) × " }
-        return load > 0 ? "+\(loadText(load)) × " : nil
+        return context.columns.figure(of: typed) + rpe
     }
 }

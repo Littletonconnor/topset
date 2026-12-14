@@ -29,7 +29,7 @@ struct ExerciseSets: View {
         let next = sets.first { !$0.isLogged }
         let working = sets.filter { $0.type != .warmup }
         let last = lastSets
-        let mode = exercise.loadMode
+        let columns = exercise.columns
         return VStack(alignment: .leading, spacing: Space.s2) {
             if let cue { Text(cue).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1) }
             if let note = exercise.note {
@@ -37,7 +37,7 @@ struct ExerciseSets: View {
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
-            SetTableHeader(showsLastTime: !last.isEmpty, timed: timed, loadMode: mode)
+            SetTableHeader(showsLastTime: !last.isEmpty, columns: columns)
             ForEach(sets) { set in
                 let index = working.firstIndex { $0.id == set.id }
                 SetRow(
@@ -45,8 +45,8 @@ struct ExerciseSets: View {
                     label: WorkoutProgress.label(of: set, in: sets),
                     phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
                     last: last.isEmpty
-                        ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last, added: mode == .added) }),
-                    timed: timed,
+                        ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last, columns: columns) }),
+                    columns: columns,
                     asksRPE: actions.asksRPE?.id == set.id,
                     targetRPE: targetRPE,
                     onRate: actions.rate,
@@ -54,7 +54,7 @@ struct ExerciseSets: View {
                     onEdit: { actions.edit(set, $0) },
                     onOptions: { actions.setOptions(set) },
                     onDelete: { actions.delete(set) },
-                    loadMode: mode
+                    hold: actions.hold?.setID == set.id ? actions.hold : nil
                 )
             }
             Button(action: actions.addSet) {
@@ -76,9 +76,6 @@ struct ExerciseSets: View {
         }
     }
 
-    private var catalog: CatalogExercise? { Catalog.exercise(exercise.exerciseID) }
-    private var timed: Bool { catalog?.tracking == .time }
-
     /// Last session's working sets, from before this workout began.
     private var lastSets: [SetInput] {
         guard showsLastTime, let stats = stats.first, let started = exercise.workout?.startedAt,
@@ -90,10 +87,13 @@ struct ExerciseSets: View {
     /// "Last time 185 × 10 · 10 · 9". With no history: that it's the first
     /// time and, for a lift planned by effort, what the RPE means for the weight.
     private var cue: String? {
-        if let line = ExerciseReadout.line(lastSets, added: exercise.loadMode == .added) {
+        if let line = ExerciseReadout.line(lastSets, columns: exercise.columns) {
             return String(localized: "Last time \(line)")
         }
         guard showsLastTime, stats.isEmpty else {
+            if let measure = exercise.measure {
+                return ExerciseReadout.target(measure, columns: exercise.columns, rpe: exercise.rpeRange)
+            }
             return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
         }
         let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && exercise.loadMode == .weight

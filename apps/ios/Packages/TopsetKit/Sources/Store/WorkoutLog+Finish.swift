@@ -108,7 +108,7 @@ extension WorkoutLog {
                 sets: exercise.plannedSets,
                 reps: exercise.repRange,
                 rpe: exercise.rpeRange,
-                target: exercise.targetLoadLb.map { .load(lb: $0) } ?? .rpe
+                target: exercise.target
             ),
             loadingType: traits.loadingType,
             tracking: traits.tracking,
@@ -116,7 +116,8 @@ extension WorkoutLog {
             currentLoadLb: exercise.targetLoadLb,
             gym: loading.gym,
             steps: loading.steps,
-            calibrationState: calibration
+            calibrationState: calibration,
+            distanceUnit: catalog?.distanceUnit
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
@@ -136,7 +137,9 @@ extension WorkoutLog {
             decision: target.decision,
             sets: logged.filter { $0.type != .warmup },
             addedLoad: exercise.loadMode == .added,
-            calibration: calibration
+            calibration: calibration,
+            measure: MeasureRange(target),
+            columns: exercise.columns
         )
         return (best, previousBestLb, next)
     }

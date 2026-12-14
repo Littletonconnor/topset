@@ -8,4 +8,19 @@ struct CatalogExerciseTests {
         let bench = try #require(Catalog.exercise("barbell-bench-press"))
         #expect(bench.detail == "Chest · Barbell")
     }
+
+    @Test("holds, carries, cardio and assisted lifts name their type; lifts don't")
+    func typeLabel() throws {
+        #expect(try #require(Catalog.exercise("plank")).typeLabel == "Hold")
+        #expect(try #require(Catalog.exercise("farmer-s-carry")).typeLabel == "Carry")
+        #expect(try #require(Catalog.exercise("rowing-machine")).typeLabel == "Cardio")
+        #expect(try #require(Catalog.exercise("barbell-bench-press")).typeLabel == nil)
+    }
+
+    @Test("a carry reads in yards, a rower in metres")
+    func distanceScale() throws {
+        #expect(try #require(Catalog.exercise("farmer-s-carry")).distanceUnit == .short)
+        #expect(try #require(Catalog.exercise("rowing-machine")).distanceUnit == .metres)
+        #expect(try #require(Catalog.exercise("barbell-bench-press")).distanceUnit == nil)
+    }
 }

@@ -9,12 +9,16 @@ import Training
 /// what Log does with what was typed.
 extension LiveWorkoutScreen {
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
-    func commit(_ set: WorkoutSet, loadLb: Double?, reps: Int?, rpe: Double?) {
-        log.update(set, loadLb: loadLb, reps: reps)
-        if rpe != set.rpe { log.rate(set, rpe: rpe) }
-        if let loadLb { carry(loadLb, after: set) }
+    func commit(_ set: WorkoutSet, _ values: SetEntry.Values) {
+        log.update(set, loadLb: values.loadLb, reps: values.reps)
+        if values.durationS != nil || values.distanceM != nil {
+            log.measure(set, durationS: values.durationS, distanceM: values.distanceM)
+        }
+        if values.rpe != set.rpe { log.rate(set, rpe: values.rpe) }
+        if let loadLb = values.loadLb { carry(loadLb, after: set) }
         guard !set.isLogged else { return }
-        toggle(set, via: .row)
+        if hold?.setID == set.id { hold = nil }
+        toggle(set, via: .row, timing: false)
         // The keypad had its own RPE field, so the row never asks again. A
         // warm-up's reps-left question lives only in the row.
         if set.type != .warmup { rpeSet = nil }
@@ -44,13 +48,15 @@ extension LiveWorkoutScreen {
 
     func entryContext(_ set: WorkoutSet) -> SetEntrySheet.Context {
         let sets = set.exercise?.orderedSets ?? [set]
-        let before = sets.prefix { $0.id != set.id }.last { $0.reps != nil }
+        let columns = set.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight)
+        let before = sets.prefix { $0.id != set.id }.last { columns.isComplete($0.input, needsWeight: false) }
         return SetEntrySheet.Context(
             set: set,
             label: label(of: set),
             target: set.exercise.flatMap(SetEntrySheet.target),
             lastTime: showsLastTime ? lastTime(of: set) : nil,
-            previous: before.map { (label: label(of: $0), loadLb: $0.loadLb, reps: $0.reps) },
+            previous: before.map { (label: label(of: $0), set: $0.input) },
+            columns: columns,
             asksRPE: set.type != .warmup && RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: false),
             gym: isBarbell(set) ? athlete?.defaultGym?.input ?? .standard : nil
         )
@@ -63,7 +69,7 @@ extension LiveWorkoutScreen {
     }
 
     /// The same working set last session, from before this workout began.
-    private func lastTime(of set: WorkoutSet) -> (loadLb: Double?, reps: Int?)? {
+    private func lastTime(of set: WorkoutSet) -> SetInput? {
         guard set.type != .warmup, let exercise = set.exercise, let started = exercise.workout?.startedAt,
             let last = lastSessions[exercise.exerciseID]
         else { return nil }
@@ -72,13 +78,22 @@ extension LiveWorkoutScreen {
     }
 
     /// Working set `index` of last session, if that session came before `started`.
-    static func lastTime(index: Int, sets: [SetInput], performedAt: Date, started: Date) -> (
-        loadLb: Double?, reps: Int?
-    )? {
+    static func lastTime(index: Int, sets: [SetInput], performedAt: Date, started: Date) -> SetInput? {
         guard performedAt < started else { return nil }
         let work = sets.filter { $0.type != .warmup }
         guard index >= 0, index < work.count else { return nil }
-        return (loadLb: work[index].loadLb, reps: work[index].reps)
+        return work[index]
+    }
+
+    /// The first number a set still needs before it can log, as the keypad
+    /// field to open on; nil when it has them all.
+    func missingField(_ set: WorkoutSet) -> SetEntry.Field? {
+        guard let exercise = set.exercise else { return nil }
+        let columns = exercise.columns
+        let input = set.input
+        if columns.isComplete(input, needsWeight: SetEntrySheet.needsWeight(set)) { return nil }
+        if columns.hasLoad, input.loadLb == nil, SetEntrySheet.needsWeight(set) { return .weight }
+        return columns.columns.lazy.map(SetEntry.Field.init).first { $0 != .weight } ?? .reps
     }
 
     var showsLastTime: Bool { athlete?.preferences?.showLastTime ?? true }

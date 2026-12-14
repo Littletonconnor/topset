@@ -31,14 +31,13 @@ public enum WorkoutActivity {
         let exercise = set.exercise
         let sets = progress.entry(exercise?.id)?.sets ?? [set]
         let working = sets.filter { $0.type != .warmup }
-        let timed = exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
         let number = set.type == .warmup ? nil : (working.firstIndex { $0.id == set.id } ?? 0) + 1
         return .init(
             exercise: exercise?.name ?? String(localized: "Next set"),
             exerciseID: exercise?.exerciseID ?? "",
             number: number,
             count: working.count,
-            figure: ExerciseReadout.set(loadLb: set.loadLb, reps: set.reps, timed: timed),
+            figure: WorkoutProgress.figure(of: set),
             target: exercise.flatMap { SetEntrySheet.target($0) },
             lastTime: exercise?.lastTime
         )

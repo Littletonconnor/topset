@@ -39,6 +39,8 @@ struct LiftPage: View {
         /// The set whose RPE is still to ask, and how to record it.
         let asksRPE: WorkoutSet?
         let rate: (Double) -> Void
+        /// The hold timer, while it runs on one of the page's sets.
+        var hold: HoldTimer?
     }
 
     /// The pills under the name. Ask your AI shows only on a program day.

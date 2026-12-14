@@ -15,6 +15,11 @@ public final class ExerciseStats {
     public var nextRepsMin: Double?
     public var nextRepsMax: Double?
     public var nextSets: Int
+    /// The next time and distance, for holds, carries and cardio.
+    public var nextSecondsMin: Double?
+    public var nextSecondsMax: Double?
+    public var nextMetresMin: Double?
+    public var nextMetresMax: Double?
     /// House voice: "Hit 8, 8, 8. Adding 5 lb."
     public var because: String
     var decisionRaw: String
@@ -53,12 +58,23 @@ public final class ExerciseStats {
         return Bounds(min: nextRepsMin, max: nextRepsMax)
     }
 
+    /// The next time and distance, or nil for a lift counted in reps.
+    public var nextMeasure: MeasureRange? {
+        let seconds = nextSecondsMin.map { Bounds(min: $0, max: nextSecondsMax ?? $0) }
+        let metres = nextMetresMin.map { Bounds(min: $0, max: nextMetresMax ?? $0) }
+        return seconds == nil && metres == nil ? nil : MeasureRange(seconds: seconds, distanceM: metres)
+    }
+
     /// Forgets everything worked out so far, before the history is read again
     /// (after an import, or after undoing one).
     func reset() {
         nextLoadLb = nil
         nextRepsMin = nil
         nextRepsMax = nil
+        nextSecondsMin = nil
+        nextSecondsMax = nil
+        nextMetresMin = nil
+        nextMetresMax = nil
         nextSets = StartingPlan.sets
         because = ""
         decision = .firstTime
@@ -75,6 +91,10 @@ public final class ExerciseStats {
         nextLoadLb = target.loadLb
         nextRepsMin = target.reps?.min
         nextRepsMax = target.reps?.max
+        nextSecondsMin = target.seconds?.min
+        nextSecondsMax = target.seconds?.max
+        nextMetresMin = target.distanceM?.min
+        nextMetresMax = target.distanceM?.max
         nextSets = max(1, sets + target.setsDelta)
         because = target.because
         decision = target.decision
