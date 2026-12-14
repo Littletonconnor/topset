@@ -68,7 +68,7 @@ test("skips comments, logs, URLs, tests and generated code", () => {
         'logger.error("Oops")',
         'let dsn = "https://key@o1.ingest.us.sentry.io/1"',
         'let negation = flag != nil ? "a" : "b"',
-        'let line = "\\(span) · \\(often)"',
+        String.raw`let line = "\(span) · \(often)"`,
       ].join("\n"),
       "apps/ios/Packages/TopsetKit/Tests/ProgramsTests/AskAIScreenTests.swift": '#expect(text == "We did it!")',
       "apps/ios/Packages/TopsetKit/Sources/Contracts/Generated/Types.swift": 'case never = "Oops!"',
