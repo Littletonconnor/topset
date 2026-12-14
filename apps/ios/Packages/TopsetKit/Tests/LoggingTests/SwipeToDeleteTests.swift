@@ -6,10 +6,17 @@ import Testing
 struct SwipeToDeleteTests {
     @Test("the cells take taps only while the row sits closed and still")
     func tapsOnlyWhenClosed() {
-        #expect(SwipeToDelete.isTappable(swiping: false, offset: 0))
-        #expect(!SwipeToDelete.isTappable(swiping: true, offset: 0))
-        #expect(!SwipeToDelete.isTappable(swiping: true, offset: -40))
-        #expect(!SwipeToDelete.isTappable(swiping: false, offset: -SwipeToDelete.width))
+        #expect(SwipeToDelete.isTappable(dragging: false, ending: false, offset: 0))
+        #expect(!SwipeToDelete.isTappable(dragging: true, ending: false, offset: 0))
+        #expect(!SwipeToDelete.isTappable(dragging: true, ending: false, offset: -40))
+        #expect(!SwipeToDelete.isTappable(dragging: false, ending: true, offset: 0))
+        #expect(!SwipeToDelete.isTappable(dragging: false, ending: false, offset: -SwipeToDelete.width))
+    }
+
+    @Test("a drag the system cancels before the row moved leaves the cells tappable")
+    func cancelledDrag() {
+        // A cancel resets the gesture state and never runs the end, so nothing stays set.
+        #expect(SwipeToDelete.isTappable(dragging: false, ending: false, offset: 0))
     }
 
     @Test("a swipe past half the button opens it, a shorter one closes, a long one deletes")
