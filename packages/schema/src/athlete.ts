@@ -1,7 +1,7 @@
 // You: who the lifter is, how the app behaves, and what each gym can load.
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
-import { AthleteID, GymID, SettingsID } from "./ids.ts";
+import { AthleteID, ExerciseID, GymID, SettingsID } from "./ids.ts";
 import { Goal, Lb, LocalDate, LocalTime, TimeZone, Weekday, WeightUnit } from "./primitives.ts";
 import { ProgressionRule } from "./program.ts";
 import { Equipment } from "./vocab.ts";
@@ -12,6 +12,23 @@ export const Constraint = z.object({
   note: z.string().min(1).max(280),
   since: LocalDate.nullable(),
 });
+
+/**
+ * A note pinned to one exercise, shown under its name every time it comes up:
+ * machine settings and cues ("Seat 4, pin 6"). AIs read these with the lifter.
+ */
+export const ExerciseNote = z.object({
+  exercise_id: ExerciseID,
+  note: z.string().min(1).max(280),
+});
+
+/** Every pinned note, one per exercise at most. */
+export const ExerciseNotes = z
+  .array(ExerciseNote)
+  .max(500)
+  .refine((notes) => new Set(notes.map((pinned) => pinned.exercise_id)).size === notes.length, {
+    message: "One note per exercise.",
+  });
 
 export const Athlete = z.object({
   id: AthleteID,
@@ -29,6 +46,7 @@ export const Athlete = z.object({
     session_minutes: z.number().int().min(10).max(240),
   }),
   constraints: z.array(Constraint).max(20),
+  exercise_notes: ExerciseNotes.default([]),
   /** Latest value, mirrored from Metric. Used for bodyweight sets. */
   bodyweight_lb: Lb.nullable(),
   /** Optional, never required. Helps readiness baselines. */
@@ -102,8 +120,14 @@ const META_KEYS = {
   deleted_at: true,
 } as const;
 
-/** What the phone sends for the lifter: everything but the id, which comes from sign-in. */
-export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS });
+/**
+ * What the phone sends for the lifter: everything but the id, which comes from
+ * sign-in. A phone from before pinned notes sends no exercise_notes, and the
+ * saved ones stay as they are.
+ */
+export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS }).extend({
+  exercise_notes: ExerciseNotes.optional(),
+});
 
 /** The lifter's settings as the phone sends them, whole. */
 export const SettingsSpec = Settings.omit(META_KEYS);
@@ -112,6 +136,7 @@ export const SettingsSpec = Settings.omit(META_KEYS);
 export const GymSpec = Gym.omit(META_KEYS);
 
 export type Constraint = z.infer<typeof Constraint>;
+export type ExerciseNote = z.infer<typeof ExerciseNote>;
 export type Athlete = z.infer<typeof Athlete>;
 export type Settings = z.infer<typeof Settings>;
 export type Gym = z.infer<typeof Gym>;

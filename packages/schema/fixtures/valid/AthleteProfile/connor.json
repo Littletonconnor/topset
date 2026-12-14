@@ -15,6 +15,12 @@
       "since": "2026-08-01"
     }
   ],
+  "exercise_notes": [
+    {
+      "exercise_id": "leg-press",
+      "note": "Seat 4, feet high on the platform."
+    }
+  ],
   "bodyweight_lb": 182,
   "birth_year": null,
   "sex": null

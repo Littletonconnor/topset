@@ -1,36 +1,26 @@
-// What an AI asks of one lift beyond its e1RM: the heaviest load done for the
-// usual rep counts, and how hard familiar loads have felt over time.
+// What an AI asks of one lift beyond its e1RM: its records for 1 to 10 reps,
+// and how hard familiar loads have felt over time.
+import { formatDay, formatLb, formatSet } from "@topset/training/display.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
+import { repRecords } from "@topset/training/records.ts";
 import { setLine } from "./display.ts";
 
-const REP_MAX_COUNTS = [1, 3, 5, 8, 10, 12];
 /** rpe_at_load shows at most this many load × reps pairs. */
 const RATED_PAIRS = 2;
 
-export interface RepMax {
-  readonly reps: number;
-  readonly load_lb: number;
-  readonly date: string;
-}
-
 /**
- * Heaviest load done for at least n reps, for each usual n. A count whose best
- * a higher count matches is left out: 265 × 8 is also the 1, 3 and 5 rep best,
- * and saying so four times tells an AI nothing.
+ * Records for 1 to 10 reps from every work set, with what the latest e1RM
+ * gives for each count now. The app's Exercise screen shows the same table.
  */
-export function repMaxes(exposures: readonly Exposure[]): RepMax[] {
-  const all = REP_MAX_COUNTS.flatMap((reps) => {
-    let best: RepMax | null = null;
-    for (const exposure of exposures) {
-      for (const set of exposure.sets) {
-        if (set.reps >= reps && (best === null || set.load_lb > best.load_lb)) {
-          best = { reps, load_lb: set.load_lb, date: exposure.local_date };
-        }
-      }
-    }
-    return best === null ? [] : [best];
+export function records(exposures: readonly Exposure[]) {
+  const sessions = exposures.map((e) => ({ day: e.local_date, sets: e.sets }));
+  const latest = exposures.findLast((e) => e.e1rm_lb !== null)?.e1rm_lb ?? null;
+  return repRecords(sessions, latest).map((row) => {
+    const best = row.best === null ? null : { load_lb: row.best.load_lb, reps: row.best.reps, date: row.best.day };
+    const done = best === null ? null : `${formatSet({ ...best, rpe: null })}, ${formatDay(best.date)}`;
+    const now = row.estimate_lb === null ? null : `est. ${formatLb(row.estimate_lb)} now`;
+    return { reps: row.reps, best, estimate_lb: row.estimate_lb, display: [done, now].filter(Boolean).join("; ") };
   });
-  return all.filter((max, i) => !all.slice(i + 1).some((higher) => higher.load_lb >= max.load_lb));
 }
 
 interface Pair {

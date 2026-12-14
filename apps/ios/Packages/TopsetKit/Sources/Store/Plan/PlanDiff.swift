@@ -30,6 +30,12 @@ public enum PlanDiff {
                     kind: .progressionChanged, location: "How weights go up",
                     from: PlanText.progression(old.progression), to: PlanText.progression(new.progression)))
         }
+        if old.ramp != new.ramp {
+            items.append(
+                DiffItem(
+                    kind: .progressionChanged, location: "How weights go up", from: PlanText.ramp(old.ramp),
+                    to: PlanText.ramp(new.ramp)))
+        }
         let newKeys = Set(new.days.map(\.dayKey))
         for day in old.days where !newKeys.contains(day.dayKey) {
             items.append(DiffItem(kind: .dayRemoved, location: day.name, from: day.name, to: nil))

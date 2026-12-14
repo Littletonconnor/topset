@@ -58,6 +58,25 @@ TRACKING = {"weight_reps", "reps", "assisted_reps", "time", "weight_time", "dist
 
 rows = []
 
+# Which scale a distance shows on (in the lifter's system): carries and sleds
+# in yd or m, rowers, ski ergs and swims in m always, runs, walks and bikes in
+# mi or km. A weighted walk measured in miles (a ruck) is long, and a sprint,
+# measured in yards or metres, is short.
+METRE_WORDS = ("rowing", "rower", "ski erg", "swim")
+LONG_CARRIES = ("Ruck",)
+SHORT_CARDIO = ("Sprint",)
+
+
+def distance_unit(name, track):
+    if track == "weight_distance":
+        return "long" if name in LONG_CARRIES else "short"
+    if track == "distance_time" and name in SHORT_CARDIO:
+        return "short"
+    if track == "distance_time":
+        return "metres" if any(w in name.lower() for w in METRE_WORDS) else "long"
+    return None
+
+
 def X(name, pattern, prim, sec="", equip="barbell", aliases="", uni=False, iso=False,
       track=None, loading=None, ex_id=None):
     split = lambda s: [p.strip() for p in s.split(",") if p.strip()]
@@ -79,6 +98,7 @@ def X(name, pattern, prim, sec="", equip="barbell", aliases="", uni=False, iso=F
         "mechanic": "isolation" if iso else "compound",
         "laterality": "unilateral" if uni else "bilateral",
         "tracking": track,
+        "distance_unit": distance_unit(name, track),
         "icon": PATTERNS[pattern],
         "equipment_badge": badge,
     })
@@ -878,7 +898,7 @@ if errs:
     sys.exit("\n".join(errs))
 
 meta = {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "generated": "2026-12-13",
     "count": len(rows),
     "vocab": {

@@ -4,6 +4,9 @@ import type { Prescription, ProgramVersion } from "@topset/schema/program.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
+import type { Range } from "@topset/schema/primitives.ts";
+import type { DistanceUnit } from "@topset/schema/vocab.ts";
+import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
 import { nextTarget } from "@topset/training/progression/nextTarget.ts";
 import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
@@ -28,14 +31,28 @@ export interface SlotContext {
 
 /** "3 × 6–8 @ 7–8 · 2:30". */
 export function prescriptionLine(slot: Prescription, exercise: CatalogRow | undefined, setup: Setup): string {
-  const work =
-    slot.reps === null && slot.target.kind === "time"
-      ? `${slot.target.seconds}s`
-      : range(slot.reps ?? { min: 0, max: 0 });
+  const work = slot.reps === null ? measuredWork(slot, exercise) : range(slot.reps);
   const effort = slot.rpe === null ? "" : ` @ ${range(slot.rpe)}`;
   const fallbackRest =
     exercise?.mechanic === "isolation" ? setup.settings.rest_accessory_s : setup.settings.rest_compound_s;
   return `${slot.sets} × ${work}${effort} · ${clock(slot.rest_s ?? fallbackRest)}`;
+}
+
+/** A slot without reps: its time or distance, "0:30–1:00" or "40–60 yd". */
+function measuredWork(slot: Prescription, exercise: CatalogRow | undefined): string {
+  const { target } = slot;
+  const scale = exercise?.distance_unit ?? "short";
+  if (target.kind === "time") {
+    const max = target.max_seconds ?? target.seconds;
+    return max === target.seconds ? timeText(max) : `${timeText(target.seconds)}–${timeText(max)}`;
+  }
+  if (target.kind === "distance") {
+    const max = target.max_meters ?? target.meters;
+    return max === target.meters
+      ? distanceText(max, scale)
+      : `${distanceValue(target.meters, scale)}–${distanceText(max, scale)}`;
+  }
+  return "?";
 }
 
 /** "190", "BW" for bodyweight, or "?" when there is no load yet. */
@@ -46,8 +63,33 @@ function loadText(loadLb: number | null): string {
   return loadLb === 0 ? "BW" : num(loadLb);
 }
 
-/** "190 × 6–8", "BW × 8–12", "60s". */
-function targetLine(result: NextTargetResult): string {
+function rangeText(value: Range, text: (n: number) => string, bare: (n: number) => string): string {
+  return value.min === value.max ? text(value.min) : `${bare(value.min)}–${text(value.max)}`;
+}
+
+/** A next target in time or distance: "0:45–1:00", "70 × 50–60 yd", "500 m in 1:58"; null for reps. */
+function measuredTargetLine(result: NextTargetResult, scale: DistanceUnit): string | null {
+  const seconds = result.seconds ?? null;
+  const metres = result.distance_m ?? null;
+  const load = result.load_lb === null ? "" : `${loadText(result.load_lb)} × `;
+  if (metres !== null) {
+    const distance = rangeText(
+      metres,
+      (m) => distanceText(m, scale),
+      (m) => String(distanceValue(m, scale)),
+    );
+    const goal = seconds === null || result.load_lb !== null ? "" : ` in ${timeText(seconds.min)}`;
+    return `${load}${distance}${goal}`;
+  }
+  return seconds === null ? null : `${load}${rangeText(seconds, timeText, timeText)}`;
+}
+
+/** "190 × 6–8", "BW × 8–12", or a time or distance target. */
+function targetLine(result: NextTargetResult, scale: DistanceUnit): string {
+  const measured = measuredTargetLine(result, scale);
+  if (measured !== null) {
+    return measured;
+  }
   const load = loadText(result.load_lb);
   return result.reps === null ? load : `${load} × ${range(result.reps)}`;
 }
@@ -102,5 +144,5 @@ export function slotNext(slot: Prescription, context: SlotContext): { display: s
     deload_next: deloadNext(context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
   });
-  return { display: targetLine(result), because: result.because };
+  return { display: targetLine(result, exercise.distance_unit ?? "short"), because: result.because };
 }

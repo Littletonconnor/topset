@@ -3,8 +3,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Setup's last step: the lifter builds the first program, has their AI
-/// draft it, or skips ahead to log a workout.
+/// Setup's last step: Topset builds the first program from the answers just
+/// given, the lifter builds it, their AI drafts it, or they skip ahead to log
+/// a workout.
 struct FirstProgramScreen: View {
     let onChoose: (OnboardingResult) -> Void
 
@@ -15,8 +16,18 @@ struct FirstProgramScreen: View {
         List {
             SetupTitle(
                 title: Text("Your first program"),
-                subtitle: Text("Build one around your week, or have your AI draft it from your goal.")
+                subtitle: Text("Get one built around your week, build it yourself, or have your AI draft it.")
             )
+            Section {
+                OptionRow(
+                    title: String(localized: "Build it for me"),
+                    detail: String(
+                        localized:
+                            "A program from your goal, days and gym, ready to review. Edit anything before it starts."),
+                    badge: nil,
+                    systemImage: "wand.and.stars"
+                ) { onChoose(.buildForMe) }
+            }
             Section {
                 OptionRow(
                     title: "Ask \(aiName)",

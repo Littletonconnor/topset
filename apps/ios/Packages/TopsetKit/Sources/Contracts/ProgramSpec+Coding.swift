@@ -42,55 +42,6 @@ extension PlanProgression: Codable {
     }
 }
 
-extension LoadTarget: Codable {
-    enum CodingKeys: String, CodingKey {
-        case kind
-        case loadLb = "load_lb"
-        case pct
-        case addedLb = "added_lb"
-        case seconds
-    }
-
-    private enum Kind: String, Codable {
-        case load
-        case pctE1RM = "pct_e1rm"
-        case rpe
-        case bodyweight
-        case time
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        switch try container.decode(Kind.self, forKey: .kind) {
-        case .load: self = .load(lb: try container.decode(Double.self, forKey: .loadLb))
-        case .pctE1RM: self = .percentOfE1RM(try container.decode(Double.self, forKey: .pct))
-        case .rpe: self = .rpe
-        case .bodyweight: self = .bodyweight(addedLb: try container.decodeIfPresent(Double.self, forKey: .addedLb))
-        case .time: self = .time(seconds: try container.decode(Int.self, forKey: .seconds))
-        }
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        switch self {
-        case .load(let lb):
-            try container.encode(Kind.load, forKey: .kind)
-            try container.encode(lb, forKey: .loadLb)
-        case .percentOfE1RM(let pct):
-            try container.encode(Kind.pctE1RM, forKey: .kind)
-            try container.encode(pct, forKey: .pct)
-        case .rpe:
-            try container.encode(Kind.rpe, forKey: .kind)
-        case .bodyweight(let added):
-            try container.encode(Kind.bodyweight, forKey: .kind)
-            try container.encode(added, forKey: .addedLb)
-        case .time(let seconds):
-            try container.encode(Kind.time, forKey: .kind)
-            try container.encode(seconds, forKey: .seconds)
-        }
-    }
-}
-
 extension Prescription: Codable {
     enum CodingKeys: String, CodingKey {
         case slotKey = "slot_key"

@@ -32,14 +32,6 @@ public struct ExerciseHistory: Hashable, Sendable {
         case topSet
     }
 
-    /// The heaviest load lifted for at least so many reps.
-    public struct RepMax: Hashable, Sendable, Identifiable {
-        public let reps: Int
-        public let loadLb: Double
-        public let date: Date
-        public var id: Int { reps }
-    }
-
     public struct Point: Hashable, Sendable, Identifiable {
         public let date: Date
         public let value: Double
@@ -95,29 +87,19 @@ public struct ExerciseHistory: Hashable, Sendable {
         return last.value - first.value
     }
 
-    /// The heaviest load for each rep count actually done, warm-ups aside.
-    /// A heavier set for more reps also counts for fewer, and a count whose
-    /// best a higher count matches is left out: 250 × 4 shows as "4 reps
-    /// 250", never as a 1-rep max nobody lifted. At most `limit`, fewest
-    /// reps first. One pass over the sets, then one over the counts.
-    public func repMaxes(limit: Int = 6) -> [RepMax] {
-        var best: [Int: RepMax] = [:]
-        for session in sessions {
-            for set in session.sets where set.type != .warmup {
-                guard let reps = set.reps, reps > 0, let load = set.loadLb, load > 0 else { continue }
-                if best[reps].map({ load > $0.loadLb }) ?? true {
-                    best[reps] = RepMax(reps: reps, loadLb: load, date: session.date)
+    /// Records 1 to 10 reps: the heaviest working set for at least each
+    /// count, and the load the latest estimate gives for it now.
+    public func records() -> [RepRecords.Row<Date>] {
+        let worked = sessions.map { session in
+            (
+                day: session.date,
+                sets: session.sets.compactMap { set -> RepRecords.Set? in
+                    guard set.type != .warmup, let reps = set.reps, let load = set.loadLb else { return nil }
+                    return RepRecords.Set(loadLb: load, reps: reps)
                 }
-            }
+            )
         }
-        var kept: [RepMax] = []
-        var heaviestAbove = 0.0
-        for reps in best.keys.sorted(by: >) {
-            guard let max = best[reps], max.loadLb > heaviestAbove else { continue }
-            heaviestAbove = max.loadLb
-            kept.append(max)
-        }
-        return Array(kept.reversed().prefix(limit))
+        return RepRecords.rows(worked, e1rmLb: latest?.e1rmLb)
     }
 
     /// Sessions that share their day with another, whose rows show the time too.

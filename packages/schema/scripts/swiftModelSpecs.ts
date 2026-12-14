@@ -41,6 +41,7 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       // Optional on the phone: setup lets the lifter skip it.
       "schedule.session_minutes": { name: "sessionMinutes", type: "Int?", default: "nil" },
       constraints: { name: "limitsData" },
+      exercise_notes: { name: "exerciseNotesData" },
     },
     local: [
       "public var email: String? = nil",

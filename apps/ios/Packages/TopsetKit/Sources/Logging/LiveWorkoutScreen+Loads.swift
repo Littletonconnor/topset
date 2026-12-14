@@ -12,7 +12,7 @@ extension LiveWorkoutScreen {
     func adjustLoads(after set: WorkoutSet, warmupRpe: Double? = nil) {
         guard let id = set.exercise?.exerciseID else { return }
         // A lift Topset knows: a heavy last warm-up offers a lighter day, never forces one.
-        guard calibrating.contains(id) else {
+        guard calibrating[id] != nil else {
             guard let day = log.lighterDay(after: set, warmupRpe: warmupRpe) else { return }
             toast = UndoToast.Message(
                 text: day.because,

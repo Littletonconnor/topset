@@ -14,6 +14,13 @@
       "session_minutes": 75
     },
     "constraints": [],
+    "exercise_notes": [
+      {
+        "exercise_id": "leg-press",
+        "name": "Leg Press",
+        "note": "Seat 4, feet high on the platform."
+      }
+    ],
     "bodyweight_lb": 185,
     "bodyweight_display": "185 lb (9 Dec)",
     "units": "lb"

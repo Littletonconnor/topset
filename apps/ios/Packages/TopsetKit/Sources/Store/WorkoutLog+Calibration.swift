@@ -10,34 +10,79 @@ extension WorkoutLog {
         calibration(of: exercise, nearFailure: nearFailure)?.state ?? .calibrated
     }
 
-    /// The lifts in this workout Topset isn't sure of yet, whose last warm-up
-    /// asks for RPE. Reads each lift's history, so screens call it when the
-    /// workout opens or its lifts change, never on a tap.
-    public func calibratingLifts(in workout: Workout) -> Set<String> {
+    /// The lifts in this workout Topset isn't sure of yet, by exercise id,
+    /// with how far along each is. Their last warm-up asks for RPE and their
+    /// page says "Finding its weight". Reads each lift's history, so screens
+    /// call it when the workout opens or its lifts change, never on a tap.
+    public func calibratingLifts(in workout: Workout) -> [String: CalibrationState] {
         let nearFailure = nearFailureSessions()
-        return Set(
-            workout.exercises.filter { calibrationState(of: $0, nearFailure: nearFailure) != .calibrated }
-                .map(\.exerciseID))
+        var states: [String: CalibrationState] = [:]
+        for exercise in workout.exercises where states[exercise.exerciseID] == nil {
+            let state = calibrationState(of: exercise, nearFailure: nearFailure)
+            if state != .calibrated { states[exercise.exerciseID] = state }
+        }
+        return states
     }
 
     /// How sure Topset is of this lift's strength, from its sessions before
-    /// this workout. Nil for an exercise the catalog doesn't know. Pass
+    /// this workout. With none, the first guess follows the same chain as
+    /// the server: a related lift the lifter has logged (bench from squat),
+    /// then bodyweight, sex and experience from the profile, then the
+    /// floor. Nil for an exercise the catalog doesn't know. Pass
     /// `nearFailure` when asking for several lifts, so it's read once.
     public func calibration(of exercise: WorkoutExercise, nearFailure: Int? = nil) -> Calibration? {
-        guard let catalog = Catalog.exercise(exercise.exerciseID) else { return nil }
         let started = exercise.workout?.startedAt ?? .now
-        let history = ExerciseStatsQuery.exposures(of: exercise.exerciseID, before: started, in: context).map {
-            Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
+        return calibration(
+            of: exercise.exerciseID, before: started,
+            asOf: exercise.workout?.localDate ?? LocalDate.string(for: started),
+            nearFailure: nearFailure)
+    }
+
+    /// The same, for a lift outside a workout (its page in History): from
+    /// every session before `date`.
+    public func calibration(of exerciseID: String, before date: Date = .now) -> Calibration? {
+        calibration(of: exerciseID, before: date, asOf: LocalDate.string(for: date), nearFailure: nil)
+    }
+
+    private func calibration(of exerciseID: String, before started: Date, asOf: String, nearFailure: Int?)
+        -> Calibration?
+    {
+        guard Catalog.exercise(exerciseID) != nil else { return nil }
+        var histories: [String: [Exposure]] = [:]
+        for id in Self.calibrationChain(exerciseID) {
+            histories[id] = ExerciseStatsQuery.exposures(of: id, before: started, in: context).map {
+                Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
+            }
         }
+        let athlete = Profile(context: context).current()
         let lifter = CalibrationLifter(
-            experience: Profile(context: context).current()?.experience ?? .intermediate, sex: nil,
-            bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? Profile(context: context).current()?.bodyweightLb,
+            experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
+            bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
             nearFailureSessions: nearFailure ?? nearFailureSessions())
-        let asOf = exercise.workout?.localDate ?? LocalDate.string(for: started)
-        let input = CalibrationExercise(
+        return Calibrate.many(
+            [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,
+            exercise: Self.calibrationInput
+        )[exerciseID]
+    }
+
+    /// The lift and every lift its first guess can come from, nearest first:
+    /// incline bench, bench, squat.
+    static func calibrationChain(_ id: String) -> [String] {
+        var chain = [id]
+        var from = CalibrationPriors.liftRatios[id]?.from
+        while let next = from, !chain.contains(next) {
+            chain.append(next)
+            from = CalibrationPriors.liftRatios[next]?.from
+        }
+        return chain
+    }
+
+    /// A catalog lift as calibration reads it; nil outside the catalog.
+    static func calibrationInput(_ id: String) -> CalibrationExercise? {
+        guard let catalog = Catalog.exercise(id) else { return nil }
+        return CalibrationExercise(
             id: catalog.id, loadingType: catalog.loadingType, tracking: catalog.tracking, mechanic: catalog.mechanic,
             movementPattern: catalog.movementPattern ?? "")
-        return Calibrate.calibrate(input, history: history, context: CalibrationContext(lifter: lifter, asOf: asOf))
     }
 
     /// Recent workouts with a set logged at RPE 9 or harder: how well the

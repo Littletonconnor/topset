@@ -2275,6 +2275,14 @@
         "type": "string",
         "pattern": "^[a-z0-9-]{1,24}\\.[0-9]{1,2}$"
       },
+      "DistanceUnit": {
+        "type": "string",
+        "enum": [
+          "short",
+          "long",
+          "metres"
+        ]
+      },
       "Equipment": {
         "type": "string",
         "enum": [
@@ -2572,6 +2580,9 @@
           "tracking": {
             "$ref": "#/components/schemas/Tracking"
           },
+          "distance_unit": {
+            "$ref": "#/components/schemas/DistanceUnit"
+          },
           "icon": {
             "$ref": "#/components/schemas/ExerciseIcon"
           },
@@ -2666,6 +2677,9 @@
           },
           "tracking": {
             "$ref": "#/components/schemas/Tracking"
+          },
+          "distance_unit": {
+            "$ref": "#/components/schemas/DistanceUnit"
           },
           "icon": {
             "$ref": "#/components/schemas/ExerciseIcon"
@@ -2765,6 +2779,9 @@
           "tracking": {
             "$ref": "#/components/schemas/Tracking"
           },
+          "distance_unit": {
+            "$ref": "#/components/schemas/DistanceUnit"
+          },
           "icon": {
             "$ref": "#/components/schemas/ExerciseIcon"
           },
@@ -2849,6 +2866,9 @@
           },
           "tracking": {
             "$ref": "#/components/schemas/Tracking"
+          },
+          "distance_unit": {
+            "$ref": "#/components/schemas/DistanceUnit"
           },
           "icon": {
             "$ref": "#/components/schemas/ExerciseIcon"
@@ -3030,6 +3050,29 @@
               "$ref": "#/components/schemas/Constraint"
             }
           },
+          "exercise_notes": {
+            "default": [],
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise_id": {
+                  "$ref": "#/components/schemas/ExerciseID"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                }
+              },
+              "required": [
+                "exercise_id",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
           "bodyweight_lb": {
             "$ref": "#/components/schemas/Lb"
           },
@@ -3069,6 +3112,7 @@
           "goal_note",
           "schedule",
           "constraints",
+          "exercise_notes",
           "birth_year",
           "sex"
         ],
@@ -3427,6 +3471,28 @@
               "$ref": "#/components/schemas/Constraint"
             }
           },
+          "exercise_notes": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise_id": {
+                  "$ref": "#/components/schemas/ExerciseID"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                }
+              },
+              "required": [
+                "exercise_id",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
           "bodyweight_lb": {
             "$ref": "#/components/schemas/Lb"
           },
@@ -3782,11 +3848,81 @@
             "type": "integer",
             "minimum": 5,
             "maximum": 9007199254740991
+          },
+          "max_seconds": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 5,
+            "maximum": 9007199254740991
+          },
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
           }
         },
         "required": [
           "kind",
+          "seconds",
+          "max_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "TargetDistance": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "distance"
+          },
+          "meters": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "max_meters": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "seconds": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind",
+          "meters",
+          "max_meters",
           "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "TargetAssisted": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "assisted"
+          },
+          "assist_lb": {
+            "$ref": "#/components/schemas/Lb"
+          }
+        },
+        "required": [
+          "kind",
+          "assist_lb"
         ],
         "additionalProperties": false
       },
@@ -3806,6 +3942,12 @@
           },
           {
             "$ref": "#/components/schemas/TargetTime"
+          },
+          {
+            "$ref": "#/components/schemas/TargetDistance"
+          },
+          {
+            "$ref": "#/components/schemas/TargetAssisted"
           }
         ],
         "discriminator": {
@@ -3815,7 +3957,9 @@
             "pct_e1rm": "#/components/schemas/TargetPctE1rm",
             "rpe": "#/components/schemas/TargetRpe",
             "bodyweight": "#/components/schemas/TargetBodyweight",
-            "time": "#/components/schemas/TargetTime"
+            "time": "#/components/schemas/TargetTime",
+            "distance": "#/components/schemas/TargetDistance",
+            "assisted": "#/components/schemas/TargetAssisted"
           }
         }
       },
@@ -4418,11 +4562,19 @@
           "reps": {
             "$ref": "#/components/schemas/Range"
           },
+          "seconds": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "distance_m": {
+            "$ref": "#/components/schemas/Range"
+          },
           "decision": {
             "type": "string",
             "enum": [
               "add_load",
               "add_reps",
+              "add_time",
+              "add_distance",
               "hold",
               "drop",
               "deload",
@@ -4451,7 +4603,6 @@
           "deleted_at",
           "program_id",
           "slot_key",
-          "reps",
           "decision",
           "because",
           "set_by"

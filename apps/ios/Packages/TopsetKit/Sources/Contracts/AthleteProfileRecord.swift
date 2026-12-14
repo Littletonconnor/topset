@@ -40,6 +40,22 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
         }
     }
 
+    /// A note pinned to one exercise ("Seat 4, pin 6"), shown every time it comes up.
+    public struct ExerciseNote: Codable, Hashable, Sendable {
+        public var exerciseID: String
+        public var note: String
+
+        public init(exerciseID: String, note: String) {
+            self.exerciseID = exerciseID
+            self.note = note
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case note
+            case exerciseID = "exercise_id"
+        }
+    }
+
     public var displayName: String
     public var tz: String
     public var experience: String
@@ -47,13 +63,15 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
     public var goalNote: String?
     public var schedule: Schedule
     public var constraints: [Constraint]
+    public var exerciseNotes: [ExerciseNote]
     public var bodyweightLb: Double?
     public var birthYear: Int?
     public var sex: String?
 
     public init(
         displayName: String, tz: String, experience: String, goal: String, goalNote: String?, schedule: Schedule,
-        constraints: [Constraint], bodyweightLb: Double?, birthYear: Int?, sex: String?
+        constraints: [Constraint], exerciseNotes: [ExerciseNote] = [], bodyweightLb: Double?, birthYear: Int?,
+        sex: String?
     ) {
         self.displayName = displayName
         self.tz = tz
@@ -62,6 +80,7 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
         self.goalNote = goalNote
         self.schedule = schedule
         self.constraints = constraints
+        self.exerciseNotes = exerciseNotes
         self.bodyweightLb = bodyweightLb
         self.birthYear = birthYear
         self.sex = sex
@@ -71,6 +90,7 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
         case tz, experience, goal, schedule, constraints, sex
         case displayName = "display_name"
         case goalNote = "goal_note"
+        case exerciseNotes = "exercise_notes"
         case bodyweightLb = "bodyweight_lb"
         case birthYear = "birth_year"
     }
@@ -84,6 +104,7 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
         try container.encode(goalNote, forKey: .goalNote)
         try container.encode(schedule, forKey: .schedule)
         try container.encode(constraints, forKey: .constraints)
+        try container.encode(exerciseNotes, forKey: .exerciseNotes)
         try container.encode(bodyweightLb, forKey: .bodyweightLb)
         try container.encode(birthYear, forKey: .birthYear)
         try container.encode(sex, forKey: .sex)

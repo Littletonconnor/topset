@@ -9,13 +9,24 @@ import Training
 /// pills for what you reach for mid-set (Ask your AI, History, Warm-up,
 /// Swap, Note), then the cue and the table of sets, warm-ups first, each
 /// beside the same set last time. The ⋯ beside the name holds the rest of
-/// the lift's menu.
+/// the lift's menu. Under the place line, a lift still finding its weight
+/// says so, and the target's reason ("Hit 8, 8, 8. Adding 5 lb.") says why
+/// today's load is what it is.
 struct LiftPage: View {
     let entry: WorkoutProgress.Entry
     let showsLastTime: Bool
+    /// Where Topset stands on the lift; nil when it isn't known yet.
+    var calibration: CalibrationState?
     let menu: ExerciseMenu
     let pills: Pills
     let actions: Actions
+    /// The note pinned to this exercise, shown under the name every workout; tap to edit.
+    var pinned: Pinned?
+
+    struct Pinned {
+        let text: String
+        let edit: () -> Void
+    }
 
     /// What the card can ask the workout for.
     struct Actions {
@@ -65,11 +76,38 @@ struct LiftPage: View {
                     .font(.topsetCallout).monospacedDigit()
                     .foregroundStyle(Palette.ink2)
                     .lineLimit(1).minimumScaleFactor(0.85)
+                if let finding = calibration.flatMap(WorkoutSummaryText.calibration) {
+                    Badge(verbatim: finding).padding(.top, Space.s1)
+                }
+                if let reason = exercise.targetReason {
+                    Text(verbatim: reason)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.s1)
+                }
+                if let pinned { pinnedLine(pinned) }
             }
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
         }
         .padding(.leading, Space.s1)
+    }
+
+    /// "Hooks on 9. Close grip." in grey with a pin, under the place line.
+    private func pinnedLine(_ pinned: Pinned) -> some View {
+        Button(action: pinned.edit) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                Image(glyph: "pin").font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                Text(verbatim: pinned.text).multilineTextAlignment(.leading).lineLimit(2)
+            }
+            .font(.topsetCallout)
+            .foregroundStyle(Palette.ink2)
+            .padding(.top, Space.s1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Note for every workout: \(pinned.text)"))
+        .accessibilityHint(Text("Edit note"))
     }
 
     private var pillRow: some View {

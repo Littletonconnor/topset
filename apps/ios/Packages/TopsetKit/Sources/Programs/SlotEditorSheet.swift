@@ -162,7 +162,9 @@ extension SlotEditorSheet {
                 switch draft.target {
                 case .load: true
                 case .bodyweight(let added): added != nil
-                case .percentOfE1RM, .rpe, .time: false
+                case .time(_, _, let load), .distance(_, _, let load, _): load != nil
+                case .assisted: true
+                case .percentOfE1RM, .rpe: false
                 }
             },
             set: { on in

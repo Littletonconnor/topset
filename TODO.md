@@ -50,7 +50,7 @@ Claude reads the same rules over MCP.**
 - [x] 🤖 The app applies `afterLayoff` when a program day starts (the
       exercise keeps the reason in `targetReason`) and offers
       `offDayOffer`'s lighter day after a heavy last warm-up (Go lighter).
-- [ ] 🤖 Early-deload offer when 2 or more lifts stall in the same week
+- [x] 🤖 Early-deload offer when 2 or more lifts stall in the same week
       (summary + Home); show `targetReason` on the live workout's lift.
 - [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
       a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
@@ -58,7 +58,7 @@ Claude reads the same rules over MCP.**
 - [x] 🤖 Block rules over a running program: RPE ramp across the block,
       adding a set a week per muscle (cap 20). A program opts in with
       `ramp`; get_program and the app's program day run the ramped week.
-- [ ] 🤖 Show that a program ramps: a line in the program header, review
+- [x] 🤖 Show that a program ramps: a line in the program header, review
       and editor, and a switch in the editor.
 - [x] 🤖 MCP: `topset://methodology` resource; calibration in
       `get_exercise_progress`; `get_program`'s next targets read each lift's
@@ -66,11 +66,11 @@ Claude reads the same rules over MCP.**
 - [ ] 🤖 MCP after block rules: the weekly set ramp per muscle in
       `get_training_summary`, and the last `because` line in
       `get_exercise_progress` (today it is on `get_program`'s slots).
-- [ ] 🤖 App: calibration state on the exercise, RPE on the last warm-up
+- [x] 🤖 App: calibration state on the exercise, RPE on the last warm-up
       of a lift still finding its weight, every target's reason line.
-- [ ] 🤖 Build it for me: a rule-based program from goal, experience, days,
+- [x] 🤖 Build it for me: a rule-based program from goal, experience, days,
       session length and gym, reviewed like any draft.
-- [ ] 🤖 Canvas boards for the calibration states, warm-up RPE and Build it
+- [x] 🤖 Canvas boards for the calibration states, warm-up RPE and Build it
       for me.
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.
@@ -599,28 +599,31 @@ rest.**
 
 ### Every exercise type
 
-The schema has timed, distance and assisted sets, but the picker lists only
-rep-based lifts (611 of 677). **Done when a plank, a farmer's carry and a
-rower piece can be planned, logged and charted.**
+Planks, carries, cardio and assisted lifts log, plan, progress and chart like
+any lift, on the same set table ([RFC 0024](rfc/0024-exercise-types.md);
+canvas pick A, 14 Dec). **Done when a plank, a farmer's carry and a rower
+piece can be planned, logged and charted.**
 
-- [ ] 🤖 Design set entry for time, distance with load, assisted and
-      cardio on the canvas.
-- [ ] 🤖 Log each type: a hold timer for timed sets, distance in yd, mi
-      or m as decided, assisted load as the help the machine gives.
-- [ ] 🤖 Each type in programs, progression rules, History charts and the
-      summary, with fixtures in `packages/training`.
-- [ ] 🤖 The picker and chooser list all 677 exercises.
-
-### Do this again
-
-Every big app has a quick way to repeat a workout. Topset does it from a
-past session rather than with templates (Connor, 13 Dec). **Done when
-Connor starts today's workout from last Saturday's in two taps.**
-
-- [ ] 🤖 "Do this again" on a past workout (History day sheet and ⋯): it
-      starts a workout with the same lifts and sets, with each lift's
-      targets from its latest numbers, not a copy of old loads.
-- [ ] 🤖 On the canvas History and Workout pages.
+- [x] 🤖 Design set entry for time, distance with load, assisted and
+      cardio on the canvas (ET.0–ET.C1; Connor picked A).
+- [x] 🤖 Server: seconds held in `reps` read as seconds; a synced set
+      missing its type's field is stored and reported.
+- [ ] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
+      `duration_s` and `distance_m`.
+- [x] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
+      formatter in the lifter's system.
+- [x] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
+      next targets with seconds and distance; `validate_program` checks the
+      kind against the exercise.
+- [x] 🤖 Progression for holds, weighted holds, carries, assisted and
+      cardio, with shared fixtures in `packages/training`.
+- [ ] 🤖 The set table's columns by type, with the hold timer in the row
+      and pace under Last time.
+- [ ] 🤖 The picker, chooser and Swap list all 677 exercises, with the
+      type under the name.
+- [ ] 🤖 Each type in the program editor, History charts, the summary,
+      MCP reads and Apple Health workout activities.
+- [ ] 🤖 Canvas: replace the options with the built boards.
 
 ### Notes that stick to an exercise
 
@@ -628,12 +631,15 @@ Machine settings and cues you want every time ("Seat 4, pin 6"). Hevy has
 it on its roadmap. **Done when a note set on a lift shows the next time that
 lift comes up, in any program.**
 
-- [ ] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
+- [x] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
       under its name in the workout and on its Exercise screen, separate
       from a single workout's note.
-- [ ] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
+- [x] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
       sees the setup notes.
-- [ ] 🤖 On the canvas Workout page.
+- [x] 🤖 On the canvas Workout page.
+- [x] 🙋 Pick an option on the canvas (NT.C: one Note sheet with a Show
+      every time switch).
+- [ ] 🤖 The superset card shows each lift's pinned note under its name.
 
 ### Body weight and measurements
 
@@ -653,17 +659,6 @@ Apple Health.**
 - [x] 🤖 An MCP read of body weight and measurements over time (`get_body`).
 - [ ] 🙋 On your phone: log your weight and waist in You › Body, then check
       they show in the Health app.
-
-### Records per lift
-
-Strong and Hevy show every rep-max. **Done when an Exercise screen lists
-the best load at 1 to 10 reps, each with its date.**
-
-- [ ] 🤖 A rep-max table on the Exercise screen: best load for 1 to 10
-      reps, the date, and the estimated max, from `packages/training` with
-      Swift fixtures.
-- [ ] 🤖 `get_exercise_progress` returns the same table.
-- [ ] 🤖 On the canvas History page.
 
 ### How to do each exercise
 
@@ -752,6 +747,31 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Do this again
+
+Every big app has a quick way to repeat a workout. Topset does it from a
+past session rather than with templates (Connor, 13 Dec). **Done when
+Connor starts today's workout from last Saturday's in two taps.**
+
+- [x] 🤖 "Do this again" on a past workout (History day sheet and ⋯): it
+      starts a workout with the same lifts and sets, with each lift's
+      targets from its latest numbers, not a copy of old loads.
+- [x] 🤖 On the canvas History and Workout pages.
+- [x] 🙋 Pick an option on the canvas (DA.A: one button at the foot of the
+      day sheet, also in its ⋯ menu).
+
+### Records per lift
+
+Strong and Hevy show every rep-max. **Done when an Exercise screen lists
+the best load at 1 to 10 reps, each with its date.**
+
+- [x] 🤖 A rep-max table on the Exercise screen: best load for 1 to 10
+      reps, the date, and the estimated load for those reps now, from
+      `packages/training` with Swift fixtures.
+- [x] 🤖 `get_exercise_progress` returns the same table.
+- [x] 🤖 On the canvas History page.
+- [x] 🙋 Pick an option on the canvas (RM.B: a records table).
 
 ### Workout complete screen
 

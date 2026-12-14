@@ -52,6 +52,10 @@ extension NextTargetTests {
         let pct: Double?
         let addedLb: Double?
         let seconds: Int?
+        let maxSeconds: Int?
+        let meters: Double?
+        let maxMeters: Double?
+        let assistLb: Double?
     }
 
     struct Prescription: Decodable, Sendable {
@@ -66,6 +70,7 @@ extension NextTargetTests {
     struct Exercise: Decodable, Sendable {
         let loadingType: LoadingType
         let tracking: Tracking
+        let distanceUnit: DistanceUnit?
     }
 
     struct Input: Decodable, Sendable {
@@ -85,6 +90,8 @@ extension NextTargetTests {
 
     struct Expected: Decodable, Sendable {
         let loadLb: Double?
+        let seconds: Bounds?
+        let distanceM: Bounds?
         let decision: NextTargetResult.Decision
         let setsDelta: Int
         let because: String
@@ -94,6 +101,8 @@ extension NextTargetTests {
             NextTargetResult(
                 loadLb: loadLb,
                 reps: reps,
+                seconds: seconds,
+                distanceM: distanceM,
                 setsDelta: setsDelta,
                 decision: decision,
                 because: because,
@@ -129,7 +138,8 @@ extension NextTargetTests.Input {
             deloadNext: deloadNext,
             aiQuietDays: aiQuietDays,
             aiName: aiName,
-            calibrationState: calibrationState ?? .calibrated
+            calibrationState: calibrationState ?? .calibrated,
+            distanceUnit: exercise.distanceUnit
         )
     }
 }
@@ -152,7 +162,9 @@ extension NextTargetTests.TargetJSON {
         case "pct_e1rm": .percentOfE1RM(pct ?? 0)
         case "rpe": .rpe
         case "bodyweight": .bodyweight(addedLb: addedLb)
-        case "time": .time(seconds: seconds ?? 0)
+        case "time": .time(seconds: seconds ?? 0, maxSeconds: maxSeconds, loadLb: loadLb)
+        case "distance": .distance(meters: meters ?? 0, maxMeters: maxMeters, loadLb: loadLb, seconds: seconds)
+        case "assisted": .assisted(assistLb: assistLb ?? 0)
         default: throw NextTargetTests.UnknownKind(kind: kind)
         }
     }

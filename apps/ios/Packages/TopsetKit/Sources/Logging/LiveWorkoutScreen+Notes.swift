@@ -1,0 +1,20 @@
+import Store
+import SwiftUI
+
+extension LiveWorkoutScreen {
+    /// A lift's note. The pinned note shows when the lift has no note of its
+    /// own this workout, or when its line under the name was tapped.
+    func noteSheet(_ exercise: WorkoutExercise, editingPin: Bool) -> some View {
+        let pinned = athlete?.pinnedNote(for: exercise.exerciseID)
+        let showsPin = pinned != nil && (editingPin || exercise.note == nil)
+        return NoteSheet(
+            initial: (showsPin ? pinned : exercise.note) ?? "",
+            prompt: String(localized: "How did \(exercise.name) feel?"),
+            title: exercise.name,
+            showsSwitch: athlete != nil,
+            everyTime: showsPin
+        ) { text, everyTime in
+            log.saveNote(text, everyTime: everyTime, on: exercise, editingPin: showsPin)
+        }
+    }
+}

@@ -40,4 +40,11 @@ extension AppTabs {
         connectAfterWorkout = false
         sheet = .connectAI
     }
+
+    /// Do this again from History: a new workout with the past one's lifts,
+    /// or the running workout when one is already going.
+    func startAgain(_ past: Workout) {
+        let log = WorkoutLog(context: context)
+        workout = log.again(past, for: athlete) ?? log.activeWorkout()
+    }
 }

@@ -1,14 +1,33 @@
 // House-notation lines for plans: what a review card and a diff show.
 // "Bench Press · 3 × 6–8 @ 8 · 185 lb".
-import type { Deload, Prescription, ProgressionRule, Target } from "@topset/schema/program.ts";
+import type { Deload, Prescription, ProgressionRule } from "@topset/schema/program.ts";
+import type { Target } from "@topset/schema/target.ts";
 import { exerciseById } from "./catalog.ts";
-import { clock, loadText, num, plural, range } from "./display.ts";
+import type { DistanceUnit } from "@topset/schema/vocab.ts";
+import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
+import { loadText, num, plural, range } from "./display.ts";
 
 export function exerciseName(id: string): string {
   return exerciseById(id)?.name ?? id;
 }
 
-export function targetLine(target: Target): string {
+function timeRange(min: number, max: number | null): string {
+  return max === null || max === min ? timeText(min) : `${timeText(min)}–${timeText(max)}`;
+}
+
+function distanceRange(min: number, max: number | null, scale: DistanceUnit): string {
+  if (max === null || max === min) {
+    return distanceText(min, scale);
+  }
+  return `${distanceValue(min, scale)}–${distanceText(max, scale)}`;
+}
+
+function withLoad(what: string, loadLb: number | null): string {
+  return loadLb === null ? what : `${what} · ${loadText(loadLb)}`;
+}
+
+/** "185 lb", "0:30–1:00 · 25 lb", "40–60 yd · 70 lb", "500 m in 1:58", "−40 lb help". */
+export function targetLine(target: Target, scale: DistanceUnit = "short"): string {
   switch (target.kind) {
     case "load": {
       return loadText(target.load_lb);
@@ -23,21 +42,32 @@ export function targetLine(target: Target): string {
       return target.added_lb === null || target.added_lb === 0 ? "BW" : `BW + ${loadText(target.added_lb)}`;
     }
     case "time": {
-      return clock(target.seconds);
+      return withLoad(timeRange(target.seconds, target.max_seconds), target.load_lb);
+    }
+    case "distance": {
+      const goal = target.seconds === null ? "" : ` in ${timeText(target.seconds)}`;
+      return withLoad(`${distanceRange(target.meters, target.max_meters, scale)}${goal}`, target.load_lb);
+    }
+    case "assisted": {
+      return `−${loadText(target.assist_lb)} help`;
     }
   }
 }
 
 /** "3 × 6–8 @ 8 · 185 lb". */
-export function doseLine(item: Pick<Prescription, "sets" | "reps" | "rpe" | "target">): string {
+export function doseLine(
+  item: Pick<Prescription, "sets" | "reps" | "rpe" | "target">,
+  scale: DistanceUnit = "short",
+): string {
   const reps = item.reps === null ? "" : ` × ${range(item.reps)}`;
   const rpe = item.rpe === null ? "" : ` @ ${range(item.rpe)}`;
-  return `${item.sets}${reps}${rpe} · ${targetLine(item.target)}`;
+  return `${item.sets}${reps}${rpe} · ${targetLine(item.target, scale)}`;
 }
 
 /** "Bench Press · 3 × 6–8 @ 8 · 185 lb". */
 export function prescriptionLine(item: Prescription): string {
-  return `${exerciseName(item.exercise_id)} · ${doseLine(item)}`;
+  const scale = exerciseById(item.exercise_id)?.distance_unit ?? "short";
+  return `${exerciseName(item.exercise_id)} · ${doseLine(item, scale)}`;
 }
 
 /** "−1 set · −10%", or "None". */

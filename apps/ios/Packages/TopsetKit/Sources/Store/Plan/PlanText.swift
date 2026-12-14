@@ -12,10 +12,19 @@ public enum PlanText {
         return "\(seconds / 60):\(rest < 10 ? "0" : "")\(rest)"
     }
 
-    /// "3 × 6–8", "3 × 45 s" for timed work, "3 × 8+" when the last set is AMRAP.
+    /// "3 × 6–8", "3 × 45 s" or "3 × 30 s–1:00" for timed work, "3 × 500 m"
+    /// for a distance, "3 × 8+" when the last set is AMRAP.
     public static func setsAndReps(_ prescription: Prescription) -> String {
-        if case .time(let seconds) = prescription.target {
-            return "\(prescription.sets) × \(rest(seconds))"
+        switch prescription.target {
+        case .time(let seconds, let maxSeconds, _):
+            let top = maxSeconds.flatMap { $0 > seconds ? "–\(rest($0))" : nil } ?? ""
+            return "\(prescription.sets) × \(rest(seconds))\(top)"
+        case .distance(let meters, let maxMeters, _, _):
+            let low = DistanceUnit.metres.text(meters)
+            guard let maxMeters, maxMeters > meters else { return "\(prescription.sets) × \(low)" }
+            return "\(prescription.sets) × \(low.dropLast(2))–\(DistanceUnit.metres.text(maxMeters))"
+        case .load, .percentOfE1RM, .rpe, .bodyweight, .assisted:
+            break
         }
         let reps = prescription.reps.map { Bounds(min: $0.min, max: $0.max) }
         let text = StartingPlan.display(sets: prescription.sets, reps: reps)
@@ -29,20 +38,21 @@ public enum PlanText {
         case .bodyweight(let added): added.map { "BW + \(loadLabel($0))" } ?? "BW"
         case .percentOfE1RM(let pct): "\(decimalText(pct))% e1RM"
         case .rpe: prescription.rpe.map { "RPE \(decimalText($0.max))" }
-        case .time: nil
+        case .time(_, _, let load), .distance(_, _, let load, _): load.map { loadLabel($0) }
+        case .assisted(let help): "−\(loadLabel(help)) help"
         }
     }
 
     /// Where an exercise's first workout starts, as a review lists it:
     /// "185 lb" from the lifter's own sets when there are some, else the
     /// plan's load; "BW + 25 lb"; "@ 8" when the lifter picks a weight that
-    /// lands that RPE; nil for timed work or when nothing is set.
+    /// lands that RPE; a weighted hold's or carry's load; nil for an unloaded
+    /// hold or when nothing is set.
     /// - Parameter lastLb: the next load the lifter's history gives, which a
     ///   workout pre-fills before the plan's own.
     public static func start(_ prescription: Prescription, lastLb: Double?) -> String? {
         switch prescription.target {
-        case .time: return nil
-        case .bodyweight: return load(prescription)
+        case .time, .distance, .bodyweight, .assisted: return load(prescription)
         case .load, .percentOfE1RM, .rpe:
             if let lb = lastLb ?? prescription.target.loadLb { return "\(loadLabel(lb))" }
             return rpe(prescription.rpe)
@@ -94,6 +104,11 @@ public enum PlanText {
         case .fixed: "Fixed"
         case .ai: "Your AI adjusts"
         }
+    }
+
+    /// "Builds week to week" for a ramping program, "Same each week" otherwise.
+    public static func ramp(_ ramp: Bool) -> String {
+        ramp ? "Builds week to week" : "Same each week"
     }
 
     /// "Week 6", "Weeks 4 and 8", or "None".

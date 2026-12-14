@@ -3,18 +3,43 @@
 // exercise's tracking, and dates and deloads outside the program.
 import { RPE_VALUES } from "@topset/schema/primitives.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
+import type { Target } from "@topset/schema/target.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
-import type { Equipment } from "@topset/schema/vocab.ts";
+import type { Equipment, Tracking } from "@topset/schema/vocab.ts";
 import { exerciseById, gymCanLoad, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
 
-const TIMED = new Set(["time", "distance_time"]);
+const REP_TARGETS = ["load", "pct_e1rm", "rpe", "bodyweight"] as const;
+
+/** The target kinds that fit each way an exercise is logged. */
+const FITS: Record<Tracking, readonly Target["kind"][]> = {
+  weight_reps: REP_TARGETS,
+  reps: REP_TARGETS,
+  assisted_reps: [...REP_TARGETS, "assisted"],
+  time: ["time"],
+  weight_time: ["time"],
+  weight_distance: ["distance"],
+  distance_time: ["distance", "time"],
+};
+
+/** How each way of logging reads in a message. */
+const LOGGED_IN: Record<Tracking, string> = {
+  weight_reps: "reps",
+  reps: "reps",
+  assisted_reps: "reps",
+  time: "time",
+  weight_time: "time",
+  weight_distance: "distance",
+  distance_time: "distance and time",
+};
+
+const WITHOUT_REPS = new Set<Tracking>(["time", "weight_time", "weight_distance", "distance_time"]);
 const isRpe = (value: number): boolean => RPE_VALUES.some((rpe) => rpe === value);
 
 type Row = NonNullable<ReturnType<typeof exerciseById>>;
 type Hit = Omit<Finding, "path"> & { readonly field?: string };
 
-const isTimed = (exercise: Row): boolean => TIMED.has(exercise.tracking);
+const isTimed = (exercise: Row): boolean => WITHOUT_REPS.has(exercise.tracking);
 
 /** Each rule returns what is wrong with one prescription, or null. */
 const RULES: readonly ((item: Prescription, exercise: Row) => Hit | null)[] = [
@@ -23,9 +48,13 @@ const RULES: readonly ((item: Prescription, exercise: Row) => Hit | null)[] = [
       ? { code: "reps_required", field: "reps", message: `${exercise.name} is logged in reps; give a rep range.` }
       : null,
   (item, exercise) =>
-    !isTimed(exercise) && item.target.kind === "time"
-      ? { code: "target_mismatch", field: "target", message: `${exercise.name} is logged in reps, not time.` }
-      : null,
+    FITS[exercise.tracking].includes(item.target.kind)
+      ? null
+      : {
+          code: "target_mismatch",
+          field: "target",
+          message: `${exercise.name} is logged in ${LOGGED_IN[exercise.tracking]}; use a ${FITS[exercise.tracking].join(" or ")} target.`,
+        },
   (item) =>
     item.scheme === "top_backoff" && item.backoff_pct === null
       ? { code: "backoff_missing", field: "backoff_pct", message: "A top + back-off scheme needs backoff_pct." }
