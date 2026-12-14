@@ -88,5 +88,21 @@ struct ExerciseHistoryTests {
         #expect(planks.points(.measure, since: day(0)).map(\.value) == [45, 60])
         #expect(planks.sessions.first?.e1rmLb == nil)
         #expect(history.sessions.first?.measure == nil)
+        let figures = ExerciseHistory.Figures(planks, since: day(0))
+        #expect(figures.measurePoints.map(\.value) == [45, 60])
+        #expect(figures.measureChange?.hasPrefix("+0:15 since ") == true)
+        #expect(planks.bestPace == nil)
+    }
+
+    @Test("cardio works out its best pace once, on load")
+    func bestPace() {
+        let cardio = ExerciseTraits(tracking: .distanceTime, loadingType: .time, laterality: .bilateral)
+        func piece(_ seconds: Double) -> SetInput {
+            SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: seconds, distanceM: 500)
+        }
+        let rows = ExerciseHistory(
+            [(id: "a", date: day(0), sets: [piece(120)]), (id: "b", date: day(7), sets: [piece(116), piece(118)])],
+            traits: cardio, scale: .metres)
+        #expect(rows.bestPace == "1:56 /500 m")
     }
 }

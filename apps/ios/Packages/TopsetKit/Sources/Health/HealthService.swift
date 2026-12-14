@@ -93,12 +93,11 @@ public final class HealthService {
             guard let end = workout.endedAt,
                 let id = await export.write(name: workout.name, id: workout.id, start: workout.startedAt, end: end)
             else { continue }
-            // Cardio goes beside the lifting workout, one Health workout per exercise.
-            var written = true
-            for cardio in CardioSession.of(workout) {
-                if await !export.write(cardio) { written = false }
-            }
-            if written { log.recordHealthWorkout(workout, id: id) }
+            // Cardio goes beside the lifting workout, one Health workout per
+            // exercise, tried once: a failure is reported and not retried, so
+            // a locked store never makes every sync try again.
+            for cardio in CardioSession.of(workout) { await export.write(cardio) }
+            log.recordHealthWorkout(workout, id: id)
         }
     }
 

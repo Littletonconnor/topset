@@ -19,15 +19,15 @@ struct WorkoutExport {
             distance: nil)
     }
 
-    /// A cardio exercise as its own Health workout. True once Health has it.
-    func write(_ cardio: CardioSession) async -> Bool {
+    /// A cardio exercise as its own Health workout; one it already has is
+    /// found, not written again.
+    func write(_ cardio: CardioSession) async {
         let distance = cardio.metres.flatMap { metres in
             Self.distanceType(cardio.kind).map { (type: $0, metres: metres) }
         }
-        let id = await write(
+        _ = await write(
             tag: (cardio.name, cardio.externalID), type: Self.activityType(cardio.kind),
             span: (cardio.start, cardio.end), distance: distance)
-        return id != nil
     }
 
     /// `tag`: the name Health shows and the Topset id that finds it again.
