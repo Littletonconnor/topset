@@ -28,9 +28,10 @@ extension LiveWorkoutScreen {
         }
         restExercise = set.exercise?.name
         restOverAt = nil
-        // In a superset the next lift of the round follows straight away.
+        // In a superset the next lift of the round follows straight away, and
+        // after a lift's last set the next exercise does: no rest runs on.
         let roundContinues = SupersetOrder.roundContinues(after: set)
-        if roundContinues, workout.restEndsAt != nil { log.endRest(of: workout) }
+        if roundContinues || RestPolicy.endsLift(set), workout.restEndsAt != nil { log.endRest(of: workout) }
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         goNext = roundContinues
         logTick += 1

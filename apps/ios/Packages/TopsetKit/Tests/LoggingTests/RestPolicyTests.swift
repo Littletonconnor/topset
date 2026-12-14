@@ -92,6 +92,34 @@ struct RestPolicyTests {
         #expect(RestPolicy.seconds(after: try #require(curl.orderedSets.first), athlete: nil) == 75)
     }
 
+    @Test("a lift's last set starts no rest: the next exercise follows")
+    func noRestBetweenLifts() throws {
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        let sets = bench.orderedSets
+        #expect(RestPolicy.seconds(after: sets[1], athlete: nil) > 0)
+        for set in sets.dropLast() { log.log(set, via: .row, restSeconds: 0) }
+        let last = try #require(sets.last)
+        #expect(RestPolicy.endsLift(last))
+        #expect(RestPolicy.seconds(after: last, athlete: nil) == 0)
+    }
+
+    @Test("a superset's last round starts no rest; the rounds before it do")
+    func noRestAfterLastRound() throws {
+        let workout = log.start()
+        let press = log.add(try #require(Catalog.exercise("leg-press")), to: workout, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: workout, for: nil)
+        log.arrangeSuperset([press, curl], restSeconds: 75)
+        let rounds = Array(zip(press.orderedSets, curl.orderedSets))
+        for (pressSet, curlSet) in rounds.dropLast() {
+            log.log(pressSet, via: .row, restSeconds: 0)
+            #expect(RestPolicy.seconds(after: curlSet, athlete: nil) == 75)
+            log.log(curlSet, via: .row, restSeconds: 0)
+        }
+        let (pressSet, curlSet) = try #require(rounds.last)
+        log.log(pressSet, via: .row, restSeconds: 0)
+        #expect(RestPolicy.seconds(after: curlSet, athlete: nil) == 0)
+    }
+
     @Test("the countdown taps only at marks still ahead")
     func countdownMarks() {
         #expect(RestPolicy.countdownMarks(remaining: 150) == [3, 2, 1, 0])
