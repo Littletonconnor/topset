@@ -36,7 +36,14 @@ public enum Target: Hashable, Sendable {
     case percentOfE1RM(Double)
     case rpe
     case bodyweight(addedLb: Double?)
-    case time(seconds: Int)
+    /// A hold or timed piece: `seconds` to `maxSeconds` (nil = exactly
+    /// `seconds`); `loadLb` for a weighted hold.
+    case time(seconds: Int, maxSeconds: Int? = nil, loadLb: Double? = nil)
+    /// A carry or cardio piece in metres: `meters` to `maxMeters`; `loadLb`
+    /// for a carry; `seconds` as a goal time.
+    case distance(meters: Double, maxMeters: Double? = nil, loadLb: Double? = nil, seconds: Int? = nil)
+    /// An assisted lift: the help the machine gives. Less help is progress.
+    case assisted(assistLb: Double)
 }
 
 public enum Scheme: String, Codable, Sendable {
@@ -124,6 +131,8 @@ public struct NextTargetInput: Hashable, Sendable {
     /// How sure Topset is of this lift's strength; a lift still settling may
     /// rise 10% a session, not 5%.
     public var calibrationState: CalibrationState
+    /// Catalog `distance_unit`, for the words of a distance target.
+    public var distanceUnit: DistanceUnit?
 
     public init(
         rule: ProgressionRule,
@@ -138,7 +147,8 @@ public struct NextTargetInput: Hashable, Sendable {
         deloadNext: Deload? = nil,
         aiQuietDays: Int? = nil,
         aiName: String? = nil,
-        calibrationState: CalibrationState = .calibrated
+        calibrationState: CalibrationState = .calibrated,
+        distanceUnit: DistanceUnit? = nil
     ) {
         self.rule = rule
         self.prescription = prescription
@@ -153,6 +163,7 @@ public struct NextTargetInput: Hashable, Sendable {
         self.aiQuietDays = aiQuietDays
         self.aiName = aiName
         self.calibrationState = calibrationState
+        self.distanceUnit = distanceUnit
     }
 
     var isAssisted: Bool { tracking == .assistedReps }
@@ -163,6 +174,8 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
     public enum Decision: String, Codable, Sendable {
         case addLoad = "add_load"
         case addReps = "add_reps"
+        case addTime = "add_time"
+        case addDistance = "add_distance"
         case hold
         case drop
         case deload
@@ -177,6 +190,10 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
 
     public var loadLb: Double?
     public var reps: Bounds?
+    /// Seconds per set, for types with time. Nil for rep-based types.
+    public var seconds: Bounds?
+    /// Metres per set, for types with distance. Nil for rep-based types.
+    public var distanceM: Bounds?
     /// Sets to add or remove next time (deload weeks only).
     public var setsDelta: Int
     public var decision: Decision
@@ -188,6 +205,8 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
     public init(
         loadLb: Double?,
         reps: Bounds?,
+        seconds: Bounds? = nil,
+        distanceM: Bounds? = nil,
         setsDelta: Int = 0,
         decision: Decision,
         because: String,
@@ -195,6 +214,8 @@ public struct NextTargetResult: Codable, Hashable, Sendable {
     ) {
         self.loadLb = loadLb
         self.reps = reps
+        self.seconds = seconds
+        self.distanceM = distanceM
         self.setsDelta = setsDelta
         self.decision = decision
         self.because = because

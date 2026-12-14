@@ -10270,6 +10270,12 @@ extension Components {
         package typealias DayKey = Swift.String
         /// - Remark: Generated from `#/components/schemas/SlotKey`.
         package typealias SlotKey = Swift.String
+        /// - Remark: Generated from `#/components/schemas/DistanceUnit`.
+        @frozen package enum DistanceUnit: String, Codable, Hashable, Sendable, CaseIterable {
+            case short = "short"
+            case long = "long"
+            case metres = "metres"
+        }
         /// - Remark: Generated from `#/components/schemas/Equipment`.
         @frozen package enum Equipment: String, Codable, Hashable, Sendable, CaseIterable {
             case abWheel = "ab_wheel"
@@ -10550,6 +10556,8 @@ extension Components {
             package var laterality: Components.Schemas.CatalogExercise.LateralityPayload
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/tracking`.
             package var tracking: Components.Schemas.Tracking
+            /// - Remark: Generated from `#/components/schemas/CatalogExercise/distance_unit`.
+            package var distanceUnit: Components.Schemas.DistanceUnit?
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/icon`.
             package var icon: Components.Schemas.ExerciseIcon
             /// - Remark: Generated from `#/components/schemas/CatalogExercise/equipment_badge`.
@@ -10568,6 +10576,7 @@ extension Components {
             ///   - mechanic:
             ///   - laterality:
             ///   - tracking:
+            ///   - distanceUnit:
             ///   - icon:
             ///   - equipmentBadge:
             package init(
@@ -10582,6 +10591,7 @@ extension Components {
                 mechanic: Components.Schemas.CatalogExercise.MechanicPayload,
                 laterality: Components.Schemas.CatalogExercise.LateralityPayload,
                 tracking: Components.Schemas.Tracking,
+                distanceUnit: Components.Schemas.DistanceUnit? = nil,
                 icon: Components.Schemas.ExerciseIcon,
                 equipmentBadge: Components.Schemas.EquipmentBadge
             ) {
@@ -10596,6 +10606,7 @@ extension Components {
                 self.mechanic = mechanic
                 self.laterality = laterality
                 self.tracking = tracking
+                self.distanceUnit = distanceUnit
                 self.icon = icon
                 self.equipmentBadge = equipmentBadge
             }
@@ -10611,6 +10622,7 @@ extension Components {
                 case mechanic
                 case laterality
                 case tracking
+                case distanceUnit = "distance_unit"
                 case icon
                 case equipmentBadge = "equipment_badge"
             }
@@ -10660,6 +10672,10 @@ extension Components {
                     Components.Schemas.Tracking.self,
                     forKey: .tracking
                 )
+                self.distanceUnit = try container.decodeIfPresent(
+                    Components.Schemas.DistanceUnit.self,
+                    forKey: .distanceUnit
+                )
                 self.icon = try container.decode(
                     Components.Schemas.ExerciseIcon.self,
                     forKey: .icon
@@ -10680,6 +10696,7 @@ extension Components {
                     "mechanic",
                     "laterality",
                     "tracking",
+                    "distance_unit",
                     "icon",
                     "equipment_badge"
                 ])
@@ -10728,6 +10745,8 @@ extension Components {
             package var laterality: Components.Schemas.Exercise.LateralityPayload
             /// - Remark: Generated from `#/components/schemas/Exercise/tracking`.
             package var tracking: Components.Schemas.Tracking
+            /// - Remark: Generated from `#/components/schemas/Exercise/distance_unit`.
+            package var distanceUnit: Components.Schemas.DistanceUnit?
             /// - Remark: Generated from `#/components/schemas/Exercise/icon`.
             package var icon: Components.Schemas.ExerciseIcon
             /// - Remark: Generated from `#/components/schemas/Exercise/equipment_badge`.
@@ -10754,6 +10773,7 @@ extension Components {
             ///   - mechanic:
             ///   - laterality:
             ///   - tracking:
+            ///   - distanceUnit:
             ///   - icon:
             ///   - equipmentBadge:
             ///   - variantOf:
@@ -10773,6 +10793,7 @@ extension Components {
                 mechanic: Components.Schemas.Exercise.MechanicPayload,
                 laterality: Components.Schemas.Exercise.LateralityPayload,
                 tracking: Components.Schemas.Tracking,
+                distanceUnit: Components.Schemas.DistanceUnit? = nil,
                 icon: Components.Schemas.ExerciseIcon,
                 equipmentBadge: Components.Schemas.EquipmentBadge,
                 variantOf: Components.Schemas.ExerciseID? = nil,
@@ -10792,6 +10813,7 @@ extension Components {
                 self.mechanic = mechanic
                 self.laterality = laterality
                 self.tracking = tracking
+                self.distanceUnit = distanceUnit
                 self.icon = icon
                 self.equipmentBadge = equipmentBadge
                 self.variantOf = variantOf
@@ -10812,6 +10834,7 @@ extension Components {
                 case mechanic
                 case laterality
                 case tracking
+                case distanceUnit = "distance_unit"
                 case icon
                 case equipmentBadge = "equipment_badge"
                 case variantOf = "variant_of"
@@ -10872,6 +10895,10 @@ extension Components {
                     Components.Schemas.Tracking.self,
                     forKey: .tracking
                 )
+                self.distanceUnit = try container.decodeIfPresent(
+                    Components.Schemas.DistanceUnit.self,
+                    forKey: .distanceUnit
+                )
                 self.icon = try container.decode(
                     Components.Schemas.ExerciseIcon.self,
                     forKey: .icon
@@ -10906,6 +10933,7 @@ extension Components {
                     "mechanic",
                     "laterality",
                     "tracking",
+                    "distance_unit",
                     "icon",
                     "equipment_badge",
                     "variant_of",
@@ -10948,6 +10976,8 @@ extension Components {
             package var laterality: Components.Schemas.CustomExerciseSpec.LateralityPayload
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/tracking`.
             package var tracking: Components.Schemas.Tracking
+            /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/distance_unit`.
+            package var distanceUnit: Components.Schemas.DistanceUnit?
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/icon`.
             package var icon: Components.Schemas.ExerciseIcon
             /// - Remark: Generated from `#/components/schemas/CustomExerciseSpec/equipment_badge`.
@@ -10966,6 +10996,7 @@ extension Components {
             ///   - mechanic:
             ///   - laterality:
             ///   - tracking:
+            ///   - distanceUnit:
             ///   - icon:
             ///   - equipmentBadge:
             package init(
@@ -10980,6 +11011,7 @@ extension Components {
                 mechanic: Components.Schemas.CustomExerciseSpec.MechanicPayload,
                 laterality: Components.Schemas.CustomExerciseSpec.LateralityPayload,
                 tracking: Components.Schemas.Tracking,
+                distanceUnit: Components.Schemas.DistanceUnit? = nil,
                 icon: Components.Schemas.ExerciseIcon,
                 equipmentBadge: Components.Schemas.EquipmentBadge
             ) {
@@ -10994,6 +11026,7 @@ extension Components {
                 self.mechanic = mechanic
                 self.laterality = laterality
                 self.tracking = tracking
+                self.distanceUnit = distanceUnit
                 self.icon = icon
                 self.equipmentBadge = equipmentBadge
             }
@@ -11009,6 +11042,7 @@ extension Components {
                 case mechanic
                 case laterality
                 case tracking
+                case distanceUnit = "distance_unit"
                 case icon
                 case equipmentBadge = "equipment_badge"
             }
@@ -11058,6 +11092,10 @@ extension Components {
                     Components.Schemas.Tracking.self,
                     forKey: .tracking
                 )
+                self.distanceUnit = try container.decodeIfPresent(
+                    Components.Schemas.DistanceUnit.self,
+                    forKey: .distanceUnit
+                )
                 self.icon = try container.decode(
                     Components.Schemas.ExerciseIcon.self,
                     forKey: .icon
@@ -11078,6 +11116,7 @@ extension Components {
                     "mechanic",
                     "laterality",
                     "tracking",
+                    "distance_unit",
                     "icon",
                     "equipment_badge"
                 ])
@@ -11117,6 +11156,8 @@ extension Components {
             package var laterality: Components.Schemas.CustomExercise.LateralityPayload
             /// - Remark: Generated from `#/components/schemas/CustomExercise/tracking`.
             package var tracking: Components.Schemas.Tracking
+            /// - Remark: Generated from `#/components/schemas/CustomExercise/distance_unit`.
+            package var distanceUnit: Components.Schemas.DistanceUnit?
             /// - Remark: Generated from `#/components/schemas/CustomExercise/icon`.
             package var icon: Components.Schemas.ExerciseIcon
             /// - Remark: Generated from `#/components/schemas/CustomExercise/equipment_badge`.
@@ -11149,6 +11190,7 @@ extension Components {
             ///   - mechanic:
             ///   - laterality:
             ///   - tracking:
+            ///   - distanceUnit:
             ///   - icon:
             ///   - equipmentBadge:
             ///   - athleteId:
@@ -11170,6 +11212,7 @@ extension Components {
                 mechanic: Components.Schemas.CustomExercise.MechanicPayload,
                 laterality: Components.Schemas.CustomExercise.LateralityPayload,
                 tracking: Components.Schemas.Tracking,
+                distanceUnit: Components.Schemas.DistanceUnit? = nil,
                 icon: Components.Schemas.ExerciseIcon,
                 equipmentBadge: Components.Schemas.EquipmentBadge,
                 athleteId: Components.Schemas.AthleteID,
@@ -11191,6 +11234,7 @@ extension Components {
                 self.mechanic = mechanic
                 self.laterality = laterality
                 self.tracking = tracking
+                self.distanceUnit = distanceUnit
                 self.icon = icon
                 self.equipmentBadge = equipmentBadge
                 self.athleteId = athleteId
@@ -11213,6 +11257,7 @@ extension Components {
                 case mechanic
                 case laterality
                 case tracking
+                case distanceUnit = "distance_unit"
                 case icon
                 case equipmentBadge = "equipment_badge"
                 case athleteId = "athlete_id"
@@ -11269,6 +11314,10 @@ extension Components {
                     Components.Schemas.Tracking.self,
                     forKey: .tracking
                 )
+                self.distanceUnit = try container.decodeIfPresent(
+                    Components.Schemas.DistanceUnit.self,
+                    forKey: .distanceUnit
+                )
                 self.icon = try container.decode(
                     Components.Schemas.ExerciseIcon.self,
                     forKey: .icon
@@ -11317,6 +11366,7 @@ extension Components {
                     "mechanic",
                     "laterality",
                     "tracking",
+                    "distance_unit",
                     "icon",
                     "equipment_badge",
                     "athlete_id",
@@ -13274,21 +13324,33 @@ extension Components {
             package var kind: Components.Schemas.TargetTime.KindPayload
             /// - Remark: Generated from `#/components/schemas/TargetTime/seconds`.
             package var seconds: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/TargetTime/max_seconds`.
+            package var maxSeconds: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/TargetTime/load_lb`.
+            package var loadLb: Components.Schemas.Lb?
             /// Creates a new `TargetTime`.
             ///
             /// - Parameters:
             ///   - kind:
             ///   - seconds:
+            ///   - maxSeconds:
+            ///   - loadLb:
             package init(
                 kind: Components.Schemas.TargetTime.KindPayload,
-                seconds: Swift.Int
+                seconds: Swift.Int,
+                maxSeconds: Swift.Int? = nil,
+                loadLb: Components.Schemas.Lb? = nil
             ) {
                 self.kind = kind
                 self.seconds = seconds
+                self.maxSeconds = maxSeconds
+                self.loadLb = loadLb
             }
             package enum CodingKeys: String, CodingKey {
                 case kind
                 case seconds
+                case maxSeconds = "max_seconds"
+                case loadLb = "load_lb"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -13300,16 +13362,147 @@ extension Components {
                     Swift.Int.self,
                     forKey: .seconds
                 )
+                self.maxSeconds = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .maxSeconds
+                )
+                self.loadLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "kind",
+                    "seconds",
+                    "max_seconds",
+                    "load_lb"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TargetDistance`.
+        package struct TargetDistance: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TargetDistance/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case distance = "distance"
+            }
+            /// - Remark: Generated from `#/components/schemas/TargetDistance/kind`.
+            package var kind: Components.Schemas.TargetDistance.KindPayload
+            /// - Remark: Generated from `#/components/schemas/TargetDistance/meters`.
+            package var meters: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/TargetDistance/max_meters`.
+            package var maxMeters: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/TargetDistance/load_lb`.
+            package var loadLb: Components.Schemas.Lb?
+            /// - Remark: Generated from `#/components/schemas/TargetDistance/seconds`.
+            package var seconds: Swift.Int?
+            /// Creates a new `TargetDistance`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - meters:
+            ///   - maxMeters:
+            ///   - loadLb:
+            ///   - seconds:
+            package init(
+                kind: Components.Schemas.TargetDistance.KindPayload,
+                meters: Swift.Double,
+                maxMeters: Swift.Double? = nil,
+                loadLb: Components.Schemas.Lb? = nil,
+                seconds: Swift.Int? = nil
+            ) {
+                self.kind = kind
+                self.meters = meters
+                self.maxMeters = maxMeters
+                self.loadLb = loadLb
+                self.seconds = seconds
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case meters
+                case maxMeters = "max_meters"
+                case loadLb = "load_lb"
+                case seconds
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.TargetDistance.KindPayload.self,
+                    forKey: .kind
+                )
+                self.meters = try container.decode(
+                    Swift.Double.self,
+                    forKey: .meters
+                )
+                self.maxMeters = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .maxMeters
+                )
+                self.loadLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
+                )
+                self.seconds = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .seconds
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "meters",
+                    "max_meters",
+                    "load_lb",
                     "seconds"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TargetAssisted`.
+        package struct TargetAssisted: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TargetAssisted/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case assisted = "assisted"
+            }
+            /// - Remark: Generated from `#/components/schemas/TargetAssisted/kind`.
+            package var kind: Components.Schemas.TargetAssisted.KindPayload
+            /// - Remark: Generated from `#/components/schemas/TargetAssisted/assist_lb`.
+            package var assistLb: Components.Schemas.Lb
+            /// Creates a new `TargetAssisted`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - assistLb:
+            package init(
+                kind: Components.Schemas.TargetAssisted.KindPayload,
+                assistLb: Components.Schemas.Lb
+            ) {
+                self.kind = kind
+                self.assistLb = assistLb
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case assistLb = "assist_lb"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.TargetAssisted.KindPayload.self,
+                    forKey: .kind
+                )
+                self.assistLb = try container.decode(
+                    Components.Schemas.Lb.self,
+                    forKey: .assistLb
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "assist_lb"
                 ])
             }
         }
         /// - Remark: Generated from `#/components/schemas/Target`.
         @frozen package enum Target: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Target/TargetAssisted`.
+            case assisted(Components.Schemas.TargetAssisted)
             /// - Remark: Generated from `#/components/schemas/Target/TargetBodyweight`.
             case bodyweight(Components.Schemas.TargetBodyweight)
+            /// - Remark: Generated from `#/components/schemas/Target/TargetDistance`.
+            case distance(Components.Schemas.TargetDistance)
             /// - Remark: Generated from `#/components/schemas/Target/TargetLoad`.
             case load(Components.Schemas.TargetLoad)
             /// - Remark: Generated from `#/components/schemas/Target/TargetPctE1rm`.
@@ -13328,8 +13521,12 @@ extension Components {
                     forKey: .kind
                 )
                 switch discriminator {
+                case "assisted":
+                    self = .assisted(try .init(from: decoder))
                 case "bodyweight":
                     self = .bodyweight(try .init(from: decoder))
+                case "distance":
+                    self = .distance(try .init(from: decoder))
                 case "load":
                     self = .load(try .init(from: decoder))
                 case "pct_e1rm":
@@ -13348,7 +13545,11 @@ extension Components {
             }
             package func encode(to encoder: any Swift.Encoder) throws {
                 switch self {
+                case let .assisted(value):
+                    try value.encode(to: encoder)
                 case let .bodyweight(value):
+                    try value.encode(to: encoder)
+                case let .distance(value):
                     try value.encode(to: encoder)
                 case let .load(value):
                     try value.encode(to: encoder)
@@ -14475,11 +14676,17 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/NextTarget/load_lb`.
             package var loadLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/NextTarget/reps`.
-            package var reps: Components.Schemas.Range
+            package var reps: Components.Schemas.Range?
+            /// - Remark: Generated from `#/components/schemas/NextTarget/seconds`.
+            package var seconds: Components.Schemas.Range?
+            /// - Remark: Generated from `#/components/schemas/NextTarget/distance_m`.
+            package var distanceM: Components.Schemas.Range?
             /// - Remark: Generated from `#/components/schemas/NextTarget/decision`.
             @frozen package enum DecisionPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case addLoad = "add_load"
                 case addReps = "add_reps"
+                case addTime = "add_time"
+                case addDistance = "add_distance"
                 case hold = "hold"
                 case drop = "drop"
                 case deload = "deload"
@@ -14507,6 +14714,8 @@ extension Components {
             ///   - slotKey:
             ///   - loadLb:
             ///   - reps:
+            ///   - seconds:
+            ///   - distanceM:
             ///   - decision:
             ///   - because:
             ///   - setBy:
@@ -14522,7 +14731,9 @@ extension Components {
                 programId: Components.Schemas.ProgramID,
                 slotKey: Components.Schemas.SlotKey,
                 loadLb: Components.Schemas.Lb? = nil,
-                reps: Components.Schemas.Range,
+                reps: Components.Schemas.Range? = nil,
+                seconds: Components.Schemas.Range? = nil,
+                distanceM: Components.Schemas.Range? = nil,
                 decision: Components.Schemas.NextTarget.DecisionPayload,
                 because: Swift.String,
                 setBy: Components.Schemas.Actor,
@@ -14539,6 +14750,8 @@ extension Components {
                 self.slotKey = slotKey
                 self.loadLb = loadLb
                 self.reps = reps
+                self.seconds = seconds
+                self.distanceM = distanceM
                 self.decision = decision
                 self.because = because
                 self.setBy = setBy
@@ -14556,6 +14769,8 @@ extension Components {
                 case slotKey = "slot_key"
                 case loadLb = "load_lb"
                 case reps
+                case seconds
+                case distanceM = "distance_m"
                 case decision
                 case because
                 case setBy = "set_by"
@@ -14603,9 +14818,17 @@ extension Components {
                     Components.Schemas.Lb.self,
                     forKey: .loadLb
                 )
-                self.reps = try container.decode(
+                self.reps = try container.decodeIfPresent(
                     Components.Schemas.Range.self,
                     forKey: .reps
+                )
+                self.seconds = try container.decodeIfPresent(
+                    Components.Schemas.Range.self,
+                    forKey: .seconds
+                )
+                self.distanceM = try container.decodeIfPresent(
+                    Components.Schemas.Range.self,
+                    forKey: .distanceM
                 )
                 self.decision = try container.decode(
                     Components.Schemas.NextTarget.DecisionPayload.self,
@@ -14635,6 +14858,8 @@ extension Components {
                     "slot_key",
                     "load_lb",
                     "reps",
+                    "seconds",
+                    "distance_m",
                     "decision",
                     "because",
                     "set_by",

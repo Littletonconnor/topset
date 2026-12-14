@@ -2854,11 +2854,117 @@
                                     "type": "integer",
                                     "minimum": 5,
                                     "maximum": 9007199254740991
+                                  },
+                                  "max_seconds": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 5,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "load_lb": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "kind",
+                                  "seconds",
+                                  "max_seconds",
+                                  "load_lb"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "distance"
+                                  },
+                                  "meters": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "max_meters": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "load_lb": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "seconds": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "meters",
+                                  "max_meters",
+                                  "load_lb",
                                   "seconds"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "assisted"
+                                  },
+                                  "assist_lb": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 2000
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "assist_lb"
                                 ],
                                 "additionalProperties": false
                               }
@@ -4444,11 +4550,110 @@
                                     "type": "integer",
                                     "minimum": 5,
                                     "maximum": 9007199254740991
+                                  },
+                                  "max_seconds": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 5,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "load_lb": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "kind",
                                   "seconds"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "distance"
+                                  },
+                                  "meters": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "max_meters": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "load_lb": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "seconds": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "meters"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "assisted"
+                                  },
+                                  "assist_lb": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 2000
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "assist_lb"
                                 ]
                               }
                             ]
@@ -5210,11 +5415,110 @@
                                     "type": "integer",
                                     "minimum": 5,
                                     "maximum": 9007199254740991
+                                  },
+                                  "max_seconds": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 5,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "load_lb": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   }
                                 },
                                 "required": [
                                   "kind",
                                   "seconds"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "distance"
+                                  },
+                                  "meters": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "max_meters": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "load_lb": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "seconds": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "meters"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "assisted"
+                                  },
+                                  "assist_lb": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 2000
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "assist_lb"
                                 ]
                               }
                             ]
@@ -5678,11 +5982,110 @@
                                   "type": "integer",
                                   "minimum": 5,
                                   "maximum": 9007199254740991
+                                },
+                                "max_seconds": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "load_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
                                 "kind",
                                 "seconds"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "distance"
+                                },
+                                "meters": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                },
+                                "max_meters": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "load_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "seconds": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "meters"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "assisted"
+                                },
+                                "assist_lb": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 2000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "assist_lb"
                               ]
                             }
                           ]
@@ -5872,11 +6275,110 @@
                                   "type": "integer",
                                   "minimum": 5,
                                   "maximum": 9007199254740991
+                                },
+                                "max_seconds": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "load_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
                                 "kind",
                                 "seconds"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "distance"
+                                },
+                                "meters": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                },
+                                "max_meters": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "load_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "seconds": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "meters"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "assisted"
+                                },
+                                "assist_lb": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 2000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "assist_lb"
                               ]
                             }
                           ]
@@ -6207,11 +6709,110 @@
                                   "type": "integer",
                                   "minimum": 5,
                                   "maximum": 9007199254740991
+                                },
+                                "max_seconds": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "load_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
                                 "kind",
                                 "seconds"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "distance"
+                                },
+                                "meters": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                },
+                                "max_meters": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "load_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "seconds": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "meters"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "assisted"
+                                },
+                                "assist_lb": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 2000
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "assist_lb"
                               ]
                             }
                           ]
@@ -6661,11 +7262,110 @@
                                         "type": "integer",
                                         "minimum": 5,
                                         "maximum": 9007199254740991
+                                      },
+                                      "max_seconds": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 5,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "load_lb": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
                                       "kind",
                                       "seconds"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "distance"
+                                      },
+                                      "meters": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "max_meters": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "number",
+                                            "exclusiveMinimum": 0
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "load_lb": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "seconds": {
+                                        "default": null,
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "meters"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "assisted"
+                                      },
+                                      "assist_lb": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 2000
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "assist_lb"
                                     ]
                                   }
                                 ]

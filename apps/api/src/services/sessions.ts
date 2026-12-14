@@ -5,6 +5,8 @@ import type { SessionID } from "@topset/schema/ids.ts";
 import type { LoggedSet, Session, SessionExercise } from "@topset/schema/log.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { exerciseById } from "./catalog.ts";
+import { measuredSet } from "./setMeasures.ts";
 import { instantOrNull, metaOf } from "./rows.ts";
 
 type SessionRow = typeof sessions.$inferSelect;
@@ -47,7 +49,9 @@ function toExercise(row: ExerciseRow, setRows: readonly SetRow[]): SessionExerci
     superset: row.superset,
     prescribed: row.prescribed,
     note: row.note,
-    sets: setRows.filter((set) => set.sessionExerciseId === row.id).map(toSet),
+    sets: setRows
+      .filter((set) => set.sessionExerciseId === row.id)
+      .map((set) => measuredSet(toSet(set), exerciseById(row.exerciseId)?.tracking ?? null)),
   };
 }
 

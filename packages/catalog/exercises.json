@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "generated": "2026-12-13",
     "count": 677,
     "vocab": {
@@ -246,6 +246,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -273,6 +274,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -298,6 +300,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -323,6 +326,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -349,6 +353,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -373,6 +378,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -400,6 +406,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -427,6 +434,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "barbell"
     },
@@ -456,6 +464,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "barbell"
     },
@@ -482,6 +491,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -508,6 +518,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -535,6 +546,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "specialty-bar"
     },
@@ -560,6 +572,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "specialty-bar"
     },
@@ -585,6 +598,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "smith"
     },
@@ -611,6 +625,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "smith"
     },
@@ -636,6 +651,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "smith"
     },
@@ -663,6 +679,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -689,6 +706,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "dumbbell"
     },
@@ -716,6 +734,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "dumbbell"
     },
@@ -741,6 +760,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -766,6 +786,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -792,6 +813,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -818,6 +840,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -842,6 +865,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -868,6 +892,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "machine"
     },
@@ -892,6 +917,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "machine"
     },
@@ -916,6 +942,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "machine"
     },
@@ -942,6 +969,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "machine"
     },
@@ -967,6 +995,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "machine"
     },
@@ -991,6 +1020,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "machine"
     },
@@ -1016,6 +1046,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "cable"
     },
@@ -1041,6 +1072,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "cable"
     },
@@ -1068,6 +1100,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1092,6 +1125,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1117,6 +1151,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1142,6 +1177,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "bodyweight"
     },
@@ -1167,6 +1203,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1193,6 +1230,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1215,6 +1253,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1238,6 +1277,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -1264,6 +1304,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -1289,6 +1330,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -1314,6 +1356,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "assisted_reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "machine"
     },
@@ -1336,6 +1379,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -1363,6 +1407,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "dumbbell"
     },
@@ -1388,6 +1433,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "dumbbell"
     },
@@ -1412,6 +1458,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "dumbbell"
     },
@@ -1439,6 +1486,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "cable"
     },
@@ -1464,6 +1512,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "cable"
     },
@@ -1489,6 +1538,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "cable"
     },
@@ -1514,6 +1564,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "cable"
     },
@@ -1537,6 +1588,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "cable"
     },
@@ -1564,6 +1616,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "machine"
     },
@@ -1590,6 +1643,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "dumbbell"
     },
@@ -1614,6 +1668,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "plate"
     },
@@ -1639,6 +1694,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "barbell"
     },
@@ -1665,6 +1721,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "barbell"
     },
@@ -1692,6 +1749,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -1719,6 +1777,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -1746,6 +1805,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "smith"
     },
@@ -1772,6 +1832,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "dumbbell"
     },
@@ -1798,6 +1859,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "dumbbell"
     },
@@ -1823,6 +1885,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -1847,6 +1910,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "kettlebell"
     },
@@ -1872,6 +1936,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "incline-press",
       "equipment_badge": "barbell"
     },
@@ -1897,6 +1962,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "machine"
     },
@@ -1921,6 +1987,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "cable"
     },
@@ -1945,6 +2012,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "machine"
     },
@@ -1971,6 +2039,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "barbell"
     },
@@ -1996,6 +2065,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "band"
     },
@@ -2020,6 +2090,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "band"
     },
@@ -2046,6 +2117,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2071,6 +2143,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "fly",
       "equipment_badge": "bodyweight"
     },
@@ -2096,6 +2169,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2122,6 +2196,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2148,6 +2223,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2173,6 +2249,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2198,6 +2275,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2223,6 +2301,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -2249,6 +2328,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "dumbbell"
     },
@@ -2274,6 +2354,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "machine"
     },
@@ -2302,6 +2383,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -2327,6 +2409,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2354,6 +2437,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -2383,6 +2467,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2409,6 +2494,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2433,6 +2519,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2458,6 +2545,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2483,6 +2571,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2508,6 +2597,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "specialty-bar"
     },
@@ -2534,6 +2624,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "smith"
     },
@@ -2561,6 +2652,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -2586,6 +2678,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -2611,6 +2704,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -2636,6 +2730,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -2662,6 +2757,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "kettlebell"
     },
@@ -2687,6 +2783,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "machine"
     },
@@ -2712,6 +2809,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "machine"
     },
@@ -2738,6 +2836,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2763,6 +2862,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2788,6 +2888,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -2812,6 +2913,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "bodyweight"
     },
@@ -2838,6 +2940,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "bodyweight"
     },
@@ -2865,6 +2968,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -2889,6 +2993,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -2911,6 +3016,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -2937,6 +3043,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -2959,6 +3066,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -2983,6 +3091,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -3005,6 +3114,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "machine"
     },
@@ -3029,6 +3139,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "barbell"
     },
@@ -3053,6 +3164,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "barbell"
     },
@@ -3077,6 +3189,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3101,6 +3214,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -3126,6 +3240,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3149,6 +3264,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "barbell"
     },
@@ -3172,6 +3288,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "plate"
     },
@@ -3195,6 +3312,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -3221,6 +3339,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "machine"
     },
@@ -3248,6 +3367,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3273,6 +3393,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3298,6 +3419,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -3321,6 +3443,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -3347,6 +3470,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -3370,6 +3494,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "band"
     },
@@ -3396,6 +3521,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -3421,6 +3547,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -3446,6 +3573,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "kettlebell"
     },
@@ -3472,6 +3600,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "kettlebell"
     },
@@ -3498,6 +3627,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "kettlebell"
     },
@@ -3523,6 +3653,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -3548,6 +3679,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -3573,6 +3705,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "band"
     },
@@ -3599,6 +3732,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "bodyweight"
     },
@@ -3625,6 +3759,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "bodyweight"
     },
@@ -3651,6 +3786,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "bodyweight"
     },
@@ -3678,6 +3814,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "bodyweight"
     },
@@ -3702,6 +3839,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3725,6 +3863,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3747,6 +3886,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -3770,6 +3910,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "band"
     },
@@ -3795,6 +3936,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3819,6 +3961,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "smith"
     },
@@ -3844,6 +3987,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3869,6 +4013,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -3893,6 +4038,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "machine"
     },
@@ -3918,6 +4064,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "bodyweight"
     },
@@ -3943,6 +4090,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "band"
     },
@@ -3969,6 +4117,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -3995,6 +4144,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -4018,6 +4168,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -4041,6 +4192,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -4064,6 +4216,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "band"
     },
@@ -4088,6 +4241,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "cable"
     },
@@ -4112,6 +4266,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -4138,6 +4293,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "kettlebell"
     },
@@ -4163,6 +4319,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -4187,6 +4344,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "cable"
     },
@@ -4212,6 +4370,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "smith"
     },
@@ -4237,6 +4396,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -4262,6 +4422,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "dumbbell"
     },
@@ -4285,6 +4446,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "barbell"
     },
@@ -4312,6 +4474,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4336,6 +4499,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4362,6 +4526,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4389,6 +4554,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4414,6 +4580,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4439,6 +4606,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4465,6 +4633,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "assisted_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "machine"
     },
@@ -4490,6 +4659,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4515,6 +4685,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4543,6 +4714,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4568,6 +4740,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4594,6 +4767,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4619,6 +4793,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4644,6 +4819,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4668,6 +4844,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "machine"
     },
@@ -4694,6 +4871,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "machine"
     },
@@ -4720,6 +4898,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4746,6 +4925,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -4770,6 +4950,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "machine"
     },
@@ -4796,6 +4977,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4821,6 +5003,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4846,6 +5029,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4871,6 +5055,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4895,6 +5080,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4920,6 +5106,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4944,6 +5131,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4969,6 +5157,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -4995,6 +5184,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5020,6 +5210,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -5045,6 +5236,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "band"
     },
@@ -5069,6 +5261,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "band"
     },
@@ -5093,6 +5286,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "cable"
     },
@@ -5119,6 +5313,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5143,6 +5338,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5167,6 +5363,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "vertical-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5197,6 +5394,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -5223,6 +5421,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -5249,6 +5448,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -5275,6 +5475,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -5300,6 +5501,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "smith"
     },
@@ -5328,6 +5530,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -5354,6 +5557,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5379,6 +5583,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -5408,6 +5613,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -5434,6 +5640,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -5462,6 +5669,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -5488,6 +5696,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -5516,6 +5725,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -5542,6 +5752,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -5568,6 +5779,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -5595,6 +5807,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5622,6 +5835,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5649,6 +5863,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5675,6 +5890,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5702,6 +5918,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -5727,6 +5944,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5753,6 +5971,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5779,6 +5998,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5805,6 +6025,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "machine"
     },
@@ -5831,6 +6052,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -5857,6 +6079,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "kettlebell"
     },
@@ -5883,6 +6106,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "kettlebell"
     },
@@ -5910,6 +6134,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "dumbbell"
     },
@@ -5936,6 +6161,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "band"
     },
@@ -5963,6 +6189,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "bodyweight"
     },
@@ -5989,6 +6216,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "barbell"
     },
@@ -6014,6 +6242,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-pull",
       "equipment_badge": "cable"
     },
@@ -6038,6 +6267,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "barbell"
     },
@@ -6061,6 +6291,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "dumbbell"
     },
@@ -6084,6 +6315,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "specialty-bar"
     },
@@ -6105,6 +6337,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "smith"
     },
@@ -6124,6 +6357,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "cable"
     },
@@ -6146,6 +6380,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "machine"
     },
@@ -6169,6 +6404,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "barbell"
     },
@@ -6192,6 +6428,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "dumbbell"
     },
@@ -6216,6 +6453,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "dumbbell"
     },
@@ -6240,6 +6478,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "shrug",
       "equipment_badge": "barbell"
     },
@@ -6271,6 +6510,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6300,6 +6540,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6328,6 +6569,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -6355,6 +6597,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6381,6 +6624,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6408,6 +6652,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6438,6 +6683,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6465,6 +6711,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6491,6 +6738,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6517,6 +6765,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -6543,6 +6792,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -6570,6 +6820,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -6594,6 +6845,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "smith"
     },
@@ -6618,6 +6870,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -6643,6 +6896,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6668,6 +6922,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -6694,6 +6949,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "cable"
     },
@@ -6722,6 +6978,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -6748,6 +7005,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "bodyweight"
     },
@@ -6774,6 +7032,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "plate"
     },
@@ -6798,6 +7057,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "bodyweight"
     },
@@ -6822,6 +7082,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "machine"
     },
@@ -6846,6 +7107,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "bodyweight"
     },
@@ -6874,6 +7136,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6900,6 +7163,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -6926,6 +7190,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -6952,6 +7217,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -6979,6 +7245,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -7007,6 +7274,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -7032,6 +7300,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -7058,6 +7327,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -7082,6 +7352,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "cable"
     },
@@ -7106,6 +7377,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -7131,6 +7403,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -7155,6 +7428,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "band"
     },
@@ -7180,6 +7454,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "band"
     },
@@ -7205,6 +7480,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -7232,6 +7508,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -7259,6 +7536,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -7287,6 +7565,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "raise",
       "equipment_badge": "kettlebell"
     },
@@ -7313,6 +7592,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "machine"
     },
@@ -7337,6 +7617,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "bodyweight"
     },
@@ -7361,6 +7642,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "bodyweight"
     },
@@ -7387,6 +7669,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "bodyweight"
     },
@@ -7412,6 +7695,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -7437,6 +7721,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -7466,6 +7751,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -7493,6 +7779,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "dumbbell"
     },
@@ -7523,6 +7810,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7550,6 +7838,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7576,6 +7865,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7602,6 +7892,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7628,6 +7919,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7655,6 +7947,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7679,6 +7972,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7705,6 +7999,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7733,6 +8028,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "specialty-bar"
     },
@@ -7759,6 +8055,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "specialty-bar"
     },
@@ -7783,6 +8080,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "smith"
     },
@@ -7809,6 +8107,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "dumbbell"
     },
@@ -7833,6 +8132,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "dumbbell"
     },
@@ -7855,6 +8155,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -7880,6 +8181,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -7904,6 +8206,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -7927,6 +8230,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -7951,6 +8255,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -7976,6 +8281,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -8003,6 +8309,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -8027,6 +8334,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -8051,6 +8359,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -8074,6 +8383,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -8099,6 +8409,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -8120,6 +8431,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-extension",
       "equipment_badge": "bodyweight"
     },
@@ -8146,6 +8458,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -8173,6 +8486,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -8196,6 +8510,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "smith"
     },
@@ -8222,6 +8537,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "dumbbell"
     },
@@ -8246,6 +8562,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "dumbbell"
     },
@@ -8272,6 +8589,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "kettlebell"
     },
@@ -8297,6 +8615,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "dumbbell"
     },
@@ -8322,6 +8641,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -8346,6 +8666,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "machine"
     },
@@ -8370,6 +8691,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -8393,6 +8715,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "band"
     },
@@ -8417,6 +8740,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -8441,6 +8765,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -8467,6 +8792,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "bodyweight"
     },
@@ -8496,6 +8822,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -8521,6 +8848,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -8550,6 +8878,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8576,6 +8905,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "barbell"
     },
@@ -8602,6 +8932,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "smith"
     },
@@ -8627,6 +8958,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8653,6 +8985,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8678,6 +9011,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "barbell"
     },
@@ -8704,6 +9038,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8729,6 +9064,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "barbell"
     },
@@ -8751,6 +9087,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8776,6 +9113,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8799,6 +9137,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8822,6 +9161,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8848,6 +9188,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -8871,6 +9212,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "barbell"
     },
@@ -8893,6 +9235,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "bodyweight"
     },
@@ -8917,6 +9260,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "barbell"
     },
@@ -8942,6 +9286,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "smith"
     },
@@ -8968,6 +9313,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "smith"
     },
@@ -8994,6 +9340,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -9020,6 +9367,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -9045,6 +9393,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "dumbbell"
     },
@@ -9069,6 +9418,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "bodyweight"
     },
@@ -9094,6 +9444,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "bodyweight"
     },
@@ -9118,6 +9469,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "bodyweight"
     },
@@ -9145,6 +9497,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "bodyweight"
     },
@@ -9172,6 +9525,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "plate"
     },
@@ -9197,6 +9551,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "lunge",
       "equipment_badge": "barbell"
     },
@@ -9220,6 +9575,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-extension",
       "equipment_badge": "machine"
     },
@@ -9241,6 +9597,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-extension",
       "equipment_badge": "machine"
     },
@@ -9264,6 +9621,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-extension",
       "equipment_badge": "bodyweight"
     },
@@ -9289,6 +9647,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "machine"
     },
@@ -9312,6 +9671,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "machine"
     },
@@ -9336,6 +9696,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "machine"
     },
@@ -9358,6 +9719,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "dumbbell"
     },
@@ -9379,6 +9741,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "cable"
     },
@@ -9405,6 +9768,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "bodyweight"
     },
@@ -9431,6 +9795,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "bodyweight"
     },
@@ -9455,6 +9820,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "bodyweight"
     },
@@ -9478,6 +9844,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "machine"
     },
@@ -9501,6 +9868,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "machine"
     },
@@ -9524,6 +9892,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "machine"
     },
@@ -9548,6 +9917,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "bodyweight"
     },
@@ -9572,6 +9942,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "bodyweight"
     },
@@ -9594,6 +9965,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-extension",
       "equipment_badge": "band"
     },
@@ -9619,6 +9991,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "leg-curl",
       "equipment_badge": "band"
     },
@@ -9646,6 +10019,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "barbell"
     },
@@ -9670,6 +10044,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "smith"
     },
@@ -9694,6 +10069,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "machine"
     },
@@ -9718,6 +10094,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "dumbbell"
     },
@@ -9742,6 +10119,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "bodyweight"
     },
@@ -9766,6 +10144,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "barbell"
     },
@@ -9789,6 +10168,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "dumbbell"
     },
@@ -9813,6 +10193,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "bodyweight"
     },
@@ -9836,6 +10217,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "bodyweight"
     },
@@ -9860,6 +10242,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "cable"
     },
@@ -9884,6 +10267,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "machine"
     },
@@ -9909,6 +10293,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "machine"
     },
@@ -9931,6 +10316,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "cable"
     },
@@ -9955,6 +10341,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "band"
     },
@@ -9978,6 +10365,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "machine"
     },
@@ -9999,6 +10387,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "cable"
     },
@@ -10024,6 +10413,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "bodyweight"
     },
@@ -10049,6 +10439,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "barbell"
     },
@@ -10073,6 +10464,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "band"
     },
@@ -10097,6 +10489,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "bodyweight"
     },
@@ -10121,6 +10514,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "bodyweight"
     },
@@ -10145,6 +10539,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "band"
     },
@@ -10169,6 +10564,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "machine"
     },
@@ -10192,6 +10588,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "bodyweight"
     },
@@ -10216,6 +10613,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "band"
     },
@@ -10239,6 +10637,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "bodyweight"
     },
@@ -10262,6 +10661,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "band"
     },
@@ -10284,6 +10684,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "bodyweight"
     },
@@ -10308,6 +10709,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -10332,6 +10734,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "band"
     },
@@ -10357,6 +10760,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hip-thrust",
       "equipment_badge": "barbell"
     },
@@ -10380,6 +10784,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "machine"
     },
@@ -10402,6 +10807,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "abduction",
       "equipment_badge": "machine"
     },
@@ -10424,6 +10830,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "machine"
     },
@@ -10446,6 +10853,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "dumbbell"
     },
@@ -10468,6 +10876,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "machine"
     },
@@ -10490,6 +10899,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "machine"
     },
@@ -10511,6 +10921,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "smith"
     },
@@ -10532,6 +10943,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "machine"
     },
@@ -10553,6 +10965,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "dumbbell"
     },
@@ -10574,6 +10987,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "bodyweight"
     },
@@ -10596,6 +11010,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "bodyweight"
     },
@@ -10617,6 +11032,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "barbell"
     },
@@ -10639,6 +11055,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "dumbbell"
     },
@@ -10660,6 +11077,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "machine"
     },
@@ -10682,6 +11100,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "bodyweight"
     },
@@ -10704,6 +11123,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "calf-raise",
       "equipment_badge": "plate"
     },
@@ -10730,6 +11150,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -10755,6 +11176,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -10783,6 +11205,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -10807,6 +11230,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -10831,6 +11255,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -10856,6 +11281,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -10880,6 +11306,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -10905,6 +11332,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -10929,6 +11357,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -10952,6 +11381,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "machine"
     },
@@ -10977,6 +11407,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11003,6 +11434,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11025,6 +11457,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11047,6 +11480,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11069,6 +11503,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11093,6 +11528,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -11118,6 +11554,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -11139,6 +11576,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -11167,6 +11605,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -11192,6 +11631,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -11214,6 +11654,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -11238,6 +11679,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "machine"
     },
@@ -11262,6 +11704,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -11287,6 +11730,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -11310,6 +11754,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11334,6 +11779,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11358,6 +11804,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "cable"
     },
@@ -11383,6 +11830,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "band"
     },
@@ -11406,6 +11854,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -11432,6 +11881,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -11456,6 +11906,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "bodyweight"
     },
@@ -11480,6 +11931,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "kettlebell"
     },
@@ -11507,6 +11959,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "barbell"
     },
@@ -11532,6 +11985,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "smith"
     },
@@ -11554,6 +12008,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "barbell"
     },
@@ -11580,6 +12035,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "barbell"
     },
@@ -11603,6 +12059,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "dumbbell"
     },
@@ -11628,6 +12085,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11651,6 +12109,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11674,6 +12133,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11695,6 +12155,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11719,6 +12180,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11740,6 +12202,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11762,6 +12225,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11785,6 +12249,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "dumbbell"
     },
@@ -11806,6 +12271,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "dumbbell"
     },
@@ -11827,6 +12293,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "barbell"
     },
@@ -11850,6 +12317,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "dumbbell"
     },
@@ -11871,6 +12339,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -11892,6 +12361,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "machine"
     },
@@ -11918,6 +12388,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "machine"
     },
@@ -11943,6 +12414,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -11967,6 +12439,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -11992,6 +12465,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "horizontal-press",
       "equipment_badge": "bodyweight"
     },
@@ -12012,6 +12486,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "dumbbell"
     },
@@ -12035,6 +12510,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "barbell"
     },
@@ -12058,6 +12534,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "cable"
     },
@@ -12080,6 +12557,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "band"
     },
@@ -12104,6 +12582,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "bodyweight"
     },
@@ -12128,6 +12607,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "bodyweight"
     },
@@ -12152,6 +12632,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "dumbbell"
     },
@@ -12177,6 +12658,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -12198,6 +12680,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "band"
     },
@@ -12221,6 +12704,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "barbell"
     },
@@ -12245,6 +12729,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "triceps-extension",
       "equipment_badge": "smith"
     },
@@ -12269,6 +12754,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "plate"
     },
@@ -12291,6 +12777,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -12313,6 +12800,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -12336,6 +12824,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "dumbbell"
     },
@@ -12357,6 +12846,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "plate"
     },
@@ -12381,6 +12871,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "carry",
       "equipment_badge": "bodyweight"
     },
@@ -12402,6 +12893,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_time",
+      "distance_unit": null,
       "icon": "carry",
       "equipment_badge": "plate"
     },
@@ -12424,6 +12916,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -12446,6 +12939,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "curl",
       "equipment_badge": "barbell"
     },
@@ -12471,6 +12965,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_time",
+      "distance_unit": null,
       "icon": "carry",
       "equipment_badge": "barbell"
     },
@@ -12494,6 +12989,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_time",
+      "distance_unit": null,
       "icon": "carry",
       "equipment_badge": "dumbbell"
     },
@@ -12518,6 +13014,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "carry",
       "equipment_badge": "bodyweight"
     },
@@ -12541,6 +13038,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "carry",
       "equipment_badge": "bodyweight"
     },
@@ -12565,6 +13063,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12588,6 +13087,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -12610,6 +13110,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12633,6 +13134,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12657,6 +13159,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12683,6 +13186,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12706,6 +13210,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12732,6 +13237,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12756,6 +13262,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12781,6 +13288,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "machine"
     },
@@ -12807,6 +13315,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12830,6 +13339,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12851,6 +13361,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12873,6 +13384,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12897,6 +13409,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12921,6 +13434,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12943,6 +13457,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -12968,6 +13483,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -12990,6 +13506,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "machine"
     },
@@ -13013,6 +13530,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13036,6 +13554,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -13061,6 +13580,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -13084,6 +13604,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -13109,6 +13630,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "barbell"
     },
@@ -13131,6 +13653,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "dumbbell"
     },
@@ -13152,6 +13675,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13176,6 +13700,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13201,6 +13726,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13224,6 +13750,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13248,6 +13775,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13271,6 +13799,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13293,6 +13822,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -13315,6 +13845,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13339,6 +13870,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -13360,6 +13892,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -13384,6 +13917,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13410,6 +13944,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13437,6 +13972,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13463,6 +13999,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13485,6 +14022,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13508,6 +14046,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13532,6 +14071,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13556,6 +14096,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "barbell"
     },
@@ -13580,6 +14121,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13603,6 +14145,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13628,6 +14171,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13652,6 +14196,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13675,6 +14220,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13699,6 +14245,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13722,6 +14269,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13744,6 +14292,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -13767,6 +14316,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "band"
     },
@@ -13792,6 +14342,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -13817,6 +14368,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "barbell"
     },
@@ -13841,6 +14393,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "other"
     },
@@ -13865,6 +14418,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "machine"
     },
@@ -13889,6 +14443,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "machine"
     },
@@ -13915,6 +14470,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "kettlebell"
     },
@@ -13943,6 +14499,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "kettlebell"
     },
@@ -13968,6 +14525,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -13993,6 +14551,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14018,6 +14577,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14043,6 +14603,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14069,6 +14630,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14095,6 +14657,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14120,6 +14683,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14144,6 +14708,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14169,6 +14734,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14195,6 +14761,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "dip",
       "equipment_badge": "bodyweight"
     },
@@ -14219,6 +14786,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14243,6 +14811,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14265,6 +14834,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14288,6 +14858,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -14310,6 +14881,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -14334,6 +14906,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14359,6 +14932,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "bodyweight"
     },
@@ -14384,6 +14958,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "cable"
     },
@@ -14412,6 +14987,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "dumbbell"
     },
@@ -14437,6 +15013,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "dumbbell"
     },
@@ -14463,6 +15040,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "dumbbell"
     },
@@ -14490,6 +15068,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "specialty-bar"
     },
@@ -14516,6 +15095,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "kettlebell"
     },
@@ -14542,6 +15122,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "kettlebell"
     },
@@ -14567,6 +15148,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "barbell"
     },
@@ -14590,6 +15172,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -14614,6 +15197,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -14638,6 +15222,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -14663,6 +15248,7 @@
       "mechanic": "isolation",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "plate"
     },
@@ -14687,6 +15273,7 @@
       "mechanic": "isolation",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "machine"
     },
@@ -14717,6 +15304,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14743,6 +15331,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14770,6 +15359,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14795,6 +15385,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14819,6 +15410,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14845,6 +15437,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14872,6 +15465,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14897,6 +15491,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14926,6 +15521,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14953,6 +15549,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -14977,6 +15574,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15004,6 +15602,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15032,6 +15631,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15059,6 +15659,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15088,6 +15689,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15115,6 +15717,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15143,6 +15746,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15167,6 +15771,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -15193,6 +15798,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -15217,6 +15823,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -15243,6 +15850,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -15269,6 +15877,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -15297,6 +15906,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -15323,6 +15933,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "dumbbell"
     },
@@ -15349,6 +15960,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -15376,6 +15988,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -15402,6 +16015,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "kettlebell"
     },
@@ -15429,6 +16043,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "specialty-bar"
     },
@@ -15454,6 +16069,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -15480,6 +16096,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "specialty-bar"
     },
@@ -15508,6 +16125,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -15535,6 +16153,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "specialty-bar"
     },
@@ -15561,6 +16180,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "dumbbell"
     },
@@ -15590,6 +16210,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "other"
     },
@@ -15618,6 +16239,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "other"
     },
@@ -15645,6 +16267,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "other"
     },
@@ -15672,6 +16295,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "other"
     },
@@ -15699,6 +16323,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "other"
     },
@@ -15726,6 +16351,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "other"
     },
@@ -15755,6 +16381,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "other"
     },
@@ -15782,6 +16409,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "carry",
       "equipment_badge": "other"
     },
@@ -15808,6 +16436,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "horizontal-pull",
       "equipment_badge": "other"
     },
@@ -15834,6 +16463,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -15860,6 +16490,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -15885,6 +16516,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -15909,6 +16541,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "barbell"
     },
@@ -15936,6 +16569,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "specialty-bar"
     },
@@ -15962,6 +16596,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -15987,6 +16622,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -16013,6 +16649,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -16039,6 +16676,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -16064,6 +16702,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "bodyweight"
     },
@@ -16091,6 +16730,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "other"
     },
@@ -16116,6 +16756,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "other"
     },
@@ -16142,6 +16783,7 @@
       "mechanic": "compound",
       "laterality": "unilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "other"
     },
@@ -16168,6 +16810,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "core",
       "equipment_badge": "other"
     },
@@ -16194,6 +16837,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "squat",
       "equipment_badge": "other"
     },
@@ -16219,6 +16863,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "hinge",
       "equipment_badge": "barbell"
     },
@@ -16245,6 +16890,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_reps",
+      "distance_unit": null,
       "icon": "vertical-press",
       "equipment_badge": "barbell"
     },
@@ -16270,6 +16916,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "cardio",
       "equipment_badge": "other"
     },
@@ -16296,6 +16943,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "short",
       "icon": "cardio",
       "equipment_badge": "other"
     },
@@ -16322,6 +16970,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16348,6 +16997,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16374,6 +17024,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16400,6 +17051,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16426,6 +17078,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16452,6 +17105,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "metres",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16476,6 +17130,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16500,6 +17155,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16526,6 +17182,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16553,6 +17210,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "short",
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16578,6 +17236,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16603,6 +17262,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16630,6 +17290,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "weight_distance",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "plate"
     },
@@ -16655,6 +17316,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16681,6 +17343,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "metres",
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16708,6 +17371,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "metres",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16732,6 +17396,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16757,6 +17422,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16781,6 +17447,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16805,6 +17472,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16829,6 +17497,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16854,6 +17523,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16878,6 +17548,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "reps",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16904,6 +17575,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -16931,6 +17603,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16954,6 +17627,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "bodyweight"
     },
@@ -16977,6 +17651,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -17001,6 +17676,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "distance_time",
+      "distance_unit": "long",
       "icon": "cardio",
       "equipment_badge": "cardio"
     },
@@ -17026,6 +17702,7 @@
       "mechanic": "compound",
       "laterality": "bilateral",
       "tracking": "time",
+      "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "cardio"
     }

@@ -35,8 +35,8 @@ extension PlanReview {
         switch prescription.target {
         case .rpe:
             if let rpe = PlanText.rpe(prescription.rpe) { parts[0] += " \(rpe)" }
-        case .time:
-            break
+        case .time, .distance:
+            if let load = PlanText.load(prescription) { parts.append(load) }
         default:
             if let load = PlanText.load(prescription) { parts.append(load) }
         }

@@ -124,6 +124,9 @@ export const Equipment = z.enum([
 /** Picks the weight step. */
 export const LoadingType = z.enum(["barbell", "dumbbell", "machine", "cable", "bodyweight", "time"]);
 
+/** Distance scale: short = yd or m (carries), long = mi or km (runs, bikes), metres = m (rowers, swims). */
+export const DistanceUnit = z.enum(["short", "long", "metres"]);
+
 /** Which Set fields apply: weight_reps needs load_lb and reps, time needs duration_s, and so on. */
 export const Tracking = z.enum([
   "weight_reps",
@@ -193,4 +196,5 @@ export type Muscle = z.infer<typeof Muscle>;
 export type Equipment = z.infer<typeof Equipment>;
 export type LoadingType = z.infer<typeof LoadingType>;
 export type Tracking = z.infer<typeof Tracking>;
+export type DistanceUnit = z.infer<typeof DistanceUnit>;
 export type MuscleGroup = z.infer<typeof MuscleGroup>;

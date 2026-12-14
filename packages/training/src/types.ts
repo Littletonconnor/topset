@@ -32,6 +32,8 @@ export interface SetInput {
   /** Set when left and right are logged as separate sets. */
   readonly side?: "left" | "right" | null;
   readonly duration_s?: number | null;
+  /** Metres, for carries and cardio. */
+  readonly distance_m?: number | null;
 }
 
 /** The parts of a catalog Exercise the math reads. */
