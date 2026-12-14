@@ -3,6 +3,7 @@
 import type { GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
 import type { z } from "zod";
 import { signed } from "./display.ts";
+import { scheduleLine } from "./programDisplay.ts";
 import type { ActiveProgram } from "./programs.ts";
 
 function originOf({ program }: ActiveProgram): string {
@@ -38,6 +39,10 @@ export function programHeader(found: ActiveProgram): z.input<typeof GetProgramOu
     started_on: found.program.started_on,
     deload: deloadOf(found),
     progression: found.version.progression.kind,
+    schedule: {
+      kind: found.version.schedule,
+      display: scheduleLine(found.version.schedule, found.version.days.length),
+    },
     origin: originOf(found),
   };
 }

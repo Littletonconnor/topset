@@ -20,6 +20,7 @@
   "parent_version_id": "ver_01JC9Q2A4C6E8G0J2M4P6R8T0W",
   "weeks": 8,
   "ramp": false,
+  "schedule": "set_days",
   "deload": {
     "weeks": [6],
     "sets_delta": -1,

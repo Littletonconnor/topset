@@ -74,13 +74,7 @@ async function undoVersion(context: UndoContext, { programId, from, to }: Versio
   const version = await writeVersion(context, {
     programId,
     parent: found.version,
-    plan: planOf({
-      days: earlier.days,
-      weeks: earlier.weeks,
-      deload: earlier.deload,
-      ramp: earlier.ramp,
-      progression: earlier.progression,
-    }),
+    plan: planOf(earlier),
     effectiveFromWeek: Math.min(Math.max(week, 1), earlier.weeks),
     reason: context.event.summary.slice(0, 140),
     proposalId: null,

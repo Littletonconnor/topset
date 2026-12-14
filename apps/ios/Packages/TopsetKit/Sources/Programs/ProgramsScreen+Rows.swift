@@ -4,8 +4,8 @@ import Foundation
 import Store
 import SwiftUI
 
-/// The Programs tab's records: All programs, with how many you've had, above
-/// Reports and the change log.
+/// The Programs tab's records: All programs above Reports and the change log.
+/// No counts beside the rows; the line under All programs says what's running.
 extension ProgramsScreen {
     var records: some View {
         Section {
@@ -22,7 +22,6 @@ extension ProgramsScreen {
                         RowIcon("list.bullet.rectangle")
                     }
                 }
-                .badge(programs.count)
                 .listRowBackground(Palette.surface1)
             }
             NavigationLink(value: ProgramsPath.reports) {

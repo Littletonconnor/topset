@@ -1,6 +1,6 @@
 // House-notation lines for plans: what a review card and a diff show.
 // "Bench Press · 3 × 6–8 @ 8 · 185 lb".
-import type { Deload, Prescription, ProgressionRule } from "@topset/schema/program.ts";
+import type { Deload, Prescription, ProgressionRule, Schedule } from "@topset/schema/program.ts";
 import type { Target } from "@topset/schema/target.ts";
 import { exerciseById } from "./catalog.ts";
 import type { DistanceUnit } from "@topset/schema/vocab.ts";
@@ -99,6 +99,11 @@ export function progressionLine(rule: ProgressionRule): string {
       return `AI adjusts (falls back to ${rule.fallback})`;
     }
   }
+}
+
+/** "Set days" or "Any days · 4 a week". */
+export function scheduleLine(schedule: Schedule, days: number): string {
+  return schedule === "any_days" ? `Any days · ${days} a week` : "Set days";
 }
 
 /** "weeks 4–8", "week 8". */

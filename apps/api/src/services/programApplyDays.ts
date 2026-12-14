@@ -1,5 +1,5 @@
 // The ChangeOps that touch whole days or the program's rules: days added,
-// removed or renamed, the deload, the length, and the progression.
+// removed or renamed, the deload, the length, the progression and the schedule.
 import type { Prescription, ProgramDay } from "@topset/schema/program.ts";
 import { unknownExercise, exerciseById } from "./catalog.ts";
 import { failure } from "./failures.ts";
@@ -7,6 +7,7 @@ import type { Failure } from "./failures.ts";
 import type { Context, Handler, Op } from "./programApply.ts";
 import { freeDayKey } from "./programKeys.ts";
 import { deloadLine, progressionLine } from "./programDisplay.ts";
+import { setSchedule } from "./programSchedule.ts";
 
 function noDay(context: Context, key: string): Failure {
   return failure("invalid_input", {
@@ -139,7 +140,9 @@ const setProgression: Handler<"set_progression"> = (op, context) => {
   return null;
 };
 
-export type DayOp = Op<"update_day" | "add_day" | "remove_day" | "set_deload" | "set_weeks" | "set_progression">;
+export type DayOp = Op<
+  "update_day" | "add_day" | "remove_day" | "set_deload" | "set_weeks" | "set_progression" | "set_schedule"
+>;
 
 /** Applies one op that edits the days, the length or the progression of the plan. */
 export function applyDayOp(op: DayOp, context: Context): Failure | null {
@@ -161,6 +164,9 @@ export function applyDayOp(op: DayOp, context: Context): Failure | null {
     }
     case "set_progression": {
       return setProgression(op, context);
+    }
+    case "set_schedule": {
+      return setSchedule(op, context);
     }
   }
 }

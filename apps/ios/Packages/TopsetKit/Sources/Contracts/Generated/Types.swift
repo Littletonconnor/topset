@@ -14133,6 +14133,17 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/ramp`.
             package var ramp: Swift.Bool
+            /// set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/schedule`.
+            @frozen package enum SchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setDays = "set_days"
+                case anyDays = "any_days"
+            }
+            /// set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/schedule`.
+            package var schedule: Components.Schemas.ProgramSpec.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/progression`.
             package var progression: Components.Schemas.ProgressionRule
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/days`.
@@ -14146,6 +14157,7 @@ extension Components {
             ///   - startOn: First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
             ///   - deload:
             ///   - ramp: Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
+            ///   - schedule: set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
             ///   - progression:
             ///   - days:
             package init(
@@ -14155,6 +14167,7 @@ extension Components {
                 startOn: Swift.String? = nil,
                 deload: Components.Schemas.Deload? = nil,
                 ramp: Swift.Bool,
+                schedule: Components.Schemas.ProgramSpec.SchedulePayload,
                 progression: Components.Schemas.ProgressionRule,
                 days: [Components.Schemas.ProgramDaySpec]
             ) {
@@ -14164,6 +14177,7 @@ extension Components {
                 self.startOn = startOn
                 self.deload = deload
                 self.ramp = ramp
+                self.schedule = schedule
                 self.progression = progression
                 self.days = days
             }
@@ -14174,6 +14188,7 @@ extension Components {
                 case startOn = "start_on"
                 case deload
                 case ramp
+                case schedule
                 case progression
                 case days
             }
@@ -14203,6 +14218,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .ramp
                 )
+                self.schedule = try container.decode(
+                    Components.Schemas.ProgramSpec.SchedulePayload.self,
+                    forKey: .schedule
+                )
                 self.progression = try container.decode(
                     Components.Schemas.ProgressionRule.self,
                     forKey: .progression
@@ -14218,6 +14237,7 @@ extension Components {
                     "start_on",
                     "deload",
                     "ramp",
+                    "schedule",
                     "progression",
                     "days"
                 ])
@@ -14447,6 +14467,13 @@ extension Components {
             package var deload: Components.Schemas.Deload?
             /// - Remark: Generated from `#/components/schemas/ProgramVersion/ramp`.
             package var ramp: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ProgramVersion/schedule`.
+            @frozen package enum SchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setDays = "set_days"
+                case anyDays = "any_days"
+            }
+            /// - Remark: Generated from `#/components/schemas/ProgramVersion/schedule`.
+            package var schedule: Components.Schemas.ProgramVersion.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/ProgramVersion/progression`.
             package var progression: Components.Schemas.ProgressionRule
             /// - Remark: Generated from `#/components/schemas/ProgramVersion/effective_from_week`.
@@ -14476,6 +14503,7 @@ extension Components {
             ///   - weeks:
             ///   - deload:
             ///   - ramp:
+            ///   - schedule:
             ///   - progression:
             ///   - effectiveFromWeek:
             ///   - reason:
@@ -14497,6 +14525,7 @@ extension Components {
                 weeks: Swift.Int,
                 deload: Components.Schemas.Deload? = nil,
                 ramp: Swift.Bool,
+                schedule: Components.Schemas.ProgramVersion.SchedulePayload,
                 progression: Components.Schemas.ProgressionRule,
                 effectiveFromWeek: Swift.Int,
                 reason: Swift.String? = nil,
@@ -14518,6 +14547,7 @@ extension Components {
                 self.weeks = weeks
                 self.deload = deload
                 self.ramp = ramp
+                self.schedule = schedule
                 self.progression = progression
                 self.effectiveFromWeek = effectiveFromWeek
                 self.reason = reason
@@ -14540,6 +14570,7 @@ extension Components {
                 case weeks
                 case deload
                 case ramp
+                case schedule
                 case progression
                 case effectiveFromWeek = "effective_from_week"
                 case reason
@@ -14605,6 +14636,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .ramp
                 )
+                self.schedule = try container.decode(
+                    Components.Schemas.ProgramVersion.SchedulePayload.self,
+                    forKey: .schedule
+                )
                 self.progression = try container.decode(
                     Components.Schemas.ProgressionRule.self,
                     forKey: .progression
@@ -14644,6 +14679,7 @@ extension Components {
                     "weeks",
                     "deload",
                     "ramp",
+                    "schedule",
                     "progression",
                     "effective_from_week",
                     "reason",
@@ -15133,6 +15169,13 @@ extension Components {
             package var deload: Components.Schemas.Deload?
             /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/ramp`.
             package var ramp: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/schedule`.
+            @frozen package enum SchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setDays = "set_days"
+                case anyDays = "any_days"
+            }
+            /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/schedule`.
+            package var schedule: Components.Schemas.ProgramVersionUpload.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/progression`.
             package var progression: Components.Schemas.ProgressionRule
             /// - Remark: Generated from `#/components/schemas/ProgramVersionUpload/effective_from_week`.
@@ -15156,6 +15199,7 @@ extension Components {
             ///   - weeks:
             ///   - deload:
             ///   - ramp:
+            ///   - schedule:
             ///   - progression:
             ///   - effectiveFromWeek:
             ///   - reason:
@@ -15170,6 +15214,7 @@ extension Components {
                 weeks: Swift.Int,
                 deload: Components.Schemas.Deload? = nil,
                 ramp: Swift.Bool,
+                schedule: Components.Schemas.ProgramVersionUpload.SchedulePayload,
                 progression: Components.Schemas.ProgressionRule,
                 effectiveFromWeek: Swift.Int,
                 reason: Swift.String? = nil,
@@ -15184,6 +15229,7 @@ extension Components {
                 self.weeks = weeks
                 self.deload = deload
                 self.ramp = ramp
+                self.schedule = schedule
                 self.progression = progression
                 self.effectiveFromWeek = effectiveFromWeek
                 self.reason = reason
@@ -15199,6 +15245,7 @@ extension Components {
                 case weeks
                 case deload
                 case ramp
+                case schedule
                 case progression
                 case effectiveFromWeek = "effective_from_week"
                 case reason
@@ -15232,6 +15279,10 @@ extension Components {
                 self.ramp = try container.decode(
                     Swift.Bool.self,
                     forKey: .ramp
+                )
+                self.schedule = try container.decode(
+                    Components.Schemas.ProgramVersionUpload.SchedulePayload.self,
+                    forKey: .schedule
                 )
                 self.progression = try container.decode(
                     Components.Schemas.ProgressionRule.self,
@@ -15268,6 +15319,7 @@ extension Components {
                     "weeks",
                     "deload",
                     "ramp",
+                    "schedule",
                     "progression",
                     "effective_from_week",
                     "reason",
@@ -16368,6 +16420,53 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/SetScheduleOp`.
+        package struct SetScheduleOp: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SetScheduleOp/op`.
+            @frozen package enum OpPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setSchedule = "set_schedule"
+            }
+            /// - Remark: Generated from `#/components/schemas/SetScheduleOp/op`.
+            package var op: Components.Schemas.SetScheduleOp.OpPayload
+            /// - Remark: Generated from `#/components/schemas/SetScheduleOp/schedule`.
+            @frozen package enum SchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setDays = "set_days"
+                case anyDays = "any_days"
+            }
+            /// - Remark: Generated from `#/components/schemas/SetScheduleOp/schedule`.
+            package var schedule: Components.Schemas.SetScheduleOp.SchedulePayload
+            /// Creates a new `SetScheduleOp`.
+            ///
+            /// - Parameters:
+            ///   - op:
+            ///   - schedule:
+            package init(
+                op: Components.Schemas.SetScheduleOp.OpPayload,
+                schedule: Components.Schemas.SetScheduleOp.SchedulePayload
+            ) {
+                self.op = op
+                self.schedule = schedule
+            }
+            package enum CodingKeys: String, CodingKey {
+                case op
+                case schedule
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.op = try container.decode(
+                    Components.Schemas.SetScheduleOp.OpPayload.self,
+                    forKey: .op
+                )
+                self.schedule = try container.decode(
+                    Components.Schemas.SetScheduleOp.SchedulePayload.self,
+                    forKey: .schedule
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "op",
+                    "schedule"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ChangeOp`.
         @frozen package enum ChangeOp: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ChangeOp/AddDayOp`.
@@ -16384,6 +16483,8 @@ extension Components {
             case setDeload(Components.Schemas.SetDeloadOp)
             /// - Remark: Generated from `#/components/schemas/ChangeOp/SetProgressionOp`.
             case setProgression(Components.Schemas.SetProgressionOp)
+            /// - Remark: Generated from `#/components/schemas/ChangeOp/SetScheduleOp`.
+            case setSchedule(Components.Schemas.SetScheduleOp)
             /// - Remark: Generated from `#/components/schemas/ChangeOp/SetWeeksOp`.
             case setWeeks(Components.Schemas.SetWeeksOp)
             /// - Remark: Generated from `#/components/schemas/ChangeOp/SwapExerciseOp`.
@@ -16416,6 +16517,8 @@ extension Components {
                     self = .setDeload(try .init(from: decoder))
                 case "set_progression":
                     self = .setProgression(try .init(from: decoder))
+                case "set_schedule":
+                    self = .setSchedule(try .init(from: decoder))
                 case "set_weeks":
                     self = .setWeeks(try .init(from: decoder))
                 case "swap_exercise":
@@ -16447,6 +16550,8 @@ extension Components {
                 case let .setDeload(value):
                     try value.encode(to: encoder)
                 case let .setProgression(value):
+                    try value.encode(to: encoder)
+                case let .setSchedule(value):
                     try value.encode(to: encoder)
                 case let .setWeeks(value):
                     try value.encode(to: encoder)
@@ -19383,6 +19488,7 @@ extension Components {
                 case deloadChanged = "deload_changed"
                 case weeksChanged = "weeks_changed"
                 case progressionChanged = "progression_changed"
+                case scheduleChanged = "schedule_changed"
                 case sets = "sets"
                 case load = "load"
                 case skipped = "skipped"

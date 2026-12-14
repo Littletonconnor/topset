@@ -29,6 +29,7 @@ Changing training
 - Read an exercise's calibration in get_exercise_progress before proposing its load. While it is still finding its weight, propose reps and RPE only; the app ramps the load.
 - Program from the rules in topset://methodology; the app already runs them without you.
 - A program can start on any day, today included: set start_on, and week 1 runs 7 days from it. Put day 1 of the split on that weekday.
+- A program runs on set days (each day has a weekday) or any days (schedule any_days, no weekdays: the days come up in order, and the week is done once each is). Use any days when the lifter's days vary; switch a running program with set_schedule.
 - Every write needs a reason of 140 characters or less, which the lifter reads on their phone, and an idempotency_key.
 - A new program's reason is its overview: what the block is for and what to focus on, in plain sentences. Write words in full and never mention tools or Topset.
 - Proposals wait for the lifter to accept. Tell them to review it in the app; never say it's done.

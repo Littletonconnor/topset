@@ -129,7 +129,8 @@ export function normalizeProgram(spec: ProgramSpec, gym: GymInput): NormalizedPr
       out.keysAssigned[day.name] = dayKey;
     }
     used.days.add(dayKey);
-    out.days.push(normalizeDay(day, { index, dayKey, usedSlots: used.slots, out }, gym));
+    const normalized = normalizeDay(day, { index, dayKey, usedSlots: used.slots, out }, gym);
+    out.days.push(spec.schedule === "any_days" ? { ...normalized, weekday: null } : normalized);
   }
   return out;
 }

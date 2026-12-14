@@ -7,7 +7,7 @@ import { ExerciseID, ProgramID, ProposalID } from "../ids.ts";
 import { ReadinessBand } from "../log.ts";
 import { MetricType } from "../body.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
-import { Prescription } from "../program.ts";
+import { Prescription, Schedule } from "../program.ts";
 import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
 import { ExerciseRef, readEnvelope } from "./envelope.ts";
 
@@ -109,6 +109,8 @@ export const GetProgramOutput = z.object({
     started_on: LocalDate.nullable(),
     deload: z.object({ weeks: z.array(z.number().int()), display: z.string() }).nullable(),
     progression: z.enum(["double", "fixed", "ai"]),
+    /** "Set days" or "Any days · 4 a week": on any days, next_session is the first day not done this week. */
+    schedule: z.object({ kind: Schedule, display: z.string() }),
     /** "Built by ChatGPT". */
     origin: z.string(),
   }),

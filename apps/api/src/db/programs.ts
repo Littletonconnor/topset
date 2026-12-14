@@ -40,6 +40,9 @@ export const programVersions = topset
       weeks: integer("weeks").notNull(),
       deload: jsonb("deload").$type<Deload>(),
       ramp: boolean("ramp").notNull().default(false),
+      schedule: text("schedule", { enum: ["set_days", "any_days"] })
+        .notNull()
+        .default("set_days"),
       progression: jsonb("progression").$type<ProgressionRule>().notNull(),
       effectiveFromWeek: integer("effective_from_week").notNull(),
       reason: text("reason"),

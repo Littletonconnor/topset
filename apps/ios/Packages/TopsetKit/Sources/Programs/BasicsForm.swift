@@ -34,16 +34,7 @@ struct BasicsForm: View {
             } footer: {
                 Text("A deload is a lighter week to recover: one set fewer, 10% less weight.")
             }
-            Section {
-                ToggleStrip(
-                    items: Weekday.allCases, selected: draft.weekdays, minimum: 1,
-                    letter: { String($0.short.prefix(1)) }, name: { $0.name }
-                ) { draft.setWeekdays($0) }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            } header: {
-                SectionLabel(verbatim: "Training days · \(draft.plan.days.count) a week")
-            }
+            daysSection
             Section(label: "How weights go up") {
                 ProgressionPicker(progression: $draft.plan.progression)
                 RampToggle(plan: $draft.plan)
@@ -60,6 +51,37 @@ struct BasicsForm: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
+    }
+
+    /// Set days: the weekday strip. Any days: how many a week.
+    private var daysSection: some View {
+        Section {
+            SchedulePicker(draft: draft)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            if draft.plan.schedule == .anyDays {
+                NumberField("Days a week", count: dayCount, in: 1...7)
+            } else {
+                ToggleStrip(
+                    items: Weekday.allCases, selected: draft.weekdays, minimum: 1,
+                    letter: { String($0.short.prefix(1)) }, name: { $0.name }
+                ) { draft.setWeekdays($0) }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+        } header: {
+            SectionLabel(
+                verbatim: draft.plan.schedule == .anyDays
+                    ? "When you train" : "Training days · \(draft.plan.days.count) a week")
+        } footer: {
+            if draft.plan.schedule == .anyDays {
+                Text(verbatim: SchedulePicker.footer(days: draft.plan.days.count))
+            }
+        }
+    }
+
+    private var dayCount: Binding<Int> {
+        Binding(get: { draft.plan.days.count }, set: { draft.setDayCount($0) })
     }
 
     /// What a copy came from, then the name under "Step 1 of 3".

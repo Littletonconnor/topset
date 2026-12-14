@@ -111,6 +111,11 @@ public enum PlanText {
         ramp ? "Builds week to week" : "Same each week"
     }
 
+    /// "Set days", or "Any days · 4 a week": the days in order on whichever days you train.
+    public static func schedule(_ schedule: PlanSchedule, days: Int) -> String {
+        schedule == .anyDays ? "Any days · \(days) a week" : "Set days"
+    }
+
     /// "Week 6", "Weeks 4 and 8", or "None".
     public static func deload(_ deload: PlanDeload?) -> String {
         guard let weeks = deload?.weeks.sorted(), !weeks.isEmpty else { return "None" }

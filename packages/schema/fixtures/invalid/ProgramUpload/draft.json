@@ -15,6 +15,7 @@
         "parent_version_id": "ver_01JD3M8R5T7V9X1Z3B5D7F9H1K",
         "weeks": 8,
         "ramp": false,
+        "schedule": "set_days",
         "deload": {
           "weeks": [6],
           "sets_delta": -1,

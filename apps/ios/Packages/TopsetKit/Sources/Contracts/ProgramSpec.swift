@@ -28,6 +28,13 @@ public enum Weekday: String, Codable, Hashable, Sendable, CaseIterable, Comparab
     public static func < (lhs: Weekday, rhs: Weekday) -> Bool { lhs.number < rhs.number }
 }
 
+/// When the lifter trains: each day on its weekday, or the days in order on
+/// any days of the week, done once the week's days are.
+public enum PlanSchedule: String, Codable, Hashable, Sendable, CaseIterable {
+    case setDays = "set_days"
+    case anyDays = "any_days"
+}
+
 /// How weights go up: double progression (the default), fixed, or the AI adjusts.
 public enum PlanProgression: Hashable, Sendable {
     public enum MissAction: String, Codable, Hashable, Sendable {
@@ -230,6 +237,8 @@ public struct ProgramSpec: Hashable, Sendable {
     public var deload: PlanDeload?
     /// RPE and sets climb through the block (Training's `BlockRamp`).
     public var ramp: Bool
+    /// Set weekdays, or the days in order on any days. On any days no day has a weekday.
+    public var schedule: PlanSchedule
     public var progression: PlanProgression
     public var days: [ProgramDay]
 
@@ -240,6 +249,7 @@ public struct ProgramSpec: Hashable, Sendable {
         startOn: String? = nil,
         deload: PlanDeload? = nil,
         ramp: Bool = false,
+        schedule: PlanSchedule = .setDays,
         progression: PlanProgression = .double(),
         days: [ProgramDay]
     ) {
@@ -249,6 +259,7 @@ public struct ProgramSpec: Hashable, Sendable {
         self.startOn = startOn
         self.deload = deload
         self.ramp = ramp
+        self.schedule = schedule
         self.progression = progression
         self.days = days
     }

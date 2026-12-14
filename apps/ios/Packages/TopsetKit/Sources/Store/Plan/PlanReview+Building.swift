@@ -118,6 +118,12 @@ extension PlanReview {
         if old.ramp != new.ramp {
             lines.append(Line(label: "Each week", before: PlanText.ramp(old.ramp), after: PlanText.ramp(new.ramp)))
         }
+        if old.schedule != new.schedule {
+            lines.append(
+                Line(
+                    label: "When you train", before: PlanText.schedule(old.schedule, days: old.days.count),
+                    after: PlanText.schedule(new.schedule, days: new.days.count)))
+        }
         return lines
     }
 

@@ -11,6 +11,7 @@ public struct DiffItem: Codable, Hashable, Sendable {
         case deloadChanged = "deload_changed"
         case weeksChanged = "weeks_changed"
         case progressionChanged = "progression_changed"
+        case scheduleChanged = "schedule_changed"
     }
 
     public var kind: Kind

@@ -75,12 +75,14 @@ struct NewProgramSheet: View {
     /// Build it for me: the program Topset made, to review, with Edit to change it first.
     @ViewBuilder private var builtForYou: some View {
         if let draft {
-            BuildReviewScreen(draft: draft, label: String(localized: "Built for you · Review"), onSave: save)
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Edit") { path.append(.week) }
-                    }
+            BuildReviewScreen(
+                draft: draft, label: String(localized: "Built for you · Review"), choosesSchedule: true, onSave: save
+            )
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit") { path.append(.week) }
                 }
+            }
         }
     }
 
