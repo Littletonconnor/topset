@@ -13,10 +13,13 @@ struct SwipeToDeleteTests {
         #expect(!SwipeToDelete.isTappable(dragging: false, ending: false, offset: -SwipeToDelete.width))
     }
 
-    @Test("a drag the system cancels before the row moved leaves the cells tappable")
+    @Test("a drag the system cancels partway puts the row back where it rested")
     func cancelledDrag() {
-        // A cancel resets the gesture state and never runs the end, so nothing stays set.
-        #expect(SwipeToDelete.isTappable(dragging: false, ending: false, offset: 0))
+        let width = SwipeToDelete.width
+        #expect(SwipeToDelete.needsSettling(offset: -40, isOpen: false))
+        #expect(SwipeToDelete.needsSettling(offset: -width + 30, isOpen: true))
+        #expect(!SwipeToDelete.needsSettling(offset: 0, isOpen: false))
+        #expect(!SwipeToDelete.needsSettling(offset: -width, isOpen: true))
     }
 
     @Test("a swipe past half the button opens it, a shorter one closes, a long one deletes")
