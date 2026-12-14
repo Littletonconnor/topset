@@ -66,6 +66,18 @@ public struct ProgressPhotos: Sendable {
         }
     }
 
+    /// Deletes every photo, as signing out and deleting the account do, so
+    /// the next person to sign in on this iPhone never sees them.
+    public func deleteAll() {
+        guard FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)) else { return }
+        do {
+            try FileManager.default.removeItem(at: folder)
+        } catch {
+            Self.log.error("Could not delete progress photos: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "progress-photos.delete-all")
+        }
+    }
+
     public func delete(_ photo: Photo) {
         do {
             try FileManager.default.removeItem(at: photo.url)

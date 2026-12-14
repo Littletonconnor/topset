@@ -67,6 +67,16 @@ struct AccountSessionTests {
         #expect(vault.load()?.refreshToken == "rt-1")
     }
 
+    @Test("signing out forgets the session and hands back its token to end on the server")
+    func signOut() async throws {
+        let vault = MemoryVault(session(expiringIn: 3000))
+        let account = try account(AuthAPITests.Stub(), vault: vault)
+        #expect(await account.signOut() == "at-0")
+        #expect(vault.load() == nil)
+        #expect(await account.userID == nil)
+        #expect(await account.signOut() == nil)
+    }
+
     @Test("an ended session signs out")
     func ended() async throws {
         let vault = MemoryVault(session(expiringIn: 30))

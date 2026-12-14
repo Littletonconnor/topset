@@ -5,7 +5,7 @@ import Foundation
 #endif
 
 /// Supabase Auth's REST endpoints the phone uses: a 6-digit email code, Sign
-/// in with Apple, and refreshing a session. Every call gives up within 15
+/// in with Apple, refreshing a session and signing out. Every call gives up within 15
 /// seconds, because a sign-in screen waits on it.
 public struct AuthAPI: Sendable {
     /// Supabase Auth's address, such as https://<ref>.supabase.co/auth/v1.
@@ -44,13 +44,20 @@ public struct AuthAPI: Sendable {
     public func signInWithApple(identityToken: String, nonce: String?) async throws(AuthError) -> AuthSession {
         var body: JSONBody = ["provider": "apple", "id_token": identityToken]
         if let nonce { body["nonce"] = nonce }
-        return try await session(from: post("token", query: "id_token", body: body))
+        return try await session(from: post("token", query: ("grant_type", "id_token"), body: body))
     }
 
     /// Swaps a refresh token for a new session. Each refresh token works once.
     public func refresh(_ refreshToken: String) async throws(AuthError) -> AuthSession {
         try await session(
-            from: post("token", query: "refresh_token", body: ["refresh_token": refreshToken] as JSONBody))
+            from: post(
+                "token", query: ("grant_type", "refresh_token"), body: ["refresh_token": refreshToken] as JSONBody))
+    }
+
+    /// Ends this phone's session on Supabase, so its refresh token stops
+    /// working. Other phones and AI connections stay signed in.
+    public func signOut(accessToken: String) async throws(AuthError) {
+        _ = try await post("logout", query: ("scope", "local"), bearer: accessToken, body: [:] as JSONBody)
     }
 
     private func session(from data: Data) throws(AuthError) -> AuthSession {
@@ -61,12 +68,15 @@ public struct AuthAPI: Sendable {
         }
     }
 
-    private func post(_ path: String, query grantType: String? = nil, body: JSONBody) async throws(AuthError) -> Data {
+    private func post(
+        _ path: String, query: (name: String, value: String)? = nil, bearer: String? = nil, body: JSONBody
+    ) async throws(AuthError) -> Data {
         var url = issuer.appending(path: path)
-        if let grantType { url = url.appending(queryItems: [URLQueryItem(name: "grant_type", value: grantType)]) }
+        if let query { url = url.appending(queryItems: [URLQueryItem(name: query.name, value: query.value)]) }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.httpMethod = "POST"
         request.setValue(publishableKey, forHTTPHeaderField: "apikey")
+        if let bearer { request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
