@@ -26,6 +26,15 @@ public enum BodyQuery {
             sortBy: [SortDescriptor(\.measuredAt, order: .reverse)])
     }
 
+    /// Live entries of `kinds` measured since `since`, newest first: the
+    /// Apple Health screen's recovery readings.
+    public static func recent(_ kinds: [MetricKind], since: Date) -> FetchDescriptor<BodyMetric> {
+        let raws = kinds.map(\.rawValue)
+        return FetchDescriptor(
+            predicate: #Predicate { $0.measuredAt >= since && $0.deletedAt == nil && raws.contains($0.kindRaw) },
+            sortBy: [SortDescriptor(\.measuredAt, order: .reverse)])
+    }
+
     /// One value a day for `kind`, newest first. When Topset and Apple Health
     /// both have a day, the later reading wins, as on the server.
     public static func days(_ kind: MetricKind, in rows: [BodyMetric]) -> [Day] {
