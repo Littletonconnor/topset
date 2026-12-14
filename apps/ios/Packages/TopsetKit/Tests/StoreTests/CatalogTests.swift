@@ -42,8 +42,11 @@ struct CatalogTests {
         _ = Catalog.search("warm")
         let typed = "incline dumbbell press"
         let clock = ContinuousClock()
+        // Each keystroke's median over five typings, then the slowest keystroke: one typing's slowest
+        // keystroke measured the shared runner pausing the test as often as the code.
         let times = (1...typed.count).map { length in
-            clock.measure { _ = Catalog.search(String(typed.prefix(length))) }
+            let prefix = String(typed.prefix(length))
+            return (0..<5).map { _ in clock.measure { _ = Catalog.search(prefix) } }.sorted()[2]
         }
         let slowest = try #require(times.max())
         #expect(slowest < .milliseconds(limit), "exercise_search took \(slowest), budget \(limit) ms")
