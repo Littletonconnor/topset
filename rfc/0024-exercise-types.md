@@ -18,7 +18,7 @@ The exercise picker and the program chooser list only `weight_reps`, `reps` and 
 
 ### Seconds stored as reps
 
-A timed set today writes its seconds into `reps`, and the sync encoder sends `duration_s` and `distance_m` as null (`Contracts/LoggedSetRecord+Coding.swift`). The server and every AI therefore read a 45-second plank as 45 reps, which also counts it toward rep totals. What changes: seconds go to `duration_s` and metres to `distance_m`, on the phone, on the wire and in every MCP read.
+A timed set today writes its seconds into `reps`, and the sync encoder sends `duration_s` and `distance_m` as null (`Contracts/LoggedSetRecord+Coding.swift`). The server and every AI therefore read a 45-second plank as 45 reps, which also counts it toward rep totals. An open-source workout manager that stored seconds, minutes, miles and kilometres as a unit on the repetition count later had to add a unit type and a conversion factor to every unit, so that time could be read as seconds and distance as metres [[7]](#sources). What changes: seconds go to `duration_s` and metres to `distance_m`, on the phone, on the wire and in every MCP read.
 
 ### Timing a hold with another app
 
@@ -46,7 +46,7 @@ The parts are ordered by how much of the record they fix: the stored fields firs
 
 ### 1. Store what was measured
 
-`WorkoutSet` on the phone gains `durationS` and `distanceM`, both optional. The sync encoder writes them to `duration_s` and `distance_m`, and `reps` stays null for types without reps. Timed sets already logged with seconds in `reps` are read as seconds when their exercise's tracking is `time` or `weight_time`, so no logged set is rewritten. The API applies the per-type field check it already runs on `log_session` to synced sets, so a set missing the field its type needs is rejected with a fixed error.
+`WorkoutSet` on the phone gains `durationS` and `distanceM`, both optional. The sync encoder writes them to `duration_s` and `distance_m`, and `reps` stays null for types without reps. A set of a `time` or `weight_time` exercise that holds seconds in `reps` and nothing in `durationS`, as every timed set logged before this change does, is read as seconds everywhere on the phone, and the encoder sends that value as `duration_s` with `reps` null. Such a set therefore reaches the server in the new shape the next time its session syncs, and no set on the phone has to be rewritten. The server holds the same rule for rows it already stored: a read of a `time` or `weight_time` set with `reps` and no `duration_s` returns the reps as `duration_s`. With both in place, the API applies the per-type field check it already runs on `log_session` to synced sets, and a set missing the field its type needs is rejected with a fixed error.
 
 Assisted sets keep the machine's help in `load_lb`, as the contract already says. e1RM and records for assisted lifts use bodyweight minus the help, which `E1RM.effectiveLoad` already computes.
 
@@ -111,8 +111,9 @@ History and the exercise screen chart each type by its own best: longest hold, h
 4. [Apple, Dividing a HealthKit workout into activities](https://developer.apple.com/documentation/healthkit/dividing-a-healthkit-workout-into-activities). Official docs. A workout can hold activities of different types, each with its own statistics.
 5. [Al Sheikh Aleais et al. 2022, Acute dose-response of duration during the isometric forearm plank](https://pmc.ncbi.nlm.nih.gov/articles/PMC9365105). Peer-reviewed. 1, 2 and 3 minute planks differ in muscle thickness change, peak force loss and perceived effort.
 6. [McGill, McDermott and Fenwick 2009, Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness](https://pubmed.ncbi.nlm.nih.gov/19528856/). Peer-reviewed. Farmer's walk and other carries place high loads on the trunk; they are training, not warm-up.
+7. [wger project 2025, RepetitionUnit model and unit-type migration](https://github.com/wger-project/wger/blob/master/wger/core/migrations/0021_add_unit_type_to_repetitionunit.py). Engineering report (open-source source code). A workout manager that kept time and distance as units of the repetition count added a unit type and a factor to seconds or metres for each unit.
 
-Hevy's documents are self-published product documentation. Source 5 measures acute effects in 15 trained adults, not long-term training.
+Sources 1 to 4 are official documentation, sources 5 and 6 peer-reviewed research, and source 7 an engineering record from a team that built a workout log. Hevy's documents are self-published product documentation. Source 5 measures acute effects in 15 trained adults, not long-term training.
 
 ### What we learned
 
@@ -122,6 +123,7 @@ Hevy's documents are self-published product documentation. Source 5 measures acu
 4. Hold duration changes the training effect [[5]](#sources), so the time held is worth recording exactly.
 5. Carries are hard training for the trunk and grip [[6]](#sources) and warrant planned progression like lifts.
 6. HealthKit can store a strength workout with cardio activities inside it [[4]](#sources), so cardio inside a Topset workout reaches Health without a second workout.
+7. Storing time or distance in the repetition field works until something has to compare or convert it, and then each value needs its kind and a base unit [[7]](#sources). Separate fields in seconds and metres give that from the start.
 
 ## Alternatives considered
 
