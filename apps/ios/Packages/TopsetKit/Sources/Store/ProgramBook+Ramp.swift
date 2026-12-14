@@ -20,7 +20,9 @@ extension ProgramBook {
         let input = BlockRamp.PlanInput(
             prescriptions: slots.map(Self.rampPrescription), at: at, exercise: { exercises[$0] },
             logged: { _, _ in nil })
-        let weekPlan = BlockRamp.plan(input, met: metInRun(program, at: at))
+        // The calendar comes from the plan already decoded here: `program.calendar` decodes it again.
+        let calendar = ProgramCalendar(startedOn: program.startedOn, weeks: plan.weeks)
+        let weekPlan = BlockRamp.plan(input, met: metInRun(program, calendar: calendar, at: at))
         var day = day
         day.prescriptions = day.prescriptions.map { written in
             guard let found = weekPlan[written.slotKey] else { return written }
@@ -36,17 +38,19 @@ extension ProgramBook {
     /// slot counts when every workout that trained it that week met it. Reads
     /// only the run's finished workouts and the slots each marked as it
     /// finished, never their sets, so a day opens inside a tap.
-    private func metInRun(_ program: Program, at: BlockRamp.Week) -> [[String]] {
-        guard let calendar = program.calendar, let run = BlockRamp.run(of: at), run.index > 0,
+    private func metInRun(_ program: Program, calendar: ProgramCalendar?, at: BlockRamp.Week) -> [[String]] {
+        guard let calendar, let run = BlockRamp.run(of: at), run.index > 0,
             let from = calendar.calendar.date(byAdding: .day, value: (at.week - run.index - 1) * 7, to: calendar.start),
             let until = calendar.calendar.date(byAdding: .day, value: (at.week - 1) * 7, to: calendar.start)
         else { return [] }
         let status = Workout.Status.completed.rawValue
         let id: String? = program.id
-        let descriptor = FetchDescriptor<Workout>(
+        var descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate {
                 $0.statusRaw == status && $0.programID == id && $0.startedAt >= from && $0.startedAt < until
             })
+        // Only what the loop below reads; a workout kept before slots were judged faults in the rest.
+        descriptor.propertiesToFetch = [\.startedAt, \.slotsMet, \.slotsMissed]
         var met: [Int: Set<String>] = [:]
         var missed: [Int: Set<String>] = [:]
         for workout in (try? context.fetch(descriptor)) ?? [] {
