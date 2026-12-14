@@ -37,11 +37,15 @@ extension PlanDraft {
     }
 
     /// Swaps the exercise in a slot, keeping its sets and reps. The load comes
-    /// from the new exercise's history, or is left to RPE.
+    /// from the new exercise's history, or is left to RPE; a hold, carry or
+    /// piece of cardio takes its starting time or distance instead of reps.
     func swap(_ slotKey: String, to exercise: CatalogExercise) {
         guard var prescription = plan.prescription(slotKey) else { return }
+        let start = SlotStart(
+            exercise, reps: prescription.reps, fallback: startingReps(exercise), loadLb: startingLoad(exercise.id))
         prescription.exerciseID = exercise.id
-        prescription.target = startingLoad(exercise.id).map { .load(lb: $0) } ?? .rpe
+        prescription.reps = start.reps
+        prescription.target = start.target
         update(prescription)
     }
 
@@ -81,18 +85,25 @@ extension PlanDraft {
         return plan.days[at.day].prescriptions[at.slot + 1]
     }
 
-    /// A new exercise's plan: three sets in the goal's rep range at RPE 8,
-    /// the default rest, and a load from history when there is one.
+    /// A new exercise's plan: three sets in the goal's rep range at RPE 8
+    /// (or a hold's seconds, a carry's or cardio's distance), the default
+    /// rest, and a load from history when there is one.
     private func prescription(for exercise: CatalogExercise, dayKey: String, taken: Set<String>) -> Prescription {
-        let reps = StartingPlan.reps(goal: goal, experience: experience, mechanic: exercise.mechanic)
+        let start = SlotStart(exercise, reps: nil, fallback: startingReps(exercise), loadLb: startingLoad(exercise.id))
         return Prescription(
             slotKey: PlanKeys.nextSlotKey(dayKey: dayKey, taken: taken),
             exerciseID: exercise.id,
             sets: StartingPlan.sets,
-            reps: WireRange(min: reps.min, max: reps.max),
-            target: startingLoad(exercise.id).map { .load(lb: $0) } ?? .rpe,
+            reps: start.reps,
+            target: start.target,
             rpe: WireRange(min: 8, max: 8),
             restSeconds: Catalog.defaultRest(exercise.id)
         )
+    }
+
+    /// The goal's rep range for an exercise that has none yet.
+    private func startingReps(_ exercise: CatalogExercise) -> WireRange {
+        let reps = StartingPlan.reps(goal: goal, experience: experience, mechanic: exercise.mechanic)
+        return WireRange(min: reps.min, max: reps.max)
     }
 }

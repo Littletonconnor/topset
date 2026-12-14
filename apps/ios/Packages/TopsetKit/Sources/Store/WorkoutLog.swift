@@ -63,7 +63,7 @@ public struct WorkoutLog {
             position: (workout.exercises.map(\.position).max() ?? 0) + 1,
             plan: plan,
             targetLoadLb: stats?.nextLoadLb,
-            lastTime: stats.flatMap { Prefill.lastTimeText($0.lastSets) }
+            lastTime: stats.flatMap { exercise.lastTimeText($0.lastSets) }
         )
         entry.measure = measure
         entry.workout = workout

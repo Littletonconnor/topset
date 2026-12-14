@@ -620,9 +620,11 @@ piece can be planned, logged and charted.**
 - [x] 🤖 The set table's columns by type, with the hold timer in the row
       and pace under Last time.
 - [x] 🤖 Add exercise lists all 677, with the type under the name.
-- [ ] 🤖 The program chooser and Swap list all 677 too.
-- [ ] 🤖 Each type in the program editor, History charts, the summary,
-      MCP reads and Apple Health workout activities.
+- [x] 🤖 The program chooser and Swap list all 677 too.
+- [x] 🤖 Each type in the program editor: a hold's seconds, a carry's or
+      cardio's distance, an assisted lift's help; Last time in its columns.
+- [ ] 🤖 History charts, the summary, MCP reads and Apple Health workout
+      activities.
 - [ ] 🤖 Canvas: replace the options with the built boards.
 
 ### Notes that stick to an exercise
