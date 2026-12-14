@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import Testing
+import Training
 
 @testable import Store
 
@@ -39,5 +40,36 @@ struct ExerciseStatsQueryTests {
         }
         // The main-thread budget per change is 8 ms; this keeps a wide margin.
         #expect(elapsed / runs < .milliseconds(4))
+    }
+
+    @Test("an exercise's history reads newest first while a new workout is still unsaved")
+    func exposuresWithUnsavedWorkout() throws {
+        let context = container.mainContext
+        let log = WorkoutLog(context: context)
+        let squat = try #require(Catalog.exercise("back-squat"))
+        let day: TimeInterval = 86_400
+        let dates = (1...3).map { Date.now.addingTimeInterval(-Double($0) * day) }
+        for date in dates {
+            let workout = log.start(at: date)
+            let logged = log.add(squat, to: workout, for: nil)
+            for set in logged.orderedSets {
+                log.update(set, loadLb: 225, reps: 5)
+                log.log(set, via: .row, restSeconds: 0, at: date)
+            }
+            _ = log.finish(workout, at: date)
+        }
+        // Starting a program day fills warm-ups, which read this history,
+        // before the new workout is saved.
+        let today = Workout(name: "Today")
+        context.insert(today)
+        let entry = WorkoutExercise(
+            exercise: squat, position: 1, plan: PrescriptionInput(sets: 3, reps: nil, rpe: nil, target: .rpe),
+            targetLoadLb: nil, lastTime: nil)
+        entry.workout = today
+        context.insert(entry)
+        #expect(context.hasChanges)
+
+        let history = ExerciseStatsQuery.exposures(of: "back-squat", before: .now, in: context, limit: 2)
+        #expect(history.compactMap(\.workout?.startedAt) == Array(dates.prefix(2)))
     }
 }
