@@ -4,10 +4,10 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Connect your AI, second screen: three steps that are the same for every
-/// app apart from where Topset is added. The sign-in happens in the AI app,
-/// on Topset's own page; once it is approved the connection arrives on the
-/// phone and this screen moves on by itself.
+/// Connect your AI, second screen: the address in its own card with Copy,
+/// then the app's three steps. The sign-in happens in the AI app, on
+/// Topset's own page; once it is approved the connection arrives on the
+/// phone and this screen moves on to Connected.
 struct ConnectStepsScreen: View {
     let client: AIClient
     let onConnected: (AIConnection) -> Void
@@ -23,100 +23,101 @@ struct ConnectStepsScreen: View {
         List {
             SetupTitle(
                 title: Text(verbatim: "Connect \(client.name)"),
-                subtitle: Text(verbatim: "Once per \(client.name) account.")
+                subtitle: Text(verbatim: client.stepsSubtitle)
             )
+            addressSection
             stepsSection
-            waitingSection
-            Section {
-                ShareLink(item: client.stepsText) {
-                    HStack(spacing: Space.s3) {
-                        RowIcon("laptopcomputer.and.arrow.down")
-                        Text("Send steps to my computer").fontWeight(.semibold).foregroundStyle(Palette.accentText)
-                    }
-                }
-            } footer: {
-                Text("Add the connector on a computer, then use it here.")
-            }
+            waitingRow
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: copied)
-        .safeAreaBar(edge: .bottom) {
-            if let url = client.openURL {
-                PrimaryButton("Open \(client.name)", detail: nil) { openURL(url) }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s2)
-            }
-        }
+        .safeAreaBar(edge: .bottom) { dock }
         .onChange(of: connections.count) { arrived() }
         .task { await sync?.watchConnections() }
     }
 
-    private var stepsSection: some View {
+    /// The address on one line, with a full-width Copy under it.
+    private var addressSection: some View {
         Section {
-            step(1, title: "Copy your Topset address", detail: "It's the same for every app.") {
-                addressRow
+            VStack(alignment: .leading, spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    SectionLabel("Your Topset address")
+                    Text(verbatim: AIClient.serverAddress)
+                        .font(.system(.title2, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .textSelection(.enabled)
+                }
+                CardButton(copied > 0 ? "Copied" : "Copy address", .tinted) {
+                    UIPasteboard.general.string = AIClient.serverURL
+                    copied += 1
+                }
             }
-            step(2, title: "Add it in \(client.name)", detail: client.whereToAdd) { EmptyView() }
-            step(
-                3, title: "Sign in and choose access",
-                detail: "\(client.name) opens Topset's sign-in. You pick what \(client.name) can do."
-            ) { EmptyView() }
+            .padding(.vertical, Space.s2)
         }
     }
 
-    private var waitingSection: some View {
+    private var stepsSection: some View {
+        Section {
+            ForEach(Array(client.steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                    StepNumber(index + 1)
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
+                    Text(Self.markdown(step))
+                        .font(.subheadline)
+                        .foregroundStyle(Palette.ink)
+                }
+                .padding(.vertical, Space.s1)
+                .listRowSeparator(.hidden)
+            }
+        } header: {
+            SectionLabel(verbatim: client.stepsPlace)
+        } footer: {
+            if let note = client.stepsNote {
+                Text(verbatim: note)
+            }
+        }
+    }
+
+    /// A quiet status line while the approval is on its way.
+    private var waitingRow: some View {
         Section {
             Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "Waiting for \(client.name)").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text("Approve access in \(client.name) to finish.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
+                Text(verbatim: "Waiting for \(client.name)")
             } icon: {
                 Image(glyph: "dot.radiowaves.left.and.right")
                     .foregroundStyle(Palette.accentText)
                     .symbolEffect(.variableColor.iterative, options: .repeating)
             }
+            .font(.topsetFootnote)
+            .foregroundStyle(Palette.ink2)
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
             .accessibilityElement(children: .combine)
         }
     }
 
-    /// The address in its own inset box, with Copy beside it.
-    private var addressRow: some View {
-        HStack {
-            Text(verbatim: AIClient.serverAddress)
-                .font(.system(.callout, design: .monospaced, weight: .medium))
-                .foregroundStyle(Palette.ink)
-                .textSelection(.enabled)
-            Spacer(minLength: Space.s2)
-            Button(copied > 0 ? "Copied" : "Copy", glyph: "doc.on.doc") {
-                UIPasteboard.general.string = AIClient.serverURL
-                copied += 1
+    /// Claude adds connectors from the phone; every other app is set up on a
+    /// computer, so its steps go there.
+    @ViewBuilder
+    private var dock: some View {
+        Group {
+            if let url = client.openURL {
+                PrimaryButton("Open \(client.name)", detail: nil) { openURL(url) }
+            } else {
+                PrimaryShareLink("Send to my computer", item: client.stepsText)
             }
-            .buttonStyle(.pillProminent)
         }
-        .padding(.leading, Space.s3)
-        .padding(.trailing, Space.s1)
-        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
+        .padding(.horizontal, Space.s4)
+        .padding(.bottom, Space.s2)
     }
 
-    private func step<Extra: View>(
-        _ number: Int, title: String, detail: String, @ViewBuilder extra: () -> Extra
-    ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-            StepNumber(number)
-            VStack(alignment: .leading, spacing: Space.s2) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                extra()
-            }
-        }
-        .padding(.vertical, Space.s1)
+    static func markdown(_ step: String) -> AttributedString {
+        (try? AttributedString(markdown: step)) ?? AttributedString(step)
     }
 
     /// A connection for this app made since the screen opened.

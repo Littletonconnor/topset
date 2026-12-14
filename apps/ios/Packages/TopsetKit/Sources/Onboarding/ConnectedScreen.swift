@@ -12,6 +12,7 @@ struct ConnectedScreen: View {
     let onConnectAnother: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
     @Query private var matches: [AIConnection]
     @State private var autoAccept = false
     @State private var copied = 0
@@ -43,8 +44,7 @@ struct ConnectedScreen: View {
             }
             SetupTitle(
                 title: Text(verbatim: "\(connection.displayName) is connected"),
-                subtitle: Text(
-                    "It can read your training, propose programs and save notes.")
+                subtitle: Text("Ask it about your training. Its drafts wait here for your OK.")
             )
             promptSection(connection)
             if !connection.offeredAutoAccept {
@@ -69,17 +69,46 @@ struct ConnectedScreen: View {
     }
 
     private func promptSection(_ connection: AIConnection) -> some View {
-        Section {
-            Text(verbatim: "“\(connection.client.firstPrompt)”")
-                .font(.topsetBody)
-                .foregroundStyle(Palette.ink)
-            Button(copied > 0 ? "Copied" : "Copy prompt", glyph: "doc.on.doc") {
-                UIPasteboard.general.string = connection.client.firstPrompt
-                copied += 1
+        let client = connection.client
+        return Section {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text(verbatim: "“\(client.firstPrompt)”")
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink)
+                askButton(client)
             }
+            .padding(.vertical, Space.s2)
         } header: {
-            SectionLabel(verbatim: "Try it in \(connection.displayName)")
+            SectionLabel("Try it")
         }
+    }
+
+    /// Claude and ChatGPT open a new chat with the prompt typed in; Gemini
+    /// takes no prompt in its link, so it is copied first; a desktop app
+    /// gets the prompt to paste.
+    @ViewBuilder
+    private func askButton(_ client: AIClient) -> some View {
+        let prompt = client.firstPrompt
+        switch client.askStyle {
+        case .prefilled:
+            CardButton(verbatim: "Ask \(client.name)", .gray) {
+                if let url = client.askURL(prompt: prompt) { openURL(url) }
+            }
+            .leading(AIMark(client: client.rawValue, size: 24))
+        case .copyAndOpen:
+            CardButton(verbatim: "Copy prompt and open \(client.name)", .gray) {
+                copy(prompt)
+                if let url = client.askURL(prompt: prompt) { openURL(url) }
+            }
+            .leading(AIMark(client: client.rawValue, size: 24))
+        case .copyOnly:
+            CardButton(copied > 0 ? "Copied" : "Copy prompt", .gray) { copy(prompt) }
+        }
+    }
+
+    private func copy(_ prompt: String) {
+        UIPasteboard.general.string = prompt
+        copied += 1
     }
 
     private var autoAcceptSection: some View {
@@ -87,13 +116,13 @@ struct ConnectedScreen: View {
             Toggle(isOn: $autoAccept) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Accept small tweaks automatically")
-                    Text("Only one-off changes to today's workout. Programs always need your OK.")
+                    Text("Only one-off changes to a day's workout. Programs always wait for you.")
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
                 }
             }
         } footer: {
-            Text("Off by default. Change it for each AI in You › AI connections.")
+            Text("Change it any time in You › AI connections.")
         }
     }
 

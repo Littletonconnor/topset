@@ -73,6 +73,32 @@ public struct PrimaryButton: View {
     }
 }
 
+/// The primary button for an action that hands something to another app or
+/// device, such as Send to my computer: the share sheet, in the same solid
+/// blue as `PrimaryButton`.
+public struct PrimaryShareLink: View {
+    private let title: LocalizedStringKey
+    private let item: String
+
+    public init(_ title: LocalizedStringKey, item: String) {
+        self.title = title
+        self.item = item
+    }
+
+    public var body: some View {
+        ShareLink(item: item) {
+            Text(title)
+                .font(.topsetHeadline)
+                .foregroundStyle(Palette.onAccent)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
+        }
+        .buttonStyle(SolidAccentStyle())
+    }
+}
+
 /// Solid blue with a soft shadow that lifts it off content behind it; it
 /// dims and shrinks a little while pressed, as system buttons do. Disabled,
 /// it turns to the card surface with secondary text, which still reads at

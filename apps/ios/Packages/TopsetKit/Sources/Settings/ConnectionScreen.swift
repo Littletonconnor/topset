@@ -22,7 +22,7 @@ struct ConnectionScreen: View {
                 Toggle(isOn: $connection.autoAcceptSessionTweaks) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Accept small tweaks automatically").foregroundStyle(Palette.ink)
-                        Text("Only one-off changes to today's workout. Programs always need your OK.")
+                        Text("Only one-off changes to a day's workout. Programs always wait for you.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }

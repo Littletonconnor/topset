@@ -109,7 +109,7 @@ struct ConnectionsScreen: View {
         } header: {
             SectionLabel("Address")
         } footer: {
-            Text("The same for every app. Paste it as a custom connector.")
+            Text("Paste it as a custom connector in your AI app.")
         }
     }
 
