@@ -1,6 +1,6 @@
 # RFC 0024: Every exercise type
 
-Status: Proposed.
+Status: Accepted (2026-12-14).
 
 ## Summary
 
