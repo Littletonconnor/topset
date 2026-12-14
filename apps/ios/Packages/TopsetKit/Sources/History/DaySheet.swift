@@ -5,9 +5,9 @@ import SwiftUI
 import Training
 
 /// What you lifted on one day: each exercise once with its sets as chips, and
-/// the workout names on one quiet line. Tap an exercise for its history; ⋯
-/// adds a note or deletes a workout. Do this again at the foot starts the
-/// day's workout fresh, with today's targets. Reads the phone's database only.
+/// the workout names on one quiet line. Tap an exercise for its history; ⋯,
+/// or a long press on an exercise, repeats, notes or deletes a workout. Do
+/// this again at the foot starts the day's workout fresh, with today's targets. Reads the phone's database only.
 struct DaySheet: View {
     let key: String
     let date: Date
@@ -30,8 +30,8 @@ struct DaySheet: View {
     @State private var summary = DaySummary([])
     /// Exercises whose best estimated max ever was set on this day.
     @State private var bests: Set<String> = []
-    /// "8:02" and "Started 8:02 · 4 sets" for each workout's menu items, by id.
-    @State var labels: [String: (time: String, detail: String)] = [:]
+    /// "Squat · 8:02 AM · 4 sets", each workout's menu group title, by id.
+    @State var labels: [String: String] = [:]
 
     /// A workout is running, so the button resumes it instead.
     @State private var running = false
@@ -92,7 +92,7 @@ struct DaySheet: View {
         .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
             summary = DaySummary(workouts.map(DaySummary.Entry.init))
             labels = Dictionary(
-                uniqueKeysWithValues: workouts.map { ($0.id, (time($0), "Started \(time($0)) · \(setsText($0))")) })
+                uniqueKeysWithValues: workouts.map { ($0.id, "\($0.name) · \(time($0)) · \(setsText($0))") })
         }
         .onChange(of: stats.map(\.bestAt), initial: true) {
             let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
@@ -133,18 +133,21 @@ struct DaySheet: View {
                     LiftRow(lift: lift, isBest: bests.contains(lift.id))
                 }
                 .buttonStyle(.plain)
+                // The row lifts as its own card, so the menu reads as the pressed row's.
+                .cardSurface()
+                .contentShape(.contextMenuPreview, .rect(cornerRadius: Radius.xl))
                 .contextMenu {
-                    ForEach(workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }) { workout in
-                        Button("Delete \(workout.name)", glyph: "trash", role: .destructive) {
-                            deletingFrom = lift.id
-                            deleting = workout
-                        }
-                    }
+                    workoutActions(for: workoutsWith(lift), from: lift.id)
                 }
                 .modifier(deleteDialog(from: lift.id))
             }
         }
         .cardSurface()
+    }
+
+    /// The day's workouts that logged this lift.
+    private func workoutsWith(_ lift: DaySummary.Lift) -> [Workout] {
+        workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }
     }
 
     @ViewBuilder
