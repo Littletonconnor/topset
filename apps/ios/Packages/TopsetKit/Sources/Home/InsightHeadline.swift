@@ -36,16 +36,18 @@ extension InsightRecord.Kind {
     }
 }
 
-/// The headline with every number Topset computed set in bold, so the lifter
-/// sees which parts are their own data.
+/// The headline with every number Topset computed set in bold, and in the
+/// kind's colour when one is given, so the lifter sees which parts are their
+/// own data.
 enum InsightHeadline {
-    static func text(_ headline: String, figures: [InsightFigureRecord]) -> AttributedString {
+    static func text(_ headline: String, figures: [InsightFigureRecord], tint: Color? = nil) -> AttributedString {
         var text = AttributedString(headline)
         let numbers = figures.flatMap { [$0.display, $0.changeDisplay].compactMap(\.self) }
         for number in numbers where !number.isEmpty {
             var searchStart = text.startIndex
             while let range = text[searchStart...].range(of: number) {
                 text[range].inlinePresentationIntent = .stronglyEmphasized
+                if let tint { text[range].foregroundColor = tint }
                 searchStart = range.upperBound
             }
         }

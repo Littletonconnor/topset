@@ -26,6 +26,15 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// "245 × 5".
         let setText: String
         let date: Date
+        /// "Dec 13", formatted when Home's data is built rather than on each render.
+        let dayText: String
+
+        init(name: String, setText: String, date: Date) {
+            self.name = name
+            self.setText = setText
+            self.date = date
+            dayText = date.formatted(.dateTime.month(.abbreviated).day())
+        }
     }
 
     /// One muscle group's hard sets this week against its target.
