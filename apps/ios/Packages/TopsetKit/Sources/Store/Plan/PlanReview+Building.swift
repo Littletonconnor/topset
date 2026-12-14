@@ -127,20 +127,22 @@ extension PlanReview {
         return lines
     }
 
-    static func warnings(_ volume: [Volume], range: ClosedRange<Double> = PlanVolume.suggested) -> [Warning] {
-        let band = "\(decimalText(range.lowerBound))–\(decimalText(range.upperBound))"
+    static func warnings(_ volume: [Volume]) -> [Warning] {
         var warnings: [Warning] = []
-        for row in volume where row.after > range.upperBound && row.after > row.before {
+        for row in volume where row.after > row.range.upperBound && row.after > row.before {
+            let band = "\(decimalText(row.range.lowerBound))–\(decimalText(row.range.upperBound))"
             warnings.append(
                 Warning(
                     title: "\(row.name) goes to \(decimalText(row.after)) sets a week",
-                    detail: "Most lifters grow on \(band). Past that, extra sets cost recovery and add little."))
+                    detail: "Most lifters grow on \(band) for \(row.name.lowercased()). "
+                        + "Past that, extra sets cost recovery and add little."))
         }
-        for row in volume where row.after < range.lowerBound && row.before >= range.lowerBound {
+        for row in volume where row.after < row.range.lowerBound && row.before >= row.range.lowerBound {
             warnings.append(
                 Warning(
                     title: "\(row.name) drops to \(decimalText(row.after)) sets a week",
-                    detail: "Under \(decimalText(range.lowerBound)) a week holds muscle more than it builds it."))
+                    detail: "Under \(decimalText(row.range.lowerBound)) a week holds \(row.name.lowercased()) "
+                        + "more than it builds it."))
         }
         return warnings
     }

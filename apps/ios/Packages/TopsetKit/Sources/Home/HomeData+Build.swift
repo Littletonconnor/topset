@@ -22,9 +22,6 @@ nonisolated extension HomeData {
         var monthsLiftedOn: Set<String> = []
     }
 
-    /// Hard sets a muscle group aims for each week, until the program says otherwise.
-    static let weeklySetTarget = 10.0
-
     init(_ inputs: Inputs, now: Date) {
         self.now = now
         workouts = inputs.totalWorkouts
@@ -113,19 +110,18 @@ nonisolated extension HomeData {
         return counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
     }
 
-    /// Hard sets this week per primary muscle group; a secondary muscle counts half.
+    /// Hard sets this week per muscle group, counted as the training summary
+    /// counts them (a secondary muscle half), each against the floor of the
+    /// band the lifter's AI reads for that group.
     static func volume(_ thisWeek: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [Volume] {
-        var sets: [String: Double] = [:]
+        var sets: [MuscleGroup: Double] = [:]
         for exercise in thisWeek.flatMap(\.exercises) {
             let done = Double((logged[exercise.persistentModelID] ?? []).count { $0.type == .working })
-            guard done > 0, let catalog = Catalog.exercise(exercise.exerciseID) else { continue }
-            for muscle in catalog.primaryMuscles { sets[muscle, default: 0] += done }
-            for muscle in catalog.secondaryMuscles { sets[muscle, default: 0] += done / 2 }
+            guard done > 0, let input = Catalog.exercise(exercise.exerciseID)?.input else { continue }
+            for (group, credit) in MuscleCredits(input).groups { sets[group, default: 0] += credit * done }
         }
-        return sets.sorted { $0.value > $1.value }.map {
-            Volume(
-                group: $0.key.replacingOccurrences(of: "_", with: " ").capitalized, sets: $0.value,
-                target: weeklySetTarget)
+        return sets.sorted { ($0.value, $1.key.rawValue) > ($1.value, $0.key.rawValue) }.map {
+            Volume(group: PlanReview.name($0.key), sets: $0.value, target: PlanVolume.range(for: $0.key).lowerBound)
         }
     }
 

@@ -63,6 +63,8 @@ public struct PlanReview: Sendable {
         public var id: MuscleGroup { group }
         /// "Back".
         public var name: String { PlanReview.name(group) }
+        /// The weekly sets most lifters grow on for this group.
+        public var range: ClosedRange<Double> { PlanVolume.range(for: group) }
     }
 
     public struct Warning: Hashable, Sendable, Identifiable {
@@ -116,9 +118,12 @@ public struct PlanReview: Sendable {
 
     public var isEmpty: Bool { changeCount == 0 }
 
-    /// Muscles over the range before and after, which no warning names.
-    public func alreadyOver(_ range: ClosedRange<Double> = PlanVolume.suggested) -> [Volume] {
-        volume.filter { $0.before > range.upperBound && $0.after > range.upperBound && $0.after <= $0.before }
+    /// Muscles over their range before and after, which no warning names.
+    public func alreadyOver() -> [Volume] {
+        volume.filter {
+            let high = $0.range.upperBound
+            return $0.before > high && $0.after > high && $0.after <= $0.before
+        }
     }
 
     /// "Back" from `.back`.

@@ -32,15 +32,17 @@ struct WeekPlanScreen: View {
                 Section {
                     VolumeRangeBars(
                         draft.volume.map {
-                            VolumeRangeBars.Row(PlanReview.name($0.group), before: $0.sets, after: $0.sets)
+                            VolumeRangeBars.Row(
+                                PlanReview.name($0.group), before: $0.sets, after: $0.sets,
+                                range: PlanVolume.range(for: $0.group))
                         },
-                        range: PlanVolume.suggested, framed: false
+                        framed: false
                     )
                     .listRowBackground(Palette.surface1)
                 } header: {
                     SectionLabel("Sets per muscle, per week")
                 } footer: {
-                    Text("The shaded band is where most lifters grow: 10 to 20 hard sets a week.")
+                    Text("Shaded: where most lifters grow, \(PlanVolume.span) hard sets a week by muscle.")
                 }
             }
         }

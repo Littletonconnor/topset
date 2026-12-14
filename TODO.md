@@ -89,8 +89,8 @@ every screen, widget and export, and Claude quotes your loads in kilograms.**
 - [x] 🤖 Plate math, rounding, milestones and starting weights on the
       lifter's unit's grid; switching moves gyms and steps to that unit.
 - [x] 🤖 Lint: Swift strings name no weight unit outside the formatter.
-- [ ] 🤖 Lint: TypeScript display strings name no weight unit outside the
-      formatter (today the rule only stops metric words).
+- [x] 🤖 Lint: TypeScript display strings name no weight unit outside the
+      formatter, after a load or in a sentence.
 - [x] 🤖 Perf test: 10,000 loads format in under 10 ms.
 - [x] 🤖 Server display strings, report figures and insight checks in the
       lifter's unit; `get_athlete` returns `units`; AI-written loads round to

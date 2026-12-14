@@ -50,7 +50,7 @@ struct PlanReviewTests {
         #expect(review.days.isEmpty)
     }
 
-    @Test("a muscle pushed past 20 sets a week is worth a look; one already past it is not")
+    @Test("a muscle pushed past its range is worth a look; one already past it is not")
     func warnings() {
         var heavy = plan
         heavy.days[0].prescriptions = (1...8).map { PlanFixtures.slot("push-a.\($0)", "barbell-bench-press") }
