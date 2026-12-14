@@ -111,7 +111,7 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
 
     @MainActor
     private static func gymTitle(_ id: String, in context: ModelContext) -> String? {
-        first(FetchDescriptor<Gym>(predicate: #Predicate { $0.id == id }), in: context).flatMap { nonEmpty($0.title) }
+        first(FetchDescriptor<Gym>(predicate: #Predicate { $0.id == id }), in: context).flatMap { nonEmpty($0.name) }
     }
 
     @MainActor

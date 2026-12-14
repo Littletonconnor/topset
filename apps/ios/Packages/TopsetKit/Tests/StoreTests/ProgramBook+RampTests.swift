@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import SwiftData
 import Testing
 
 extension ProgramBookTests {
