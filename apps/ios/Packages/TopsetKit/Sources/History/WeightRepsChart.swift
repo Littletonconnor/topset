@@ -69,27 +69,10 @@ struct WeightRepsChart: View {
         let most = work.map(\.totalReps).max() ?? 0
         return Chart {
             ForEach(Array(work.enumerated()), id: \.element.id) { index, session in
-                ForEach(Self.blocks(session.reps)) { block in
-                    RectangleMark(
-                        x: .value("Session", Double(index)),
-                        yStart: .value("Reps", block.start),
-                        yEnd: .value("Reps", block.end),
-                        width: .ratio(0.62)
-                    )
-                    .foregroundStyle(index == picked ? Palette.accentText : Palette.ink3)
-                    .cornerRadius(2)
-                }
+                repBlocks(session, at: index, picked: index == picked)
             }
             if work.indices.contains(picked) {
-                RuleMark(x: .value("Session", Double(picked)))
-                    .foregroundStyle(.clear)
-                    .annotation(position: .top, overflowResolution: .init(x: .fit, y: .fit)) {
-                        Text(verbatim: Self.label(work[picked]))
-                            .font(.caption2.weight(.bold)).monospacedDigit()
-                            .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, Space.s2).padding(.vertical, 3)
-                            .background(Palette.surface2, in: .capsule)
-                    }
+                pickedLabel(picked)
             }
         }
         .chartXScale(domain: -0.5...(Double(work.count) - 0.5))
@@ -105,6 +88,34 @@ struct WeightRepsChart: View {
         .frame(height: 96)
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: repsSummary))
+    }
+
+    // The reps chart's marks, each in its own typed function: inside the one Chart builder they took the
+    // type checker about two seconds.
+    @ChartContentBuilder
+    private func repBlocks(_ session: ExerciseHistory.Work, at index: Int, picked: Bool) -> some ChartContent {
+        ForEach(Self.blocks(session.reps)) { (block: Block) in
+            RectangleMark(
+                x: .value("Session", Double(index)),
+                yStart: .value("Reps", block.start),
+                yEnd: .value("Reps", block.end),
+                width: .ratio(0.62)
+            )
+            .foregroundStyle(picked ? Palette.accentText : Palette.ink3)
+            .cornerRadius(2)
+        }
+    }
+
+    private func pickedLabel(_ picked: Int) -> some ChartContent {
+        RuleMark(x: .value("Session", Double(picked)))
+            .foregroundStyle(.clear)
+            .annotation(position: .top, overflowResolution: .init(x: .fit, y: .fit)) {
+                Text(verbatim: Self.label(work[picked]))
+                    .font(.caption2.weight(.bold)).monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, Space.s2).padding(.vertical, 3)
+                    .background(Palette.surface2, in: .capsule)
+            }
     }
 
     /// One block per set, stacked, with a small gap above each so sets read apart.

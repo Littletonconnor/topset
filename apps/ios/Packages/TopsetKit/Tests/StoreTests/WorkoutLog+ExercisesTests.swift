@@ -21,6 +21,12 @@ struct WorkoutLogExercisesTests {
         incline = try #require(Catalog.exercise("incline-dumbbell-bench-press"))
     }
 
+    /// The lifts' ids, in order. An array literal of `.id`s made the type checker weigh every `id`
+    /// (the model's own and SwiftData's) in each comparison, which took about half a second per test.
+    private func ids(_ lifts: WorkoutExercise...) -> [String] { lifts.map { $0.id } }
+
+    private func order(_ workout: Workout) -> [String] { workout.orderedExercises.map { $0.id } }
+
     private func logFirst(_ entry: WorkoutExercise) throws {
         let set = try #require(entry.orderedSets.first)
         log.update(set, loadLb: 185, reps: 8)
@@ -33,9 +39,9 @@ struct WorkoutLogExercisesTests {
         let first = log.add(bench, to: workout, for: nil)
         let second = log.add(row, to: workout, for: nil)
         log.move(second, by: -1)
-        #expect(workout.orderedExercises.map(\.id) == [second.id, first.id])
+        #expect(order(workout) == ids(second, first))
         log.move(second, by: -1)
-        #expect(workout.orderedExercises.map(\.id) == [second.id, first.id])
+        #expect(order(workout) == ids(second, first))
     }
 
     @Test("swap with nothing logged replaces the exercise in place")
@@ -44,7 +50,7 @@ struct WorkoutLogExercisesTests {
         let first = log.add(bench, to: workout, for: nil)
         let second = log.add(row, to: workout, for: nil)
         let added = try #require(log.swap(first, for: incline, athlete: nil))
-        #expect(workout.orderedExercises.map(\.id) == [added.id, second.id])
+        #expect(order(workout) == ids(added, second))
         #expect(added.exerciseID == incline.id)
         #expect(added.orderedSets.count == 3)
     }
@@ -55,7 +61,7 @@ struct WorkoutLogExercisesTests {
         let first = log.add(bench, to: workout, for: nil)
         try logFirst(first)
         let added = try #require(log.swap(first, for: incline, athlete: nil))
-        #expect(workout.orderedExercises.map(\.id) == [first.id, added.id])
+        #expect(order(workout) == ids(first, added))
         #expect(first.sets.count == 1)
         let allLogged = first.sets.allSatisfy(\.isLogged)
         #expect(allLogged)
@@ -71,7 +77,7 @@ struct WorkoutLogExercisesTests {
             log.log(set, via: .row, restSeconds: 0)
         }
         #expect(log.swap(first, for: incline, athlete: nil) == nil)
-        #expect(workout.orderedExercises.map(\.id) == [first.id])
+        #expect(order(workout) == ids(first))
         #expect(WorkoutLog.setsLeft(in: workout) == 0)
     }
 
@@ -91,7 +97,7 @@ struct WorkoutLogExercisesTests {
         try logFirst(first)
         log.skip(first)
         log.skip(second)
-        #expect(workout.orderedExercises.map(\.id) == [first.id])
+        #expect(order(workout) == ids(first))
         #expect(first.sets.count == 1)
         #expect(first.plannedSets == 1)
         #expect(WorkoutLog.setsLeft(in: workout) == 0)

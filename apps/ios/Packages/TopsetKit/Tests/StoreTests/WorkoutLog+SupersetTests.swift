@@ -27,6 +27,10 @@ struct WorkoutLogSupersetTests {
 
     private var order: [String] { workout.orderedExercises.map(\.id) }
 
+    /// The lifts' ids, in order. An array literal of `.id`s made the type checker weigh every `id`
+    /// (the model's own and SwiftData's) in each comparison, which took seconds per test.
+    private func ids(_ lifts: WorkoutExercise...) -> [String] { lifts.map { $0.id } }
+
     private func logAll(_ sets: [WorkoutSet]) {
         for set in sets {
             log.update(set, loadLb: 100, reps: 10)
@@ -47,7 +51,7 @@ struct WorkoutLogSupersetTests {
     @Test("a partner from further down moves up beside the first lift")
     func makeGathers() {
         log.arrangeSuperset([squat, plank], restSeconds: nil)
-        #expect(order == [squat.id, plank.id, press.id, curl.id])
+        #expect(order == ids(squat, plank, press, curl))
         #expect(workout.blocks.map(\.count) == [2, 1, 1])
     }
 
@@ -61,12 +65,12 @@ struct WorkoutLogSupersetTests {
     func edit() {
         log.arrangeSuperset([press, curl], restSeconds: 90)
         log.arrangeSuperset([curl, press, plank], restSeconds: 60)
-        #expect(order == [squat.id, curl.id, press.id, plank.id])
+        #expect(order == ids(squat, curl, press, plank))
         #expect(curl.supersetPlace == "A" && plank.supersetPlace == "C")
         #expect(plank.supersetRestSeconds == 60)
         log.arrangeSuperset([curl, plank], restSeconds: 60)
         #expect(press.superset == nil)
-        #expect(order == [squat.id, curl.id, plank.id, press.id])
+        #expect(order == ids(squat, curl, plank, press))
     }
 
     @Test("ungroup keeps the order and the logged sets, and hands back what Undo needs")
@@ -75,9 +79,9 @@ struct WorkoutLogSupersetTests {
         logAll([try #require(press.orderedSets.first)])
         let undo = log.ungroup(curl)
         #expect(press.superset == nil && curl.superset == nil)
-        #expect(order == [squat.id, press.id, curl.id, plank.id])
+        #expect(order == ids(squat, press, curl, plank))
         #expect(press.sets.count(where: \.isLogged) == 1)
-        #expect(undo.lifts.map(\.id) == [press.id, curl.id] && undo.restSeconds == 90)
+        #expect(undo.lifts.map(\.id) == ids(press, curl) && undo.restSeconds == 90)
         log.arrangeSuperset(undo.lifts, restSeconds: undo.restSeconds)
         #expect(curl.superset != nil && curl.supersetRestSeconds == 90)
     }
@@ -86,7 +90,7 @@ struct WorkoutLogSupersetTests {
     func takeOut() {
         log.arrangeSuperset([press, curl, plank], restSeconds: nil)
         log.takeOutOfSuperset(press)
-        #expect(order == [squat.id, curl.id, plank.id, press.id])
+        #expect(order == ids(squat, curl, plank, press))
         #expect(curl.superset != nil && press.superset == nil)
         log.takeOutOfSuperset(curl)
         #expect(plank.superset == nil)
@@ -96,7 +100,7 @@ struct WorkoutLogSupersetTests {
     func moveInside() {
         log.arrangeSuperset([press, curl], restSeconds: nil)
         log.moveInSuperset(press, by: 1)
-        #expect(order == [squat.id, curl.id, press.id, plank.id])
+        #expect(order == ids(squat, curl, press, plank))
         #expect(curl.supersetPlace == "A")
     }
 
@@ -104,23 +108,23 @@ struct WorkoutLogSupersetTests {
     func moveBlock() {
         log.arrangeSuperset([press, curl], restSeconds: nil)
         log.move(curl, by: -1)
-        #expect(order == [press.id, curl.id, squat.id, plank.id])
+        #expect(order == ids(press, curl, squat, plank))
         log.move(plank, by: -1)
-        #expect(order == [press.id, curl.id, plank.id, squat.id])
+        #expect(order == ids(press, curl, plank, squat))
         log.move(plank, by: -1)
-        #expect(order == [plank.id, press.id, curl.id, squat.id])
+        #expect(order == ids(plank, press, curl, squat))
     }
 
     @Test("dragging places a superset before a lift, never inside another superset")
     func place() {
         log.arrangeSuperset([press, curl], restSeconds: nil)
         log.place(plank, before: curl, wholeSuperset: false)
-        #expect(order == [squat.id, plank.id, press.id, curl.id])
+        #expect(order == ids(squat, plank, press, curl))
         log.place(press, before: squat, wholeSuperset: true)
-        #expect(order == [press.id, curl.id, squat.id, plank.id])
+        #expect(order == ids(press, curl, squat, plank))
         log.place(curl, before: nil, wholeSuperset: false)
         #expect(curl.superset == nil && press.superset == nil)
-        #expect(order == [press.id, squat.id, plank.id, curl.id])
+        #expect(order == ids(press, squat, plank, curl))
     }
 
     @Test("a round adds and takes off one set per lift, never a logged one")
@@ -163,7 +167,7 @@ extension WorkoutLogSupersetTests {
     func removeBoth() {
         log.arrangeSuperset([press, curl], restSeconds: nil)
         log.removeSuperset(press)
-        #expect(order == [squat.id, plank.id])
+        #expect(order == ids(squat, plank))
     }
 
     @Test("a swapped lift keeps its place in the superset")
