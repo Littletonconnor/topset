@@ -625,29 +625,21 @@ piece can be planned, logged and charted.**
       MCP reads and Apple Health workout activities.
 - [ ] 🤖 Canvas: replace the options with the built boards.
 
-### Do this again
-
-Every big app has a quick way to repeat a workout. Topset does it from a
-past session rather than with templates (Connor, 13 Dec). **Done when
-Connor starts today's workout from last Saturday's in two taps.**
-
-- [ ] 🤖 "Do this again" on a past workout (History day sheet and ⋯): it
-      starts a workout with the same lifts and sets, with each lift's
-      targets from its latest numbers, not a copy of old loads.
-- [ ] 🤖 On the canvas History and Workout pages.
-
 ### Notes that stick to an exercise
 
 Machine settings and cues you want every time ("Seat 4, pin 6"). Hevy has
 it on its roadmap. **Done when a note set on a lift shows the next time that
 lift comes up, in any program.**
 
-- [ ] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
+- [x] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
       under its name in the workout and on its Exercise screen, separate
       from a single workout's note.
-- [ ] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
+- [x] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
       sees the setup notes.
-- [ ] 🤖 On the canvas Workout page.
+- [x] 🤖 On the canvas Workout page.
+- [x] 🙋 Pick an option on the canvas (NT.C: one Note sheet with a Show
+      every time switch).
+- [ ] 🤖 The superset card shows each lift's pinned note under its name.
 
 ### Body weight and measurements
 
@@ -664,17 +656,6 @@ Apple Health.**
 - [ ] 🤖 Progress photos kept on the phone only, never synced or read by an
       AI.
 - [ ] 🤖 An MCP read of body weight and measurements over time.
-
-### Records per lift
-
-Strong and Hevy show every rep-max. **Done when an Exercise screen lists
-the best load at 1 to 10 reps, each with its date.**
-
-- [ ] 🤖 A rep-max table on the Exercise screen: best load for 1 to 10
-      reps, the date, and the estimated max, from `packages/training` with
-      Swift fixtures.
-- [ ] 🤖 `get_exercise_progress` returns the same table.
-- [ ] 🤖 On the canvas History page.
 
 ### How to do each exercise
 
@@ -763,6 +744,31 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Do this again
+
+Every big app has a quick way to repeat a workout. Topset does it from a
+past session rather than with templates (Connor, 13 Dec). **Done when
+Connor starts today's workout from last Saturday's in two taps.**
+
+- [x] 🤖 "Do this again" on a past workout (History day sheet and ⋯): it
+      starts a workout with the same lifts and sets, with each lift's
+      targets from its latest numbers, not a copy of old loads.
+- [x] 🤖 On the canvas History and Workout pages.
+- [x] 🙋 Pick an option on the canvas (DA.A: one button at the foot of the
+      day sheet, also in its ⋯ menu).
+
+### Records per lift
+
+Strong and Hevy show every rep-max. **Done when an Exercise screen lists
+the best load at 1 to 10 reps, each with its date.**
+
+- [x] 🤖 A rep-max table on the Exercise screen: best load for 1 to 10
+      reps, the date, and the estimated load for those reps now, from
+      `packages/training` with Swift fixtures.
+- [x] 🤖 `get_exercise_progress` returns the same table.
+- [x] 🤖 On the canvas History page.
+- [x] 🙋 Pick an option on the canvas (RM.B: a records table).
 
 ### Workout complete screen
 

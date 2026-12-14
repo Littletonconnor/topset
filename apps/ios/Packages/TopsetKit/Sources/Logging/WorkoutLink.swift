@@ -14,7 +14,7 @@ public enum WorkoutLink: Hashable, Identifiable {
     case editFromNowOn(WorkoutPlan, slotKey: String)
     /// Your AI's change to today, waiting for a decision.
     case review(proposalID: String)
-    /// One lift's whole history: charts, best weight for each rep count, every session.
+    /// One lift's whole history: charts, records for 1 to 10 reps, every session.
     case exerciseHistory(exerciseID: String)
 
     public var id: Self { self }

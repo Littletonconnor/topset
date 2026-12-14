@@ -3030,6 +3030,29 @@
               "$ref": "#/components/schemas/Constraint"
             }
           },
+          "exercise_notes": {
+            "default": [],
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise_id": {
+                  "$ref": "#/components/schemas/ExerciseID"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                }
+              },
+              "required": [
+                "exercise_id",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
           "bodyweight_lb": {
             "$ref": "#/components/schemas/Lb"
           },
@@ -3069,6 +3092,7 @@
           "goal_note",
           "schedule",
           "constraints",
+          "exercise_notes",
           "birth_year",
           "sex"
         ],
@@ -3427,6 +3451,29 @@
               "$ref": "#/components/schemas/Constraint"
             }
           },
+          "exercise_notes": {
+            "default": [],
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise_id": {
+                  "$ref": "#/components/schemas/ExerciseID"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                }
+              },
+              "required": [
+                "exercise_id",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
           "bodyweight_lb": {
             "$ref": "#/components/schemas/Lb"
           },
@@ -3458,6 +3505,7 @@
           "goal_note",
           "schedule",
           "constraints",
+          "exercise_notes",
           "birth_year",
           "sex"
         ],

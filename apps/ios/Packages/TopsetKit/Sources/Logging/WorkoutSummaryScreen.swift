@@ -37,7 +37,8 @@ struct WorkoutSummaryScreen: View {
         .navigationBarBackButtonHidden()
         .safeAreaBar(edge: .bottom) { dock }
         .sheet(isPresented: $writingNote) {
-            NoteSheet(initial: workout.note ?? "") { WorkoutLog(context: context).saveNote($0, on: workout) }
+            NoteSheet(initial: workout.note ?? "") { text, _ in WorkoutLog(context: context).saveNote(text, on: workout)
+            }
         }
         .sensoryFeedback(.success, trigger: result.workoutID)
         .onAppear { deload = result.earlyDeload }

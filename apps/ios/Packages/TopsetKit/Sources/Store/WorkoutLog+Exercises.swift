@@ -79,6 +79,32 @@ extension WorkoutLog {
         commit(workout)
     }
 
+    /// A lift's note from the note sheet, which showed the lift's pinned note
+    /// (`editingPin`) or this workout's. Show every time on pins the text to
+    /// the exercise for every workout, moving a workout note there; off keeps
+    /// it on this workout, moving a pinned note here. A pin goes to the server
+    /// with the profile; before onboarding has made a lifter, the note stays
+    /// on this workout.
+    public func saveNote(_ note: String, everyTime: Bool, on exercise: WorkoutExercise, editingPin: Bool) {
+        guard let athlete = Profile(context: context).current() else { return saveNote(note, on: exercise) }
+        let id = exercise.exerciseID
+        switch (editingPin, everyTime) {
+        case (true, true):
+            athlete.pin(note, to: id)
+        case (true, false):
+            athlete.pin(nil, to: id)
+            if !note.isEmpty { exercise.note = [exercise.note, note].compactMap(\.self).joined(separator: "\n") }
+        case (false, true):
+            athlete.pin(note, to: id)
+            exercise.note = nil
+        case (false, false):
+            return saveNote(note, on: exercise)
+        }
+        // The profile first: the workout's save would take the athlete's change without queuing it.
+        Profile(context: context).save()
+        saveNote(exercise.note ?? "", on: exercise)
+    }
+
     /// Sets planned but not yet logged across the workout.
     public static func setsLeft(in workout: Workout) -> Int {
         workout.exercises.reduce(0) { total, exercise in total + exercise.sets.count(where: { !$0.isLogged }) }

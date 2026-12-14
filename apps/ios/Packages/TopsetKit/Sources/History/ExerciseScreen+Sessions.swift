@@ -4,36 +4,58 @@ import Store
 import SwiftUI
 import Training
 
-/// Best weight for each rep count, and every session's sets.
+/// Records for 1 to 10 reps, and every session's sets.
 extension ExerciseScreen {
-    /// "Best weight for": the heaviest you've lifted for each rep count, one
-    /// tile each, the newest record in blue.
-    var repMaxSection: some View {
-        let newest = maxes.max { $0.date < $1.date }?.reps
-        return VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("Best weight for")
-            HStack(spacing: Space.s2) {
-                ForEach(maxes.prefix(5)) { best in
-                    VStack(spacing: 1) {
-                        Text(best.reps == 1 ? "1 rep" : "\(best.reps) reps")
-                            .font(.topsetMicro).foregroundStyle(Palette.ink2)
-                        Text(verbatim: loadText(best.loadLb))
-                            .font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
-                            .foregroundStyle(best.reps == newest ? Palette.accentText : Palette.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(verbatim: best.date.formatted(.dateTime.day().month(.abbreviated)))
-                            .font(.topsetMicro).foregroundStyle(Palette.ink2)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, Space.s2)
-                    .background(
-                        best.reps == newest ? Palette.accentText.opacity(0.12) : Palette.surface1,
-                        in: .rect(cornerRadius: Radius.md)
-                    )
-                    .accessibilityElement(children: .combine)
+    /// "Records": one row per rep count. Best is the heaviest load for at
+    /// least that many reps, grey with its own count when a set for more
+    /// reps stands for it; Now is what the latest estimate gives for those
+    /// reps. A record from the latest session is blue.
+    var recordsSection: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionLabel("Records")
+            Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: 0) {
+                GridRow {
+                    Text("Reps")
+                    Text("Best")
+                    Text("When")
+                    Text("Now").gridColumnAlignment(.trailing)
+                }
+                .font(.topsetMicro).textCase(.uppercase).foregroundStyle(Palette.ink3)
+                .padding(.vertical, Space.s2)
+                ForEach(records) { row in
+                    Divider().overlay(Palette.separator)
+                    recordRow(row, isNew: row.isExact && row.best?.day == newestSession)
                 }
             }
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s1)
+            .background(Palette.surface1)
+            .clipShape(.rect(cornerRadius: Radius.xl))
         }
+    }
+
+    private func recordRow(_ row: RepRecords.Row<Date>, isNew: Bool) -> some View {
+        let tint = isNew ? Palette.accentText : (row.isExact ? Palette.ink : Palette.ink3)
+        return GridRow {
+            Text(verbatim: "\(row.reps)").foregroundStyle(Palette.ink2)
+            Text(verbatim: row.best.map { loadText($0.loadLb) } ?? "–")
+                .fontWeight(row.isExact ? .bold : .medium).foregroundStyle(tint)
+            Text(verbatim: when(row)).font(.topsetFootnote).foregroundStyle(isNew ? Palette.accentText : Palette.ink2)
+            Text(verbatim: row.estimateLb.map { loadText($0) } ?? "–").foregroundStyle(Palette.ink2)
+        }
+        .font(.system(.subheadline, design: .rounded)).monospacedDigit()
+        .lineLimit(1)
+        .padding(.vertical, Space.s2)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "Nov 28", or "5 reps · Nov 28" when a set for more reps stands for this count.
+    private func when(_ row: RepRecords.Row<Date>) -> String {
+        guard let best = row.best else { return "" }
+        let day =
+            Calendar.current.isDateInToday(best.day)
+            ? String(localized: "Today") : best.day.formatted(.dateTime.day().month(.abbreviated))
+        return row.isExact ? day : "\(best.reps) reps · \(day)"
     }
 
     /// Every session's sets as History's chips, newest first, with its estimate.

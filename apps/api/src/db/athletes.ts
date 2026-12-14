@@ -1,6 +1,6 @@
 // The lifter. One row per account; every other table's athlete_id points here.
 import { check, doublePrecision, integer, jsonb, text, uuid } from "drizzle-orm/pg-core";
-import type { Constraint } from "@topset/schema/athlete.ts";
+import type { Constraint, ExerciseNote } from "@topset/schema/athlete.ts";
 import { sql } from "drizzle-orm";
 import type { Weekday } from "@topset/schema/primitives.ts";
 import { rowColumns } from "./columns.ts";
@@ -22,6 +22,7 @@ export const athletes = topset
       goalNote: text("goal_note"),
       schedule: jsonb("schedule").$type<{ days: Weekday[]; session_minutes: number }>().notNull(),
       constraints: jsonb("constraints").$type<Constraint[]>().notNull().default([]),
+      exerciseNotes: jsonb("exercise_notes").$type<ExerciseNote[]>().notNull().default([]),
       bodyweightLb: doublePrecision("bodyweight_lb"),
       birthYear: integer("birth_year"),
       sex: text("sex", { enum: ["female", "male", "other"] }),

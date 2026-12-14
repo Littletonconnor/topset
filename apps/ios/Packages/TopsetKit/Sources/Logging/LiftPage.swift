@@ -20,6 +20,13 @@ struct LiftPage: View {
     let menu: ExerciseMenu
     let pills: Pills
     let actions: Actions
+    /// The note pinned to this exercise, shown under the name every workout; tap to edit.
+    var pinned: Pinned?
+
+    struct Pinned {
+        let text: String
+        let edit: () -> Void
+    }
 
     /// What the card can ask the workout for.
     struct Actions {
@@ -79,11 +86,28 @@ struct LiftPage: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, Space.s1)
                 }
+                if let pinned { pinnedLine(pinned) }
             }
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
         }
         .padding(.leading, Space.s1)
+    }
+
+    /// "Hooks on 9. Close grip." in grey with a pin, under the place line.
+    private func pinnedLine(_ pinned: Pinned) -> some View {
+        Button(action: pinned.edit) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                Image(glyph: "pin").font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                Text(verbatim: pinned.text).multilineTextAlignment(.leading).lineLimit(2)
+            }
+            .font(.topsetCallout)
+            .foregroundStyle(Palette.ink2)
+            .padding(.top, Space.s1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Note for every workout: \(pinned.text)"))
+        .accessibilityHint(Text("Edit note"))
     }
 
     private var pillRow: some View {

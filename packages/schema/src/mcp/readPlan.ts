@@ -22,6 +22,9 @@ export const GetAthleteOutput = z.object({
     goal_note: z.string().nullable(),
     schedule: z.object({ days: z.array(Weekday), session_minutes: z.number().int() }),
     constraints: z.array(Constraint),
+    exercise_notes: z
+      .array(z.object({ exercise_id: z.string(), name: z.string(), note: z.string() }))
+      .describe("Notes the lifter pinned to exercises: machine settings and cues. Keep them in mind when programming."),
     bodyweight_lb: Lb.nullable(),
     bodyweight_display: z.string().nullable(),
     units: WeightUnit.describe(

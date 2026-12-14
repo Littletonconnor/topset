@@ -85,7 +85,19 @@ export const GetExerciseProgressOutput = z.object({
       display: z.string(),
     })
     .nullable(),
-  rep_maxes: z.array(z.object({ reps: z.number().int().min(1), load_lb: z.number(), date: LocalDate })),
+  /**
+   * One row per rep count, 1 to 10. best: the heaviest load done for at least
+   * that many reps (its reps can be more: 125 × 5 also stands for 4).
+   * estimate_lb: the load for those reps with none left at the latest e1RM.
+   */
+  records: z.array(
+    z.object({
+      reps: z.number().int().min(1).max(10),
+      best: z.object({ load_lb: z.number(), reps: z.number().int().min(1), date: LocalDate }).nullable(),
+      estimate_lb: z.number().nullable(),
+      display: z.string(),
+    }),
+  ),
   prs: z.object({ e1rm: PrRecord.nullable(), load: PrRecord.nullable() }),
   rpe_at_load: z.array(
     z.object({

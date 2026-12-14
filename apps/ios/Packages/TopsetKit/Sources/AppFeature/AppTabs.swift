@@ -55,7 +55,7 @@ struct AppTabs: View {
                 AppTab.programs.label(selection: selection)
             }
             Tab(value: AppTab.history) {
-                HistoryScreen()
+                HistoryScreen(onAgain: startAgain)
             } label: {
                 AppTab.history.label(selection: selection)
             }
