@@ -31,10 +31,10 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         self.state = state
     }
 
-    /// Every waiting change, newest first.
+    /// Every waiting change, in the order given (Settings › Sync queries them newest first).
     @MainActor
     public static func items(_ entries: [OutboxEntry], in context: ModelContext) -> [SyncItem] {
-        entries.sorted { $0.createdAt > $1.createdAt }.map { item(for: $0, in: context) }
+        entries.map { item(for: $0, in: context) }
     }
 
     @MainActor
