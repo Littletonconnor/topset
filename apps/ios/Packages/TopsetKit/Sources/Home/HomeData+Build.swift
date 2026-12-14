@@ -40,7 +40,18 @@ nonisolated extension HomeData {
         if let plan = inputs.program?.current?.plan, let calendar = inputs.program?.calendar {
             let started = calendar.hasStarted(now: now)
             // A program that starts later plans nothing yet: this week counts sessions alone.
-            if started {
+            if started, ProgramCalendar.runsOnAnyDays(plan.days), let id = inputs.program?.id {
+                let week = calendar.currentWeek(now: now)
+                let log = ProgramLog(programID: id, workouts: inputs.workouts)
+                let left =
+                    Calendar.current.dateComponents(
+                        [.day], from: calendar.startOfDay(now), to: calendar.lastDate(week: week)
+                    ).day ?? 0
+                anyDays = AnyDaysWeek(
+                    done: calendar.done(week: week, days: plan.days, log: log).count, of: plan.days.count,
+                    daysLeft: max(0, left + 1))
+                plannedThisWeek = plan.days.count
+            } else if started {
                 let days = plan.days.compactMap { $0.weekday?.number }
                 plannedWeekdays = Set(days)
                 plannedThisWeek = days.count

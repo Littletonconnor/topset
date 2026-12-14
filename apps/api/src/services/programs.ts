@@ -39,6 +39,7 @@ export function toVersion(row: VersionRow): ProgramVersion {
     weeks: row.weeks,
     deload: row.deload,
     ramp: row.ramp,
+    schedule: row.schedule,
     progression: row.progression,
     effective_from_week: row.effectiveFromWeek,
     reason: row.reason,

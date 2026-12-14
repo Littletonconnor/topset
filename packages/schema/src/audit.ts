@@ -51,6 +51,7 @@ export const DiffItem = z.object({
     "deload_changed",
     "weeks_changed",
     "progression_changed",
+    "schedule_changed",
     "sets",
     "load",
     "skipped",

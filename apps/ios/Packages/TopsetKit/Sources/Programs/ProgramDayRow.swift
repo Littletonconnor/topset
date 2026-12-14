@@ -9,6 +9,8 @@ import SwiftUI
 struct ProgramDayRow: View {
     let day: ProgramDay
     let date: Date?
+    /// On any days, the day's place in the week, shown where the date would be.
+    var place: Int?
     let done: Bool
     /// The day as the selected week runs it: deload and that week's changes.
     let thisWeek: DayWeek
@@ -19,6 +21,8 @@ struct ProgramDayRow: View {
             HStack(spacing: Space.s3) {
                 if let date {
                     DateTile(date: date, highlighted: isToday)
+                } else if let place {
+                    DateTile(place: place)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)

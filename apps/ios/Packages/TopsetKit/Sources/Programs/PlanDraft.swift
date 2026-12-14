@@ -148,7 +148,8 @@ final class PlanDraft {
         let free = Weekday.allCases.filter { !weekdays.contains($0) }
         let name = "Day \(plan.days.count + 1)"
         let key = PlanKeys.freeDayKey(name, taken: Set(plan.days.map(\.dayKey)))
-        plan.days.append(ProgramDay(dayKey: key, name: name, weekday: free.first, prescriptions: []))
+        let weekday = plan.schedule == .anyDays ? nil : free.first
+        plan.days.append(ProgramDay(dayKey: key, name: name, weekday: weekday, prescriptions: []))
         sortDays()
     }
 
@@ -168,6 +169,7 @@ final class PlanDraft {
     }
 
     private func sortDays() {
+        guard plan.schedule == .setDays else { return }
         plan.days.sort { ($0.weekday?.number ?? 8) < ($1.weekday?.number ?? 8) }
     }
 

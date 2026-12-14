@@ -18,6 +18,11 @@ enum HomeToday: Equatable {
     case done(name: String, on: Date, next: Next?)
     /// Nothing planned today.
     case rest(next: Next?)
+    /// A program on any days: the first day not done this week, any day the
+    /// lifter opens the app. `place` of `of`: "Day 3 of 4".
+    case upNext(day: ProgramDay, place: Int, of: Int)
+    /// A program on any days with every day of this week done; the next week's first day follows.
+    case weekDone(count: Int, next: Next?)
 
     struct Next: Equatable {
         let day: ProgramDay
@@ -32,6 +37,9 @@ enum HomeToday: Equatable {
         now: Date
     ) -> HomeToday {
         guard let program, let calendar else { return .noProgram }
+        if ProgramCalendar.runsOnAnyDays(program.days) {
+            return anyDays(program: program, calendar: calendar, log: log, now: now)
+        }
         let days = program.days.filter { $0.weekday != nil }
         if !calendar.hasStarted(now: now) {
             guard let first = calendar.firstSession(in: days) else { return .noProgram }
@@ -55,5 +63,30 @@ enum HomeToday: Equatable {
             return .done(name: early.name, on: today, next: next)
         }
         return .rest(next: next)
+    }
+
+    /// Any days: every day offers the next day in order, so none is a rest day
+    /// and nothing is missed; once the week's days are in, the card rests.
+    private static func anyDays(program: ProgramSpec, calendar: ProgramCalendar, log: ProgramLog, now: Date)
+        -> HomeToday
+    {
+        let days = program.days
+        if !calendar.hasStarted(now: now) {
+            guard let first = calendar.firstSession(in: days) else { return .noProgram }
+            return .startsLater(day: first.day, on: first.date)
+        }
+        let week = calendar.week(of: now)
+        guard week <= calendar.weeks else { return .ended(name: program.name) }
+        let done = calendar.done(week: week, days: days, log: log)
+        let today = calendar.startOfDay(now)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
+        let later = calendar.upNext(days, log: log, from: tomorrow).map { Next(day: $0.day, date: $0.date) }
+        guard let next = days.first(where: { done[$0.dayKey] == nil }) else {
+            return .weekDone(count: days.count, next: later)
+        }
+        if let trained = days.first(where: { done[$0.dayKey] == today }) {
+            return .done(name: trained.name, on: today, next: later)
+        }
+        return .upNext(day: next, place: ProgramCalendar.position(of: next, in: days), of: days.count)
     }
 }

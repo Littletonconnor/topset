@@ -144,7 +144,7 @@ extension HomeTodayTests {
 
 /// Small plans for Home's tests.
 enum HomeFixtures {
-    static func day(_ name: String, _ weekday: Weekday, sets: [Int]) -> ProgramDay {
+    static func day(_ name: String, _ weekday: Weekday?, sets: [Int]) -> ProgramDay {
         ProgramDay(
             dayKey: name.lowercased(), name: name, weekday: weekday,
             prescriptions: sets.enumerated().map { index, count in
@@ -152,5 +152,58 @@ enum HomeFixtures {
                     slotKey: "\(name.lowercased()).\(index + 1)", exerciseID: "back-squat", sets: count,
                     reps: WireRange(min: 4, max: 6), target: .rpe)
             })
+    }
+}
+
+@Suite("Home today, any days")
+struct HomeTodayAnyDaysTests {
+    private let plan = ProgramSpec(
+        name: "Flexible", goal: "strength", weeks: 8, schedule: .anyDays,
+        days: [
+            HomeFixtures.day("Squat", nil, sets: [4]),
+            HomeFixtures.day("Deadlift", nil, sets: [4]),
+            HomeFixtures.day("Upper", nil, sets: [3]),
+        ])
+    /// Week 1 starts Monday 14 December 2026.
+    private let calendar = ProgramCalendar(startedOn: "2026-12-14", weeks: 8)
+
+    private func date(_ day: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 9)) ?? .now
+    }
+
+    private func log(_ names: [(String, Int)]) -> ProgramLog {
+        ProgramLog(
+            programID: "prg",
+            logged: names.map { LoggedDay(date: date($0.1), programID: "prg", dayKey: nil, name: $0.0) })
+    }
+
+    @Test("every day offers the first day not done, in order")
+    func upNext() {
+        let today = HomeToday.resolve(program: plan, calendar: calendar, log: log([("Squat", 14)]), now: date(17))
+        #expect(today == .upNext(day: plan.days[1], place: 2, of: 3))
+    }
+
+    @Test("once every day of the week is in, the week is done until the next starts")
+    func weekDone() {
+        let all = log([("Squat", 14), ("Deadlift", 15), ("Upper", 16)])
+        let today = HomeToday.resolve(program: plan, calendar: calendar, log: all, now: date(18))
+        guard case .weekDone(let count, let next) = today else {
+            Issue.record("got \(today)")
+            return
+        }
+        #expect(count == 3)
+        #expect(next?.day.name == "Squat")
+        #expect(next.map { Calendar.current.isDate($0.date, inSameDayAs: date(21)) } == true)
+    }
+
+    @Test("a day trained today shows as done today")
+    func doneToday() {
+        let today = HomeToday.resolve(program: plan, calendar: calendar, log: log([("Squat", 16)]), now: date(16))
+        guard case .done(let name, _, let next) = today else {
+            Issue.record("got \(today)")
+            return
+        }
+        #expect(name == "Squat")
+        #expect(next?.day.name == "Deadlift")
     }
 }

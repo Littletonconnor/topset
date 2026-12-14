@@ -121,6 +121,7 @@ async function writeVersions(write: Write, upload: ProgramUpload, fresh: Program
       weeks: version.weeks,
       deload: version.deload,
       ramp: version.ramp,
+      schedule: version.schedule,
       progression: version.progression,
       effectiveFromWeek: version.effective_from_week,
       reason: version.reason,

@@ -71,7 +71,7 @@ struct TodayCard: View {
     /// See program sits on the eyebrow line when the day has no planned workout to start.
     private var showsProgramLink: Bool {
         switch today {
-        case .rest, .done, .startsLater: return true
+        case .rest, .done, .startsLater, .weekDone: return true
         default: return false
         }
     }
@@ -89,6 +89,9 @@ struct TodayCard: View {
             let when = Calendar.current.isDateInToday(on) ? "today" : on.formatted(.dateTime.weekday(.wide))
             return "Done \(when)\(ofWeeks)"
         case .rest: return "Rest day\(ofWeeks)"
+        case .upNext: return "Up next\(ofWeeks)"
+        case .weekDone(let count, _):
+            return week.map { "Week \($0.now) done · \(count) of \(count)" } ?? "Week done · \(count) of \(count)"
         }
     }
 
@@ -98,8 +101,9 @@ struct TodayCard: View {
         case .ended(let name): return "\(name) is done"
         case .startsLater(let day, _), .today(let day, _): return day.name
         case .done(let name, _, _): return name
-        case .rest(let next):
+        case .rest(let next), .weekDone(_, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" } ?? "Rest"
+        case .upNext(let day, _, _): return day.name
         }
     }
 
@@ -115,7 +119,8 @@ struct TodayCard: View {
         case .startsLater(let day, _), .today(let day, _): return PlanText.summary(day)
         case .done(_, _, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
-        case .rest(let next): return next.map { PlanText.summary($0.day) }
+        case .rest(let next), .weekDone(_, let next): return next.map { PlanText.summary($0.day) }
+        case .upNext(let day, let place, let of): return "Day \(place) of \(of) · \(PlanText.summary(day))"
         }
     }
 
@@ -126,8 +131,12 @@ struct TodayCard: View {
     @ViewBuilder
     private var actions: some View {
         switch today {
-        case .today(let day, _):
+        case .today(let day, _), .upNext(let day, _, _):
             CardButton(verbatim: "Start \(day.name)", glyph: "play.fill") { onRoute(.startDay(day)) }
+        case .weekDone(_, let next):
+            CardButton("Train anyway", .tinted, glyph: "play.fill") {
+                onRoute(next.map { .startDay($0.day) } ?? .startWorkout)
+            }
         case .noProgram:
             CardButton("Build a program", glyph: "list.bullet") { onRoute(.programs) }
             textButtons {

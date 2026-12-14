@@ -12,6 +12,7 @@ public struct ProgramVersionRecord: Hashable, Sendable {
     public var weeks: Int
     public var deload: PlanDeload?
     public var ramp: Bool
+    public var schedule: PlanSchedule
     public var progression: PlanProgression
     public var effectiveFromWeek: Int
     /// The AI's reason, when an AI made it.
@@ -41,6 +42,7 @@ public struct ProgramVersionRecord: Hashable, Sendable {
         weeks = plan.weeks
         deload = plan.deload
         ramp = plan.ramp
+        schedule = plan.schedule
         progression = plan.progression
         self.effectiveFromWeek = effectiveFromWeek
         self.reason = reason
@@ -55,14 +57,14 @@ public struct ProgramVersionRecord: Hashable, Sendable {
     public func plan(name: String, goal: String, startOn: String?) -> ProgramSpec {
         ProgramSpec(
             name: name, goal: goal, weeks: weeks, startOn: startOn, deload: deload, ramp: ramp,
-            progression: progression,
+            schedule: schedule, progression: progression,
             days: days)
     }
 }
 
 extension ProgramVersionRecord: Codable {
     enum CodingKeys: String, CodingKey {
-        case id, number, weeks, deload, ramp, progression, reason, days
+        case id, number, weeks, deload, ramp, schedule, progression, reason, days
         case parentVersionID = "parent_version_id"
         case effectiveFromWeek = "effective_from_week"
         case proposalID = "proposal_id"
@@ -79,6 +81,7 @@ extension ProgramVersionRecord: Codable {
         weeks = try container.decode(Int.self, forKey: .weeks)
         deload = try container.decodeIfPresent(PlanDeload.self, forKey: .deload)
         ramp = try container.decodeIfPresent(Bool.self, forKey: .ramp) ?? false
+        schedule = try container.decodeIfPresent(PlanSchedule.self, forKey: .schedule) ?? .setDays
         progression = try container.decode(PlanProgression.self, forKey: .progression)
         effectiveFromWeek = try container.decode(Int.self, forKey: .effectiveFromWeek)
         reason = try container.decodeIfPresent(String.self, forKey: .reason)
@@ -98,6 +101,7 @@ extension ProgramVersionRecord: Codable {
         try container.encode(weeks, forKey: .weeks)
         try container.encode(deload, forKey: .deload)
         try container.encode(ramp, forKey: .ramp)
+        try container.encode(schedule, forKey: .schedule)
         try container.encode(progression, forKey: .progression)
         try container.encode(effectiveFromWeek, forKey: .effectiveFromWeek)
         try container.encode(reason, forKey: .reason)

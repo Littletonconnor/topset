@@ -36,6 +36,7 @@ struct ChangeOpTests {
             .setDeload(nil),
             .setWeeks(10),
             .setProgression(.fixed),
+            .setSchedule(.anyDays),
         ]
         let data = try WireFormat.encoder().encode(ops)
         #expect(try WireFormat.decoder().decode([ChangeOp].self, from: data) == ops)

@@ -92,6 +92,7 @@ export const NAMED_SCHEMAS = {
   SetDeloadOp: changes.SetDeloadOp,
   SetWeeksOp: changes.SetWeeksOp,
   SetProgressionOp: changes.SetProgressionOp,
+  SetScheduleOp: changes.SetScheduleOp,
   ChangeOp: changes.ChangeOp,
   ProgramChange: changes.ProgramChange,
   ScaleLoadOp: changes.ScaleLoadOp,

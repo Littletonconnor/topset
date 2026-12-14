@@ -53,6 +53,7 @@ While a lift is finding its weight, the app starts it light, asks how the last w
 - Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload).
 - Time off: strength holds for about 4 weeks. After that the first load drops 1% a week away (2% from age 65), up to 20%.
 - Off day: a last warm-up 2 or more RPE heavier than expected offers 5% off that session. A slept-badly or sick day changes that dated session only, never the program.
+- Set days or any days: a program on any days has no weekdays. Its days come up in order, the week is done once each day is logged, and nothing counts as missed until the week ends. Rest days are whichever days the lifter doesn't train, so space hard days by order, not by date.
 
 ## Warm-ups
 

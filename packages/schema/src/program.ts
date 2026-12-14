@@ -67,11 +67,18 @@ export const Prescription = PrescriptionFields.extend({
   note: fields.note.default(null),
 });
 
+/**
+ * When the lifter trains. set_days: each day on its weekday. any_days: the
+ * days run in order on whichever days the lifter trains, one each a week, and
+ * the week is done once every day is.
+ */
+export const Schedule = z.enum(["set_days", "any_days"]);
+
 /** "Push A" on Wednesday. Array order is the order in the week (from the program's first day) and in the day. */
 export const ProgramDay = z.object({
   day_key: DayKey,
   name: z.string().min(1).max(24),
-  /** null = any day, done in order. */
+  /** null = any day, done in order. Always null when the program runs on any days. */
   weekday: Weekday.nullable(),
   prescriptions: z.array(Prescription).min(1).max(15),
 });
@@ -107,6 +114,9 @@ export const ProgramSpec = z.object({
     .describe(
       "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
     ),
+  schedule: Schedule.default("set_days").describe(
+    "set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.",
+  ),
   progression: ProgressionRule.default({ kind: "double", miss_limit: 2, miss_action: "hold" }),
   days: z.array(ProgramDaySpec).min(1).max(7),
 });
@@ -139,6 +149,8 @@ export const ProgramVersion = z.object({
   deload: Deload.nullable(),
   /** RPE and sets climb through the block (blockRamp in packages/training). */
   ramp: z.boolean().default(false),
+  /** Set weekdays, or the days in order on any days of the week. */
+  schedule: Schedule.default("set_days"),
   progression: ProgressionRule,
   /** Earlier weeks keep the older version, so history stays true. */
   effective_from_week: z.number().int().min(1),
@@ -173,6 +185,7 @@ export type ProgressionRule = z.infer<typeof ProgressionRule>;
 export type Prescription = z.infer<typeof Prescription>;
 export type ProgramDay = z.infer<typeof ProgramDay>;
 export type Deload = z.infer<typeof Deload>;
+export type Schedule = z.infer<typeof Schedule>;
 export type ProgramSpec = z.infer<typeof ProgramSpec>;
 export type Program = z.infer<typeof Program>;
 export type ProgramVersion = z.infer<typeof ProgramVersion>;

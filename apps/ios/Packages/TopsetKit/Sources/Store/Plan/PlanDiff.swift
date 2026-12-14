@@ -36,6 +36,15 @@ public enum PlanDiff {
                     kind: .progressionChanged, location: "How weights go up", from: PlanText.ramp(old.ramp),
                     to: PlanText.ramp(new.ramp)))
         }
+        if old.schedule != new.schedule {
+            items.append(
+                DiffItem(
+                    kind: .scheduleChanged, location: "When you train",
+                    from: PlanText.schedule(old.schedule, days: old.days.count),
+                    to: PlanText.schedule(new.schedule, days: new.days.count)))
+        }
+        // Switching to any days clears every weekday: that is the one change, not one per day.
+        let weekdaysCleared = old.schedule != new.schedule && new.schedule == .anyDays
         let newKeys = Set(new.days.map(\.dayKey))
         for day in old.days where !newKeys.contains(day.dayKey) {
             items.append(DiffItem(kind: .dayRemoved, location: day.name, from: day.name, to: nil))
@@ -45,7 +54,9 @@ public enum PlanDiff {
                 items.append(DiffItem(kind: .dayAdded, location: day.name, from: nil, to: day.name))
                 continue
             }
-            items += dayItems(from: before, to: day, exerciseName: exerciseName)
+            var was = before
+            if weekdaysCleared { was.weekday = nil }
+            items += dayItems(from: was, to: day, exerciseName: exerciseName)
         }
         return items
     }
@@ -79,6 +90,7 @@ public enum PlanDiff {
         case .weeksChanged: return "Length: \(to)"
         case .deloadChanged: return "Deload: \(to)"
         case .progressionChanged: return "Weights: \(to)"
+        case .scheduleChanged: return "When you train: \(to)"
         }
     }
 

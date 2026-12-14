@@ -65,6 +65,7 @@ extension ProgramCalendar {
     /// in its week. Before the program starts, its first day. Nil once the
     /// program has no days left.
     public func upNext(_ days: [ProgramDay], log: ProgramLog, from date: Date) -> (day: ProgramDay, date: Date)? {
+        if Self.runsOnAnyDays(days) { return nextInOrder(days, log: log, from: date) }
         let first = max(startOfDay(date), firstDay)
         var doneIn: [Int: [String: Date]] = [:]
         for offset in 0..<14 {
@@ -77,6 +78,25 @@ extension ProgramCalendar {
             if let day = days.first(where: { $0.weekday == weekday }), done[day.dayKey] == nil { return (day, date) }
         }
         return nil
+    }
+
+    /// On any days: the first day of this program week, in order, that isn't
+    /// done, due on the date asked about; once every day is done, next week's
+    /// first day, due when that week starts. Nil once the program is over.
+    func nextInOrder(_ days: [ProgramDay], log: ProgramLog, from date: Date) -> (day: ProgramDay, date: Date)? {
+        let from = max(startOfDay(date), firstDay)
+        let week = self.week(of: from)
+        for candidate in [week, week + 1] where candidate <= weeks {
+            let done = self.done(week: candidate, days: days, log: log)
+            guard let day = days.first(where: { done[$0.dayKey] == nil }) else { continue }
+            return (day, candidate == week ? from : firstDate(week: candidate))
+        }
+        return nil
+    }
+
+    /// The day's place in an any-days week: 1 for the first, "Day 3 of 4".
+    public static func position(of day: ProgramDay, in days: [ProgramDay]) -> Int {
+        (days.firstIndex { $0.dayKey == day.dayKey } ?? 0) + 1
     }
 
     /// The start of the day a date falls on, in this program's calendar.

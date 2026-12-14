@@ -66,7 +66,7 @@ extension PrescriptionPatch: Codable {
 
 extension ChangeOp: Codable {
     enum CodingKeys: String, CodingKey {
-        case op, name, weekday, prescription, day, deload, weeks, progression, set
+        case op, name, weekday, prescription, day, deload, weeks, progression, schedule, set
         case slotKey = "slot_key"
         case exerciseID = "exercise_id"
         case with
@@ -87,6 +87,7 @@ extension ChangeOp: Codable {
         case setDeload = "set_deload"
         case setWeeks = "set_weeks"
         case setProgression = "set_progression"
+        case setSchedule = "set_schedule"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -132,6 +133,8 @@ extension ChangeOp: Codable {
             self = .setWeeks(try container.decode(Int.self, forKey: .weeks))
         case .setProgression:
             self = .setProgression(try container.decode(PlanProgression.self, forKey: .progression))
+        case .setSchedule:
+            self = .setSchedule(try container.decode(PlanSchedule.self, forKey: .schedule))
         }
     }
 
@@ -179,6 +182,9 @@ extension ChangeOp: Codable {
         case .setProgression(let progression):
             try container.encode(Op.setProgression, forKey: .op)
             try container.encode(progression, forKey: .progression)
+        case .setSchedule(let schedule):
+            try container.encode(Op.setSchedule, forKey: .op)
+            try container.encode(schedule, forKey: .schedule)
         }
     }
 }

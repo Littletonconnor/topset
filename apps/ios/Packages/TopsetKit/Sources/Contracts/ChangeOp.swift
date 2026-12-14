@@ -84,6 +84,8 @@ public enum ChangeOp: Hashable, Sendable {
     case setDeload(PlanDeload?)
     case setWeeks(Int)
     case setProgression(PlanProgression)
+    /// Any days clears every weekday; set days needs a weekday for each day in the same change.
+    case setSchedule(PlanSchedule)
 }
 
 /// An AI's edit to the current program: accepting it writes the next version.

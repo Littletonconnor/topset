@@ -17,6 +17,7 @@ export const ProgramVersionUpload = ProgramVersion.pick({
   weeks: true,
   deload: true,
   ramp: true,
+  schedule: true,
   progression: true,
   effective_from_week: true,
   reason: true,
