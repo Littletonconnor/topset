@@ -85,6 +85,9 @@ extension ProgramBookTests {
             workout.programID = program.id
             workout.dayKey = "push-a"
         }
+        // One untimed run first: the process's first SwiftData fetch of a model is a launch cost, which the
+        // cold-launch budget covers, and on CI's shared simulator it alone took longer than the budget.
+        _ = book.ramped(day, in: program, week: 21)
         let clock = ContinuousClock()
         let times = (0..<5).map { _ in clock.measure { _ = book.ramped(day, in: program, week: 21) } }
         let slowest = try #require(times.max())

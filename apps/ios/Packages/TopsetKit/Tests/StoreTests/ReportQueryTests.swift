@@ -48,6 +48,9 @@ struct ReportQueryTests {
         }
         let now = try #require(ProgramBook.date(from: "2026-12-20", calendar: calendar))
         let limit = try Self.budget("open_report")
+        // One untimed read first: the process's first SwiftData fetch is a launch cost, which the cold-launch
+        // budget covers, and on CI's shared simulator it alone took 8.5 to 23 ms.
+        _ = ReportQuery.weeks(in: container.mainContext, from: "2026-12-07", to: "2026-12-13", now: now)
         let clock = ContinuousClock()
         let times = (0..<20).map { _ in
             clock.measure {

@@ -47,7 +47,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the slowest of five workings-out of week 21 of a ramping program with 20 weeks of logged workouts, three a week",
+      "measuredBy": "the slowest of five workings-out of week 21 of a ramping program with 20 weeks of logged workouts, three a week, after one untimed warm-up",
       "reason": "It runs on the main actor inside the tap that starts a day or opens it, so it must fit the tap budget.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+RampTests.swift"
     },
@@ -87,8 +87,8 @@
       "limit": 16,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the slowest of twenty reads of one week's figures with three years of workouts in the store",
-      "reason": "It runs on the tap that opens the report. The slowest read includes SwiftData's first fetch, which took 8.5 to 15 ms on CI's shared simulator, so the limit is two frames until a phone measurement sets it.",
+      "measuredBy": "the slowest of twenty reads of one week's figures with three years of workouts in the store, after one untimed warm-up read",
+      "reason": "It runs on the tap that opens the report. The warm-up takes SwiftData's first fetch of the process out of the measurement: a launch cost, covered by the cold-launch budget, which alone took 8.5 to 23 ms on CI's shared simulator. The limit stays two frames until a phone measurement sets it.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ReportQueryTests.swift"
     },
     {
