@@ -599,17 +599,31 @@ rest.**
 
 ### Every exercise type
 
-The schema has timed, distance and assisted sets, but the picker lists only
-rep-based lifts (611 of 677). **Done when a plank, a farmer's carry and a
-rower piece can be planned, logged and charted.**
+Planks, carries, cardio and assisted lifts log, plan, progress and chart like
+any lift, on the same set table ([RFC 0024](rfc/0024-exercise-types.md);
+canvas pick A, 14 Dec). **Done when a plank, a farmer's carry and a rower
+piece can be planned, logged and charted.**
 
-- [ ] 🤖 Design set entry for time, distance with load, assisted and
-      cardio on the canvas.
-- [ ] 🤖 Log each type: a hold timer for timed sets, distance in yd, mi
-      or m as decided, assisted load as the help the machine gives.
-- [ ] 🤖 Each type in programs, progression rules, History charts and the
-      summary, with fixtures in `packages/training`.
-- [ ] 🤖 The picker and chooser list all 677 exercises.
+- [x] 🤖 Design set entry for time, distance with load, assisted and
+      cardio on the canvas (ET.0–ET.C1; Connor picked A).
+- [ ] 🤖 Store what was measured: `durationS` and `distanceM` on the
+      phone's sets, sent as `duration_s` and `distance_m`; seconds held in
+      `reps` read as seconds on the phone and the server; the server stores
+      and reports a synced set missing its type's field.
+- [ ] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
+      formatter in the lifter's system.
+- [ ] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
+      next targets with seconds and distance; `validate_program` checks the
+      kind against the exercise.
+- [ ] 🤖 Progression for holds, weighted holds, carries, assisted and
+      cardio, with shared fixtures in `packages/training`.
+- [ ] 🤖 The set table's columns by type, with the hold timer in the row
+      and pace under Last time.
+- [ ] 🤖 The picker, chooser and Swap list all 677 exercises, with the
+      type under the name.
+- [ ] 🤖 Each type in the program editor, History charts, the summary,
+      MCP reads and Apple Health workout activities.
+- [ ] 🤖 Canvas: replace the options with the built boards.
 
 ### Do this again
 
