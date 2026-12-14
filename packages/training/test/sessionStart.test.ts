@@ -14,7 +14,7 @@ interface LayoffCase {
 interface OffDayCase {
   readonly name: string;
   readonly lift: { readonly planned_lb: number; readonly e1rm_lb: number };
-  readonly warmup: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null };
+  readonly first_set: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null };
   readonly kit: Kit;
   readonly expected: InSessionLoad | null;
 }
@@ -29,6 +29,6 @@ describe("session-start.json", () => {
     expect(afterLayoff(c.load_lb, c.dates, c.kit)).toEqual(c.expected);
   });
   test.each(doc.off_day)("off day: $name", (c) => {
-    expect(offDayOffer(c.lift, c.warmup, c.kit)).toEqual(c.expected);
+    expect(offDayOffer(c.lift, c.first_set, c.kit)).toEqual(c.expected);
   });
 });

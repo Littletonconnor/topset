@@ -5,23 +5,12 @@ import Testing
 @Suite("In-session loads")
 struct InSessionTests {
     struct Document: Decodable, Sendable {
-        let warmup: [WarmupCase]
         let setToSet: [SetCase]
     }
 
     struct Kit: Decodable, Sendable {
         let loadingType: LoadingType
         let gym: GymInput?
-    }
-
-    struct WarmupCase: Decodable, Sendable, CustomTestStringConvertible {
-        let name: String
-        let plannedLb: Double
-        let warmupRpe: Double?
-        let kit: Kit
-        let expected: InSession.Load
-
-        var testDescription: String { name }
     }
 
     struct Target: Decodable, Sendable {
@@ -53,14 +42,6 @@ struct InSessionTests {
     @Test("the shared fixture file has cases")
     func fixtureLoads() throws {
         #expect(try Self.loaded.get().setToSet.count > 5)
-    }
-
-    @Test("warm-ups match in-session.json", arguments: document?.warmup ?? [])
-    func warmup(_ testCase: WarmupCase) {
-        let load = InSession.afterLastWarmup(
-            planned: testCase.plannedLb, warmupRpe: testCase.warmupRpe, loadingType: testCase.kit.loadingType,
-            gym: testCase.kit.gym ?? .standard)
-        #expect(load == testCase.expected)
     }
 
     @Test("set to set matches in-session.json", arguments: document?.setToSet ?? [])

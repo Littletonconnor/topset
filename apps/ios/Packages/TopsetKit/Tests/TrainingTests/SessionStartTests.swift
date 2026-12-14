@@ -38,7 +38,7 @@ struct SessionStartTests {
     struct OffDayCase: Decodable, Sendable, CustomTestStringConvertible {
         let name: String
         let lift: Lift
-        let warmup: InSession.Rated
+        let firstSet: InSession.Rated
         let kit: Kit
         let expected: InSession.Load?
 
@@ -64,7 +64,7 @@ struct SessionStartTests {
     @Test("off days match session-start.json", arguments: document?.offDay ?? [])
     func offDay(_ testCase: OffDayCase) {
         let offer = SessionStart.offDayOffer(
-            plannedLb: testCase.lift.plannedLb, e1rmLb: testCase.lift.e1rmLb, warmup: testCase.warmup,
+            plannedLb: testCase.lift.plannedLb, e1rmLb: testCase.lift.e1rmLb, firstSet: testCase.firstSet,
             kit: (testCase.kit.loadingType, testCase.kit.gym ?? .standard))
         #expect(offer == testCase.expected)
     }

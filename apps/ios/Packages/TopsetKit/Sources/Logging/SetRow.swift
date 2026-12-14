@@ -149,13 +149,13 @@ struct SetRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Add RPE for set \(label)")
             .popover(isPresented: $rating, arrowEdge: .bottom) {
-                RPEStrip(title: rpeTitle, warmUp: set.type == .warmup) { value in
+                RPEStrip(title: rpeTitle) { value in
                     rating = false
                     onRate(value)
                 }
                 .presentationCompactAdaptation(.popover)
             }
-        } else if let text = set.rpe.map(decimalText) ?? (label.hasPrefix("W") ? nil : targetRPE) {
+        } else if set.type != .warmup, let text = set.rpe.map(decimalText) ?? targetRPE {
             Button {
                 onEdit(.rpe)
             } label: {

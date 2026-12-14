@@ -81,10 +81,8 @@ extension LiveWorkoutScreen {
 
     func rate(_ rpe: Double?) {
         if let set = rpeSet, let rpe {
-            // A warm-up's answer can sit below the scale: it moves the loads, the set keeps at least 6.
-            let warmUp = set.type == .warmup
-            log.rate(set, rpe: warmUp ? RPE.warmUpStored(rpe) : rpe)
-            adjustLoads(after: set, warmupRpe: warmUp ? rpe : nil)
+            log.rate(set, rpe: rpe)
+            adjustLoads(after: set)
         }
         rpeSet = nil
     }

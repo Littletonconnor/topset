@@ -14,7 +14,7 @@ public enum WarmUps {
         public var fromFloor: Bool
         /// Every main muscle of the lift already did a working set this session.
         public var warm: Bool
-        /// The lift is still finding its weight: always at least one set to rate.
+        /// The lift is still finding its weight: always at least one feeler set before the work.
         public var calibrating: Bool
 
         public init(

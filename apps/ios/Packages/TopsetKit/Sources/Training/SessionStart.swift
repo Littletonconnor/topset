@@ -1,7 +1,7 @@
 // Adjustments as a lift's session starts, ported from
 // packages/training/src/progression/sessionStart.ts: a lighter first load
-// after weeks away, and an offer of a lighter day when the last warm-up
-// felt much harder than the lift's e1RM predicts. Shared fixture:
+// after weeks away, and an offer of a lighter day when the first working
+// set felt much harder than the lift's e1RM predicts. Shared fixture:
 // session-start.json.
 
 public enum SessionStart {
@@ -35,22 +35,23 @@ public enum SessionStart {
         min(10, 10 - (30 * e1rmLb / loadLb - 30 - Double(reps)))
     }
 
-    /// A last warm-up 2 or more RPE points harder than the e1RM predicts
-    /// offers a lighter day: 5% off the planned load. Nil when the warm-up
-    /// felt as expected.
+    /// A first working set 2 or more RPE points harder than the e1RM
+    /// predicts offers a lighter day: 5% off the planned load for the sets
+    /// still to come. Nil when the set felt as expected. Warm-ups are never
+    /// rated, so they never offer.
     public static func offDayOffer(
         plannedLb: Double,
         e1rmLb: Double,
-        warmup: InSession.Rated,
+        firstSet: InSession.Rated,
         kit: (loadingType: LoadingType, gym: GymInput)
     ) -> InSession.Load? {
         // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
-        guard let rpe = warmup.rpe, rpe > openEndedRpe, warmup.loadLb > 0,
-            rpe - expectedRpe(e1rmLb: e1rmLb, loadLb: warmup.loadLb, reps: warmup.reps) >= offDayPoints
+        guard let rpe = firstSet.rpe, rpe > openEndedRpe, firstSet.loadLb > 0,
+            rpe - expectedRpe(e1rmLb: e1rmLb, loadLb: firstSet.loadLb, reps: firstSet.reps) >= offDayPoints
         else { return nil }
         let lighter = Loads.snap(plannedLb * (1 - offDayDrop), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
         guard lighter < plannedLb else { return nil }
         return InSession.Load(
-            loadLb: lighter, because: clip("Warm-up felt heavier than usual. A lighter day: \(loadText(lighter))."))
+            loadLb: lighter, because: clip("First set felt heavier than usual. A lighter day: \(loadText(lighter))."))
     }
 }

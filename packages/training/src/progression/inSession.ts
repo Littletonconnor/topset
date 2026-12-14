@@ -1,13 +1,12 @@
-// Moves within one session while a lift finds its weight: the rated last
-// warm-up raises a first working load that was set too light, and a working
-// set far off its target moves the next one.
+// Moves within one session while a lift finds its weight: a working set far
+// off its target moves the next one. Warm-ups are never rated, so the first
+// working set is the first signal.
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { GymInput, LoadingType, Range } from "../types.ts";
 import { clip, loadText } from "./voice.ts";
 
 const PER_POINT = 0.04;
-const MAX_WARMUP_RAISE = 0.2;
 const MAX_SET_RAISE = 0.1;
 const MAX_SET_DROP = 0.15;
 const MAX_ADJUSTMENTS = 2;
@@ -27,22 +26,6 @@ function snapDown(load: number, kit: Kit): number {
   return snapLoad(load, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode: "down" });
 }
 
-/**
- * The first working load after the last warm-up is rated: RPE 5 or easier
- * means the planned load is too light, so it rises 4% per point below 6, at
- * most 20%, rounded down.
- */
-export function afterLastWarmup(planned: number, warmupRpe: number | null, kit: Kit): InSessionLoad {
-  if (warmupRpe === null || warmupRpe > 5) {
-    return { load_lb: planned, because: null };
-  }
-  const raised = snapDown(planned * (1 + Math.min(PER_POINT * (6 - warmupRpe), MAX_WARMUP_RAISE)), kit);
-  if (raised <= planned) {
-    return { load_lb: planned, because: null };
-  }
-  return { load_lb: raised, because: clip(`Last warm-up was RPE ${warmupRpe}. Starting at ${loadText(raised)}.`) };
-}
-
 export interface SetToSetInput {
   readonly load_lb: number;
   readonly set: { readonly reps: number; readonly rpe: number | null };
@@ -54,20 +37,29 @@ export interface SetToSetInput {
   readonly settled: boolean;
 }
 
-function points(input: SetToSetInput): { readonly down: number; readonly up: number; readonly short: number } {
+function points(input: SetToSetInput): {
+  readonly down: number;
+  readonly up: number;
+  readonly short: number;
+  readonly extra: number;
+} {
   const { set, target } = input;
   const short = Math.max(0, target.reps.min - set.reps);
+  const extra = Math.max(0, set.reps - target.reps.max);
   const over = set.rpe === null ? 0 : Math.max(0, set.rpe - target.rpe.max);
   const under = set.rpe === null || short > 0 ? 0 : Math.max(0, target.rpe.min - set.rpe);
-  return { down: over + short, up: under, short };
+  return { down: over + short, up: under + extra, short, extra };
 }
 
-function said(input: SetToSetInput, short: number): string {
+function said(input: SetToSetInput, short: number, extra: number): string {
   const { set, target } = input;
   if (short > 0) {
     return set.rpe === null
       ? `${set.reps} of ${target.reps.min}.`
       : `${set.reps} of ${target.reps.min} at RPE ${set.rpe}.`;
+  }
+  if (extra > 0) {
+    return set.rpe === null ? `${set.reps} reps.` : `${set.reps} reps at RPE ${set.rpe}.`;
   }
   return `That was RPE ${set.rpe ?? 0}.`;
 }
@@ -86,7 +78,7 @@ function changeFor(input: SetToSetInput): number {
 
 /**
  * The next working set's load. Two or more points off target (each rep short
- * of the range is a point) moves it 4% a point, at most 10% up and 15% down; a
+ * of the range, or past its top, is a point) moves it 4% a point, at most 10% up and 15% down; a
  * first set 3 or more reps short, or at RPE 10 short of the range, drops the
  * full 15%. One point off is noise and holds. Two changes at most.
  */
@@ -95,11 +87,11 @@ export function nextSetLoad(input: SetToSetInput, kit: Kit): InSessionLoad {
   if (input.settled || input.adjustments >= MAX_ADJUSTMENTS) {
     return hold;
   }
-  const { short } = points(input);
+  const { short, extra } = points(input);
   const change = changeFor(input);
   const load = change === 0 ? input.load_lb : snapDown(input.load_lb * (1 + change), kit);
   if (load === input.load_lb || (change > 0 && load < input.load_lb)) {
     return hold;
   }
-  return { load_lb: load, because: clip(`${said(input, short)} Next set ${loadText(load)}.`) };
+  return { load_lb: load, because: clip(`${said(input, short, extra)} Next set ${loadText(load)}.`) };
 }

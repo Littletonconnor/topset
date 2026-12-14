@@ -16,7 +16,7 @@ export interface WarmUpInput {
   readonly from_floor: boolean;
   /** Every main muscle of the lift already did a working set this session. */
   readonly warm: boolean;
-  /** The lift is still finding its weight: always at least one set to rate. */
+  /** The lift is still finding its weight: always at least one feeler set before the work. */
   readonly calibrating: boolean;
   readonly gym?: GymInput;
 }

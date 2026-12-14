@@ -3,44 +3,26 @@ import SwiftData
 import Training
 
 extension WorkoutLog {
-    /// While a lift finds its weight, a rated set moves the working sets
-    /// still to come: an easy last warm-up raises the first working load,
-    /// and a working set 2 or more points off target moves the next ones.
-    /// Only sets still at the load being changed move, so a weight the
-    /// lifter typed stays. Nil when nothing moved. A warm-up's rating can sit
-    /// below the 6–10 scale the set stores (see `RPE.warmUpAnswers`), so it
-    /// comes in as `warmupRpe`.
+    /// While a lift finds its weight, a working set 2 or more points off
+    /// target moves the working sets still to come. Warm-ups are never rated,
+    /// so they move nothing. Only sets still at the load being changed move,
+    /// so a weight the lifter typed stays. Nil when nothing moved.
     @discardableResult
-    public func adjustLoads(after set: WorkoutSet, warmupRpe: Double? = nil) -> LoadChange? {
-        guard set.isLogged, let exercise = set.exercise, let workout = exercise.workout,
-            let catalog = Catalog.exercise(exercise.exerciseID)
+    public func adjustLoads(after set: WorkoutSet) -> LoadChange? {
+        guard set.isLogged, set.type != .warmup, let exercise = set.exercise, let workout = exercise.workout,
+            let catalog = Catalog.exercise(exercise.exerciseID), let reps = set.reps, let lifted = set.loadLb,
+            let target = Self.target(of: exercise)
         else { return nil }
         let sets = exercise.orderedSets
         let later = sets.drop { $0.id != set.id }.dropFirst()
         let coming = later.filter { $0.type != .warmup && !$0.isLogged }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
-        let load: InSession.Load
-        let from: Double
-        if set.type == .warmup {
-            guard !later.contains(where: { $0.type == .warmup }), let planned = coming.first?.loadLb else { return nil }
-            from = planned
-            load = InSession.afterLastWarmup(
-                planned: planned, warmupRpe: warmupRpe ?? set.rpe, loadingType: catalog.loadingType, gym: gym)
-        } else {
-            guard let reps = set.reps, let lifted = set.loadLb, let target = Self.target(of: exercise) else {
-                return nil
-            }
-            from = lifted
-            load = InSession.nextSetLoad(
-                after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
-                progress: Self.progress(before: set, in: sets, target: target),
-                kit: (catalog.loadingType, gym))
-        }
-        guard var because = load.because else { return nil }
-        if set.type == .warmup, let rating = warmupRpe, let said = RPE.warmUpSaid(rating) {
-            // Said the way the lifter answered: "Last warm-up had 8+ left. Starting at 80."
-            because = "Last warm-up had \(said) left. Starting at \(loadText(load.loadLb))."
-        }
+        let from = lifted
+        let load = InSession.nextSetLoad(
+            after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
+            progress: Self.progress(before: set, in: sets, target: target),
+            kit: (catalog.loadingType, gym))
+        guard let because = load.because else { return nil }
         let moving = coming.filter { $0.loadLb == from }
         guard !moving.isEmpty else { return nil }
         let change = LoadChange(because: because, previous: moving.map { ($0, from) })

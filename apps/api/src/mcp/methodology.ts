@@ -38,7 +38,7 @@ Every exercise has a calibration state, rebuilt from the logged sets (get_exerci
 - settling: closer, still moving.
 - calibrated: within about 6%, backed by 3 rated sets over 2 sessions.
 
-While a lift is finding its weight, the app starts it light, asks how the last warm-up felt (reps left), and sets the first working set from that answer: about 4% heavier per point it felt easier than RPE 6, up to 20%. After each working set it moves the next one 4% per point when the set was 2 or more points off target, up to +10% or −15%, at most twice. Never propose a load for a lift that is still finding its weight: propose reps and RPE, and let the app ramp.
+While a lift is finding its weight, the app starts it light. Warm-ups are never rated, so the first working set is the first signal: after each working set the app moves the next one 4% per point when the set was 2 or more points off target (each rep short of the range, or past its top, is a point), up to +10% or −15%, at most twice. Never propose a load for a lift that is still finding its weight: propose reps and RPE, and let the app ramp.
 
 ## Between sessions
 
@@ -52,7 +52,7 @@ While a lift is finding its weight, the app starts it light, asks how the last w
 - A stall: 3 sessions in a row with no e1RM above the best before them. The second stall drops the load 5% (10% when 2 or more reps short) and builds back. From the third, the load holds and the app offers a swap.
 - Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload).
 - Time off: strength holds for about 4 weeks. After that the first load drops 1% a week away (2% from age 65), up to 20%.
-- Off day: a last warm-up 2 or more RPE heavier than expected offers 5% off that session. A slept-badly or sick day changes that dated session only, never the program.
+- Off day: a first working set 2 or more RPE heavier than expected offers 5% off the rest of that lift's sets. A slept-badly or sick day changes that dated session only, never the program.
 - Set days or any days: a program on any days has no weekdays. Its days come up in order, the week is done once each day is logged, and nothing counts as missed until the week ends. Rest days are whichever days the lifter doesn't train, so space hard days by order, not by date.
 
 ## Warm-ups

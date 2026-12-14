@@ -32,53 +32,70 @@ struct WorkoutLogLighterDayTests {
         }
     }
 
-    /// Today's press: 3 working sets at 100 and a last warm-up, 70 × 5 unless
-    /// given, logged and rated.
-    private func today(warmUpRpe: Double, warmUp set: (loadLb: Double, reps: Int) = (70, 5)) throws -> (
+    /// Today's press: a warm-up, then 3 working sets at the given load, the
+    /// first logged at `reps` and rated `rpe`.
+    private func today(rpe: Double, first set: (loadLb: Double, reps: Int) = (100, 8)) throws -> (
         WorkoutExercise, WorkoutSet
     ) {
         let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: log.start(), for: nil)
         while entry.orderedSets.count < 3 { log.addSet(to: entry) }
-        for set in entry.orderedSets { log.update(set, loadLb: 100, reps: 8) }
+        for working in entry.orderedSets { log.update(working, loadLb: set.loadLb, reps: 8) }
         log.addSet(to: entry, warmup: true)
-        let warmUp = try #require(entry.orderedSets.last { $0.type == .warmup })
-        log.update(warmUp, loadLb: set.loadLb, reps: set.reps)
-        log.log(warmUp, via: .row, restSeconds: 0)
-        log.rate(warmUp, rpe: warmUpRpe)
-        return (entry, warmUp)
+        let first = try #require(entry.orderedSets.first { $0.type == .working })
+        log.update(first, loadLb: set.loadLb, reps: set.reps)
+        log.log(first, via: .row, restSeconds: 0)
+        log.rate(first, rpe: rpe)
+        return (entry, first)
     }
 
-    @Test("a last warm-up far heavier than usual offers 5% off, and taking it moves the working sets")
+    @Test("a first set far heavier than usual offers 5% off, and taking it moves the sets still to come")
     func offered() throws {
         try history()
-        let (entry, warmUp) = try today(warmUpRpe: 10)
-        let day = try #require(log.lighterDay(after: warmUp))
-        #expect(day.because.hasPrefix("Warm-up felt heavier than usual."))
+        let (entry, first) = try today(rpe: 10)
+        let day = try #require(log.lighterDay(after: first))
+        #expect(day.because.hasPrefix("First set felt heavier than usual."))
         let change = try #require(log.take(day))
-        let working = entry.orderedSets.filter { $0.type != .warmup }
-        #expect(working.allSatisfy { ($0.loadLb ?? 0) < 100 })
+        let rest = entry.orderedSets.filter { $0.type != .warmup && !$0.isLogged }
+        #expect(rest.count == 2)
+        #expect(rest.allSatisfy { ($0.loadLb ?? 0) < 100 })
+        #expect(first.loadLb == 100)
         log.undo(change)
-        #expect(working.allSatisfy { $0.loadLb == 100 })
+        #expect(rest.allSatisfy { $0.loadLb == 100 })
     }
 
-    @Test("a warm-up that felt as its e1RM predicts offers nothing")
+    @Test("a first set that felt as its e1RM predicts offers nothing")
     func asExpected() throws {
         try history()
-        // e1RM about 133: 120 × 3 should feel near RPE 9.
-        let (_, warmUp) = try today(warmUpRpe: 9, warmUp: (120, 3))
-        #expect(log.lighterDay(after: warmUp) == nil)
+        // e1RM about 133: 100 × 8 should feel near RPE 8.
+        let (_, first) = try today(rpe: 8)
+        #expect(log.lighterDay(after: first) == nil)
     }
 
-    @Test("4 or more reps left offers nothing, however light the warm-up")
+    @Test("4 or more reps left offers nothing")
     func openEnded() throws {
         try history()
-        let (_, warmUp) = try today(warmUpRpe: 6)
+        let (_, first) = try today(rpe: 6)
+        #expect(log.lighterDay(after: first) == nil)
+    }
+
+    @Test("only the first working set offers, and never a warm-up")
+    func firstOnly() throws {
+        try history()
+        let (entry, _) = try today(rpe: 8)
+        let second = try #require(entry.orderedSets.first { $0.type == .working && !$0.isLogged })
+        log.log(second, via: .row, restSeconds: 0)
+        log.rate(second, rpe: 10)
+        #expect(log.lighterDay(after: second) == nil)
+        let warmUp = try #require(entry.orderedSets.first { $0.type == .warmup })
+        log.log(warmUp, via: .row, restSeconds: 0)
+        log.rate(warmUp, rpe: 10)
+        #expect(warmUp.rpe == nil)
         #expect(log.lighterDay(after: warmUp) == nil)
     }
 
-    @Test("a lift still finding its weight offers nothing: its warm-up already sets the load")
+    @Test("a lift still finding its weight offers nothing: its sets already move the load")
     func finding() throws {
-        let (_, warmUp) = try today(warmUpRpe: 10)
-        #expect(log.lighterDay(after: warmUp) == nil)
+        let (_, first) = try today(rpe: 10)
+        #expect(log.lighterDay(after: first) == nil)
     }
 }
