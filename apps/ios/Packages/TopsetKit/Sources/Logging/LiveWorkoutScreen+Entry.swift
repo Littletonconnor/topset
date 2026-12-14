@@ -59,7 +59,7 @@ extension LiveWorkoutScreen {
     /// A warm-up on a lift Topset isn't sure of yet, read from memory.
     func calibrating(_ set: WorkoutSet) -> Bool {
         guard set.type == .warmup, let exercise = set.exercise else { return false }
-        return calibrating.contains(exercise.exerciseID)
+        return calibrating[exercise.exerciseID] != nil
     }
 
     /// The same working set last session, from before this workout began.

@@ -31,6 +31,28 @@ struct WorkoutLogCalibrationTests {
         #expect(!log.isCalibrating(entry))
     }
 
+    @Test("a first bench press is guessed from the squats already logged, as the server guesses it")
+    func relatedLift() throws {
+        let squat = try #require(Catalog.exercise("back-squat"))
+        let day: TimeInterval = 86_400
+        for index in 0..<3 {
+            let date = Date.now.addingTimeInterval(-Double(3 - index) * 3 * day)
+            let workout = log.start(at: date)
+            let entry = log.add(squat, to: workout, for: nil)
+            for set in entry.orderedSets {
+                log.update(set, loadLb: 225, reps: 5)
+                log.log(set, via: .row, restSeconds: 0, at: date)
+                log.rate(set, rpe: 8)
+            }
+            _ = log.finish(workout, at: date)
+        }
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        let calibration = try #require(log.calibration(of: bench))
+        #expect(calibration.source == .related)
+        #expect(calibration.fromExerciseId == "back-squat")
+        #expect(calibration.state == .finding)
+    }
+
     @Test("near-failure sessions count workouts with a set at RPE 9 or harder")
     func nearFailure() throws {
         let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: log.start(), for: nil)
