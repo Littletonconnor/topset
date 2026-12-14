@@ -1,8 +1,9 @@
 import Foundation
 import Store
 
-/// Finished workouts this week, this month and this year, always counted
-/// from today so paging the calendar leaves them alone.
+/// Days trained this week, this month and this year: the blue days on the
+/// calendar, so two workouts on one day count once. Always counted from
+/// today so paging the calendar leaves them alone.
 struct HistoryCounts: Equatable {
     var week = 0
     var month = 0
@@ -14,7 +15,8 @@ struct HistoryCounts: Equatable {
         let week = calendar.dateInterval(of: .weekOfYear, for: now)
         let month = calendar.dateInterval(of: .month, for: now)
         let year = calendar.dateInterval(of: .year, for: now)
-        for start in starts {
+        let days = Set(starts.map { calendar.startOfDay(for: $0) })
+        for start in days {
             if week?.contains(start) == true { self.week += 1 }
             if month?.contains(start) == true { self.month += 1 }
             if year?.contains(start) == true { self.year += 1 }

@@ -44,6 +44,16 @@ struct HomeDataTests {
         #expect(data.sessionsThisWeek == 1)
     }
 
+    @Test("Consistency counts days trained this month, two workouts on one day once")
+    func monthsCountDays() async throws {
+        try workout(["barbell-bench-press"], load: 185, daysAgo: 0)
+        try workout(["back-squat"], load: 225, daysAgo: 0)
+        let data = await HomeData.load(from: container, now: now)
+        #expect(data.months.count == 3)
+        // Both started an hour ago, so on the same day, whichever month that is.
+        #expect(data.months.map(\.trained).reduce(0, +) == 1)
+    }
+
     @Test("week labels are formatted once per load, this week first")
     func weekRanges() async {
         let data = await HomeData.load(from: container, now: now)

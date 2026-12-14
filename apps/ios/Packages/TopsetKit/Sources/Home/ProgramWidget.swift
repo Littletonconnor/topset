@@ -43,34 +43,3 @@ struct ProgramWidget: View {
         return .neutral("\(program.weeks - program.week) weeks left")
     }
 }
-
-/// Do I show up? Days lifted this month, and on medium 12 weeks of days.
-struct ConsistencyWidget: View {
-    let data: HomeData
-    let size: WidgetSizeClass
-
-    var body: some View {
-        WidgetTile(
-            label: "Consistency", systemImage: "checkmark.seal.fill", tint: Palette.accentText, size: size,
-            verdict: .neutral("Last 30 days")
-        ) {
-            if size == .small {
-                WidgetNumber(value: "\(daysThisMonth)", unit: "days")
-            } else {
-                HStack(alignment: .top, spacing: Space.s4) {
-                    WidgetNumber(value: "\(daysThisMonth)", unit: "days")
-                    VStack(spacing: 3) {
-                        ForEach((0..<(size == .large ? 12 : 4)).reversed(), id: \.self) { back in
-                            WeekDiscs(data: data, offset: -back, letters: false).scaleEffect(0.8)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private var daysThisMonth: Int {
-        let start = data.now.addingTimeInterval(-30 * 86_400)
-        return data.liftedOn.count { $0 >= LocalDate.string(for: start) }
-    }
-}

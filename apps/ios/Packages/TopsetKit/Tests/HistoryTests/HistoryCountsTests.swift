@@ -16,7 +16,7 @@ struct HistoryCountsTests {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 9)) ?? .distantPast
     }
 
-    @Test("week, month and year count from today")
+    @Test("week, month and year count days trained from today, two workouts on one day once")
     func counts() {
         let now = date(2026, 12, 12)
         let starts = [
@@ -26,9 +26,9 @@ struct HistoryCountsTests {
             date(2025, 12, 31),  // last year
         ]
         let counts = HistoryCounts(starts, now: now, calendar: calendar)
-        #expect(counts.week == 3)
-        #expect(counts.month == 4)
-        #expect(counts.year == 6)
+        #expect(counts.week == 2)
+        #expect(counts.month == 3)
+        #expect(counts.year == 5)
     }
 
     @Test("the query reaches back to a week that starts in the old year")
