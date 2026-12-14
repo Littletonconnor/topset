@@ -50,6 +50,8 @@ public struct HistoryFile: Sendable {
         /// A catalog slug, when the file came from Topset and names one.
         public var exerciseID: String?
         public var sets: [LoggedSet]
+        /// "A" for lifts done in turn as a superset, the same letter in one workout.
+        public var superset: String?
     }
 
     public struct Workout: Sendable, Equatable {

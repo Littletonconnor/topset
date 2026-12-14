@@ -1,38 +1,59 @@
-import DesignSystem
-import Store
 import SwiftUI
 
-/// Superset with… and Edit superset, one sheet: the lifts in the order
-/// they're done (drag to reorder, the letters follow), lifts not started yet
-/// to add (three or more makes a giant set), the rest after each round, and
-/// whether the program changes too. Editing adds Ungroup.
-struct SupersetSheet: View {
-    struct Choice {
-        let lifts: [WorkoutExercise]
-        let restSeconds: Int
-        let fromNowOn: Bool
+/// Superset with… and Edit superset, one sheet for the live workout and the
+/// program day editor: the lifts in the order they're done (drag to reorder,
+/// the letters follow), lifts on their own to add (three or more makes a
+/// giant set), the rest after each round, and, in a workout, whether the
+/// program changes too. Editing adds Ungroup. Features pass their lifts in
+/// as plain values and open their own exercise list for From all exercises.
+public struct SupersetSheet<AllExercises: View>: View {
+    /// A lift as the sheet shows it: its drawing, name and plan line.
+    public struct Lift: Identifiable, Hashable, Sendable {
+        public let id: String
+        public let exerciseID: String
+        public let name: String
+        /// "3 × 8–10 @ 8".
+        public let detail: String
+
+        public init(id: String, exerciseID: String, name: String, detail: String) {
+            self.id = id
+            self.exerciseID = exerciseID
+            self.name = name
+            self.detail = detail
+        }
+    }
+
+    public struct Choice: Sendable {
+        /// In the order they're done.
+        public let lifts: [Lift]
+        public let restSeconds: Int
+        public let fromNowOn: Bool
     }
 
     let isEditing: Bool
-    /// Lifts not started yet and on their own, which can join.
-    let candidates: [WorkoutExercise]
+    /// Lifts on their own that can join.
+    let candidates: [Lift]
     /// Every lift is in the running program, so "From now on" can save it.
     let canReachProgram: Bool
-    let onAddFromCatalog: (CatalogExercise) -> WorkoutExercise
+    /// "1:30".
+    let restText: (Int) -> String
+    /// The full exercise list; it calls `add` with each lift it adds.
+    let allExercises: (_ add: @escaping (Lift) -> Void) -> AllExercises
     let onDone: (Choice) -> Void
     let onUngroup: (_ fromNowOn: Bool) -> Void
 
-    @State private var lifts: [WorkoutExercise]
+    @State private var lifts: [Lift]
     @State private var restSeconds: Int
     @State private var fromNowOn = false
-    @State private var pickingFromCatalog = false
+    @State private var pickingFromAll = false
     @Environment(\.dismiss) private var dismiss
 
-    static let restChoices = [30, 60, 90, 120, 180]
+    public static var restChoices: [Int] { [30, 60, 90, 120, 180] }
 
-    init(
-        lifts: [WorkoutExercise], isEditing: Bool, candidates: [WorkoutExercise], restSeconds: Int,
-        canReachProgram: Bool, onAddFromCatalog: @escaping (CatalogExercise) -> WorkoutExercise,
+    public init(
+        lifts: [Lift], isEditing: Bool, candidates: [Lift], restSeconds: Int, canReachProgram: Bool,
+        restText: @escaping (Int) -> String,
+        @ViewBuilder allExercises: @escaping (_ add: @escaping (Lift) -> Void) -> AllExercises,
         onDone: @escaping (Choice) -> Void, onUngroup: @escaping (_ fromNowOn: Bool) -> Void
     ) {
         _lifts = State(initialValue: lifts)
@@ -40,12 +61,13 @@ struct SupersetSheet: View {
         self.isEditing = isEditing
         self.candidates = candidates
         self.canReachProgram = canReachProgram
-        self.onAddFromCatalog = onAddFromCatalog
+        self.restText = restText
+        self.allExercises = allExercises
         self.onDone = onDone
         self.onUngroup = onUngroup
     }
 
-    var body: some View {
+    public var body: some View {
         NavigationStack {
             List {
                 liftsSection
@@ -69,10 +91,8 @@ struct SupersetSheet: View {
                     .disabled(lifts.count < 2)
                 }
             }
-            .sheet(isPresented: $pickingFromCatalog) {
-                ExercisePicker { exercise in
-                    lifts.append(onAddFromCatalog(exercise))
-                }
+            .sheet(isPresented: $pickingFromAll) {
+                allExercises { lift in lifts.append(lift) }
             }
         }
         .presentationDetents([.medium, .large])
@@ -81,7 +101,7 @@ struct SupersetSheet: View {
     private var liftsSection: some View {
         Section {
             ForEach(Array(lifts.enumerated()), id: \.element.id) { index, lift in
-                row(lift, letter: SupersetSheet.letter(index))
+                row(lift, letter: Self.letter(index))
             }
             .onMove { lifts.move(fromOffsets: $0, toOffset: $1) }
             .onDelete { lifts.remove(atOffsets: $0) }
@@ -100,7 +120,7 @@ struct SupersetSheet: View {
                 }
             }
             Button {
-                pickingFromCatalog = true
+                pickingFromAll = true
             } label: {
                 Label("From all exercises", glyph: "magnifyingglass")
             }
@@ -114,7 +134,7 @@ struct SupersetSheet: View {
     private var restSection: some View {
         Section("Rest after each round") {
             Picker("Rest after each round", selection: $restSeconds) {
-                ForEach(restOptions, id: \.self) { Text(verbatim: PlanText.rest($0)).tag($0) }
+                ForEach(restOptions, id: \.self) { Text(verbatim: restText($0)).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -143,31 +163,33 @@ struct SupersetSheet: View {
             .frame(maxWidth: .infinity)
         }
     }
+}
 
-    private func row(_ lift: WorkoutExercise, letter: String) -> some View {
+extension SupersetSheet {
+    fileprivate func row(_ lift: Lift, letter: String) -> some View {
         HStack(spacing: Space.s3) {
             StepNumber(letter: letter)
             ExerciseIcon(lift.exerciseID, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(verbatim: lift.planText).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: lift.detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
             }
         }
         .accessibilityElement(children: .combine)
     }
 
     /// Lifts that can still join: not chosen yet.
-    private var remaining: [WorkoutExercise] {
+    fileprivate var remaining: [Lift] {
         let chosen = Set(lifts.map(\.id))
         return candidates.filter { !chosen.contains($0.id) }
     }
 
-    private var restOptions: [Int] {
+    fileprivate var restOptions: [Int] {
         Self.restChoices.contains(restSeconds) ? Self.restChoices : (Self.restChoices + [restSeconds]).sorted()
     }
 
-    /// "A", "B", "C" by place.
+    /// "A", "B", "C" by place, "Z" past the alphabet.
     static func letter(_ index: Int) -> String {
-        SupersetOrder.letters[min(max(index, 0), SupersetOrder.letters.count - 1)]
+        String(UnicodeScalar(UInt8(65 + min(max(index, 0), 25))))
     }
 }

@@ -20,6 +20,7 @@ extension LiveWorkoutScreen {
     /// What the ⋯ on a superset's own row does.
     func supersetActions(_ first: WorkoutExercise) -> SupersetMenu.Actions {
         SupersetMenu.Actions(
+            liftCount: first.supersetLifts.count,
             edit: { sheet = .superset(first) },
             addRound: {
                 log.addRound(first)
@@ -53,26 +54,35 @@ extension LiveWorkoutScreen {
         let lifts = editing ? lift.supersetLifts : [lift] + (partner.map { [$0] } ?? [])
         let rest = lift.supersetRestSeconds ?? lifts.last.map { RestPolicy.usualSeconds(after: $0, athlete: athlete) }
         return SupersetSheet(
-            lifts: lifts,
+            lifts: lifts.map(Self.sheetLift),
             isEditing: editing,
-            candidates: supersetCandidates(for: lifts),
+            candidates: supersetCandidates(for: lifts).map(Self.sheetLift),
             restSeconds: rest ?? 90,
             canReachProgram: plan != nil && lift.slotKey.map { plan?.slotKeys.contains($0) ?? false } == true,
-            onAddFromCatalog: { log.add($0, to: workout, for: athlete) },
+            restText: { PlanText.rest($0) },
+            allExercises: { add in
+                ExercisePicker { exercise in add(Self.sheetLift(log.add(exercise, to: workout, for: athlete))) }
+            },
             onDone: { choice in arrange(choice, was: editing ? lift.supersetLifts : []) },
             onUngroup: { fromNowOn in ungroup(lift, fromNowOn: fromNowOn) }
         )
     }
 
+    /// A lift as the superset sheet shows it.
+    static func sheetLift(_ lift: WorkoutExercise) -> SupersetSheet<ExercisePicker>.Lift {
+        .init(id: lift.id, exerciseID: lift.exerciseID, name: lift.name, detail: lift.planText)
+    }
+
     /// Done on the sheet: today's superset, and the program's from now on.
-    private func arrange(_ choice: SupersetSheet.Choice, was previous: [WorkoutExercise]) {
-        let openHere = open == nil || choice.lifts.contains { $0.id == open } || previous.contains { $0.id == open }
+    private func arrange(_ choice: SupersetSheet<ExercisePicker>.Choice, was previous: [WorkoutExercise]) {
+        let chosen = choice.lifts.compactMap { picked in workout.exercises.first { $0.id == picked.id } }
+        let openHere = open == nil || chosen.contains { $0.id == open } || previous.contains { $0.id == open }
         Motion.animate(.layout) {
-            _ = log.arrangeSuperset(choice.lifts, restSeconds: choice.restSeconds)
+            _ = log.arrangeSuperset(chosen, restSeconds: choice.restSeconds)
         }
-        if openHere { open = WorkoutProgress(workout).opening ?? choice.lifts.first?.id }
+        if openHere { open = WorkoutProgress(workout).opening ?? chosen.first?.id }
         guard choice.fromNowOn, let plan,
-            let changes = supersetChanges(choice.lifts, previous: previous, rest: choice.restSeconds, plan: plan),
+            let changes = supersetChanges(chosen, previous: previous, rest: choice.restSeconds, plan: plan),
             let entry = ProgramBook(context: context).saveFromNowOn(changes, plan: plan)
         else { return }
         savedFromNowOn(entry)

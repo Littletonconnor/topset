@@ -2,9 +2,12 @@ import DesignSystem
 import SwiftUI
 
 /// What the ⋯ on a superset's own row does: edit it, add or take off a
-/// round, move the lifts as one, ungroup them, or remove them all.
+/// round, move the lifts as one, ungroup them, or remove both (or all of a
+/// giant set's).
 struct SupersetMenu: View {
     struct Actions {
+        /// The lifts in the superset, which Remove names.
+        let liftCount: Int
         let edit: () -> Void
         let addRound: () -> Void
         let removeRound: () -> Void
@@ -34,7 +37,12 @@ struct SupersetMenu: View {
                 Label("Ungroup", glyph: "square.split.1x2")
                 Text("Back to separate lifts; logged sets stay")
             }
-            Button("Remove all lifts", glyph: "trash", role: .destructive, action: actions.remove)
+            Button(Self.removeTitle(actions.liftCount), glyph: "trash", role: .destructive, action: actions.remove)
         }
+    }
+
+    /// "Remove both lifts", or "Remove all 3 lifts" for a giant set.
+    static func removeTitle(_ count: Int) -> String {
+        count <= 2 ? String(localized: "Remove both lifts") : String(localized: "Remove all \(count) lifts")
     }
 }

@@ -37,7 +37,7 @@ struct LiveWorkoutScreen: View {
     @State var confirmingDiscard = false
     @State var confirmingFinish = false
     @State var removing: WorkoutExercise?
-    /// A superset whose lifts Remove all lifts is asking about.
+    /// A superset whose lifts Remove both lifts is asking about.
     @State var removingSuperset: WorkoutExercise?
     /// A superset's lift was just logged and the next lift of the round
     /// follows with no rest: the dock says Go.

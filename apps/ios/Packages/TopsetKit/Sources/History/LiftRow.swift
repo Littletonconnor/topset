@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// One exercise of the day: its art and name, then a line of chips per workout.
+/// One exercise of the day: its art and name, the lifts it was supersetted
+/// with, then a line of chips per workout.
 struct LiftRow: View {
     let lift: DaySummary.Lift
     let isBest: Bool
@@ -13,6 +14,10 @@ struct LiftRow: View {
                 HStack(spacing: Space.s2) {
                     Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     if isBest { Badge(verbatim: "PR", prominent: true) }
+                }
+                if let supersetText = lift.supersetText {
+                    Text(verbatim: supersetText)
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 ForEach(lift.lines) { line in
                     HStack(alignment: .top, spacing: Space.s2) {

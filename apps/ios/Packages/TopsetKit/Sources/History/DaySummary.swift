@@ -13,6 +13,8 @@ struct DaySummary {
             let name: String
             /// Logged sets, warm-ups included, in order.
             let sets: [SetInput]
+            /// The superset's letter, shared by the lifts done in turn; nil on its own.
+            var superset: String?
         }
 
         let workoutID: String
@@ -48,6 +50,10 @@ struct DaySummary {
         let id: String
         let name: String
         let lines: [Line]
+        /// The names of the lifts it was done in turn with, in order.
+        var supersetWith: [String] = []
+        /// "Superset with Dip", worked out once here so the row only reads it.
+        var supersetText: String?
     }
 
     let lifts: [Lift]
@@ -59,6 +65,7 @@ struct DaySummary {
         var order: [String] = []
         var names: [String: String] = [:]
         var sets: [String: [(workout: Entry, sets: [SetInput])]] = [:]
+        var partners: [String: [String]] = [:]
         for entry in entries {
             for exercise in entry.exercises where !exercise.sets.isEmpty {
                 if sets[exercise.exerciseID] == nil {
@@ -66,6 +73,10 @@ struct DaySummary {
                     names[exercise.exerciseID] = exercise.name
                 }
                 sets[exercise.exerciseID, default: []].append((entry, exercise.sets))
+                for name in Self.partners(of: exercise, in: entry)
+                where !(partners[exercise.exerciseID] ?? []).contains(name) {
+                    partners[exercise.exerciseID, default: []].append(name)
+                }
             }
         }
         lifts = order.map { id in
@@ -84,11 +95,22 @@ struct DaySummary {
                         return Chip(text: text, kind: set.type == .warmup ? .warmup : isTop ? .top : .working)
                     })
             }
-            return Lift(id: id, name: names[id] ?? id, lines: lines)
+            let paired = partners[id] ?? []
+            return Lift(
+                id: id, name: names[id] ?? id, lines: lines, supersetWith: paired,
+                supersetText: paired.isEmpty ? nil : "Superset with \(paired.formatted(.list(type: .and)))")
         }
         let working = entries.flatMap(\.exercises).flatMap(\.sets).filter { $0.type != .warmup }.count
         subtitle = [Self.names(entries.map(\.name)), working == 1 ? "1 set" : "\(working) sets"]
             .compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// The other logged lifts in an exercise's superset in one workout.
+    static func partners(of exercise: Entry.Exercise, in entry: Entry) -> [String] {
+        guard let letter = exercise.superset else { return [] }
+        return entry.exercises.filter {
+            $0.superset == letter && $0.exerciseID != exercise.exerciseID && !$0.sets.isEmpty
+        }.map(\.name)
     }
 
     /// Chips for a list of sets, the top set marked: the Exercise screen's day card.
@@ -144,7 +166,7 @@ extension DaySummary.Entry {
             exercises: workout.orderedExercises.map { exercise in
                 Exercise(
                     exerciseID: exercise.exerciseID, name: exercise.name,
-                    sets: exercise.orderedSets.filter(\.isLogged).map(\.input))
+                    sets: exercise.orderedSets.filter(\.isLogged).map(\.input), superset: exercise.superset)
             })
     }
 }

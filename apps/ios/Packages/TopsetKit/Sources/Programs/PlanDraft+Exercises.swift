@@ -6,12 +6,18 @@ import Training
 
 /// Adding, changing, moving and pairing the exercises in a draft's days.
 extension PlanDraft {
-    func add(_ exercises: [CatalogExercise], to dayKey: String) {
-        guard let index = dayIndex(dayKey) else { return }
+    /// Adds exercises to the end of a day, at most 15 a day; returns the new slots.
+    @discardableResult
+    func add(_ exercises: [CatalogExercise], to dayKey: String) -> [Prescription] {
+        guard let index = dayIndex(dayKey) else { return [] }
+        var added: [Prescription] = []
         for exercise in exercises where plan.days[index].prescriptions.count < 15 {
             let taken = PlanKeys.slotKeys(of: plan.days).union(original.map { PlanKeys.slotKeys(of: $0.days) } ?? [])
-            plan.days[index].prescriptions.append(prescription(for: exercise, dayKey: dayKey, taken: taken))
+            let slot = prescription(for: exercise, dayKey: dayKey, taken: taken)
+            plan.days[index].prescriptions.append(slot)
+            added.append(slot)
         }
+        return added
     }
 
     func update(_ prescription: Prescription) {
@@ -62,27 +68,59 @@ extension PlanDraft {
         plan.days[target].prescriptions.append(moved)
     }
 
-    /// Pairs an exercise with the one after it, or splits the pair.
-    func toggleSuperset(_ slotKey: String) {
-        guard let at = plan.locate(slotKey) else { return }
-        let slots = plan.days[at.day].prescriptions
-        if let letter = slots[at.slot].superset {
-            for index in slots.indices where slots[index].superset == letter {
-                plan.days[at.day].prescriptions[index].superset = nil
-            }
+    /// Makes or edits a superset in one day, as the superset sheet left it:
+    /// the slots in the order they're done, moved together to where the first
+    /// of them stood, under one letter, the last one resting for the round.
+    /// Slots that were in it and aren't any more go back on their own; fewer
+    /// than two slots ungroups.
+    func arrangeSuperset(_ slotKeys: [String], previous: [String] = [], restSeconds: Int) {
+        guard let anchor = (slotKeys + previous).first, let at = plan.locate(anchor) else { return }
+        var slots = plan.days[at.day].prescriptions
+        let chosen = slotKeys.filter { key in slots.contains { $0.slotKey == key } }
+        let letter =
+            slots.first { (chosen + previous).contains($0.slotKey) && $0.superset != nil }?.superset
+            ?? Self.freeLetter(in: slots)
+        for index in slots.indices where slots[index].superset == letter || previous.contains(slots[index].slotKey) {
+            slots[index].superset = nil
+        }
+        guard chosen.count >= 2 else {
+            plan.days[at.day].prescriptions = slots
             return
         }
-        guard at.slot + 1 < slots.count, slots[at.slot + 1].superset == nil else { return }
-        let used = Set(slots.compactMap(\.superset))
-        let letter = ["A", "B", "C", "D", "E", "F", "G"].first { !used.contains($0) } ?? "A"
-        plan.days[at.day].prescriptions[at.slot].superset = letter
-        plan.days[at.day].prescriptions[at.slot + 1].superset = letter
+        let before = slots.prefix { !chosen.contains($0.slotKey) }.count
+        var group = chosen.compactMap { key in slots.first { $0.slotKey == key } }
+        for index in group.indices {
+            group[index].superset = letter
+            if index == group.count - 1 { group[index].restSeconds = restSeconds }
+        }
+        var others = slots.filter { !chosen.contains($0.slotKey) }
+        others.insert(contentsOf: group, at: min(before, others.count))
+        plan.days[at.day].prescriptions = others
     }
 
-    /// The exercise after a slot in its day, which Superset pairs it with.
-    func next(after slotKey: String) -> Prescription? {
-        guard let at = plan.locate(slotKey), at.slot + 1 < plan.days[at.day].prescriptions.count else { return nil }
-        return plan.days[at.day].prescriptions[at.slot + 1]
+    /// Back to separate exercises; their order stays.
+    func ungroup(_ slotKey: String) {
+        guard let at = plan.locate(slotKey), let letter = plan.days[at.day].prescriptions[at.slot].superset else {
+            return
+        }
+        for index in plan.days[at.day].prescriptions.indices
+        where plan.days[at.day].prescriptions[index].superset == letter {
+            plan.days[at.day].prescriptions[index].superset = nil
+        }
+    }
+
+    /// The slots of the superset a slot is in, in order; just the slot when it's on its own.
+    func supersetSlots(of slotKey: String) -> [Prescription] {
+        guard let at = plan.locate(slotKey) else { return [] }
+        let slots = plan.days[at.day].prescriptions
+        guard let letter = slots[at.slot].superset else { return [slots[at.slot]] }
+        return slots.filter { $0.superset == letter }
+    }
+
+    /// The first letter no superset in the day uses.
+    static func freeLetter(in slots: [Prescription]) -> String {
+        let used = Set(slots.compactMap(\.superset))
+        return SupersetOrder.letters.first { !used.contains($0) } ?? "Z"
     }
 
     /// A new exercise's plan: three sets in the goal's rep range at RPE 8

@@ -47,6 +47,7 @@ extension HistoryImporter {
             let exercise = catalogExercise(for: item, plan: &plan, at: date, in: context)
             let entry = WorkoutExercise(
                 exercise: exercise, position: index + 1, plan: Self.plan(of: item), targetLoadLb: nil, lastTime: nil)
+            entry.superset = item.superset
             entry.workout = workout
             context.insert(entry)
             for (position, logged) in item.sets.enumerated() {

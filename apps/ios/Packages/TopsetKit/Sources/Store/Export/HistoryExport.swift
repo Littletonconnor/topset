@@ -40,7 +40,8 @@ public struct HistoryExport {
     }
 
     /// One row per logged set, oldest first, loads in the lifter's unit. The
-    /// header names the unit: `load_lb` or `load_kg`.
+    /// header names the unit: `load_lb` or `load_kg`. Lifts done in turn
+    /// share a `superset` letter, "A", within their workout.
     public func csv(unit: WeightUnit = .current) -> String {
         var lines = [Self.header(unit).joined(separator: ",")]
         for workout in finishedWorkouts() {
@@ -52,7 +53,7 @@ public struct HistoryExport {
                         started, ended, workout.name, exercise.exerciseID, exercise.name, String(index + 1),
                         set.type.rawValue, set.loadLb.map { Self.number(unit.fromPounds($0)) } ?? "",
                         set.reps.map(String.init) ?? "",
-                        set.rpe.map(Self.number) ?? "",
+                        set.rpe.map(Self.number) ?? "", exercise.superset ?? "",
                     ]
                     lines.append(fields.map(Self.quoted).joined(separator: ","))
                 }
@@ -64,7 +65,7 @@ public struct HistoryExport {
     static func header(_ unit: WeightUnit) -> [String] {
         [
             "started_at", "ended_at", "workout", "exercise_id", "exercise", "set", "type", "load_\(unit.symbol)",
-            "reps", "rpe",
+            "reps", "rpe", "superset",
         ]
     }
 

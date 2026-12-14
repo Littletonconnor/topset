@@ -564,39 +564,6 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 - [ ] 🤖 A complication that opens today's workout.
 - [ ] 🙋 Log a workout from the Watch and check it on the phone.
 
-### Supersets in the workout
-
-Programs can store a superset, but the live workout doesn't group them.
-**Done when a superset in a program runs as one round: lift A, lift B, then
-rest.**
-
-- [x] 🤖 Design three options on the canvas Workout page, under "Options to
-      pick: supersets" (13 Dec): A one card with one table, B two linked
-      cards, C a round at a time, plus how you make one.
-- [x] 🙋 Pick A, B or C on the canvas: A, one card with one table (Connor,
-      13 Dec). The canvas section "Supersets" (S.1 to S.9) is the design.
-- [x] 🤖 The workout shows a superset as one card: A and B lines, then one
-      table whose rows alternate 1A, 1B, 2A. After A the rest bar says Go
-      and names B; the superset's rest starts after the round.
-- [x] 🤖 Every column lines up exactly (Connor, 13 Dec): the A/B lines, the
-      header and every row share one grid, Last time is the only flexible
-      column and clips, and numbers never shift between rows.
-- [x] 🤖 Make one from a lift's ⋯ › Superset with…, picking the lifts, the
-      rest after each round, and Today only or From now on.
-- [x] 🤖 Edit everything a lifter expects: the Superset row's ⋯ (Edit
-      superset, Add round, Remove last round, Move up, Move down, Ungroup,
-      Remove both lifts) and each lift's ⋯ (Do it first or second, Take
-      out of superset, Swap, History, Note, Remove). Edit superset reorders
-      the lifts, adds a third for a giant set, sets the rest, and ungroups.
-- [x] 🤖 Drag to move: touch and hold the Superset row to move the pair as
-      one block, or drag a lift out of it. Logged sets move with their
-      lift; Ungroup keeps them, with Undo.
-- [x] 🤖 Swipe left on a row deletes that one set, as on any lift.
-- [ ] 🤖 The program day editor uses the same sheet and grouping.
-- [x] 🤖 The phone syncs each lift's superset letter, so `get_sessions`
-      keeps the grouping.
-- [ ] 🤖 History and export show the grouping.
-
 ### Every exercise type
 
 Planks, carries, cardio and assisted lifts log, plan, progress and chart like
@@ -764,6 +731,44 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Supersets in the workout
+
+Programs can store a superset, but the live workout doesn't group them.
+**Done when a superset in a program runs as one round: lift A, lift B, then
+rest.**
+
+- [x] 🤖 Design three options on the canvas Workout page, under "Options to
+      pick: supersets" (13 Dec): A one card with one table, B two linked
+      cards, C a round at a time, plus how you make one.
+- [x] 🙋 Pick A, B or C on the canvas: A, one card with one table (Connor,
+      13 Dec). The canvas section "Supersets" (S.1 to S.9) is the design.
+- [x] 🤖 The workout shows a superset as one card: A and B lines, then one
+      table whose rows alternate 1A, 1B, 2A. After A the rest bar says Go
+      and names B; the superset's rest starts after the round.
+- [x] 🤖 Every column lines up exactly (Connor, 13 Dec): the A/B lines, the
+      header and every row share one grid, Last time is the only flexible
+      column and clips, and numbers never shift between rows.
+- [x] 🤖 Make one from a lift's ⋯ › Superset with…, picking the lifts, the
+      rest after each round, and Today only or From now on.
+- [x] 🤖 Edit everything a lifter expects: the Superset row's ⋯ (Edit
+      superset, Add round, Remove last round, Move up, Move down, Ungroup,
+      Remove both lifts) and each lift's ⋯ (Do it first or second, Take
+      out of superset, Swap, History, Note, Remove). Edit superset reorders
+      the lifts, adds a third for a giant set, sets the rest, and ungroups.
+- [x] 🤖 Drag to move: touch and hold the Superset row to move the pair as
+      one block, or drag a lift out of it. Logged sets move with their
+      lift; Ungroup keeps them, with Undo.
+- [x] 🤖 Swipe left on a row deletes that one set, as on any lift.
+- [x] 🤖 The program day editor uses the same sheet and grouping: an
+      exercise's ⋯ › Superset with… or Edit superset picks the lifts, their
+      order and the rest after each round, which the last lift keeps.
+- [x] 🤖 The phone syncs each lift's superset letter, so `get_sessions`
+      keeps the grouping.
+- [x] 🤖 History and export show the grouping: a day's lift reads
+      "Superset with …", the CSV has a `superset` letter column that Import
+      reads back (and Hevy's `superset_id`), and the JSON keeps each lift's
+      letter.
 
 ### Do this again
 

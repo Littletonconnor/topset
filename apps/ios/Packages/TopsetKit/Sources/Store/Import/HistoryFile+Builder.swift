@@ -16,6 +16,8 @@ extension HistoryFile {
         private var byKey: [String: Workout] = [:]
         /// Each start date read once: every set of a workout repeats it.
         private var startDates: [String: Date?] = [:]
+        /// Each workout's superset letters, by the file's own mark ("A", Hevy's "0").
+        private var letters: [String: [String: String]] = [:]
 
         init(columns: Columns, unit: Unit, timeZone: TimeZone) {
             self.columns = columns
@@ -40,7 +42,8 @@ extension HistoryFile {
                 workout.exercises[index].sets.append(set)
             } else {
                 let exerciseID = columns.value(columns.exerciseID, in: row)
-                workout.exercises.append(Exercise(name: name, exerciseID: exerciseID, sets: [set]))
+                let superset = columns.value(columns.superset, in: row).map { supersetLetter($0, workout: key) }
+                workout.exercises.append(Exercise(name: name, exerciseID: exerciseID, sets: [set], superset: superset))
             }
             byKey[key] = workout
         }
@@ -52,6 +55,17 @@ extension HistoryFile {
             let date = dates.date(text).map { text.contains(":") ? $0 : $0.addingTimeInterval(12 * 3600) }
             startDates[text] = .some(date)
             return date
+        }
+
+        /// The letter for a file's superset mark: "A" for the workout's first
+        /// superset, "B" for its second, whatever the file calls them.
+        private mutating func supersetLetter(_ mark: String, workout key: String) -> String {
+            var marks = letters[key, default: [:]]
+            if let letter = marks[mark] { return letter }
+            let letter = SupersetOrder.letters[min(marks.count, SupersetOrder.letters.count - 1)]
+            marks[mark] = letter
+            letters[key] = marks
+            return letter
         }
 
         func workouts() -> [Workout] {

@@ -80,4 +80,21 @@ struct DaySummaryTests {
         #expect(DaySummary.chips([row], exerciseID: "rowing-machine").map(\.text) == ["500 m in 1:58"])
         #expect(DaySummary.chips([set(185, 8)], exerciseID: "barbell-bench-press").map(\.text) == ["185 × 8"])
     }
+
+    @Test("a lift in a superset names the lifts it was done in turn with")
+    func superset() {
+        let at = Date(timeIntervalSince1970: 1_797_000_000)
+        let summary = DaySummary([
+            DaySummary.Entry(
+                workoutID: "a", name: "Upper", startedAt: at,
+                exercises: [
+                    .init(exerciseID: "overhead-press", name: "Overhead Press", sets: [set(95, 8)]),
+                    .init(exerciseID: "pull-up", name: "Pull-Up", sets: [set(nil, 8)], superset: "A"),
+                    .init(exerciseID: "dip", name: "Dip", sets: [set(nil, 10)], superset: "A"),
+                    .init(exerciseID: "face-pull", name: "Face Pull", sets: [], superset: "A"),
+                ])
+        ])
+        #expect(summary.lifts.map(\.supersetWith) == [[], ["Dip"], ["Pull-Up"]])
+        #expect(summary.lifts.map(\.supersetText) == [nil, "Superset with Dip", "Superset with Pull-Up"])
+    }
 }

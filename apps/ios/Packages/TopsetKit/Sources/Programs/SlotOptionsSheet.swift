@@ -19,7 +19,8 @@ struct SlotOptionsSheet: View {
 
     let prescription: Prescription
     let otherDays: [ProgramDay]
-    let next: Prescription?
+    /// Another exercise on the day can join it in a superset.
+    let canSuperset: Bool
     let canShowHistory: Bool
     let fromWeek: Int
     let weeks: Int
@@ -60,9 +61,9 @@ struct SlotOptionsSheet: View {
             }
             option("Change order", "arrow.up.arrow.down", .reorder)
             if prescription.superset != nil {
-                option("Split superset", "link", .superset)
-            } else if next != nil {
-                option("Superset with the next", "link", .superset)
+                option("Edit superset", "link", .superset)
+            } else if canSuperset {
+                option("Superset with…", "link", .superset)
             }
             if let week {
                 NavigationLink {
