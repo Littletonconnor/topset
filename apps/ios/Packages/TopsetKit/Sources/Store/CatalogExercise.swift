@@ -1,3 +1,4 @@
+import Foundation
 import Training
 
 /// One exercise from the seed catalog (packages/catalog/exercises.json), or
