@@ -1,7 +1,7 @@
 // You: who the lifter is, how the app behaves, and what each gym can load.
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
-import { AthleteID, GymID, SettingsID } from "./ids.ts";
+import { AthleteID, ExerciseID, GymID, SettingsID } from "./ids.ts";
 import { Goal, Lb, LocalDate, LocalTime, TimeZone, Weekday, WeightUnit } from "./primitives.ts";
 import { ProgressionRule } from "./program.ts";
 import { Equipment } from "./vocab.ts";
@@ -11,6 +11,15 @@ export const Constraint = z.object({
   area: z.string().min(1).max(40),
   note: z.string().min(1).max(280),
   since: LocalDate.nullable(),
+});
+
+/**
+ * A note pinned to one exercise, shown under its name every time it comes up:
+ * machine settings and cues ("Seat 4, pin 6"). AIs read these with the lifter.
+ */
+export const ExerciseNote = z.object({
+  exercise_id: ExerciseID,
+  note: z.string().min(1).max(280),
 });
 
 export const Athlete = z.object({
@@ -29,6 +38,8 @@ export const Athlete = z.object({
     session_minutes: z.number().int().min(10).max(240),
   }),
   constraints: z.array(Constraint).max(20),
+  /** One per exercise at most. Phones from before pinned notes send none. */
+  exercise_notes: z.array(ExerciseNote).max(500).default([]),
   /** Latest value, mirrored from Metric. Used for bodyweight sets. */
   bodyweight_lb: Lb.nullable(),
   /** Optional, never required. Helps readiness baselines. */
@@ -112,6 +123,7 @@ export const SettingsSpec = Settings.omit(META_KEYS);
 export const GymSpec = Gym.omit(META_KEYS);
 
 export type Constraint = z.infer<typeof Constraint>;
+export type ExerciseNote = z.infer<typeof ExerciseNote>;
 export type Athlete = z.infer<typeof Athlete>;
 export type Settings = z.infer<typeof Settings>;
 export type Gym = z.infer<typeof Gym>;

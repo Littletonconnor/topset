@@ -6,10 +6,13 @@ import Training
 
 /// What you lifted on one day: each exercise once with its sets as chips, and
 /// the workout names on one quiet line. Tap an exercise for its history; ⋯
-/// adds a note or deletes a workout. Reads the phone's database only.
+/// adds a note or deletes a workout. Do this again at the foot starts the
+/// day's workout fresh, with today's targets. Reads the phone's database only.
 struct DaySheet: View {
     let key: String
     let date: Date
+    /// Starts a workout like this one; the sheet closes first.
+    let onAgain: (Workout) -> Void
 
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
@@ -30,12 +33,16 @@ struct DaySheet: View {
     /// "8:02" and "Started 8:02 · 4 sets" for each workout's menu items, by id.
     @State var labels: [String: (time: String, detail: String)] = [:]
 
+    /// A workout is running, so the button resumes it instead.
+    @State private var running = false
+
     /// "Today", "Yesterday", else "Friday, December 11". Fixed for the sheet.
     private let title: String
 
-    init(key: String, date: Date) {
+    init(key: String, date: Date, onAgain: @escaping (Workout) -> Void) {
         self.key = key
         self.date = date
+        self.onAgain = onAgain
         let calendar = Calendar.current
         title =
             calendar.isDateInToday(date)
@@ -60,6 +67,7 @@ struct DaySheet: View {
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
+            .safeAreaInset(edge: .bottom) { againButton }
             .navigationTitle(title)
             .navigationSubtitle(summary.subtitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -90,6 +98,31 @@ struct DaySheet: View {
             let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
             bests = Set(onDay.map(\.exerciseID))
         }
+    }
+
+    /// Do this again: the day's last workout, started fresh. While another
+    /// workout runs it reads Resume workout and opens that one.
+    @ViewBuilder
+    private var againButton: some View {
+        if let last = workouts.max(by: { $0.startedAt < $1.startedAt }) {
+            VStack(spacing: Space.s2) {
+                PrimaryButton(running ? "Resume workout" : "Do this again") { again(last) }
+                if !running {
+                    Text("Same lifts and sets. Weights from your latest numbers.")
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.top, Space.s2)
+            .background(Palette.bg)
+            .onAppear { running = WorkoutLog(context: context).activeWorkout() != nil }
+        }
+    }
+
+    func again(_ workout: Workout) {
+        onAgain(workout)
+        dismiss()
     }
 
     private var lifts: some View {

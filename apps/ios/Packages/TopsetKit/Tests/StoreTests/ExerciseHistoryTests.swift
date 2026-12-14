@@ -41,21 +41,26 @@ struct ExerciseHistoryTests {
         #expect(history.change(.topSet, since: day(14)) == nil)
     }
 
-    @Test("rep maxes are the counts actually done; a heavier set for more reps hides fewer")
-    func repMaxes() {
-        let maxes = history.repMaxes()
-        // Done: 10, 9 at 180; 7, 8 at 185. 185 × 8 covers 7; 180 × 10 covers 9.
-        #expect(maxes.map(\.reps) == [8, 10])
-        #expect(maxes.map(\.loadLb) == [185, 180])
+    @Test("records list 1 to 10 reps; a heavier set for more reps stands for fewer")
+    func records() {
+        let rows = history.records()
+        // Done: 10, 9 at 180; 7, 8 at 185. 185 × 7 stands for 1 to 7, the closest count to each.
+        #expect(rows.map(\.reps) == Array(1...10))
+        #expect(rows.map { $0.best?.loadLb } == [185, 185, 185, 185, 185, 185, 185, 185, 180, 180])
+        #expect(rows[6].best?.reps == 7)
+        #expect(rows[8].best?.reps == 9)
+        #expect(rows[7].isExact)
+        #expect(rows[0].isExact == false)
+        // From the latest estimate, 247: 247 × 30 / 38 → 195.
+        #expect(rows[7].estimateLb == 195)
     }
 
-    @Test("four-rep sets never show as a one-rep max")
-    func noInventedMaxes() {
+    @Test("warm-ups are never records")
+    func warmUpsAreNotRecords() {
         let today = ExerciseHistory(
-            [(id: "a", date: day(0), sets: [set(250, 4), set(250, 4)]), (id: "b", date: day(0), sets: [set(240, 4)])],
+            [(id: "a", date: day(0), sets: [set(300, 1, warmup: true), set(250, 4)])],
             traits: traits)
-        #expect(today.repMaxes().map(\.reps) == [4])
-        #expect(today.repMaxes().map(\.loadLb) == [250])
+        #expect(today.records()[0].best?.loadLb == 250)
     }
 
     @Test("sessions on the same day are marked so their rows show the time")

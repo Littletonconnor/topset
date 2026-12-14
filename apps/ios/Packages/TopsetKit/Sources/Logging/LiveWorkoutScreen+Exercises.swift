@@ -80,7 +80,10 @@ extension LiveWorkoutScreen {
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
             menu: menu,
             pills: pills(entry),
-            actions: cardActions(addSet: { log.addSet(to: item) })
+            actions: cardActions(addSet: { log.addSet(to: item) }),
+            pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
+                LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
+            }
         )
     }
 

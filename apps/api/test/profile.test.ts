@@ -3,7 +3,7 @@
 import { Athlete, Gym, Settings } from "@topset/schema/athlete.ts";
 import type { AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
 import { AiConnection } from "@topset/schema/audit.ts";
-import { GymID, SettingsID } from "@topset/schema/ids.ts";
+import { ExerciseID, GymID, SettingsID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
@@ -48,6 +48,7 @@ const profile: AthleteProfile = {
   goal_note: "Squat 405",
   schedule: { days: ["mon", "tue", "thu", "fri"], session_minutes: 75 },
   constraints: [{ area: "left knee", note: "No deep lunges", since: null }],
+  exercise_notes: [{ exercise_id: ExerciseID.parse("leg-press"), note: "Seat 4, feet high." }],
   bodyweight_lb: 190,
   birth_year: 1994,
   sex: null,
@@ -98,6 +99,9 @@ describe("the lifter's profile", () => {
     const read = Athlete.parse(await (await call("GET", "/v1/me")).json());
     expect(read).toMatchObject({ id: athlete.id, ...profile });
     expect(read.rev).toBeGreaterThan(0);
+    // A phone from before pinned notes sends none.
+    expect((await call("PUT", "/v1/me", { ...profile, exercise_notes: undefined })).status).toBe(204);
+    expect(Athlete.parse(await (await call("GET", "/v1/me")).json()).exercise_notes).toEqual([]);
   });
 
   it("refuses a partial profile", async () => {

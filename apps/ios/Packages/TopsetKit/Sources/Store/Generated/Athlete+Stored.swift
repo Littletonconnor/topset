@@ -23,6 +23,8 @@ public final class Athlete {
     public var sessionMinutes: Int? = nil
     /// `constraints`
     var limitsData: Data? = nil
+    /// `exercise_notes`
+    var exerciseNotesData: Data? = nil
     /// `bodyweight_lb`
     public var bodyweightLb: Double? = nil
     /// `birth_year`

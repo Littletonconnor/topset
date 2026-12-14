@@ -18,6 +18,9 @@ extension AthleteProfileRecord {
                 days: athlete.trainingDays.map(\.rawValue),
                 sessionMinutes: min(240, max(10, athlete.sessionMinutes ?? 60))),
             constraints: athlete.limits.map { Constraint(area: $0.area, note: $0.note, since: $0.since) },
+            exerciseNotes: athlete.exerciseNotes.sorted { $0.key < $1.key }.prefix(500).map {
+                ExerciseNote(exerciseID: $0.key, note: $0.value)
+            },
             bodyweightLb: athlete.bodyweightLb,
             birthYear: athlete.birthYear,
             sex: athlete.sexRaw

@@ -7,7 +7,7 @@ import Training
 /// A quick look back at one lift without leaving the workout, from its
 /// History pill: the best estimated max and your last three sessions, so you
 /// check and get back to lifting. See full history opens the lift's whole
-/// page (charts, best weight for each rep count, every session) in the same
+/// page (charts, records for 1 to 10 reps, every session) in the same
 /// sheet, grown to full height.
 struct LiftHistorySheet: View {
     let exercise: WorkoutExercise

@@ -6,7 +6,7 @@ import SwiftUI
 import Training
 
 /// One exercise across time, on one page: the estimated 1RM climbing over
-/// the window you pick, your best weight for each rep count, every
+/// the window you pick, your records for 1 to 10 reps, every
 /// session's sets, then the 1RM drawn as a loaded bar with the next
 /// milestone, and weight and reps per session. Opened from a day in
 /// History, that day's sets lead and its session is marked.
@@ -29,7 +29,9 @@ public struct ExerciseScreen: View {
     @Environment(\.modelContext) private var context
     @State private var history: ExerciseHistory?
     /// Worked out once when the history loads, not on every render.
-    @State var maxes: [ExerciseHistory.RepMax] = []
+    @State var records: [RepRecords.Row<Date>] = []
+    /// The latest session's date, so a record set in it shows blue.
+    @State var newestSession: Date?
     /// The window's steps, work and shared days, built off the main actor.
     @State var figures = ExerciseHistory.Figures.empty
     @State var period: Period = .sixMonths
@@ -38,6 +40,8 @@ public struct ExerciseScreen: View {
     @State var dayIDs: Set<String> = []
     /// The default gym's bar and plates, which the estimate is drawn on.
     @State var gym = GymInput.standard
+    /// The note pinned to this exercise ("Seat 4, pin 6"), shown under its name.
+    @State var pinned: String?
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
@@ -57,7 +61,7 @@ public struct ExerciseScreen: View {
                         let milestone = Self.milestone(figures, loading: loading)
                         ExerciseDayCard(sessions: daySessions)
                         climb(history, steps: figures.steps, milestone: milestone)
-                        if !maxes.isEmpty { repMaxSection }
+                        if records.contains(where: { $0.best != nil }) { recordsSection }
                         sessions(history)
                         ProgressHero(
                             history: history, figures: figures, milestone: milestone, loading: loading,
@@ -72,7 +76,9 @@ public struct ExerciseScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
-            gym = Profile(context: context).current()?.defaultGym?.input ?? .standard
+            let athlete = Profile(context: context).current()
+            gym = athlete?.defaultGym?.input ?? .standard
+            pinned = athlete?.pinnedNote(for: exerciseID)
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
             let onDay = Array(loaded.sessions.filter { Self.isOn(day, $0) }.reversed())
             let asked = period
@@ -83,7 +89,8 @@ public struct ExerciseScreen: View {
             figures = fresh
             daySessions = onDay
             dayIDs = Set(onDay.map(\.id))
-            maxes = loaded.repMaxes()
+            records = loaded.records()
+            newestSession = loaded.sessions.first?.date
             history = loaded
         }
         .task(id: period) {
@@ -121,6 +128,14 @@ public struct ExerciseScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Catalog.name(exerciseID)).font(.topsetTitle2).foregroundStyle(Palette.ink)
                 Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if let pinned {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                        Image(glyph: "pin").foregroundStyle(Palette.ink3)
+                        Text(verbatim: pinned)
+                    }
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.top, Space.s1)
+                }
             }
         }
         .padding(.top, Space.s2)

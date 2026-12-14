@@ -16,15 +16,19 @@ struct MonthView: View {
 
     let grid: MonthGrid
     let onMove: (Int) -> Void
+    let onAgain: (Workout) -> Void
 
     @Query private var workouts: [Workout]
     @State private var day: Day?
+    /// The workout Do this again picked, started once the day sheet has closed.
+    @State private var again: Workout?
     /// Workouts finished on each day of the month, rebuilt when they change.
     @State private var trained: [String: Int] = [:]
 
-    init(month: Date, onMove: @escaping (Int) -> Void) {
+    init(month: Date, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
         grid = MonthGrid(month: month)
         self.onMove = onMove
+        self.onAgain = onAgain
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
     }
 
@@ -35,13 +39,21 @@ struct MonthView: View {
             }
             footer
         }
-        .sheet(item: $day) { day in
-            DaySheet(key: day.key, date: day.date)
+        .sheet(item: $day, onDismiss: startAgain) { day in
+            DaySheet(key: day.key, date: day.date) { again = $0 }
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
         }
         .onAppear(perform: openTour)
+    }
+
+    /// Starts the workout Do this again picked. Only once the sheet has
+    /// closed: the live workout covers the screen, which it can't do over it.
+    private func startAgain() {
+        guard let workout = again else { return }
+        again = nil
+        onAgain(workout)
     }
 
     @ViewBuilder

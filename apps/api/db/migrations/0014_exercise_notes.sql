@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."athletes" ADD COLUMN "exercise_notes" jsonb DEFAULT '[]'::jsonb NOT NULL;
