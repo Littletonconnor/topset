@@ -87,14 +87,24 @@ extension LiveWorkoutScreen {
         if wasOpen { open = WorkoutProgress(workout).opening }
     }
 
-    /// Finish straight away when every set is logged; otherwise say what's left first.
+    /// Finish straight away when every set is logged; otherwise say what's left
+    /// first. With no working set logged there's nothing to save, so offer to discard.
     func askToFinish() {
         let progress = WorkoutProgress(workout)
-        if progress.loggedCount > 0, progress.loggedCount < progress.totalCount {
+        if !WorkoutLog.hasWorkingSet(in: workout) {
+            confirmingDiscard = true
+        } else if progress.loggedCount < progress.totalCount {
             confirmingFinish = true
         } else {
             finish()
         }
+    }
+
+    var discardMessage: String {
+        guard WorkoutProgress(workout).loggedCount > 0 else {
+            return String(localized: "No sets are logged yet, so no workout is saved.")
+        }
+        return String(localized: "Only warm-ups are logged. Log a working set to save this workout.")
     }
 
     var finishMessage: String {
@@ -117,11 +127,12 @@ extension LiveWorkoutScreen {
 
     func finish() {
         RestNotification.cancel()
+        WorkoutActivity.end(workoutID: workout.id)
+        // finish(_:) discards a workout with no working set; askToFinish asks before that.
         if let result = log.finish(workout) {
-            WorkoutActivity.end(workoutID: workout.id)
             onFinished(result)
         } else {
-            confirmingDiscard = true
+            onDiscarded()
         }
     }
 
