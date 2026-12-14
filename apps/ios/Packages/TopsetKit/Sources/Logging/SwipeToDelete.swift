@@ -5,7 +5,7 @@ import SwiftUI
 /// deletes at once. Only a sideways drag counts, so the page still scrolls.
 /// A swipe is never a tap: while the row moves or stands open, its cells
 /// take no taps, and a tap on the open row closes it, as in a system list. A
-/// drag the system cancels (a scroll that takes over) leaves the cells live.
+/// drag the system cancels (a scroll that takes over) puts the row back where it rested.
 struct SwipeToDelete: ViewModifier {
     let onDelete: (() -> Void)?
 
