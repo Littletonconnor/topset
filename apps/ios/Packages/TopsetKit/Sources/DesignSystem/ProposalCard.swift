@@ -54,8 +54,8 @@ public struct ProposalCard: View {
         .cardSurface()
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onReview)
+        // One element: the card reads as its text, and its one action is the Review button.
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: Text("Review"), onReview)
     }
 
     private var byline: String { "\(author) · \(kind)" }
