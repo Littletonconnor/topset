@@ -9,7 +9,7 @@ test("TopsetKit's manifest gives every target the strict settings", () => {
 });
 
 test("a manifest without the loop fails", () => {
-  const broken = manifest.replace(/for target in package\.targets \{[^}]*\}/, "");
+  const broken = manifest.replace(/for target in package\.targets[^{]*\{[^}]*\}/, "");
   expect(checkSwiftSettings(broken).map((problem) => problem.message)).toEqual([
     "The manifest must end with the loop that adds strictSettings to every target.",
   ]);

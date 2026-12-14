@@ -26,7 +26,6 @@ let uiSettings: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
 let openAPIRuntime: Target.Dependency = .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")
 let httpTypes: Target.Dependency = .product(name: "HTTPTypes", package: "swift-http-types")
-let sentry: Target.Dependency = .product(name: "Sentry", package: "sentry-cocoa")
 
 let package = Package(
     name: "TopsetKit",
@@ -44,10 +43,18 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
         .package(url: "https://github.com/apple/swift-http-types", exact: "1.8.0"),
-        // Sentry: crash, hang and out-of-memory reports from release builds. Only AppFeature links it.
-        .package(url: "https://github.com/getsentry/sentry-cocoa", exact: "9.37.0"),
     ],
     targets: [
+        // Sentry: crash, hang and out-of-memory reports from release builds. Only AppFeature links it.
+        // This is the prebuilt framework that sentry-cocoa's "Sentry" product points at, pinned by version
+        // and checksum. Depending on it directly skips cloning sentry-cocoa's repository: about a gigabyte
+        // that every CI run either downloaded or restored from cache before compiling anything.
+        .binaryTarget(
+            name: "Sentry",
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry.xcframework.zip",
+            checksum: "93ce95ade665fa27cc05c9b3e644cc4c9c599b39aaa49dae5b9b79041db30126"
+        ),
+
         // The training math, ported from packages/training. Plain Swift with no
         // Apple-only frameworks, so it builds and tests on Linux too.
         .target(name: "Training"),
@@ -119,9 +126,11 @@ let package = Package(
             dependencies: [
                 "DesignSystem", "Store", "Training", "Contracts", "Activities", "Health", "Home", "Logging",
                 "Onboarding",
-                "Programs", "Proposals", "History", "Settings", sentry,
+                "Programs", "Proposals", "History", "Settings", "Sentry",
             ],
-            swiftSettings: uiSettings
+            swiftSettings: uiSettings,
+            // The framework is static and written partly in C++, so the app links the C++ runtime it needs.
+            linkerSettings: [.linkedLibrary("c++")]
         ),
 
         .testTarget(name: "TrainingTests", dependencies: ["Training"]),
@@ -154,10 +163,12 @@ let package = Package(
         .testTarget(
             name: "SettingsTests", dependencies: ["Settings", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
-        .testTarget(name: "AppFeatureTests", dependencies: ["AppFeature", "Store", sentry], swiftSettings: uiSettings),
+        .testTarget(
+            name: "AppFeatureTests", dependencies: ["AppFeature", "Store", "Sentry"], swiftSettings: uiSettings),
     ]
 )
 
-for target in package.targets {
+// The binary target, Sentry, is prebuilt and takes no settings.
+for target in package.targets where target.type != .binary {
     target.swiftSettings = (target.swiftSettings ?? []) + strictSettings
 }

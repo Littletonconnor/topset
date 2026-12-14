@@ -65,7 +65,7 @@ The parts are ordered by what each one makes possible: without capture there is 
 
 ### 1. Capture in release builds
 
-The app depends on `sentry-cocoa` through Swift Package Manager (Swift's package manager, the equivalent of an npm dependency), pinned to an exact version like every other dependency. Only the `AppFeature` target links it, because `AppScene` in that target is where the app starts; no feature target can call it.
+The app depends on Sentry's prebuilt `Sentry.xcframework` from a `sentry-cocoa` release, declared in Swift Package Manager (Swift's package manager, the equivalent of an npm dependency) as a binary target pinned by version and checksum. It is the same framework `sentry-cocoa`'s `Sentry` product points at; naming it directly spares every build a clone of `sentry-cocoa`'s repository, about a gigabyte that each CI run had to fetch or restore before compiling. The framework is static and partly C++, so `AppFeature` links the C++ runtime. Only the `AppFeature` target links it, because `AppScene` in that target is where the app starts; no feature target can call it.
 
 `CrashReporting.start()` is the first line of `AppScene.init`, before the database opens, so a crash while opening it is caught. It does nothing in Debug builds, which run in the Simulator and under Xcode's debugger, where the crash is already visible. In release builds it starts the SDK with the project's DSN (a client key that can send events to one project and read nothing, so it ships in the app's source). When the DSN is empty, reporting stays off.
 

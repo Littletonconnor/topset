@@ -34,3 +34,14 @@ test("reads every kind of target, so none escapes the layer check", () => {
     .plugin(name: "Lint", capability: .buildTool()),`;
   expect(parsePackageSwift(manifest).map((target) => target.name)).toEqual(["Tool", "Macros", "Lint"]);
 });
+
+test("treats a binary target as outside code: neither a target nor a dependency", () => {
+  const manifest = `
+    .binaryTarget(name: "Sentry", url: "https://example.com/Sentry.xcframework.zip", checksum: "abc"),
+    .target(name: "AppFeature", dependencies: ["Home", "Sentry"]),
+    .testTarget(name: "AppFeatureTests", dependencies: ["AppFeature", "Sentry"]),`;
+  expect(parsePackageSwift(manifest)).toEqual([
+    { name: "AppFeature", dependencies: ["Home"], test: false },
+    { name: "AppFeatureTests", dependencies: ["AppFeature"], test: true },
+  ]);
+});

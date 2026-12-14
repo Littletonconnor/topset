@@ -101,13 +101,24 @@ build_destination="generic/platform=iOS Simulator"
 # faster compiles from restoring it. The index store only serves Xcode's editor, so
 # command-line builds skip it. Each build ends with Xcode's timing summary:
 # the time spent in each kind of build step, so CI logs show where it goes.
+#
+# Explicitly built modules stay off: the driver's dependency scan before
+# every module cost more than it saved (a clean build on a Mac took 99 s
+# with them, 68 s without).
 settings=(
   ARCHS=arm64
   CODE_SIGNING_ALLOWED=NO
   SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
   COMPILATION_CACHE_ENABLE_CACHING=NO
   COMPILER_INDEX_STORE_ENABLE=NO
+  SWIFT_ENABLE_EXPLICIT_MODULES=NO
 )
+# CI always builds from clean, so there it compiles each module whole: a
+# third of the compiler time of file-by-file builds, which only pay off when
+# a later build recompiles just the files that changed, as on a Mac.
+if [[ -n "${CI:-}" ]]; then
+  settings+=(SWIFT_COMPILATION_MODE=wholemodule)
+fi
 
 # Boots the simulator unless it is already up. xcodebuild leaves a simulator
 # it did not boot itself running, so the screenshots find it ready.
@@ -116,9 +127,21 @@ boot() {
   xcrun simctl bootstatus "$simulator_id" -b >/dev/null
 }
 
+# Runs one xcodebuild compile and shows only what a reader needs: errors,
+# warnings and, at the end, Xcode's build timing summary (the time spent in
+# each kind of build step), which -quiet would hide. The whole log stays in
+# build/<name>.log.
+compile() {
+  local name=$1
+  shift
+  mkdir -p "$PWD/build"
+  xcodebuild "$@" -showBuildTimingSummary 2>&1 | tee "$PWD/build/$name.log" |
+    awk '/Build Timing Summary/ { summary = 1 } summary || /: (error|warning): / || /\*\* [A-Z -]+ FAILED \*\*/'
+}
+
 # Builds the app and its extensions, without the tests.
 build_app() {
-  xcodebuild build -quiet -showBuildTimingSummary \
+  compile build build \
     "${workspace[@]}" \
     -destination "$build_destination" -derivedDataPath "$derived_data" \
     -IDEBuildingContinueBuildingAfterErrors=YES \
@@ -207,7 +230,7 @@ case "${1:-}" in
     # the result bundle's summary prints each failure's message.
     # Code coverage stays off: nothing reads it, and it instruments every
     # module and makes each test process write its counters on exit.
-    xcodebuild build-for-testing -quiet -showBuildTimingSummary \
+    compile build-for-testing build-for-testing \
       "${workspace[@]}" \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
       -enableCodeCoverage NO \
@@ -360,6 +383,7 @@ PY
     # the timers never reach the normal build's compilation cache. The
     # timings are compiler output, not warnings, so they can't fail the build.
     log="$PWD/build/slowest.log"
+    mkdir -p "$PWD/build"
     rm -rf "$PWD/build/SlowestData"
     (cd Packages/TopsetKit && xcodebuild build-for-testing \
       -scheme TopsetKit-Package \
