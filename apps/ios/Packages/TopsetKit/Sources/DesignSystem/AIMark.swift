@@ -75,13 +75,17 @@ public struct AIMark: View {
     }
 
     private let brand: Brand
-    private let size: CGFloat
+    private let base: CGFloat
+    /// Grows the tile with the text beside it, up to 1.6×, so larger text
+    /// sizes get larger initials too.
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+    private var size: CGFloat { base * min(textScale, 1.6) }
 
     /// `client` is the stored client name ("claude", "chatgpt", "gemini",
     /// "cursor"); anything else gets the grey dot tile.
     public init(client: String, size: CGFloat = 40) {
         brand = Brand(rawValue: client) ?? .other
-        self.size = size
+        base = size
     }
 
     public var body: some View {

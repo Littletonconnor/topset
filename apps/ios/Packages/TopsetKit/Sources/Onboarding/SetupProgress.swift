@@ -27,7 +27,9 @@ struct SetupProgress: View {
                     .frame(height: 4)
             }
         }
-        .frame(width: 200)
+        // The bar is 4 pt tall; its accessibility frame is a full touch target.
+        .frame(width: 200, height: HitTarget.min)
+        .contentShape(.rect)
         .accessibilityElement()
         .accessibilityLabel(Text("Step \(position) of \(Self.total)"))
     }

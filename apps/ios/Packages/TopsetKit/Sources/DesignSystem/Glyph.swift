@@ -5,7 +5,9 @@ import SwiftUI
 /// a screen names an icon the way it would name a system one and still gets
 /// Topset's drawing: one 1.75 pt round stroke on a 24 pt grid with soft
 /// corners, sized and aligned with text like any symbol. The Apple logo and
-/// any name the set lacks fall back to the system symbol.
+/// any name the set lacks fall back to the system symbol. Each SVG draws
+/// Regular-S, Regular-M and Regular-L: toolbars, menus and list rows ask for
+/// the small or large scale and show nothing when it is missing.
 public enum Glyph {
     /// Every icon the set draws.
     public static let names: Set<String> = [

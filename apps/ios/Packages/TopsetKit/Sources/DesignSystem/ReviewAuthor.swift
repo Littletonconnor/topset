@@ -37,22 +37,25 @@ public struct ReviewAuthor: View {
 /// The 36 pt circle for a change's author, also used on change log rows.
 public struct ReviewAvatar: View {
     private let who: ReviewAuthor.Who
-    private let size: CGFloat
+    private let base: CGFloat
+    /// Grows with the text beside it, up to 1.6×, like `AIMark`.
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+    private var size: CGFloat { base * min(textScale, 1.6) }
 
     public init(_ who: ReviewAuthor.Who, size: CGFloat = 36) {
         self.who = who
-        self.size = size
+        base = size
     }
 
     public var body: some View {
         Group {
             switch who {
-            case .ai(let name): AIMark(client: name.lowercased(), size: size)
+            case .ai(let name): AIMark(client: name.lowercased(), size: base)
             case .you: glyph("person.fill")
             case .undo: glyph("arrow.uturn.backward")
             case .aiEditedByYou(let name):
                 HStack(spacing: -size * 0.3) {
-                    AIMark(client: name.lowercased(), size: size)
+                    AIMark(client: name.lowercased(), size: base)
                     glyph("person.fill")
                         .overlay(Circle().stroke(Palette.bg, lineWidth: 2.5))
                 }

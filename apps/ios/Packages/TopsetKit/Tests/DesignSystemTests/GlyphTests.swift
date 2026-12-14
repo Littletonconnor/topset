@@ -5,10 +5,17 @@ import UIKit
 
 @Suite("Glyph")
 struct GlyphTests {
-    @Test("every named glyph is a symbol in the asset catalog")
+    /// Toolbars, menus and list rows ask for the small or large scale; a
+    /// symbol drawn only at medium shows nothing there.
+    @Test("every named glyph is a symbol in the asset catalog, at every scale")
     func everyNameLoads() {
         for name in Glyph.names {
             #expect(UIImage(named: name, in: Glyph.bundle, with: nil) != nil, "\(name) is missing")
+            for scale in [UIImage.SymbolScale.small, .large] {
+                #expect(
+                    UIImage(named: name, in: Glyph.bundle, with: UIImage.SymbolConfiguration(scale: scale)) != nil,
+                    "\(name) has no \(scale == .small ? "small" : "large") scale (needs Regular-S and Regular-L)")
+            }
         }
     }
 

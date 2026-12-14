@@ -13,6 +13,13 @@ struct MonthCalendar: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s1), count: 7)
 
+    /// A month arrow, a full touch target around the small chevron.
+    private func arrow(_ title: LocalizedStringKey, glyph: String) -> some View {
+        Label(title, glyph: glyph)
+            .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
+            .contentShape(.rect)
+    }
+
     var body: some View {
         VStack(spacing: Space.s3) {
             HStack {
@@ -21,8 +28,8 @@ struct MonthCalendar: View {
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Previous month", glyph: "chevron.left") { onMove(-1) }
-                Button("Next month", glyph: "chevron.right") { onMove(1) }
+                Button(action: { onMove(-1) }, label: { arrow("Previous month", glyph: "chevron.left") })
+                Button(action: { onMove(1) }, label: { arrow("Next month", glyph: "chevron.right") })
                     .disabled(grid.interval.end > .now)
             }
             .labelStyle(.iconOnly)
