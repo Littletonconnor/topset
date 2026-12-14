@@ -22,15 +22,20 @@ extension AppTabs {
         case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
-        case .exercise(let id):
-            NavigationStack {
-                ExerciseScreen(exerciseID: id)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Close", glyph: "xmark") { self.sheet = nil }
-                        }
+        case .exercise(let id): exerciseSheet(id, day: nil)
+        case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
+        }
+    }
+
+    /// An exercise's history, opened on a day when one is given.
+    private func exerciseSheet(_ id: String, day: String?) -> some View {
+        NavigationStack {
+            ExerciseScreen(exerciseID: id, day: day)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", glyph: "xmark") { self.sheet = nil }
                     }
-            }
+                }
         }
     }
 
@@ -86,6 +91,8 @@ enum AppSheet: Identifiable, Hashable {
     case review(String)
     case editProposal(String)
     case exercise(String)
+    /// An exercise's history opened on one day, that day's sets first.
+    case exerciseDay(String, day: String)
     case connectAI
     /// Connect your AI, opened on one app's steps.
     case connectApp(AIClient)

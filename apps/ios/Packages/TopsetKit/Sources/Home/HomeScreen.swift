@@ -17,6 +17,8 @@ public enum HomeRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
+    /// An exercise's history opened on one day ("2026-12-14"), that day's sets first.
+    case exerciseDay(id: String, day: String)
     /// Apple Health's permission sheet.
     case connectHealth
     /// Connect your AI's three screens.

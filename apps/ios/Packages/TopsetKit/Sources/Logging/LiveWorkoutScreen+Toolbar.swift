@@ -6,11 +6,7 @@ import SwiftUI
 /// program day, Finish) and its empty state.
 extension LiveWorkoutScreen {
     var emptyState: some View {
-        ContentUnavailableView {
-            Label("Empty workout", glyph: "dumbbell")
-        } description: {
-            Text("Add the first exercise. It’ll show what you did last time and pre-fill the numbers.")
-        }
+        EmptyWorkoutView(onAsk: plan == nil ? { sheet = .link(.askSession(date: workout.startedAt)) } : nil)
     }
 
     @ToolbarContentBuilder
