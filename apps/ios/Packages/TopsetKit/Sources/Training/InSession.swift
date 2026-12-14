@@ -1,11 +1,10 @@
 // Moves within one session while a lift finds its weight, ported from
-// packages/training/src/progression/inSession.ts: the rated last warm-up
-// raises a first working load that was set too light, and a working set far
-// off its target moves the next one. Shared fixture: in-session.json.
+// packages/training/src/progression/inSession.ts: a working set far off its
+// target moves the next one. Warm-ups are never rated, so the first working
+// set is the first signal. Shared fixture: in-session.json.
 
 public enum InSession {
     static let perPoint = 0.04
-    static let maxWarmupRaise = 0.2
     static let maxSetRaise = 0.1
     static let maxSetDrop = 0.15
     static let maxAdjustments = 2
@@ -32,7 +31,7 @@ public enum InSession {
         }
     }
 
-    /// A set with its load, as logged: a rated warm-up.
+    /// A set with its load, as logged: the first working set.
     public struct Rated: Codable, Hashable, Sendable {
         public var loadLb: Double
         public var reps: Int
@@ -67,24 +66,8 @@ public enum InSession {
         Loads.snap(load, loadingType: loadingType, gym: gym, mode: .down)
     }
 
-    /// The first working load after the last warm-up is rated: RPE 5 or
-    /// easier means the planned load is too light, so it rises 4% per point
-    /// below 6, at most 20%, rounded down.
-    public static func afterLastWarmup(
-        planned: Double,
-        warmupRpe: Double?,
-        loadingType: LoadingType,
-        gym: GymInput = .standard
-    ) -> Load {
-        guard let rpe = warmupRpe, rpe <= 5 else { return Load(loadLb: planned, because: nil) }
-        let raised = snapDown(planned * (1 + min(perPoint * (6 - rpe), maxWarmupRaise)), loadingType, gym)
-        guard raised > planned else { return Load(loadLb: planned, because: nil) }
-        return Load(
-            loadLb: raised, because: clip("Last warm-up was RPE \(decimalText(rpe)). Starting at \(loadText(raised))."))
-    }
-
     /// The next working set's load. Two or more points off target (each rep
-    /// short of the range is a point) moves it 4% a point, at most 10% up and
+    /// short of the range, or past its top, is a point) moves it 4% a point, at most 10% up and
     /// 15% down; a first set 3 or more reps short, or at RPE 10 short of the
     /// range, drops the full 15%. One point off is noise and holds. Two
     /// changes at most.
@@ -98,29 +81,36 @@ public enum InSession {
         let hold = Load(loadLb: loadLb, because: nil)
         guard !progress.settled, progress.adjustments < maxAdjustments else { return hold }
         let short = max(0, Int(target.reps.min) - set.reps)
+        let extra = max(0, set.reps - Int(target.reps.max))
         let change = changeFor(set, target: target, first: progress.first)
         let load = change == 0 ? loadLb : snapDown(loadLb * (1 + change), kit.loadingType, kit.gym)
         guard load != loadLb, change <= 0 || load > loadLb else { return hold }
         return Load(
-            loadLb: load, because: clip("\(said(set, target: target, short: short)) Next set \(loadText(load))."))
+            loadLb: load,
+            because: clip("\(said(set, target: target, short: short, extra: extra)) Next set \(loadText(load))."))
     }
 
     /// The share to move the next set by: negative is lighter, 0 holds.
     private static func changeFor(_ set: Logged, target: (reps: Bounds, rpe: Bounds), first: Bool) -> Double {
         let short = Double(max(0, Int(target.reps.min) - set.reps))
         let over = set.rpe.map { max(0, $0 - target.rpe.max) } ?? 0
-        let under = short > 0 ? 0 : (set.rpe.map { max(0, target.rpe.min - $0) } ?? 0)
+        let extra = Double(max(0, set.reps - Int(target.reps.max)))
+        let up = short > 0 ? 0 : (set.rpe.map { max(0, target.rpe.min - $0) } ?? 0) + extra
         if first, short >= 3 || (short > 0 && set.rpe == 10) { return -maxSetDrop }
         let down = over + short
         if down >= 2 { return -min(perPoint * down, maxSetDrop) }
-        return under >= 2 ? min(perPoint * under, maxSetRaise) : 0
+        return up >= 2 ? min(perPoint * up, maxSetRaise) : 0
     }
 
-    private static func said(_ set: Logged, target: (reps: Bounds, rpe: Bounds), short: Int) -> String {
+    private static func said(_ set: Logged, target: (reps: Bounds, rpe: Bounds), short: Int, extra: Int) -> String {
         let minimum = decimalText(target.reps.min)
         if short > 0 {
             guard let rpe = set.rpe else { return "\(set.reps) of \(minimum)." }
             return "\(set.reps) of \(minimum) at RPE \(decimalText(rpe))."
+        }
+        if extra > 0 {
+            guard let rpe = set.rpe else { return "\(set.reps) reps." }
+            return "\(set.reps) reps at RPE \(decimalText(rpe))."
         }
         return "That was RPE \(decimalText(set.rpe ?? 0))."
     }

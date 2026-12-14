@@ -112,10 +112,10 @@ public struct WorkoutLog {
         commit(workout)
     }
 
-    /// Records true RPE on a set, or clears it.
+    /// Records true RPE on a set, or clears it. Warm-ups never carry one.
     public func rate(_ set: WorkoutSet, rpe: Double?) {
         guard let workout = set.exercise?.workout else { return }
-        set.rpe = rpe.flatMap { RPE.isValid($0) ? $0 : nil }
+        set.rpe = set.type == .warmup ? nil : rpe.flatMap { RPE.isValid($0) ? $0 : nil }
         set.updatedAt = .now
         commit(workout)
     }

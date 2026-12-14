@@ -13,7 +13,7 @@ public enum WarmUpPlan {
         public var reps: Int
         /// Earlier lifts today already worked every main muscle group of it.
         public var warm: Bool
-        /// The lift has no settled history yet; its last warm-up asks for RPE.
+        /// The lift has no settled history yet: it always gets a feeler set.
         public var calibrating: Bool
 
         public init(loadLb: Double, reps: Int, warm: Bool, calibrating: Bool) {

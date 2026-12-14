@@ -125,7 +125,7 @@ const STATE_WORDS = {
 } as const;
 
 const STATE_NEXT = {
-  finding: "Starts light; the last warm-up sets the first working set.",
+  finding: "Starts light; the first working set moves the rest.",
   settling: "Loads still move with each rated set.",
   calibrated: "Loads follow the progression rule.",
 } as const;

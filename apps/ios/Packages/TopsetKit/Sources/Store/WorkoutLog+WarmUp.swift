@@ -37,7 +37,7 @@ extension WorkoutLog {
         return WarmUpPlan.steps(catalog, before: work, gym: gym)
     }
 
-    /// A lift Topset isn't sure of yet: its last warm-up asks for RPE. Reads
+    /// A lift Topset isn't sure of yet: its working sets move its load. Reads
     /// the lift's history, so screens use `calibratingLifts(in:)` when the
     /// workout opens, never on a tap.
     public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {

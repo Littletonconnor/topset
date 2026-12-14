@@ -1,6 +1,6 @@
 // Adjustments as a lift's session starts: a lighter first load after weeks
-// away, and an offer of a lighter day when the last warm-up felt much harder
-// than the lift's e1RM predicts.
+// away, and an offer of a lighter day when the first working set felt much
+// harder than the lift's e1RM predicts.
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { daysBetween } from "../weeks.ts";
@@ -48,26 +48,27 @@ export function expectedRpe(e1rmLb: number, set: { readonly load_lb: number; rea
 }
 
 /**
- * A last warm-up 2 or more RPE points harder than the e1RM predicts offers a
- * lighter day: 5% off the planned load. An offer the lifter can take, never
- * a change; null when the warm-up felt as expected.
+ * A first working set 2 or more RPE points harder than the e1RM predicts
+ * offers a lighter day: 5% off the planned load for the sets still to come.
+ * An offer the lifter can take, never a change; null when the set felt as
+ * expected. Warm-ups are never rated, so they never offer.
  */
 export function offDayOffer(
   lift: { readonly planned_lb: number; readonly e1rm_lb: number },
-  warmup: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null },
+  firstSet: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null },
   kit: Kit,
 ): InSessionLoad | null {
   const planned = lift.planned_lb;
   // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
-  if (warmup.rpe === null || warmup.rpe <= OPEN_ENDED_RPE || warmup.load_lb <= 0) {
+  if (firstSet.rpe === null || firstSet.rpe <= OPEN_ENDED_RPE || firstSet.load_lb <= 0) {
     return null;
   }
-  if (warmup.rpe - expectedRpe(lift.e1rm_lb, warmup) < OFF_DAY_POINTS) {
+  if (firstSet.rpe - expectedRpe(lift.e1rm_lb, firstSet) < OFF_DAY_POINTS) {
     return null;
   }
   const lighter = snapDown(planned * (1 - OFF_DAY_DROP), kit);
   if (lighter >= planned) {
     return null;
   }
-  return { load_lb: lighter, because: clip(`Warm-up felt heavier than usual. A lighter day: ${loadText(lighter)}.`) };
+  return { load_lb: lighter, because: clip(`First set felt heavier than usual. A lighter day: ${loadText(lighter)}.`) };
 }

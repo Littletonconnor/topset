@@ -1,5 +1,5 @@
 {
-  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a last warm-up 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. A rating of 6 or below (4 or more reps left, or a 5+ or 8+ answer) is open-ended, so it never offers.",
+  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a first working set 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. RPE 6 (4 or more reps left) is open-ended, so it never offers. Warm-ups are never rated.",
   "layoff": [
     {
       "name": "61 days away: 4.7% off, 190.6 rounds down to 190",
@@ -65,34 +65,34 @@
   ],
   "off_day": [
     {
-      "name": "warm-up 2.5 points heavier than predicted: offer 5% off",
+      "name": "first set 2.3 points heavier than predicted: offer 5% off",
       "lift": {
         "planned_lb": 225,
-        "e1rm_lb": 250
+        "e1rm_lb": 280
       },
-      "warmup": {
-        "load_lb": 200,
-        "reps": 3,
-        "rpe": 8
+      "first_set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 10
       },
       "kit": {
         "loading_type": "barbell"
       },
       "expected": {
         "load_lb": 210,
-        "because": "Warm-up felt heavier than usual. A lighter day: 210."
+        "because": "First set felt heavier than usual. A lighter day: 210."
       }
     },
     {
-      "name": "warm-up as predicted: no offer",
+      "name": "first set as predicted: no offer",
       "lift": {
         "planned_lb": 225,
-        "e1rm_lb": 230
+        "e1rm_lb": 280
       },
-      "warmup": {
-        "load_lb": 200,
-        "reps": 3,
-        "rpe": 7
+      "first_set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 8
       },
       "kit": {
         "loading_type": "barbell"
@@ -100,14 +100,14 @@
       "expected": null
     },
     {
-      "name": "warm-up not rated: no offer",
+      "name": "first set not rated: no offer",
       "lift": {
         "planned_lb": 225,
-        "e1rm_lb": 250
+        "e1rm_lb": 280
       },
-      "warmup": {
-        "load_lb": 200,
-        "reps": 3,
+      "first_set": {
+        "load_lb": 225,
+        "reps": 5,
         "rpe": null
       },
       "kit": {
@@ -116,13 +116,13 @@
       "expected": null
     },
     {
-      "name": "4 or more reps left says nothing about a heavy day, however light the warm-up",
+      "name": "4 or more reps left says nothing about a heavy day",
       "lift": {
         "planned_lb": 100,
-        "e1rm_lb": 133
+        "e1rm_lb": 160
       },
-      "warmup": {
-        "load_lb": 70,
+      "first_set": {
+        "load_lb": 100,
         "reps": 5,
         "rpe": 6
       },
@@ -132,38 +132,22 @@
       "expected": null
     },
     {
-      "name": "an 8+ answer passed in as RPE 2: no offer",
+      "name": "first set 3 points heavier with 1 rep left: offer 5% off",
       "lift": {
         "planned_lb": 100,
-        "e1rm_lb": 133
+        "e1rm_lb": 140
       },
-      "warmup": {
-        "load_lb": 70,
-        "reps": 5,
-        "rpe": 2
-      },
-      "kit": {
-        "loading_type": "barbell"
-      },
-      "expected": null
-    },
-    {
-      "name": "a light warm-up with 2 reps left: offer 5% off",
-      "lift": {
-        "planned_lb": 100,
-        "e1rm_lb": 133
-      },
-      "warmup": {
-        "load_lb": 70,
-        "reps": 5,
-        "rpe": 8
+      "first_set": {
+        "load_lb": 100,
+        "reps": 8,
+        "rpe": 9
       },
       "kit": {
         "loading_type": "barbell"
       },
       "expected": {
         "load_lb": 95,
-        "because": "Warm-up felt heavier than usual. A lighter day: 95."
+        "because": "First set felt heavier than usual. A lighter day: 95."
       }
     }
   ]

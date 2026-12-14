@@ -5,14 +5,14 @@ import Training
 extension WorkoutLog {
     /// Where Topset stands on this lift. A lift the catalog doesn't know
     /// can't be calibrated, so it counts as known and follows the plain
-    /// rules: no RPE ask on its warm-ups, no larger first steps.
+    /// rules: no in-session load moves, no larger first steps.
     public func calibrationState(of exercise: WorkoutExercise, nearFailure: Int? = nil) -> CalibrationState {
         calibration(of: exercise, nearFailure: nearFailure)?.state ?? .calibrated
     }
 
     /// The lifts in this workout Topset isn't sure of yet, by exercise id,
-    /// with how far along each is. Their last warm-up asks for RPE and their
-    /// page says "Finding its weight". Reads each lift's history, so screens
+    /// with how far along each is. Their working sets move their loads and
+    /// their page says "Finding its weight". Reads each lift's history, so screens
     /// call it when the workout opens or its lifts change, never on a tap.
     public func calibratingLifts(in workout: Workout) -> [String: CalibrationState] {
         let nearFailure = nearFailureSessions()
