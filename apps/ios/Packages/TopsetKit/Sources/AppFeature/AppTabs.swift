@@ -84,12 +84,14 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                // After the first frame: it reads the database, and launch must not wait for it.
+                Task { ProgramBook(context: context).catchUpEarlyStart() }
                 Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:
                 writeWidgets()
                 WeeklySummary.schedule(in: context)
-                sync.schedule(after: .zero)
+                BackgroundSync.flush(sync)
             default: break
             }
         }
@@ -119,6 +121,7 @@ struct AppTabs: View {
         case .startDay(let day): workout = log.start(day, for: athlete)
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
+        case .exerciseDay(let id, let day): sheet = .exerciseDay(id, day: day)
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
         case .report(let id): sheet = .report(id)

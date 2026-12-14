@@ -1,3 +1,4 @@
+import Foundation
 import Store
 import SwiftUI
 
@@ -7,6 +8,8 @@ import SwiftUI
 public enum WorkoutLink: Hashable, Identifiable {
     /// Ask your AI about today's session, or one exercise in it.
     case ask(WorkoutPlan, exerciseID: String?)
+    /// Ask your AI for a session, on a workout started without a program day.
+    case askSession(date: Date)
     /// Sets, reps, weight and rest for one slot, saved as the next version.
     case editFromNowOn(WorkoutPlan, slotKey: String)
     /// Your AI's change to today, waiting for a decision.

@@ -77,6 +77,7 @@ async function insertDraft(
     number: 1,
     weeks: draft.spec.weeks,
     deload: draft.spec.deload,
+    ramp: draft.spec.ramp,
     progression: draft.spec.progression,
     effectiveFromWeek: 1,
     reason: draft.reason,
@@ -103,7 +104,7 @@ function newProgramDiff(days: readonly ProgramDay[]): Diff {
 }
 
 export async function proposeProgram(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
-  const title = input.title ?? `${input.program.name}, ${input.program.weeks} weeks`;
+  const title = input.title ?? input.program.name;
   const lint = lintFields({ reason: input.reason, title });
   if (lint !== null) {
     return lint;

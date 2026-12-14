@@ -17,6 +17,8 @@ public enum HomeRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
+    /// An exercise's history opened on one day ("2026-12-14"), that day's sets first.
+    case exerciseDay(id: String, day: String)
     /// Apple Health's permission sheet.
     case connectHealth
     /// Connect your AI's three screens.
@@ -120,7 +122,7 @@ public struct HomeScreen: View {
             Button("Add widgets", glyph: "plus") { sheet = .gallery }
             Button("Done") { editing = false }.buttonStyle(.glassProminent)
         } else {
-            Menu("More", glyph: "ellipsis") {
+            MoreMenu {
                 Button("Edit Home", glyph: "square.grid.2x2") { editing = true }
                 Button("Add widgets", glyph: "plus") { sheet = .gallery }
                 Button("Your AI on Home", glyph: "sparkles") { sheet = .aiSettings }
@@ -149,7 +151,7 @@ public struct HomeScreen: View {
     /// Changes whenever anything a widget draws does.
     private var rebuildKey: [String] {
         recent.map { "\($0.id):\($0.rev)" } + stats.map { "\($0.exerciseID):\($0.bestAt?.timeIntervalSince1970 ?? 0)" }
-            + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status)" }
+            + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status):\($0.startedOn)" }
             + health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
             + goals.map { "\($0.id):\($0.status.rawValue)" } + ["\(insights.isEmpty)"]
     }

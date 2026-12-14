@@ -18,6 +18,11 @@ public enum ComponentGallery {
         [
             Entry(id: "secondary-button", view: AnyView(SecondaryButton("Add a note", systemImage: "plus") {})),
             Entry(id: "card", view: AnyView(card)),
+            Entry(id: "card-buttons", view: AnyView(cardButtons)),
+            Entry(id: "empty-card", view: AnyView(emptyCard)),
+            Entry(id: "proposal-cards", view: AnyView(proposalCards)),
+            Entry(id: "notices", view: AnyView(notices)),
+            Entry(id: "markers", view: AnyView(markers)),
             Entry(id: "stat-tiles", view: AnyView(statTiles)),
             Entry(id: "toggle-strip", view: AnyView(toggleStrip)),
             Entry(id: "badges", view: AnyView(badges)),
@@ -31,10 +36,15 @@ public enum ComponentGallery {
     }
 
     @MainActor private static var card: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: "Upper A").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: "Bench press 185 × 8 @ 8").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        VStack(spacing: Space.s3) {
+            Card(.hero) {
+                Text(verbatim: "Strength 5-Day").font(.topsetTitle1).foregroundStyle(Palette.ink)
+            }
+            Card {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text(verbatim: "Upper A").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: "Bench press 185 × 8 @ 8").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
             }
         }
     }
@@ -105,7 +115,7 @@ public enum ComponentGallery {
             ExerciseIcon("barbell-bench-press", size: 44)
             ExerciseIcon("deadlift", size: 44)
             ExerciseIcon("overhead-press", size: 44)
-            ExerciseIcon("barbell-row", size: 44, style: .current)
+            ExerciseIcon("barbell-row", size: 44)
         }
     }
 

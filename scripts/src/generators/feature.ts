@@ -1,6 +1,8 @@
 // pnpm new:feature <Name>: a feature target in TopsetKit (RFC 0002, part 1).
 // Its first screen and a test, the target and its test target in
-// Package.swift, and its row in the layer table, so check:repo knows it.
+// Package.swift, its test target in the app's scheme, so CI builds and runs
+// it, and its row in the layer table, so check:repo knows it.
+import { APP_SCHEME, schemeTestable } from "../swiftScheme.ts";
 import type { Plan } from "./scaffold.ts";
 
 const KIT = "apps/ios/Packages/TopsetKit/";
@@ -71,6 +73,7 @@ export function planFeature(name: string, packageSwift: string): Plan {
         before: FIRST_TEST_TARGET,
         text: `        .testTarget(name: "${name}Tests", dependencies: ["${name}"], swiftSettings: uiSettings),`,
       },
+      { path: APP_SCHEME, before: "</Testables>", text: schemeTestable(`${name}Tests`) },
       { path: LAYERS, replace: FEATURES_LIST, text: `${FEATURES_LIST}"${name}", ` },
     ],
     next: [

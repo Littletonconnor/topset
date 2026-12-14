@@ -1,4 +1,4 @@
-// The five MCP resources. Everything in one is also reachable through a tool,
+// The six MCP resources. Everything in one is also reachable through a tool,
 // for clients that never read resources.
 import type { Scope } from "../audit.ts";
 
@@ -17,6 +17,7 @@ export const PROGRAM_SCHEMA_URI = "topset://schema/program";
 export const EXERCISES_URI = "topset://exercises";
 export const ATHLETE_URI = "topset://athlete";
 export const INSIGHT_TEMPLATES_URI = "topset://insight-templates";
+export const METHODOLOGY_URI = "topset://methodology";
 
 export const RESOURCES: readonly ResourceContract[] = [
   {
@@ -25,6 +26,15 @@ export const RESOURCES: readonly ResourceContract[] = [
     title: "Topset glossary",
     description:
       "The vocabulary and notation every summary uses: sets, RPE, e1RM, hard sets, records, programming terms.",
+    mimeType: "text/markdown",
+    scope: null,
+  },
+  {
+    name: "methodology",
+    uri: METHODOLOGY_URI,
+    title: "How Topset trains",
+    description:
+      "The training rules the app runs without AI, with evidence grades: sets per muscle, reps, effort, calibration of new lifts, progression, stalls, deloads, warm-ups.",
     mimeType: "text/markdown",
     scope: null,
   },

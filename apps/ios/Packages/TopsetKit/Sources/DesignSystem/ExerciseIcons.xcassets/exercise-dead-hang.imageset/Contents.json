@@ -1,0 +1,50 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "dead-hang-light.svg"
+    },
+    {
+      "idiom": "universal",
+      "filename": "dead-hang-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "dead-hang-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "dead-hang-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
+  }
+}

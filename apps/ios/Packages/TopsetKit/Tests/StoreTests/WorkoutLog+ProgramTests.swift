@@ -28,6 +28,42 @@ struct WorkoutLogProgramTests {
         #expect(bench.orderedSets.first?.loadLb == 185)
     }
 
+    @Test("after 10 weeks away the first load back is lighter, and says why")
+    func afterLayoff() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let away = Date.now.addingTimeInterval(-70 * 86_400)
+        let earlier = log.start(at: away)
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: earlier, for: nil)
+        for set in entry.orderedSets {
+            log.update(set, loadLb: 185, reps: 8)
+            log.log(set, via: .row, restSeconds: 0, at: away)
+        }
+        _ = log.finish(earlier, at: away)
+        let day = ProgramDay(
+            dayKey: "push-a", name: "Push A", weekday: .wed,
+            prescriptions: [
+                Prescription(
+                    slotKey: "push-a.1", exerciseID: "barbell-bench-press", sets: 3, reps: WireRange(min: 6, max: 8),
+                    target: .load(lb: 185), rpe: WireRange(min: 8, max: 8))
+            ])
+        let bench = try #require(log.start(day, for: nil).orderedExercises.first)
+        #expect((bench.targetLoadLb ?? 0) < 185)
+        #expect(bench.targetReason?.hasPrefix("10 weeks since last time. Starting at ") == true)
+    }
+
+    @Test("starting a day before the program's first day starts the program today")
+    func startsEarly() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let book = ProgramBook(context: container.mainContext)
+        let later = ProgramCalendar.nextMonday(after: .now.addingTimeInterval(86_400))
+        let program = book.start(ProgramBookTests.plan, startOn: later)
+        let day = try #require(program.current?.plan.days.first)
+        let workout = WorkoutLog(context: container.mainContext).start(day, for: nil)
+        #expect(program.startedOn == LocalDate.string(for: .now))
+        #expect(book.plan(of: workout)?.week == 1)
+    }
+
     @Test("this week's changes to the day apply when it starts")
     func appliesThisWeek() throws {
         let container = try TopsetStore.makeContainer(inMemory: true)

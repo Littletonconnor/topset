@@ -88,7 +88,8 @@ extension AIConnection {
     /// The switches as PUT /v1/connections/{id}/preferences takes them.
     var preferencesRecord: ConnectionPreferencesRecord {
         ConnectionPreferencesRecord(
-            autoAcceptSessionTweaks: autoAcceptSessionTweaks, saveReports: saveReports, sharesHealth: sharesHealth)
+            autoAcceptSessionTweaks: autoAcceptSessionTweaks, saveReports: saveReports, sharesHealth: sharesHealth,
+            postsToHome: postsToHome)
     }
 
     /// Takes the server's copy; the switches too, unless the lifter changed them since.
@@ -102,5 +103,6 @@ extension AIConnection {
         autoAcceptSessionTweaks = record.preferences.autoAcceptSessionTweaks
         saveReports = record.preferences.saveReports
         sharesHealth = record.preferences.sharesHealth
+        postsToHome = record.preferences.postsToHome
     }
 }

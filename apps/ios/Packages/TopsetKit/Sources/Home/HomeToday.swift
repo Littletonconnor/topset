@@ -14,8 +14,8 @@ enum HomeToday: Equatable {
     case startsLater(day: ProgramDay, on: Date)
     /// Today's day, still to do.
     case today(day: ProgramDay, week: Int)
-    /// Today's day is logged; the next session follows.
-    case done(name: String, next: Next?)
+    /// Today's day is logged, today or earlier in its week; the next session follows.
+    case done(name: String, on: Date, next: Next?)
     /// Nothing planned today.
     case rest(next: Next?)
 
@@ -24,11 +24,11 @@ enum HomeToday: Equatable {
         let date: Date
     }
 
-    /// - Parameter doneToday: names of workouts finished today.
+    /// - Parameter log: finished workouts from at least this program week.
     static func resolve(
         program: ProgramSpec?,
         calendar: ProgramCalendar?,
-        doneToday: [String],
+        log: ProgramLog,
         now: Date
     ) -> HomeToday {
         guard let program, let calendar else { return .noProgram }
@@ -38,22 +38,22 @@ enum HomeToday: Equatable {
             return .startsLater(day: first.day, on: first.date)
         }
         guard calendar.week(of: now) <= calendar.weeks else { return .ended(name: program.name) }
-        let weekday = calendar.weekday(of: now)
-        let next = next(after: now, days: days, calendar: calendar)
-        guard let todays = days.first(where: { $0.weekday == weekday }) else { return .rest(next: next) }
-        if doneToday.contains(todays.name) { return .done(name: todays.name, next: next) }
-        return .today(day: todays, week: calendar.currentWeek(now: now))
-    }
-
-    /// The next planned day after today, within the program.
-    static func next(after now: Date, days: [ProgramDay], calendar: ProgramCalendar) -> Next? {
-        for offset in 1...7 {
-            guard let date = Calendar.current.date(byAdding: .day, value: offset, to: now),
-                calendar.week(of: date) <= calendar.weeks
-            else { return nil }
-            let weekday = calendar.weekday(of: date)
-            if let day = days.first(where: { $0.weekday == weekday }) { return Next(day: day, date: date) }
+        let done = calendar.done(week: calendar.week(of: now), days: days, log: log)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
+        let next = calendar.upNext(days, log: log, from: tomorrow).map {
+            Next(day: $0.day, date: $0.date)
         }
-        return nil
+        let weekday = calendar.weekday(of: now)
+        if let todays = days.first(where: { $0.weekday == weekday }) {
+            // Done earlier this week counts: the day isn't asked for twice.
+            if let on = done[todays.dayKey] { return .done(name: todays.name, on: on, next: next) }
+            return .today(day: todays, week: calendar.currentWeek(now: now))
+        }
+        // A rest day on which a later day was done early.
+        let today = calendar.startOfDay(now)
+        if let early = days.first(where: { done[$0.dayKey] == today }) {
+            return .done(name: early.name, on: today, next: next)
+        }
+        return .rest(next: next)
     }
 }

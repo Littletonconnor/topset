@@ -60,7 +60,7 @@ public final class OutboxEntry {
     public var attempts: Int
     /// Not before this time: backs off after failures.
     public var notBefore: Date
-    /// The last failure, for Settings › Sync.
+    /// Why the last try failed, a `Failure` raw value, for Settings › Sync.
     public var lastError: String?
     /// Bumped each time a newer change lands on this entry, so sync can tell
     /// whether the change it sent is still the latest.
@@ -77,6 +77,29 @@ public final class OutboxEntry {
     }
 
     public var kind: Kind { Kind(rawValue: kindRaw) ?? .putSession }
+
+    /// Why the last try failed, sorted by what the lifter can do about it.
+    public enum Failure: String, Sendable, Comparable {
+        /// The server was busy or down; it retries on its own soon.
+        case busy
+        /// No connection; it sends once the phone is back online.
+        case offline
+        /// The server turned the change down; it tries again tomorrow.
+        case refused
+
+        private var rank: Int {
+            switch self {
+            case .busy: 0
+            case .offline: 1
+            case .refused: 2
+            }
+        }
+
+        public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rank < rhs.rank }
+    }
+
+    /// Why the last try failed, or nil when nothing has failed yet.
+    public var failure: Failure? { lastError.flatMap(Failure.init(rawValue:)) }
 }
 
 extension OutboxEntry.Kind {

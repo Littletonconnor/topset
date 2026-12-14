@@ -9,10 +9,10 @@ cards, glass only on floating controls). Layout and import rules come from
 
 `pnpm verify` from the repo root runs this package's `verify`: SwiftLint, the
 generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
-on a Mac every TopsetKit test on an iPhone simulator with warnings as errors
-and a build of the app. Without Xcode the last two print a skip line, so a
-change to a UI target is proven only by the iOS workflow in macOS CI. That
-check takes no screenshots and uploads nothing to TestFlight, to stay fast.
+on a Mac one build of the app and every TopsetKit test, then the tests on an
+iPhone simulator, with warnings as errors. Without Xcode that step prints a
+skip line, so a change to a UI target is proven only by the iOS workflow in
+macOS CI. That check takes no screenshots and uploads nothing to TestFlight, to stay fast.
 Running the iOS workflow by hand (Actions › iOS › Run workflow) uploads light
 and dark screenshots of every screen as an artifact;
 `Packages/TopsetKit/Sources/Store/ScreenTour.swift` names the screens and
@@ -20,8 +20,9 @@ and dark screenshots of every screen as an artifact;
 request uploads its build to TestFlight (`.github/workflows/testflight.yml`);
 add it only when Connor asks for a build.
 
-- `pnpm --filter @topset/ios test`: TopsetKit tests only (Swift Testing).
-- `pnpm --filter @topset/ios build`: the app.
+- `pnpm --filter @topset/ios test`: one build of the app and every test, then
+  the tests. The Topset scheme lists each test target (`check:repo`).
+- `pnpm --filter @topset/ios build`: the app alone.
 - `pnpm swift:test`: Training, Contracts and APIClient tests on Linux, in the
   `swift` Docker image named by `.swift-version`.
 - `pnpm check <file.swift>`: swift-format and SwiftLint on one file, plus the
@@ -29,6 +30,7 @@ add it only when Connor asks for a build.
 
 ## Layout
 
+- `Topset.xcworkspace`: the project and `TopsetKit`; open and build this.
 - `Topset.xcodeproj`: the app, the widget extension and the share
   extension. Their `Topset/`, `TopsetWidgets/` and `TopsetShare/` folders are
   synchronized groups, so adding a file there never edits `project.pbxproj`.
@@ -48,7 +50,7 @@ Targets, bottom up. Imports only point down.
   `packages/training` and runs its JSON fixtures; `Contracts` is the wire
   format from `packages/schema`; `APIClient` makes the HTTP calls.
 - `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number
-  styles), shared components (`Card`, `PrimaryButton`, `StatTile`) and the
+  styles), shared components (`Card`, `CardButton`, `PrimaryButton`) and the
   exercise drawings. Imports nothing in the package.
 - `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a
   screen makes), the outbox and sync. The only target that may import
@@ -101,6 +103,16 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   `typedLoad`, and label a column with `WeightUnit.current.symbol`. Lists of
   bars, plates and steps come from `WeightUnit.current`. SwiftLint fails on
   a hard-coded `lb` or `kg`.
+- Every card and button comes from DesignSystem, as the canvas's Design
+  system page draws them: `Card` (`.hero` once, first), `EmptyCard`,
+  `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`. Dock:
+  `PrimaryButton`/`SecondaryButton`; card or sheet: `CardButton`; row: a pill.
+  Markers never tap. SwiftLint fails on a hand-drawn card surface.
+- A screen's, card's or row's occasional actions go behind one ⋯ button,
+  `MoreMenu` (`.toolbar` beside the close button, `.inline` on a card or row
+  title), never a button that says "More" (RFC 0019, part 6). Rows and repeated
+  cards offer the same menu on long press. SwiftLint fails on any other ⋯ or
+  "More" button.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - Motion comes from the `Motion` tokens through `.motion(_:value:)`,
   `Motion.animate` or `.motionTransition`, which apply Reduce Motion

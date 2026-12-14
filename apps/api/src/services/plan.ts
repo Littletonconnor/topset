@@ -98,3 +98,22 @@ export function plannedOn(scope: PlanScope, week: number, dayKey: string): strin
   const found = scheduled(scope, { from, to: addDays(from, 6) }).find((day) => day.dayKey === dayKey);
   return found?.date ?? null;
 }
+
+/**
+ * The next planned session from `today` on, within two weeks, that isn't done.
+ * A day counts as done once a session of it is logged anywhere in its program
+ * week, early or late, the way adherence pairs them.
+ */
+export function nextUndone(
+  scope: PlanScope,
+  sessions: readonly { readonly local_date: string; readonly day_key: string | null }[],
+  today: string,
+): PlannedDay | null {
+  const start = scope.block.start;
+  const inWeek = (date: string, dayKey: string | null): string => `${weekStartFrom(date, start)}/${dayKey ?? ""}`;
+  const done = new Set(sessions.map((session) => inWeek(session.local_date, session.day_key)));
+  const next = plannedDays(scope, { from: today, to: addDays(today, 13) }).find(
+    (day) => !done.has(inWeek(day.date, day.dayKey)),
+  );
+  return next ?? null;
+}

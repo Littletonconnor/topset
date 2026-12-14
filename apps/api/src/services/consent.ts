@@ -144,6 +144,8 @@ async function saveGrant(
   const meta = writeMeta(caller, deps.now());
   const { client, name } = grant.identity;
   const scopes = [...new Set(grant.scopes)];
+  // The Home box on the consent page sets the switch the lifter can change later in the app.
+  const postsToHome = scopes.includes("home:write");
   await deps.db
     .insert(aiConnections)
     .values({
@@ -153,10 +155,11 @@ async function saveGrant(
       displayName: name,
       oauthClientId: grant.clientId,
       scopes,
+      postsToHome,
     })
     .onConflictDoUpdate({
       target: [aiConnections.athleteId, aiConnections.oauthClientId],
-      set: { scopes, revokedAt: null, updatedAt: meta.updatedAt, updatedBy: meta.updatedBy },
+      set: { scopes, postsToHome, revokedAt: null, updatedAt: meta.updatedAt, updatedBy: meta.updatedBy },
     });
 }
 

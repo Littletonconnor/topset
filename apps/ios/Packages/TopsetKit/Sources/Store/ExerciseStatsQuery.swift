@@ -33,13 +33,16 @@ public enum ExerciseStatsQuery {
     static func exposures(of exerciseID: String, before date: Date, in context: ModelContext, limit: Int = 6)
         -> [WorkoutExercise]
     {
-        let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
-        let all = (try? context.fetch(descriptor)) ?? []
-        return
-            all
-            .filter { $0.workout?.status == .completed && ($0.workout?.startedAt ?? .distantFuture) < date }
-            .sorted { ($0.workout?.startedAt ?? .distantPast) > ($1.workout?.startedAt ?? .distantPast) }
-            .prefix(limit)
-            .map { $0 }
+        // Filtered, sorted and cut in the store, so years of history read
+        // only the rows asked for.
+        let completed = Workout.Status.completed.rawValue
+        var descriptor = FetchDescriptor<WorkoutExercise>(
+            predicate: #Predicate<WorkoutExercise> { entry in
+                entry.exerciseID == exerciseID && (entry.workout?.statusRaw ?? "") == completed
+                    && (entry.workout?.startedAt ?? date) < date
+            },
+            sortBy: [SortDescriptor(\.workout?.startedAt, order: .reverse)])
+        if limit < Int.max { descriptor.fetchLimit = limit }
+        return (try? context.fetch(descriptor)) ?? []
     }
 }

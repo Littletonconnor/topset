@@ -22,7 +22,7 @@ struct ChangeList: View {
                     }
                     .padding(Space.s4)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+                    .cardSurface()
                 }
             }
             if let unchanged = diff.unchanged {

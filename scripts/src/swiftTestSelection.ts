@@ -12,6 +12,8 @@ export const PACKAGE_DIR = "apps/ios/Packages/TopsetKit/";
 const EVERY_TEST = [
   /^apps\/ios\/Packages\/TopsetKit\/Package\.(swift|resolved)$/,
   /^apps\/ios\/scripts\//,
+  /^apps\/ios\/Topset\.xcworkspace\//,
+  /^apps\/ios\/Topset\.xcodeproj\/xcshareddata\/xcschemes\/Topset\.xcscheme$/,
   /^packages\/(schema|training)\/fixtures\//,
   /^\.xcode-version$/,
   /^\.github\/workflows\/ios\.yml$/,

@@ -9,6 +9,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { plural } from "./display.ts";
 import { programErrors, scheduleWarnings } from "./programChecks.ts";
 import { constraintChecks } from "./programConstraints.ts";
+import { methodologyWarnings } from "./programMethodology.ts";
 import { normalizeProgram } from "./programNormalize.ts";
 import { programStats, statsWarnings } from "./programStats.ts";
 import { readContext } from "./readContext.ts";
@@ -66,6 +67,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
   const warnings = [
     ...statsWarnings(stats, inputs.athlete.schedule.session_minutes),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
+    ...methodologyWarnings(spec, normalized.days),
   ];
   const valid = errors.length === 0;
   const output: Output = {

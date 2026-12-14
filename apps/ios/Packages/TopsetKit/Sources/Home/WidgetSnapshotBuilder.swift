@@ -19,7 +19,10 @@ public enum WidgetSnapshotBuilder {
         let recent = (try? context.fetch(WorkoutQuery.completed(in: DateInterval(start: since, end: now)))) ?? []
         let trained = Set(thisWeek.map(\.localDate))
         let today = LocalDate.string(for: now, calendar: calendar)
-        let next = program.flatMap { nextSession(in: $0, done: trained, now: now, calendar: calendar) }
+        // Two weeks reach back past the start of any program week.
+        let twoWeeksAgo = now.addingTimeInterval(-14 * 86_400)
+        let logged = recent.filter { $0.startedAt >= twoWeeksAgo }.map { LoggedDay($0) }
+        let next = program.flatMap { nextSession(in: $0, logged: logged, now: now, calendar: calendar) }
         return WidgetSnapshot(
             writtenAt: now,
             next: next,
@@ -38,21 +41,18 @@ public enum WidgetSnapshotBuilder {
         )
     }
 
-    /// Today's planned day unless it is done, else the next planned day within a week.
-    static func nextSession(in program: Program, done: Set<String>, now: Date, calendar: Calendar)
+    /// Today's planned day unless it is done this program week, else the next
+    /// planned day not yet done, as Home and Programs pick it.
+    static func nextSession(in program: Program, logged: [LoggedDay], now: Date, calendar: Calendar)
         -> WidgetSnapshot.Session?
     {
-        guard let plan = program.current?.plan, let schedule = program.calendar else { return nil }
-        for offset in 0..<8 {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
-            let week = schedule.week(of: date)
-            let localDate = LocalDate.string(for: date, calendar: calendar)
-            guard schedule.isInProgram(date), !(offset == 0 && done.contains(localDate)),
-                let day = plan.days.first(where: { $0.weekday == schedule.weekday(of: date) })
-            else { continue }
-            return session(day, on: localDate, week: "Week \(week) of \(schedule.weeks)")
-        }
-        return nil
+        guard let plan = program.current?.plan, let schedule = program.calendar,
+            let next = schedule.upNext(plan.days, log: ProgramLog(programID: program.id, logged: logged), from: now)
+        else { return nil }
+        let week = schedule.week(of: next.date)
+        return session(
+            next.day, on: LocalDate.string(for: next.date, calendar: calendar),
+            week: "Week \(week) of \(schedule.weeks)")
     }
 
     static func session(_ day: ProgramDay, on localDate: String, week: String?) -> WidgetSnapshot.Session {

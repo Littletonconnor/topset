@@ -130,7 +130,7 @@ describe("the other reads", () => {
     expect(out.connection.name).toBe("Dev");
   });
 
-  it("get_exercise_progress: weekly bests, records, and no trend from two sessions", async () => {
+  it("get_exercise_progress: weekly bests, records, no trend from two sessions, and a settling calibration", async () => {
     const out = await read("get_exercise_progress", training.GetExerciseProgressOutput, { exercise_id: "back-squat" });
     expect(out.e1rm_by_week).toEqual([
       { week_of: "2026-11-30", e1rm_lb: 349, best_set: "255 × 8 @ 7" },
@@ -139,6 +139,10 @@ describe("the other reads", () => {
     expect(out.trend).toBeNull();
     expect(out.rep_maxes).toEqual([{ reps: 8, load_lb: 265, date: "2026-12-08" }]);
     expect(out.headline).toBe("Back Squat e1RM 362, a PR on 8 Dec. 2 sessions so far.");
+    expect(out.calibration).toMatchObject({ state: "settling", source: "history", e1rm_lb: 352 });
+    expect(out.calibration?.display).toBe(
+      "Settling: e1RM about 352 (330–374), from 2 sessions. Loads still move with each rated set.",
+    );
   });
 
   it("get_readiness: today's band with the reasons", async () => {

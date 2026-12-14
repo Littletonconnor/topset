@@ -5,14 +5,15 @@ import Training
 extension WorkoutLog {
     /// Finishes a workout: drops rows that were never logged, works out each
     /// exercise's next target and bests, and returns what the summary shows.
-    /// A workout with nothing logged is discarded instead, and returns nil.
+    /// A workout with no working set logged (nothing, or only warm-ups) is
+    /// discarded instead, and returns nil, so it never counts as a day trained.
     public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
         for exercise in workout.exercises {
             for set in exercise.sets where !set.isLogged { context.delete(set) }
             if !exercise.sets.contains(where: \.isLogged) { context.delete(exercise) }
         }
         let done = workout.orderedExercises.filter { $0.sets.contains(where: \.isLogged) }
-        guard !done.isEmpty else {
+        guard !done.isEmpty, Self.hasWorkingSet(in: workout) else {
             discard(workout)
             Diagnostics.note("workout discarded", area: "workout")
             return nil
@@ -23,11 +24,14 @@ extension WorkoutLog {
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
         let athlete = Profile(context: context).current()
-        let loading = LoadingSettings(athlete: athlete)
+        let loading = LoadingSettings(athlete: athlete, nearFailure: nearFailureSessions())
         for exercise in done {
             let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
-                bests.append(.init(exerciseID: exercise.exerciseID, name: exercise.name, best: best))
+                bests.append(
+                    .init(
+                        exerciseID: exercise.exerciseID, name: exercise.name, best: best,
+                        previousLb: outcome.previousBestLb))
             }
             nextTimes.append(outcome.next)
         }
@@ -76,7 +80,7 @@ extension WorkoutLog {
 
     /// Runs the progression rule for one exercise and updates its stats.
     func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
-        best: PersonalBest?, next: WorkoutResult.NextTime
+        best: PersonalBest?, previousBestLb: Double?, next: WorkoutResult.NextTime
     ) {
         let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
         let catalog = Catalog.exercise(exercise.exerciseID)
@@ -96,6 +100,7 @@ extension WorkoutLog {
             + earlier.map {
                 Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
             }
+        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure)
         let input = NextTargetInput(
             rule: loading.rule,
             prescription: PrescriptionInput(
@@ -109,11 +114,13 @@ extension WorkoutLog {
             history: history,
             currentLoadLb: exercise.targetLoadLb,
             gym: loading.gym,
-            steps: loading.steps
+            steps: loading.steps,
+            calibrationState: calibration
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
-        let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: stats.bestE1RMLb)
+        let previousBestLb = stats.bestE1RMLb
+        let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: previousBestLb)
         recordBest(logged, traits: traits, on: stats, at: workout.startedAt)
         stats.name = exercise.name
         stats.lastSets = logged.filter { $0.type != .warmup }
@@ -122,10 +129,14 @@ extension WorkoutLog {
             exerciseID: exercise.exerciseID,
             name: exercise.name,
             loadLb: target.loadLb,
+            reps: target.reps,
             because: target.because,
-            decision: target.decision
+            decision: target.decision,
+            sets: logged.filter { $0.type != .warmup },
+            addedLoad: exercise.loadMode == .added,
+            calibration: calibration
         )
-        return (best, next)
+        return (best, previousBestLb, next)
     }
 
     /// Keeps the exercise's best e1RM current, including the very first one.
@@ -144,10 +155,13 @@ struct LoadingSettings {
     var rule: ProgressionRule
     var gym: GymInput
     var steps: LoadSteps
+    /// Recent workouts with a near-failure set, read once for every lift.
+    var nearFailure: Int
 
-    init(athlete: Athlete?) {
+    init(athlete: Athlete?, nearFailure: Int) {
         rule = athlete?.preferences?.progressionRule ?? .double()
         gym = athlete?.defaultGym?.input ?? .standard
         steps = athlete?.preferences?.steps ?? .standard
+        self.nearFailure = nearFailure
     }
 }

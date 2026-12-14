@@ -76,6 +76,12 @@ struct InsightHandlers {
     let showLess: (HomeInsight) -> Void
     let dismiss: (HomeInsight) -> Void
     let connectAI: () -> Void
+    /// The AI that wrote it can take a prompt from the phone.
+    let canAsk: (HomeInsight) -> Bool
+    /// Opens the author's app with the finding prefilled.
+    let ask: (HomeInsight) -> Void
+    /// One lift on one day ("2026-12-14"), from the sessions behind a finding.
+    let openDay: (_ exerciseID: String, _ day: String) -> Void
 }
 
 /// The long-press menu on an insight: the lifter's controls over what their AI shows.

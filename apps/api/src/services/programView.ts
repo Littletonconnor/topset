@@ -2,7 +2,6 @@
 // slot's next target, and the stable keys an AI addresses changes by.
 import type { ProgramID } from "@topset/schema/ids.ts";
 import type { GetProgramInput, GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
-import { addDays } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
@@ -16,7 +15,7 @@ import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
-import { plannedDays, plannedInputs } from "./plan.ts";
+import { nextUndone, plannedDays, plannedInputs } from "./plan.ts";
 import { adjustedDays } from "./programAdjustments.ts";
 import { programHeader } from "./programHeader.ts";
 import type { PlanScope } from "./plan.ts";
@@ -28,17 +27,17 @@ import type { ActiveProgram } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
 import type { ReadContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
+import { rampedSlot, rampedWeek } from "./programRamp.ts";
+import type { RampedSlot } from "@topset/training/rampPlan.ts";
+import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import type { Setup } from "./setup.ts";
 
 type Output = z.input<typeof GetProgramOutput>;
 
 /** The next planned session not yet done, within two weeks. */
 function nextSession(scope: PlanScope, sessions: readonly LoggedSession[], today: string) {
-  const done = new Set(sessions.map((session) => `${session.local_date}/${session.day_key ?? ""}`));
-  const next = plannedDays(scope, { from: today, to: addDays(today, 13) }).find(
-    (day) => !done.has(`${day.date}/${day.dayKey}`),
-  );
-  return next === undefined ? null : { date: next.date, day_key: next.dayKey, name: next.name, week: next.week };
+  const next = nextUndone(scope, sessions, today);
+  return next === null ? null : { date: next.date, day_key: next.dayKey, name: next.name, week: next.week };
 }
 
 function headlineOf(found: ActiveProgram, week: number | null): string {
@@ -51,6 +50,7 @@ function headlineOf(found: ActiveProgram, week: number | null): string {
 
 type DaysContext = SlotContext & {
   detail: "outline" | "full";
+  ramped: ReadonlyMap<string, RampedSlot> | null;
   setup: Setup;
   names: ReadonlyMap<string, string>;
 };
@@ -60,14 +60,15 @@ function daysOf(found: ActiveProgram, slots: DaysContext) {
     day_key: day.day_key,
     name: day.name,
     weekday: day.weekday,
-    slots: day.prescriptions.map((slot) => {
+    slots: day.prescriptions.map((written) => {
+      const slot = rampedSlot(written, slots.ramped);
       const exercise = exerciseById(slot.exercise_id);
       return {
         slot_key: slot.slot_key,
         exercise: { id: slot.exercise_id, name: slots.names.get(slot.exercise_id) ?? slot.exercise_id },
         prescription: prescriptionLine(slot, exercise, slots.setup),
         next: slotNext(slot, slots),
-        ...(slots.detail === "full" ? { full: slot } : {}),
+        ...(slots.detail === "full" ? { full: written } : {}),
       };
     }),
   }));
@@ -152,7 +153,15 @@ export async function programView(
     a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
   );
   const names = await exerciseNames(deps, caller, [...exerciseIds, ...swapIds]);
-  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, detail: input.detail, names };
+  const calibrations = liftCalibrations(exerciseIds, {
+    athlete: context.athlete,
+    sessions: loaded.all,
+    nearFailure: nearFailureSessions(loaded.all),
+    asOf: context.today,
+  });
+  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations };
+  const ramped = rampedWeek({ version: found.version, block, sessions, week: nextWeek ?? week });
+  const shown = { ...slots, detail: input.detail, names, ramped };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week), caveats }),
@@ -162,7 +171,7 @@ export async function programView(
       block: done.display,
       sessions: `${num(done.sessions_done)} of ${num(done.sessions_planned)}`,
     },
-    days: daysOf(found, slots),
+    days: daysOf(found, shown),
     adjusted: scope === null ? [] : adjustedDays(scope, week ?? 1, names),
     proposals: await programProposals(deps, caller, {
       programId: found.program.id,

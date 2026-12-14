@@ -42,7 +42,7 @@ struct MonthCalendar: View {
         }
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
         .sensoryFeedback(.selection, trigger: grid.interval)
     }
 

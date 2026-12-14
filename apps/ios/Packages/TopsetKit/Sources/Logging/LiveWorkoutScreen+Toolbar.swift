@@ -6,11 +6,7 @@ import SwiftUI
 /// program day, Finish) and its empty state.
 extension LiveWorkoutScreen {
     var emptyState: some View {
-        ContentUnavailableView {
-            Label("Empty workout", glyph: "dumbbell")
-        } description: {
-            Text("Add the first exercise. It’ll show what you did last time and pre-fill the numbers.")
-        }
+        EmptyWorkoutView(onAsk: plan == nil ? { sheet = .link(.askSession(date: workout.startedAt)) } : nil)
     }
 
     @ToolbarContentBuilder
@@ -46,6 +42,7 @@ extension LiveWorkoutScreen {
                     Text("Finish \(workout.name)?"), isPresented: $confirmingFinish, titleVisibility: .visible
                 ) {
                     Button("Finish and save", action: finish)
+                    Button("Discard workout", role: .destructive, action: discard)
                     Button("Keep going", role: .cancel) {}
                 } message: {
                     Text(finishMessage)
@@ -54,8 +51,9 @@ extension LiveWorkoutScreen {
                     "Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible
                 ) {
                     Button("Discard workout", role: .destructive, action: discard)
+                    Button("Keep going", role: .cancel) {}
                 } message: {
-                    Text("No sets are logged yet, so no workout is saved.")
+                    Text(discardMessage)
                 }
         }
     }

@@ -40,7 +40,7 @@ public struct ReviewDayCard<Rows: View>: View {
                         .padding(.horizontal, Space.s4)
                 }
             }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .cardSurface()
         }
     }
 }

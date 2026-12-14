@@ -1,0 +1,56 @@
+// Adjustments as a lift's session starts, ported from
+// packages/training/src/progression/sessionStart.ts: a lighter first load
+// after weeks away, and an offer of a lighter day when the last warm-up
+// felt much harder than the lift's e1RM predicts. Shared fixture:
+// session-start.json.
+
+public enum SessionStart {
+    static let layoffFreeDays = 28
+    static let maxLayoffDrop = 0.2
+    static let offDayPoints = 2.0
+    static let offDayDrop = 0.05
+    /// A rating this low or lower is "4 or more reps left", not an exact count.
+    static let openEndedRpe = 6.0
+
+    /// The first load after time away: nothing for 4 weeks, then 1% a week
+    /// (2% from age 65), at most 20%, rounded down.
+    public static func afterLayoff(
+        _ loadLb: Double,
+        dates: (last: String, today: String),
+        age: Int? = nil,
+        kit: (loadingType: LoadingType, gym: GymInput)
+    ) -> InSession.Load {
+        let days = LocalDay.daysBetween(dates.last, dates.today)
+        guard days > layoffFreeDays else { return InSession.Load(loadLb: loadLb, because: nil) }
+        let rate = (age ?? 0) >= 65 ? 0.02 : 0.01
+        let pct = min(rate * Double(days - layoffFreeDays) / 7, maxLayoffDrop)
+        let lighter = Loads.snap(loadLb * (1 - pct), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
+        guard lighter < loadLb else { return InSession.Load(loadLb: loadLb, because: nil) }
+        return InSession.Load(
+            loadLb: lighter, because: clip("\(days / 7) weeks since last time. Starting at \(loadText(lighter))."))
+    }
+
+    /// The RPE a set should feel at for this e1RM, from the e1RM formula; never above 10.
+    public static func expectedRpe(e1rmLb: Double, loadLb: Double, reps: Int) -> Double {
+        min(10, 10 - (30 * e1rmLb / loadLb - 30 - Double(reps)))
+    }
+
+    /// A last warm-up 2 or more RPE points harder than the e1RM predicts
+    /// offers a lighter day: 5% off the planned load. Nil when the warm-up
+    /// felt as expected.
+    public static func offDayOffer(
+        plannedLb: Double,
+        e1rmLb: Double,
+        warmup: InSession.Rated,
+        kit: (loadingType: LoadingType, gym: GymInput)
+    ) -> InSession.Load? {
+        // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
+        guard let rpe = warmup.rpe, rpe > openEndedRpe, warmup.loadLb > 0,
+            rpe - expectedRpe(e1rmLb: e1rmLb, loadLb: warmup.loadLb, reps: warmup.reps) >= offDayPoints
+        else { return nil }
+        let lighter = Loads.snap(plannedLb * (1 - offDayDrop), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
+        guard lighter < plannedLb else { return nil }
+        return InSession.Load(
+            loadLb: lighter, because: clip("Warm-up felt heavier than usual. A lighter day: \(loadText(lighter))."))
+    }
+}

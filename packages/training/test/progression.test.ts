@@ -39,10 +39,10 @@ describe("double progression invariants", () => {
     }
   }
 
-  test("load only goes up when every set reached the top of the range at target effort", () => {
+  test("before ratings are trusted, load goes up when every set reached the top within two RPE points of target", () => {
     for (const sets of all) {
       const result = nextTarget(input(sets));
-      const earned = sets.every((s) => (s.reps ?? 0) >= 8 && (s.rpe === null || s.rpe <= 8));
+      const earned = sets.every((s) => (s.reps ?? 0) >= 8 && (s.rpe === null || s.rpe <= 8 + 2));
       expect((result.load_lb ?? 0) > 185, JSON.stringify(sets)).toBe(earned);
     }
   });

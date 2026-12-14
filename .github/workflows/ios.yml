@@ -54,8 +54,9 @@ permissions:
 jobs:
   # One job: compiling on two macOS runners at once made each several times
   # slower than one runner alone (tests compiled in 4.6 minutes alone, over
-  # 13 beside the app build), so the tests and the app build share a runner.
-  # A run started by hand also takes the screenshots.
+  # 13 beside the app build), so the tests and the app share a runner, and
+  # one build compiles both (scripts/xcode.sh test). A run started by hand
+  # also takes the screenshots.
   build-and-test:
     runs-on: macos-26
     timeout-minutes: 45
@@ -87,11 +88,12 @@ jobs:
         run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       # Resolved packages, keyed on the manifest and its lock file. Without
-      # it, resolving the packages (Sentry's above all) takes about 3 minutes.
-      # There is no compilation cache: restoring it took up to 3 minutes,
-      # warm runs compiled no faster, and each run's 400 MB copy pushed this
-      # cache out of the repository's 10 GB.
-      - uses: actions/cache@v6
+      # it, resolving the packages (Sentry's above all) takes about 2 to 3
+      # minutes. There is no compilation cache: restoring it took up to 3
+      # minutes, warm runs compiled no faster, and each run's 400 MB copy
+      # pushed this cache out of the repository's 10 GB.
+      - id: packages
+        uses: actions/cache/restore@v6
         with:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
@@ -109,8 +111,20 @@ jobs:
           picked=$(node scripts/swiftTests.ts | tr '\n' ' ' | xargs)
           echo "ONLY_TESTING=${picked:-none}" >> "$GITHUB_ENV"
 
-      - name: Test TopsetKit
+      # Builds the app, its extensions and every test in one pass, then runs
+      # the tests. A compile error anywhere fails this step.
+      - name: Build the app and test TopsetKit
         run: apps/ios/scripts/xcode.sh test
+
+      # Saved as soon as the tests have resolved the packages, even when they
+      # then fail: a pull request reads only main's caches, and a cache saved
+      # only on success went unsaved through a day of red main runs, so every
+      # run resolved the packages from scratch.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && steps.packages.outputs.cache-hit != 'true' && hashFiles('apps/ios/build/DerivedData/SourcePackages/checkouts/**/Package.swift') != '' }}
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: ${{ steps.packages.outputs.cache-primary-key }}
 
       # A component that no longer matches its baseline leaves its new render
       # beside it as *.actual.png; keep them so the reviewed image can be
@@ -121,10 +135,6 @@ jobs:
           name: component-renders
           path: apps/ios/Packages/TopsetKit/Tests/DesignSystemTests/Baselines/*.actual.png
           if-no-files-found: ignore
-
-      - name: Build the app
-        if: success() || failure()
-        run: apps/ios/scripts/xcode.sh build
 
       - name: Screenshot the app
         if: env.SCREENSHOTS == 'true'

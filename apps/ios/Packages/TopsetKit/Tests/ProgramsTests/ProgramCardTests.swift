@@ -37,7 +37,8 @@ struct ProgramCardTests {
     @Test("before the start next names the first day, never today")
     func firstDay() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
-        let next = ProgramCard.next(plan, calendar: program, doneToday: [], now: try day(12, 12))
+        let next = ProgramCard.next(
+            plan, calendar: program, log: ProgramLog(programID: "prg", logged: []), now: try day(12, 12))
         #expect(next?.label == "Push · first day")
     }
 
@@ -45,17 +46,53 @@ struct ProgramCardTests {
     func running() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
         let saturday = try day(12, 19)
-        #expect(ProgramCard.next(plan, calendar: program, doneToday: [], now: saturday)?.label == "Pull · today")
-        let after = ProgramCard.next(plan, calendar: program, doneToday: ["Pull"], now: saturday)
+        #expect(
+            ProgramCard.next(plan, calendar: program, log: ProgramLog(programID: "prg", logged: []), now: saturday)?
+                .label
+                == "Pull · today")
+        let pull = LoggedDay(date: saturday, programID: "prg", dayKey: "pull", name: "Pull")
+        let after = ProgramCard.next(
+            plan, calendar: program, log: ProgramLog(programID: "prg", logged: [pull]), now: saturday)
         #expect(after?.label == "Push · Monday")
         let friday = try day(12, 18)
-        #expect(ProgramCard.next(plan, calendar: program, doneToday: [], now: friday)?.label == "Pull · tomorrow")
+        #expect(
+            ProgramCard.next(plan, calendar: program, log: ProgramLog(programID: "prg", logged: []), now: friday)?.label
+                == "Pull · tomorrow")
     }
 
     @Test("a program that starts mid-week begins with its first day on or after the start")
     func midWeek() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-12-16", weeks: 8))
-        let next = ProgramCard.next(plan, calendar: program, doneToday: [], now: try day(12, 15))
+        let next = ProgramCard.next(
+            plan, calendar: program, log: ProgramLog(programID: "prg", logged: []), now: try day(12, 15))
         #expect(next?.label == "Pull · first day")
+    }
+
+    @Test("a day done early in its week is not shown again on its own day")
+    func doneEarly() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        let pull = LoggedDay(date: try day(12, 17), programID: "prg", dayKey: "pull", name: "Pull")
+        let next = ProgramCard.next(
+            plan, calendar: program, log: ProgramLog(programID: "prg", logged: [pull]), now: try day(12, 19))
+        #expect(next?.label == "Push · Monday")
+    }
+
+    @Test("working out the next day from two weeks of workouts fits a frame")
+    func nextIsFast() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))
+        let start = try day(12, 14)
+        let logged = (0..<28).map { index in
+            LoggedDay(
+                date: start.addingTimeInterval(Double(index) * 12 * 3_600), programID: "prg",
+                dayKey: index.isMultiple(of: 2) ? "push" : "pull", name: "Push")
+        }
+        let log = ProgramLog(programID: "prg", logged: logged)
+        let now = try day(12, 26)
+        let runs = 20
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<runs { _ = ProgramCard.next(plan, calendar: program, log: log, now: now) }
+        }
+        // The tab works it out when its workouts change; a frame's main-thread budget is 8 ms.
+        #expect(elapsed / runs < .milliseconds(8))
     }
 }

@@ -8,27 +8,27 @@ import SwiftUI
 /// are in it, and what's next. It always answers "what do I do next".
 struct ProgramCard: View {
     let program: Program
-    /// Names of workouts finished today, so a done day hands over to the next one.
-    var doneToday: [String] = []
+    /// The day up next, from `next(_:calendar:log:now:)`. The tab works it out
+    /// when its workouts or the program change, so `body` only reads it.
+    var next: Next?
 
     var body: some View {
         let plan = program.current?.plan
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                if let calendar = program.calendar {
-                    SectionLabel(verbatim: Self.eyebrow(calendar), accent: true)
+        return Card(.hero) {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    if let calendar = program.calendar {
+                        SectionLabel(verbatim: Self.eyebrow(calendar), accent: true)
+                    }
+                    Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
+                    Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
-                Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-                Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            if let plan, let calendar = program.calendar {
-                WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
-                if let next = Self.next(plan, calendar: calendar, doneToday: doneToday) {
-                    nextRow(next, plan: plan)
+                if let plan, let calendar = program.calendar {
+                    WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
+                    if let next { nextRow(next, plan: plan) }
                 }
             }
         }
-        .padding(.vertical, Space.s2)
     }
 
     /// "5 days a week · built by you · version 2".
@@ -51,7 +51,7 @@ struct ProgramCard: View {
             Spacer(minLength: 0)
         }
         .padding(Space.s3)
-        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.lg))
+        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
     }
 
     struct Next: Equatable {
@@ -78,24 +78,26 @@ struct ProgramCard: View {
     }
 
     /// The first day before the program starts; once running, today's day
-    /// unless it is done, else the next planned day.
-    static func next(_ plan: ProgramSpec, calendar: ProgramCalendar, doneToday: [String], now: Date = .now) -> Next? {
+    /// unless it is done this week, else the next planned day not yet done.
+    static func next(
+        _ plan: ProgramSpec, calendar: ProgramCalendar, log: ProgramLog, now: Date = .now
+    ) -> Next? {
         guard calendar.hasStarted(now: now) else {
             return calendar.firstSession(in: plan.days).map {
                 Next(day: $0.day, date: $0.date, label: "\($0.day.name) · first day")
             }
         }
-        for offset in 0..<8 {
-            guard let date = Calendar.current.date(byAdding: .day, value: offset, to: now) else { continue }
-            guard calendar.isInProgram(date) else { return nil }
-            let weekday = calendar.weekday(of: date)
-            guard let day = plan.days.first(where: { $0.weekday == weekday }),
-                !(offset == 0 && doneToday.contains(day.name))
-            else { continue }
-            let when = offset == 0 ? "today" : offset == 1 ? "tomorrow" : weekday.name
-            return Next(day: day, date: date, label: "\(day.name) · \(when)")
-        }
-        return nil
+        guard let next = calendar.upNext(plan.days, log: log, from: now) else { return nil }
+        let today = calendar.startOfDay(now)
+        let ahead = Calendar.current.dateComponents([.day], from: today, to: next.date).day ?? 0
+        let when =
+            switch ahead {
+            case 0: "today"
+            case 1: "tomorrow"
+            case 2..<7: calendar.weekday(of: next.date).name
+            default: next.date.formatted(.dateTime.month(.abbreviated).day())
+            }
+        return Next(day: next.day, date: next.date, label: "\(next.day.name) · \(when)")
     }
 }
 

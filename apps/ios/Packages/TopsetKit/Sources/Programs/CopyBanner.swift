@@ -30,16 +30,8 @@ struct CopyBanner: View {
     let source: CopySource
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            RowIcon("doc.on.doc", prominent: true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Copied from \(source.name)").font(.topsetCallout).foregroundStyle(Palette.ink)
-                Text(verbatim: source.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(Space.s3)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-        .accessibilityElement(children: .combine)
+        Notice(
+            .info, glyph: "doc.on.doc", title: Text(verbatim: "Copied from \(source.name)"),
+            detail: Text(verbatim: source.detail))
     }
 }

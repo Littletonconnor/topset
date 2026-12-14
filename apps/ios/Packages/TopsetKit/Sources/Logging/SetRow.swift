@@ -138,7 +138,7 @@ struct SetRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Add RPE for set \(label)")
             .popover(isPresented: $rating, arrowEdge: .bottom) {
-                RPEStrip(title: rpeTitle) { value in
+                RPEStrip(title: rpeTitle, warmUp: set.type == .warmup) { value in
                     rating = false
                     onRate(value)
                 }

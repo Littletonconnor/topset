@@ -26,6 +26,7 @@ export interface ConnectOptions {
 export async function connectAi(deps: Deps, athleteId: AthleteID, options: ConnectOptions = {}): Promise<Caller> {
   const lifter = userCaller(athleteId);
   const id = newId("con", ConnectionID);
+  const scopes = options.scopes ?? ALL_SCOPES;
   await deps.db.insert(aiConnections).values({
     id,
     athleteId,
@@ -34,10 +35,12 @@ export async function connectAi(deps: Deps, athleteId: AthleteID, options: Conne
     client: "claude",
     displayName: options.name ?? "Claude",
     oauthClientId: `client_${randomBytes(6).toString("hex")}`,
-    scopes: [...(options.scopes ?? ALL_SCOPES)],
+    scopes: [...scopes],
     autoAccept: options.autoAccept ?? "off",
     saveReports: options.saveReports ?? true,
     sharesHealth: options.sharesHealth ?? true,
+    // As the consent page sets it: the Home box ticked or not.
+    postsToHome: scopes.includes("home:write"),
   });
   const caller = await connectionCaller(deps, lifter, id);
   if (caller === null) {

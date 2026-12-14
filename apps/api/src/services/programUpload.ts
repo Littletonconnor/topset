@@ -120,6 +120,7 @@ async function writeVersions(write: Write, upload: ProgramUpload, fresh: Program
       parentVersionId: version.parent_version_id,
       weeks: version.weeks,
       deload: version.deload,
+      ramp: version.ramp,
       progression: version.progression,
       effectiveFromWeek: version.effective_from_week,
       reason: version.reason,

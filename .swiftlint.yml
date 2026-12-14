@@ -95,6 +95,18 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Motion\\+Access\\.swift"
     message: "Animate with a motion token: .motion(_:value:), Motion.animate or .motionTransition, which follow Reduce Motion."
     severity: error
+  more_menu:
+    name: "More menu outside MoreMenu"
+    regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(glyph|systemName): \"ellipsis(\\.circle)?\""
+    message: "Use MoreMenu for a screen's or row's hidden actions: one ⋯ glyph, never the word More."
+    severity: error
+  cards_from_design_system:
+    name: "Cards from DesignSystem"
+    regex: "\\.background\\(\\s*Palette\\.surface1\\s*,\\s*in:\\s*(\\.rect|RoundedRectangle)\\(cornerRadius:\\s*Radius\\.(lg|xl)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals)/"
+    message: "Draw a card with Card, Card(.hero), EmptyCard, ProposalCard or Notice, or .cardSurface() for rows that pad themselves: one radius and fill app-wide."
+    severity: error
   unchecked_sendable:
     name: "@unchecked Sendable"
     regex: "@unchecked\\s+Sendable"

@@ -2,24 +2,49 @@
   "images": [
     {
       "idiom": "universal",
-      "scale": "1x"
+      "filename": "ab-wheel-light.svg"
     },
     {
-      "filename": "exercise-ab-wheel@2x.png",
       "idiom": "universal",
-      "scale": "2x"
+      "filename": "ab-wheel-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     },
     {
-      "filename": "exercise-ab-wheel@3x.png",
       "idiom": "universal",
-      "scale": "3x"
+      "filename": "ab-wheel-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "ab-wheel-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
   "properties": {
-    "template-rendering-intent": "template"
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
   }
 }

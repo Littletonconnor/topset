@@ -5,55 +5,32 @@ import SwiftUI
 
 /// The change log's rows and words.
 extension ChangeLogScreen {
-    /// Before any program: what will show up here, and the two ways to get one.
-    var empty: some View {
-        VStack(spacing: Space.s3) {
-            Image(glyph: "clock.arrow.circlepath")
-                .font(.topsetGlyphEmpty)
-                .foregroundStyle(Palette.ink3)
-                .frame(width: 64, height: 64)
-                .accessibilityHidden(true)
-            Text("No versions yet")
-                .font(.topsetTitle3).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(
-                "Every program change lands here with who made it. Undo any of them."
-            )
-            .font(.topsetBody).foregroundStyle(Palette.ink2)
-            .multilineTextAlignment(.center)
-            if let onStart {
-                VStack(spacing: Space.s2) {
-                    PrimaryButton("Ask your AI for a program", systemImage: "sparkles") { onStart(.ask) }
-                    SecondaryButton("Build one yourself") { onStart(.build) }
-                }
-                .padding(.top, Space.s4)
+    /// Before any program: what will show up here, and the two ways to get
+    /// one, building it yourself first.
+    @ViewBuilder var empty: some View {
+        if let onStart {
+            EmptyCard(
+                glyph: "clock.arrow.circlepath", title: "Start a program",
+                message: "Every program change lands here with who made it. Undo any of them."
+            ) {
+                CardButton("Build it yourself", glyph: "square.and.pencil") { onStart(.build) }
+                CardButton("Ask your AI", .gray, glyph: "sparkles") { onStart(.ask) }
             }
+        } else {
+            ContentUnavailableView(
+                "No versions yet", glyph: "clock.arrow.circlepath",
+                description: Text("Every program change lands here with who made it. Undo any of them."))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, Space.s5)
-        .padding(.top, Space.s8 * 2)
     }
 
     func waitingRow(_ proposal: Proposal) -> some View {
-        HStack(spacing: Space.s3) {
-            ReviewAvatar(.ai(proposal.authorName))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: proposal.title).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .lineLimit(2)
-                Text(
-                    verbatim:
-                        "\(proposal.authorName) · \(ProgramTimeline.when(proposal.createdAt, now: .now, calendar: .current))"
-                )
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            Spacer(minLength: Space.s2)
-            if let onReview {
-                Button("Review") { onReview(proposal.id) }
-                    .buttonStyle(.pillProminent)
-            }
+        ProposalCard(
+            .full, author: proposal.authorName, kind: proposal.cardKind, title: proposal.cardTitle,
+            meta: proposal.cardMeta,
+            time: ProgramTimeline.when(proposal.createdAt, now: .now, calendar: .current)
+        ) {
+            onReview?(proposal.id)
         }
-        .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
     }
 
     func earlierDetail(_ program: Program) -> String {

@@ -7,17 +7,56 @@ public struct WorkoutResult: Hashable, Sendable {
         public var exerciseID: String
         public var name: String
         public var best: PersonalBest
+        /// The best e1RM before this workout, so the summary can say how far it moved.
+        public var previousLb: Double?
         public var id: String { exerciseID }
+
+        public init(exerciseID: String, name: String, best: PersonalBest, previousLb: Double? = nil) {
+            self.exerciseID = exerciseID
+            self.name = name
+            self.best = best
+            self.previousLb = previousLb
+        }
     }
 
     public struct NextTime: Hashable, Sendable, Identifiable {
         public var exerciseID: String
         public var name: String
         public var loadLb: Double?
+        /// The rep range to aim for next time, when the lift has one.
+        public var reps: Bounds?
         /// "Hit 8, 8, 8. Adding 5 lb."
         public var because: String
         public var decision: NextTargetResult.Decision
+        /// The working sets logged today, in order.
+        public var sets: [SetInput]
+        /// True when the load is added to bodyweight (BW+), so sets read "+25 × 8".
+        public var addedLoad: Bool
+        /// How sure Topset was of this lift's weight going in.
+        public var calibration: CalibrationState
         public var id: String { exerciseID }
+
+        public init(
+            exerciseID: String,
+            name: String,
+            loadLb: Double?,
+            reps: Bounds? = nil,
+            because: String,
+            decision: NextTargetResult.Decision,
+            sets: [SetInput] = [],
+            addedLoad: Bool = false,
+            calibration: CalibrationState = .calibrated
+        ) {
+            self.exerciseID = exerciseID
+            self.name = name
+            self.loadLb = loadLb
+            self.reps = reps
+            self.because = because
+            self.decision = decision
+            self.sets = sets
+            self.addedLoad = addedLoad
+            self.calibration = calibration
+        }
 
         /// True when the weight goes up or down, which the summary shows in accent.
         public var changesLoad: Bool { decision == .addLoad || decision == .drop || decision == .deload }
@@ -29,4 +68,21 @@ public struct WorkoutResult: Hashable, Sendable {
     public var figures: WorkoutFigures
     public var bests: [Best]
     public var nextTimes: [NextTime]
+
+    public init(
+        workoutID: String, name: String, startedAt: Date, figures: WorkoutFigures, bests: [Best],
+        nextTimes: [NextTime]
+    ) {
+        self.workoutID = workoutID
+        self.name = name
+        self.startedAt = startedAt
+        self.figures = figures
+        self.bests = bests
+        self.nextTimes = nextTimes
+    }
+
+    /// The best set on this lift today, if it was one.
+    public func best(for exerciseID: String) -> Best? {
+        bests.first { $0.exerciseID == exerciseID }
+    }
 }

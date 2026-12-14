@@ -58,7 +58,7 @@ struct TodayRectangle: View {
     var body: some View {
         HStack(spacing: 8) {
             if let exerciseID {
-                ExerciseIcon(exerciseID, size: 34, style: .plain)
+                ExerciseIcon(exerciseID, size: 34)
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: state.eyebrow).font(.caption.weight(.semibold)).foregroundStyle(.secondary)

@@ -1,0 +1,177 @@
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+
+/// You › Your data › Sync: whether everything reached the server, each
+/// change still waiting in plain words, and Sync now. When all is sent it is
+/// one calm line and the last sync time.
+struct SyncScreen: View {
+    let status: SyncService.Status
+    var syncedAt: Date?
+    /// Runs Sync now; nil in previews.
+    var sync: SyncService?
+
+    @Environment(\.modelContext) private var context
+    @Query(sort: \OutboxEntry.createdAt, order: .reverse) private var entries: [OutboxEntry]
+    /// The rows in plain words, worked out when the outbox changes rather than on every render.
+    /// Nil until the first refresh; the first frame works them out directly so it never shows a wrong headline.
+    @State private var cached: [SyncItem]?
+
+    var body: some View {
+        let items = cached ?? SyncItem.items(entries, in: context)
+        let summary = Self.summary(status: status, items: items, syncedAt: syncedAt)
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Text(verbatim: summary.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                    Text(verbatim: summary.message).font(.topsetCallout).foregroundStyle(Palette.ink2)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: Space.s1, bottom: 0, trailing: Space.s1))
+                .accessibilityElement(children: .combine)
+            }
+            if !items.isEmpty {
+                Section(label: "Waiting") {
+                    ForEach(items) { row($0) }
+                }
+            }
+            if items.contains(where: { $0.state == .refused }) {
+                Section {
+                    NavigationLink(value: SettingsPage.feedback) {
+                        SettingsLabel(
+                            "Send feedback", detail: "Say what you changed so it can be fixed", symbol: "bubble.left")
+                    }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle("Sync")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: Self.signature(entries), initial: true) {
+            cached = SyncItem.items(entries, in: context)
+        }
+        .safeAreaBar(edge: .bottom) {
+            if let sync, status != .waitingForAccount {
+                PrimaryButton(sync.isSyncing ? "Syncing…" : "Sync now") {
+                    Diagnostics.note("sync now tapped", area: "sync", ["waiting": .int(entries.count)])
+                    Task { await sync.syncNow() }
+                }
+                .disabled(sync.isSyncing)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+            }
+        }
+    }
+
+    private func row(_ item: SyncItem) -> some View {
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.title).foregroundStyle(Palette.ink)
+                Text(verbatim: Self.detail(for: item))
+                    .font(.topsetFootnote)
+                    .foregroundStyle(item.state == .refused ? Palette.alert : Palette.ink2)
+            }
+            Spacer(minLength: Space.s2)
+            if let value = Self.value(for: item.state) {
+                Text(verbatim: value).foregroundStyle(Palette.ink2)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Changes when a change is added, removed, replaced, edited again or tried
+    /// again: one running hash over each change, with no string built per row.
+    static func signature(_ entries: [OutboxEntry]) -> Int {
+        var hasher = Hasher()
+        hasher.combine(entries.count)
+        for entry in entries {
+            hasher.combine(entry.key)
+            hasher.combine(entry.revision)
+            hasher.combine(entry.attempts)
+            hasher.combine(entry.lastError)
+        }
+        return hasher.finalize()
+    }
+
+    /// The headline and line under it.
+    struct Summary: Equatable {
+        let title: String
+        let message: String
+    }
+
+    static func summary(status: SyncService.Status, items: [SyncItem], syncedAt: Date?, now: Date = .now) -> Summary {
+        let count = items.count
+        let changes = count == 1 ? String(localized: "1 change") : String(localized: "\(count) changes")
+        let last = syncedAt.map {
+            String(localized: "Last synced at \($0.formatted(date: .omitted, time: .shortened)).")
+        }
+        switch status {
+        case .waitingForAccount:
+            return Summary(
+                title: String(localized: "On this phone only"),
+                message: String(localized: "Sign in to back up your training to your Topset account."))
+        case .needsSignIn:
+            return Summary(
+                title: String(localized: "Sign in again to sync"),
+                message: String(
+                    localized: "Your changes are safe on this phone. They send once you sign in from Account."))
+        case .upToDate, .pending:
+            break
+        }
+        let refused = items.filter { $0.state == .refused }.count
+        if refused > 0 {
+            let title =
+                refused == 1
+                ? String(localized: "1 change didn’t go through")
+                : String(localized: "\(refused) changes didn’t go through")
+            return Summary(
+                title: title,
+                message: String(
+                    localized: "It’s safe on this phone. Topset tries again tomorrow, or now with Sync now."))
+        }
+        if count == 0 {
+            return Summary(
+                title: String(localized: "Everything is synced"),
+                message: [last, String(localized: "Your training is backed up to your Topset account.")]
+                    .compactMap { $0 }.joined(separator: " "))
+        }
+        if items.contains(where: { $0.state == .offline }) {
+            return Summary(
+                title: String(localized: "Saved on this phone"),
+                message: String(localized: "\(changes) send when you’re back online. Keep logging as usual."))
+        }
+        return Summary(
+            title: String(localized: "Sending \(changes)"),
+            message: [String(localized: "They usually go within seconds."), last].compactMap { $0 }
+                .joined(separator: " "))
+    }
+
+    /// "Workout · changed 3:35 PM", or why the server turned it down.
+    static func detail(for item: SyncItem) -> String {
+        let what =
+            item.state == .refused
+            ? String(localized: "the server didn’t accept it")
+            : String(localized: "changed \(item.changedAt.formatted(date: .omitted, time: .shortened))")
+        guard let kind = item.kind else { return what.prefix(1).uppercased() + what.dropFirst() }
+        return "\(kind) · \(what)"
+    }
+
+    /// What the change is doing now, beside it.
+    static func value(for state: SyncItem.State) -> String? {
+        switch state {
+        case .sending: String(localized: "Sending")
+        case .offline: String(localized: "Waiting")
+        case .retrying: String(localized: "Retrying")
+        case .refused: nil
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        SyncScreen(status: .upToDate, syncedAt: .now)
+    }
+    .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
+}

@@ -2,24 +2,49 @@
   "images": [
     {
       "idiom": "universal",
-      "scale": "1x"
+      "filename": "skull-crusher-light.svg"
     },
     {
-      "filename": "exercise-skull-crusher@2x.png",
       "idiom": "universal",
-      "scale": "2x"
+      "filename": "skull-crusher-dark.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     },
     {
-      "filename": "exercise-skull-crusher@3x.png",
       "idiom": "universal",
-      "scale": "3x"
+      "filename": "skull-crusher-high.svg",
+      "appearances": [
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
+    },
+    {
+      "idiom": "universal",
+      "filename": "skull-crusher-dark-high.svg",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        },
+        {
+          "appearance": "contrast",
+          "value": "high"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
   "properties": {
-    "template-rendering-intent": "template"
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "version": 1,
+    "author": "xcode"
   }
 }

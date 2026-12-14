@@ -1,0 +1,80 @@
+import Contracts
+import Foundation
+import Testing
+
+@testable import Store
+
+@Suite("Program days done")
+struct ProgramCalendarDoneTests {
+    var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Chicago") ?? .gmt
+        return calendar
+    }
+
+    func date(_ day: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 9)) ?? .distantPast
+    }
+
+    func day(_ key: String, _ weekday: Weekday) -> ProgramDay {
+        ProgramDay(dayKey: key, name: key.capitalized, weekday: weekday, prescriptions: [])
+    }
+
+    var days: [ProgramDay] { [day("a", .mon), day("b", .wed), day("c", .fri)] }
+
+    func logged(_ key: String?, name: String = "Workout", on day: Int, program: String? = "prg") -> LoggedDay {
+        LoggedDay(date: date(day), programID: program, dayKey: key, name: name)
+    }
+
+    @Test("a day counts done anywhere in its program week, early or late")
+    func earlyOrLate() throws {
+        // Weeks run Monday 14 to Sunday 20 December.
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8, calendar: calendar))
+        let done = program.done(
+            week: 1, days: days, log: ProgramLog(programID: "prg", logged: [logged("c", on: 15), logged("a", on: 16)]))
+        #expect(Set(done.keys) == ["a", "c"])
+        #expect(done["c"] == calendar.startOfDay(for: date(15)))
+        #expect(
+            program.done(week: 2, days: days, log: ProgramLog(programID: "prg", logged: [logged("c", on: 15)])).isEmpty)
+    }
+
+    @Test("another program's workout never counts; a workout with no day matches by name")
+    func matching() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8, calendar: calendar))
+        let other = logged("a", on: 14, program: "old")
+        let named = logged(nil, name: "B", on: 16, program: nil)
+        let done = program.done(week: 1, days: days, log: ProgramLog(programID: "prg", logged: [other, named]))
+        #expect(Set(done.keys) == ["b"])
+    }
+
+    @Test("next skips days done this week and stays inside the program")
+    func upNext() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 1, calendar: calendar))
+        // Friday's C was done on Tuesday, so on Thursday nothing is left in the only week.
+        let next = program.upNext(
+            days, log: ProgramLog(programID: "prg", logged: [logged("c", on: 15)]), from: date(16))
+        #expect(next?.day.dayKey == "b")
+        #expect(
+            program.upNext(days, log: ProgramLog(programID: "prg", logged: [logged("c", on: 15)]), from: date(17))
+                == nil)
+    }
+
+    @Test("before the start, next is the first day")
+    func beforeStart() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8, calendar: calendar))
+        let next = program.upNext(days, log: ProgramLog(programID: "prg", logged: []), from: date(12))
+        #expect(next?.day.dayKey == "a")
+        #expect(next?.date == calendar.startOfDay(for: date(14)))
+    }
+
+    @Test("a program day logged before the first day moves the start to that day")
+    func earlyStart() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8, calendar: calendar))
+        #expect(
+            program.earlyStart(log: ProgramLog(programID: "prg", logged: [logged("c", on: 13)]))
+                == calendar.startOfDay(for: date(13)))
+        #expect(
+            program.earlyStart(log: ProgramLog(programID: "prg", logged: [logged("c", on: 13, program: "old")])) == nil)
+        #expect(program.earlyStart(log: ProgramLog(programID: "prg", logged: [logged("c", on: 15)])) == nil)
+    }
+}

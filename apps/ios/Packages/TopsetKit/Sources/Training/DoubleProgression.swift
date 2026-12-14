@@ -15,6 +15,15 @@ enum DoubleProgression {
         return (assisted ? loads.min() : loads.max()) ?? 0
     }
 
+    /// Sets of more reps than this are judged by reps alone: RPE is unreliable that far from failure.
+    static let rpeMaxReps = 15
+
+    /// A set's RPE when it says something: rated, and not a long set judged by reps.
+    static func ratedRpe(_ set: SetInput) -> Double? {
+        guard let rpe = set.rpe, (set.reps ?? 0) <= rpeMaxReps else { return nil }
+        return rpe
+    }
+
     /// top: every set at the top of the range, effort in range. heavy: top reps but above the RPE range.
     enum Outcome {
         case top, heavy, inRange, short, miss
@@ -28,7 +37,7 @@ enum DoubleProgression {
         if prescription.scheme != .topBackoff, sets.count < prescription.sets { return .short }
         if !hit.allSatisfy({ $0 >= reps.max }) { return .inRange }
         guard let rpe = prescription.rpe else { return .top }
-        return sets.allSatisfy { ($0.rpe ?? 0) <= rpe.max || $0.rpe == nil } ? .top : .heavy
+        return sets.allSatisfy { (ratedRpe($0) ?? 0) <= rpe.max } ? .top : .heavy
     }
 
     /// What the last exposure showed, shared by every outcome below.
@@ -59,43 +68,15 @@ enum DoubleProgression {
             load: liftedLoad(sets, assisted: input.isAssisted),
             hit: repList(sets.map { $0.reps ?? 0 })
         )
-        switch outcome(sets, input) {
+        let judgedOutcome = outcome(sets, input)
+        if judgedOutcome != .top, judgedOutcome != .short, let stalled = onStall(judged) { return stalled }
+        switch judgedOutcome {
         case .top: return onTop(judged)
         case .inRange: return onInRange(judged)
         case .heavy: return onHeavy(judged)
         case .short: return onShort(judged)
         case .miss: return onMiss(judged)
         }
-    }
-
-    private static func onTop(_ judged: Judged) -> NextTargetResult {
-        let load = judged.load
-        // A bodyweight lift logged as reps alone earns more reps, never a load
-        // the lifter didn't choose to add.
-        if judged.input.tracking == .reps, load == 0 {
-            let more = (judged.sets.map { $0.reps ?? 0 }.min() ?? 0) + 1
-            return judged.result(
-                load, .addReps, "Hit \(judged.hit). Aim for \(more) on every set, or add weight when you want it.")
-        }
-        guard let up = nextLoadUp(load, judged.input) else {
-            return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
-        }
-        let change =
-            judged.input.isAssisted ? "Assist down to \(loadText(up))." : "Adding \(loadLabel(up - load))."
-        return judged.result(up, .addLoad, "Hit \(judged.hit). \(change)")
-    }
-
-    private static func onInRange(_ judged: Judged) -> NextTargetResult {
-        let goal = judged.input.prescription.reps.map { " Aim for \(decimalText($0.max)) on every set." } ?? ""
-        return judged.result(judged.load, .addReps, "Hit \(judged.hit).\(goal)")
-    }
-
-    private static func onHeavy(_ judged: Judged) -> NextTargetResult {
-        let top = judged.input.prescription.rpe?.max ?? 10
-        let felt = judged.sets.map { $0.rpe ?? 0 }.max() ?? 0
-        let load = loadText(judged.load)
-        let because = "Hit \(judged.hit) at RPE \(decimalText(felt)). Same \(load) until it's RPE \(decimalText(top))."
-        return judged.result(judged.load, .hold, because)
     }
 
     private static func onShort(_ judged: Judged) -> NextTargetResult {
@@ -149,7 +130,7 @@ enum DoubleProgression {
     }
 
     /// The next load up this gym can load, or nil at the top of the rack.
-    private static func nextLoadUp(_ load: Double, _ input: NextTargetInput) -> Double? {
+    static func nextLoadUp(_ load: Double, _ input: NextTargetInput) -> Double? {
         let step = Loads.step(for: input.loadingType, steps: input.steps, prescriptionStepLb: input.prescription.stepLb)
         if input.isAssisted {
             let next = max(0, Loads.snap(load - step, loadingType: input.loadingType, gym: input.gym))

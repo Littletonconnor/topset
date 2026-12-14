@@ -21,6 +21,25 @@ extension ProgramBook {
         save()
     }
 
+    /// Starts the active program early when one of its days was already logged
+    /// before its first day: from another phone, an AI's log, or a version of
+    /// the app that kept the planned start. Returns true when the start moved.
+    @discardableResult
+    public func catchUpEarlyStart(at date: Date = .now) -> Bool {
+        guard let program = activeProgram(), let calendar = program.calendar, !calendar.hasStarted(now: date)
+        else { return false }
+        let programID: String? = program.id
+        let completed = Workout.Status.completed.rawValue
+        let first = calendar.firstDay
+        let descriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate { $0.programID == programID && $0.statusRaw == completed && $0.startedAt < first })
+        let log = ProgramLog(programID: program.id, workouts: (try? context.fetch(descriptor)) ?? [])
+        guard let early = calendar.earlyStart(log: log) else { return false }
+        start(program, on: early, at: date)
+        Diagnostics.note("program started early", area: "programs", ["workouts": .int(log.logged.count)])
+        return true
+    }
+
     /// Renames a program, here and on the server. Its versions keep their own names.
     public func rename(_ program: Program, to name: String, at date: Date = .now) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)

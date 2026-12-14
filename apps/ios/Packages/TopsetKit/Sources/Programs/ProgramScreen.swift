@@ -84,7 +84,7 @@ struct ProgramScreen: View {
             if isActive {
                 Button("Edit") { editing = true }
             }
-            Menu("More", glyph: "ellipsis") {
+            MoreMenu {
                 if isActive {
                     Button("Ask your AI to change it", glyph: "sparkles") {
                         asking = .program(programID: program.id)
@@ -156,14 +156,11 @@ struct ProgramScreen: View {
         return proposals.first { $0.kind == .programChange && $0.isPending(now: now) }
     }
 
-    /// Today's day if it is still to do, else the next one this week.
+    /// Today's day if it is still to do, else the next one not yet done.
     private var nextDay: ProgramDay? {
         guard let plan = program.current?.plan, let calendar = program.calendar else { return nil }
-        let today = LocalDate.string(for: .now)
-        let doneToday = workouts.first?.localDate == today
-        let day = ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar)
-        guard doneToday, day?.weekday == calendar.weekday(of: .now) else { return day }
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
-        return ProgramCalendar.day(for: tomorrow, in: plan.days, calendar: calendar)
+        let log = ProgramLog(programID: program.id, workouts: workouts)
+        return calendar.upNext(plan.days, log: log, from: .now)?.day
+            ?? ProgramCalendar.day(for: .now, in: plan.days, calendar: calendar)
     }
 }

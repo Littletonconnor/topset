@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import Store
+import SwiftData
 import Training
 
 nonisolated extension HomeData {
@@ -8,6 +9,8 @@ nonisolated extension HomeData {
     /// stats, the active program, Health days and the lifter's goals.
     struct Inputs {
         var workouts: [Workout]
+        /// The workouts' logged sets by exercise, from one read.
+        var loggedSets: [PersistentIdentifier: [WorkoutSet]]
         var totalWorkouts: Int
         var firstWorkoutAt: Date?
         var stats: [ExerciseStats]
@@ -46,9 +49,9 @@ nonisolated extension HomeData {
                 name: plan.name, week: started ? calendar.currentWeek(now: now) : 0, weeks: calendar.weeks,
                 startsOn: started ? nil : calendar.firstDay)
         }
-        lifts = Self.lifts(inputs.workouts)
+        lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         mainLift = Self.mainLift(inputs.workouts)
-        volume = Self.volume(thisWeek)
+        volume = Self.volume(thisWeek, sets: inputs.loggedSets)
         latestRecord = Self.latestRecord(inputs.stats)
         recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
         let days = inputs.health.compactMap { day in
@@ -69,12 +72,12 @@ nonisolated extension HomeData {
     }
 
     /// Each lift's estimated max per session, oldest first.
-    static func lifts(_ workouts: [Workout]) -> [String: Lift] {
+    static func lifts(_ workouts: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [String: Lift] {
         var sessions: [String: [(id: String, date: Date, sets: [SetInput])]] = [:]
         var names: [String: String] = [:]
         for workout in workouts {
             for exercise in workout.exercises {
-                let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+                let sets = (logged[exercise.persistentModelID] ?? []).map(\.input)
                 guard !sets.isEmpty else { continue }
                 sessions[exercise.exerciseID, default: []].append((workout.id, workout.startedAt, sets))
                 names[exercise.exerciseID] = exercise.name
@@ -100,10 +103,10 @@ nonisolated extension HomeData {
     }
 
     /// Hard sets this week per primary muscle group; a secondary muscle counts half.
-    static func volume(_ thisWeek: [Workout]) -> [Volume] {
+    static func volume(_ thisWeek: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [Volume] {
         var sets: [String: Double] = [:]
         for exercise in thisWeek.flatMap(\.exercises) {
-            let done = Double(exercise.sets.count { $0.isLogged && $0.type == .working })
+            let done = Double((logged[exercise.persistentModelID] ?? []).count { $0.type == .working })
             guard done > 0, let catalog = Catalog.exercise(exercise.exerciseID) else { continue }
             for muscle in catalog.primaryMuscles { sets[muscle, default: 0] += done }
             for muscle in catalog.secondaryMuscles { sets[muscle, default: 0] += done / 2 }

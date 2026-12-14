@@ -56,11 +56,7 @@ extension AskAIScreen {
 
     func step(_ number: Int, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Space.s3) {
-            Text(verbatim: "\(number)")
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 28, height: 28)
-                .background(Palette.accent, in: .circle)
+            StepNumber(number)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -85,6 +81,9 @@ extension AskAIScreen {
             return String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
         }
         let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
+        if case .session = topic {
+            return String(localized: "\(who) suggests lifts from your training. You log them here as you go.")
+        }
         if topic != .newProgram {
             return String(localized: "Tell \(who) what's going on. The change comes back here for you to review.")
         }

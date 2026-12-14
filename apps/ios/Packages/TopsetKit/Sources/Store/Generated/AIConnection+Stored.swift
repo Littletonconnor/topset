@@ -21,6 +21,8 @@ public final class AIConnection {
     public var saveReports: Bool = true
     /// `shares_health`
     public var sharesHealth: Bool = true
+    /// `posts_to_home`
+    public var postsToHome: Bool = true
     /// `last_used_at`
     public var lastUsedAt: Date? = nil
     /// `revoked_at`

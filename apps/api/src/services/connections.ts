@@ -2,6 +2,7 @@
 // decide which tools it sees, and its id is what proposals, idempotency keys
 // and the change log are kept against.
 import { and, eq, isNull } from "drizzle-orm";
+import type { Scope } from "@topset/schema/audit.ts";
 import { ConnectionID } from "@topset/schema/ids.ts";
 import { aiConnections } from "../db/connections.ts";
 import { ALL_SCOPES, aiCaller } from "./caller.ts";
@@ -9,12 +10,21 @@ import type { Caller, Connection, Deps } from "./caller.ts";
 
 type ConnectionRow = typeof aiConnections.$inferSelect;
 
+/**
+ * What the connection may do now. Health sharing off withholds health:read
+ * without forgetting it was granted. Posting to Home is the lifter's switch:
+ * on grants home:write, off withholds it, whatever the consent page said.
+ */
+export function scopesOf(row: Pick<ConnectionRow, "scopes" | "sharesHealth" | "postsToHome">): Scope[] {
+  const kept = row.scopes.filter((scope) => scope !== "home:write" && (row.sharesHealth || scope !== "health:read"));
+  return row.postsToHome ? [...kept, "home:write"] : kept;
+}
+
 export function connectionOf(row: ConnectionRow): Connection {
   return {
     connectionId: row.id,
     name: row.displayName,
-    // Turning health sharing off in the app withholds health:read without forgetting it was granted.
-    scopes: row.sharesHealth ? row.scopes : row.scopes.filter((scope) => scope !== "health:read"),
+    scopes: scopesOf(row),
     autoAccept: row.autoAccept,
     saveReports: row.saveReports,
   };

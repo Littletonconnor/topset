@@ -14,7 +14,10 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
-    @Query private var today: [Workout]
+    /// The last two weeks' workouts: enough to tell which days of this program week are done.
+    @Query private var recent: [Workout]
+    /// The hero card's next day, worked out when the workouts or the program change, never in `body`.
+    @State private var cardNext: ProgramCard.Next?
     @Binding var newProgram: ProgramStart?
     @State private var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
@@ -31,7 +34,9 @@ public struct ProgramsScreen: View {
     public init(newProgram: Binding<ProgramStart?>, onRoute: @escaping (ProgramsRoute) -> Void) {
         _newProgram = newProgram
         self.onRoute = onRoute
-        _today = Query(WorkoutQuery.completed(onDay: LocalDate.string(for: .now)))
+        let now = Date.now
+        _recent = Query(
+            WorkoutQuery.completed(in: DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: .distantFuture)))
     }
 
     public var body: some View {
@@ -47,15 +52,7 @@ public struct ProgramsScreen: View {
                         onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 })
                 }
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
-                .toolbar {
-                    Menu("New program", glyph: "plus") {
-                        Button("Build it yourself", glyph: "square.and.pencil") { newProgram = .build }
-                        if !programs.isEmpty {
-                            Button("Copy a program", glyph: "doc.on.doc") { newProgram = .copy }
-                        }
-                        Button("Ask your AI", glyph: "sparkles") { newProgram = .ask }
-                    }
-                }
+                .toolbar { newProgramMenu }
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
                     NewProgramSheet(start: start) {
                         connectAfterClose = true
@@ -66,6 +63,7 @@ public struct ProgramsScreen: View {
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
+        .onChange(of: nextKey, initial: true) { cardNext = nextForCard() }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
@@ -119,23 +117,54 @@ public struct ProgramsScreen: View {
         List {
             if let current {
                 Section {
-                    NavigationLink(value: current) { ProgramCard(program: current, doneToday: today.map(\.name)) }
-                        .listRowBackground(Palette.surface1)
+                    Button {
+                        path.append(current)
+                    } label: {
+                        ProgramCard(program: current, next: cardNext).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Opens the program"))
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
             } else {
-                Section { EmptyProgramCard(askDetail: askChoice.buildsDetail) { newProgram = $0 } }
-                    .listRowBackground(Palette.surface1)
+                Section { EmptyProgramCard(ai: askChoice.selected) { newProgram = $0 } }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
                     ForEach(waiting) { proposal in
                         ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-                            .listRowBackground(Palette.surface1)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
                     }
                 }
             }
             records
         }
+    }
+
+    /// Changes when a recent workout or the running program's start or version does.
+    /// Plain numbers and ids, so comparing it on each draw formats nothing.
+    private struct NextKey: Equatable {
+        let workouts: Int
+        let newest: String?
+        let revs: Int
+        let program: String?
+        let startedOn: String?
+        let version: Int
+    }
+
+    private var nextKey: NextKey {
+        NextKey(
+            workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
+            program: current?.id, startedOn: current?.startedOn, version: current?.current?.number ?? 0)
+    }
+
+    private func nextForCard() -> ProgramCard.Next? {
+        guard let current, let plan = current.current?.plan, let calendar = current.calendar else { return nil }
+        return ProgramCard.next(plan, calendar: calendar, log: ProgramLog(programID: current.id, workouts: recent))
     }
 
     var current: Program? {

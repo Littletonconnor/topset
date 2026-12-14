@@ -83,12 +83,7 @@ struct SupersetCard: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Menu {
-                menu
-            } label: {
-                dots.frame(width: HitTarget.min, height: HitTarget.min)
-            }
-            .accessibilityLabel("Options for the superset")
+            MoreMenu("More for the superset", placement: .inline) { menu }
         }
         .padding(.leading, Space.s1)
         .contextMenu { menu }
@@ -98,13 +93,8 @@ struct SupersetCard: View {
     private func liftLine(_ lift: WorkoutExercise) -> some View {
         let liftMenu = liftMenu(lift)
         return HStack(spacing: Space.s1) {
-            Text(verbatim: lift.supersetPlace ?? "")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 22, height: 22)
-                .background(Palette.accent, in: .circle)
+            StepNumber(letter: lift.supersetPlace ?? "")
                 .frame(width: SetTable.supersetSet)
-                .accessibilityHidden(true)
             ExerciseIcon(lift.exerciseID, size: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
@@ -113,26 +103,12 @@ struct SupersetCard: View {
             }
             .padding(.leading, Space.s1)
             Spacer(minLength: 0)
-            Menu {
-                liftMenu
-            } label: {
-                dots.frame(width: SetTable.check, height: HitTarget.min)
-            }
-            .accessibilityLabel("Options for \(lift.name)")
+            MoreMenu("More for \(lift.name)", placement: .inline, width: SetTable.check) { liftMenu }
         }
         .padding(.horizontal, Space.s1)
         .contextMenu { liftMenu }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("\(lift.supersetPlace ?? ""), \(lift.name)"))
-    }
-
-    private var dots: some View {
-        Image(glyph: "ellipsis")
-            .font(.callout.weight(.bold))
-            .foregroundStyle(Palette.ink2)
-            .frame(width: 32, height: 32)
-            .background(Palette.fillControl, in: .circle)
-            .contentShape(.rect)
     }
 
     /// "1A", "2B", "WA".

@@ -78,6 +78,7 @@ async function undoVersion(context: UndoContext, { programId, from, to }: Versio
       days: earlier.days,
       weeks: earlier.weeks,
       deload: earlier.deload,
+      ramp: earlier.ramp,
       progression: earlier.progression,
     }),
     effectiveFromWeek: Math.min(Math.max(week, 1), earlier.weeks),

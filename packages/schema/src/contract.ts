@@ -7,6 +7,7 @@ import * as athlete from "./athlete.ts";
 import * as audit from "./audit.ts";
 import * as body from "./body.ts";
 import * as changes from "./changes.ts";
+import * as connectionPreferences from "./connectionPreferences.ts";
 import * as attribution from "./attribution.ts";
 import * as exercise from "./exercise.ts";
 import * as ids from "./ids.ts";
@@ -125,7 +126,7 @@ export const NAMED_SCHEMAS = {
   MetricBatch: body.MetricBatch,
   Scope: audit.Scope,
   AiConnection: audit.AiConnection,
-  ConnectionPreferences: audit.ConnectionPreferences,
+  ConnectionPreferences: connectionPreferences.ConnectionPreferences,
   DiffItem: audit.DiffItem,
   Diff: audit.Diff,
   ProposalStatus: audit.ProposalStatus,

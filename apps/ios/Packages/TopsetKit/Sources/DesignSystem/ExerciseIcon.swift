@@ -1,30 +1,21 @@
 import SwiftUI
 import os
 
-/// The pictogram for an exercise: 77 drawings plus a fallback, and every
-/// catalog exercise mapped to one. Each drawing is two template images: the
-/// lifter in ink, with the far limbs lighter by their own alpha, and the kit
-/// (bar, plates, bench, cable) in blue, so the lift reads at a glance. The
-/// drawing fills its square with no tile behind it.
+/// The drawing for an exercise: 121 drawings cover the whole catalog, each a
+/// side-view lifter in grey with the muscles the lift works in blue and the
+/// equipment in dark grey. Each has a light and a dark version; the thin cut
+/// lines between body parts are transparent, so they show the surface behind.
+/// The drawing fills its square with no tile behind it.
 public struct ExerciseIcon: View {
-    public enum Style {
-        /// Ink lifter, blue kit: lists, cards and history.
-        case plain
-        /// All blue: the exercise being logged now.
-        case current
-    }
-
     private let exerciseID: String
     private let size: CGFloat
-    private let style: Style
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
     ///   - size: the drawing's square side in points; never below 20.
-    public init(_ exerciseID: String, size: CGFloat = 48, style: Style = .plain) {
+    public init(_ exerciseID: String, size: CGFloat = 48) {
         self.exerciseID = exerciseID
         self.size = max(size, 20)
-        self.style = style
     }
 
     /// Draws an exercise the catalog lacks, such as one the lifter made, with
@@ -34,22 +25,12 @@ public struct ExerciseIcon: View {
     }
 
     public var body: some View {
-        let drawing = ExerciseIconMap.drawing(for: exerciseID)
-        ZStack {
-            layer("exercise-\(drawing)")
-                .foregroundStyle(style == .current ? Palette.accentText : Palette.ink)
-            layer("exercise-\(drawing)-kit")
-                .foregroundStyle(style == .current ? Palette.accentText.opacity(0.55) : Palette.accentText)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-
-    private func layer(_ name: String) -> some View {
-        Image(name, bundle: .module)
-            .renderingMode(.template)
+        Image("exercise-\(ExerciseIconMap.drawing(for: exerciseID))", bundle: .module)
             .resizable()
+            .interpolation(.high)
             .scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 
@@ -59,6 +40,9 @@ enum ExerciseIconMap {
     private static let drawings: [String: String] = load()
     /// The lifter's own exercises, registered at launch and as they are made.
     static var registered: [String: String] = [:]
+
+    /// Every drawing the catalog uses, plus the fallback.
+    static var allDrawings: Set<String> { Set(drawings.values).union(["other"]) }
 
     static func drawing(for exerciseID: String) -> String {
         drawings[exerciseID] ?? registered[exerciseID] ?? "other"
@@ -81,7 +65,7 @@ enum ExerciseIconMap {
 #Preview {
     HStack {
         ExerciseIcon("barbell-bench-press")
-        ExerciseIcon("barbell-back-squat", style: .current)
+        ExerciseIcon("back-squat")
         ExerciseIcon("unknown-exercise", size: 24)
     }
     .padding()

@@ -176,5 +176,10 @@
       "red": 0
     },
     "display": "1 green, 1 yellow"
+  },
+  "deload": {
+    "due": false,
+    "reason": null,
+    "display": null
   }
 }

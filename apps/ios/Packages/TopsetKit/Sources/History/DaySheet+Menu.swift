@@ -30,7 +30,7 @@ extension DaySheet {
     }
 
     var menu: some View {
-        Menu("More", glyph: "ellipsis") {
+        MoreMenu {
             ForEach(workouts) { workout in
                 Button {
                     note = workout.note ?? ""

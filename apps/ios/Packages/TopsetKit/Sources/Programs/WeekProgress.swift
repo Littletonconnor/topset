@@ -30,7 +30,7 @@ struct WeekProgress: View {
             }
         }
         .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 }
 

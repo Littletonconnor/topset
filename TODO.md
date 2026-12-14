@@ -25,27 +25,47 @@ never logged starts light, the last warm-up asks how it felt, the first
 working set lands near its RPE target, every target shows its reason, and
 Claude reads the same rules over MCP.**
 
-- [ ] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
+- [x] 🤖 Warm-up generator in `packages/training` and the Swift port: tiers,
       rounding, floor lifts, warm muscles, caps; shared fixtures (squat,
       bench, deadlift, isolation). The app's warm-up rows use it.
-- [ ] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
+- [x] 🤖 One e1RM function both ways (estimate and load for reps @ RPE),
       with a lifter's reps-in-reserve bias.
-- [ ] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
+- [x] 🤖 Calibration state per exercise, rebuilt from logged sets: prior
       chain (own history, related lift ratio, anchor ratio, bodyweight,
       floor), weighted update, related lifts moving with it, three states.
-- [ ] 🤖 First session: light first load, last-warm-up RPE raises the first
-      working set, set-to-set adjustment, optional capped rep-out, novice
-      linear mode on barbell lifts.
-- [ ] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
+- [x] 🤖 First session math: light first load, last-warm-up RPE raises the
+      first working set, set-to-set adjustment (`inSession.ts`).
+- [x] 🤖 App uses it: on a lift still finding its weight, a rated last
+      warm-up or working set moves the sets still to come, with the
+      `because` line in a toast that offers Undo.
+- [ ] 🤖 Optional capped rep-out and novice linear mode on barbell lifts.
+- [x] 🤖 Progression reads effort: median of 2–3 sessions, ±4% per point
       at 2+ points off, reps first when the next step is over 10%, caps,
       rating tolerance until 4 near-failure sessions.
-- [ ] 🤖 Stalls, early-deload offer, layoff discount, off-day trim from a
-      heavy last warm-up.
-- [ ] 🤖 Block rules: RPE ramp, weekly set changes per muscle, 10 per
-      session and 20 per week caps, deload after 5 weeks.
-- [ ] 🤖 MCP: `topset://methodology` resource; calibration and reason in
-      `get_exercise_progress`; stalls, set ramp and deload due in
-      `get_training_summary`; new `validate_program` checks; instructions.
+- [ ] 🤖 Lower-body machines keep one point of extra rating tolerance (needs
+      the movement pattern in the progression input), and the app passes
+      the lift's calibration state to `nextTarget`.
+- [x] 🤖 Stalls, layoff discount, off-day offer from a heavy last warm-up
+      (`stall.ts`, `sessionStart.ts`).
+- [x] 🤖 The app applies `afterLayoff` when a program day starts (the
+      exercise keeps the reason in `targetReason`) and offers
+      `offDayOffer`'s lighter day after a heavy last warm-up (Go lighter).
+- [ ] 🤖 Early-deload offer when 2 or more lifts stall in the same week
+      (summary + Home); show `targetReason` on the live workout's lift.
+- [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
+      a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
+      strength), RPE 10 on a barbell compound, no deload past 5 weeks.
+- [x] 🤖 Block rules over a running program: RPE ramp across the block,
+      adding a set a week per muscle (cap 20). A program opts in with
+      `ramp`; get_program and the app's program day run the ramped week.
+- [ ] 🤖 Show that a program ramps: a line in the program header, review
+      and editor, and a switch in the editor.
+- [x] 🤖 MCP: `topset://methodology` resource; calibration in
+      `get_exercise_progress`; `get_program`'s next targets read each lift's
+      calibration; deload due in `get_training_summary`; instructions.
+- [ ] 🤖 MCP after block rules: the weekly set ramp per muscle in
+      `get_training_summary`, and the last `because` line in
+      `get_exercise_progress` (today it is on `get_program`'s slots).
 - [ ] 🤖 App: calibration state on the exercise, RPE on the last warm-up
       of a lift still finding its weight, every target's reason line.
 - [ ] 🤖 Build it for me: a rule-based program from goal, experience, days,
@@ -276,10 +296,19 @@ when only a feature target changed, and Linux CI in under 2.**
       (48948579175). Tests compiled in 4 to 8 minutes of that, the app
       built in about 2, and restoring the two caches took 40 seconds to
       2.5 minutes.
-- [ ] 🤖 Build the app and the tests in one pass, on a Mac first. Listing
-      the TopsetKit test targets in the app's scheme compiled everything in
-      3m33s but left `test-without-building` with "no test bundles
-      available", so the scheme's references need Xcode's own format.
+- [x] 🤖 Build the app and the tests in one pass. A scheme in the app's
+      project alone drops the package's test targets (its test file listed
+      none), so `apps/ios/Topset.xcworkspace` holds the project and the
+      package side by side, and there the Topset scheme builds the app, its
+      extensions and all 16 test targets at once. The separate app build,
+      which compiled every module a second time in 1.5 to 7 minutes, is gone.
+- [x] 🤖 Save the package cache even when the run fails. It was saved only
+      after a green run, a pull request can read only main's caches, and main
+      was red through 13 Dec, so every run that day resolved the packages
+      from scratch (2 to 4 minutes).
+- [x] 🤖 Turn code coverage off for the tests: the package's own scheme
+      instrumented every module, and nothing read the result.
+- [ ] 🤖 Record the iOS check's time on main with the three changes above.
 - [x] 🤖 Dropped the compilation cache. Over 38 runs on 12 Dec, unpacking
       its 300 to 400 MB took 4 seconds to 3 minutes, runs that restored it
       compiled the tests no faster (3.5 to 6 minutes either way), and each
@@ -304,8 +333,10 @@ when only a feature target changed, and Linux CI in under 2.**
       files, and CI passes `-only-testing` for the test targets that can see
       the change. Package.swift, the shared fixtures, the iOS scripts, the
       Xcode version or this workflow run every test; main always does.
-- [ ] 🤖 Check the first Swift-only pull request after it: its log says
-      "testing only …", and `build-for-testing` built only those targets.
+- [x] 🤖 Checked pull requests after it: their logs say "testing only …",
+      but `build-for-testing` still compiles every target (a run testing only
+      DesignSystemTests compiled for 7 minutes), so the pick saves only the
+      run. Most changes reach AppFeatureTests, which sees every target.
 - [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
       cores, $0.102 a minute; standard macOS runners are free on a public
       repository). An agent measures one run on a branch first, so the
@@ -718,6 +749,26 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Workout complete screen
+
+The screen after Finish should read as a clear end to the session and tell
+the lifter what changes next time, with no dead space. **Done when every lift
+in the workout shows its next target and why, new bests read plainly, and the
+layout is redrawn on the canvas first and then built to match.**
+
+- [x] 🤖 Canvas first: redraw the Workout complete boards on the Workout
+      page as options to pick (summary, new bests, next time, note, Done).
+- [x] 🤖 Next time lists every lift, not just the ones that moved, each with
+      its target and the reason line from the new progression rules
+      (add weight, add reps, hold, lighter), instead of "3 other exercises
+      unchanged".
+- [x] 🤖 New bests explain themselves in plain words (an e1RM best from
+      105 × 7 @ 8 reads as a best, not a bare "Est. 1RM 137 lb").
+- [x] 🤖 Use the empty space well: the session's lifts and sets at a glance,
+      and lifts still finding their weight say so.
+- [x] 🤖 Build the picked design and update its canvas boards to match.
+- [x] 🙋 Pick an option on the canvas.
 
 ### Verified pushes
 

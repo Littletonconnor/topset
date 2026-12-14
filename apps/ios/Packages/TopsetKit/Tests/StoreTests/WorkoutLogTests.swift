@@ -87,6 +87,19 @@ struct WorkoutLogTests {
         #expect(log.activeWorkout() == nil)
     }
 
+    @Test("finishing with only warm-ups logged discards the workout")
+    func warmUpOnlyFinish() throws {
+        let workout = log.start()
+        let entry = log.add(bench, to: workout, for: nil)
+        log.addSet(to: entry, warmup: true)
+        let warmUp = try #require(entry.orderedSets.first { $0.type == .warmup })
+        log.update(warmUp, loadLb: 95, reps: 8)
+        log.log(warmUp, via: .row, restSeconds: 0)
+        #expect(!WorkoutLog.hasWorkingSet(in: workout))
+        #expect(log.finish(workout) == nil)
+        #expect(log.activeWorkout() == nil)
+    }
+
     @Test("a warm-up goes before the working sets")
     func warmup() throws {
         let workout = log.start()

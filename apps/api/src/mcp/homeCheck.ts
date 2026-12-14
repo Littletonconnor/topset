@@ -18,7 +18,7 @@ export function homeCheck(caller: Caller): string {
   if (!hasScope(caller, "home:write")) {
     return `Check my Topset Home.
 
-Call get_home_context. This connection can't post to Home (no home:write), so tell me in the chat, in at most 3 lines, anything in due worth knowing, with the numbers the tools return. If due is empty, say "Nothing new" and stop.`;
+Call get_home_context. This connection can't post to Home, so tell me in the chat, in at most 3 lines, anything in due worth knowing, with the numbers the tools return. If due is empty, say "Nothing new" and stop. Then say once that I can let you post by turning on Post findings to Home for you in Topset under You › AI connections.`;
   }
   return `Run the Topset home check.
 

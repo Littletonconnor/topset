@@ -38,6 +38,7 @@ export function toVersion(row: VersionRow): ProgramVersion {
     parent_version_id: row.parentVersionId,
     weeks: row.weeks,
     deload: row.deload,
+    ramp: row.ramp,
     progression: row.progression,
     effective_from_week: row.effectiveFromWeek,
     reason: row.reason,

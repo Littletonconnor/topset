@@ -5,6 +5,7 @@ import type { LiftHistory } from "@topset/training/exposures.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
 import { nextTarget } from "@topset/training/progression/nextTarget.ts";
+import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
 import { exerciseById } from "./catalog.ts";
 import type { CatalogRow } from "./catalog.ts";
@@ -21,6 +22,8 @@ export interface SlotContext {
   readonly block: BlockInput | null;
   /** The week the next session falls in, for the deload. */
   readonly nextWeek: number | null;
+  /** Each lift's calibration state, which sets how far a load may move. */
+  readonly calibrations: ReadonlyMap<string, { readonly state: CalibrationState }>;
 }
 
 /** "3 × 6–8 @ 7–8 · 2:30". */
@@ -97,6 +100,7 @@ export function slotNext(slot: Prescription, context: SlotContext): { display: s
     gym: context.setup.gym,
     steps: context.setup.settings.steps_lb,
     deload_next: deloadNext(context),
+    calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
   });
   return { display: targetLine(result), because: result.because };
 }

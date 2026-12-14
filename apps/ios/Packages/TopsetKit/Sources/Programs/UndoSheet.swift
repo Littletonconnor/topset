@@ -19,11 +19,7 @@ struct UndoSheet: View {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     if index > 0 { Divider().overlay(Palette.separator) }
                     HStack(alignment: .top, spacing: Space.s3) {
-                        Text(verbatim: "\(index + 1)")
-                            .font(.system(.footnote, design: .rounded, weight: .bold))
-                            .foregroundStyle(Palette.ink2)
-                            .frame(width: 26, height: 26)
-                            .background(Palette.fillControl, in: .circle)
+                        StepNumber(index + 1, quiet: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: step.0).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                             Text(verbatim: step.1).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -33,9 +29,9 @@ struct UndoSheet: View {
                     .padding(Space.s4)
                 }
             }
-            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.lg))
+            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.xl))
             VStack(spacing: Space.s1) {
-                PrimaryButton(confirm, action: onConfirm)
+                CardButton(confirm, action: onConfirm)
                 Button("Cancel") { dismiss() }
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.ink)

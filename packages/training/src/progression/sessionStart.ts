@@ -1,0 +1,73 @@
+// Adjustments as a lift's session starts: a lighter first load after weeks
+// away, and an offer of a lighter day when the last warm-up felt much harder
+// than the lift's e1RM predicts.
+import { snapLoad } from "../loads.ts";
+import { DEFAULT_GYM } from "../types.ts";
+import { daysBetween } from "../weeks.ts";
+import type { InSessionLoad, Kit } from "./inSession.ts";
+import { clip, loadText } from "./voice.ts";
+
+const LAYOFF_FREE_DAYS = 28;
+const MAX_LAYOFF_DROP = 0.2;
+const OFF_DAY_POINTS = 2;
+/** A rating this low or lower is "4 or more reps left", not an exact count. */
+const OPEN_ENDED_RPE = 6;
+const OFF_DAY_DROP = 0.05;
+
+function snapDown(load: number, kit: Kit): number {
+  return snapLoad(load, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode: "down" });
+}
+
+/**
+ * The first load after time away: nothing for 4 weeks, then 1% a week (2%
+ * from age 65), at most 20%, rounded down.
+ */
+export function afterLayoff(
+  load: number,
+  dates: { readonly last: string; readonly today: string; readonly age?: number | null },
+  kit: Kit,
+): InSessionLoad {
+  const days = daysBetween(dates.last, dates.today);
+  if (days <= LAYOFF_FREE_DAYS) {
+    return { load_lb: load, because: null };
+  }
+  const rate = (dates.age ?? 0) >= 65 ? 0.02 : 0.01;
+  const pct = Math.min((rate * (days - LAYOFF_FREE_DAYS)) / 7, MAX_LAYOFF_DROP);
+  const lighter = snapDown(load * (1 - pct), kit);
+  if (lighter >= load) {
+    return { load_lb: load, because: null };
+  }
+  const weeks = Math.floor(days / 7);
+  return { load_lb: lighter, because: clip(`${weeks} weeks since last time. Starting at ${loadText(lighter)}.`) };
+}
+
+/** The RPE a set should feel at for this e1RM, from the e1RM formula; never above 10. */
+export function expectedRpe(e1rmLb: number, set: { readonly load_lb: number; readonly reps: number }): number {
+  const repsInReserve = (30 * e1rmLb) / set.load_lb - 30 - set.reps;
+  return Math.min(10, 10 - repsInReserve);
+}
+
+/**
+ * A last warm-up 2 or more RPE points harder than the e1RM predicts offers a
+ * lighter day: 5% off the planned load. An offer the lifter can take, never
+ * a change; null when the warm-up felt as expected.
+ */
+export function offDayOffer(
+  lift: { readonly planned_lb: number; readonly e1rm_lb: number },
+  warmup: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null },
+  kit: Kit,
+): InSessionLoad | null {
+  const planned = lift.planned_lb;
+  // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
+  if (warmup.rpe === null || warmup.rpe <= OPEN_ENDED_RPE || warmup.load_lb <= 0) {
+    return null;
+  }
+  if (warmup.rpe - expectedRpe(lift.e1rm_lb, warmup) < OFF_DAY_POINTS) {
+    return null;
+  }
+  const lighter = snapDown(planned * (1 - OFF_DAY_DROP), kit);
+  if (lighter >= planned) {
+    return null;
+  }
+  return { load_lb: lighter, because: clip(`Warm-up felt heavier than usual. A lighter day: ${loadText(lighter)}.`) };
+}

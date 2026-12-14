@@ -22,7 +22,7 @@ struct CountsCard: View {
             cell(counts.year, "Days this year")
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
         .onChange(of: workouts.map(\.id), initial: true) { recount() }
         .onAppear { recount() }
     }
