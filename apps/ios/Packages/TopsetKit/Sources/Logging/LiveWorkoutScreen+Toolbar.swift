@@ -26,7 +26,8 @@ extension LiveWorkoutScreen {
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
                 .frame(minWidth: 72)
-                .accessibilityLabel(Text("\(workout.name), time"))
+                .accessibilityLabel(Text(verbatim: workout.name))
+                .accessibilityValue(Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false))
         }
         if let plan {
             ToolbarItem(placement: .topBarTrailing) {
