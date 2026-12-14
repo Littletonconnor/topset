@@ -73,4 +73,20 @@ struct ExerciseHistoryTests {
             ], traits: traits)
         #expect(today.sharedDayIDs == ["a", "b"])
     }
+
+    @Test("a hold charts its longest hold, not an estimate")
+    func measured() {
+        let hold = ExerciseTraits(tracking: .time, loadingType: .bodyweight, laterality: .bilateral)
+        func plank(_ seconds: Double) -> SetInput {
+            SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: seconds)
+        }
+        let planks = ExerciseHistory(
+            [
+                (id: "a", date: day(0), sets: [plank(40), plank(45)]),
+                (id: "b", date: day(7), sets: [plank(60), plank(50)]),
+            ], traits: hold)
+        #expect(planks.points(.measure, since: day(0)).map(\.value) == [45, 60])
+        #expect(planks.sessions.first?.e1rmLb == nil)
+        #expect(history.sessions.first?.measure == nil)
+    }
 }

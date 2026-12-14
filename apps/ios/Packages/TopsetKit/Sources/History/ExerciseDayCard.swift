@@ -7,6 +7,7 @@ import SwiftUI
 struct ExerciseDayCard: View {
     /// That day's sessions of the exercise, earliest first.
     let sessions: [ExerciseHistory.Session]
+    let exerciseID: String
 
     var body: some View {
         if let first = sessions.first {
@@ -15,7 +16,7 @@ struct ExerciseDayCard: View {
                     SectionLabel(
                         verbatim: first.date.formatted(.dateTime.weekday(.wide).month(.wide).day()), accent: true)
                     ForEach(sessions) { session in
-                        SetChips(chips: DaySummary.chips(session.sets))
+                        SetChips(chips: DaySummary.chips(session.sets, exerciseID: exerciseID))
                     }
                 }
             }

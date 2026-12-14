@@ -59,9 +59,13 @@ public struct ExerciseScreen: View {
                         ContentUnavailableView(
                             "Not logged yet", glyph: "chart.xyaxis.line",
                             description: Text("Log this exercise once and its chart starts here."))
+                    } else if let best = measureBest {
+                        ExerciseDayCard(sessions: daySessions, exerciseID: exerciseID)
+                        measureCard(history, best: best)
+                        sessions(history)
                     } else {
                         let milestone = Self.milestone(figures, loading: loading)
-                        ExerciseDayCard(sessions: daySessions)
+                        ExerciseDayCard(sessions: daySessions, exerciseID: exerciseID)
                         climb(history, steps: figures.steps, milestone: milestone)
                         if records.contains(where: { $0.best != nil }) { recordsSection }
                         sessions(history)

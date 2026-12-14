@@ -71,6 +71,7 @@ struct DaySummary {
         lifts = order.map { id in
             let done = sets[id] ?? []
             let top = Self.top(done.flatMap(\.sets))
+            let measured = Self.measuredColumns(id, sets: done.flatMap(\.sets))
             var marked = false
             let lines = done.map { workout, sets in
                 Line(
@@ -79,7 +80,8 @@ struct DaySummary {
                     chips: sets.map { set in
                         let isTop = !marked && top == set
                         if isTop { marked = true }
-                        return Chip(text: Self.text(set), kind: set.type == .warmup ? .warmup : isTop ? .top : .working)
+                        let text = measured?.figure(of: set) ?? Self.text(set)
+                        return Chip(text: text, kind: set.type == .warmup ? .warmup : isTop ? .top : .working)
                     })
             }
             return Lift(id: id, name: names[id] ?? id, lines: lines)
@@ -90,12 +92,22 @@ struct DaySummary {
     }
 
     /// Chips for a list of sets, the top set marked: the Exercise screen's day card.
-    static func chips(_ sets: [SetInput]) -> [Chip] {
+    static func chips(_ sets: [SetInput], exerciseID: String) -> [Chip] {
         DaySummary([
             Entry(
                 workoutID: "", name: "", startedAt: .distantPast,
-                exercises: [.init(exerciseID: "", name: "", sets: sets)])
+                exercises: [.init(exerciseID: exerciseID, name: "", sets: sets)])
         ]).lifts.first?.lines.first?.chips ?? []
+    }
+
+    /// The columns of a hold, carry, piece of cardio or assisted lift, whose
+    /// sets read "0:45", "70 × 40 yd", "500 m in 1:58" or "−40 × 8"; nil
+    /// for a lift in weight and reps.
+    static func measuredColumns(_ exerciseID: String, sets: [SetInput]) -> SetColumns? {
+        guard let exercise = Catalog.exercise(exerciseID),
+            exercise.tracking.isMeasured || exercise.tracking == .assistedReps
+        else { return nil }
+        return exercise.columns(of: sets)
     }
 
     /// "Squat", "Squat · Upper", "Squat, twice", "Squat, 3 times".

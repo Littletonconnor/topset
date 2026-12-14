@@ -67,9 +67,13 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     /// "185 × 8, 8, 8 @ 8" or "0:45, 0:50": last time's working sets in this
     /// exercise's columns.
     public func lastTimeText(_ sets: [SetInput]) -> String? {
+        Prefill.lastTimeText(sets, columns: columns(of: sets))
+    }
+
+    /// The columns logged sets read in: with weight when any carries some.
+    public func columns(of sets: [SetInput]) -> SetColumns {
         let loaded = sets.contains { ($0.loadLb ?? 0) > 0 }
-        let mode = LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false)
-        return Prefill.lastTimeText(sets, columns: columns(mode))
+        return columns(LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false))
     }
 
     public var traits: ExerciseTraits {
