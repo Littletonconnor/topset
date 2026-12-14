@@ -81,19 +81,18 @@ struct SyncScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Changes when a change is added, removed, edited again or tried again: a
-    /// few integer sums, so working it out each render stays cheap.
-    struct Signature: Equatable {
-        var count = 0
-        var revisions = 0
-        var attempts = 0
-    }
-
-    static func signature(_ entries: [OutboxEntry]) -> Signature {
-        entries.reduce(into: Signature(count: entries.count)) {
-            $0.revisions &+= $1.revision
-            $0.attempts &+= $1.attempts
+    /// Changes when a change is added, removed, replaced, edited again or tried
+    /// again: one running hash over each change, with no string built per row.
+    static func signature(_ entries: [OutboxEntry]) -> Int {
+        var hasher = Hasher()
+        hasher.combine(entries.count)
+        for entry in entries {
+            hasher.combine(entry.key)
+            hasher.combine(entry.revision)
+            hasher.combine(entry.attempts)
+            hasher.combine(entry.lastError)
         }
+        return hasher.finalize()
     }
 
     /// The headline and line under it.

@@ -54,5 +54,11 @@ struct SyncScreenTests {
         entry.revision += 1
         #expect(SyncScreen.signature([entry]) != retried)
         #expect(SyncScreen.signature([]) != first)
+        let other = OutboxEntry(kind: .putProfile, recordID: "ath_1")
+        #expect(
+            SyncScreen.signature([other]) != SyncScreen.signature([OutboxEntry(kind: .putSettings, recordID: "set_1")]))
+        let failed = SyncScreen.signature([other])
+        other.lastError = OutboxEntry.Failure.offline.rawValue
+        #expect(SyncScreen.signature([other]) != failed)
     }
 }
