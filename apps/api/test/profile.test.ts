@@ -94,14 +94,15 @@ const settingsSpec: SettingsSpec = {
 };
 
 describe("the lifter's profile", () => {
-  it("replaces the profile with PUT /v1/me, and an AI reads the new week and limits", async () => {
+  it("replaces the profile, keeps notes an old phone leaves out, and an AI reads the week", async () => {
     expect((await call("PUT", "/v1/me", profile)).status).toBe(204);
     const read = Athlete.parse(await (await call("GET", "/v1/me")).json());
     expect(read).toMatchObject({ id: athlete.id, ...profile });
     expect(read.rev).toBeGreaterThan(0);
-    // A phone from before pinned notes sends none.
     expect((await call("PUT", "/v1/me", { ...profile, exercise_notes: undefined })).status).toBe(204);
-    expect(Athlete.parse(await (await call("GET", "/v1/me")).json()).exercise_notes).toEqual([]);
+    expect(Athlete.parse(await (await call("GET", "/v1/me")).json()).exercise_notes).toEqual(profile.exercise_notes);
+    const twice = { ...profile, exercise_notes: Array(2).fill(profile.exercise_notes?.[0]) };
+    expect((await call("PUT", "/v1/me", twice)).status).toBe(400);
   });
 
   it("refuses a partial profile", async () => {

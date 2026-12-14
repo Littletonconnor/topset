@@ -12453,7 +12453,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/exercise_notes`.
             package typealias ExerciseNotesPayload = [Components.Schemas.AthleteProfile.ExerciseNotesPayloadPayload]
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/exercise_notes`.
-            package var exerciseNotes: Components.Schemas.AthleteProfile.ExerciseNotesPayload
+            package var exerciseNotes: Components.Schemas.AthleteProfile.ExerciseNotesPayload?
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/bodyweight_lb`.
             package var bodyweightLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/birth_year`.
@@ -12488,7 +12488,7 @@ extension Components {
                 goalNote: Swift.String? = nil,
                 schedule: Components.Schemas.AthleteProfile.SchedulePayload,
                 constraints: [Components.Schemas.Constraint],
-                exerciseNotes: Components.Schemas.AthleteProfile.ExerciseNotesPayload,
+                exerciseNotes: Components.Schemas.AthleteProfile.ExerciseNotesPayload? = nil,
                 bodyweightLb: Components.Schemas.Lb? = nil,
                 birthYear: Swift.Int? = nil,
                 sex: Components.Schemas.AthleteProfile.SexPayload? = nil
@@ -12548,7 +12548,7 @@ extension Components {
                     [Components.Schemas.Constraint].self,
                     forKey: .constraints
                 )
-                self.exerciseNotes = try container.decode(
+                self.exerciseNotes = try container.decodeIfPresent(
                     Components.Schemas.AthleteProfile.ExerciseNotesPayload.self,
                     forKey: .exerciseNotes
                 )

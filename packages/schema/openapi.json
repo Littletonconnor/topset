@@ -3452,7 +3452,6 @@
             }
           },
           "exercise_notes": {
-            "default": [],
             "maxItems": 500,
             "type": "array",
             "items": {
@@ -3505,7 +3504,6 @@
           "goal_note",
           "schedule",
           "constraints",
-          "exercise_notes",
           "birth_year",
           "sex"
         ],

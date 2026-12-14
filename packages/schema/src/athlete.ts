@@ -22,6 +22,14 @@ export const ExerciseNote = z.object({
   note: z.string().min(1).max(280),
 });
 
+/** Every pinned note, one per exercise at most. */
+export const ExerciseNotes = z
+  .array(ExerciseNote)
+  .max(500)
+  .refine((notes) => new Set(notes.map((pinned) => pinned.exercise_id)).size === notes.length, {
+    message: "One note per exercise.",
+  });
+
 export const Athlete = z.object({
   id: AthleteID,
   ...rowMeta,
@@ -38,8 +46,7 @@ export const Athlete = z.object({
     session_minutes: z.number().int().min(10).max(240),
   }),
   constraints: z.array(Constraint).max(20),
-  /** One per exercise at most. Phones from before pinned notes send none. */
-  exercise_notes: z.array(ExerciseNote).max(500).default([]),
+  exercise_notes: ExerciseNotes.default([]),
   /** Latest value, mirrored from Metric. Used for bodyweight sets. */
   bodyweight_lb: Lb.nullable(),
   /** Optional, never required. Helps readiness baselines. */
@@ -113,8 +120,14 @@ const META_KEYS = {
   deleted_at: true,
 } as const;
 
-/** What the phone sends for the lifter: everything but the id, which comes from sign-in. */
-export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS });
+/**
+ * What the phone sends for the lifter: everything but the id, which comes from
+ * sign-in. A phone from before pinned notes sends no exercise_notes, and the
+ * saved ones stay as they are.
+ */
+export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS }).extend({
+  exercise_notes: ExerciseNotes.optional(),
+});
 
 /** The lifter's settings as the phone sends them, whole. */
 export const SettingsSpec = Settings.omit(META_KEYS);

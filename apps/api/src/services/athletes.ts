@@ -39,7 +39,7 @@ function profileColumns(profile: AthleteProfile) {
     goalNote: profile.goal_note,
     schedule: profile.schedule,
     constraints: profile.constraints,
-    exerciseNotes: profile.exercise_notes,
+    ...(profile.exercise_notes === undefined ? {} : { exerciseNotes: profile.exercise_notes }),
     bodyweightLb: profile.bodyweight_lb,
     birthYear: profile.birth_year,
     sex: profile.sex,
