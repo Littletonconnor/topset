@@ -13,9 +13,7 @@ struct ConnectAIScreen: View {
         List {
             SetupTitle(
                 title: Text("Connect your AI"),
-                subtitle: Text(
-                    "Connect the AI you already use. It reads your training, drafts programs and reports on your progress."
-                )
+                subtitle: Text("Your AI reads your training and drafts programs. You approve every change.")
             )
             Section {
                 ForEach(AIClient.allCases) { client in
@@ -26,12 +24,12 @@ struct ConnectAIScreen: View {
                     }
                     .buttonStyle(.plain)
                 }
-            } header: {
-                SectionLabel("Choose your app")
             } footer: {
-                Text(
-                    "Your AI can read and propose. It can never change a logged set, and nothing it drafts goes live until you accept it."
-                )
+                if onLater == nil {
+                    Text("It can never change a logged set.")
+                } else {
+                    Text("It can never change a logged set. Connect any time in You › AI connections.")
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -45,7 +43,6 @@ struct ConnectAIScreen: View {
                 }
             }
         }
-        .safeAreaBar(edge: .bottom) { laterBar }
     }
 
     private func appRow(_ client: AIClient) -> some View {
@@ -62,22 +59,5 @@ struct ConnectAIScreen: View {
         }
         .frame(minHeight: HitTarget.min)
         .contentShape(.rect)
-    }
-
-    @ViewBuilder
-    private var laterBar: some View {
-        if let onLater {
-            VStack(spacing: Space.s1) {
-                Button("I'll do this later", action: onLater)
-                    .font(.topsetHeadline)
-                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                Text("Connect any time in You › AI connections.")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s2)
-        }
     }
 }

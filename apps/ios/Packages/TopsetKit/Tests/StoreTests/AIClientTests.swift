@@ -8,7 +8,11 @@ struct AIClientTests {
     func steps() {
         for client in AIClient.allCases {
             #expect(client.stepsText.contains(AIClient.serverURL))
-            #expect(client.stepsText.contains(client.whereToAdd))
+            #expect(client.steps.count == 3)
+            for step in client.plainSteps {
+                #expect(client.stepsText.contains(step))
+                #expect(!step.contains("*"))
+            }
         }
         #expect(AIClient.serverURL.hasSuffix(AIClient.serverAddress))
     }

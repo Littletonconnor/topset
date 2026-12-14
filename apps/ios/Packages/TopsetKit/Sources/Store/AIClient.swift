@@ -36,33 +36,85 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     /// Under the title in Choose your app: where the connection is added.
     public var detail: String {
         switch self {
-        case .claude: "Add on the web or desktop, then use it anywhere"
-        case .chatgpt: "Add on chatgpt.com on a computer"
-        case .gemini: "Add on gemini.google.com · US personal accounts"
-        case .cursor: "Formerly Cursor · desktop app"
-        case .other: "Any app that adds MCP connectors"
+        case .claude: "Add on the web or desktop"
+        case .chatgpt: "Add on chatgpt.com"
+        case .gemini: "Add on gemini.google.com · US"
+        case .cursor: "Desktop app · formerly Cursor"
+        case .other: "Any app with MCP connectors"
         }
     }
 
-    /// Step 2: where in the app Topset is added, in that app's own words.
-    public var whereToAdd: String {
+    /// Under Connect Claude: where Topset is added.
+    public var stepsSubtitle: String {
+        switch self {
+        case .claude: "Add Topset once. It works in every Claude app."
+        case .chatgpt: "Add Topset on chatgpt.com, on a computer."
+        case .gemini: "Add Topset on gemini.google.com, on a computer."
+        case .cursor: "Add Topset in the Grok Build desktop app."
+        case .other: "Add Topset wherever your app adds MCP servers."
+        }
+    }
+
+    /// The label above the steps: "In Claude", "On chatgpt.com".
+    public var stepsPlace: String {
+        switch self {
+        case .claude: "In Claude"
+        case .chatgpt: "On chatgpt.com"
+        case .gemini: "On gemini.google.com"
+        case .cursor: "In Grok Build"
+        case .other: "In your AI app"
+        }
+    }
+
+    /// The steps in the app, in its own words. Markdown: each menu or button
+    /// name is bold.
+    public var steps: [String] {
         switch self {
         case .claude:
-            "Customize › Connectors › Add custom connector. Name it Topset, paste the address and choose Add, "
-                + "then Connect."
+            [
+                "Open **Customize › Connectors**.",
+                "Choose **Add custom connector**. Name it Topset and paste the address.",
+                "Choose **Add**, then **Connect**, and approve Topset.",
+            ]
         case .chatgpt:
-            "On chatgpt.com, open Plugins › + › Add custom MCP server. Name it Topset, paste the address, "
-                + "choose OAuth, tick I understand and choose Create. On a Pro plan ChatGPT can read Topset "
-                + "but can't send drafts."
+            [
+                "Open **Plugins › + › Add custom MCP server**.",
+                "Name it Topset, paste the address and choose **OAuth**.",
+                "Tick **I understand**, choose **Create**, then approve Topset.",
+            ]
         case .gemini:
-            "On gemini.google.com, open Settings › Connected Apps › Add a custom app. Paste the address and "
-                + "choose Next. It then works in the Gemini phone app too."
+            [
+                "Open **Settings › Connected Apps › Add a custom app**.",
+                "Paste the address and choose **Next**.",
+                "Approve Topset. It then works in the Gemini phone app too.",
+            ]
         case .cursor:
-            "Open Customize › MCP and add a custom server named topset, with the address as its url. "
-                + "Sign-in opens in your browser."
+            [
+                "Open **Customize › MCP** and add a custom server.",
+                "Name it topset and paste the address as its url.",
+                "Approve Topset when your browser opens.",
+            ]
         case .other:
-            "Add a remote MCP server wherever your app supports it. Name it Topset and paste the address."
+            [
+                "Add a remote MCP server.",
+                "Name it Topset and paste the address.",
+                "Approve Topset when your app asks.",
+            ]
         }
+    }
+
+    /// Under the steps, for the one plan or region it depends on.
+    public var stepsNote: String? {
+        switch self {
+        case .chatgpt: "On a Pro plan, ChatGPT reads your training only."
+        case .gemini: "For US personal Google accounts, 18 and over."
+        case .claude, .cursor, .other: nil
+        }
+    }
+
+    /// The steps as plain text, without the bold marks.
+    public var plainSteps: [String] {
+        steps.map { $0.replacingOccurrences(of: "**", with: "") }
     }
 
     /// Where Open opens: only Claude's connectors page works from the phone.
@@ -114,13 +166,11 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         "Look at my Topset history and tell me what to focus on this month."
     }
 
-    /// The steps as plain text, for Send steps to my computer.
+    /// The steps as plain text, for Send to my computer.
     public var stepsText: String {
-        """
-        Connect \(name) to Topset
-        1. Copy your Topset address: \(Self.serverURL)
-        2. \(whereToAdd)
-        3. Sign in to Topset and choose what \(name) can do.
-        """
+        let head = ["Connect \(name) to Topset", "Address: \(Self.serverURL)", "\(stepsPlace):"]
+        let numbered = plainSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }
+        let note = stepsNote.map { [$0] } ?? []
+        return (head + numbered + note).joined(separator: "\n")
     }
 }
