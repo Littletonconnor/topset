@@ -46,6 +46,7 @@ struct EditProgramForm: View {
             }
             Section(label: "How weights go up") {
                 ProgressionPicker(progression: $draft.plan.progression)
+                RampToggle(plan: $draft.plan)
             }
         }
     }

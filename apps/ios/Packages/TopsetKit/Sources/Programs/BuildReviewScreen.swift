@@ -10,6 +10,8 @@ import Training
 /// then Save. It starts today when today is one of its days.
 struct BuildReviewScreen: View {
     let draft: PlanDraft
+    /// Above the name: the builder's last step, or a program Topset built.
+    var label: String = String(localized: "Step 3 of 3 · Review")
     let onSave: (Date) -> Void
 
     @Query(ProgramQuery.all()) private var programs: [Program]
@@ -18,8 +20,9 @@ struct BuildReviewScreen: View {
     /// The connected AIs the footer names, worked out when they change.
     @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
 
-    init(draft: PlanDraft, onSave: @escaping (Date) -> Void) {
+    init(draft: PlanDraft, label: String? = nil, onSave: @escaping (Date) -> Void) {
         self.draft = draft
+        if let label { self.label = label }
         self.onSave = onSave
         _startOn = State(initialValue: ProgramCalendar.defaultStart(for: draft.plan.days))
     }
@@ -30,6 +33,7 @@ struct BuildReviewScreen: View {
             overviewSection
             Section {
                 LabeledContent("Deload", value: PlanText.deload(plan.deload)).listRowBackground(Palette.surface1)
+                LabeledContent("Each week", value: PlanText.ramp(plan.ramp)).listRowBackground(Palette.surface1)
                 StartDateRow(date: $startOn, note: StartDateRow.note(for: startOn, days: plan.days))
                     .listRowBackground(Palette.surface1)
                 if let current {
@@ -76,7 +80,7 @@ struct BuildReviewScreen: View {
             .listRowBackground(Color.clear)
         } header: {
             VStack(alignment: .leading, spacing: Space.s1) {
-                SectionLabel(verbatim: "Step 3 of 3 · Review", accent: true)
+                SectionLabel(verbatim: label, accent: true)
                 Text(verbatim: plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink).textCase(nil)
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)

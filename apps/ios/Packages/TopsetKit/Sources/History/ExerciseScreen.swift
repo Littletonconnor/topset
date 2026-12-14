@@ -38,6 +38,8 @@ public struct ExerciseScreen: View {
     @State var dayIDs: Set<String> = []
     /// The default gym's bar and plates, which the estimate is drawn on.
     @State var gym = GymInput.standard
+    /// "Finding its weight" while Topset is still learning the lift.
+    @State private var calibration: CalibrationState?
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
@@ -73,6 +75,7 @@ public struct ExerciseScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: exerciseID) {
             gym = Profile(context: context).current()?.defaultGym?.input ?? .standard
+            calibration = WorkoutLog(context: context).calibration(of: exerciseID)?.state
             let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
             let onDay = Array(loaded.sessions.filter { Self.isOn(day, $0) }.reversed())
             let asked = period
@@ -121,6 +124,9 @@ public struct ExerciseScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Catalog.name(exerciseID)).font(.topsetTitle2).foregroundStyle(Palette.ink)
                 Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if let words = calibration.flatMap(Self.calibrationWords) {
+                    Badge(verbatim: words).padding(.top, Space.s1)
+                }
             }
         }
         .padding(.top, Space.s2)
@@ -132,6 +138,15 @@ public struct ExerciseScreen: View {
         let count = history?.sessions.count
         let sessions = count.map { "\($0) session\($0 == 1 ? "" : "s")" }
         return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// "Finding its weight" or "Settling in"; nil once Topset knows the lift.
+    static func calibrationWords(_ state: CalibrationState) -> String? {
+        switch state {
+        case .finding: String(localized: "Finding its weight")
+        case .settling: String(localized: "Settling in")
+        case .calibrated: nil
+        }
     }
 
     static func isOn(_ day: String?, _ session: ExerciseHistory.Session) -> Bool {

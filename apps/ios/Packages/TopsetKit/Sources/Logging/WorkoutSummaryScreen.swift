@@ -14,12 +14,20 @@ struct WorkoutSummaryScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var writingNote = false
+    /// The early deload this workout found, until the lifter answers it.
+    @State private var deload: EarlyDeload?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
                 tiles
+                if let deload {
+                    DeloadOfferCard(
+                        headline: deload.headline, detail: deload.detail,
+                        take: deload.week == nil ? nil : { answer(deload, take: true) },
+                        dismiss: { answer(deload, take: false) })
+                }
                 lifts
             }
             .padding(.horizontal, Space.s4)
@@ -32,6 +40,17 @@ struct WorkoutSummaryScreen: View {
             NoteSheet(initial: workout.note ?? "") { WorkoutLog(context: context).saveNote($0, on: workout) }
         }
         .sensoryFeedback(.success, trigger: result.workoutID)
+        .onAppear { deload = result.earlyDeload }
+    }
+
+    /// Makes next week lighter, or puts the offer away; the card leaves either way.
+    private func answer(_ offer: EarlyDeload, take: Bool) {
+        if take {
+            ProgramBook(context: context).takeDeload(offer)
+        } else {
+            WorkoutLog(context: context).answer(offer)
+        }
+        Motion.animate(.layout) { deload = nil }
     }
 
     private var header: some View {
