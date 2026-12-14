@@ -11,10 +11,11 @@ import UIKit
 /// the top, a tick per set under each; the lift you're on fills the page
 /// under it, warm-ups first, every set beside last time's. A superset is one
 /// page, its sets in rounds, resting after the round. Logging a lift's last
-/// set moves on to the next lift with sets left; tap the strip to go to any
-/// other. Each lift's ⋯ menu holds history, swap, notes, sets, order,
-/// changes from now on, Ask your AI, skip and remove. Rest runs in a glass
-/// dock at the bottom.
+/// set moves on to the next lift with sets left; swipe the page sideways for
+/// the next or previous lift, or tap the strip for any other. Each lift's ⋯
+/// menu holds history, swap, notes, sets, order, changes from now on, skip
+/// and remove. Press and hold a set for its menu, or hold and drag it to move
+/// it. Rest runs in a glass dock at the bottom.
 struct LiveWorkoutScreen: View {
     let workout: Workout
     let athlete: Athlete?
@@ -82,6 +83,10 @@ struct LiveWorkoutScreen: View {
                     .padding(.bottom, Space.s8)
             }
             .scrollIndicators(.hidden)
+            // Swipe sideways for the next or the previous lift; up and down still scroll.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 30).onEnded { value in swipe(value.translation, progress) }
+            )
             // Content passing under the strip stops at a crisp edge instead of showing through.
             .scrollEdgeEffectStyle(.hard, for: .top)
             // A new lift is a new page, starting at its top.
@@ -148,6 +153,15 @@ struct LiveWorkoutScreen: View {
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
     private var activityKey: [Double] {
         [Double(workout.rev), workout.restEndsAt?.timeIntervalSinceReferenceDate ?? 0]
+    }
+
+    /// Opens the lift a sideways swipe points to, if there is one.
+    private func swipe(_ translation: CGSize, _ progress: WorkoutProgress) {
+        let rows = ExerciseRow.rows(progress.blocks)
+        guard let step = ExerciseRow.swipeStep(translation),
+            let row = ExerciseRow.neighbour(of: shownRow(rows)?.id, in: rows, step: step)
+        else { return }
+        open = row.id
     }
 
     func label(of set: WorkoutSet) -> String {

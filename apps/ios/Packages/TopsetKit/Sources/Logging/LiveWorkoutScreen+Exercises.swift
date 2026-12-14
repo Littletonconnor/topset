@@ -155,13 +155,40 @@ extension LiveWorkoutScreen {
         .init(
             check: { toggle($0, via: .row) },
             edit: { sheet = .edit($0, $1) },
-            setOptions: { sheet = .setOptions($0) },
-            delete: { set in Motion.animate(.layout) { log.delete(set) } },
+            menu: { setMenu($0) },
+            drop: { items, onto in dropSets(items, onto: onto) },
             addSet: addSet,
             asksRPE: rpeSet,
             rate: { rate($0) },
             hold: hold
         )
+    }
+
+    /// A set's long-press menu.
+    func setMenu(_ set: WorkoutSet) -> SetMenu {
+        let sets = set.exercise?.orderedSets ?? []
+        return SetMenu(
+            isWarmup: set.type == .warmup,
+            isLogged: set.isLogged,
+            isFirst: sets.first?.id == set.id,
+            isLast: sets.last?.id == set.id,
+            actions: .init(
+                edit: { sheet = .edit(set, .weight) },
+                switchType: { log.setType(set, set.type == .warmup ? .working : .warmup) },
+                markNotDone: { toggle(set, via: .row) },
+                move: { offset in Motion.animate(.layout) { log.moveSet(set, by: offset) } },
+                delete: { Motion.animate(.layout) { log.delete(set) } }
+            )
+        )
+    }
+
+    /// A set dragged onto another of the same lift takes its place.
+    func dropSets(_ items: [String], onto: WorkoutSet) -> Bool {
+        guard let id = items.compactMap(LiftDrag.setID).first, id != onto.id,
+            let set = onto.exercise?.orderedSets.first(where: { $0.id == id })
+        else { return false }
+        Motion.animate(.layout) { log.moveSet(set, onto: onto) }
+        return true
     }
 
     /// What the ⋯ menu on `exercise` does.
@@ -197,19 +224,5 @@ extension LiveWorkoutScreen {
             loadMode: lift.canSwitchLoad ? lift.loadMode : nil,
             actions: liftActions(lift)
         )
-    }
-}
-
-/// One lift or superset in the strip, with its place: a lift on its own, or a superset's
-/// lifts. Keyed by its first lift, so moving it keeps its card.
-struct ExerciseRow: Identifiable {
-    let id: WorkoutExercise.ID
-    let index: Int
-    let entries: [WorkoutProgress.Entry]
-
-    static func rows(_ blocks: [[WorkoutProgress.Entry]]) -> [ExerciseRow] {
-        blocks.indices.compactMap { index in
-            blocks[index].first.map { ExerciseRow(id: $0.exercise.id, index: index, entries: blocks[index]) }
-        }
     }
 }

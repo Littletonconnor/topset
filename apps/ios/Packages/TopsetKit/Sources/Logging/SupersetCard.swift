@@ -53,8 +53,8 @@ struct SupersetCard: View {
                     onRate: actions.rate,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
-                    onOptions: { actions.setOptions(set) },
-                    onDelete: { actions.delete(set) },
+                    menu: actions.menu(set),
+                    onDrop: { actions.drop($0, set) },
                     labelWidth: SetTable.supersetSet,
                     hold: actions.hold?.setID == set.id ? actions.hold : nil
                 )

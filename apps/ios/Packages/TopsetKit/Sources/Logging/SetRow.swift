@@ -12,7 +12,8 @@ import Training
 /// hold timer instead: 3-2-1 in the time cell, then the cell counts up and
 /// fills toward the plan, and the stop square logs it. Effort rides on the
 /// last number as a small tag: the target in outline, the RPE you logged in
-/// blue; tap it to change it. Press and hold for the set's options.
+/// blue; tap it to change it. Press and hold for the set's menu, or hold and
+/// drag to move the set; drop it on another set of the lift to go before it.
 struct SetRow: View {
     enum Phase {
         case upcoming, current, done
@@ -34,9 +35,10 @@ struct SetRow: View {
     let onRate: (Double) -> Void
     let onCheck: () -> Void
     let onEdit: (SetEntry.Field) -> Void
-    let onOptions: () -> Void
-    /// Swipe left to delete; nil turns the swipe off.
-    var onDelete: (() -> Void)?
+    /// The long press's menu.
+    let menu: SetMenu
+    /// Sets dropped on this one; true when one moved.
+    let onDrop: (_ items: [String]) -> Bool
     /// The Set column: wider in a superset, for "1A".
     var labelWidth: CGFloat = SetTable.set
     /// The hold timer, while it runs on this set.
@@ -78,10 +80,10 @@ struct SetRow: View {
         .contentShape(.rect)
         // The fill, ring and check change together, as one tap's answer.
         .motion(.tap, value: phase)
-        .modifier(SwipeToDelete(onDelete: onDelete))
-        .onLongPressGesture(minimumDuration: 0.4, perform: onOptions)
+        .contextMenu { menu }
+        .draggable(LiftDrag.set(set.id))
+        .dropDestination(for: String.self) { items, _ in onDrop(items) }
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: "Options", onOptions)
     }
 
     private var background: Color {
