@@ -44,6 +44,22 @@ extension ProgramsScreen {
         }
     }
 
+    /// + in the bar, a menu of the ways to start a program. The empty card
+    /// offers the same, so + waits until a program runs.
+    @ViewBuilder var newProgramMenu: some View {
+        if current != nil {
+            Menu {
+                Button("Build it yourself", glyph: "square.and.pencil") { newProgram = .build }
+                if !programs.isEmpty {
+                    Button("Copy a program", glyph: "doc.on.doc") { newProgram = .copy }
+                }
+                Button("Ask your AI", glyph: "sparkles") { newProgram = .ask }
+            } label: {
+                Label("New program", glyph: "plus").labelStyle(.iconOnly)
+            }
+        }
+    }
+
     /// "Test starts Monday" for one program about to start, or
     /// "1 running · 3 finished" once there are several.
     static func librarySummary(_ programs: [Program], now: Date = .now) -> String? {
@@ -60,30 +76,25 @@ extension ProgramsScreen {
 }
 
 /// Nothing running or starting: what a program does for you, and the ways to
-/// start one. Logging works the same with no program at all.
+/// start one, building it yourself first. Logging works the same with no
+/// program at all.
 struct EmptyProgramCard: View {
-    /// "It reads your history and drafts one", naming the connected AI.
-    let askDetail: String
+    /// The AI Ask names, once one is connected.
+    let ai: AIClient?
     let onStart: (ProgramStart) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            Image(glyph: "list.bullet.rectangle")
-                .font(.topsetGlyphCard)
-                .foregroundStyle(Palette.accentText)
-                .accessibilityHidden(true)
-            Text("No program running").font(.topsetTitle2).foregroundStyle(Palette.ink)
-            Text(
-                "Log any workout from Home and it counts in History. A program plans your week and moves your weights up for you."
-            )
-            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            VStack(spacing: Space.s2) {
-                PrimaryButton("Build it yourself", systemImage: "square.and.pencil") { onStart(.build) }
-                SecondaryButton("Ask your AI to build one", systemImage: "sparkles") { onStart(.ask) }
-                Text(verbatim: askDetail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        EmptyCard(
+            glyph: "list.bullet.rectangle", title: "Plan your training",
+            message: "A program sets each week’s workouts and adds weight when your reps say you’re ready."
+        ) {
+            CardButton("Build it yourself", glyph: "square.and.pencil") { onStart(.build) }
+            if let ai {
+                CardButton(verbatim: String(localized: "Ask \(ai.name)"), .gray) { onStart(.ask) }
+                    .leading(AIMark(client: ai.rawValue, size: 24))
+            } else {
+                CardButton("Ask your AI", .gray, glyph: "sparkles") { onStart(.ask) }
             }
-            .padding(.top, Space.s1)
         }
-        .padding(.vertical, Space.s3)
     }
 }

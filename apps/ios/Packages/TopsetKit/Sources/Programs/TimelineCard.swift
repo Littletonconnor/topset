@@ -26,7 +26,7 @@ struct TimelineCard: View {
                 link(row, last: index == rows.count - 1)
             }
         }
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 
     @ViewBuilder

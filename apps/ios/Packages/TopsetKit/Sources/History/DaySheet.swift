@@ -111,7 +111,7 @@ struct DaySheet: View {
                 .modifier(deleteDialog(from: lift.id))
             }
         }
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 
     @ViewBuilder

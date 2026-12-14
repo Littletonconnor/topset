@@ -83,7 +83,7 @@ struct VersionScreen: View {
         .safeAreaBar(edge: .bottom) {
             if let action = action(version) {
                 VStack(spacing: Space.s2) {
-                    SecondaryButton(action.title, systemImage: "arrow.uturn.backward") { confirming = true }
+                    CardButton(action.title, .gray, glyph: "arrow.uturn.backward") { confirming = true }
                     Text(verbatim: action.footer)
                         .font(.topsetFootnote).foregroundStyle(Palette.ink3).multilineTextAlignment(.center)
                 }

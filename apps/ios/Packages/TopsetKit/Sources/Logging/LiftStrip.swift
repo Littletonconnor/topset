@@ -115,11 +115,7 @@ private struct LiftTile: View {
     }
 
     private var check: some View {
-        Image(glyph: "checkmark")
-            .font(.topsetMicro)
-            .foregroundStyle(Palette.onAccent)
-            .frame(width: 18, height: 18)
-            .background(Palette.accent, in: .circle)
+        DoneCheck(size: 18)
             .background(Palette.bg, in: Circle().inset(by: -2))
     }
 

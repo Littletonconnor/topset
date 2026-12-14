@@ -22,7 +22,7 @@ extension ProgramScreen {
                 date: start, note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? []))
         }
         .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 
     /// "Week 1 starts in 2 days", or "tomorrow".
@@ -56,7 +56,7 @@ extension ProgramScreen {
                     Chevron()
                 }
                 .padding(Space.s4)
-                .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+                .cardSurface()
             }
             .buttonStyle(.plain)
         }

@@ -10,12 +10,7 @@ extension ProgramScreen {
         VStack(alignment: .leading, spacing: Space.s1) {
             HStack(spacing: Space.s2) {
                 if program.origin != Actor.you.name {
-                    Image(glyph: "sparkles")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Palette.accentText)
-                        .frame(width: 28, height: 28)
-                        .background(Palette.surface2, in: .circle)
-                        .accessibilityHidden(true)
+                    AIMark(client: program.origin.lowercased(), size: 28)
                 }
                 Text(verbatim: originLine).font(.topsetCallout).foregroundStyle(Palette.ink2)
             }
@@ -64,7 +59,7 @@ extension ProgramScreen {
                     ) { openDay = day }
                 }
             }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .cardSurface()
         }
     }
 
@@ -84,7 +79,7 @@ extension ProgramScreen {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Space.s4)
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .cardSurface()
         }
     }
 

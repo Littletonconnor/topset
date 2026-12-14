@@ -40,7 +40,7 @@ struct ProgressHero: View {
                 nextMilestone(best: figures.bestLb ?? e1rm)
             }
             .padding(Space.s5)
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .cardSurface()
         }
     }
 

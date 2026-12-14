@@ -146,12 +146,7 @@ struct SupersetSheet: View {
 
     private func row(_ lift: WorkoutExercise, letter: String) -> some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: letter)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 22, height: 22)
-                .background(Palette.accent, in: .circle)
-                .accessibilityHidden(true)
+            StepNumber(letter: letter)
             ExerciseIcon(lift.exerciseID, size: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text(lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)

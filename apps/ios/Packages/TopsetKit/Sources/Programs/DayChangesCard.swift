@@ -29,7 +29,7 @@ struct DayChangesCard: View {
                     row(line)
                 }
             }
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .cardSurface()
         }
     }
 

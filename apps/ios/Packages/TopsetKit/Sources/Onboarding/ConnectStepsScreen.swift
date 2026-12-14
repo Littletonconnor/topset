@@ -107,11 +107,7 @@ struct ConnectStepsScreen: View {
         _ number: Int, title: String, detail: String, @ViewBuilder extra: () -> Extra
     ) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-            Text(verbatim: "\(number)")
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 26, height: 26)
-                .background(Palette.accent, in: .circle)
+            StepNumber(number)
             VStack(alignment: .leading, spacing: Space.s2) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)

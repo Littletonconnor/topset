@@ -10,17 +10,15 @@ struct ExerciseDayCard: View {
 
     var body: some View {
         if let first = sessions.first {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                Text(first.date, format: .dateTime.weekday(.wide).month(.wide).day())
-                    .font(.topsetFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.accentText)
-                ForEach(sessions) { session in
-                    SetChips(chips: DaySummary.chips(session.sets))
+            Card {
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    SectionLabel(
+                        verbatim: first.date.formatted(.dateTime.weekday(.wide).month(.wide).day()), accent: true)
+                    ForEach(sessions) { session in
+                        SetChips(chips: DaySummary.chips(session.sets))
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.s4)
-            .background(Palette.accentText.opacity(0.12), in: .rect(cornerRadius: Radius.xl))
             .accessibilityElement(children: .combine)
         }
     }

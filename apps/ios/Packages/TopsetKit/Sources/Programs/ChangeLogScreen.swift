@@ -144,7 +144,7 @@ public struct ChangeLogScreen: View {
                 row(item)
             }
         }
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 
     // MARK: Data

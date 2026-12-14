@@ -54,7 +54,7 @@ public struct ReviewSummary: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 }
 

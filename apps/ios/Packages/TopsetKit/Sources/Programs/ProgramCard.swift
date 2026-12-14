@@ -14,20 +14,21 @@ struct ProgramCard: View {
 
     var body: some View {
         let plan = program.current?.plan
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                if let calendar = program.calendar {
-                    SectionLabel(verbatim: Self.eyebrow(calendar), accent: true)
+        return Card(.hero) {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    if let calendar = program.calendar {
+                        SectionLabel(verbatim: Self.eyebrow(calendar), accent: true)
+                    }
+                    Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
+                    Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
-                Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-                Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-            if let plan, let calendar = program.calendar {
-                WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
-                if let next { nextRow(next, plan: plan) }
+                if let plan, let calendar = program.calendar {
+                    WeekBar(plan: plan, current: calendar.hasStarted() ? calendar.currentWeek() : nil)
+                    if let next { nextRow(next, plan: plan) }
+                }
             }
         }
-        .padding(.vertical, Space.s2)
     }
 
     /// "5 days a week · built by you · version 2".
@@ -50,7 +51,7 @@ struct ProgramCard: View {
             Spacer(minLength: 0)
         }
         .padding(Space.s3)
-        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.lg))
+        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
     }
 
     struct Next: Equatable {
