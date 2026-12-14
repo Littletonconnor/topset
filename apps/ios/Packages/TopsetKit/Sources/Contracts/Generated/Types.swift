@@ -18044,9 +18044,19 @@ extension Components {
             case restingHrBpm = "resting_hr_bpm"
             case sleepMin = "sleep_min"
             case recoveryScore = "recovery_score"
-            case bodyweightLb = "bodyweight_lb"
             case steps = "steps"
             case activeKcal = "active_kcal"
+            case bodyweightLb = "bodyweight_lb"
+            case bodyFatPct = "body_fat_pct"
+            case waistIn = "waist_in"
+            case chestIn = "chest_in"
+            case hipsIn = "hips_in"
+            case neckIn = "neck_in"
+            case shouldersIn = "shoulders_in"
+            case upperArmIn = "upper_arm_in"
+            case forearmIn = "forearm_in"
+            case thighIn = "thigh_in"
+            case calfIn = "calf_in"
         }
         /// - Remark: Generated from `#/components/schemas/Metric`.
         package struct Metric: Codable, Hashable, Sendable {
@@ -18617,6 +18627,8 @@ extension Components {
             package var localDate: Swift.String
             /// - Remark: Generated from `#/components/schemas/MetricUpload/external_id`.
             package var externalId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MetricUpload/deleted`.
+            package var deleted: Swift.Bool?
             /// Creates a new `MetricUpload`.
             ///
             /// - Parameters:
@@ -18625,18 +18637,21 @@ extension Components {
             ///   - measuredAt:
             ///   - localDate:
             ///   - externalId:
+            ///   - deleted:
             package init(
                 _type: Components.Schemas.MetricType,
                 value: Swift.Double,
                 measuredAt: Foundation.Date,
                 localDate: Swift.String,
-                externalId: Swift.String
+                externalId: Swift.String,
+                deleted: Swift.Bool? = nil
             ) {
                 self._type = _type
                 self.value = value
                 self.measuredAt = measuredAt
                 self.localDate = localDate
                 self.externalId = externalId
+                self.deleted = deleted
             }
             package enum CodingKeys: String, CodingKey {
                 case _type = "type"
@@ -18644,6 +18659,7 @@ extension Components {
                 case measuredAt = "measured_at"
                 case localDate = "local_date"
                 case externalId = "external_id"
+                case deleted
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -18667,12 +18683,17 @@ extension Components {
                     Swift.String.self,
                     forKey: .externalId
                 )
+                self.deleted = try container.decodeIfPresent(
+                    Swift.Bool.self,
+                    forKey: .deleted
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "type",
                     "value",
                     "measured_at",
                     "local_date",
-                    "external_id"
+                    "external_id",
+                    "deleted"
                 ])
             }
         }
@@ -18681,6 +18702,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/MetricBatch/provider`.
             @frozen package enum ProviderPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case appleHealth = "apple_health"
+                case manual = "manual"
             }
             /// - Remark: Generated from `#/components/schemas/MetricBatch/provider`.
             package var provider: Components.Schemas.MetricBatch.ProviderPayload

@@ -1,0 +1,142 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+import Training
+
+/// You › Body: the weight trend first, then each measurement, then progress
+/// photos. The big number is the 7-day average, so one heavy morning doesn't
+/// swing it, and its change says the direction only: cutting and bulking are
+/// both progress. Everything here is the lifter's own and works without an AI.
+struct BodyScreen: View {
+    let permissions: SystemPermissions
+
+    @Query(BodyQuery.entries()) private var rows: [BodyMetric]
+    @State private var logging: MetricKind?
+
+    var body: some View {
+        let weight = BodyQuery.days(.bodyweightLb, in: rows)
+        Form {
+            if weight.isEmpty {
+                firstWeighIn
+            } else {
+                weightSections(weight)
+            }
+            measurements
+            photos
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle("Body")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Log body", glyph: "plus") { logging = .bodyweightLb }
+            }
+        }
+        .sheet(item: $logging) { kind in
+            LogBodySheet(primary: kind, permissions: permissions)
+        }
+    }
+
+    @ViewBuilder
+    private func weightSections(_ days: [BodyQuery.Day]) -> some View {
+        if let trend = BodyQuery.trend(days) {
+            Section {
+                BodyHero(kind: .bodyweightLb, trend: trend, loggedToday: days.first?.localDate == today)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        }
+        if days.count > 1 {
+            Section {
+                BodyChart(kind: .bodyweightLb, days: days)
+                    .padding(.vertical, Space.s2)
+                NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
+                    Text("Every weigh-in")
+                }
+            }
+        }
+    }
+
+    /// Nothing logged yet: one clear first step, and Apple Health so a smart
+    /// scale fills it in without typing. The chart takes no space.
+    private var firstWeighIn: some View {
+        Section {
+            EmptyCard(
+                glyph: "scalemass", title: "Log your first weigh-in",
+                message:
+                    "Weigh in a few mornings a week. Topset averages each week, so one salty dinner doesn't move your trend."
+            ) {
+                CardButton("Log weight") { logging = .bodyweightLb }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            Button {
+                Task { await permissions.requestHealth() }
+            } label: {
+                SettingsLabel(
+                    "Read weight from Apple Health", detail: "Weigh-ins from your scale show here", symbol: "heart")
+            }
+        }
+    }
+
+    private var measurements: some View {
+        let logged = BodyQuery.logged(in: rows).filter { $0 != .bodyweightLb }
+        return Section(label: "Measurements") {
+            ForEach(logged, id: \.self) { kind in
+                measurementRow(kind)
+            }
+            Menu {
+                ForEach(MetricKind.body.filter { $0 != .bodyweightLb && !logged.contains($0) }, id: \.self) { kind in
+                    Button(BodyText.title(kind)) { logging = kind }
+                }
+            } label: {
+                SettingsLabel(
+                    "Add a measurement",
+                    detail: logged.isEmpty ? "Waist, chest, arms, thighs and more" : nil, symbol: "plus")
+            }
+        }
+    }
+
+    private func measurementRow(_ kind: MetricKind) -> some View {
+        let days = BodyQuery.days(kind, in: rows)
+        let trend = BodyQuery.trend(days)
+        return NavigationLink(value: SettingsPage.measurement(kind.rawValue)) {
+            LabeledContent {
+                Text(verbatim: days.first.map { BodyText.text(kind, $0.value) } ?? "")
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: BodyText.title(kind)).foregroundStyle(Palette.ink)
+                    Text(verbatim: Self.detail(kind, days: days, trend: trend))
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                }
+            }
+        }
+        .contextMenu {
+            Button("Log \(BodyText.title(kind).lowercased())", glyph: "plus") { logging = kind }
+        }
+    }
+
+    private var photos: some View {
+        Section {
+            NavigationLink(value: SettingsPage.photos) {
+                SettingsLabel("Progress photos", detail: "Only on this iPhone", symbol: "lock")
+            }
+        }
+    }
+
+    private var today: String { LocalDate.string(for: .now) }
+
+    /// "Down 0.5 in in 4 weeks" once there are 4 weeks, else the latest date ("Dec 6"),
+    /// and Apple Health's name on a reading that came from it.
+    static func detail(_ kind: MetricKind, days: [BodyQuery.Day], trend: BodyTrend?) -> String {
+        if let change = trend?.change4w { return BodyText.change(kind, change) }
+        guard let latest = days.first else { return "" }
+        let date = latest.measuredAt.formatted(.dateTime.month(.abbreviated).day())
+        return latest.isManual ? date : "Apple Health · \(date)"
+    }
+}

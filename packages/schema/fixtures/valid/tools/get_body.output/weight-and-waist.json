@@ -1,0 +1,38 @@
+{
+  "as_of": "2026-12-15T20:00:00.000Z",
+  "tz": "America/Chicago",
+  "headline": "Weight 182.4 lb (7-day average), down 1.6 lb in 4 weeks. Waist 33.5 in.",
+  "caveats": [],
+  "next_cursor": null,
+  "units": { "weight": "lb", "length": "in" },
+  "series": [
+    {
+      "type": "bodyweight_lb",
+      "name": "Weight",
+      "latest": { "date": "2026-12-15", "value": 182.2, "display": "182.2 lb", "source": "topset" },
+      "average_7d": 182.4,
+      "average_7d_display": "182.4 lb",
+      "change_4w": -1.6,
+      "change_display": "down 1.6 lb in 4 weeks",
+      "weeks": [
+        { "week_of": "2026-12-14", "average": 182.3, "display": "182.3 lb", "entries": 2 },
+        { "week_of": "2026-12-07", "average": 182.9, "display": "182.9 lb", "entries": 4 }
+      ],
+      "entries": [
+        { "date": "2026-12-15", "value": 182.2, "display": "182.2 lb", "source": "topset" },
+        { "date": "2026-12-14", "value": 182.4, "display": "182.4 lb", "source": "apple_health" }
+      ]
+    },
+    {
+      "type": "waist_in",
+      "name": "Waist",
+      "latest": { "date": "2026-12-14", "value": 33.5, "display": "33.5 in", "source": "topset" },
+      "average_7d": 33.5,
+      "average_7d_display": "33.5 in",
+      "change_4w": null,
+      "change_display": null,
+      "weeks": [{ "week_of": "2026-12-14", "average": 33.5, "display": "33.5 in", "entries": 1 }],
+      "entries": [{ "date": "2026-12-14", "value": 33.5, "display": "33.5 in", "source": "topset" }]
+    }
+  ]
+}

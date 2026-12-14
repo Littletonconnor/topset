@@ -2209,9 +2209,19 @@
                             "resting_hr_bpm",
                             "sleep_min",
                             "recovery_score",
-                            "bodyweight_lb",
                             "steps",
-                            "active_kcal"
+                            "active_kcal",
+                            "bodyweight_lb",
+                            "body_fat_pct",
+                            "waist_in",
+                            "chest_in",
+                            "hips_in",
+                            "neck_in",
+                            "shoulders_in",
+                            "upper_arm_in",
+                            "forearm_in",
+                            "thigh_in",
+                            "calf_in"
                           ]
                         },
                         "value": {
@@ -2321,6 +2331,247 @@
           "today",
           "days",
           "baseline_days"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_body",
+      "title": "Body weight and measurements",
+      "description": "Body weight, body fat and measurements over time: each one's latest entry, 7-day average, 4-week change and weekly averages. Read the weekly averages; one weigh-in is not a trend.",
+      "scope": "training:read",
+      "audience": "lifter",
+      "annotations": {
+        "title": "Body weight and measurements",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "weeks": {
+            "default": 12,
+            "description": "How many calendar weeks of history, this week included.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 104
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "units": {
+            "type": "object",
+            "properties": {
+              "weight": {
+                "type": "string",
+                "enum": [
+                  "lb",
+                  "kg"
+                ]
+              },
+              "length": {
+                "type": "string",
+                "enum": [
+                  "in",
+                  "cm"
+                ],
+                "description": "Inches or centimetres, following the lifter's weight unit."
+              }
+            },
+            "required": [
+              "weight",
+              "length"
+            ],
+            "additionalProperties": false
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "bodyweight_lb",
+                    "body_fat_pct",
+                    "waist_in",
+                    "chest_in",
+                    "hips_in",
+                    "neck_in",
+                    "shoulders_in",
+                    "upper_arm_in",
+                    "forearm_in",
+                    "thigh_in",
+                    "calf_in"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "latest": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "display": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "topset",
+                        "apple_health"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "value",
+                    "display",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                "average_7d": {
+                  "type": "number"
+                },
+                "average_7d_display": {
+                  "type": "string"
+                },
+                "change_4w": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "change_display": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "weeks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "week_of": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "average": {
+                        "type": "number"
+                      },
+                      "display": {
+                        "type": "string"
+                      },
+                      "entries": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "week_of",
+                      "average",
+                      "display",
+                      "entries"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "display": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "topset",
+                          "apple_health"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "value",
+                      "display",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "type",
+                "name",
+                "latest",
+                "average_7d",
+                "average_7d_display",
+                "change_4w",
+                "change_display",
+                "weeks",
+                "entries"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "as_of",
+          "tz",
+          "headline",
+          "caveats",
+          "next_cursor",
+          "units",
+          "series"
         ],
         "additionalProperties": false
       }

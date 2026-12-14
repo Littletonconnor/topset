@@ -31,7 +31,7 @@ public struct HistoryExport {
             customExercises: all(CustomExercise.self).compactMap(\.record),
             sessions: finishedWorkouts().compactMap { SessionRecord(workout: $0, athleteID: athleteID) },
             programs: all(Program.self).map(Self.program),
-            metrics: all(BodyMetric.self).filter { covers($0.measuredAt) }.compactMap(\.record),
+            metrics: all(BodyMetric.self).filter { $0.deletedAt == nil && covers($0.measuredAt) }.compactMap(\.record),
             reports: all(SavedReport.self).filter(inRange).map(Self.report)
         )
         let encoder = WireFormat.encoder()

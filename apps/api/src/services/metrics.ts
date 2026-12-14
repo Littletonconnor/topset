@@ -1,6 +1,7 @@
-// Body metrics the phone reads from Apple Health. Each batch belongs to one
-// source per athlete, made on its first upload; each metric is matched by its
-// external id, so a resent day replaces its value instead of adding another.
+// Body metrics the phone reads from Apple Health or the lifter types into
+// Topset. Each batch belongs to one source per athlete, made on its first
+// upload; each metric is matched by its external id, so a resent day replaces
+// its value instead of adding another, and a deleted one is marked deleted.
 import { and, eq, sql } from "drizzle-orm";
 import type { MetricBatch, MetricUpload } from "@topset/schema/body.ts";
 import { DataSourceID, MetricID } from "@topset/schema/ids.ts";
@@ -50,10 +51,11 @@ function metricColumns(metric: MetricUpload, sourceId: DataSourceID, meta: Meta)
     localDate: metric.local_date,
     sourceId,
     externalId: metric.external_id,
+    deletedAt: metric.deleted === true ? meta.updatedAt : null,
   };
 }
 
-/** Stores a batch for the caller: new days are added, days sent before are replaced and restored. */
+/** Stores a batch for the caller: new days are added, days sent before are replaced, restored or deleted. */
 export async function saveMetrics(deps: Deps, caller: Caller, batch: MetricBatch): Promise<void> {
   const now = deps.now();
   await deps.db.transaction(async (tx) => {
@@ -72,7 +74,7 @@ export async function saveMetrics(deps: Deps, caller: Caller, batch: MetricBatch
           localDate: sql`excluded.local_date`,
           updatedAt: now,
           updatedBy: caller.actor,
-          deletedAt: null,
+          deletedAt: sql`excluded.deleted_at`,
           rev: sql`${metrics.rev} + 1`,
         },
       });

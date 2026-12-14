@@ -6135,9 +6135,19 @@
           "resting_hr_bpm",
           "sleep_min",
           "recovery_score",
-          "bodyweight_lb",
           "steps",
-          "active_kcal"
+          "active_kcal",
+          "bodyweight_lb",
+          "body_fat_pct",
+          "waist_in",
+          "chest_in",
+          "hips_in",
+          "neck_in",
+          "shoulders_in",
+          "upper_arm_in",
+          "forearm_in",
+          "thigh_in",
+          "calf_in"
         ]
       },
       "Metric": {
@@ -6433,6 +6443,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "deleted": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6449,7 +6462,10 @@
         "properties": {
           "provider": {
             "type": "string",
-            "const": "apple_health"
+            "enum": [
+              "apple_health",
+              "manual"
+            ]
           },
           "metrics": {
             "minItems": 1,

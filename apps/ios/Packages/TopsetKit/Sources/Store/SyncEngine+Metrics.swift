@@ -5,18 +5,22 @@ import SwiftData
 import os
 
 extension SyncEngine {
-    /// Sends every unsent Health day in batches the API accepts, marking each
-    /// batch sent as it lands. A day that changed while its batch was out
-    /// stays unsent, so its newer value goes next time.
+    /// Sends every unsent day, Apple Health's and the lifter's own each under
+    /// its provider, in batches the API accepts, marking each batch sent as it
+    /// lands. A day that changed while its batch was out stays unsent, so its
+    /// newer value goes next time.
     func sendMetrics(using api: TopsetAPI) async throws {
         let unsent = (try? modelContext.fetch(MetricQuery.unsent())) ?? []
-        var start = 0
-        while start < unsent.count {
-            let batch = Array(unsent[start..<min(start + MetricBatchRecord.limit, unsent.count)])
-            let sent = Dictionary(batch.map { ($0.externalID, $0.updatedAt) }, uniquingKeysWith: { first, _ in first })
-            try await api.saveMetrics(MetricBatchRecord(metrics: batch.compactMap(\.record)))
-            markSent(sent)
-            start += MetricBatchRecord.limit
+        for (provider, rows) in Dictionary(grouping: unsent, by: \.provider).sorted(by: { $0.key < $1.key }) {
+            var start = 0
+            while start < rows.count {
+                let batch = Array(rows[start..<min(start + MetricBatchRecord.limit, rows.count)])
+                let sent = Dictionary(
+                    batch.map { ($0.externalID, $0.updatedAt) }, uniquingKeysWith: { first, _ in first })
+                try await api.saveMetrics(MetricBatchRecord(provider: provider, metrics: batch.compactMap(\.record)))
+                markSent(sent)
+                start += MetricBatchRecord.limit
+            }
         }
     }
 

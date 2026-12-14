@@ -20,7 +20,8 @@ struct HealthScreen: View {
         self.permissions = permissions
         let since = Date.now.addingTimeInterval(-14 * 86_400)
         _metrics = Query(
-            filter: #Predicate<BodyMetric> { $0.measuredAt >= since }, sort: \BodyMetric.measuredAt, order: .reverse)
+            filter: #Predicate<BodyMetric> { $0.measuredAt >= since && $0.deletedAt == nil },
+            sort: \BodyMetric.measuredAt, order: .reverse)
     }
 
     var body: some View {
@@ -32,6 +33,11 @@ struct HealthScreen: View {
                     SettingsLabel(
                         "Workouts", detail: "Strength training, time and calories",
                         symbol: "figure.strengthtraining.traditional")
+                }
+                LabeledContent {
+                    Text("On")
+                } label: {
+                    SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
                 }
             }
             readings
@@ -47,7 +53,8 @@ struct HealthScreen: View {
 
     private var readings: some View {
         Section {
-            reading("Bodyweight", .bodyweightLb, symbol: "scalemass")
+            reading("Weight", .bodyweightLb, symbol: "scalemass")
+            reading("Waist", .waistIn, symbol: "scalemass")
             reading("Resting heart rate", .restingHrBpm, symbol: "heart")
             reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
             reading("Sleep", .sleepMin, symbol: "bed.double")
@@ -110,10 +117,13 @@ struct HealthScreen: View {
         }
     }
 
-    /// "182 lb", "54 bpm", "61 ms", "7 h 20 m".
+    /// "182 lb", "54 bpm", "61 ms", "7 h 20 m", "33.5 in".
     static func text(_ kind: MetricKind, value: Double) -> String {
         switch kind {
         case .bodyweightLb: "\(loadLabel(value))"
+        case .bodyFatPct, .waistIn, .chestIn, .hipsIn, .neckIn, .shouldersIn, .upperArmIn, .forearmIn, .thighIn,
+            .calfIn:
+            BodyText.text(kind, value)
         case .restingHrBpm: "\(Int(value.rounded())) bpm"
         case .hrvMs: "\(Int(value.rounded())) ms"
         case .sleepMin:

@@ -66,9 +66,11 @@ nonisolated extension HomeData {
         }
     }
 
-    /// The last 90 days of Apple Health: sleep, HRV and weigh-ins.
+    /// The last 90 days of sleep, HRV and weigh-ins, typed or from Apple Health.
     static func healthDays(endingOn date: Date) -> FetchDescriptor<BodyMetric> {
         let start = LocalDate.string(for: date.addingTimeInterval(-90 * 86_400))
-        return FetchDescriptor(predicate: #Predicate { $0.localDate >= start }, sortBy: [SortDescriptor(\.localDate)])
+        return FetchDescriptor(
+            predicate: #Predicate { $0.localDate >= start && $0.deletedAt == nil },
+            sortBy: [SortDescriptor(\.localDate)])
     }
 }

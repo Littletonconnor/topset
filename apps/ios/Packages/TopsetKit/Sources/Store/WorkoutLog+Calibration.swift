@@ -30,7 +30,8 @@ extension WorkoutLog {
             Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
         }
         let lifter = CalibrationLifter(
-            experience: Profile(context: context).current()?.experience ?? .intermediate, sex: nil, bodyweightLb: nil,
+            experience: Profile(context: context).current()?.experience ?? .intermediate, sex: nil,
+            bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? Profile(context: context).current()?.bodyweightLb,
             nearFailureSessions: nearFailure ?? nearFailureSessions())
         let asOf = exercise.workout?.localDate ?? LocalDate.string(for: started)
         let input = CalibrationExercise(
