@@ -166,12 +166,8 @@ extension LiveWorkoutScreen {
 
     /// A set's long-press menu.
     func setMenu(_ set: WorkoutSet) -> SetMenu {
-        let sets = set.exercise?.orderedSets ?? []
-        return SetMenu(
-            isWarmup: set.type == .warmup,
-            isLogged: set.isLogged,
-            isFirst: sets.first?.id == set.id,
-            isLast: sets.last?.id == set.id,
+        SetMenu(
+            set: set,
             actions: .init(
                 edit: { sheet = .edit(set, .weight) },
                 switchType: { log.setType(set, set.type == .warmup ? .working : .warmup) },
