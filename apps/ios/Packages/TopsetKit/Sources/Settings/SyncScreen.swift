@@ -14,9 +14,10 @@ struct SyncScreen: View {
 
     @Environment(\.modelContext) private var context
     @Query(sort: \OutboxEntry.createdAt, order: .reverse) private var entries: [OutboxEntry]
+    /// The rows in plain words, worked out when the outbox changes rather than on every render.
+    @State private var items: [SyncItem] = []
 
     var body: some View {
-        let items = SyncItem.items(entries, in: context)
         let summary = Self.summary(status: status, items: items, syncedAt: syncedAt)
         Form {
             Section {
@@ -46,6 +47,9 @@ struct SyncScreen: View {
         .background(Palette.bg)
         .navigationTitle("Sync")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: Self.signature(entries), initial: true) {
+            items = SyncItem.items(entries, in: context)
+        }
         .safeAreaBar(edge: .bottom) {
             if let sync, status != .waitingForAccount {
                 PrimaryButton(sync.isSyncing ? "Syncing…" : "Sync now") {
@@ -73,6 +77,11 @@ struct SyncScreen: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// What a row shows depends on: each change and how its last try went.
+    static func signature(_ entries: [OutboxEntry]) -> [String] {
+        entries.map { "\($0.key) \($0.revision) \($0.lastError ?? "")" }
     }
 
     /// The headline and line under it.
