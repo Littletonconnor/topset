@@ -79,14 +79,6 @@ extension LiveWorkoutScreen {
         return String(localized: "\(left) sets aren't logged. They're left out of the workout you save.")
     }
 
-    func rate(_ rpe: Double?) {
-        if let set = rpeSet, let rpe {
-            log.rate(set, rpe: rpe)
-            adjustLoads(after: set)
-        }
-        rpeSet = nil
-    }
-
     func finish() {
         RestNotification.cancel()
         WorkoutActivity.end(workoutID: workout.id)

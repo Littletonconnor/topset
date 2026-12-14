@@ -159,7 +159,6 @@ extension LiveWorkoutScreen {
             drop: { items, onto in dropSets(items, onto: onto) },
             addSet: addSet,
             asksRPE: rpeSet,
-            rate: { rate($0) },
             hold: hold
         )
     }

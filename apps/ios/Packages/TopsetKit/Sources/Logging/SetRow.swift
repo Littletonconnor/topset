@@ -28,11 +28,10 @@ struct SetRow: View {
     /// The numbers the set logs, left to right.
     let columns: SetColumns
     /// Logged with its check and its RPE still to ask: the tag on Reps says
-    /// RPE in blue and opens the five RPE keys.
+    /// RPE in blue and opens the keypad on RPE.
     let asksRPE: Bool
     /// The target RPE ("8", "7–8"), shown on Reps until one is logged.
     var targetRPE: String?
-    let onRate: (Double) -> Void
     let onCheck: () -> Void
     let onEdit: (SetEntry.Field) -> Void
     /// The long press's menu.
@@ -43,8 +42,6 @@ struct SetRow: View {
     var labelWidth: CGFloat = SetTable.set
     /// The hold timer, while it runs on this set.
     var hold: HoldTimer?
-
-    @State private var rating = false
 
     var body: some View {
         HStack(spacing: Space.s1) {
@@ -142,19 +139,12 @@ struct SetRow: View {
     private var effort: some View {
         if asksRPE {
             Button {
-                rating = true
+                onEdit(.rpe)
             } label: {
                 tag("RPE", filled: true)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Add RPE for set \(label)")
-            .popover(isPresented: $rating, arrowEdge: .bottom) {
-                RPEStrip(title: rpeTitle) { value in
-                    rating = false
-                    onRate(value)
-                }
-                .presentationCompactAdaptation(.popover)
-            }
         } else if set.type != .warmup, let text = set.rpe.map(decimalText) ?? targetRPE {
             Button {
                 onEdit(.rpe)
@@ -186,14 +176,6 @@ struct SetRow: View {
     private var checkLabel: LocalizedStringKey {
         if hold != nil { return "Stop and log set \(label)" }
         return set.isLogged ? "Logged. Mark as not done" : "Log set \(label)"
-    }
-}
-
-extension SetRow {
-    /// "Set 1 · 240 × 4".
-    fileprivate var rpeTitle: String {
-        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
-        return "\(which) · \(columns.figure(of: set.input))"
     }
 }
 

@@ -48,7 +48,7 @@ enum RestPolicy {
         [3.0, 2.0, 1.0].filter { $0 < remaining } + [0]
     }
 
-    /// True when the RPE strip should ask about this set. Working sets by
+    /// True when the row's RPE tag should ask about this set. Working sets by
     /// default; drop and failure sets too when asked every set. Never a warm-up.
     static func asksForRPE(after set: WorkoutSet, athlete: Athlete?) -> Bool {
         let prompt = athlete?.preferences?.rpePrompt ?? .working
