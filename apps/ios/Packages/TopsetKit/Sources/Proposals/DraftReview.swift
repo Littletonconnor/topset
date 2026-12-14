@@ -96,12 +96,12 @@ struct DraftReview {
         "My Topset program changed after you drafted “\(title)”. Read my current program and send a fresh version."
     }
 
-    /// "Topset checked it: nothing new to look at. Back was already above range."
+    /// "No new warnings. Back was already above range."
     static func clear(_ review: PlanReview?) -> String {
         let over = review?.alreadyOver().map(\.name) ?? []
-        guard !over.isEmpty else { return "Topset checked it: nothing new to look at." }
+        guard !over.isEmpty else { return "No new warnings." }
         let verb = over.count == 1 ? "was" : "were"
         return
-            "Topset checked it: nothing new to look at. \(ListFormatter.localizedString(byJoining: over)) \(verb) already above range."
+            "No new warnings. \(ListFormatter.localizedString(byJoining: over)) \(verb) already above range."
     }
 }

@@ -26,6 +26,15 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// "245 × 5".
         let setText: String
         let date: Date
+        /// "Dec 13", formatted when Home's data is built rather than on each render.
+        let dayText: String
+
+        init(name: String, setText: String, date: Date) {
+            self.name = name
+            self.setText = setText
+            self.date = date
+            dayText = date.formatted(.dateTime.month(.abbreviated).day())
+        }
     }
 
     /// One muscle group's hard sets this week against its target.
@@ -56,6 +65,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     var months: [MonthDays] = []
     var sessionsThisWeek = 0
     var plannedThisWeek: Int?
+    /// A program on any days: this program week's days done, in order, and the days left in it.
+    var anyDays: AnyDaysWeek?
     var workouts = 0
     var firstWorkoutAt: Date?
     var lifts: [String: Lift] = [:]
@@ -100,4 +111,12 @@ nonisolated struct GoalProgress: Equatable, Identifiable, Sendable {
     let currentLb: Double?
     let targetLb: Double
     let reached: Bool
+}
+
+/// This program week of a program on any days: how many of its days are done,
+/// of how many, and how many days are left in the week, today included.
+struct AnyDaysWeek: Equatable {
+    let done: Int
+    let of: Int
+    let daysLeft: Int
 }

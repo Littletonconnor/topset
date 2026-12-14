@@ -44,6 +44,18 @@ struct EditProgramForm: View {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
                 DeloadPicker(plan: $draft.plan)
             }
+            Section {
+                SchedulePicker(draft: draft)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            } header: {
+                SectionLabel("When you train")
+            } footer: {
+                Text(
+                    verbatim: draft.plan.schedule == .anyDays
+                        ? SchedulePicker.footer(days: draft.plan.days.count)
+                        : "Each day below is on its weekday. Tap a day to move it.")
+            }
             Section(label: "How weights go up") {
                 ProgressionPicker(progression: $draft.plan.progression)
                 RampToggle(plan: $draft.plan)
@@ -59,14 +71,14 @@ struct EditProgramForm: View {
                 }
             }
         } footer: {
-            Text("Finished weeks never change, so your history stays true.")
+            Text("Finished weeks stay as you trained them.")
         }
     }
 
     private var daysSection: some View {
         Section {
-            ForEach(draft.plan.days) { day in
-                NavigationLink(value: EditProgramScreen.Step.day(day.dayKey)) { DayRow(day: day) }
+            ForEach(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
+                NavigationLink(value: EditProgramScreen.Step.day(day.dayKey)) { DayRow(day: day, place: index + 1) }
                     .contextMenu {
                         Button("Delete day", glyph: "trash", role: .destructive) {
                             Motion.animate(.layout) { draft.removeDay(day.dayKey) }
@@ -81,7 +93,7 @@ struct EditProgramForm: View {
         } header: {
             SectionLabel("Days")
         } footer: {
-            Text("Tap a day, then long-press an exercise to change it.")
+            Text("Tap a day, then touch and hold an exercise to change it.")
         }
     }
 

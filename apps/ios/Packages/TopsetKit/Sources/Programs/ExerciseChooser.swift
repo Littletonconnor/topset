@@ -27,11 +27,8 @@ struct ExerciseChooser: View {
     /// The lifter's own exercises, re-read when one is made here.
     @State private var custom = Catalog.customExercises
 
-    /// Logging is weight and reps for now, so timed and distance work waits.
-    private static let plannable: [CatalogExercise] = {
-        let kinds: Set<Tracking> = [.weightReps, .reps, .assistedReps]
-        return Catalog.all.filter { kinds.contains($0.tracking) }
-    }()
+    /// Every catalog exercise: lifts, holds, carries, cardio and assisted.
+    private static let plannable = Catalog.all
 
     var body: some View {
         NavigationStack {
@@ -95,7 +92,7 @@ struct ExerciseChooser: View {
                 Button("New exercise", glyph: "plus") { creating = true }
                     .listRowBackground(Palette.surface1)
             } footer: {
-                Text("Can't find it? Make your own. It works like any other exercise.")
+                Text("Can't find it? Make your own.")
             }
         }
     }
@@ -137,7 +134,7 @@ struct ExerciseChooser: View {
                 ExerciseIcon(exercise.id, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: detail(exercise)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    detail(exercise).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
                 if chosen {
@@ -149,9 +146,12 @@ struct ExerciseChooser: View {
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
-    /// "Chest · Barbell · 185 × 8, 8, 8", or "Never done".
-    private func detail(_ exercise: CatalogExercise) -> String {
-        let last = lastByID[exercise.id].flatMap { Prefill.lastTimeText($0.lastSets) } ?? "Never done"
-        return [exercise.detail, last].filter { !$0.isEmpty }.joined(separator: " · ")
+    /// "Chest · Barbell · 185 × 8, 8, 8", or "Never done"; a hold, carry,
+    /// cardio or assisted exercise leads with its kind in blue.
+    private func detail(_ exercise: CatalogExercise) -> Text {
+        let last = lastByID[exercise.id].flatMap { exercise.lastTimeText($0.lastSets) } ?? "Never done"
+        let rest = [exercise.detail, last].filter { !$0.isEmpty }.joined(separator: " · ")
+        guard let type = exercise.typeLabel else { return Text(verbatim: rest) }
+        return Text("\(Text(type).foregroundStyle(Palette.accentText).fontWeight(.semibold)) · \(rest)")
     }
 }

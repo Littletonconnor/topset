@@ -70,3 +70,38 @@ describe("the next session", () => {
     expect(nextUndone(sundayStart, [], "2026-12-13")).toMatchObject({ date: "2026-12-13", dayKey: "day-1" });
   });
 });
+
+describe("a program on any days", () => {
+  const anyDays = {
+    ...sundayStart,
+    version: {
+      ...sundayStart.version,
+      schedule: "any_days" as const,
+      days: [day("a", null), day("b", null), day("c", null)],
+    },
+  };
+
+  test("plans every day on its week's last day, so nothing is missed mid-week", () => {
+    const days = plannedDays(anyDays, { from: "2026-12-13", to: "2026-12-19" });
+    expect(days.map((d) => [d.date, d.dayKey])).toEqual([
+      ["2026-12-19", "a"],
+      ["2026-12-19", "b"],
+      ["2026-12-19", "c"],
+    ]);
+  });
+
+  test("the next day is the first one not done this week, due today", () => {
+    expect(nextUndone(anyDays, [], "2026-12-15")).toMatchObject({ date: "2026-12-15", dayKey: "a" });
+    const sessions = [{ local_date: "2026-12-14", day_key: "a" }];
+    expect(nextUndone(anyDays, sessions, "2026-12-15")).toMatchObject({ date: "2026-12-15", dayKey: "b" });
+  });
+
+  test("once the week is done, next week's first day is due when that week starts", () => {
+    const sessions = ["a", "b", "c"].map((key, i) => ({ local_date: `2026-12-1${3 + i}`, day_key: key }));
+    expect(nextUndone(anyDays, sessions, "2026-12-16")).toMatchObject({ date: "2026-12-20", dayKey: "a", week: 2 });
+  });
+
+  test("before the program starts, its first day is due on the start date", () => {
+    expect(nextUndone(anyDays, [], "2026-12-10")).toMatchObject({ date: "2026-12-13", dayKey: "a", week: 1 });
+  });
+});

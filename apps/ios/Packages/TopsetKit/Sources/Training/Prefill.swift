@@ -75,4 +75,13 @@ public enum Prefill {
         let hardest = work.compactMap { $0.rpe.flatMap(RPE.whole) }.max().map { " @ \(decimalText($0))" } ?? ""
         return text.joined(separator: " · ") + hardest
     }
+
+    /// Last time's working sets in their own columns: "0:45, 0:50" for a
+    /// hold, "70 × 40 yd, 70 × 40 yd" for a carry, "500 m in 1:58" for a
+    /// rower. Lifts read as `lastTimeText(_:)` does.
+    public static func lastTimeText(_ sets: [SetInput], columns: SetColumns) -> String? {
+        guard columns.hasTime || columns.hasDistance else { return lastTimeText(sets) }
+        let figures = sets.filter { $0.type != .warmup }.map { columns.figure(of: $0) }.filter { !$0.isEmpty }
+        return figures.isEmpty ? nil : figures.joined(separator: ", ")
+    }
 }

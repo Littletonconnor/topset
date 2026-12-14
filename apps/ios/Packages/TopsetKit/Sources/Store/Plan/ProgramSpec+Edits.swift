@@ -15,6 +15,7 @@ extension ProgramSpec {
     public func applying(_ ops: [ChangeOp]) throws(PlanEditError) -> ProgramSpec {
         var plan = self
         for op in ops { try plan.apply(op) }
+        if plan.schedule == .anyDays { plan.clearWeekdays() }
         return plan
     }
 
@@ -36,7 +37,7 @@ extension ProgramSpec {
         switch op {
         case .swapExercise, .updatePrescription, .addExercise, .removeExercise, .reorder:
             try applyToExercises(op)
-        case .updateDay, .addDay, .removeDay, .setDeload, .setWeeks, .setProgression:
+        case .updateDay, .addDay, .removeDay, .setDeload, .setWeeks, .setProgression, .setSchedule:
             try applyToDays(op)
         }
     }
@@ -78,7 +79,7 @@ extension ProgramSpec {
                 throw .reorderMismatch(dayKey)
             }
             days[dayIndex].prescriptions = slotKeys.compactMap { key in current.first { $0.slotKey == key } }
-        case .updateDay, .addDay, .removeDay, .setDeload, .setWeeks, .setProgression:
+        case .updateDay, .addDay, .removeDay, .setDeload, .setWeeks, .setProgression, .setSchedule:
             try applyToDays(op)
         }
     }
@@ -104,9 +105,17 @@ extension ProgramSpec {
             self.weeks = weeks
         case .setProgression(let progression):
             self.progression = progression
+        case .setSchedule(let schedule):
+            self.schedule = schedule
+            if schedule == .anyDays { clearWeekdays() }
         case .swapExercise, .updatePrescription, .addExercise, .removeExercise, .reorder:
             try applyToExercises(op)
         }
+    }
+
+    /// A program on any days keeps no weekdays.
+    public mutating func clearWeekdays() {
+        for index in days.indices { days[index].weekday = nil }
     }
 
     private func day(_ key: String) throws(PlanEditError) -> Int {

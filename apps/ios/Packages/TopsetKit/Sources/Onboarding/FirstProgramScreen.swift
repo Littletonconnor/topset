@@ -16,14 +16,14 @@ struct FirstProgramScreen: View {
         List {
             SetupTitle(
                 title: Text("Your first program"),
-                subtitle: Text("Get one built around your week, build it yourself, or have your AI draft it.")
+                subtitle: Text("You review every program before it starts.")
             )
             Section {
                 OptionRow(
                     title: String(localized: "Build it for me"),
                     detail: String(
                         localized:
-                            "A program from your goal, days and gym, ready to review. Edit anything before it starts."),
+                            "Built from your goal, days and gym. Edit anything first."),
                     badge: nil,
                     systemImage: "wand.and.stars"
                 ) { onChoose(.buildForMe) }
@@ -32,7 +32,7 @@ struct FirstProgramScreen: View {
                 OptionRow(
                     title: "Ask \(aiName)",
                     detail:
-                        "Tell \(aiName) your goal. It reads your training, drafts a program and sends it here to review.",
+                        "Tell \(aiName) your goal. It drafts a program from your training and sends it here.",
                     badge: connections.isEmpty ? nil : String(localized: "Connected"),
                     systemImage: "sparkles"
                 ) { onChoose(.askAI) }
@@ -41,7 +41,7 @@ struct FirstProgramScreen: View {
                 OptionRow(
                     title: String(localized: "Build it yourself"),
                     detail: String(
-                        localized: "Pick your days, then exercises, sets and reps. Takes about five minutes."),
+                        localized: "Pick your days, exercises, sets and reps."),
                     badge: nil,
                     systemImage: "square.and.pencil"
                 ) { onChoose(.buildProgram) }

@@ -620,9 +620,14 @@ piece can be planned, logged and charted.**
 - [x] 🤖 The set table's columns by type, with the hold timer in the row
       and pace under Last time.
 - [x] 🤖 Add exercise lists all 677, with the type under the name.
-- [ ] 🤖 The program chooser and Swap list all 677 too.
-- [ ] 🤖 Each type in the program editor, History charts, the summary,
-      MCP reads and Apple Health workout activities.
+- [x] 🤖 The program chooser and Swap list all 677 too.
+- [x] 🤖 Each type in the program editor: a hold's seconds, a carry's or
+      cardio's distance, an assisted lift's help; Last time in its columns.
+- [x] 🤖 History charts each type by its best (longest hold, heaviest
+      carry, farthest, best pace); sets read in their columns;
+      `get_exercise_progress` returns `measure`; cardio goes to Apple Health
+      as its own workout of the matching type with its distance (Health keeps
+      one activity type per workout).
 - [ ] 🤖 Canvas: replace the options with the built boards.
 
 ### Notes that stick to an exercise
@@ -700,6 +705,18 @@ sessions, records and lifts that moved.**
       that moved most, consistency by week.
 - [ ] 🤖 Build it from the phone's own data, opened from Home at the start
       of a month or year and from History any time.
+
+## Welcome back on sign-in
+
+You › Account › Sign out keeps everything in the account and clears the
+phone. Signing in again, or on a new iPhone, should bring it all back.
+**Done when signing out and back in shows the same History, programs,
+profile and settings, without setup again.**
+
+- [ ] 🤖 After sign-in, read the profile, settings and gyms; a lifter with a
+      profile on the server skips setup.
+- [ ] 🤖 Pull past workouts (`GET /v1/sessions`, paged) into the phone's
+      store, with a Restoring row on Home while it runs.
 
 ## Later
 

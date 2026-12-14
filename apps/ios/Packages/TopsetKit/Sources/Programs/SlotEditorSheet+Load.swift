@@ -1,0 +1,83 @@
+import Contracts
+import Foundation
+import Store
+import SwiftUI
+import Training
+
+/// The slot's load: a starting weight for a lift, the weight added to a
+/// bodyweight lift, the weight held or carried, or an assisted lift's help.
+extension SlotEditorSheet {
+    var exercise: CatalogExercise? { Catalog.exercise(draft.exerciseID) }
+
+    /// Holds without weight and cardio take no load.
+    var takesLoad: Bool {
+        switch exercise?.tracking {
+        case .time, .distanceTime: false
+        default: true
+        }
+    }
+
+    var loadToggleTitle: LocalizedStringKey {
+        if isAssisted { return "Set the help" }
+        return isBodyweight ? "Add weight" : "Set a starting weight"
+    }
+
+    var loadFieldTitle: LocalizedStringKey {
+        if isAssisted { return "Help" }
+        return isBodyweight ? "Added" : "Weight"
+    }
+
+    /// The footer line under the prescription, for the range it plans.
+    var rangeNote: String? {
+        switch draft.target {
+        case .time: String(localized: "A range: add time each session until every set reaches the top.")
+        case .distance: String(localized: "Each session aims to beat the last.")
+        default:
+            draft.reps == nil ? nil : String(localized: "A range: add weight when every set reaches the top.")
+        }
+    }
+
+    var hasLoad: Binding<Bool> {
+        Binding(
+            get: { draft.target.loadLb != nil },
+            set: { on in draft.target = target(withLoad: on ? startingLoad : nil) }
+        )
+    }
+
+    var load: Binding<Double> {
+        Binding(
+            get: { draft.target.loadLb ?? 0 },
+            set: { lb in draft.target = target(withLoad: lb) }
+        )
+    }
+
+    /// The target as it is, carrying `lb` (or no load): a hold or carry keeps
+    /// its time or distance.
+    private func target(withLoad lb: Double?) -> LoadTarget {
+        switch draft.target {
+        case .time(let seconds, let most, _):
+            return .time(seconds: seconds, maxSeconds: most, loadLb: lb)
+        case .distance(let metres, let most, _, let seconds):
+            return .distance(meters: metres, maxMeters: most, loadLb: lb, seconds: seconds)
+        default:
+            if isAssisted { return lb.map { .assisted(assistLb: $0) } ?? .rpe }
+            if isBodyweight { return .bodyweight(addedLb: lb) }
+            return lb.map { .load(lb: $0) } ?? .rpe
+        }
+    }
+
+    /// The load a switched-on toggle starts from: the slot's own, else
+    /// nothing added, no help, or the empty bar.
+    private var startingLoad: Double {
+        if let lb = original.target.loadLb { return lb }
+        if isBodyweight || isAssisted { return 0 }
+        return Loads.snap(WeightUnit.current.bars[0], loadingType: loadingType, gym: WeightUnit.current.standardGym)
+    }
+
+    private var loadingType: LoadingType { exercise?.loadingType ?? .barbell }
+
+    /// Push-ups, pull-ups, dips: weight is what's added to bodyweight.
+    private var isBodyweight: Bool { loadingType == .bodyweight && !isAssisted }
+
+    private var isAssisted: Bool { exercise?.tracking == .assistedReps }
+}

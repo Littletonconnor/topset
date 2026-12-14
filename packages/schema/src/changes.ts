@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { ExerciseID, ProgramID } from "./ids.ts";
 import { DayKey, Lb, LocalDate, SlotKey, Weekday } from "./primitives.ts";
-import { Deload, PrescriptionFields, PrescriptionSpec, ProgramDaySpec, ProgressionRule } from "./program.ts";
+import { Deload, PrescriptionFields, PrescriptionSpec, ProgramDaySpec, ProgressionRule, Schedule } from "./program.ts";
 
 export const SwapExerciseOp = z.object({
   op: z.literal("swap_exercise"),
@@ -36,6 +36,8 @@ export const RemoveDayOp = z.object({ op: z.literal("remove_day"), day_key: DayK
 export const SetDeloadOp = z.object({ op: z.literal("set_deload"), deload: Deload.nullable() });
 export const SetWeeksOp = z.object({ op: z.literal("set_weeks"), weeks: z.number().int().min(1).max(26) });
 export const SetProgressionOp = z.object({ op: z.literal("set_progression"), progression: ProgressionRule });
+/** any_days clears every weekday; set_days needs an update_day with a weekday for each day in the same change. */
+export const SetScheduleOp = z.object({ op: z.literal("set_schedule"), schedule: Schedule });
 
 export const ChangeOp = z.discriminatedUnion("op", [
   SwapExerciseOp,
@@ -49,6 +51,7 @@ export const ChangeOp = z.discriminatedUnion("op", [
   SetDeloadOp,
   SetWeeksOp,
   SetProgressionOp,
+  SetScheduleOp,
 ]);
 
 /** Accepting it writes the next version from effective_from_week. */

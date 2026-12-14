@@ -4284,6 +4284,15 @@
             "description": "Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
             "type": "boolean"
           },
+          "schedule": {
+            "default": "set_days",
+            "description": "set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.",
+            "type": "string",
+            "enum": [
+              "set_days",
+              "any_days"
+            ]
+          },
           "progression": {
             "default": {
               "kind": "double",
@@ -4306,6 +4315,7 @@
           "goal",
           "weeks",
           "ramp",
+          "schedule",
           "progression",
           "days"
         ],
@@ -4466,6 +4476,14 @@
             "default": false,
             "type": "boolean"
           },
+          "schedule": {
+            "default": "set_days",
+            "type": "string",
+            "enum": [
+              "set_days",
+              "any_days"
+            ]
+          },
           "progression": {
             "$ref": "#/components/schemas/ProgressionRule"
           },
@@ -4510,6 +4528,7 @@
           "number",
           "weeks",
           "ramp",
+          "schedule",
           "progression",
           "effective_from_week",
           "reason",
@@ -4756,6 +4775,14 @@
             "default": false,
             "type": "boolean"
           },
+          "schedule": {
+            "default": "set_days",
+            "type": "string",
+            "enum": [
+              "set_days",
+              "any_days"
+            ]
+          },
           "progression": {
             "$ref": "#/components/schemas/ProgressionRule"
           },
@@ -4796,6 +4823,7 @@
           "number",
           "weeks",
           "ramp",
+          "schedule",
           "progression",
           "effective_from_week",
           "reason",
@@ -5277,6 +5305,27 @@
         ],
         "additionalProperties": false
       },
+      "SetScheduleOp": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "set_schedule"
+          },
+          "schedule": {
+            "type": "string",
+            "enum": [
+              "set_days",
+              "any_days"
+            ]
+          }
+        },
+        "required": [
+          "op",
+          "schedule"
+        ],
+        "additionalProperties": false
+      },
       "ChangeOp": {
         "oneOf": [
           {
@@ -5311,6 +5360,9 @@
           },
           {
             "$ref": "#/components/schemas/SetProgressionOp"
+          },
+          {
+            "$ref": "#/components/schemas/SetScheduleOp"
           }
         ],
         "discriminator": {
@@ -5326,7 +5378,8 @@
             "remove_day": "#/components/schemas/RemoveDayOp",
             "set_deload": "#/components/schemas/SetDeloadOp",
             "set_weeks": "#/components/schemas/SetWeeksOp",
-            "set_progression": "#/components/schemas/SetProgressionOp"
+            "set_progression": "#/components/schemas/SetProgressionOp",
+            "set_schedule": "#/components/schemas/SetScheduleOp"
           }
         }
       },
@@ -6802,6 +6855,7 @@
               "deload_changed",
               "weeks_changed",
               "progression_changed",
+              "schedule_changed",
               "sets",
               "load",
               "skipped"

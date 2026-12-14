@@ -13,6 +13,9 @@ const NOT_COPY = /\b(?:Diagnostics|Logger|logger|log)\.|fatalError\(|preconditio
 
 const LITERAL = /"(?:[^"\\\n]|\\.)*"/g;
 
+/** A Swift interpolation such as `\\(often)`: code, not words the lifter reads. */
+const INTERPOLATION = /\\\([^()]*(?:\([^()]*\)[^()]*)*\)/g;
+
 interface Pattern {
   readonly pattern: RegExp;
   readonly fix: string;
@@ -44,6 +47,23 @@ const PATTERNS: readonly Pattern[] = [
     fix: "On iPhone it's 'tap'.",
   },
   {
+    pattern:
+      /\b(?:takes|in) about (?:a|an|one|two|five|ten|\d+) (?:second|minute|hour)s?\b|\babout (?:a|an) (?:second|minute)\b/i,
+    fix: "Drop the time estimate. Say what the step does; the lifter sees how long it takes.",
+  },
+  {
+    pattern: /\b(?:this|the) screen\b|\bby itself\b|\bremembers your\b/i,
+    fix: "Talks about the app instead of the lifter's next step. Cut it, or say what the lifter does.",
+  },
+  {
+    pattern: /\busually\b|\boften\b|\b(?:if|when) you like\b|\bas usual\b/i,
+    fix: "Hedges and reassurance cost a read and change nothing. State the fact, or cut the sentence.",
+  },
+  {
+    pattern: /, ever\b|\bsomething went wrong\b/i,
+    fix: "Empty reassurance or a vague error. Say what happened and what to do next.",
+  },
+  {
     pattern: /\bare you sure\b/i,
     fix: "Name the action and what it loses, e.g. 'Delete Push day? Its 4 workouts stay in History.'",
   },
@@ -69,7 +89,8 @@ export function checkUserCopy(files: readonly string[], read: (file: string) => 
             if (literal.includes("://")) {
               return [];
             }
-            const found = PATTERNS.find(({ pattern }) => pattern.test(literal.slice(1, -1)));
+            const words = literal.slice(1, -1).replaceAll(INTERPOLATION, " ");
+            const found = PATTERNS.find(({ pattern }) => pattern.test(words));
             return found === undefined ? [] : [{ file: `${file}:${index + 1}`, message: `${literal} ${found.fix}` }];
           });
         }),

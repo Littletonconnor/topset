@@ -27,7 +27,7 @@ struct NotificationsScreen: View {
                         } icon: {
                             Image(glyph: "bell").foregroundStyle(Palette.caution)
                         }
-                        Text("Notifications are off for Topset in iOS, so none of these can arrive.")
+                        Text("Turn them on in iOS to get these.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         Button("Turn on notifications", action: turnOn).buttonStyle(.pillProminent)
                     }
@@ -79,7 +79,7 @@ struct NotificationsScreen: View {
     private var reminderFooter: LocalizedStringKey {
         athlete.trainingDays.isEmpty
             ? "Reminders follow your training days. Pick them in You › Profile."
-            : "Nothing promotional, ever."
+            : "Reminders arrive on your training days."
     }
 
     private func labelled(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {

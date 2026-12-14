@@ -53,12 +53,16 @@ public actor AccountSession {
         vault.save(session)
     }
 
-    /// Forgets the session, on this phone only.
-    public func signOut() {
+    /// Forgets the session, on this phone only. Returns the session it held,
+    /// so the caller can end it on Supabase too.
+    @discardableResult
+    public func signOut() -> AuthSession? {
+        let ended = session
         refreshing?.cancel()
         refreshing = nil
         session = nil
         vault.clear()
+        return ended
     }
 
     /// A token for the Topset API. Throws `.signedOut` when no one is signed

@@ -72,13 +72,13 @@ extension ExerciseScreen {
                                 .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(dayIDs.contains(session.id) ? Palette.accentText : Palette.ink2)
                             Spacer(minLength: Space.s2)
-                            if let e1rm = session.e1rmLb {
-                                Text(verbatim: "Est. \(loadText(e1rm))")
+                            if let figure = sessionFigure(session) {
+                                Text(verbatim: figure)
                                     .font(.system(.footnote, design: .rounded, weight: .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.ink2)
                             }
                         }
-                        SetChips(chips: DaySummary.chips(session.sets))
+                        SetChips(chips: DaySummary.chips(session.sets, exerciseID: exerciseID))
                     }
                     .padding(.horizontal, Space.s4)
                     .padding(.vertical, Space.s3)
@@ -90,6 +90,14 @@ extension ExerciseScreen {
             .background(Palette.surface1)
             .clipShape(.rect(cornerRadius: Radius.xl))
         }
+    }
+
+    /// "Est. 250", or a hold's, carry's or cardio's best: "1:05", "2,000 m".
+    private func sessionFigure(_ session: ExerciseHistory.Session) -> String? {
+        if let best = measureBest {
+            return session.measure.map { best.text($0, scale: scale) }
+        }
+        return session.e1rmLb.map { "Est. \(loadText($0))" }
     }
 
     /// "Dec 12", or "Dec 12 · 6:40 PM" when two sessions share the day.

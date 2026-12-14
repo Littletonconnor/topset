@@ -25,7 +25,9 @@ struct SyncScreen: View {
             Section {
                 VStack(alignment: .leading, spacing: Space.s2) {
                     Text(verbatim: summary.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                    Text(verbatim: summary.message).font(.topsetCallout).foregroundStyle(Palette.ink2)
+                    if !summary.message.isEmpty {
+                        Text(verbatim: summary.message).font(.topsetCallout).foregroundStyle(Palette.ink2)
+                    }
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: Space.s1, bottom: 0, trailing: Space.s1))
@@ -140,12 +142,11 @@ struct SyncScreen: View {
         if items.contains(where: { $0.state == .offline }) {
             return Summary(
                 title: String(localized: "Saved on this phone"),
-                message: String(localized: "\(changes) send when you’re back online. Keep logging as usual."))
+                message: String(localized: "\(changes) send when you’re back online."))
         }
         return Summary(
             title: String(localized: "Sending \(changes)"),
-            message: [String(localized: "They usually go within seconds."), last].compactMap { $0 }
-                .joined(separator: " "))
+            message: last ?? "")
     }
 
     /// "Workout · changed 3:35 PM", or why the server turned it down.

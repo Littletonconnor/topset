@@ -9,6 +9,7 @@ import { within } from "@topset/training/exposures.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
 import { liftFlags } from "@topset/training/flags.ts";
 import { e1rmByWeek } from "@topset/training/liftSummary.ts";
+import { measureBestKind, measureBestText, measureBestTitle, measureBestValue } from "@topset/training/measureBest.ts";
 import { e1rmTrend } from "@topset/training/trend.ts";
 import type { Trend } from "@topset/training/trend.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
@@ -19,6 +20,7 @@ import type { CatalogRow } from "./catalog.ts";
 import { plural } from "./display.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
+import type { LoggedSession } from "./history.ts";
 import { calibrationChain, calibrationDisplay, countNearFailure, liftCalibrations } from "./liftCalibration.ts";
 import type { CalibrationScope } from "./liftCalibration.ts";
 import { records, rpeAtLoad } from "./liftRatings.ts";
@@ -49,6 +51,36 @@ function caveatsFor(all: readonly Exposure[], recent: readonly Exposure[], weeks
     ...(recent.length < 3 ? [`${plural(recent.length, "session")} in ${weeks} weeks; a trend needs 3.`] : []),
     ...(unrated > 0 ? [`RPE missing on ${plural(unrated, "set")}; their e1RMs assume no reps were left.`] : []),
   ];
+}
+
+/** A hold's, carry's or cardio's best per session, oldest first; null for lifts in reps. */
+function measureOf(exercise: CatalogRow, sessions: readonly LoggedSession[]): Output["measure"] {
+  const kind = measureBestKind(exercise.tracking);
+  if (kind === null) {
+    return null;
+  }
+  const scale = exercise.distance_unit ?? "short";
+  const bySession = sessions.flatMap((session) => {
+    const sets = session.exercises.filter((entry) => entry.exercise_id === exercise.id).flatMap((entry) => entry.sets);
+    const value = measureBestValue(kind, sets, exercise.tracking);
+    return value === null ? [] : [{ date: session.local_date, value, display: measureBestText(kind, value, scale) }];
+  });
+  bySession.sort((a, b) => a.date.localeCompare(b.date));
+  const best = bySession.reduce<(typeof bySession)[number] | null>(
+    (top, row) => (top === null || row.value > top.value ? row : top),
+    null,
+  );
+  return { kind, title: measureBestTitle(kind), best, by_session: bySession };
+}
+
+/** "Plank longest hold 1:02 on 12 Dec. 1 session so far."; null for lifts in reps. */
+function measureHeadline(exercise: CatalogRow, measure: Output["measure"]): string | null {
+  const last = measure?.by_session.at(-1);
+  if (measure === null || last === undefined) {
+    return null;
+  }
+  const count = plural(measure.by_session.length, "session");
+  return `${exercise.name} ${measure.title.toLowerCase()} ${last.display} on ${formatDay(last.date)}. ${count} so far.`;
 }
 
 function headlineFor(exercise: CatalogRow, all: readonly Exposure[], trend: Trend | null): string {
@@ -105,9 +137,10 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
   const trend = e1rmTrend(weeks, recent.length);
   const e1rm = bestOf(all, (e) => e.e1rm_lb);
   const load = bestOf(all, (e) => e.top_set?.load_lb ?? null);
+  const measure = measureOf(exercise, loaded);
   return {
     ...envelope(context, {
-      headline: headlineFor(exercise, all, trend),
+      headline: measureHeadline(exercise, measure) ?? headlineFor(exercise, all, trend),
       caveats: caveatsFor(all, recent, input.weeks),
     }),
     exercise: {
@@ -132,5 +165,6 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
       nearFailure,
       asOf: context.today,
     }),
+    measure,
   };
 }

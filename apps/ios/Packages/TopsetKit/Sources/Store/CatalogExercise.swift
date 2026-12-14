@@ -1,3 +1,4 @@
+import Foundation
 import Training
 
 /// One exercise from the seed catalog (packages/catalog/exercises.json), or
@@ -64,6 +65,18 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         SetColumns(tracking: tracking, loadMode: loadMode, scale: scale)
     }
 
+    /// "185 × 8, 8, 8 @ 8" or "0:45, 0:50": last time's working sets in this
+    /// exercise's columns.
+    public func lastTimeText(_ sets: [SetInput]) -> String? {
+        Prefill.lastTimeText(sets, columns: columns(of: sets))
+    }
+
+    /// The columns logged sets read in: with weight when any carries some.
+    public func columns(of sets: [SetInput]) -> SetColumns {
+        let loaded = sets.contains { ($0.loadLb ?? 0) > 0 }
+        return columns(LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false))
+    }
+
     public var traits: ExerciseTraits {
         ExerciseTraits(tracking: tracking, loadingType: loadingType, laterality: laterality)
     }
@@ -89,11 +102,16 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         }
     }
 
-    /// "Chest · Barbell": the line under the name in the picker.
+    /// "Chest · Barbell": the line under the name in the picker. A word the
+    /// blue type label already says is left out, so a rower reads "Cardio"
+    /// once, not three times.
     public var detail: String {
-        let muscle = primaryMuscles.first.map(Self.words) ?? ""
-        let badge = equipmentBadge.map(Self.words) ?? ""
-        return [muscle, badge].filter { !$0.isEmpty }.joined(separator: " · ")
+        var parts: [String] = []
+        for part in [primaryMuscles.first, equipmentBadge].compactMap({ $0.map(Self.words) })
+        where !part.isEmpty && part != typeLabel && !parts.contains(part) {
+            parts.append(part)
+        }
+        return parts.joined(separator: " · ")
     }
 
     private static func words(_ slug: String) -> String {

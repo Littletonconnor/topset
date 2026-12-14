@@ -16,8 +16,8 @@ struct SlotEditorSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @State private var draft: Prescription
-    private let original: Prescription
+    @State var draft: Prescription
+    let original: Prescription
 
     init(
         prescription: Prescription, dayName: String, changeNote: String? = nil,
@@ -63,6 +63,7 @@ struct SlotEditorSheet: View {
     private var prescriptionSection: some View {
         Section {
             NumberField("Sets", count: $draft.sets, in: 1...10)
+            MeasureRows(target: $draft.target, scale: exercise?.scale ?? .short)
             if draft.reps != nil {
                 NumberField("Reps from", value: repsMin, unit: nil, in: 1...30)
                 NumberField("Reps to", value: repsMax, unit: nil, in: 1...30)
@@ -70,9 +71,7 @@ struct SlotEditorSheet: View {
         } header: {
             SectionLabel("Prescription")
         } footer: {
-            if draft.reps != nil {
-                Text("A range: add weight when every set reaches the top.")
-            }
+            if let note = rangeNote { Text(note) }
         }
     }
 
@@ -92,10 +91,12 @@ struct SlotEditorSheet: View {
                 }
             }
             .tint(Palette.ink2)
-            Toggle(isBodyweight ? "Add weight" : "Set a starting weight", isOn: hasLoad).tint(Palette.accent)
-            if hasLoad.wrappedValue {
+            if takesLoad {
+                Toggle(loadToggleTitle, isOn: hasLoad).tint(Palette.accent)
+            }
+            if takesLoad, hasLoad.wrappedValue {
                 NumberField(
-                    isBodyweight ? "Added" : "Weight", value: load, unit: WeightUnit.current.symbol,
+                    loadFieldTitle, value: load, unit: WeightUnit.current.symbol,
                     scale: WeightUnit.current.fromPounds(1),
                     in: 0...1500)
             }
@@ -149,49 +150,6 @@ struct SlotEditorSheet: View {
         Binding(
             get: { draft.rpe?.max },
             set: { value in draft.rpe = value.map { WireRange(min: $0, max: $0) } }
-        )
-    }
-}
-
-extension SlotEditorSheet {
-    /// A starting weight, or on a bodyweight lift the weight added with a
-    /// belt or vest; off, a bodyweight lift logs reps alone.
-    fileprivate var hasLoad: Binding<Bool> {
-        Binding(
-            get: {
-                switch draft.target {
-                case .load: true
-                case .bodyweight(let added): added != nil
-                case .time(_, _, let load), .distance(_, _, let load, _): load != nil
-                case .assisted: true
-                case .percentOfE1RM, .rpe: false
-                }
-            },
-            set: { on in
-                if isBodyweight {
-                    draft.target = .bodyweight(addedLb: on ? original.target.loadLb ?? 0 : nil)
-                    return
-                }
-                let lb =
-                    original.target.loadLb
-                    ?? Loads.snap(
-                        WeightUnit.current.bars[0], loadingType: loadingType, gym: WeightUnit.current.standardGym)
-                draft.target = on ? .load(lb: lb) : .rpe
-            }
-        )
-    }
-
-    fileprivate var loadingType: LoadingType {
-        Catalog.exercise(draft.exerciseID)?.loadingType ?? .barbell
-    }
-
-    /// Push-ups, pull-ups, dips: weight is what's added to bodyweight.
-    fileprivate var isBodyweight: Bool { loadingType == .bodyweight }
-
-    fileprivate var load: Binding<Double> {
-        Binding(
-            get: { draft.target.loadLb ?? 0 },
-            set: { draft.target = isBodyweight ? .bodyweight(addedLb: $0) : .load(lb: $0) }
         )
     }
 }

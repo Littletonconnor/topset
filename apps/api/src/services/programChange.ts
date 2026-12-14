@@ -9,6 +9,7 @@ import type { Failure } from "./failures.ts";
 import { addExercise, removeExercise, reorder, swapExercise, updatePrescription } from "./programApply.ts";
 import type { Context, Op, PlanState } from "./programApply.ts";
 import { applyDayOp } from "./programApplyDays.ts";
+import { scheduleProblem } from "./programSchedule.ts";
 import { plural } from "./display.ts";
 
 const SLOT_OPS = ["swap_exercise", "update_prescription", "add_exercise", "remove_exercise", "reorder"] as const;
@@ -44,12 +45,15 @@ export function applySlotOp(op: SlotOp, context: Context): Failure | null {
 const applyOp = (op: ChangeOp, context: Context): Failure | null =>
   isSlotOp(op) ? applySlotOp(op, context) : applyDayOp(op, context);
 
-export function planOf(version: Pick<ProgramVersion, "days" | "weeks" | "deload" | "ramp" | "progression">): PlanState {
+export function planOf(
+  version: Pick<ProgramVersion, "days" | "weeks" | "deload" | "ramp" | "schedule" | "progression">,
+): PlanState {
   return structuredClone({
     days: version.days,
     weeks: version.weeks,
     deload: version.deload,
     ramp: version.ramp,
+    schedule: version.schedule,
     progression: version.progression,
   });
 }
@@ -85,6 +89,10 @@ export function applyChange(
     if (isFailure(failed)) {
       return failed;
     }
+  }
+  const unscheduled = scheduleProblem(plan, change.changes);
+  if (unscheduled !== null) {
+    return unscheduled;
   }
   const touched = new Set(items.flatMap((item) => (item.slot_key === null ? [] : [item.slot_key]))).size;
   const thisWeekKept = change.currentWeek !== null && change.effectiveFromWeek > change.currentWeek;

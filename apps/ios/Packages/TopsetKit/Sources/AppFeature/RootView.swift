@@ -3,6 +3,7 @@ import DesignSystem
 import Health
 import Logging
 import Onboarding
+import Settings
 import Store
 import SwiftData
 import SwiftUI
@@ -51,8 +52,7 @@ public struct RootView: View {
                     health: health,
                     permissions: permissions,
                     handoff: $handoff,
-                    onDeleteAccount: { deleteAccount() },
-                    onDeleteAllData: { deleteAllData() }
+                    onLeave: { leave($0) }
                 )
                 .motionTransition(.fade)
             } else {
@@ -74,12 +74,38 @@ public struct RootView: View {
         .tint(Palette.accentText)
     }
 
+    private func leave(_ route: SettingsRoute) {
+        switch route {
+        case .deleteAccount: deleteAccount()
+        case .deleteAllData: deleteAllData()
+        case .signOut: signOut()
+        case .connectAI, .connect, .importHistory, .changeLog: break
+        }
+    }
+
     /// Closes the tabs without animation, then deletes everything, scheduled
-    /// reminders, rest alerts, the Live Activity and the widgets' data
-    /// included; Welcome opens.
+    /// reminders, rest alerts, the Live Activity, the widgets' data and
+    /// progress photos included; Welcome opens.
     private func deleteAccount() {
         signIn.signOut()
-        closeTabs { Profile(context: context).deleteEverything() }
+        closeTabs { deleteThisPhonesCopy() }
+    }
+
+    /// Closes the tabs, stops sync so no pass writes to a row about to go,
+    /// ends the session, and deletes this phone's copy as deleting the
+    /// account does; Welcome opens for the next sign-in. What synced stays
+    /// in the account.
+    private func signOut() {
+        closeTabs {
+            await sync.stop()
+            signIn.signOut()
+            deleteThisPhonesCopy()
+        }
+    }
+
+    private func deleteThisPhonesCopy() {
+        Profile(context: context).deleteEverything()
+        ProgressPhotos().deleteAll()
     }
 
     /// Closes the tabs, deletes every workout, program and report on this
@@ -91,7 +117,7 @@ public struct RootView: View {
 
     /// Takes the tabs down without animation, so no screen holds a row about
     /// to go, clears what iOS shows outside the app, then runs `delete`.
-    private func closeTabs(then delete: @escaping @MainActor () -> Void) {
+    private func closeTabs(then delete: @escaping @MainActor () async -> Void) {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) { deleting = true }
@@ -102,7 +128,7 @@ public struct RootView: View {
         WidgetSnapshotStore.write(.empty)
         Task {
             await Task.yield()
-            delete()
+            await delete()
             deleting = false
         }
     }

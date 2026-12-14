@@ -37,6 +37,15 @@ struct PlanDiffTests {
         #expect(items.first?.to == PlanText.ramp(next.ramp))
     }
 
+    @Test("switching to any days is one item and clears every weekday")
+    func anyDays() throws {
+        let next = try plan.applying([.setSchedule(.anyDays)])
+        #expect(next.days.allSatisfy { $0.weekday == nil })
+        let items = PlanDiff.items(from: plan, to: next, exerciseName: { $0 })
+        #expect(items.map(\.kind) == [.scheduleChanged])
+        #expect(items.first?.to == PlanText.schedule(.anyDays, days: plan.days.count))
+    }
+
     @Test("a new order is one item")
     func reordered() throws {
         let next = try plan.applying([.reorder(dayKey: "push-a", slotKeys: ["push-a.2", "push-a.1", "push-a.3"])])

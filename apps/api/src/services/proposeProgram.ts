@@ -78,6 +78,7 @@ async function insertDraft(
     weeks: draft.spec.weeks,
     deload: draft.spec.deload,
     ramp: draft.spec.ramp,
+    schedule: draft.spec.schedule,
     progression: draft.spec.progression,
     effectiveFromWeek: 1,
     reason: draft.reason,

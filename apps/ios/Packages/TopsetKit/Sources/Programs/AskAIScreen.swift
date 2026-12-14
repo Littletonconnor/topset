@@ -82,8 +82,6 @@ struct AskAIScreen: View {
             }
         } header: {
             titleHeader(choice, label: "Ask in")
-        } footer: {
-            Text("Topset remembers your pick.")
         }
         .sensoryFeedback(.selection, trigger: remembered)
     }

@@ -89,16 +89,24 @@ public struct ProgramCalendar: Sendable {
         return Weekday.allCases[(value + 5) % 7]
     }
 
+    /// True for a program on any days: no day has a weekday, so the days run in
+    /// order on whichever days the lifter trains.
+    public static func runsOnAnyDays(_ days: [ProgramDay]) -> Bool {
+        !days.isEmpty && days.allSatisfy { $0.weekday == nil }
+    }
+
     /// Where a new program starts by default: today when one of its days falls
-    /// today, so a program built on a training day runs at once; else next Monday.
+    /// today, or when it runs on any days, so it runs at once; else next Monday.
     public static func defaultStart(for days: [ProgramDay], now: Date = .now, calendar: Calendar = .current) -> Date {
         let today = calendar.startOfDay(for: now)
+        if runsOnAnyDays(days) { return today }
         let todays = Weekday.allCases[(calendar.component(.weekday, from: today) + 5) % 7]
         return days.contains { $0.weekday == todays } ? today : nextMonday(after: today, calendar: calendar)
     }
 
     /// The first planned day on or after the program's first day, and its date.
     public func firstSession(in days: [ProgramDay]) -> (day: ProgramDay, date: Date)? {
+        if Self.runsOnAnyDays(days) { return days.first.map { ($0, firstDay) } }
         for offset in 0..<7 {
             guard let date = calendar.date(byAdding: .day, value: offset, to: firstDay) else { continue }
             let planned = weekday(of: date)

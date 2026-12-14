@@ -3,7 +3,9 @@ import HealthKit
 import Store
 
 /// Writes a finished Topset workout to Apple Health as a traditional strength
-/// training workout, tagged with Topset's id so Health shows where it came from.
+/// training workout, and each cardio exercise in it as a workout of its own
+/// type with its distance, tagged with Topset's ids so Health shows where
+/// they came from.
 struct WorkoutExport {
     let store: HKHealthStore
 
@@ -11,15 +13,43 @@ struct WorkoutExport {
     /// access, or the store is locked). A workout Topset already wrote, such
     /// as one saved just before the app was closed, is found, not written again.
     func write(name: String, id: String, start: Date, end: Date) async -> UUID? {
-        if let existing = await written(id: id) { return existing }
+        await write(
+            tag: (name, id), type: .traditionalStrengthTraining,
+            span: (start, max(end, start.addingTimeInterval(60))),
+            distance: nil)
+    }
+
+    /// A cardio exercise as its own Health workout; one it already has is
+    /// found, not written again.
+    func write(_ cardio: CardioSession) async {
+        let distance = cardio.metres.flatMap { metres in
+            Self.distanceType(cardio.kind).map { (type: $0, metres: metres) }
+        }
+        _ = await write(
+            tag: (cardio.name, cardio.externalID), type: Self.activityType(cardio.kind),
+            span: (cardio.start, cardio.end), distance: distance)
+    }
+
+    /// `tag`: the name Health shows and the Topset id that finds it again.
+    private func write(
+        tag: (name: String, id: String), type: HKWorkoutActivityType, span: (start: Date, end: Date),
+        distance: (type: HKQuantityType, metres: Double)?
+    ) async -> UUID? {
+        if let existing = await written(id: tag.id) { return existing }
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .traditionalStrengthTraining
+        configuration.activityType = type
         configuration.locationType = .indoor
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
         do {
-            try await builder.beginCollection(at: start)
-            try await builder.addMetadata([HKMetadataKeyExternalUUID: id, HKMetadataKeyWorkoutBrandName: name])
-            try await builder.endCollection(at: max(end, start.addingTimeInterval(60)))
+            try await builder.beginCollection(at: span.start)
+            try await builder.addMetadata([HKMetadataKeyExternalUUID: tag.id, HKMetadataKeyWorkoutBrandName: tag.name])
+            if let distance, store.authorizationStatus(for: distance.type) == .sharingAuthorized {
+                let quantity = HKQuantity(unit: .meter(), doubleValue: distance.metres)
+                try await builder.addSamples([
+                    HKQuantitySample(type: distance.type, quantity: quantity, start: span.start, end: span.end)
+                ])
+            }
+            try await builder.endCollection(at: span.end)
             return try await builder.finishWorkout()?.uuid
         } catch {
             Diagnostics.report(error, area: "health.export-workout")

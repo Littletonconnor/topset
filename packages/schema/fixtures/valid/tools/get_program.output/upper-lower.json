@@ -14,6 +14,7 @@
     "started_on": "2026-11-30",
     "deload": null,
     "progression": "double",
+    "schedule": { "kind": "set_days", "display": "Set days" },
     "origin": "Built in Topset"
   },
   "position": {

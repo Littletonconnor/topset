@@ -4,6 +4,7 @@ import History
 import Onboarding
 import Programs
 import Proposals
+import Settings
 import Store
 import SwiftUI
 

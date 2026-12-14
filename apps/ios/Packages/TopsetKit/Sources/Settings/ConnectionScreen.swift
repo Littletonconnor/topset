@@ -36,7 +36,7 @@ struct ConnectionScreen: View {
                 Toggle(isOn: $connection.sharesHealth) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Read health data").foregroundStyle(Palette.ink)
-                        Text("Readiness, HRV, resting heart rate, sleep and bodyweight")
+                        Text("Weight, resting heart rate, HRV and sleep from Apple Health")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }

@@ -18,7 +18,7 @@ struct HealthPrimerScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Connect Apple Health",
-            subtitle: "Your workouts count toward your Activity rings, and recovery data makes readiness smarter.",
+            subtitle: "Workouts count toward your Activity rings. Sleep and heart rate feed readiness.",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
             secondary: "Not now",

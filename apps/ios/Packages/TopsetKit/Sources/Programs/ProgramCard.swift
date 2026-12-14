@@ -31,18 +31,28 @@ struct ProgramCard: View {
         }
     }
 
-    /// "5 days a week · built by you · version 2".
+    /// "5 days a week · built by you · version 2", or "5 a week, any days · …".
     private var meta: String {
-        let days = program.current?.plan.days.count ?? 0
+        let plan = program.current?.plan
+        let days = plan?.days.count ?? 0
         let version = program.current.map { " · version \($0.number)" } ?? ""
-        return "\(days) day\(days == 1 ? "" : "s") a week · \(program.originText.lowercasedFirst)\(version)"
+        let schedule =
+            plan.map { ProgramCalendar.runsOnAnyDays($0.days) } == true
+            ? "\(days) a week, any days" : "\(days) day\(days == 1 ? "" : "s") a week"
+        return "\(schedule) · \(program.originText.lowercasedFirst)\(version)"
     }
 
     private func nextRow(_ next: Next, plan: ProgramSpec) -> some View {
         let count = next.day.prescriptions.count
         let minutes = PlanText.minutes(next.day, defaultRest: { Catalog.defaultRest($0) })
         return HStack(spacing: Space.s3) {
-            DateTile(date: next.date, highlighted: Calendar.current.isDateInToday(next.date))
+            if ProgramCalendar.runsOnAnyDays(plan.days) {
+                DateTile(
+                    place: ProgramCalendar.position(of: next.day, in: plan.days),
+                    highlighted: Calendar.current.isDateInToday(next.date))
+            } else {
+                DateTile(date: next.date, highlighted: Calendar.current.isDateInToday(next.date))
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: next.label).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: "\(count) exercise\(count == 1 ? "" : "s") · ~\(minutes) min")
@@ -92,6 +102,7 @@ struct ProgramCard: View {
         let ahead = Calendar.current.dateComponents([.day], from: today, to: next.date).day ?? 0
         let when =
             switch ahead {
+            case 0 where ProgramCalendar.runsOnAnyDays(plan.days): "up next"
             case 0: "today"
             case 1: "tomorrow"
             case 2..<7: calendar.weekday(of: next.date).name

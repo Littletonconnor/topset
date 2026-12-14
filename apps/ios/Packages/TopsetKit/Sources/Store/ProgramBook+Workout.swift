@@ -40,12 +40,17 @@ extension ProgramBook {
         return entry(creating: version, of: program)
     }
 
-    /// Another exercise in the slot from now on, keeping its sets and reps.
-    /// The load starts from the new lift's history, else from effort.
-    public static func swap(_ slotKey: String, to exerciseID: String, startingLb: Double?) -> ChangeOp {
-        .swapExercise(
-            slotKey: slotKey, exerciseID: exerciseID,
-            with: PrescriptionPatch(target: startingLb.map { .load(lb: $0) } ?? .rpe))
+    /// Another exercise in the slot from now on, keeping its sets and reps
+    /// (`reps`, the slot's range now). The load starts from the new lift's
+    /// history, else from effort; a hold, carry or piece of cardio starts
+    /// from its time or distance instead of reps.
+    public static func swap(
+        _ slotKey: String, to exercise: CatalogExercise, reps: WireRange?, startingLb: Double?
+    ) -> ChangeOp {
+        let start = SlotStart(exercise, reps: reps, fallback: WireRange(min: 8, max: 12), loadLb: startingLb)
+        return .swapExercise(
+            slotKey: slotKey, exerciseID: exercise.id,
+            with: PrescriptionPatch(reps: .some(start.reps), target: start.target))
     }
 
     /// The slot's sets, reps, load, effort and rest as edited.

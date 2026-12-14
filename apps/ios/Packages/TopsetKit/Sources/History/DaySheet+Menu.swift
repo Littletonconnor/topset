@@ -30,62 +30,51 @@ extension DaySheet {
     }
 
     var menu: some View {
-        MoreMenu {
-            againButtons
-            noteButtons
+        MoreMenu { workoutActions(for: workouts, from: nil) }
+            .modifier(deleteDialog(from: nil))
+    }
+
+    /// Each workout's actions once: Do this again, its note, Delete workout.
+    /// With two or more workouts each gets its own titled group, "Squat ·
+    /// 10:02 AM · 4 sets", so two workouts with one name still read apart.
+    /// The ⋯ menu passes every workout of the day; a lift row passes the ones
+    /// it is in.
+    @ViewBuilder
+    func workoutActions(for list: [Workout], from source: String?) -> some View {
+        if list.count == 1, let workout = list.first {
             Section {
-                ForEach(workouts) { workout in
-                    Button(role: .destructive) {
-                        deletingFrom = nil
-                        deleting = workout
-                    } label: {
-                        Label {
-                            Text("Delete \(workout.name)")
-                            Text(labels[workout.id]?.detail ?? "")
-                        } icon: {
-                            Image(glyph: "trash")
-                        }
-                    }
-                }
+                againButton(workout)
+                noteButton(workout)
             }
-        }
-        .modifier(deleteDialog(from: nil))
-    }
-
-    /// Do this again, one per workout that day.
-    private var againButtons: some View {
-        ForEach(workouts) { workout in
-            Button {
-                again(workout)
-            } label: {
-                Label {
-                    Text("Do this again")
-                    if workouts.count > 1 {
-                        Text("\(workout.name) · \(labels[workout.id]?.time ?? "")")
-                    } else {
-                        Text("Same lifts, today’s targets")
-                    }
-                } icon: {
-                    Image(glyph: "play")
+            Section { deleteButton(workout, from: source) }
+        } else {
+            ForEach(list) { workout in
+                Section {
+                    againButton(workout)
+                    noteButton(workout)
+                    deleteButton(workout, from: source)
+                } header: {
+                    Text(verbatim: labels[workout.id] ?? workout.name)
                 }
             }
         }
     }
 
-    /// Add or edit a note, one per workout that day.
-    private var noteButtons: some View {
-        ForEach(workouts) { workout in
-            Button {
-                note = workout.note ?? ""
-                noting = workout
-            } label: {
-                Label {
-                    Text(workout.note == nil ? "Add a note" : "Edit note")
-                    if workouts.count > 1 { Text("\(workout.name) · \(labels[workout.id]?.time ?? "")") }
-                } icon: {
-                    Image(glyph: "square.and.pencil")
-                }
-            }
+    private func againButton(_ workout: Workout) -> some View {
+        Button("Do this again", glyph: "play") { again(workout) }
+    }
+
+    private func noteButton(_ workout: Workout) -> some View {
+        Button(workout.note == nil ? "Add a note" : "Edit note", glyph: "square.and.pencil") {
+            note = workout.note ?? ""
+            noting = workout
+        }
+    }
+
+    private func deleteButton(_ workout: Workout, from source: String?) -> some View {
+        Button("Delete workout", glyph: "trash", role: .destructive) {
+            deletingFrom = source
+            deleting = workout
         }
     }
 

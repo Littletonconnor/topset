@@ -77,4 +77,23 @@ struct ProgramCalendarDoneTests {
             program.earlyStart(log: ProgramLog(programID: "prg", logged: [logged("c", on: 13, program: "old")])) == nil)
         #expect(program.earlyStart(log: ProgramLog(programID: "prg", logged: [logged("c", on: 15)])) == nil)
     }
+
+    @Test("on any days the next is the first day not done this week, then next week's first")
+    func anyDaysInOrder() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 2, calendar: calendar))
+        let loose = [
+            ProgramDay(dayKey: "a", name: "A", weekday: nil, prescriptions: []),
+            ProgramDay(dayKey: "b", name: "B", weekday: nil, prescriptions: []),
+        ]
+        #expect(ProgramCalendar.runsOnAnyDays(loose))
+        let one = ProgramLog(programID: "prg", logged: [logged("a", on: 14)])
+        let next = program.upNext(loose, log: one, from: date(17))
+        #expect(next?.day.dayKey == "b")
+        #expect(next.map { calendar.isDate($0.date, inSameDayAs: date(17)) } == true)
+        let both = ProgramLog(programID: "prg", logged: [logged("a", on: 14), logged("b", on: 15)])
+        let later = program.upNext(loose, log: both, from: date(17))
+        #expect(later?.day.dayKey == "a")
+        #expect(later.map { calendar.isDate($0.date, inSameDayAs: date(21)) } == true)
+        #expect(ProgramCalendar.position(of: loose[1], in: loose) == 2)
+    }
 }

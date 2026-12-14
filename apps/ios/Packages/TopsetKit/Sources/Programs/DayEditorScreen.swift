@@ -96,9 +96,12 @@ struct DayEditorScreen: View {
             LabeledContent("Name") {
                 TextField("Name", text: name).multilineTextAlignment(.trailing).foregroundStyle(Palette.ink2)
             }
-            Picker("Day", selection: weekday) {
-                Text("Any day").tag(Weekday?.none)
-                ForEach(Weekday.allCases, id: \.self) { Text(verbatim: $0.name).tag(Weekday?.some($0)) }
+            // On any days the days have no weekday; their order is their place in the week.
+            if draft.plan.schedule == .setDays {
+                Picker("Day", selection: weekday) {
+                    if weekday.wrappedValue == nil { Text("Any day").tag(Weekday?.none) }
+                    ForEach(Weekday.allCases, id: \.self) { Text(verbatim: $0.name).tag(Weekday?.some($0)) }
+                }
             }
         }
     }
@@ -127,7 +130,7 @@ struct DayEditorScreen: View {
         } header: {
             SectionLabel(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
         } footer: {
-            Text("Long-press an exercise to change, move, reorder or delete it.")
+            Text("Touch and hold an exercise to change, move, reorder or delete it.")
         }
     }
 

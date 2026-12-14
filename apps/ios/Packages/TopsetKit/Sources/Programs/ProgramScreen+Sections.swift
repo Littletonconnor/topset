@@ -52,6 +52,7 @@ extension ProgramScreen {
                     ProgramDayRow(
                         day: day,
                         date: day.weekday.map { calendar.date(week: week, weekday: $0) },
+                        place: day.weekday == nil ? index + 1 : nil,
                         done: done[day.dayKey] != nil,
                         thisWeek: DayWeek(
                             day: day, deload: deload,
@@ -66,7 +67,10 @@ extension ProgramScreen {
     /// The plan in two lines: goal and days a week, then how weights go up.
     func about(_ plan: ProgramSpec) -> some View {
         let goal = plan.goal.prefix(1).uppercased() + plan.goal.dropFirst()
-        let days = plan.days.count == 1 ? "1 day a week" : "\(plan.days.count) days a week"
+        let days =
+            plan.schedule == .anyDays || ProgramCalendar.runsOnAnyDays(plan.days)
+            ? "\(plan.days.count) a week, any days"
+            : plan.days.count == 1 ? "1 day a week" : "\(plan.days.count) days a week"
         let deload = plan.deload == nil ? "No deload" : "Deload: \(PlanText.deload(plan.deload).lowercased())"
         return VStack(alignment: .leading, spacing: Space.s3) {
             Text("About this plan").font(.topsetTitle3).foregroundStyle(Palette.ink)

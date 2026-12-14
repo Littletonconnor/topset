@@ -30,9 +30,11 @@ extension LiveWorkoutScreen {
         guard let added = log.swap(exercise, for: choice, athlete: athlete) else { return }
         if wasOpen { open = added.id }
         guard fromNowOn, let plan, let slotKey else { return }
+        let book = ProgramBook(context: context)
         let startingLb = ExerciseStatsQuery.stats(for: choice.id, in: context)?.nextLoadLb
-        let change = ProgramBook.swap(slotKey, to: choice.id, startingLb: startingLb)
-        if let entry = ProgramBook(context: context).saveFromNowOn([change], plan: plan) {
+        let reps = book.prescription(slotKey, in: plan)?.reps
+        let change = ProgramBook.swap(slotKey, to: choice, reps: reps, startingLb: startingLb)
+        if let entry = book.saveFromNowOn([change], plan: plan) {
             savedFromNowOn(entry)
         }
     }
@@ -69,7 +71,7 @@ extension LiveWorkoutScreen {
             default: String(localized: "\(logged) logged sets go with it. ")
             }
         guard canRemoveFromProgram(exercise), let plan else {
-            return sets + String(localized: "Only today changes. Your program stays the same.")
+            return sets + String(localized: "Your program stays the same.")
         }
         return sets + String(localized: "Remove it from the program too, and it's gone from \(plan.fromNowOnInline).")
     }

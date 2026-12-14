@@ -45,7 +45,7 @@ struct ImportStepScreen: View {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Fastest: share it to Topset").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                        Text("Export in your old app, tap Share, then Topset. The import opens by itself.")
+                        Text("Export in your old app, tap Share, then choose Topset.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 } icon: {

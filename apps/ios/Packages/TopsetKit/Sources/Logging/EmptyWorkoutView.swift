@@ -17,7 +17,7 @@ struct EmptyWorkoutView: View {
         ContentUnavailableView {
             Label("Empty workout", glyph: "dumbbell")
         } description: {
-            Text("Add the first exercise. It’ll show what you did last time and pre-fill the numbers.")
+            Text("Each exercise shows last time and fills in today’s numbers.")
         } actions: {
             if let onAsk, !connections.isEmpty {
                 Button("Or ask your AI for today’s session", action: onAsk)

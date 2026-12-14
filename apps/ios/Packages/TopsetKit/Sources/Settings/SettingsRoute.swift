@@ -1,7 +1,7 @@
 import Store
 
 /// What Settings asks `AppFeature` to do: open a screen another feature owns,
-/// or delete the account.
+/// or sign out or delete the account.
 public enum SettingsRoute: Hashable, Sendable {
     /// Connect your AI: choose an app, steps, connected.
     case connectAI
@@ -14,6 +14,9 @@ public enum SettingsRoute: Hashable, Sendable {
     /// Delete everything on this phone, once the server has deleted the
     /// account. The tabs close first so no screen reads a deleted row.
     case deleteAccount
+    /// Sign out: delete everything on this phone and open sign-in. The
+    /// account and everything synced to it stay on the server.
+    case signOut
     /// Delete this phone's workouts, programs and reports, once the server has
     /// deleted its copy. The tabs close and reopen on Home, so no screen reads
     /// a deleted row.

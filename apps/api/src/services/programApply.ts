@@ -5,7 +5,7 @@
 import type { DiffItem } from "@topset/schema/audit.ts";
 import type { ChangeOp } from "@topset/schema/changes.ts";
 import { Prescription } from "@topset/schema/program.ts";
-import type { Deload, ProgramDay, ProgressionRule } from "@topset/schema/program.ts";
+import type { Deload, ProgramDay, ProgressionRule, Schedule } from "@topset/schema/program.ts";
 import type { z } from "zod";
 import { exerciseById, unknownExercise } from "./catalog.ts";
 import { failure } from "./failures.ts";
@@ -18,6 +18,7 @@ export interface PlanState {
   weeks: number;
   deload: Deload | null;
   ramp: boolean;
+  schedule: Schedule;
   progression: ProgressionRule;
 }
 

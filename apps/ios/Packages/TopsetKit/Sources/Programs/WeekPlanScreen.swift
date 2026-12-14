@@ -15,11 +15,11 @@ struct WeekPlanScreen: View {
     var body: some View {
         List {
             Section {
-                ForEach(draft.plan.days) { day in
+                ForEach(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
                     Button {
                         onDay(day.dayKey)
                     } label: {
-                        DayRow(day: day, chevron: true)
+                        DayRow(day: day, chevron: true, place: index + 1)
                     }
                     .listRowBackground(Palette.surface1)
                 }
@@ -69,10 +69,12 @@ struct WeekPlanScreen: View {
 struct DayRow: View {
     let day: ProgramDay
     var chevron = false
+    /// The day's place in a program on any days: "1", "2", in place of a weekday.
+    var place: Int?
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: day.weekday?.short.uppercased() ?? "ANY")
+            Text(verbatim: day.weekday?.short.uppercased() ?? place.map { "\($0)" } ?? "ANY")
                 .font(.topsetLabel)
                 .tracking(0.96)
                 .foregroundStyle(Palette.accentText)

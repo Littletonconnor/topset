@@ -71,4 +71,13 @@ struct DaySummaryTests {
         #expect(DaySummary.text(weighted) == "25 × 1:30")
         #expect(DaySummary.text(set(nil, 12)) == "BW × 12")
     }
+
+    @Test("holds, carries and cardio read in their own columns")
+    func measuredChips() {
+        let plank = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 45)
+        #expect(DaySummary.chips([plank], exerciseID: "plank").map(\.text) == ["0:45"])
+        let row = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 118, distanceM: 500)
+        #expect(DaySummary.chips([row], exerciseID: "rowing-machine").map(\.text) == ["500 m in 1:58"])
+        #expect(DaySummary.chips([set(185, 8)], exerciseID: "barbell-bench-press").map(\.text) == ["185 × 8"])
+    }
 }

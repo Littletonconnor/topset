@@ -16,15 +16,24 @@ struct WeekWidget: View {
             corner: size == .small ? nil : data.weekRanges.first, verdict: verdict
         ) {
             VStack(alignment: .leading, spacing: Space.s2) {
-                WeekDiscs(data: data, offset: 0, diameter: size == .small ? 16 : 22)
-                    .frame(maxHeight: .infinity)
-                if let planned = data.plannedThisWeek {
-                    WidgetNumber(value: "\(data.sessionsThisWeek)", unit: "of \(planned)")
+                if let anyDays = data.anyDays {
+                    OrderDiscs(week: anyDays, diameter: size == .small ? 16 : 22).frame(maxHeight: .infinity)
+                    WidgetNumber(value: "\(anyDays.done)", unit: "of \(anyDays.of)")
                 } else {
-                    WidgetNumber(
-                        value: "\(data.sessionsThisWeek)", unit: data.sessionsThisWeek == 1 ? "session" : "sessions")
+                    WeekDiscs(data: data, offset: 0, diameter: size == .small ? 16 : 22)
+                        .frame(maxHeight: .infinity)
+                    count
                 }
             }
+        }
+    }
+
+    @ViewBuilder private var count: some View {
+        if let planned = data.plannedThisWeek {
+            WidgetNumber(value: "\(data.sessionsThisWeek)", unit: "of \(planned)")
+        } else {
+            WidgetNumber(
+                value: "\(data.sessionsThisWeek)", unit: data.sessionsThisWeek == 1 ? "session" : "sessions")
         }
     }
 
@@ -32,9 +41,52 @@ struct WeekWidget: View {
         if let starts = data.program?.startsOn {
             return .neutral("Plan starts \(starts.formatted(.dateTime.weekday(.abbreviated)))")
         }
+        if let anyDays = data.anyDays { return Self.verdict(anyDays) }
         guard let planned = data.plannedThisWeek, planned > 0 else { return .neutral("Lifted this week") }
         let left = planned - data.sessionsThisWeek
         return left <= 0 ? .up("Week done") : .neutral("\(left) to go")
+    }
+}
+
+extension WeekWidget {
+    /// "2 to go · 5 days left"; orange only once the days left can't fit the sessions left.
+    static func verdict(_ week: AnyDaysWeek) -> Verdict {
+        let left = week.of - week.done
+        guard left > 0 else { return .up("Week done") }
+        let days = week.daysLeft == 1 ? "1 day left" : "\(week.daysLeft) days left"
+        return left > week.daysLeft ? .attention("\(left) to go · \(days)") : .neutral("\(left) to go · \(days)")
+    }
+}
+
+/// A program on any days: one disc per day of the split, numbered, filled in
+/// the order they're done. No weekdays, so nothing reads as missed mid-week.
+struct OrderDiscs: View {
+    let week: AnyDaysWeek
+    var diameter: CGFloat = 16
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(1...max(1, week.of), id: \.self) { place in
+                VStack(spacing: 5) {
+                    Text(verbatim: "\(place)").font(.topsetMicro).foregroundStyle(Palette.ink2)
+                    ZStack {
+                        Circle().fill(place <= week.done ? Palette.accent : Color.clear)
+                        if place <= week.done {
+                            Image(glyph: "checkmark").font(.caption2.weight(.heavy)).imageScale(.small)
+                                .foregroundStyle(Palette.onAccent)
+                        } else {
+                            Circle().strokeBorder(
+                                place == week.done + 1 ? Palette.accentText : Palette.track,
+                                lineWidth: place == week.done + 1 ? 2.25 : 1.75)
+                        }
+                    }
+                    .frame(width: diameter, height: diameter)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(week.done) of \(week.of) done this week")
     }
 }
 

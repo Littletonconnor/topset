@@ -49,7 +49,7 @@ public final class SyncService {
         didSet { schedule() }
     }
 
-    private let engine: SyncEngine
+    let engine: SyncEngine
     private var pass: Task<Void, Never>?
     /// Counts passes, so a finished one clears `pass` only if no newer one replaced it.
     private var passes = 0
@@ -112,6 +112,25 @@ public final class SyncService {
     public func flush() async {
         schedule(after: .zero)
         await finishPasses()
+    }
+
+    /// Stops syncing, as signing out does: no pass starts until the next
+    /// sign-in, the running one is waited for so nothing writes to rows about
+    /// to be deleted, and the status forgets the account.
+    public func stop() async {
+        configuration = nil
+        await stopPass()
+        status = .waitingForAccount
+        syncedAt = nil
+        trouble = nil
+    }
+
+    /// Cancels the running pass and waits for it to end. A pass stopped this
+    /// way schedules no other.
+    private func stopPass() async {
+        let running = pass
+        running?.cancel()
+        await running?.value
     }
 
     /// Waits for the running pass and any pass it asked for after it.
@@ -227,8 +246,7 @@ extension SyncService {
         area: StaticString, _ call: (TopsetAPI) async throws -> Void
     ) async -> DeleteFailure? {
         guard let configuration else { return nil }
-        pass?.cancel()
-        await pass?.value
+        await stopPass()
         do {
             try await call(try await configuration.api())
             Diagnostics.note("deleted on the server", area: area)

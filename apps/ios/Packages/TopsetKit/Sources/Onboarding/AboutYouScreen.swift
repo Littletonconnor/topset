@@ -18,7 +18,7 @@ struct AboutYouScreen: View {
         Form {
             SetupTitle(
                 title: Text("About you"),
-                subtitle: Text("Two quick answers so your AI and your starting weights make sense.")
+                subtitle: Text("These set your starting rep ranges and weights.")
             )
             Section {
                 TextField("Name", text: $form.name)

@@ -12,6 +12,8 @@ struct BuildReviewScreen: View {
     let draft: PlanDraft
     /// Above the name: the builder's last step, or a program Topset built.
     var label: String = String(localized: "Step 3 of 3 · Review")
+    /// Build it for me skips the basics, so its review offers set days or any days.
+    var choosesSchedule = false
     let onSave: (Date) -> Void
 
     @Query(ProgramQuery.all()) private var programs: [Program]
@@ -20,9 +22,10 @@ struct BuildReviewScreen: View {
     /// The connected AIs the footer names, worked out when they change.
     @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
 
-    init(draft: PlanDraft, label: String? = nil, onSave: @escaping (Date) -> Void) {
+    init(draft: PlanDraft, label: String? = nil, choosesSchedule: Bool = false, onSave: @escaping (Date) -> Void) {
         self.draft = draft
         if let label { self.label = label }
+        self.choosesSchedule = choosesSchedule
         self.onSave = onSave
         _startOn = State(initialValue: ProgramCalendar.defaultStart(for: draft.plan.days))
     }
@@ -31,9 +34,22 @@ struct BuildReviewScreen: View {
         let plan = draft.plan
         List {
             overviewSection
+            if choosesSchedule {
+                Section {
+                    SchedulePicker(draft: draft).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                } header: {
+                    SectionLabel("When you train")
+                } footer: {
+                    if plan.schedule == .anyDays { Text(verbatim: SchedulePicker.footer(days: plan.days.count)) }
+                }
+            }
             Section {
                 LabeledContent("Deload", value: PlanText.deload(plan.deload)).listRowBackground(Palette.surface1)
                 LabeledContent("Each week", value: PlanText.ramp(plan.ramp)).listRowBackground(Palette.surface1)
+                if !choosesSchedule {
+                    LabeledContent("Days", value: PlanText.schedule(plan.schedule, days: plan.days.count))
+                        .listRowBackground(Palette.surface1)
+                }
                 StartDateRow(date: $startOn, note: StartDateRow.note(for: startOn, days: plan.days))
                     .listRowBackground(Palette.surface1)
                 if let current {
@@ -46,8 +62,8 @@ struct BuildReviewScreen: View {
                 Text(footer)
             }
             Section(label: "Days") {
-                ForEach(plan.days) { day in
-                    DayRow(day: day).listRowBackground(Palette.surface1)
+                ForEach(Array(plan.days.enumerated()), id: \.element.id) { index, day in
+                    DayRow(day: day, place: index + 1).listRowBackground(Palette.surface1)
                 }
             }
         }
@@ -121,7 +137,7 @@ struct BuildReviewScreen: View {
     static func aiFooter(_ choice: AskAIChoice) -> String {
         let after = String(localized: "Nothing changes without your OK.")
         guard let names = choice.allNames else {
-            return String(localized: "Once you connect an AI, it can read this program and propose changes as drafts.")
+            return String(localized: "A connected AI can propose changes as drafts.")
                 + " " + after
         }
         return String(localized: "\(names) can read this program once it's saved, and propose changes as drafts.")

@@ -22,10 +22,7 @@ extension HomeScreen {
                 board.showLess(insight)
                 unpinFromLayout(insight)
             },
-            dismiss: { insight in
-                board.dismiss(insight)
-                unpinFromLayout(insight)
-            },
+            dismiss: { insight in clear(insight) },
             connectAI: { onRoute(.connectAI) },
             canAsk: { insight in author(of: insight)?.client.askURL(prompt: "") != nil },
             ask: { insight in ask(about: insight) },
@@ -75,7 +72,49 @@ extension HomeScreen {
         }
     }
 
-    private func unpinFromLayout(_ insight: HomeInsight) {
+    /// Takes a finding off Home at once, with Undo for four seconds. It is
+    /// dismissed for good, its topic blocked for every AI, when the toast goes.
+    func clear(_ insight: HomeInsight) {
+        let earlier = clearing.clear(insight.id)
+        if let earlier { dismiss(id: earlier) }
+        Motion.animate(.layout) { sortInsights() }
+        toast = UndoToast.Message(
+            text: String(localized: "Finding cleared"),
+            redo: { undoClearing() },
+            actionTitle: String(localized: "Undo"))
+    }
+
+    /// "Finding cleared" with Undo, for four seconds after a clear.
+    @ViewBuilder
+    var toastView: some View {
+        if let toast {
+            UndoToast(message: toast) {
+                commitClearing()
+                self.toast = nil
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
+            .motionTransition(.slide(.bottom))
+        }
+    }
+
+    /// Dismisses the finding the toast still holds.
+    func commitClearing() {
+        if let id = clearing.take() { dismiss(id: id) }
+    }
+
+    private func dismiss(id: String) {
+        guard let insight = insights.first(where: { $0.id == id }) else { return }
+        board.dismiss(insight)
+        unpinFromLayout(insight)
+    }
+
+    private func undoClearing() {
+        clearing.undo()
+        Motion.animate(.layout) { sortInsights() }
+    }
+
+    func unpinFromLayout(_ insight: HomeInsight) {
         let kept = items.filter { item in
             if case .insight(_, _, let id) = item { return id.rawValue != insight.id }
             return true

@@ -118,6 +118,12 @@ extension PlanReview {
         if old.ramp != new.ramp {
             lines.append(Line(label: "Each week", before: PlanText.ramp(old.ramp), after: PlanText.ramp(new.ramp)))
         }
+        if old.schedule != new.schedule {
+            lines.append(
+                Line(
+                    label: "When you train", before: PlanText.schedule(old.schedule, days: old.days.count),
+                    after: PlanText.schedule(new.schedule, days: new.days.count)))
+        }
         return lines
     }
 
@@ -134,7 +140,7 @@ extension PlanReview {
             warnings.append(
                 Warning(
                     title: "\(row.name) drops to \(decimalText(row.after)) sets a week",
-                    detail: "Under \(decimalText(range.lowerBound)) a week tends to hold muscle rather than build it."))
+                    detail: "Under \(decimalText(range.lowerBound)) a week holds muscle more than it builds it."))
         }
         return warnings
     }

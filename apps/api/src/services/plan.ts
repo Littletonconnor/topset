@@ -1,10 +1,12 @@
 // What a program planned in a span of dates.
 // Planned sessions come from each day's weekday within the program's weeks,
 // which run 7 days from its first day; a day with no weekday is planned on
-// each week's first day. Deload weeks plan fewer sets.
+// each week's first day. A program on any days plans every day on its week's
+// last day, so a day only counts as missed once its week is over, and the next
+// day is simply the first one not done yet. Deload weeks plan fewer sets.
 // A rest day (skip_day) drops that week's session; a moved day (move_day)
 // plans it on its new date.
-import type { ProgramVersion } from "@topset/schema/program.ts";
+import type { ProgramVersion, Schedule } from "@topset/schema/program.ts";
 import type { PlannedSessionInput } from "@topset/training/adherence.ts";
 import { addDays, weekStartFrom } from "@topset/training/weeks.ts";
 import { blockWeek } from "@topset/training/periods.ts";
@@ -23,7 +25,7 @@ export interface PlannedDay {
 }
 
 export interface PlanScope {
-  readonly version: Pick<ProgramVersion, "days" | "weeks" | "deload">;
+  readonly version: Pick<ProgramVersion, "days" | "weeks" | "deload"> & { readonly schedule?: Schedule };
   readonly block: BlockInput;
   /** The program's dated changes; left out, every session falls on its planned day. */
   readonly adjustments?: readonly DayAdjustment[];
@@ -44,8 +46,12 @@ function scheduled(scope: PlanScope, span: { from: string; to: string }): Planne
     }
     const weekday = WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
     const deloadDelta = version.deload?.weeks.includes(week) === true ? version.deload.sets_delta : 0;
+    const weekStart = weekStartFrom(date, block.start);
+    const anyDays = version.schedule === "any_days";
     for (const day of version.days) {
-      const dated = day.weekday === weekday || (day.weekday === null && date === weekStartFrom(date, block.start));
+      const dated = anyDays
+        ? date === addDays(weekStart, 6)
+        : day.weekday === weekday || (day.weekday === null && date === weekStart);
       if (dated) {
         planned.push({ date, dayKey: day.day_key, name: day.name, week, sets: setsFor(day, deloadDelta) });
       }
@@ -99,17 +105,39 @@ export function plannedOn(scope: PlanScope, week: number, dayKey: string): strin
   return found?.date ?? null;
 }
 
+type Logged = readonly { readonly local_date: string; readonly day_key: string | null }[];
+
+/**
+ * On any days: the first day of this program week, in program order, that
+ * isn't done yet, due today; once every day is done, next week's first day,
+ * due when that week starts.
+ */
+function nextInOrder(scope: PlanScope, sessions: Logged, today: string): PlannedDay | null {
+  const start = scope.block.start;
+  const first = today < start ? start : weekStartFrom(today, start);
+  for (const weekStart of [first, addDays(first, 7)]) {
+    const weekEnd = addDays(weekStart, 6);
+    const done = new Set(
+      sessions.filter((s) => s.local_date >= weekStart && s.local_date <= weekEnd).map((s) => s.day_key),
+    );
+    const next = plannedDays(scope, { from: weekStart, to: weekEnd }).find((day) => !done.has(day.dayKey));
+    if (next !== undefined) {
+      return { ...next, date: weekStart > today ? weekStart : today };
+    }
+  }
+  return null;
+}
+
 /**
  * The next planned session from `today` on, within two weeks, that isn't done.
  * A day counts as done once a session of it is logged anywhere in its program
  * week, early or late, the way adherence pairs them.
  */
-export function nextUndone(
-  scope: PlanScope,
-  sessions: readonly { readonly local_date: string; readonly day_key: string | null }[],
-  today: string,
-): PlannedDay | null {
+export function nextUndone(scope: PlanScope, sessions: Logged, today: string): PlannedDay | null {
   const start = scope.block.start;
+  if (scope.version.schedule === "any_days") {
+    return nextInOrder(scope, sessions, today);
+  }
   const inWeek = (date: string, dayKey: string | null): string => `${weekStartFrom(date, start)}/${dayKey ?? ""}`;
   const done = new Set(sessions.map((session) => inWeek(session.local_date, session.day_key)));
   const next = plannedDays(scope, { from: today, to: addDays(today, 13) }).find(

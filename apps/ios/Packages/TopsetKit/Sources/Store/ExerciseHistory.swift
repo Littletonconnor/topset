@@ -17,6 +17,9 @@ public struct ExerciseHistory: Hashable, Sendable {
         /// The set the estimate came from, "185 × 8 @ 8".
         public var bestSetText: String? { bestSet.map(PersonalBest.setText) }
         public let topSetLb: Double?
+        /// A hold's, carry's or cardio's best working set: seconds, pounds
+        /// or metres (`MeasureBest`). Nil for lifts in reps.
+        public var measure: Double?
 
         /// "185 × 8, 8, 8 @ 8": working sets the house way.
         public var text: String {
@@ -30,6 +33,8 @@ public struct ExerciseHistory: Hashable, Sendable {
     public enum Metric: String, CaseIterable, Hashable, Sendable {
         case e1rm
         case topSet
+        /// The type's own best, for holds, carries and cardio.
+        case measure
     }
 
     public struct Point: Hashable, Sendable, Identifiable {
@@ -40,26 +45,42 @@ public struct ExerciseHistory: Hashable, Sendable {
 
     /// Newest first.
     public let sessions: [Session]
+    /// What a hold, carry or piece of cardio charts; nil for lifts in reps.
+    public var best: MeasureBest?
+    /// Yards, miles or metres, as the exercise reads distance.
+    public var scale: DistanceUnit = .short
+    /// Cardio's fastest piece ever, "1:56 /500 m", worked out once on load.
+    public var bestPace: String?
 
     public init(sessions: [Session]) {
         self.sessions = sessions.sorted { $0.date > $1.date }
     }
 
-    /// Builds the figures for each workout's sets.
-    public init(_ workouts: [(id: String, date: Date, sets: [SetInput])], traits: ExerciseTraits) {
+    /// Builds the figures for each workout's sets, read on `scale`.
+    public init(
+        _ workouts: [(id: String, date: Date, sets: [SetInput])], traits: ExerciseTraits, scale: DistanceUnit = .short
+    ) {
         self.init(
             sessions: workouts.map { workout in
                 let work = workout.sets.filter { $0.type != .warmup }
                 let best = E1RM.best(work, tracking: traits.tracking, loadingType: traits.loadingType)
+                let measure = MeasureBest(traits.tracking)?.value(of: work, tracking: traits.tracking)
                 return Session(
                     id: workout.id,
                     date: workout.date,
                     sets: workout.sets,
                     e1rmLb: best?.e1rmLb,
                     bestSet: best.map { work[$0.setIndex] },
-                    topSetLb: SetMath.topSet(work, traits)?.loadLb
+                    topSetLb: SetMath.topSet(work, traits)?.loadLb,
+                    measure: measure
                 )
             })
+        best = MeasureBest(traits.tracking)
+        self.scale = scale
+        if traits.tracking == .distanceTime {
+            let pieces = sessions.compactMap { MeasureBest.fastest($0.sets, scale: scale) }
+            bestPace = pieces.min { $0.seconds / $0.metres < $1.seconds / $1.metres }?.paceText()
+        }
     }
 
     /// The latest session with an estimate: the big number.
@@ -75,6 +96,7 @@ public struct ExerciseHistory: Hashable, Sendable {
                 switch metric {
                 case .e1rm: session.e1rmLb
                 case .topSet: session.topSetLb
+                case .measure: session.measure
                 }
             return value.map { Point(date: session.date, value: $0) }
         }
