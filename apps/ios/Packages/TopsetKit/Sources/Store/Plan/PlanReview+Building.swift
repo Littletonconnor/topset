@@ -115,6 +115,9 @@ extension PlanReview {
                     label: "Weights go up", before: PlanText.progression(old.progression),
                     after: PlanText.progression(new.progression)))
         }
+        if old.ramp != new.ramp {
+            lines.append(Line(label: "Each week", before: PlanText.ramp(old.ramp), after: PlanText.ramp(new.ramp)))
+        }
         return lines
     }
 

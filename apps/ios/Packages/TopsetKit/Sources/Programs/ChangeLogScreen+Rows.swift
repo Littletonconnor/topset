@@ -5,15 +5,16 @@ import SwiftUI
 
 /// The change log's rows and words.
 extension ChangeLogScreen {
-    /// Before any program: what will show up here, and the two ways to get
-    /// one, building it yourself first.
+    /// Before any program: what will show up here, and the ways to get one,
+    /// Topset building it first.
     @ViewBuilder var empty: some View {
         if let onStart {
             EmptyCard(
                 glyph: "clock.arrow.circlepath", title: "Start a program",
                 message: "Every program change lands here with who made it. Undo any of them."
             ) {
-                CardButton("Build it yourself", glyph: "square.and.pencil") { onStart(.build) }
+                CardButton("Build it for me", glyph: "wand.and.stars") { onStart(.forMe) }
+                CardButton("Build it yourself", .gray, glyph: "square.and.pencil") { onStart(.build) }
                 CardButton("Ask your AI", .gray, glyph: "sparkles") { onStart(.ask) }
             }
         } else {

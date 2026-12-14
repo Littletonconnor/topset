@@ -29,10 +29,12 @@ public enum HomeRoute: Equatable, Sendable {
     case history
     /// The finished program again, from next Monday.
     case startAgain
-    /// A new program: built by the lifter, copied from one they had, or asked of their AI.
+    /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
     case newProgram(NewProgram)
 
     public enum NewProgram: Equatable, Sendable {
+        /// Build it for me, from the lifter's answers.
+        case forMe
         case build
         case copy
         case ask
@@ -77,6 +79,8 @@ public struct HomeScreen: View {
     @State var items: [HomeItemRecord] = []
     /// Outlines of widgets still to come, while Home is early and untouched.
     @State var upcoming: [WidgetType] = []
+    /// A lighter week to offer after two lifts stalled this week.
+    @State var deload: EarlyDeload?
     private let connectivity = Connectivity.shared
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
@@ -96,6 +100,12 @@ public struct HomeScreen: View {
                     // so Home leaves out Today's card rather than say the same thing twice.
                     if built, !editing, running.isEmpty { todayCard }
                     if connectivity.isOffline, !editing { offlineLine }
+                    if let deload, !editing {
+                        DeloadOfferCard(
+                            headline: deload.headline, detail: deload.detail,
+                            take: deload.week == nil ? nil : { answer(deload, take: true) },
+                            dismiss: { answer(deload, take: false) })
+                    }
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
@@ -150,10 +160,21 @@ public struct HomeScreen: View {
 
     /// Changes whenever anything a widget draws does.
     private var rebuildKey: [String] {
-        recent.map { "\($0.id):\($0.rev)" } + stats.map { "\($0.exerciseID):\($0.bestAt?.timeIntervalSince1970 ?? 0)" }
-            + programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status):\($0.startedOn)" }
-            + health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
-            + goals.map { "\($0.id):\($0.status.rawValue)" } + ["\(insights.isEmpty)"]
+        var key: [String] = recent.map { "\($0.id):\($0.rev)" }
+        key += stats.map(Self.statsKey)
+        key += programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status):\($0.startedOn)" }
+        key += health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
+        key += goals.map { "\($0.id):\($0.status.rawValue)" }
+        key.append("\(insights.isEmpty)")
+        return key
+    }
+
+    /// A lift's best and its stall, so a new record or a stalled lift rebuilds Home.
+    private static func statsKey(_ stats: ExerciseStats) -> String {
+        let best = stats.bestAt?.timeIntervalSince1970 ?? 0
+        let stalled = stats.stalledAt?.timeIntervalSince1970 ?? 0
+        let answered = stats.stallAnsweredAt?.timeIntervalSince1970 ?? 0
+        return "\(stats.exerciseID):\(best):\(stalled):\(answered)"
     }
 
     /// Changes whenever an insight's place on Home does.

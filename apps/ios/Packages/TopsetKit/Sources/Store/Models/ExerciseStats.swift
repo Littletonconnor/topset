@@ -25,6 +25,13 @@ public final class ExerciseStats {
     public var lastPerformedAt: Date
     /// Last time's working sets, as the training math reads them.
     public var lastSets: [SetInput]
+    /// The last workout that found this lift stalled (3 sessions with no
+    /// e1RM gain); nil once it sets a best again. Two lifts stalled in one
+    /// week offer an early deload.
+    public var stalledAt: Date?
+    /// When the lifter last answered an early deload that named this lift,
+    /// taken or not. The lift waits two weeks before it counts again.
+    public var stallAnsweredAt: Date?
 
     public init(exerciseID: String, name: String, performedAt: Date) {
         self.exerciseID = exerciseID
@@ -59,6 +66,8 @@ public final class ExerciseStats {
         bestSetText = nil
         bestAt = nil
         lastSets = []
+        stalledAt = nil
+        stallAnsweredAt = nil
     }
 
     /// Records the result of the progression rule.

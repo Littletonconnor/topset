@@ -50,7 +50,8 @@ extension WorkoutLog {
             startedAt: workout.startedAt,
             figures: figures,
             bests: bests,
-            nextTimes: nextTimes
+            nextTimes: nextTimes,
+            earlyDeload: earlyDeload(at: date)
         )
     }
 
@@ -119,6 +120,7 @@ extension WorkoutLog {
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
+        stats.stalledAt = stallCount(input) > 0 ? workout.startedAt : nil
         let previousBestLb = stats.bestE1RMLb
         let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: previousBestLb)
         recordBest(logged, traits: traits, on: stats, at: workout.startedAt)
