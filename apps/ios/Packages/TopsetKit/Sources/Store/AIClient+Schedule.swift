@@ -71,7 +71,7 @@ extension AIClient {
                     self == .claude ? String(localized: "Choose Schedule") : String(localized: "Check the task"),
                     self == .claude
                         ? String(
-                            localized: "Claude shows the task: every day at 7 AM. Change the time there if you like.")
+                            localized: "Claude shows the task: every day at 7 AM. Change the time there.")
                         : String(localized: "ChatGPT adds it under Tasks: every day at 7 AM. Change the time there.")
                 ),
                 (
@@ -84,7 +84,7 @@ extension AIClient {
                 (
                     String(localized: "Ask in a chat"),
                     String(
-                        localized: "Gemini can't reach Topset from a schedule yet. Paste the check-in when you like.")
+                        localized: "In Gemini, paste the check-in into a chat.")
                 ),
                 (
                     String(localized: "It posts what's due"),
@@ -95,7 +95,7 @@ extension AIClient {
             [
                 (
                     String(localized: "Copy the check-in"),
-                    String(localized: "It's what the task does each run.")
+                    String(localized: "The task runs this each morning.")
                 ),
                 (
                     String(localized: "Make a daily task"),

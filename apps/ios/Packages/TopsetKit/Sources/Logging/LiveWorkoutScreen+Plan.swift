@@ -71,7 +71,7 @@ extension LiveWorkoutScreen {
             default: String(localized: "\(logged) logged sets go with it. ")
             }
         guard canRemoveFromProgram(exercise), let plan else {
-            return sets + String(localized: "Only today changes. Your program stays the same.")
+            return sets + String(localized: "Your program stays the same.")
         }
         return sets + String(localized: "Remove it from the program too, and it's gone from \(plan.fromNowOnInline).")
     }

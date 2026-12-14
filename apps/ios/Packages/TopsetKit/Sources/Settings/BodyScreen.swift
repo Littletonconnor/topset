@@ -66,7 +66,7 @@ struct BodyScreen: View {
             EmptyCard(
                 glyph: "scalemass", title: "Log your first weigh-in",
                 message:
-                    "Weigh in a few mornings a week. Topset averages each week, so one salty dinner doesn't move your trend."
+                    "Weigh in a few mornings a week. Topset charts the weekly average, so one high day doesn't move your trend."
             ) {
                 CardButton("Log weight") { logging = .bodyweightLb }
             }

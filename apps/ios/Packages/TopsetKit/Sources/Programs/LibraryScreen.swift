@@ -35,7 +35,7 @@ struct LibraryScreen: View {
                 } header: {
                     SectionLabel("Finished")
                 } footer: {
-                    Text("Press and hold a program to run it again, copy, rename or delete it.")
+                    Text("Touch and hold a program to run it again, copy, rename or delete it.")
                 }
             }
         }

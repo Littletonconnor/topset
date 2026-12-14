@@ -42,6 +42,23 @@ test("names 'we', hype, exclamation marks, clicks and 'are you sure'", () => {
   expect(problems.map((problem) => problem.file.split(":")[1])).toEqual(["1", "2", "3", "4", "5", "6"]);
 });
 
+test("names time estimates, talk about the screen, hedges and empty reassurance", () => {
+  const problems = check({
+    [SCREEN]: [
+      'Text("About a minute. Once per Claude account.")',
+      'Text("Pick your days. Takes about five minutes.")',
+      'Text("This screen moves on by itself once you approve.")',
+      'Text("Topset remembers your pick.")',
+      'Text("Connectors are often easiest to add on a computer.")',
+      'Text("Change the time there if you like.")',
+      'Text("No password, ever.")',
+      'Text("Something went wrong.")',
+      'Text("Rest about 2 minutes, then log the set.")',
+    ].join("\n"),
+  });
+  expect(problems.map((problem) => problem.file.split(":")[1])).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
+});
+
 test("skips comments, logs, URLs, tests and generated code", () => {
   expect(
     check({
@@ -51,6 +68,7 @@ test("skips comments, logs, URLs, tests and generated code", () => {
         'logger.error("Oops")',
         'let dsn = "https://key@o1.ingest.us.sentry.io/1"',
         'let negation = flag != nil ? "a" : "b"',
+        'let line = "\\(span) · \\(often)"',
       ].join("\n"),
       "apps/ios/Packages/TopsetKit/Tests/ProgramsTests/AskAIScreenTests.swift": '#expect(text == "We did it!")',
       "apps/ios/Packages/TopsetKit/Sources/Contracts/Generated/Types.swift": 'case never = "Oops!"',

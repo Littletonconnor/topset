@@ -40,8 +40,8 @@ struct NewProgramSummary: View {
 
     /// Where the weights come from, in one line under the days.
     private var note: String {
-        "Weights are where your first workout starts: your own recent sets where you have them, "
-            + "otherwise \(author)’s pick. A lift with only an RPE starts where you choose on the day."
+        "Starting weights come from your recent sets, "
+            + "or \(author)’s pick for new lifts. A lift with only an RPE starts where you choose."
     }
 }
 

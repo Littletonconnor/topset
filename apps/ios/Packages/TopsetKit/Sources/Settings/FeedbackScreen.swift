@@ -77,7 +77,7 @@ struct FeedbackScreen: View {
                     .foregroundStyle(Palette.ready)
                     .accessibilityHidden(true)
                 Text("Thanks. It's sent.").font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text("Offline, it goes the next time you are online. Every message is read.")
+                Text("If you're offline, it sends when you're back.")
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)

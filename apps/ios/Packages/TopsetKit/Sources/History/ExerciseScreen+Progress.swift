@@ -44,7 +44,7 @@ extension ExerciseScreen {
             climbHeader(steps)
             if steps.count >= 3 {
                 ClimbChart(figures: figures, milestone: milestone)
-                Text("Your best so far only steps up. Dots are sessions; ringed dots are new bests.")
+                Text("Dots are sessions. Ringed dots are new bests.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             } else if steps.count == 2, let first = steps.first, let last = steps.last {
                 ThenNowBars(first: first, last: last, history: history)

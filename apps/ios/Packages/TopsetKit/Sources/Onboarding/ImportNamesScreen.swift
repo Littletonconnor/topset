@@ -40,7 +40,7 @@ struct ImportNamesScreen: View {
                 } header: {
                     SectionLabel("New to Topset")
                 } footer: {
-                    Text("Topset remembers your answers for \(source.title) files, so the next import asks nothing.")
+                    Text("Your answers carry over to the next \(source.title) import.")
                 }
             }
         }

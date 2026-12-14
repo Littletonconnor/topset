@@ -127,7 +127,7 @@ struct DayEditorScreen: View {
         } header: {
             SectionLabel(verbatim: day.prescriptions.isEmpty ? "Exercises" : PlanText.summary(day, defaultRest: rest))
         } footer: {
-            Text("Long-press an exercise to change, move, reorder or delete it.")
+            Text("Touch and hold an exercise to change, move, reorder or delete it.")
         }
     }
 

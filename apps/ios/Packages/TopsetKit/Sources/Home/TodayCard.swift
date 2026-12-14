@@ -111,7 +111,7 @@ struct TodayCard: View {
                     "Build a program, or just start lifting. Topset suggests next time’s weights from what you log.")
         case .ended:
             return String(
-                localized: "Run it again from Monday: same days, and the weights pick up from what you logged.")
+                localized: "Same days from Monday, with weights from what you logged.")
         case .startsLater(let day, _), .today(let day, _): return PlanText.summary(day)
         case .done(_, _, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }

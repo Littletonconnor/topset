@@ -53,6 +53,7 @@ The parts are ordered by how often the mistake occurs and how much attention it 
 - Buttons are verbs naming what happens: "Ask Claude", "Save and start Monday", "Discard workout". Not "OK" or "Let's go" [[5]](#sources).
 - Supporting text gives the outcome first and the reason second. At most two sentences, about 25 words, one idea each. Anything longer goes behind an info button.
 - Cut words that change nothing: "just", "simply", "already", "in order to".
+- Cut sentences that change nothing: how long a step takes, what the screen will do by itself, that the app remembers something, hedges ("often", "usually") and reassurance ("No password, ever", "Keep logging as usual"). If the lifter would act the same without the sentence, it goes.
 - A destructive confirmation names the thing and what it loses: "Delete Push day? Its workouts stay in History." Never "Are you sure?"
 - An error says what to do next, without blame: "Codes last 10 minutes. Send a new one." [[5]](#sources).
 
@@ -75,7 +76,7 @@ The voice is a knowledgeable training partner: calm, plain and exact. It never c
 
 ### 5. Keeping it true
 
-`pnpm check:repo` reads every string literal in the app's Swift sources, outside comments, logs and tests, and fails on the patterns of goals 1 to 3: absence phrasing ("there's no", "no chatbot", "nothing else", "without AI"), "we", "our" and "us", hype and filler words, exclamation marks, "click" and "are you sure". Each failure names the line and the fix. Length, order and tone for the moment are judgment calls, written as rules in `apps/ios/AGENTS.md` and checked in review. A judgment mistake corrected twice becomes a pattern in the check.
+`pnpm check:repo` reads every string literal in the app's Swift sources, outside comments, logs and tests, and fails on the patterns of goals 1 to 3: absence phrasing ("there's no", "no chatbot", "nothing else", "without AI"), "we", "our" and "us", hype and filler words, exclamation marks, "click" and "are you sure", and, since the copy audit of 14 Dec 2026, the habits that read as written by a machine: time estimates ("about a minute"), talk about the app instead of the lifter's next step ("this screen moves on by itself", "Topset remembers your pick"), hedges and reassurance ("often", "usually", "if you like", "as usual", "no password, ever") and vague errors ("something went wrong"). Interpolated code inside a literal is not read as words. Each failure names the line and the fix. Length, order and tone for the moment are judgment calls, written as rules in `apps/ios/AGENTS.md` and checked in review. A judgment mistake corrected twice becomes a pattern in the check.
 
 The voice the lifter's AI uses when it writes to them is set separately, in the MCP server's instructions; it follows the same principles.
 

@@ -127,7 +127,7 @@ extension LiveWorkoutScreen {
         ) {
             Button("Remove from today", role: .destructive) { removeSuperset(first) }
         } message: {
-            Text("Their logged sets go with them. Only today changes. Your program stays the same.")
+            Text("Their logged sets go with them. Your program stays the same.")
         }
     }
 

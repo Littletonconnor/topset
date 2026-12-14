@@ -23,7 +23,7 @@ struct ConnectStepsScreen: View {
         List {
             SetupTitle(
                 title: Text(verbatim: "Connect \(client.name)"),
-                subtitle: Text(verbatim: "About a minute. Once per \(client.name) account.")
+                subtitle: Text(verbatim: "Once per \(client.name) account.")
             )
             stepsSection
             waitingSection
@@ -35,7 +35,7 @@ struct ConnectStepsScreen: View {
                     }
                 }
             } footer: {
-                Text("Connectors are often easiest to add on a computer.")
+                Text("Add the connector on a computer, then use it here.")
             }
         }
         .listStyle(.insetGrouped)
@@ -72,7 +72,7 @@ struct ConnectStepsScreen: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: "Waiting for \(client.name)").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text("This screen moves on by itself once you approve.")
+                    Text("Approve access in \(client.name) to finish.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             } icon: {

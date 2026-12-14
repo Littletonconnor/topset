@@ -59,7 +59,7 @@ struct EditProgramForm: View {
                 }
             }
         } footer: {
-            Text("Finished weeks never change, so your history stays true.")
+            Text("Finished weeks stay as you trained them.")
         }
     }
 
@@ -81,7 +81,7 @@ struct EditProgramForm: View {
         } header: {
             SectionLabel("Days")
         } footer: {
-            Text("Tap a day, then long-press an exercise to change it.")
+            Text("Tap a day, then touch and hold an exercise to change it.")
         }
     }
 
