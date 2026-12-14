@@ -11,6 +11,9 @@ import UIKit
 struct ConnectStepsScreen: View {
     let client: AIClient
     let onConnected: (AIConnection) -> Void
+    /// The steps with their bold menu names, parsed once rather than on
+    /// every redraw.
+    private let steps: [AttributedString]
 
     @Environment(\.openURL) private var openURL
     @Environment(SyncService.self) private var sync: SyncService?
@@ -18,6 +21,12 @@ struct ConnectStepsScreen: View {
     private var connections: [AIConnection]
     @State private var openedAt = Date.now
     @State private var copied = 0
+
+    init(client: AIClient, onConnected: @escaping (AIConnection) -> Void) {
+        self.client = client
+        self.onConnected = onConnected
+        self.steps = client.steps.map(Self.markdown)
+    }
 
     var body: some View {
         List {
@@ -63,11 +72,11 @@ struct ConnectStepsScreen: View {
 
     private var stepsSection: some View {
         Section {
-            ForEach(Array(client.steps.enumerated()), id: \.offset) { index, step in
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
                     StepNumber(index + 1)
                         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
-                    Text(Self.markdown(step))
+                    Text(step)
                         .font(.subheadline)
                         .foregroundStyle(Palette.ink)
                 }
