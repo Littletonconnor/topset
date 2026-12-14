@@ -25,6 +25,40 @@ extension ProgramBookTests {
         #expect(book.ramped(day, in: program, week: 5) == day)
     }
 
+    @Test("a ramp grows from met slots, and workouts kept before slots were judged give the same plan")
+    func rampFromLegacyWorkouts() throws {
+        var plan = Self.plan
+        plan.ramp = true
+        let start = Calendar.current.date(byAdding: .day, value: -28, to: Self.thisMonday) ?? .now
+        let program = book.start(plan, startOn: start)
+        let day = try #require(program.current?.plan.days.first)
+        let log = WorkoutLog(context: container.mainContext)
+        var workouts: [Workout] = []
+        for week in 0..<4 {
+            let date = Calendar.current.date(byAdding: .day, value: week * 7 + 2, to: start) ?? .now
+            let workout = log.start(name: "Push A", at: date)
+            for slot in day.prescriptions {
+                let entry = log.add(try #require(Catalog.exercise(slot.exerciseID)), to: workout, for: nil)
+                entry.slotKey = slot.slotKey
+                for set in entry.orderedSets {
+                    log.update(set, loadLb: 135, reps: 15)
+                    log.log(set, via: .row, restSeconds: 90, at: date)
+                }
+            }
+            _ = log.finish(workout, at: date)
+            workout.programID = program.id
+            workout.dayKey = day.dayKey
+            workouts.append(workout)
+        }
+        let judged = book.ramped(day, in: program, week: 5).prescriptions.map(\.sets)
+        #expect(judged.reduce(0, +) > day.prescriptions.map(\.sets).reduce(0, +))
+        for workout in workouts {
+            workout.slotsMet = nil
+            workout.slotsMissed = nil
+        }
+        #expect(book.ramped(day, in: program, week: 5).prescriptions.map(\.sets) == judged)
+    }
+
     @Test("working out a ramping week stays inside a tap with 20 weeks of logged workouts")
     func rampBudget() throws {
         let limit = try Self.budget("program_week_ramp")

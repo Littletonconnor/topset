@@ -175,7 +175,9 @@ public struct WorkoutLog {
     }
 
     /// Marks the workout changed, queues it for sync and saves, in one step.
+    /// A finished workout's slots are judged again from its sets.
     func commit(_ workout: Workout, at date: Date = .now) {
+        if workout.status == .completed { judgeSlots(of: workout) }
         workout.touch(at: date)
         Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: date)
         save()

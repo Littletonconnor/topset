@@ -84,6 +84,7 @@ struct BlockRampTests {
             prescriptions: testCase.prescriptions, at: testCase.at, exercise: { exercises[$0] },
             logged: { week, slot in logged[String(week)]?[slot] })
         #expect(BlockRamp.plan(input) == testCase.expected)
+        #expect(BlockRamp.plan(input, met: BlockRamp.metWeeks(input)) == testCase.expected)
     }
 
     @Test("set ramps match block-ramp.json", arguments: document?.sets ?? [])
