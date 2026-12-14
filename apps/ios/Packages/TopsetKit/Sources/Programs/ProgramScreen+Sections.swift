@@ -76,6 +76,10 @@ extension ProgramScreen {
                     .foregroundStyle(Palette.ink)
                 Text(verbatim: "\(PlanText.progression(plan.progression)) · \(deload)")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if plan.ramp {
+                    Text(verbatim: PlanText.ramp(true))
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Space.s4)

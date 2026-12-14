@@ -28,6 +28,15 @@ struct PlanDiffTests {
         #expect(PlanDiff.count(from: plan, to: next) == 3)
     }
 
+    @Test("switching the weekly build on is one item under how weights go up")
+    func ramp() {
+        var next = plan
+        next.ramp = !plan.ramp
+        let items = PlanDiff.items(from: plan, to: next, exerciseName: { $0 })
+        #expect(items.map(\.kind) == [.progressionChanged])
+        #expect(items.first?.to == PlanText.ramp(next.ramp))
+    }
+
     @Test("a new order is one item")
     func reordered() throws {
         let next = try plan.applying([.reorder(dayKey: "push-a", slotKeys: ["push-a.2", "push-a.1", "push-a.3"])])

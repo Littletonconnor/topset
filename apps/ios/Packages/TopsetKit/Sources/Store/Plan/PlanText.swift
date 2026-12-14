@@ -96,6 +96,11 @@ public enum PlanText {
         }
     }
 
+    /// "Builds week to week" for a ramping program, "Same each week" otherwise.
+    public static func ramp(_ ramp: Bool) -> String {
+        ramp ? "Builds week to week" : "Same each week"
+    }
+
     /// "Week 6", "Weeks 4 and 8", or "None".
     public static func deload(_ deload: PlanDeload?) -> String {
         guard let weeks = deload?.weeks.sorted(), !weeks.isEmpty else { return "None" }

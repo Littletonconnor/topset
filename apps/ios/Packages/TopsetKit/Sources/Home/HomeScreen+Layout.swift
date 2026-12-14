@@ -51,8 +51,19 @@ extension HomeScreen {
                 now: now
             )
             .today
+        deload = WorkoutLog(context: context).earlyDeload(at: now)
         built = true
         grow()
+    }
+
+    /// Makes next week lighter, or puts the offer away; the card leaves either way.
+    func answer(_ offer: EarlyDeload, take: Bool) {
+        if take {
+            ProgramBook(context: context).takeDeload(offer)
+        } else {
+            WorkoutLog(context: context).answer(offer)
+        }
+        Motion.animate(.layout) { deload = nil }
     }
 
     /// The AI stack's three newest findings, and the ones the lifter pinned.

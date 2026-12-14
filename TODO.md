@@ -50,7 +50,7 @@ Claude reads the same rules over MCP.**
 - [x] 🤖 The app applies `afterLayoff` when a program day starts (the
       exercise keeps the reason in `targetReason`) and offers
       `offDayOffer`'s lighter day after a heavy last warm-up (Go lighter).
-- [ ] 🤖 Early-deload offer when 2 or more lifts stall in the same week
+- [x] 🤖 Early-deload offer when 2 or more lifts stall in the same week
       (summary + Home); show `targetReason` on the live workout's lift.
 - [x] 🤖 `validate_program` warnings: over 10 sets per muscle in a session,
       a muscle with 6+ sets trained once a week, reps outside 5–30 (not for
@@ -58,7 +58,7 @@ Claude reads the same rules over MCP.**
 - [x] 🤖 Block rules over a running program: RPE ramp across the block,
       adding a set a week per muscle (cap 20). A program opts in with
       `ramp`; get_program and the app's program day run the ramped week.
-- [ ] 🤖 Show that a program ramps: a line in the program header, review
+- [x] 🤖 Show that a program ramps: a line in the program header, review
       and editor, and a switch in the editor.
 - [x] 🤖 MCP: `topset://methodology` resource; calibration in
       `get_exercise_progress`; `get_program`'s next targets read each lift's
@@ -66,11 +66,11 @@ Claude reads the same rules over MCP.**
 - [ ] 🤖 MCP after block rules: the weekly set ramp per muscle in
       `get_training_summary`, and the last `because` line in
       `get_exercise_progress` (today it is on `get_program`'s slots).
-- [ ] 🤖 App: calibration state on the exercise, RPE on the last warm-up
+- [x] 🤖 App: calibration state on the exercise, RPE on the last warm-up
       of a lift still finding its weight, every target's reason line.
-- [ ] 🤖 Build it for me: a rule-based program from goal, experience, days,
+- [x] 🤖 Build it for me: a rule-based program from goal, experience, days,
       session length and gym, reviewed like any draft.
-- [ ] 🤖 Canvas boards for the calibration states, warm-up RPE and Build it
+- [x] 🤖 Canvas boards for the calibration states, warm-up RPE and Build it
       for me.
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.

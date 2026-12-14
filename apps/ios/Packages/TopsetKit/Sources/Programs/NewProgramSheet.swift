@@ -6,9 +6,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// New program: build it yourself in three steps (basics, your week, review),
-/// copy one you've had into the same steps, or ask your AI. Nothing is saved
-/// until the last step.
+/// New program: have Topset build it from your answers and review it, build
+/// it yourself in three steps (basics, your week, review), copy one you've had
+/// into the same steps, or ask your AI. Nothing is saved until the last step.
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
@@ -36,6 +36,8 @@ struct NewProgramSheet: View {
                 switch start {
                 case .ask:
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
+                case .forMe:
+                    builtForYou
                 case .build:
                     if let draft {
                         BasicsForm(draft: draft) { path.append(.week) }
@@ -61,10 +63,7 @@ struct NewProgramSheet: View {
                     case .day(let key):
                         DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
                     case .review:
-                        BuildReviewScreen(draft: draft) { startOn in
-                            ProgramBook(context: context).start(draft.plan, startOn: startOn)
-                            dismiss()
-                        }
+                        BuildReviewScreen(draft: draft, onSave: save)
                     }
                 }
             }
@@ -73,10 +72,35 @@ struct NewProgramSheet: View {
         .interactiveDismissDisabled(start != .ask)
     }
 
+    /// Build it for me: the program Topset made, to review, with Edit to change it first.
+    @ViewBuilder private var builtForYou: some View {
+        if let draft {
+            BuildReviewScreen(draft: draft, label: String(localized: "Built for you · Review"), onSave: save)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Edit") { path.append(.week) }
+                    }
+                }
+        }
+    }
+
+    private func save(_ startOn: Date) {
+        guard let draft else { return }
+        ProgramBook(context: context).start(draft.plan, startOn: startOn)
+        dismiss()
+    }
+
     private func begin() {
         guard draft == nil else { return }
         switch start {
         case .ask: return
+        case .forMe:
+            let athlete = athletes.first
+            guard let plan = ProgramBuilder.build(ProgramBuilder.Input(athlete: athlete)) else { return }
+            draft = PlanDraft(
+                plan: plan, original: nil, experience: athlete?.experience ?? .intermediate,
+                startingLoad: startingLoad)
+            Diagnostics.note("program built for lifter", area: "programs", ["days": .int(plan.days.count)])
         case .copy:
             if let source { copy(source) }
         case .build:

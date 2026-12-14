@@ -78,6 +78,7 @@ extension LiveWorkoutScreen {
         return LiftPage(
             entry: entry,
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
+            calibration: calibrating[item.exerciseID],
             menu: menu,
             pills: pills(entry),
             actions: cardActions(addSet: { log.addSet(to: item) }),

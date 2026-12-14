@@ -9,10 +9,14 @@ import Training
 /// pills for what you reach for mid-set (Ask your AI, History, Warm-up,
 /// Swap, Note), then the cue and the table of sets, warm-ups first, each
 /// beside the same set last time. The ⋯ beside the name holds the rest of
-/// the lift's menu.
+/// the lift's menu. Under the place line, a lift still finding its weight
+/// says so, and the target's reason ("Hit 8, 8, 8. Adding 5 lb.") says why
+/// today's load is what it is.
 struct LiftPage: View {
     let entry: WorkoutProgress.Entry
     let showsLastTime: Bool
+    /// Where Topset stands on the lift; nil when it isn't known yet.
+    var calibration: CalibrationState?
     let menu: ExerciseMenu
     let pills: Pills
     let actions: Actions
@@ -72,6 +76,16 @@ struct LiftPage: View {
                     .font(.topsetCallout).monospacedDigit()
                     .foregroundStyle(Palette.ink2)
                     .lineLimit(1).minimumScaleFactor(0.85)
+                if let finding = calibration.flatMap(WorkoutSummaryText.calibration) {
+                    Badge(verbatim: finding).padding(.top, Space.s1)
+                }
+                if let reason = exercise.targetReason {
+                    Text(verbatim: reason)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.s1)
+                }
                 if let pinned { pinnedLine(pinned) }
             }
             Spacer(minLength: 0)
