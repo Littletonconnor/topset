@@ -17,13 +17,10 @@ extension ProgramBook {
             }
         ) { first, _ in first }
         let at = BlockRamp.Week(week: week, weeks: plan.weeks, deloads: plan.deload?.weeks ?? [])
-        let logged = loggedInRun(program, at: at)
         let input = BlockRamp.PlanInput(
-            prescriptions: slots.map(Self.rampPrescription),
-            at: at,
-            exercise: { exercises[$0] },
-            logged: { week, slotKey in logged["\(week):\(slotKey)"] })
-        let weekPlan = BlockRamp.plan(input)
+            prescriptions: slots.map(Self.rampPrescription), at: at, exercise: { exercises[$0] },
+            logged: { _, _ in nil })
+        let weekPlan = BlockRamp.plan(input, met: metInRun(program, at: at))
         var day = day
         day.prescriptions = day.prescriptions.map { written in
             guard let found = weekPlan[written.slotKey] else { return written }
@@ -35,30 +32,40 @@ extension ProgramBook {
         return day
     }
 
-    /// Logged sets of the program's finished workouts by "week:slot", only
-    /// from the earlier weeks of `at`'s run: at most a block's worth, however
-    /// long the program's history.
-    private func loggedInRun(_ program: Program, at: BlockRamp.Week) -> [String: [SetInput]] {
+    /// The slots met in each earlier week of `at`'s run, oldest first: a
+    /// slot counts when every workout that trained it that week met it. Reads
+    /// only the run's finished workouts and the slots each marked as it
+    /// finished, never their sets, so a day opens inside a tap.
+    private func metInRun(_ program: Program, at: BlockRamp.Week) -> [[String]] {
         guard let calendar = program.calendar, let run = BlockRamp.run(of: at), run.index > 0,
             let from = calendar.calendar.date(byAdding: .day, value: (at.week - run.index - 1) * 7, to: calendar.start),
             let until = calendar.calendar.date(byAdding: .day, value: (at.week - 1) * 7, to: calendar.start)
-        else { return [:] }
+        else { return [] }
         let status = Workout.Status.completed.rawValue
         let id: String? = program.id
         let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate {
                 $0.statusRaw == status && $0.programID == id && $0.startedAt >= from && $0.startedAt < until
             })
-        let workouts = (try? context.fetch(descriptor)) ?? []
-        var logged: [String: [SetInput]] = [:]
-        for workout in workouts {
+        var met: [Int: Set<String>] = [:]
+        var missed: [Int: Set<String>] = [:]
+        for workout in (try? context.fetch(descriptor)) ?? [] {
             let week = calendar.week(of: workout.startedAt)
-            for exercise in workout.orderedExercises {
-                guard let slotKey = exercise.slotKey else { continue }
-                logged["\(week):\(slotKey)", default: []] += exercise.orderedSets.filter(\.isLogged).map(\.input)
-            }
+            let judged = Self.judged(workout)
+            met[week, default: []].formUnion(judged.met)
+            missed[week, default: []].formUnion(judged.missed)
         }
-        return logged
+        return (at.week - run.index..<at.week).map { week in
+            met[week, default: []].subtracting(missed[week, default: []]).sorted()
+        }
+    }
+
+    /// A workout's met and missed slots; one finished before they were kept is judged from its sets.
+    private static func judged(_ workout: Workout) -> (met: [String], missed: [String]) {
+        if let met = workout.slotsMet, let missed = workout.slotsMissed { return (met, missed) }
+        let slotted = workout.orderedExercises.filter { $0.slotKey != nil }
+        let met = slotted.filter(WorkoutLog.met)
+        return (met.compactMap(\.slotKey), slotted.filter { !WorkoutLog.met($0) }.compactMap(\.slotKey))
     }
 
     private static func rampPrescription(_ slot: Prescription) -> BlockRamp.Prescription {

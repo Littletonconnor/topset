@@ -67,12 +67,19 @@ extension BlockRamp {
 
     /// Each slot's sets and RPE range in the week `input.at`, by slot key.
     public static func plan(_ input: PlanInput) -> [String: Ramped] {
+        plan(input, met: metWeeks(input))
+    }
+
+    /// The same, from the slots already judged met in each earlier week of
+    /// the run, oldest first: the app judges a workout's slots as it
+    /// finishes, so a day starts without reading old sets.
+    public static func plan(_ input: PlanInput, met: [[String]]) -> [String: Ramped] {
         let slots = input.prescriptions.compactMap { slot -> Slot? in
             guard let lift = input.exercise(slot.exerciseId) else { return nil }
             return Slot(
                 slotKey: slot.slotKey, sets: slot.sets, primary: lift.primaryMuscles, secondary: lift.secondaryMuscles)
         }
-        let extra = sets(slots: slots, met: metWeeks(input), cap: weeklyCap)
+        let extra = sets(slots: slots, met: met, cap: weeklyCap)
         var plan: [String: Ramped] = [:]
         for slot in input.prescriptions {
             plan[slot.slotKey] = Ramped(

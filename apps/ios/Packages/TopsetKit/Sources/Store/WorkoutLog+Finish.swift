@@ -20,6 +20,7 @@ extension WorkoutLog {
         }
         workout.status = .completed
         workout.endedAt = date
+        judgeSlots(of: workout, done: done)
         workout.restEndsAt = nil
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []

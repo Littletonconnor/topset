@@ -41,6 +41,12 @@ public final class Workout {
     /// on" and Ask your AI read these.
     public var programID: String?
     public var dayKey: String?
+    /// The program slots whose every logged working set met their target
+    /// (the bottom of the reps, no harder than the top RPE), and those that
+    /// didn't, judged as the workout finished. A ramping program reads these
+    /// instead of old sets. Nil on workouts finished before they were kept.
+    public var slotsMet: [String]?
+    public var slotsMissed: [String]?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout)
     public var exercises: [WorkoutExercise] = []
 
