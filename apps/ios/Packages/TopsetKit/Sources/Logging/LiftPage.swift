@@ -32,9 +32,10 @@ struct LiftPage: View {
     struct Actions {
         let check: (WorkoutSet) -> Void
         let edit: (WorkoutSet, SetEntry.Field) -> Void
-        let setOptions: (WorkoutSet) -> Void
-        /// Swipe left on a set.
-        let delete: (WorkoutSet) -> Void
+        /// A set's long-press menu.
+        let menu: (WorkoutSet) -> SetMenu
+        /// Sets dropped on a set; true when one moved.
+        let drop: (_ items: [String], _ onto: WorkoutSet) -> Bool
         let addSet: () -> Void
         /// The set whose RPE is still to ask, and how to record it.
         let asksRPE: WorkoutSet?

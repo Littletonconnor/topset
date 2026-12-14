@@ -9,7 +9,6 @@ extension LiveWorkoutScreen {
     /// Everything that opens over the live workout.
     enum Sheet: Identifiable {
         case edit(WorkoutSet, SetEntry.Field)
-        case setOptions(WorkoutSet)
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
@@ -25,7 +24,6 @@ extension LiveWorkoutScreen {
         var id: String {
             switch self {
             case .edit(let set, _): "edit-\(set.id)"
-            case .setOptions(let set): "set-\(set.id)"
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
@@ -139,8 +137,6 @@ extension LiveWorkoutScreen {
             SetEntrySheet(entryContext(set), field: field) { values in
                 commit(set, values)
             }
-        case .setOptions(let set):
-            setOptions(set)
         case .history(let exercise):
             LiftHistorySheet(exercise: exercise, links: links)
         case .swap(let exercise):
@@ -171,26 +167,5 @@ extension LiveWorkoutScreen {
                 open = added.id
             }
         }
-    }
-
-    private func setOptions(_ set: WorkoutSet) -> some View {
-        let label = label(of: set)
-        var options: [OptionsSheet.Option] = [
-            .init(title: "Change weight and reps", systemImage: "slider.horizontal.3") {
-                self.sheet = .edit(set, .weight)
-            },
-            set.type == .warmup
-                ? .init(title: "Make it a working set", systemImage: "flame") { log.setType(set, .working) }
-                : .init(title: "Make it a warm-up", systemImage: "thermometer.low") { log.setType(set, .warmup) },
-        ]
-        if set.isLogged {
-            options.append(
-                .init(title: "Mark as not done", systemImage: "arrow.uturn.backward") { toggle(set, via: .row) })
-        }
-        return OptionsSheet(
-            title: label.hasPrefix("W") ? "Warm-up" : "Set \(label)",
-            options: options,
-            destructive: ("Delete set", "Delete this set?", { log.delete(set) })
-        )
     }
 }

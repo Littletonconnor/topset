@@ -11,4 +11,11 @@ struct LiftDragTests {
         #expect(LiftDrag.parse(LiftDrag.block("sex_2"))?.wholeSuperset == true)
         #expect(LiftDrag.parse("some text") == nil)
     }
+
+    @Test("a set's drag carries its id, which no lift drag does")
+    func setDrag() {
+        #expect(LiftDrag.setID(LiftDrag.set("set_1")) == "set_1")
+        #expect(LiftDrag.setID(LiftDrag.lift("sex_1")) == nil)
+        #expect(LiftDrag.parse(LiftDrag.set("set_1")) == nil)
+    }
 }
