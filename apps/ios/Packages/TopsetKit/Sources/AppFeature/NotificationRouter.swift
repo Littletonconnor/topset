@@ -1,6 +1,7 @@
 import Activities
 import Foundation
 import Observation
+import Store
 import UserNotifications
 
 /// Opens what a tapped notification links to, and shows drafts and reminders as
@@ -10,12 +11,21 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     /// The link of the last notification tapped, until the tabs open it.
     var link: DeepLink?
 
+    /// UIKit asserts that `completionHandler` runs on the main thread when a tap
+    /// opens the app from the background. The `async` form of this method calls
+    /// it from wherever the task ends, which crashed TestFlight build 537.1 on
+    /// a "Rest over" tap, so this form finishes both steps on the main actor.
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async {
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
         let text = response.notification.request.content.userInfo["link"] as? String
-        guard let text, let url = URL(string: text), let link = DeepLink(url: url) else { return }
-        await MainActor.run { self.link = link }
+        let link = text.flatMap { URL(string: $0) }.flatMap { DeepLink(url: $0) }
+        Diagnostics.note("notification opened", area: "app", ["linked": .bool(link != nil)])
+        Task { @MainActor in
+            if let link { self.link = link }
+            completionHandler()
+        }
     }
 
     nonisolated func userNotificationCenter(
