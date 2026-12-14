@@ -9,10 +9,10 @@ cards, glass only on floating controls). Layout and import rules come from
 
 `pnpm verify` from the repo root runs this package's `verify`: SwiftLint, the
 generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
-on a Mac every TopsetKit test on an iPhone simulator with warnings as errors
-and a build of the app. Without Xcode the last two print a skip line, so a
-change to a UI target is proven only by the iOS workflow in macOS CI. That
-check takes no screenshots and uploads nothing to TestFlight, to stay fast.
+on a Mac one build of the app and every TopsetKit test, then the tests on an
+iPhone simulator, with warnings as errors. Without Xcode that step prints a
+skip line, so a change to a UI target is proven only by the iOS workflow in
+macOS CI. That check takes no screenshots and uploads nothing to TestFlight, to stay fast.
 Running the iOS workflow by hand (Actions › iOS › Run workflow) uploads light
 and dark screenshots of every screen as an artifact;
 `Packages/TopsetKit/Sources/Store/ScreenTour.swift` names the screens and
@@ -20,8 +20,9 @@ and dark screenshots of every screen as an artifact;
 request uploads its build to TestFlight (`.github/workflows/testflight.yml`);
 add it only when Connor asks for a build.
 
-- `pnpm --filter @topset/ios test`: TopsetKit tests only (Swift Testing).
-- `pnpm --filter @topset/ios build`: the app.
+- `pnpm --filter @topset/ios test`: one build of the app and every test, then
+  the tests. The Topset scheme lists each test target (`check:repo`).
+- `pnpm --filter @topset/ios build`: the app alone.
 - `pnpm swift:test`: Training, Contracts and APIClient tests on Linux, in the
   `swift` Docker image named by `.swift-version`.
 - `pnpm check <file.swift>`: swift-format and SwiftLint on one file, plus the
@@ -29,6 +30,7 @@ add it only when Connor asks for a build.
 
 ## Layout
 
+- `Topset.xcworkspace`: the project and `TopsetKit`; open and build this.
 - `Topset.xcodeproj`: the app, the widget extension and the share
   extension. Their `Topset/`, `TopsetWidgets/` and `TopsetShare/` folders are
   synchronized groups, so adding a file there never edits `project.pbxproj`.
