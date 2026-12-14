@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What the workout showed, right after Finish: time and working sets, any
-/// new bests, and what each exercise asks for next time. Facts, never praise.
+/// What the workout showed, right after Finish: time, sets and lifts, one
+/// line that closes the session, then every lift once: what was done, any
+/// new best, and next time's weight with the reason. Facts, never praise.
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
@@ -19,8 +20,7 @@ struct WorkoutSummaryScreen: View {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
                 tiles
-                if !result.bests.isEmpty { bests }
-                nextTime
+                lifts
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -49,68 +49,26 @@ struct WorkoutSummaryScreen: View {
         HStack(spacing: Space.s2) {
             StatTile("Time", value: FigureText.duration(result.figures.durationSeconds))
             StatTile("Sets", value: result.figures.workingSets.formatted())
+            StatTile("Lifts", value: result.nextTimes.count.formatted())
         }
     }
 
-    private var bests: some View {
+    private var lifts: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("New bests")
-            ForEach(result.bests) { best in
-                Card {
-                    HStack(spacing: Space.s3) {
-                        Image(glyph: "arrow.up.right")
-                            .font(.topsetHeadline)
-                            .foregroundStyle(Palette.onAccent)
-                            .frame(width: 40, height: 40)
-                            .background(Palette.accent, in: .rect(cornerRadius: Radius.sm))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: best.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                            Text("Est. 1RM, from \(best.best.fromSet)")
-                                .font(.topsetFootnote)
-                                .foregroundStyle(Palette.ink2)
-                        }
-                        Spacer(minLength: Space.s2)
-                        Text(verbatim: "\(loadLabel(best.best.e1rmLb))")
-                            .numberStyle(.sm)
-                            .foregroundStyle(Palette.ink)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
-    }
-
-    private var nextTime: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel("Next time")
+            Text(verbatim: WorkoutSummaryText.verdict(bests: result.bests.count, nextTimes: result.nextTimes))
+                .font(.topsetHeadline)
+                .foregroundStyle(Palette.ink)
+                .padding(.horizontal, Space.s1)
             Card {
-                VStack(alignment: .leading, spacing: Space.s3) {
-                    ForEach(changing) { next in
-                        NextTimeRow(next: next)
-                        if next.id != changing.last?.id { Divider() }
-                    }
-                    if changing.isEmpty {
-                        Text("Same weights next time.").font(.topsetCallout).foregroundStyle(Palette.ink)
+                VStack(spacing: Space.s4) {
+                    ForEach(result.nextTimes) { next in
+                        if next.id != result.nextTimes.first?.id { Divider() }
+                        LiftResultRow(next: next, best: result.best(for: next.exerciseID))
                     }
                 }
             }
-            if unchangedCount > 0 {
-                Text(
-                    "^[\(unchangedCount) other exercise](inflect: true) unchanged. Weights go up by your program's rule."
-                )
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-            }
         }
     }
-
-    /// Exercises whose weight moves come first; the rest are summed up below.
-    private var changing: [WorkoutResult.NextTime] {
-        let moving = result.nextTimes.filter(\.changesLoad)
-        return moving.isEmpty ? Array(result.nextTimes.prefix(3)) : moving
-    }
-
-    private var unchangedCount: Int { result.nextTimes.count - changing.count }
 
     private var dock: some View {
         HStack(spacing: Space.s2) {
@@ -124,23 +82,93 @@ struct WorkoutSummaryScreen: View {
     }
 }
 
-/// One exercise's next target: the name, why, and the weight.
-private struct NextTimeRow: View {
+/// One lift of the finished workout: its name and tags, today's sets, a new
+/// best in words, and next time's target with the reason.
+private struct LiftResultRow: View {
+    let next: WorkoutResult.NextTime
+    let best: WorkoutResult.Best?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: Space.s2) {
+                    Text(verbatim: next.name)
+                        .font(.topsetHeadline)
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Spacer(minLength: Space.s2)
+                    if best != nil { SummaryTag(text: "New best", glyph: "arrow.up.right", accent: true) }
+                    if let calibrating = WorkoutSummaryText.calibration(next.calibration) {
+                        SummaryTag(text: calibrating)
+                    }
+                }
+                if let sets = WorkoutSummaryText.sets(next) {
+                    Text(verbatim: sets).font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink2)
+                }
+                if let best {
+                    Text(verbatim: WorkoutSummaryText.best(best))
+                        .font(.topsetFootnote.weight(.medium))
+                        .foregroundStyle(Palette.accentText)
+                }
+            }
+            NextTimeBox(next: next)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Next time's reason on the left, the weight and rep range on the right;
+/// blue when the weight goes up.
+private struct NextTimeBox: View {
     let next: WorkoutResult.NextTime
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+        HStack(spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: next.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: next.because).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                Text("Next time").font(.topsetMicro).textCase(.uppercase).foregroundStyle(Palette.ink3)
+                Text(verbatim: next.because).font(.topsetFootnote).foregroundStyle(Palette.ink)
             }
-            Spacer(minLength: Space.s2)
-            if let load = next.loadLb {
-                Text(verbatim: "\(loadLabel(load))")
-                    .numberStyle(.sm)
-                    .foregroundStyle(next.changesLoad ? Palette.accentText : Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let target = WorkoutSummaryText.target(next) {
+                VStack(alignment: .trailing, spacing: 1) {
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(verbatim: target.value).numberStyle(.sm)
+                        Text(verbatim: target.unit).font(.topsetFootnote.weight(.semibold))
+                            .foregroundStyle(rising ? Palette.accentText : Palette.ink2)
+                    }
+                    if let detail = target.detail {
+                        Text(verbatim: detail).font(.topsetFootnote)
+                            .foregroundStyle(rising ? Palette.accentText : Palette.ink2)
+                    }
+                }
+                .foregroundStyle(rising ? Palette.accentText : Palette.ink)
+                .fixedSize()
             }
         }
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, Space.s3)
+        .padding(.vertical, 10)
+        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
+    }
+
+    private var rising: Bool { next.decision == .addLoad }
+}
+
+/// A small rounded tag beside a lift's name: "New best" in blue, a lift
+/// still finding its weight in grey.
+private struct SummaryTag: View {
+    let text: String
+    var glyph: String?
+    var accent = false
+
+    var body: some View {
+        HStack(spacing: Space.s1) {
+            if let glyph { Image(glyph: glyph).font(.topsetMicro) }
+            Text(verbatim: text).font(.topsetLabel)
+        }
+        .foregroundStyle(accent ? Palette.accentText : Palette.ink2)
+        .padding(.horizontal, Space.s2)
+        .frame(minHeight: 22)
+        .background(accent ? Palette.accentText.opacity(0.14) : Palette.fillControl, in: .capsule)
+        .fixedSize()
     }
 }

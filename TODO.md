@@ -82,17 +82,17 @@ the lifter what changes next time, with no dead space. **Done when every lift
 in the workout shows its next target and why, new bests read plainly, and the
 layout is redrawn on the canvas first and then built to match.**
 
-- [ ] 🤖 Canvas first: redraw the Workout complete boards on the Workout
+- [x] 🤖 Canvas first: redraw the Workout complete boards on the Workout
       page as options to pick (summary, new bests, next time, note, Done).
-- [ ] 🤖 Next time lists every lift, not just the ones that moved, each with
+- [x] 🤖 Next time lists every lift, not just the ones that moved, each with
       its target and the reason line from the new progression rules
       (add weight, add reps, hold, lighter), instead of "3 other exercises
       unchanged".
-- [ ] 🤖 New bests explain themselves in plain words (an e1RM best from
+- [x] 🤖 New bests explain themselves in plain words (an e1RM best from
       105 × 7 @ 8 reads as a best, not a bare "Est. 1RM 137 lb").
-- [ ] 🤖 Use the empty space well: the session's lifts and sets at a glance,
+- [x] 🤖 Use the empty space well: the session's lifts and sets at a glance,
       and lifts still finding their weight say so.
-- [ ] 🤖 Build the picked design and update its canvas boards to match.
+- [x] 🤖 Build the picked design and update its canvas boards to match.
 - [ ] 🙋 Pick an option on the canvas.
 
 ## Pounds or kilograms
