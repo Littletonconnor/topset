@@ -13,8 +13,10 @@ extension ExerciseScreen {
 
     var scale: DistanceUnit { exercise?.scale ?? .short }
 
+    /// Reads only what loading worked out (`figures`, `history.bestPace`),
+    /// so drawing does no scans or formatting.
     func measureCard(_ history: ExerciseHistory, best: MeasureBest) -> some View {
-        let points = history.points(.measure, since: period.start())
+        let points = figures.measurePoints
         return VStack(alignment: .leading, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: best.title).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
@@ -22,10 +24,10 @@ extension ExerciseScreen {
                     Text(verbatim: best.text(last.value, scale: scale))
                         .numberStyle(.hero).fontDesign(.rounded).foregroundStyle(Palette.ink)
                 }
-                if let change = measureChange(points, best: best) {
+                if let change = figures.measureChange {
                     Text(verbatim: change).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
                 }
-                if let pace = bestPace(history) {
+                if let pace = history.bestPace {
                     Text(verbatim: "Best pace \(pace)").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
@@ -64,20 +66,5 @@ extension ExerciseScreen {
         }
         .frame(height: 180)
         .accessibilityLabel(Text(verbatim: best.title))
-    }
-
-    /// "+0:15 since Sep 2", or nil with one session or no change.
-    private func measureChange(_ points: [ExerciseHistory.Point], best: MeasureBest) -> String? {
-        guard points.count > 1, let first = points.first, let last = points.last,
-            let change = best.changeText(last.value - first.value, scale: scale)
-        else { return nil }
-        return "\(change) since \(first.date.formatted(.dateTime.day().month(.abbreviated)))"
-    }
-
-    /// "1:56 /500 m": the fastest piece ever, for cardio.
-    private func bestPace(_ history: ExerciseHistory) -> String? {
-        guard exercise?.tracking == .distanceTime else { return nil }
-        let pieces = history.sessions.compactMap { MeasureBest.fastest($0.sets, scale: scale) }
-        return pieces.min { $0.seconds / $0.metres < $1.seconds / $1.metres }?.paceText()
     }
 }

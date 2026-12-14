@@ -86,6 +86,10 @@ extension ExerciseHistory {
         public let highLb: Double
         /// Whether the window covers more than about two months.
         public let isLong: Bool
+        /// A hold's, carry's or cardio's best per session in the window.
+        public let measurePoints: [Point]
+        /// "+0:15 since Oct 3", or nil with one session or no change.
+        public let measureChange: String?
 
         public init(_ history: ExerciseHistory, since start: Date) {
             let steps = history.steps(since: start)
@@ -102,6 +106,17 @@ extension ExerciseHistory {
             highLb = steps.map(\.bestLb).max() ?? 0
             let span = (steps.last?.date ?? .now).timeIntervalSince(steps.first?.date ?? .now)
             isLong = span > 60 * 86_400
+            let points = history.best == nil ? [] : history.points(.measure, since: start)
+            measurePoints = points
+            measureChange = Self.change(points, best: history.best, scale: history.scale)
+        }
+
+        /// "+0:15 since Oct 3": last minus first, in the type's own words.
+        static func change(_ points: [Point], best: MeasureBest?, scale: DistanceUnit) -> String? {
+            guard let best, points.count > 1, let first = points.first, let last = points.last,
+                let change = best.changeText(last.value - first.value, scale: scale)
+            else { return nil }
+            return "\(change) since \(first.date.formatted(.dateTime.day().month(.abbreviated)))"
         }
 
         /// Before anything has loaded.

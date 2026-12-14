@@ -7,6 +7,8 @@ struct CatalogExerciseTests {
     func detail() throws {
         let bench = try #require(Catalog.exercise("barbell-bench-press"))
         #expect(bench.detail == "Chest · Barbell")
+        #expect(try #require(Catalog.exercise("rowing-machine")).detail == "")
+        #expect(try #require(Catalog.exercise("plank")).detail == "Abs · Bodyweight")
     }
 
     @Test("holds, carries, cardio and assisted lifts name their type; lifts don't")

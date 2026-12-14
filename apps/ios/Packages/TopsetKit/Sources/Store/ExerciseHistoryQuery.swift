@@ -11,14 +11,15 @@ public enum ExerciseHistoryQuery {
         let context = ModelContext(container)
         let descriptor = FetchDescriptor<WorkoutExercise>(predicate: #Predicate { $0.exerciseID == exerciseID })
         let rows = (try? context.fetch(descriptor)) ?? []
+        let exercise = Catalog.exercise(exerciseID)
         let traits =
-            Catalog.exercise(exerciseID)?.traits
+            exercise?.traits
             ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
         let workouts: [(id: String, date: Date, sets: [SetInput])] = rows.compactMap { row in
             guard let workout = row.workout, workout.status == .completed else { return nil }
             let sets = row.orderedSets.filter(\.isLogged).map(\.input)
             return sets.isEmpty ? nil : (workout.id, workout.startedAt, sets)
         }
-        return ExerciseHistory(workouts, traits: traits)
+        return ExerciseHistory(workouts, traits: traits, scale: exercise?.scale ?? .short)
     }
 }
