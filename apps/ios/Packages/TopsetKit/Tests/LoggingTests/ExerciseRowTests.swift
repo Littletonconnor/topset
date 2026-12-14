@@ -23,6 +23,22 @@ struct ExerciseRowTests {
         #expect(!row.workingSets.contains { $0.type == .warmup })
     }
 
+    @Test("a lift is done once its working sets are, whatever its warm-ups")
+    func doneByWorkingSets() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let exercise = try #require(Catalog.exercise("barbell-bench-press"))
+        let lift = log.add(exercise, to: log.start(), for: nil)
+        log.addSet(to: lift, warmup: true)
+        func row() -> ExerciseRow {
+            ExerciseRow(id: lift.id, index: 0, entries: [.init(exercise: lift, sets: lift.orderedSets)])
+        }
+        #expect(!row().isDone)
+        for set in lift.orderedSets where set.type != .warmup { log.log(set, via: .row, restSeconds: 0) }
+        #expect(row().isDone)
+        #expect(lift.orderedSets.contains { $0.type == .warmup && !$0.isLogged })
+    }
+
     @Test("a sideways swipe goes to the next lift leftward and the one before rightward")
     func swipeStep() {
         #expect(ExerciseRow.swipeStep(CGSize(width: -80, height: 10)) == 1)
