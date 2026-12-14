@@ -39,29 +39,31 @@ extension ProgramBook {
     /// only the run's finished workouts and the slots each marked as it
     /// finished, never their sets, so a day opens inside a tap.
     private func metInRun(_ program: Program, calendar: ProgramCalendar?, at: BlockRamp.Week) -> [[String]] {
-        guard let calendar, let run = BlockRamp.run(of: at), run.index > 0,
-            let from = calendar.calendar.date(byAdding: .day, value: (at.week - run.index - 1) * 7, to: calendar.start),
-            let until = calendar.calendar.date(byAdding: .day, value: (at.week - 1) * 7, to: calendar.start)
-        else { return [] }
+        guard let calendar, let run = BlockRamp.run(of: at), run.index > 0 else { return [] }
+        let first = at.week - run.index
+        // Where each week of the run starts, and where the last one ends: a workout's week is the bounds it falls
+        // between, found once here rather than by calendar arithmetic for every workout.
+        let bounds = (0...run.index).compactMap {
+            calendar.calendar.date(byAdding: .day, value: (first - 1 + $0) * 7, to: calendar.start)
+        }
+        guard bounds.count == run.index + 1, let from = bounds.first, let until = bounds.last else { return [] }
         let status = Workout.Status.completed.rawValue
         let id: String? = program.id
-        var descriptor = FetchDescriptor<Workout>(
+        // Whole workouts: on CI's simulator, naming `propertiesToFetch` made this fetch twice as slow, not faster.
+        let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate {
                 $0.statusRaw == status && $0.programID == id && $0.startedAt >= from && $0.startedAt < until
             })
-        // Only what the loop below reads; a workout kept before slots were judged faults in the rest.
-        descriptor.propertiesToFetch = [\.startedAt, \.slotsMet, \.slotsMissed]
-        var met: [Int: Set<String>] = [:]
-        var missed: [Int: Set<String>] = [:]
+        var met = Array(repeating: Set<String>(), count: run.index)
+        var missed = Array(repeating: Set<String>(), count: run.index)
         for workout in (try? context.fetch(descriptor)) ?? [] {
-            let week = calendar.week(of: workout.startedAt)
+            // `bounds` keeps its indices in the slice: the end bound at index i closes week i - 1 of the run.
+            guard let end = bounds.dropFirst().firstIndex(where: { workout.startedAt < $0 }) else { continue }
             let judged = Self.judged(workout)
-            met[week, default: []].formUnion(judged.met)
-            missed[week, default: []].formUnion(judged.missed)
+            met[end - 1].formUnion(judged.met)
+            missed[end - 1].formUnion(judged.missed)
         }
-        return (at.week - run.index..<at.week).map { week in
-            met[week, default: []].subtracting(missed[week, default: []]).sorted()
-        }
+        return zip(met, missed).map { $0.subtracting($1).sorted() }
     }
 
     /// A workout's met and missed slots; one finished before they were kept is judged from its sets.
