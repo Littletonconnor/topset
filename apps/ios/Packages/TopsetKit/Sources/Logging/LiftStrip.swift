@@ -3,8 +3,8 @@ import Store
 import SwiftUI
 
 /// The row of lifts across the top of the live workout: one tile per lift or
-/// superset, its drawing alone. The lift on screen has a blue ring, a finished
-/// one a check. Tap a tile to go
+/// superset, its drawing over a tick for every set, blue once logged. The
+/// lift on screen has a blue ring, a finished one a check. Tap a tile to go
 /// to that lift, + to add one; drag a tile onto another to move it there.
 struct LiftStrip: View {
     let rows: [ExerciseRow]
@@ -73,18 +73,21 @@ private struct LiftTile: View {
 
     var body: some View {
         Button(action: action) {
-            drawing
-                .frame(width: LiftStrip.tile, height: LiftStrip.tile)
-                .background(Palette.surface1, in: .rect(cornerRadius: Radius.md))
-                .overlay {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.accentText, lineWidth: 2)
+            VStack(spacing: 7) {
+                drawing
+                    .frame(width: LiftStrip.tile, height: LiftStrip.tile)
+                    .background(Palette.surface1, in: .rect(cornerRadius: Radius.md))
+                    .overlay {
+                        if isSelected {
+                            RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.accentText, lineWidth: 2)
+                        }
                     }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if isDone { check.offset(x: 3, y: -3) }
-                }
-                .contentShape(.rect)
+                    .overlay(alignment: .topTrailing) {
+                        if isDone { check.offset(x: 3, y: -3) }
+                    }
+                ticks
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .motion(.tap, value: isSelected)
@@ -114,5 +117,18 @@ private struct LiftTile: View {
     private var check: some View {
         DoneCheck(size: 18)
             .background(Palette.bg, in: Circle().inset(by: -2))
+    }
+
+    /// One tick per set, blue once logged; a long lift's ticks share the width.
+    private var ticks: some View {
+        HStack(spacing: 3) {
+            ForEach(sets) { set in
+                Capsule()
+                    .fill(set.isLogged ? Palette.accentText : Palette.fillControlStrong)
+                    .frame(height: 4)
+            }
+        }
+        .frame(width: LiftStrip.tile, height: 4)
+        .motion(.tap, value: sets.count(where: \.isLogged))
     }
 }
