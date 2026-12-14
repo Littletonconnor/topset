@@ -28,7 +28,10 @@ extension WorkoutLog {
         for exercise in done {
             let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
-                bests.append(.init(exerciseID: exercise.exerciseID, name: exercise.name, best: best))
+                bests.append(
+                    .init(
+                        exerciseID: exercise.exerciseID, name: exercise.name, best: best,
+                        previousLb: outcome.previousBestLb))
             }
             nextTimes.append(outcome.next)
         }
@@ -77,7 +80,7 @@ extension WorkoutLog {
 
     /// Runs the progression rule for one exercise and updates its stats.
     func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
-        best: PersonalBest?, next: WorkoutResult.NextTime
+        best: PersonalBest?, previousBestLb: Double?, next: WorkoutResult.NextTime
     ) {
         let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
         let catalog = Catalog.exercise(exercise.exerciseID)
@@ -97,6 +100,7 @@ extension WorkoutLog {
             + earlier.map {
                 Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
             }
+        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure)
         let input = NextTargetInput(
             rule: loading.rule,
             prescription: PrescriptionInput(
@@ -111,11 +115,12 @@ extension WorkoutLog {
             currentLoadLb: exercise.targetLoadLb,
             gym: loading.gym,
             steps: loading.steps,
-            calibrationState: calibrationState(of: exercise, nearFailure: loading.nearFailure)
+            calibrationState: calibration
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
-        let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: stats.bestE1RMLb)
+        let previousBestLb = stats.bestE1RMLb
+        let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: previousBestLb)
         recordBest(logged, traits: traits, on: stats, at: workout.startedAt)
         stats.name = exercise.name
         stats.lastSets = logged.filter { $0.type != .warmup }
@@ -124,10 +129,14 @@ extension WorkoutLog {
             exerciseID: exercise.exerciseID,
             name: exercise.name,
             loadLb: target.loadLb,
+            reps: target.reps,
             because: target.because,
-            decision: target.decision
+            decision: target.decision,
+            sets: logged.filter { $0.type != .warmup },
+            addedLoad: exercise.loadMode == .added,
+            calibration: calibration
         )
-        return (best, next)
+        return (best, previousBestLb, next)
     }
 
     /// Keeps the exercise's best e1RM current, including the very first one.
