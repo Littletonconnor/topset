@@ -70,7 +70,7 @@ private struct LiftTile: View {
     let action: () -> Void
 
     private var sets: [WorkoutSet] { row.workingSets }
-    private var isDone: Bool { row.entries.allSatisfy(\.isDone) }
+    private var isDone: Bool { row.isDone }
 
     var body: some View {
         Button(action: action) {
