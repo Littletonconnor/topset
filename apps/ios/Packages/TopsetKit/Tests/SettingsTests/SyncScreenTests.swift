@@ -1,5 +1,6 @@
 import Foundation
 import Store
+import SwiftData
 import Testing
 
 @testable import Settings
@@ -41,5 +42,17 @@ struct SyncScreenTests {
         #expect(SyncScreen.detail(for: item(.sending, kind: nil)).hasPrefix("Changed "))
         #expect(SyncScreen.value(for: .offline) == "Waiting")
         #expect(SyncScreen.value(for: .refused) == nil)
+    }
+
+    @Test("the list refreshes when a change is added, edited again or tried again")
+    func signature() {
+        let entry = OutboxEntry(kind: .putSettings, recordID: "set_1")
+        let first = SyncScreen.signature([entry])
+        entry.attempts += 1
+        let retried = SyncScreen.signature([entry])
+        #expect(retried != first)
+        entry.revision += 1
+        #expect(SyncScreen.signature([entry]) != retried)
+        #expect(SyncScreen.signature([]) != first)
     }
 }

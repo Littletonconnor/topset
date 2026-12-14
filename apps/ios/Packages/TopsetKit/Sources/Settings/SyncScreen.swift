@@ -15,9 +15,11 @@ struct SyncScreen: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \OutboxEntry.createdAt, order: .reverse) private var entries: [OutboxEntry]
     /// The rows in plain words, worked out when the outbox changes rather than on every render.
-    @State private var items: [SyncItem] = []
+    /// Nil until the first refresh; the first frame works them out directly so it never shows a wrong headline.
+    @State private var cached: [SyncItem]?
 
     var body: some View {
+        let items = cached ?? SyncItem.items(entries, in: context)
         let summary = Self.summary(status: status, items: items, syncedAt: syncedAt)
         Form {
             Section {
@@ -48,7 +50,7 @@ struct SyncScreen: View {
         .navigationTitle("Sync")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: Self.signature(entries), initial: true) {
-            items = SyncItem.items(entries, in: context)
+            cached = SyncItem.items(entries, in: context)
         }
         .safeAreaBar(edge: .bottom) {
             if let sync, status != .waitingForAccount {
@@ -79,9 +81,19 @@ struct SyncScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// What a row shows depends on: each change and how its last try went.
-    static func signature(_ entries: [OutboxEntry]) -> [String] {
-        entries.map { "\($0.key) \($0.revision) \($0.lastError ?? "")" }
+    /// Changes when a change is added, removed, edited again or tried again: a
+    /// few integer sums, so working it out each render stays cheap.
+    struct Signature: Equatable {
+        var count = 0
+        var revisions = 0
+        var attempts = 0
+    }
+
+    static func signature(_ entries: [OutboxEntry]) -> Signature {
+        entries.reduce(into: Signature(count: entries.count)) {
+            $0.revisions &+= $1.revision
+            $0.attempts &+= $1.attempts
+        }
     }
 
     /// The headline and line under it.
