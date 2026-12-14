@@ -84,7 +84,8 @@ public struct HomeScreen: View {
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
     /// A finding the lifter just cleared, off Home until its Undo goes.
-    @State var clearing: HomeInsight?
+    @State var clearing = PendingClear()
+    @Environment(\.scenePhase) private var scenePhase
     @State var toast: UndoToast.Message?
     private let connectivity = Connectivity.shared
 
@@ -128,6 +129,10 @@ public struct HomeScreen: View {
             .onDisappear {
                 commitClearing()
                 toast = nil
+            }
+            // Backgrounded or closed before the toast went: the clear still counts.
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { commitClearing() }
             }
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))

@@ -34,8 +34,8 @@ struct RecordsWidget: View {
 
     /// A small widget gives the record's day on the label's line.
     private var corner: String? {
-        guard size == .small, let record = data.latestRecord else { return nil }
-        return record.date.formatted(.dateTime.month(.abbreviated).day())
+        guard size == .small else { return nil }
+        return data.latestRecord?.dayText
     }
 
     /// "65 × 11 @ 8" as "65 × 11".

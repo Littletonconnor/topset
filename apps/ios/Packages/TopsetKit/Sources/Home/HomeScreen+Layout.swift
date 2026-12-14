@@ -69,7 +69,7 @@ extension HomeScreen {
     /// The AI stack's three newest findings, and the ones the lifter pinned,
     /// leaving out one just cleared while its Undo shows.
     func sortInsights() {
-        let shown = insights.filter { $0.id != clearing?.id }
+        let shown = insights.filter { $0.id != clearing.id }
         stacked = Array(shown.filter { $0.isStacked(at: now) }.prefix(3))
         pinned = Dictionary(shown.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
     }

@@ -75,11 +75,9 @@ extension HomeScreen {
     /// Takes a finding off Home at once, with Undo for four seconds. It is
     /// dismissed for good, its topic blocked for every AI, when the toast goes.
     func clear(_ insight: HomeInsight) {
-        commitClearing()
-        Motion.animate(.layout) {
-            clearing = insight
-            sortInsights()
-        }
+        let earlier = clearing.clear(insight.id)
+        if let earlier { dismiss(id: earlier) }
+        Motion.animate(.layout) { sortInsights() }
         toast = UndoToast.Message(
             text: String(localized: "Finding cleared"),
             redo: { undoClearing() },
@@ -102,17 +100,18 @@ extension HomeScreen {
 
     /// Dismisses the finding the toast still holds.
     func commitClearing() {
-        guard let insight = clearing else { return }
-        clearing = nil
+        if let id = clearing.take() { dismiss(id: id) }
+    }
+
+    private func dismiss(id: String) {
+        guard let insight = insights.first(where: { $0.id == id }) else { return }
         board.dismiss(insight)
         unpinFromLayout(insight)
     }
 
     private func undoClearing() {
-        Motion.animate(.layout) {
-            clearing = nil
-            sortInsights()
-        }
+        clearing.undo()
+        Motion.animate(.layout) { sortInsights() }
     }
 
     func unpinFromLayout(_ insight: HomeInsight) {
