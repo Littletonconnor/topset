@@ -648,14 +648,17 @@ photos. Topset reads body weight from Apple Health only. **Done when Connor
 logs his weight and waist in Topset, sees their trend, and they appear in
 Apple Health.**
 
-- [ ] 🤖 Design the screens on the canvas (where they live, the chart,
-      entry).
-- [ ] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
+- [x] 🤖 Design the screens on the canvas (where they live, the chart,
+      entry). Connor picked Body on You, under the profile (14 Dec).
+- [x] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
       others), written to Apple Health and read from it, in pounds and
-      inches.
-- [ ] 🤖 Progress photos kept on the phone only, never synced or read by an
+      inches. Weight, waist and body fat go to Health; the others have no
+      Health type and stay in Topset.
+- [x] 🤖 Progress photos kept on the phone only, never synced or read by an
       AI.
-- [ ] 🤖 An MCP read of body weight and measurements over time.
+- [x] 🤖 An MCP read of body weight and measurements over time (`get_body`).
+- [ ] 🙋 On your phone: log your weight and waist in You › Body, then check
+      they show in the Health app.
 
 ### How to do each exercise
 

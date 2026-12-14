@@ -99,6 +99,22 @@ function valuesFor(n: number, last: boolean) {
 
 const atNoonUtc = (date: string) => new Date(`${date}T12:00:00Z`);
 
+/** Weigh-ins four mornings a week, easing from 186.4 lb, and the waist once a week. */
+function bodyFor(n: number): [MetricRow["type"], number][] {
+  const weighed = [0, 2, 4, 5].includes(n % 7);
+  const wobble = [0.6, -0.4, 0.2, -0.6, 0.4, -0.2, 0][n % 7] ?? 0;
+  const weight = Math.round((186.4 - (2.4 * n) / (DAYS - 1) + wobble) * 10) / 10;
+  const waist = Math.round((34 - (0.5 * n) / (DAYS - 1)) * 10) / 10;
+  const entries: [MetricRow["type"], number][] = [];
+  if (weighed) {
+    entries.push(["bodyweight_lb", weight]);
+  }
+  if (n % 7 === 0) {
+    entries.push(["waist_in", waist]);
+  }
+  return entries;
+}
+
 export async function insertWearableData(
   deps: Deps,
   athlete: { id: AthleteID; today: string },
@@ -122,7 +138,7 @@ export async function insertWearableData(
       ["hrv_ms", day.hrv_ms],
       ["resting_hr_bpm", day.resting_hr_bpm],
       ["sleep_min", day.sleep_min],
-      ...(n % 7 === 0 ? [["bodyweight_lb", 185] satisfies [MetricRow["type"], number]] : []),
+      ...bodyFor(n),
     ];
     for (const [type, value] of entries) {
       rows.push({

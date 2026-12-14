@@ -8,7 +8,8 @@ import os
 
 /// Apple Health for the rest of the app: asks for access when the lifter taps
 /// a button that says why, reads recent days into the phone's database on
-/// launch and on return to the app, and writes finished workouts back.
+/// launch and on return to the app, and writes finished workouts and the body
+/// weight, waist and body fat the lifter types back.
 /// Screens never call HealthKit; they read the stored days. On the main
 /// actor (the target's default, stated here): HealthKit's queries suspend
 /// off it, days are written by the `MetricLog` actor, and only the week's
@@ -43,15 +44,17 @@ public final class HealthService {
 
     static let readTypes: Set<HKObjectType> = [
         HKQuantityType(.heartRateVariabilitySDNN), HKQuantityType(.restingHeartRate), HKQuantityType(.bodyMass),
-        HKCategoryType(.sleepAnalysis),
+        HKQuantityType(.waistCircumference), HKQuantityType(.bodyFatPercentage), HKCategoryType(.sleepAnalysis),
     ]
+
+    static var shareTypes: Set<HKSampleType> { BodyExport.shareTypes.union([HKObjectType.workoutType()]) }
 
     /// Shows Health's permission sheet, then reads at once. Returns how many days changed.
     @discardableResult
     public func requestAccess() async -> Int {
         guard isAvailable else { return 0 }
         do {
-            try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: Self.readTypes)
+            try await store.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes)
             defaults.set(true, forKey: Self.askedKey)
             hasAsked = true
         } catch {
@@ -72,6 +75,7 @@ public final class HealthService {
         let records = await HealthReader(store: store, calendar: .current).read(days: Self.days, now: now)
         let changed = await metrics.record(records, at: now)
         await exportWorkouts(since: now.addingTimeInterval(-7 * 86_400))
+        await exportBody()
         lastRead = now
         return changed
     }
@@ -88,6 +92,24 @@ public final class HealthService {
                 let id = await export.write(name: workout.name, id: workout.id, start: workout.startedAt, end: end)
             else { continue }
             log.recordHealthWorkout(workout, id: id)
+        }
+    }
+
+    /// Writes each body entry the lifter typed that Health does not have yet,
+    /// and removes the ones they deleted. Runs on refresh and after each entry.
+    public func exportBody() async {
+        guard isAvailable, hasAsked else { return }
+        let log = BodyLog(context: container.mainContext)
+        let export = BodyExport(store: store)
+        for row in log.awaitingHealth() {
+            guard let kind = row.kind else { continue }
+            let version = row.updatedAt
+            let done = await export.sync(
+                BodyExport.Entry(
+                    kind: kind, value: row.value, measuredAt: row.measuredAt, id: row.externalID, version: version,
+                    deleted: row.deletedAt != nil))
+            // An entry changed while Health was writing waits for the next pass.
+            if done, row.updatedAt == version { log.recordHealthSync(row) }
         }
     }
 }

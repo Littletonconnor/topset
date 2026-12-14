@@ -5,6 +5,7 @@ import { athletes } from "./athletes.ts";
 import { instant, rowColumns } from "./columns.ts";
 import { topset } from "./namespace.ts";
 import type { DataSourceID, MetricID } from "@topset/schema/ids.ts";
+import { METRIC_TYPES } from "@topset/schema/body.ts";
 
 /** A wearable link: one row per athlete and provider. */
 export const dataSources = topset
@@ -31,9 +32,7 @@ export const metrics = topset
     {
       id: text("id").$type<MetricID>().notNull(),
       ...rowColumns(),
-      type: text("type", {
-        enum: ["hrv_ms", "resting_hr_bpm", "sleep_min", "recovery_score", "bodyweight_lb", "steps", "active_kcal"],
-      }).notNull(),
+      type: text("type", { enum: METRIC_TYPES }).notNull(),
       value: doublePrecision("value").notNull(),
       measuredAt: instant("measured_at").notNull(),
       localDate: date("local_date", { mode: "string" }).notNull(),

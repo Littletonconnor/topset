@@ -1,0 +1,60 @@
+{
+ "about": "bodyTrend: the 7-day average ending on the latest entry, rounded to a tenth; its change against the 7 days ending 28 days earlier (difference of the rounded averages, null with no entry there); and calendar-week averages, newest first. Values are in the type's own unit. Worked by hand.",
+ "cases": [
+  {
+   "name": "one weigh-in",
+   "entries": [{ "local_date": "2026-12-14", "value": 182.4 }],
+   "why": "One entry is its own average; nothing 4 weeks back.",
+   "expected": {
+    "latest": { "local_date": "2026-12-14", "value": 182.4 },
+    "average_7d": 182.4,
+    "change_4w": null,
+    "weeks": [{ "week_of": "2026-12-14", "average": 182.4, "entries": 1 }]
+   }
+  },
+  {
+   "name": "four weeks of weigh-ins, given out of order",
+   "entries": [
+    { "local_date": "2026-12-14", "value": 182.4 },
+    { "local_date": "2026-11-16", "value": 184.0 },
+    { "local_date": "2026-12-16", "value": 182.2 },
+    { "local_date": "2026-11-18", "value": 184.6 },
+    { "local_date": "2026-12-10", "value": 183.0 }
+   ],
+   "why": "Latest Dec 16. Dec 10–16: (183.0 + 182.4 + 182.2) / 3 = 182.53 → 182.5. Nov 12–18: (184.0 + 184.6) / 2 = 184.3. Change 182.5 − 184.3 = −1.8. Weeks: Dec 14 (182.4, 182.2) 182.3; Dec 7 (183.0); Nov 16 (184.0, 184.6) 184.3.",
+   "expected": {
+    "latest": { "local_date": "2026-12-16", "value": 182.2 },
+    "average_7d": 182.5,
+    "change_4w": -1.8,
+    "weeks": [
+     { "week_of": "2026-12-14", "average": 182.3, "entries": 2 },
+     { "week_of": "2026-12-07", "average": 183, "entries": 1 },
+     { "week_of": "2026-11-16", "average": 184.3, "entries": 2 }
+    ]
+   }
+  },
+  {
+   "name": "a gap: nothing 4 weeks back",
+   "entries": [
+    { "local_date": "2026-11-01", "value": 34.0 },
+    { "local_date": "2026-12-13", "value": 33.5 }
+   ],
+   "why": "Latest Dec 13. Its window Dec 7–13 holds 33.5. The window 28 days back, Nov 9–15, is empty, so no change; Nov 1 is outside both.",
+   "expected": {
+    "latest": { "local_date": "2026-12-13", "value": 33.5 },
+    "average_7d": 33.5,
+    "change_4w": null,
+    "weeks": [
+     { "week_of": "2026-12-07", "average": 33.5, "entries": 1 },
+     { "week_of": "2026-10-26", "average": 34, "entries": 1 }
+    ]
+   }
+  },
+  {
+   "name": "no entries",
+   "entries": [],
+   "why": "Nothing logged: no trend.",
+   "expected": null
+  }
+ ]
+}
