@@ -13,17 +13,27 @@ struct InsightSessions: View {
     let onOpen: (_ exerciseID: String, _ day: String) -> Void
 
     @Environment(\.modelContext) private var context
-    @State private var sessions: [ExerciseHistory.Session] = []
+    /// Built once in `.task`, so a redraw formats nothing.
+    @State private var rows: [Row] = []
+
+    /// One session as drawn: "Bench · Dec 14" and its sets.
+    struct Row: Identifiable, Hashable {
+        let id: String
+        /// "2026-12-14", the day the row opens.
+        let day: String
+        let title: String
+        let sets: String
+    }
 
     var body: some View {
         Group {
-            if let exerciseID = Self.exerciseID(record), !sessions.isEmpty {
+            if let exerciseID = Self.exerciseID(record), !rows.isEmpty {
                 Section("The sessions behind this") {
-                    ForEach(sessions) { session in
+                    ForEach(rows) { row in
                         Button {
-                            onOpen(exerciseID, LocalDate.string(for: session.date))
+                            onOpen(exerciseID, row.day)
                         } label: {
-                            row(session, name: Catalog.name(exerciseID))
+                            label(row)
                         }
                         .tint(Palette.ink)
                     }
@@ -34,16 +44,21 @@ struct InsightSessions: View {
             guard let exerciseID = Self.exerciseID(record) else { return }
             let history = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
             guard !Task.isCancelled else { return }
-            sessions = Self.pick(history.sessions, in: record.figures.first?.period)
+            let name = Catalog.name(exerciseID)
+            rows = Self.pick(history.sessions, in: record.figures.first?.period).map { session in
+                Row(
+                    id: session.id, day: LocalDate.string(for: session.date),
+                    title: "\(name) · \(session.date.formatted(.dateTime.month(.abbreviated).day()))",
+                    sets: session.text)
+            }
         }
     }
 
-    private func row(_ session: ExerciseHistory.Session, name: String) -> some View {
+    private func label(_ row: Row) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(verbatim: "\(name) · \(session.date.formatted(.dateTime.month(.abbreviated).day()))")
-                .font(.topsetCallout).foregroundStyle(Palette.ink2)
+            Text(verbatim: row.title).font(.topsetCallout).foregroundStyle(Palette.ink2)
             Spacer()
-            Text(verbatim: session.text).font(.topsetCallout).monospacedDigit()
+            Text(verbatim: row.sets).font(.topsetCallout).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }
