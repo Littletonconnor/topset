@@ -1,5 +1,6 @@
 import Store
 import Testing
+import Training
 
 @Suite("Catalog exercise")
 struct CatalogExerciseTests {
