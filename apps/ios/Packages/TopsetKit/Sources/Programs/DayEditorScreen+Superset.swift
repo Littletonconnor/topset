@@ -59,6 +59,6 @@ extension DayEditorScreen {
     func partner(of prescription: Prescription, in day: ProgramDay) -> String? {
         guard let letter = prescription.superset else { return nil }
         let others = day.prescriptions.filter { $0.superset == letter && $0.slotKey != prescription.slotKey }
-        return others.isEmpty ? nil : others.map { Catalog.name($0.exerciseID) }.formatted(.list(type: .and))
+        return others.isEmpty ? nil : others.map { Catalog.name($0.exerciseID) }.joined(separator: " and ")
     }
 }

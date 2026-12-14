@@ -52,6 +52,8 @@ struct DaySummary {
         let lines: [Line]
         /// The names of the lifts it was done in turn with, in order.
         var supersetWith: [String] = []
+        /// "Superset with Dip", worked out once here so the row only reads it.
+        var supersetText: String?
     }
 
     let lifts: [Lift]
@@ -93,7 +95,10 @@ struct DaySummary {
                         return Chip(text: text, kind: set.type == .warmup ? .warmup : isTop ? .top : .working)
                     })
             }
-            return Lift(id: id, name: names[id] ?? id, lines: lines, supersetWith: partners[id] ?? [])
+            let paired = partners[id] ?? []
+            return Lift(
+                id: id, name: names[id] ?? id, lines: lines, supersetWith: paired,
+                supersetText: paired.isEmpty ? nil : "Superset with \(paired.formatted(.list(type: .and)))")
         }
         let working = entries.flatMap(\.exercises).flatMap(\.sets).filter { $0.type != .warmup }.count
         subtitle = [Self.names(entries.map(\.name)), working == 1 ? "1 set" : "\(working) sets"]

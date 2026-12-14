@@ -95,5 +95,6 @@ struct DaySummaryTests {
                 ])
         ])
         #expect(summary.lifts.map(\.supersetWith) == [[], ["Dip"], ["Pull-Up"]])
+        #expect(summary.lifts.map(\.supersetText) == [nil, "Superset with Dip", "Superset with Pull-Up"])
     }
 }

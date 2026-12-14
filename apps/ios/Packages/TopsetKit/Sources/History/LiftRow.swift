@@ -15,8 +15,8 @@ struct LiftRow: View {
                     Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     if isBest { Badge(verbatim: "PR", prominent: true) }
                 }
-                if !lift.supersetWith.isEmpty {
-                    Text(verbatim: "Superset with \(lift.supersetWith.formatted(.list(type: .and)))")
+                if let supersetText = lift.supersetText {
+                    Text(verbatim: supersetText)
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 ForEach(lift.lines) { line in
