@@ -181,9 +181,6 @@ extension LiveWorkoutScreen {
             changeFromNowOn: {
                 if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
             },
-            ask: {
-                if let plan { sheet = .link(.ask(plan, exerciseID: exercise.exerciseID)) }
-            },
             skip: { skip(exercise) },
             remove: { removing = exercise }
         )

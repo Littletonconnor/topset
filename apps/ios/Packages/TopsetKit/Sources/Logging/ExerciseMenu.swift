@@ -6,8 +6,8 @@ import Training
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
 /// and its long press: look back, warm-ups, swap, note, add sets, add weight to a
 /// bodyweight lift or take it off, superset it with
-/// another lift, reorder, change it from now on, ask your AI, skip or remove. The same items in both places,
-/// as iOS menus do.
+/// another lift, reorder, change it from now on, skip or remove. The same items in both places,
+/// as iOS menus do. Ask your AI isn't here: the live workout has one, in its top bar.
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
@@ -20,7 +20,6 @@ struct ExerciseMenu: View {
         let superset: () -> Void
         let move: (_ offset: Int) -> Void
         let changeFromNowOn: () -> Void
-        let ask: () -> Void
         let skip: () -> Void
         let remove: () -> Void
     }
@@ -73,10 +72,6 @@ struct ExerciseMenu: View {
                 Button(action: actions.changeFromNowOn) {
                     Label("Change from now on", glyph: "square.and.pencil")
                     Text("Sets, reps and weight in your program")
-                }
-                Button(action: actions.ask) {
-                    Label("Ask your AI", glyph: "sparkles")
-                    Text("About this lift, today only")
                 }
             }
         }
