@@ -49,7 +49,6 @@ struct ExerciseSets: View {
                     columns: columns,
                     asksRPE: actions.asksRPE?.id == set.id,
                     targetRPE: targetRPE,
-                    onRate: actions.rate,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
                     menu: actions.menu(set),

@@ -14,14 +14,19 @@ extension LiveWorkoutScreen {
         if values.durationS != nil || values.distanceM != nil {
             log.measure(set, durationS: values.durationS, distanceM: values.distanceM)
         }
-        if values.rpe != set.rpe { log.rate(set, rpe: values.rpe) }
+        let rated = values.rpe != set.rpe
+        if rated { log.rate(set, rpe: values.rpe) }
         if let loadLb = values.loadLb { carry(loadLb, after: set) }
-        guard !set.isLogged else { return }
+        // The keypad had its own RPE field, so the row never asks again.
+        if rpeSet?.id == set.id { rpeSet = nil }
+        guard !set.isLogged else {
+            // RPE added after the check: it moves the sets still to come, as logging does.
+            if rated, set.rpe != nil { adjustLoads(after: set) }
+            return
+        }
         if hold?.setID == set.id { hold = nil }
         toggle(set, via: .row, timing: false)
-        // The keypad had its own RPE field, so the row never asks again. A
-        // warm-up's reps-left question lives only in the row.
-        if set.type != .warmup { rpeSet = nil }
+        rpeSet = nil
     }
 
     /// Last session's sets for every lift in the workout, read once when the

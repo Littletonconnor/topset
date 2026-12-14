@@ -23,7 +23,7 @@ public enum RPE {
         10 - rpe
     }
 
-    /// The short label under each pill on the RPE strip: "2 left", "Max".
+    /// The short label under each RPE key: "2 left", "Max".
     public static func reserveLabel(_ rpe: Double) -> String {
         switch rpe {
         case 6: "4+ left"

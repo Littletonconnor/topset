@@ -50,7 +50,6 @@ struct SupersetCard: View {
                     last: last.isEmpty ? nil : .some(lastText(of: set, in: last)),
                     columns: set.exercise?.columns ?? tableColumns,
                     asksRPE: actions.asksRPE?.id == set.id,
-                    onRate: actions.rate,
                     onCheck: { actions.check(set) },
                     onEdit: { actions.edit(set, $0) },
                     menu: actions.menu(set),

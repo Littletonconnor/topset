@@ -37,9 +37,8 @@ struct LiftPage: View {
         /// Sets dropped on a set; true when one moved.
         let drop: (_ items: [String], _ onto: WorkoutSet) -> Bool
         let addSet: () -> Void
-        /// The set whose RPE is still to ask, and how to record it.
+        /// The set whose RPE is still to ask: its tag opens the keypad on RPE.
         let asksRPE: WorkoutSet?
-        let rate: (Double) -> Void
         /// The hold timer, while it runs on one of the page's sets.
         var hold: HoldTimer?
     }
