@@ -13,9 +13,9 @@ extension PlanReview {
             lines: program.map { ReviewSections.Line($0.label, before: $0.before, after: $0.after) },
             days: newProgram ? [] : days.map { day($0, drafter: drafter) },
             volume: volume.map {
-                VolumeRangeBars.Row($0.name, before: newProgram ? $0.after : $0.before, after: $0.after)
+                VolumeRangeBars.Row(
+                    $0.name, before: newProgram ? $0.after : $0.before, after: $0.after, range: $0.range)
             },
-            range: PlanVolume.suggested,
             warnings: warnings.map { ReviewSections.Warning($0.title, detail: $0.detail) },
             clear: clear,
             comparesVolume: !newProgram)

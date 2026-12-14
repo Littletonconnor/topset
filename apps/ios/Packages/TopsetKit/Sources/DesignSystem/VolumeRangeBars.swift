@@ -1,33 +1,34 @@
 import SwiftUI
 
-/// Weekly hard sets per muscle against the range most lifters grow on: a
-/// shaded band for the range, a tick where it was, the bar where it goes,
-/// and anything past the range in the caution colour. A row outside the range
-/// says so in words ("Over 20", "Under 10"), so colour is never the only
-/// signal. A row whose sets didn't move (a new program, a week plan) draws no
+/// Weekly hard sets per muscle against the range most lifters grow on for
+/// that muscle: a shaded band for its range, a tick where it was, the bar
+/// where it goes, and anything past the range in the caution colour. A row
+/// outside its range says so in words ("Over 14", "Under 6"), so colour is
+/// never the only signal. A row whose sets didn't move (a new program, a week plan) draws no
 /// tick and no arrow, and the key drops "Before" when no row has one.
 public struct VolumeRangeBars: View {
     public struct Row: Hashable, Sendable, Identifiable {
         let name: String
         let before: Double
         let after: Double
+        /// The weekly sets most lifters grow on for this muscle.
+        let range: ClosedRange<Double>
         public var id: String { name }
 
-        public init(_ name: String, before: Double, after: Double) {
+        public init(_ name: String, before: Double, after: Double, range: ClosedRange<Double>) {
             self.name = name
             self.before = before
             self.after = after
+            self.range = range
         }
     }
 
     private let rows: [Row]
-    private let range: ClosedRange<Double>
     private let framed: Bool
 
     /// - Parameter framed: false inside a List row, which brings its own card.
-    public init(_ rows: [Row], range: ClosedRange<Double>, framed: Bool = true) {
+    public init(_ rows: [Row], framed: Bool = true) {
         self.rows = rows
-        self.range = range
         self.framed = framed
     }
 
@@ -36,7 +37,8 @@ public struct VolumeRangeBars: View {
 
     private var top: Double {
         let most = rows.map { max($0.before, $0.after) }.max() ?? 0
-        return max(range.upperBound * 1.5, (most / 5).rounded(.up) * 5)
+        let highest = rows.map(\.range.upperBound).max() ?? 0
+        return max(10, (max(highest * 1.25, most) / 10).rounded(.up) * 10)
     }
 
     public var body: some View {
@@ -46,7 +48,7 @@ public struct VolumeRangeBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                         Text(verbatim: row.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
-                        if let flag = flag(row.after) {
+                        if let flag = flag(row) {
                             Text(verbatim: flag)
                                 .font(.topsetFootnote.weight(.semibold))
                                 .foregroundStyle(Palette.caution)
@@ -61,7 +63,7 @@ public struct VolumeRangeBars: View {
             scale
             HStack(spacing: Space.s4) {
                 Label {
-                    Text(verbatim: "\(decimalString(range.lowerBound))–\(decimalString(range.upperBound)) a week")
+                    Text("Where most lifters grow")
                 } icon: {
                     RoundedRectangle(cornerRadius: 3).fill(Palette.fillControlStrong).frame(width: 18, height: 10)
                 }
@@ -95,7 +97,8 @@ public struct VolumeRangeBars: View {
     }
 
     private func track(_ row: Row) -> some View {
-        GeometryReader { proxy in
+        let range = row.range
+        return GeometryReader { proxy in
             let width = proxy.size.width
             let x = { (value: Double) in width * min(value, top) / top }
             ZStack(alignment: .leading) {
@@ -119,7 +122,7 @@ public struct VolumeRangeBars: View {
 
     private var scale: some View {
         GeometryReader { proxy in
-            ForEach([0, range.lowerBound, range.upperBound, top], id: \.self) { mark in
+            ForEach([0, top / 2, top], id: \.self) { mark in
                 Text(verbatim: decimalString(mark))
                     .font(.system(.caption2, design: .rounded, weight: .medium))
                     .monospacedDigit()
@@ -132,16 +135,16 @@ public struct VolumeRangeBars: View {
         .accessibilityHidden(true)
     }
 
-    /// "Over 20" or "Under 10"; nil inside the range, which needs no word.
-    private func flag(_ sets: Double) -> String? {
-        if sets > range.upperBound { return "Over \(decimalString(range.upperBound))" }
-        if sets < range.lowerBound { return "Under \(decimalString(range.lowerBound))" }
+    /// "Over 14" or "Under 6"; nil inside the row's range, which needs no word.
+    private func flag(_ row: Row) -> String? {
+        if row.after > row.range.upperBound { return "Over \(decimalString(row.range.upperBound))" }
+        if row.after < row.range.lowerBound { return "Under \(decimalString(row.range.lowerBound))" }
         return nil
     }
 
     private func accessibility(_ row: Row) -> String {
-        let band = "\(decimalString(range.lowerBound)) to \(decimalString(range.upperBound))"
-        let place = flag(row.after)?.lowercased() ?? "in the \(band) range"
+        let band = "\(decimalString(row.range.lowerBound)) to \(decimalString(row.range.upperBound))"
+        let place = flag(row)?.lowercased() ?? "in the \(band) range"
         let now = "\(row.name), \(decimalString(row.after)) sets a week, \(place)"
         return row.before == row.after ? now : "\(now), was \(decimalString(row.before))"
     }
@@ -155,10 +158,9 @@ public struct VolumeRangeBars: View {
 #Preview {
     VolumeRangeBars(
         [
-            .init("Back", before: 24, after: 27), .init("Quads", before: 13, after: 14),
-            .init("Chest", before: 16, after: 16),
-        ],
-        range: 10...20
+            .init("Back", before: 14, after: 18, range: 10...16), .init("Quads", before: 10, after: 12, range: 8...14),
+            .init("Hamstrings", before: 5, after: 5, range: 6...12),
+        ]
     )
     .padding()
     .background(Palette.bg)

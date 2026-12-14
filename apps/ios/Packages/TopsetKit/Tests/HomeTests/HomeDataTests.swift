@@ -32,15 +32,18 @@ struct HomeDataTests {
         _ = log.finish(workout, at: start.addingTimeInterval(1800))
     }
 
-    @Test("hard sets count in full for the main muscle and half for the helpers")
+    @Test("hard sets count per muscle group, in full for the main muscle and half for the helpers")
     func hardSets() async throws {
         try workout(["barbell-bench-press"], load: 185, daysAgo: 0)
         let data = await HomeData.load(from: container, now: now)
         let sets = Dictionary(uniqueKeysWithValues: data.volume.map { ($0.group, $0.sets) })
         #expect(sets["Chest"] == 3)
-        #expect(sets["Triceps"] == 1.5)
-        #expect(sets["Front Delts"] == 1.5)
+        #expect(sets["Arms"] == 1.5)
+        #expect(sets["Shoulders"] == 1.5)
         #expect(data.volume.first?.group == "Chest")
+        // Each group aims for the floor of the band the lifter's AI reads.
+        #expect(data.volume.first { $0.group == "Chest" }?.target == 10)
+        #expect(data.volume.first { $0.group == "Shoulders" }?.target == 8)
         #expect(data.sessionsThisWeek == 1)
     }
 

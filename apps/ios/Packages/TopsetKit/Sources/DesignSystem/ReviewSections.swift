@@ -75,7 +75,6 @@ public struct ReviewSections: View {
     private let lines: [Line]
     private let days: [Day]
     private let volume: [VolumeRangeBars.Row]
-    private let range: ClosedRange<Double>
     private let warnings: [Warning]
     private let clear: String?
     private let comparesVolume: Bool
@@ -84,14 +83,13 @@ public struct ReviewSections: View {
     ///   - clear: said when nothing is worth a look, for an AI's draft.
     ///   - comparesVolume: false for a new program, which has no before to compare with.
     public init(
-        lines: [Line], days: [Day], volume: [VolumeRangeBars.Row], range: ClosedRange<Double>,
+        lines: [Line], days: [Day], volume: [VolumeRangeBars.Row],
         warnings: [Warning], clear: String? = nil, comparesVolume: Bool = true
     ) {
         self.comparesVolume = comparesVolume
         self.lines = lines
         self.days = days
         self.volume = volume
-        self.range = range
         self.warnings = warnings
         self.clear = clear
     }
@@ -122,7 +120,7 @@ public struct ReviewSections: View {
             if !volume.isEmpty {
                 section("Weekly sets per muscle", side: comparesVolume ? "Changed only" : nil) {
                     VStack(alignment: .leading, spacing: Space.s2) {
-                        VolumeRangeBars(volume, range: range)
+                        VolumeRangeBars(volume)
                         Text(verbatim: volumeNote)
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -175,9 +173,7 @@ public struct ReviewSections: View {
 extension ReviewSections {
     /// What the bars count and why some numbers end in .5.
     private var volumeNote: String {
-        let low = Int(range.lowerBound)
-        let high = Int(range.upperBound)
-        return "Most lifters build muscle on \(low)–\(high) hard sets a week. "
+        "Each shaded band is where most lifters build that muscle, in hard sets a week. "
             + "A set counts half for a muscle that only assists, like triceps on bench press."
     }
 }

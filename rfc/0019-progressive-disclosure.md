@@ -74,7 +74,7 @@ An info sheet is a native iOS 26 sheet with the medium detent, the large detent 
 From the top, a sheet holds:
 
 1. **Title**: the topic as the screen names it, "Sets per muscle", inline in the navigation bar.
-2. **The answer**, one sentence in body text that a lifter could stop reading after: "Most lifters grow well on 10 to 20 hard sets per muscle each week; more can help, but each extra set adds less."
+2. **The answer**, one sentence in body text that a lifter could stop reading after: "Most lifters grow well on 6 to 16 hard sets a week, depending on the muscle; more can help, but each extra set adds less."
 3. **Up to three short sections**, each a small-caps label and at most two sentences: what counts, why, and what to do when you are outside it.
 4. **Sources**, when the claim rests on research: one row per source with authors, year and journal, opening the paper in Safari. Footnote size, below everything else.
 
@@ -105,7 +105,7 @@ From the audit in the Research section, these topics cover the explanations that
 | What your AI can do                    | `ConnectionScreen`, `AboutScreen`                                       |
 | Versions and undo                      | `EditProgramForm`, `SlotOptionsSheet`, `DaySlotSheet`, `ProgramsScreen` |
 
-The sets-per-muscle card is the first application. It keeps the 10 to 20 band, shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, adds the info button to its header, and drops its footer.
+The sets-per-muscle card is the first application. Each muscle keeps its own band, the same one the lifter's AI reads in the training summary (chest 10 to 14, hamstrings 6 to 12), shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, adds the info button to its header, and drops its footer.
 
 ### 6. The More menu
 
@@ -148,7 +148,7 @@ Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summarie
 4. People focused on a task do not read instructions first [[5]](#sources). Explanatory text left on screen is mostly skipped, which also hides the warnings placed beside it.
 5. Muscle growth rises with weekly sets per muscle. Across 15 studies, 10 or more sets a week produced about 9.8% growth against 6.6% for 5 to 9 sets and 5.4% for fewer than 5, with each extra set worth about 0.37 percentage points; the three-group comparison was a trend rather than significant [[6]](#sources).
 6. The gains shrink as sets rise. A 67-study meta-regression found diminishing returns for both growth and strength, more pronounced for strength [[10]](#sources). A review of trained men proposed 12 to 20 sets as a standard recommendation and found no significant difference between 12–20 and more than 20 for quadriceps and biceps [[9]](#sources).
-7. Sources disagree on the top of the range. One trial found more growth at 30 to 45 weekly sets than at 18 to 27, with no difference in strength [[7]](#sources); another found no significant differences between 9, 18 and 27 sets [[8]](#sources). The 10 to 20 band is therefore where most lifters grow well, not a ceiling, and the sheet says so.
+7. Sources disagree on the top of the range. One trial found more growth at 30 to 45 weekly sets than at 18 to 27, with no difference in strength [[7]](#sources); another found no significant differences between 9, 18 and 27 sets [[8]](#sources). Each muscle's band is therefore where most lifters grow well, not a ceiling, and the sheet says so.
 8. Strength needs fewer sets than size: strength gains were similar across volumes in source 7, and flatten earlier in source 10. The sheet tells a lifter training for strength that under 10 can be enough.
 9. Topset has 69 section footers in `apps/ios/Packages/TopsetKit/Sources`. Seventeen explain a topic and move to the eight sheets in part 5 of the proposal. Five repeat what the screen already shows ("Tap one to choose its exercises" under rows with chevrons), duplicate another screen word for word, or describe a readiness score the app no longer has; they are cut. The other 47 are consequences, errors, live values or consent lines, and stay, shortened where they run past 25 words.
 10. Apple's guidance treats the More button as a disclosure tool too: one ellipsis symbol, no border in toolbars, for actions that do not need a prominent place [[11]](#sources) [[12]](#sources) [[13]](#sources). Topset had six More buttons drawn two ways: three in-card circles, each drawn by hand, and three toolbar menus labelled "More" in words, which the History day sheet header showed as a text capsule.
@@ -170,5 +170,5 @@ Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summarie
 - **Hidden means unseen.** Most lifters will never open most sheets. That is the intent for definitions and research, and the rule in part 1 keeps consequences, errors and consent on screen so nothing needed to act is hidden. If a sheet's content turns out to be needed to act, it moves back on screen.
 - **A sheet interrupts.** It covers half the screen. Sheets are never offered mid-workout, and the medium detent keeps the screen under it partly visible.
 - **One more component to keep consistent.** `InfoSheet` and `InfoTopic` are one view and one list, and every sheet goes through them, so a style change is made once.
-- **Evidence moves.** The volume research is active and a large preprint is not yet peer-reviewed [[10]](#sources). Sheet copy names its sources and years so it can be updated, and a change to the 10 to 20 band is a change to the training math, not to a sheet.
+- **Evidence moves.** The volume research is active and a large preprint is not yet peer-reviewed [[10]](#sources). Sheet copy names its sources and years so it can be updated, and a change to a muscle's band is a change to the training math, not to a sheet.
 - **Revisit** if review finds footers growing back, if a sheet regularly needs a third level, or if the screen sweep shows lifters cannot complete a task without opening a sheet.

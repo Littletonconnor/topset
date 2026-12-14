@@ -88,7 +88,7 @@ public struct ReviewQuote: View {
 #Preview {
     VStack(alignment: .leading, spacing: Space.s4) {
         ReviewQuote("Your squat and bench rose every week for 3 weeks. Fewer reps on main lifts.")
-        ReviewNotice(.warning, title: "Back goes to 27 sets a week", detail: "Most lifters grow on 10–20.")
+        ReviewNotice(.warning, title: "Back goes to 18 sets a week", detail: "Most lifters grow on 10–16 for back.")
         ReviewNotice(.error, title: "This draft is out of date", detail: "Accepting it would undo your edit.")
         ReviewNotice(.clear, title: "No new warnings.")
     }
