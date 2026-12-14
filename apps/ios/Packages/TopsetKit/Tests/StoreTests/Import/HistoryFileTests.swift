@@ -156,3 +156,25 @@ struct HistoryFileTests {
         #expect(HistoryFile.Builder.rpe(11) == nil)
     }
 }
+
+extension HistoryFileTests {
+    @Test("Superset marks become letters per workout: Topset's own, and Hevy's superset_id")
+    func supersets() throws {
+        let text = """
+            started_at,ended_at,workout,exercise_id,exercise,set,type,load_lb,reps,rpe,superset
+            2026-12-01T17:00:00Z,,Upper,barbell-bench-press,Bench Press,1,working,185,8,8,
+            2026-12-01T17:00:00Z,,Upper,pull-up,Pull-Up,1,working,,8,8,A
+            2026-12-01T17:00:00Z,,Upper,chest-dip,Dip,1,working,,10,8,A
+            """
+        #expect(
+            try HistoryFile.read(text, timeZone: Self.utc).workouts[0].exercises.map(\.superset) == [nil, "A", "A"])
+        let hevy = """
+            "title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_lbs","reps","distance_miles","duration_seconds","rpe"
+            "Arms","2 Mar 2024, 07:41","2 Mar 2024, 08:40","","Bicep Curl (Dumbbell)",3,"",0,"normal",30,10,,,
+            "Arms","2 Mar 2024, 07:41","2 Mar 2024, 08:40","","Triceps Pushdown",3,"",0,"normal",50,12,,,
+            "Arms","2 Mar 2024, 07:41","2 Mar 2024, 08:40","","Lateral Raise (Dumbbell)",,"",0,"normal",15,15,,,
+            """
+        #expect(
+            try HistoryFile.read(hevy, timeZone: Self.utc).workouts[0].exercises.map(\.superset) == ["A", "A", nil])
+    }
+}

@@ -93,16 +93,37 @@ struct PlanDraftTests {
         #expect(draft.volumeBefore[.chest] == 3)
     }
 
-    @Test("a superset pairs an exercise with the next one, and splits again")
-    func superset() throws {
+    @Test("a superset groups exercises in the chosen order where the first stood, the last resting for the round")
+    func arrangesSuperset() throws {
         let draft = blank()
         let day = draft.plan.days[0].dayKey
-        let picks = ["barbell-bench-press", "cable-fly"].compactMap(Catalog.exercise)
+        let picks = ["barbell-bench-press", "barbell-row", "cable-fly", "dumbbell-lateral-raise"].compactMap(
+            Catalog.exercise)
         draft.add(picks, to: day)
-        let first = draft.plan.days[0].prescriptions[0].slotKey
-        draft.toggleSuperset(first)
-        #expect(draft.plan.days[0].prescriptions.map(\.superset) == ["A", "A"])
-        draft.toggleSuperset(first)
+        let keys = draft.plan.days[0].prescriptions.map(\.slotKey)
+        draft.arrangeSuperset([keys[3], keys[1]], restSeconds: 60)
+        let slots = draft.plan.days[0].prescriptions
+        #expect(slots.map(\.slotKey) == [keys[0], keys[3], keys[1], keys[2]])
+        #expect(slots.map(\.superset) == [nil, "A", "A", nil])
+        #expect(slots[2].restSeconds == 60)
+        #expect(draft.supersetSlots(of: keys[1]).map(\.slotKey) == [keys[3], keys[1]])
+    }
+
+    @Test("editing a superset adds a third lift, takes one out, or ungroups, and order stays")
+    func editsSuperset() throws {
+        let draft = blank()
+        let day = draft.plan.days[0].dayKey
+        let picks = ["barbell-bench-press", "barbell-row", "cable-fly"].compactMap(Catalog.exercise)
+        draft.add(picks, to: day)
+        let keys = draft.plan.days[0].prescriptions.map(\.slotKey)
+        draft.arrangeSuperset([keys[0], keys[1]], restSeconds: 90)
+        draft.arrangeSuperset(keys, previous: [keys[0], keys[1]], restSeconds: 90)
+        #expect(draft.plan.days[0].prescriptions.map(\.superset) == ["A", "A", "A"])
+        draft.arrangeSuperset([keys[0], keys[2]], previous: keys, restSeconds: 90)
+        #expect(draft.plan.days[0].prescriptions.map(\.slotKey) == [keys[0], keys[2], keys[1]])
+        #expect(draft.plan.days[0].prescriptions.map(\.superset) == ["A", "A", nil])
+        draft.ungroup(keys[2])
         #expect(draft.plan.days[0].prescriptions.allSatisfy { $0.superset == nil })
+        #expect(draft.plan.days[0].prescriptions.map(\.slotKey) == [keys[0], keys[2], keys[1]])
     }
 }

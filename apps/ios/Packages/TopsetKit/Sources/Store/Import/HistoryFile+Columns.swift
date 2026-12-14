@@ -24,6 +24,8 @@ extension HistoryFile {
         /// Reps in reserve, MacroFactor's measure; RPE is 10 − RIR.
         let rir: Int?
         let note: Int?
+        /// Topset's superset letter or Hevy's superset_id: lifts sharing one were done in turn.
+        let superset: Int?
 
         private static let pounds = ["weight_lbs", "load_lb", "weight_lb", "weight_pounds"]
         private static let kilograms = ["weight_kg", "load_kg"]
@@ -50,6 +52,7 @@ extension HistoryFile {
             rpe = find(["rpe"])
             rir = find(["rir"])
             note = find(["workout notes", "description", "note"])
+            superset = find(["superset", "superset_id"])
             (weight, unit) = Self.weight(in: names)
             (baseWeight, baseUnit) = Self.base(in: names)
         }

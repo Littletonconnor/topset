@@ -20,6 +20,7 @@ struct DayEditorScreen: View {
     @State private var options: Prescription?
     @State private var swapping: SwapRequest?
     @State private var adjusting: Prescription?
+    @State private var supersetting: Prescription?
     @State private var adding = false
     @State private var reordering = false
     @State private var held = 0
@@ -65,13 +66,16 @@ struct DayEditorScreen: View {
             SlotOptionsSheet(
                 prescription: prescription,
                 otherDays: draft.plan.days.filter { $0.dayKey != dayKey },
-                next: draft.next(after: prescription.slotKey),
+                canSuperset: prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty,
                 canShowHistory: onRoute != nil,
                 fromWeek: draft.fromWeek,
                 weeks: draft.plan.weeks,
                 week: week(containing: prescription),
                 onAction: { pending = ($0, prescription) }
             )
+        }
+        .sheet(item: $supersetting) { prescription in
+            supersetSheet(prescription, in: day)
         }
         .sheet(item: $adjusting) { prescription in
             WeekAdjustSheet(prescription: prescription, week: week(containing: prescription) ?? 1) { changes in
@@ -146,19 +150,13 @@ struct DayEditorScreen: View {
         case .swap: swapping = SwapRequest(prescription: prescription, thisWeekOnly: false)
         case .move(let dayKey): Motion.animate(.layout) { draft.moveSlot(prescription.slotKey, toDay: dayKey) }
         case .reorder: Motion.animate(.layout) { reordering = true }
-        case .superset: Motion.animate(.layout) { draft.toggleSuperset(prescription.slotKey) }
+        case .superset: supersetting = prescription
         case .history: onRoute?(.exercise(id: prescription.exerciseID))
         case .delete: Motion.animate(.layout) { draft.remove(prescription.slotKey) }
         case .adjustThisWeek: adjusting = prescription
         case .swapThisWeek: swapping = SwapRequest(prescription: prescription, thisWeekOnly: true)
         case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: prescription.slotKey)])
         }
-    }
-
-    private func partner(of prescription: Prescription, in day: ProgramDay) -> String? {
-        guard let letter = prescription.superset else { return nil }
-        return day.prescriptions.first { $0.superset == letter && $0.slotKey != prescription.slotKey }
-            .map { Catalog.name($0.exerciseID) }
     }
 
     private func rest(_ exerciseID: String) -> Int { Catalog.defaultRest(exerciseID) }
