@@ -34,6 +34,6 @@ struct AskAIScreenTests {
         let one = AskAIChoice(connections: [AIConnection(client: .chatgpt)], remembered: nil)
         #expect(one.buildsDetail == "ChatGPT builds it")
         #expect(BuildReviewScreen.aiFooter(one).hasPrefix("ChatGPT can read this program"))
-        #expect(BuildReviewScreen.aiFooter(none).hasPrefix("Once you connect an AI"))
+        #expect(BuildReviewScreen.aiFooter(none).hasPrefix("A connected AI can propose changes"))
     }
 }
