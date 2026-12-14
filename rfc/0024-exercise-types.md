@@ -1,0 +1,142 @@
+# RFC 0024: Every exercise type
+
+Status: Proposed.
+
+## Summary
+
+A strength log is only complete when it holds the whole session. Most programs end with a plank, a carry or a few minutes on the rower, and a lifter who cannot log those keeps a second app or loses part of the record. Topset's catalog already describes seven ways an exercise is measured, and the set contract already has fields for seconds and metres, but the app logs only weight and reps: 611 of the 677 catalog exercises can be picked, timed sets are stored as reps, and a program cannot prescribe a hold, a carry distance or a rowing piece.
+
+This RFC makes every catalog exercise loggable, plannable and chartable with the same set table the app uses for lifts. Each measurement gets its own columns in that table, a timed set runs a hold timer inside its own row, distance is stored in metres and shown in the unit lifters of that activity use, and the progression rules extend to seconds, distance and machine assistance. The lifter's AI reads and writes the same fields over MCP. Nothing in this RFC depends on an AI.
+
+## Problem
+
+Strength programs mix loaded lifts with isometric holds, loaded carries and conditioning, and lifters record all three in the same session. The leading logs model this with one exercise type per measurement: weight and reps, bodyweight reps, assisted reps, duration, weight and duration, distance and duration, and weight and distance [[1]](#sources)[[2]](#sources). Each type has its own personal records: best time for holds, longest distance and best pace for cardio, most reps for assisted work [[1]](#sources). Topset's catalog uses the same seven values in its `tracking` field (`packages/schema/src/vocab.ts`), so the vocabulary is settled; what is missing is everything that reads it.
+
+### Exercises that cannot be picked
+
+The exercise picker and the program chooser list only `weight_reps`, `reps` and `assisted_reps` (`Logging/ExercisePicker.swift`, `Programs/ExerciseChooser.swift`). That hides 32 timed holds, 16 cardio machines and runs, 14 carries and sled pushes, and 4 weighted holds. A lifter who searches for "plank" finds nothing, and an AI that proposes a carry gets an exercise the phone cannot show. What changes: every catalog exercise is listed, and the ones that log something other than weight and reps say so under their name.
+
+### Seconds stored as reps
+
+A timed set today writes its seconds into `reps`, and the sync encoder sends `duration_s` and `distance_m` as null (`Contracts/LoggedSetRecord+Coding.swift`). The server and every AI therefore read a 45-second plank as 45 reps, which also counts it toward rep totals. What changes: seconds go to `duration_s` and metres to `distance_m`, on the phone, on the wire and in every MCP read.
+
+### Timing a hold with another app
+
+Holding a plank while reading a phone's clock is awkward, and a hold that has to be typed afterwards is usually rounded to the target. Isometric holds are dosed by time the way lifts are dosed by reps: in trained adults, a one-minute and a three-minute plank differ in acute muscle response and in perceived effort [[5]](#sources). A log that records the target instead of the hold loses that difference. What changes: the set's check starts a timer in the row and logs the time actually held.
+
+### Distance in one unit
+
+Rowing machines report metres and pace per 500 m, and rowers train to that split [[3]](#sources). Treadmills and bikes in the United States report miles, and carries are programmed in yards or metres of floor. Showing a carry in miles or a rowing piece in yards forces a conversion mid-set, the same problem RFC 0022 solved for loads. What changes: Topset stores metres and shows each exercise's distance in the unit its equipment uses.
+
+### Plans that stop at reps
+
+A prescription's target is a load, a share of e1RM, an RPE, bodyweight, or a fixed number of seconds (`packages/schema/src/program.ts`). It cannot say "3 × 30–60 s", "3 × 40–60 yd at 70 lb" or "4 × 500 m", and next targets only carry reps. Loaded carries load the trunk and grip at levels comparable to heavy lifts [[6]](#sources), so they need the same progressive planning as any lift. What changes: targets carry a time range, a distance range and a load where the type uses one, and next targets carry seconds and distance.
+
+## Goals
+
+1. **Every exercise loggable.** The picker, the program chooser and Swap list all 677 catalog exercises. Checked by a unit test over the bundled catalog.
+2. **Fields as the contract says.** A synced set carries `duration_s` for every type with time and `distance_m` for every type with distance, and never seconds in `reps`. Checked by contract tests on the encoder and by the API's existing per-type field check (`logWorkoutChecks.ts`), now applied to sync as well.
+3. **One-tap holds.** A timed set is started and logged with the row's check alone, and the hold timer's tick does no work on the main thread beyond drawing. Checked by a UI test and the `log_set` perf budget (50 ms).
+4. **The right unit.** No screen shows a carry in miles, a treadmill run in yards or a rowing piece in anything but metres. Checked by tests over the distance formatter for every catalog exercise with distance.
+5. **Progression without AI.** A plank, a farmer's carry and a rower piece each get a next target from rules alone. Checked by shared JSON fixtures in `packages/training` that the TypeScript and Swift ports both run.
+
+## Proposal
+
+The parts are ordered by how much of the record they fix: the stored fields first, because every later part reads them; then logging, because that is where the lifter meets the change; then plans and progression; then reading back.
+
+### 1. Store what was measured
+
+`WorkoutSet` on the phone gains `durationS` and `distanceM`, both optional. The sync encoder writes them to `duration_s` and `distance_m`, and `reps` stays null for types without reps. Timed sets already logged with seconds in `reps` are read as seconds when their exercise's tracking is `time` or `weight_time`, so no logged set is rewritten. The API applies the per-type field check it already runs on `log_session` to synced sets, so a set missing the field its type needs is rejected with a fixed error.
+
+Assisted sets keep the machine's help in `load_lb`, as the contract already says. e1RM and records for assisted lifts use bodyweight minus the help, which `E1RM.effectiveLoad` already computes.
+
+### 2. One table, columns by type
+
+Every exercise uses the live workout's set table: Set, Last time, the type's columns, and the check. The columns are:
+
+| Tracking              | Columns              | A set reads   |
+| --------------------- | -------------------- | ------------- |
+| `weight_reps`, `reps` | lb, Reps (unchanged) | 185 × 8       |
+| `assisted_reps`       | −lb, Reps            | −40 × 8       |
+| `time`                | Time                 | 0:45          |
+| `weight_time`         | lb, Time             | 25 × 0:45     |
+| `weight_distance`     | lb, yd (or m)        | 70 × 40 yd    |
+| `distance_time`       | distance, Time       | 500 m in 1:58 |
+
+Time is typed and shown as minutes and seconds. RPE rides on the last column, as on Reps today, and is optional on cardio. Pace (per 500 m for rowers and ski ergs, per mile or kilometre for runs and bikes) is computed from distance and time and shown under Last time; it is never typed. One table keeps supersets, swipe to delete, the set keypad and the Live Activity working for every type without a second layout.
+
+### 3. The hold timer
+
+On a set with time and no logged value, the check starts a three-second lead-in, then the Time cell counts up and fills toward the target. A haptic marks the target; the count continues past it. A second tap on the check, now a stop square, logs the seconds held. Tapping the cell instead opens the keypad to type a time, with no timer. The timer is a view that redraws once a second from the start instant, so it holds no state the store needs, survives the app going to the background, and shows on the Lock Screen through the existing Live Activity.
+
+### 4. Distance units
+
+The catalog gains a `distance_unit` field for exercises with distance, generated by `packages/catalog/build.py`: `short` for carries and sleds, `long` for runs, walks, bikes and ellipticals, and `metres` for rowers, ski ergs and swimming. The lifter's weight unit picks the system: `short` shows yards for pounds and metres for kilograms, `long` shows miles or kilometres, and `metres` always shows metres. One formatter does every conversion, under the same lint rule that keeps weight units out of user-facing strings (RFC 0022).
+
+### 5. Targets and next targets
+
+The `Target` union gains two kinds and widens one:
+
+```ts
+TargetTime     { kind: "time", seconds, max_seconds: int | null, load_lb: Lb | null }
+TargetDistance { kind: "distance", meters, max_meters: number | null, load_lb: Lb | null, seconds: int | null }
+TargetAssisted { kind: "assisted", assist_lb: Lb }
+```
+
+A range is `seconds` to `max_seconds` or `meters` to `max_meters`; null means a fixed value. `TargetDistance.seconds` is a goal time for a cardio piece. A steady cardio session is a `time` target. `NextTarget` gains `seconds` and `distance_m` ranges, `reps` becomes nullable for types without reps, and `decision` gains `add_time` and `add_distance`. `validate_program` rejects a target kind that does not match the exercise's tracking.
+
+### 6. Progression for every type
+
+The rules extend double progression, the default in RFC 0023, to the measure each type progresses on:
+
+- **Holds** (`time`): each set's target rises 5 s from last time, up to the top of the range. At the top on every set, the target holds and the reason suggests a harder variation.
+- **Weighted holds** (`weight_time`): as holds; at the top on every set at or under the RPE cap, load rises one step and time returns to the bottom.
+- **Carries** (`weight_distance`): distance moves through its range like reps; at the top on every set, load rises one step and distance returns to the bottom.
+- **Assisted lifts**: unchanged double progression on reps, where adding load means one machine step less help. At zero help the reason suggests the unassisted lift.
+- **Cardio** (`distance_time`): no automatic change. The next target repeats last time's distance and time, and the lifter or their AI sets a new one.
+
+Holds and carries count toward weekly hard sets for their primary muscles under the rules of RFC 0023; cardio counts toward none.
+
+### 7. Reading it back
+
+History and the exercise screen chart each type by its own best: longest hold, heaviest carry at its distance, best pace and longest distance for cardio, least help for assisted lifts. The workout summary lists every type's sets in the formats of part 2. `get_sessions` and `get_exercise_progress` return `duration_s`, `distance_m` and display strings in the lifter's units, so an AI quotes them without converting. A workout with cardio writes each piece to Apple Health as a workout activity of the matching type, with its distance [[4]](#sources).
+
+## Research
+
+### Sources
+
+1. [Hevy 2025, Exercise performance tracking in the library](https://help.hevyapp.com/hc/en-us/articles/35382889578135-Exercise-Performance-Tracking-in-Library-Weight-Bodyweight-Cardio-and-Duration-Based-Exercises). Official docs. Records per exercise type: best time for duration, longest distance and best pace for cardio, most reps for assisted.
+2. [Hevy 2025, Bodyweight vs assisted vs weighted exercises](https://help.hevyapp.com/hc/en-us/articles/38386262243223-Bodyweight-Exercises-in-Hevy-Bodyweight-vs-Assisted-vs-Weighted). Official docs. Assisted lifts log the help as a separate type from weighted bodyweight lifts.
+3. [Concept2 2015 (updated 2024), 500m split: what does it mean?](https://www.concept2.com/blog/500m-split-what-does-it-mean). Official docs. Indoor rowing pace is time per 500 m; workouts are planned around it.
+4. [Apple, Dividing a HealthKit workout into activities](https://developer.apple.com/documentation/healthkit/dividing-a-healthkit-workout-into-activities). Official docs. A workout can hold activities of different types, each with its own statistics.
+5. [Al Sheikh Aleais et al. 2022, Acute dose-response of duration during the isometric forearm plank](https://pmc.ncbi.nlm.nih.gov/articles/PMC9365105). Peer-reviewed. 1, 2 and 3 minute planks differ in muscle thickness change, peak force loss and perceived effort.
+6. [McGill, McDermott and Fenwick 2009, Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness](https://pubmed.ncbi.nlm.nih.gov/19528856/). Peer-reviewed. Farmer's walk and other carries place high loads on the trunk; they are training, not warm-up.
+
+Hevy's documents are self-published product documentation. Source 5 measures acute effects in 15 trained adults, not long-term training.
+
+### What we learned
+
+1. Seven measurement types cover the exercises strength lifters log, and the leading apps use the same split as Topset's catalog [[1]](#sources)[[2]](#sources).
+2. Each type has a different "better": longer, farther, faster, or less help [[1]](#sources). A single e1RM chart cannot represent them.
+3. Rowing pace is time per 500 m by convention [[3]](#sources); other cardio uses time per mile or kilometre.
+4. Hold duration changes the training effect [[5]](#sources), so the time held is worth recording exactly.
+5. Carries are hard training for the trunk and grip [[6]](#sources) and warrant planned progression like lifts.
+6. HealthKit can store a strength workout with cardio activities inside it [[4]](#sources), so cardio inside a Topset workout reaches Health without a second workout.
+
+## Alternatives considered
+
+**A separate screen for timed and cardio exercises.** A large ring timer is easier to read from the floor, and a cardio card with big distance, time and pace fields reads like a cardio app. It loses because timed lifts would look unlike every other lift, past sets would hide behind dots, and supersets of a carry with a lift would need a third layout.
+
+**Typed times, no timer.** The fewest moving parts: the Time cell is prefilled with the target and the check logs it. It loses because the lifter then needs another app's timer for every plank, which breaks one-tap logging and records the target instead of the hold.
+
+**One distance unit for everything.** Simpler formatting and one setting. It loses because a carry in miles or a rower piece in yards does not match the equipment's display, which forces conversion mid-set.
+
+**Leave non-lift exercises out.** Topset is a strength log, and leaving cardio to a cardio app is defensible. It loses because the catalog already holds these 66 exercises, programs use them, and an AI that proposes them would get a plan the phone cannot run.
+
+## Tradeoffs and risks
+
+The table's columns now depend on the exercise, so every view that draws sets (table, superset card, keypad, Live Activity, summary, history, export) has to read the type. The risk is a view that still assumes reps; contract tests on the encoder and a check over every catalog tracking value in the set formatter limit it.
+
+The hold timer is the first live timer inside a set row. If it ever costs a frame, the row falls back to the typed time, which is always available.
+
+Cardio gets no automatic progression. If lifters log cardio often enough to want it, a pace rule can be added under a new RFC.
