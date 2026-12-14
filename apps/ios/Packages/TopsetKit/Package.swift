@@ -86,7 +86,7 @@ let package = Package(
 
         // Apple Health: the only target that imports HealthKit. Reads recent
         // days into Store and writes finished workouts back.
-        .target(name: "Health", dependencies: ["Store", "Contracts"], swiftSettings: uiSettings),
+        .target(name: "Health", dependencies: ["Store", "Training", "Contracts"], swiftSettings: uiSettings),
 
         // The widgets and the Live Activity's views, for the widget extension.
         .target(name: "Widgets", dependencies: ["Activities", "DesignSystem"], swiftSettings: uiSettings),

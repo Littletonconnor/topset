@@ -623,8 +623,11 @@ piece can be planned, logged and charted.**
 - [x] 🤖 The program chooser and Swap list all 677 too.
 - [x] 🤖 Each type in the program editor: a hold's seconds, a carry's or
       cardio's distance, an assisted lift's help; Last time in its columns.
-- [ ] 🤖 History charts, the summary, MCP reads and Apple Health workout
-      activities.
+- [x] 🤖 History charts each type by its best (longest hold, heaviest
+      carry, farthest, best pace); sets read in their columns;
+      `get_exercise_progress` returns `measure`; cardio goes to Apple Health
+      as its own workout of the matching type with its distance (Health keeps
+      one activity type per workout).
 - [ ] 🤖 Canvas: replace the options with the built boards.
 
 ### Notes that stick to an exercise

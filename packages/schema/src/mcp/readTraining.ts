@@ -125,4 +125,17 @@ export const GetExerciseProgressOutput = z.object({
       display: z.string(),
     })
     .nullable(),
+  /**
+   * Holds, carries and cardio: each session's own best, in place of an e1RM.
+   * value is seconds for longest_hold, pounds for heaviest_carry and metres
+   * for farthest; quote display. null for lifts in reps.
+   */
+  measure: z
+    .object({
+      kind: z.enum(["longest_hold", "heaviest_carry", "farthest"]),
+      title: z.string(),
+      best: z.object({ value: z.number(), date: LocalDate, display: z.string() }).nullable(),
+      by_session: z.array(z.object({ date: LocalDate, value: z.number(), display: z.string() })),
+    })
+    .nullable(),
 });

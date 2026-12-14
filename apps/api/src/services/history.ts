@@ -51,6 +51,7 @@ async function rowsFor(deps: Deps, caller: Caller, query: { exerciseIds: readonl
       rpe: sets.rpe,
       side: sets.side,
       duration_s: sets.durationS,
+      distance_m: sets.distanceM,
     })
     .from(sets)
     .innerJoin(

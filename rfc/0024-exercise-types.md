@@ -101,7 +101,7 @@ Holds and carries count toward weekly hard sets for their primary muscles under 
 
 ### 7. Reading it back
 
-History and the exercise screen chart each type by its own best: longest hold, heaviest carry at its distance, best pace and longest distance for cardio, least help for assisted lifts. The workout summary lists every type's sets in the formats of part 2. `get_sessions` and `get_exercise_progress` return `duration_s`, `distance_m` and display strings in the lifter's units, so an AI quotes them without converting. A workout with cardio writes each piece to Apple Health through HealthKit, Apple's on-device health database and its API, as a workout activity (`HKWorkoutActivity`, a typed segment of one workout, much like a child record with its own totals) of the matching type, with its distance, using HealthKit workout activities (iOS 16 and later) [[4]](#sources).
+History and the exercise screen chart each type by its own best: longest hold, heaviest carry at its distance, best pace and longest distance for cardio, least help for assisted lifts. The workout summary lists every type's sets in the formats of part 2. `get_sessions` and `get_exercise_progress` return `duration_s`, `distance_m` and display strings in the lifter's units, so an AI quotes them without converting. A workout with cardio writes each cardio exercise to Apple Health through HealthKit, Apple's on-device health database and its API, as a workout of its own beside the lifting workout: the matching type (running, rowing, cycling and so on), from its first piece to its last, with its distance. HealthKit keeps one activity type per workout outside triathlons, so cardio cannot sit inside the strength workout as a typed activity [[4]](#sources).
 
 ## Research
 
@@ -110,7 +110,7 @@ History and the exercise screen chart each type by its own best: longest hold, h
 1. [Hevy 2025, Exercise performance tracking in the library](https://help.hevyapp.com/hc/en-us/articles/35382889578135-Exercise-Performance-Tracking-in-Library-Weight-Bodyweight-Cardio-and-Duration-Based-Exercises). Official docs. Records per exercise type: best time for duration, longest distance and best pace for cardio, most reps for assisted.
 2. [Hevy 2025, Bodyweight vs assisted vs weighted exercises](https://help.hevyapp.com/hc/en-us/articles/38386262243223-Bodyweight-Exercises-in-Hevy-Bodyweight-vs-Assisted-vs-Weighted). Official docs. Assisted lifts log the help as a separate type from weighted bodyweight lifts.
 3. [Concept2 2015 (updated 2024), 500m split: what does it mean?](https://www.concept2.com/blog/500m-split-what-does-it-mean). Official docs. Indoor rowing pace is time per 500 m; workouts are planned around it.
-4. [Apple, Dividing a HealthKit workout into activities](https://developer.apple.com/documentation/healthkit/dividing-a-healthkit-workout-into-activities). Official docs. A workout can hold activities of different types, each with its own statistics. `HKWorkoutActivity` needs iOS 16 or later; Topset requires iOS 26.
+4. [Apple, Dividing a HealthKit workout into activities](https://developer.apple.com/documentation/healthkit/dividing-a-healthkit-workout-into-activities). Official docs. Only a swim-bike-run workout mixes activity types; in any other workout "all workout activities must use the same activity type as the containing workout".
 5. [Al Sheikh Aleais et al. 2022, Acute dose-response of duration during the isometric forearm plank](https://pmc.ncbi.nlm.nih.gov/articles/PMC9365105). Peer-reviewed. 1, 2 and 3 minute planks differ in muscle thickness change, peak force loss and perceived effort.
 6. [McGill, McDermott and Fenwick 2009, Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness](https://pubmed.ncbi.nlm.nih.gov/19528856/). Peer-reviewed. Farmer's walk and other carries place high loads on the trunk; they are training, not warm-up.
 7. [wger project 2025, RepetitionUnit model and unit-type migration](https://github.com/wger-project/wger/blob/master/wger/core/migrations/0021_add_unit_type_to_repetitionunit.py). Engineering report (open-source source code). A workout manager that kept time and distance as units of the repetition count added a unit type and a factor to seconds or metres for each unit.
@@ -124,7 +124,7 @@ Sources 1 to 4 are official documentation, sources 5 and 6 peer-reviewed researc
 3. Rowing pace is time per 500 m by convention [[3]](#sources); other cardio uses time per mile or kilometre.
 4. Hold duration changes the training effect [[5]](#sources), so the time held is worth recording exactly.
 5. Carries are hard training for the trunk and grip [[6]](#sources) and warrant planned progression like lifts.
-6. HealthKit can store a strength workout with cardio activities inside it [[4]](#sources), so cardio inside a Topset workout reaches Health without a second workout.
+6. HealthKit keeps one activity type per workout [[4]](#sources), so cardio inside a Topset workout reaches Health as its own workout of the matching type, beside the strength workout.
 7. Storing time or distance in the repetition field works until something has to compare or convert it, and then each value needs its kind and a base unit [[7]](#sources). Separate fields in seconds and metres give that from the start.
 
 ## Alternatives considered

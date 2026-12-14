@@ -2148,6 +2148,88 @@
                 "type": "null"
               }
             ]
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "longest_hold",
+                      "heaviest_carry",
+                      "farthest"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "best": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "number"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "display": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "date",
+                          "display"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "by_session": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "display": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "value",
+                        "display"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "best",
+                  "by_session"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2165,7 +2247,8 @@
           "prs",
           "rpe_at_load",
           "flags",
-          "calibration"
+          "calibration",
+          "measure"
         ],
         "additionalProperties": false
       }

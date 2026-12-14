@@ -47,7 +47,9 @@ public final class HealthService {
         HKQuantityType(.waistCircumference), HKQuantityType(.bodyFatPercentage), HKCategoryType(.sleepAnalysis),
     ]
 
-    static var shareTypes: Set<HKSampleType> { BodyExport.shareTypes.union([HKObjectType.workoutType()]) }
+    static var shareTypes: Set<HKSampleType> {
+        BodyExport.shareTypes.union([HKObjectType.workoutType()]).union(WorkoutExport.distanceTypes)
+    }
 
     /// Shows Health's permission sheet, then reads at once. Returns how many days changed.
     @discardableResult
@@ -91,7 +93,12 @@ public final class HealthService {
             guard let end = workout.endedAt,
                 let id = await export.write(name: workout.name, id: workout.id, start: workout.startedAt, end: end)
             else { continue }
-            log.recordHealthWorkout(workout, id: id)
+            // Cardio goes beside the lifting workout, one Health workout per exercise.
+            var written = true
+            for cardio in CardioSession.of(workout) {
+                if await !export.write(cardio) { written = false }
+            }
+            if written { log.recordHealthWorkout(workout, id: id) }
         }
     }
 
