@@ -316,10 +316,19 @@ when only a feature target changed, and Linux CI in under 2.**
       (48948579175). Tests compiled in 4 to 8 minutes of that, the app
       built in about 2, and restoring the two caches took 40 seconds to
       2.5 minutes.
-- [ ] 🤖 Build the app and the tests in one pass, on a Mac first. Listing
-      the TopsetKit test targets in the app's scheme compiled everything in
-      3m33s but left `test-without-building` with "no test bundles
-      available", so the scheme's references need Xcode's own format.
+- [x] 🤖 Build the app and the tests in one pass. A scheme in the app's
+      project alone drops the package's test targets (its test file listed
+      none), so `apps/ios/Topset.xcworkspace` holds the project and the
+      package side by side, and there the Topset scheme builds the app, its
+      extensions and all 16 test targets at once. The separate app build,
+      which compiled every module a second time in 1.5 to 7 minutes, is gone.
+- [x] 🤖 Save the package cache even when the run fails. It was saved only
+      after a green run, a pull request can read only main's caches, and main
+      was red through 13 Dec, so every run that day resolved the packages
+      from scratch (2 to 4 minutes).
+- [x] 🤖 Turn code coverage off for the tests: the package's own scheme
+      instrumented every module, and nothing read the result.
+- [ ] 🤖 Record the iOS check's time on main with the three changes above.
 - [x] 🤖 Dropped the compilation cache. Over 38 runs on 12 Dec, unpacking
       its 300 to 400 MB took 4 seconds to 3 minutes, runs that restored it
       compiled the tests no faster (3.5 to 6 minutes either way), and each
@@ -344,8 +353,10 @@ when only a feature target changed, and Linux CI in under 2.**
       files, and CI passes `-only-testing` for the test targets that can see
       the change. Package.swift, the shared fixtures, the iOS scripts, the
       Xcode version or this workflow run every test; main always does.
-- [ ] 🤖 Check the first Swift-only pull request after it: its log says
-      "testing only …", and `build-for-testing` built only those targets.
+- [x] 🤖 Checked pull requests after it: their logs say "testing only …",
+      but `build-for-testing` still compiles every target (a run testing only
+      DesignSystemTests compiled for 7 minutes), so the pick saves only the
+      run. Most changes reach AppFeatureTests, which sees every target.
 - [ ] 🙋 Decide whether to pay for the M2 Pro runner (`macos-26-xlarge`, 5
       cores, $0.102 a minute; standard macOS runners are free on a public
       repository). An agent measures one run on a branch first, so the

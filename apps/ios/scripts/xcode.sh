@@ -5,9 +5,12 @@
 #   scripts/xcode.sh boot          boot the simulator; CI runs it in the
 #                                  background so the boot overlaps the compile
 #   scripts/xcode.sh build         build the Topset app, warnings as errors
-#   scripts/xcode.sh test          run the TopsetKit tests, warnings as errors:
-#                                  every one, or the targets ONLY_TESTING names
-#                                  (from scripts/swiftTests.ts; "none" skips)
+#   scripts/xcode.sh test          build the app and the TopsetKit tests in one
+#                                  pass, then run the tests, warnings as
+#                                  errors: every one, or the targets
+#                                  ONLY_TESTING names (from
+#                                  scripts/swiftTests.ts; "none" builds the
+#                                  app alone)
 #   scripts/xcode.sh screenshots   launch the built app onto each screen and
 #                                  save light and dark screenshots of every
 #                                  one to build/screenshots
@@ -77,6 +80,14 @@ print(ids[0] if ids else "")
 
 derived_data="$PWD/build/DerivedData"
 
+# The app and the test builds go through Topset.xcworkspace, which holds the
+# app project and the TopsetKit package side by side. In it the Topset scheme
+# can list the package's test targets, which a scheme in the project alone
+# silently drops, so one build compiles every module once for the app, its
+# extensions and the tests. Building the package's own scheme and then the
+# app compiled every module twice.
+workspace=(-workspace Topset.xcworkspace -scheme Topset)
+
 # Builds target any simulator rather than a particular one, so they never
 # touch CoreSimulator and run at full speed while the simulator boots.
 # ARCHS keeps that to Apple silicon, the only kind of Mac that builds Topset.
@@ -103,6 +114,16 @@ settings=(
 boot() {
   xcrun simctl boot "$simulator_id" 2>/dev/null || true
   xcrun simctl bootstatus "$simulator_id" -b >/dev/null
+}
+
+# Builds the app and its extensions, without the tests.
+build_app() {
+  xcodebuild build -quiet -showBuildTimingSummary \
+    "${workspace[@]}" \
+    -destination "$build_destination" -derivedDataPath "$derived_data" \
+    -IDEBuildingContinueBuildingAfterErrors=YES \
+    "${settings[@]}"
+  echo "ios: app built in ${SECONDS}s"
 }
 
 # Builds the app and TopsetUITests, then runs one UI test class on the
@@ -159,22 +180,18 @@ case "${1:-}" in
     echo "ios: simulator $simulator_id is booted"
     ;;
   build)
-    xcodebuild build -quiet -showBuildTimingSummary \
-      -project Topset.xcodeproj -scheme Topset \
-      -destination "$build_destination" -derivedDataPath "$derived_data" \
-      -IDEBuildingContinueBuildingAfterErrors=YES \
-      "${settings[@]}"
-    echo "ios: app built in ${SECONDS}s"
+    build_app
     ;;
   test)
-    cd Packages/TopsetKit
-    # Pull requests build and run only the test targets their change can
-    # reach (scripts/swiftTests.ts); main and local runs take every one.
+    # Pull requests run only the test targets their change can reach
+    # (scripts/swiftTests.ts); main and local runs take every one. The build
+    # compiles every test either way: -only-testing does not narrow it.
     only=()
     case "${ONLY_TESTING:-all}" in
       all) ;;
       none)
-        echo "ios: no TopsetKit test target can see this change; tests skipped."
+        echo "ios: no TopsetKit test target can see this change; building the app alone."
+        build_app
         exit 0
         ;;
       *)
@@ -182,27 +199,29 @@ case "${1:-}" in
         echo "ios: testing only $ONLY_TESTING"
         ;;
     esac
-    # Xcode names the scheme that holds every test target of a package with
-    # more than one target "<package>-Package". Naming it here saves the
-    # half-minute `xcodebuild -list` takes to resolve packages first.
-    # The tests compile first, for any simulator, and only then run on the
-    # one booted simulator rather than on clones, which would each boot from
-    # cold; Swift Testing still runs them in parallel.
+    # One build-for-testing compiles the app, its extensions and every test,
+    # for any simulator, and only then do the tests run on the one booted
+    # simulator rather than on clones, which would each boot from cold;
+    # Swift Testing still runs them in parallel.
     # -quiet hides why a test failed or the runner crashed, so on failure
     # the result bundle's summary prints each failure's message.
+    # Code coverage stays off: nothing reads it, and it instruments every
+    # module and makes each test process write its counters on exit.
     xcodebuild build-for-testing -quiet -showBuildTimingSummary \
-      -scheme TopsetKit-Package \
+      "${workspace[@]}" \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
+      -enableCodeCoverage NO \
       -IDEBuildingContinueBuildingAfterErrors=YES \
-      ${only[@]+"${only[@]}"} "${settings[@]}"
-    echo "ios: tests compiled, ${SECONDS}s in"
+      "${settings[@]}"
+    echo "ios: app and tests compiled, ${SECONDS}s in"
     find_simulator
     results="$derived_data/../TestResults.xcresult"
     rm -rf "$results"
     if ! xcodebuild test-without-building -quiet \
-      -scheme TopsetKit-Package \
+      "${workspace[@]}" \
       -destination "$destination" -derivedDataPath "$derived_data" \
       -resultBundlePath "$results" \
+      -enableCodeCoverage NO \
       -parallel-testing-enabled NO \
       ${only[@]+"${only[@]}"} "${settings[@]}"; then
       xcrun xcresulttool get test-results summary --path "$results" --compact || true

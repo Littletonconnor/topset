@@ -15,7 +15,7 @@
     "perf": "scripts/xcode.sh perf",
     "sim": "scripts/xcode.sh run",
     "logs": "scripts/xcode.sh logs",
-    "verify": "pnpm run lint && pnpm run gen:check && scripts/linux.sh && scripts/xcode.sh test && scripts/xcode.sh build"
+    "verify": "pnpm run lint && pnpm run gen:check && scripts/linux.sh && scripts/xcode.sh test"
   },
   "devDependencies": {
     "@topset/catalog": "workspace:*",

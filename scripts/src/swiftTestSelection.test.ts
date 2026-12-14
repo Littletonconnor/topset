@@ -42,6 +42,8 @@ describe("selectTests", () => {
       file("Package.swift"),
       "packages/training/fixtures/e1rm.json",
       "apps/ios/scripts/xcode.sh",
+      "apps/ios/Topset.xcworkspace/contents.xcworkspacedata",
+      "apps/ios/Topset.xcodeproj/xcshareddata/xcschemes/Topset.xcscheme",
     ]) {
       expect(selectTests(targets, [changed])).toEqual({ kind: "all", because: changed });
     }
