@@ -114,7 +114,7 @@ struct SetRow: View {
         let warmup = label.hasPrefix("W")
         return Text(verbatim: label)
             .font(.system(warmup ? .footnote : .callout, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(warmup ? Palette.ink2 : Palette.ink2)
+            .foregroundStyle(Palette.ink2)
             .lineLimit(1).minimumScaleFactor(0.7)
             .frame(width: min(labelWidth, 30), height: 30)
             .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
