@@ -75,26 +75,6 @@ Claude reads the same rules over MCP.**
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.
 
-## Workout complete screen
-
-The screen after Finish should read as a clear end to the session and tell
-the lifter what changes next time, with no dead space. **Done when every lift
-in the workout shows its next target and why, new bests read plainly, and the
-layout is redrawn on the canvas first and then built to match.**
-
-- [x] 🤖 Canvas first: redraw the Workout complete boards on the Workout
-      page as options to pick (summary, new bests, next time, note, Done).
-- [x] 🤖 Next time lists every lift, not just the ones that moved, each with
-      its target and the reason line from the new progression rules
-      (add weight, add reps, hold, lighter), instead of "3 other exercises
-      unchanged".
-- [x] 🤖 New bests explain themselves in plain words (an e1RM best from
-      105 × 7 @ 8 reads as a best, not a bare "Est. 1RM 137 lb").
-- [x] 🤖 Use the empty space well: the session's lifts and sets at a glance,
-      and lifts still finding their weight say so.
-- [x] 🤖 Build the picked design and update its canvas boards to match.
-- [ ] 🙋 Pick an option on the canvas.
-
 ## Pounds or kilograms
 
 Lifters pick their unit in You › Units and equipment; every load reads, types
@@ -758,6 +738,26 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Workout complete screen
+
+The screen after Finish should read as a clear end to the session and tell
+the lifter what changes next time, with no dead space. **Done when every lift
+in the workout shows its next target and why, new bests read plainly, and the
+layout is redrawn on the canvas first and then built to match.**
+
+- [x] 🤖 Canvas first: redraw the Workout complete boards on the Workout
+      page as options to pick (summary, new bests, next time, note, Done).
+- [x] 🤖 Next time lists every lift, not just the ones that moved, each with
+      its target and the reason line from the new progression rules
+      (add weight, add reps, hold, lighter), instead of "3 other exercises
+      unchanged".
+- [x] 🤖 New bests explain themselves in plain words (an e1RM best from
+      105 × 7 @ 8 reads as a best, not a bare "Est. 1RM 137 lb").
+- [x] 🤖 Use the empty space well: the session's lifts and sets at a glance,
+      and lifts still finding their weight say so.
+- [x] 🤖 Build the picked design and update its canvas boards to match.
+- [x] 🙋 Pick an option on the canvas.
 
 ### Verified pushes
 
