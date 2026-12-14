@@ -8,21 +8,39 @@ struct RecordsWidget: View {
 
     var body: some View {
         WidgetTile(
-            label: "Records", systemImage: "trophy.fill", tint: Palette.record, size: size, verdict: verdict,
-            event: isFresh
+            label: "Records", systemImage: "trophy.fill", tint: Palette.record, size: size, corner: corner,
+            verdict: verdict, event: isFresh
         ) {
             if let record = data.latestRecord {
+                // The lift gets two lines and the set its own, shrinking before
+                // it would ever cut off; a small widget leaves the RPE out.
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(record.name).font(.topsetHeadline).lineLimit(1)
-                    Text(verbatim: record.setText).numberStyle(.md).lineLimit(1)
-                    Text(record.date, format: .dateTime.month(.abbreviated).day()).font(.topsetFootnote)
-                        .foregroundStyle(isFresh ? Palette.onRecord : Palette.ink2)
+                    Text(record.name).font(.topsetCallout.weight(.semibold)).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Text(verbatim: size == .small ? Self.loadAndReps(record.setText) : record.setText)
+                        .numberStyle(.md).lineLimit(1).minimumScaleFactor(0.6)
+                    if size != .small {
+                        Text(record.date, format: .dateTime.month(.abbreviated).day()).font(.topsetFootnote)
+                            .foregroundStyle(isFresh ? Palette.onRecord : Palette.ink2)
+                    }
                 }
                 .foregroundStyle(isFresh ? Palette.onRecord : Palette.ink)
             } else {
                 EmptyWidgetBody(sentence: "Beat a past best and it shows here.")
             }
         }
+    }
+
+    /// A small widget gives the record's day on the label's line.
+    private var corner: String? {
+        guard size == .small, let record = data.latestRecord else { return nil }
+        return record.date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    /// "65 × 11 @ 8" as "65 × 11".
+    static func loadAndReps(_ setText: String) -> String {
+        setText.components(separatedBy: " @ ").first ?? setText
     }
 
     private var isFresh: Bool {

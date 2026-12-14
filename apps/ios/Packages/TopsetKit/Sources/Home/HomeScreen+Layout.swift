@@ -66,10 +66,12 @@ extension HomeScreen {
         Motion.animate(.layout) { deload = nil }
     }
 
-    /// The AI stack's three newest findings, and the ones the lifter pinned.
+    /// The AI stack's three newest findings, and the ones the lifter pinned,
+    /// leaving out one just cleared while its Undo shows.
     func sortInsights() {
-        stacked = Array(insights.filter { $0.isStacked(at: now) }.prefix(3))
-        pinned = Dictionary(insights.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
+        let shown = insights.filter { $0.id != clearing?.id }
+        stacked = Array(shown.filter { $0.isStacked(at: now) }.prefix(3))
+        pinned = Dictionary(shown.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
     }
 
     /// Until the lifter edits Home: the stage's starting widgets at once, then

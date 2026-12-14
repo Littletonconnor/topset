@@ -83,6 +83,9 @@ public struct HomeScreen: View {
     @State var upcoming: [WidgetType] = []
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
+    /// A finding the lifter just cleared, off Home until its Undo goes.
+    @State var clearing: HomeInsight?
+    @State var toast: UndoToast.Message?
     private let connectivity = Connectivity.shared
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
@@ -118,6 +121,14 @@ public struct HomeScreen: View {
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
+            // Solid under the bar once scrolled, so cards never show through the title.
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            .overlay(alignment: .bottom) { toastView }
+            .motion(toast == nil ? .exit : .enter, value: toast)
+            .onDisappear {
+                commitClearing()
+                toast = nil
+            }
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
