@@ -31,7 +31,7 @@ struct SyncScreenTests {
     func trouble() {
         let offline = SyncScreen.summary(status: .pending(2), items: [item(.offline), item(.sending)], syncedAt: nil)
         #expect(offline.title == "Saved on this phone")
-        #expect(offline.message == "2 changes send when you’re back online. Keep logging as usual.")
+        #expect(offline.message == "2 changes send when you’re back online.")
         let refused = SyncScreen.summary(status: .pending(2), items: [item(.refused), item(.offline)], syncedAt: nil)
         #expect(refused.title == "1 change didn’t go through")
     }

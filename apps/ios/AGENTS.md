@@ -97,7 +97,7 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   supporting text is outcome first, at most two short sentences, longer goes
   behind an info button. Name the connected AI, write for the lifter with no
   AI first, and set tone by the moment: terse mid-workout, plain in errors.
-  `pnpm check:repo` catches "there's no", "we", hype and exclamation marks.
+  Cut any sentence the lifter would act the same without: time estimates, what the screen does by itself, hedges, reassurance. `pnpm check:repo` catches "there's no", "we", hype, exclamation marks, "about a minute", "by itself", "often" and "something went wrong".
 - Loads are pounds in the store and the lifter's unit on screen. Show one
   with `loadLabel` or `loadText` (Training), read a typed one with
   `typedLoad`, and label a column with `WeightUnit.current.symbol`. Lists of

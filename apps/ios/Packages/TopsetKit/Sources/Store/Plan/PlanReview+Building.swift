@@ -134,7 +134,7 @@ extension PlanReview {
             warnings.append(
                 Warning(
                     title: "\(row.name) drops to \(decimalText(row.after)) sets a week",
-                    detail: "Under \(decimalText(range.lowerBound)) a week tends to hold muscle rather than build it."))
+                    detail: "Under \(decimalText(range.lowerBound)) a week holds muscle more than it builds it."))
         }
         return warnings
     }

@@ -34,7 +34,7 @@ struct CopyPickScreen: View {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Copy a program").font(.topsetLargeTitle).foregroundStyle(Palette.ink).textCase(nil)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Pick one to start from. You change it before anything starts.")
+                    Text("Pick one to start from. Edit it before it starts.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
                 }
                 .padding(.bottom, Space.s3)

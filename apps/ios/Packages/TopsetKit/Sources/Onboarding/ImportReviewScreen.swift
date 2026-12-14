@@ -46,7 +46,7 @@ struct ImportReviewScreen: View {
                 ImportProblemView(
                     title: "Already in Topset",
                     detail:
-                        "All \(reading.preview.duplicates) workouts in this \(reading.file.source.title) file match ones you have, so there's nothing new to add.",
+                        "All \(reading.preview.duplicates) workouts in this \(reading.file.source.title) file are already in Topset.",
                     systemImage: "checkmark.circle", onDone: onDone)
             } else {
                 form

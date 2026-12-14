@@ -17,10 +17,10 @@ struct NotificationsPrimerScreen: View {
 
     var body: some View {
         SetupScaffold(
-            title: "Only the useful nudges",
-            subtitle: "Three kinds, each about your training.",
+            title: "Rest, drafts and reminders",
+            subtitle: "Choose each one later in You › Notifications.",
             primary: "Turn on notifications",
-            footnote: "iOS asks next. Change any time in You › Notifications.",
+            footnote: "iOS asks next.",
             secondary: "Not now",
             onSecondary: onDone,
             onPrimary: allow

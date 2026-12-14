@@ -22,7 +22,7 @@ struct YourWeekScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Your week",
-            subtitle: "When you train and anything to work around. Your AI plans around this.",
+            subtitle: "Programs and your AI plan around this.",
             primary: "Continue",
             onSkip: onDone,
             onPrimary: save
@@ -56,7 +56,7 @@ struct YourWeekScreen: View {
             } header: {
                 SectionLabel("Anything to work around?")
             } footer: {
-                Text("Optional. Every AI that connects must read this before suggesting exercises.")
+                Text("Optional. Every AI reads this before suggesting exercises.")
             }
         }
         .sensoryFeedback(.selection, trigger: form.minutes)

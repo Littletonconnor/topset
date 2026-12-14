@@ -19,7 +19,7 @@ enum WorkoutReminders {
         for day in athlete.trainingDays {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Training day")
-            content.body = String(localized: "Your workout is ready when you are.")
+            content.body = String(localized: "Tap to open today's workout.")
             let trigger = UNCalendarNotificationTrigger(dateMatching: components(day, minutes: minutes), repeats: true)
             center.add(UNNotificationRequest(identifier: prefix + day.rawValue, content: content, trigger: trigger))
         }

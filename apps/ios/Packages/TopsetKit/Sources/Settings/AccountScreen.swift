@@ -44,7 +44,7 @@ struct AccountScreen: View {
                         symbol: "externaldrive.badge.checkmark")
                 }
             } footer: {
-                Text("Logging works offline. Changes sync the moment you're back online.")
+                Text("Logging works offline. Changes sync when you're back online.")
             }
             SignOutSection(check: onCheckSignOut, signOut: onSignOut)
             DeleteSection(

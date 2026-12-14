@@ -22,7 +22,7 @@ struct YourGymScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Your gym",
-            subtitle: "So exercises, plate math and suggested weights match what you can load.",
+            subtitle: "Exercises and plate math match what you can load.",
             primary: "Continue",
             footnote: "Suggested weights round to what you can load.",
             onSkip: onDone,
@@ -60,7 +60,7 @@ struct YourGymScreen: View {
             } header: {
                 SectionLabel("Weights")
             } footer: {
-                Text("Plates are the pairs you own. Leave everything as it is for a typical commercial gym.")
+                Text("Plates you own, in pairs. The defaults fit a typical commercial gym.")
             }
         }
         .onChange(of: form.place) { _, place in form.apply(place) }

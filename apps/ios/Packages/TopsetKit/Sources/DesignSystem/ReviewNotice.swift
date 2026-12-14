@@ -90,7 +90,7 @@ public struct ReviewQuote: View {
         ReviewQuote("Your squat and bench rose every week for 3 weeks. Fewer reps on main lifts.")
         ReviewNotice(.warning, title: "Back goes to 27 sets a week", detail: "Most lifters grow on 10–20.")
         ReviewNotice(.error, title: "This draft is out of date", detail: "Accepting it would undo your edit.")
-        ReviewNotice(.clear, title: "Topset checked it: nothing new to look at.")
+        ReviewNotice(.clear, title: "No new warnings.")
     }
     .padding()
     .background(Palette.bg)

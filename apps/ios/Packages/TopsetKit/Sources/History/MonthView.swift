@@ -67,7 +67,7 @@ struct MonthView: View {
             ContentUnavailableView {
                 Label("Nothing logged this month", glyph: "calendar")
             } description: {
-                Text("Every workout you finish lands on this calendar. Tap a day to see its lifts.")
+                Text("Workouts you finish show on this calendar.")
             }
         } else {
             Text("No workouts in \(grid.interval.start.formatted(.dateTime.month(.wide)))")

@@ -82,7 +82,7 @@ async function load(){
   const r=await api("/oauth/consent/"+encodeURIComponent(id));
   if(r.status===401){sessionStorage.removeItem("topset_token");show("signin");return;}
   const d=await r.json();
-  if(!r.ok){fail(d.error?.message??"Something went wrong. Start again from your AI app.");return;}
+  if(!r.ok){fail(d.error?.message??"That didn't go through. Start again from your AI app.");return;}
   if(d.redirect_url){location.assign(d.redirect_url);return;}
   if(d.needs_profile){show("setup");return;}
   $("title").textContent="Connect "+d.client_name+" to Topset";
@@ -95,7 +95,7 @@ async function decide(approve){
   const scopes=approve?["training:read",...[...document.querySelectorAll("input[name=scope]:checked")].map((b)=>b.value)]:[];
   const r=await api("/oauth/consent",{method:"POST",body:JSON.stringify({authorization_id:id,approve,scopes})});
   const d=await r.json();
-  if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"Something went wrong. Start again from your AI app.");}
+  if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"That didn't go through. Start again from your AI app.");}
 }
 $("email-form").onsubmit=async(e)=>{e.preventDefault();const email=$("email").value.trim();
   const r=await fetch(C.issuer+"/otp?redirect_to="+encodeURIComponent(location.href),{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify({email,create_user:true})});

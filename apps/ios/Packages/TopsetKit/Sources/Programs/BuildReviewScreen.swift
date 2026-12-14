@@ -121,7 +121,7 @@ struct BuildReviewScreen: View {
     static func aiFooter(_ choice: AskAIChoice) -> String {
         let after = String(localized: "Nothing changes without your OK.")
         guard let names = choice.allNames else {
-            return String(localized: "Once you connect an AI, it can read this program and propose changes as drafts.")
+            return String(localized: "A connected AI can propose changes as drafts.")
                 + " " + after
         }
         return String(localized: "\(names) can read this program once it's saved, and propose changes as drafts.")

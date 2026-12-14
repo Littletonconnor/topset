@@ -16,12 +16,12 @@ struct EmailSignInScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
-                Text("You'll get a 6-digit code by email to sign in.")
+                Text("Sign in or create an account with a 6-digit code.")
                     .font(.topsetBody)
                     .foregroundStyle(Palette.ink2)
                 VStack(alignment: .leading, spacing: Space.s2) {
                     field
-                    Text("New or returning, it's the same step. No password, ever.")
+                    Text("Topset emails the code. No password needed.")
                         .font(.topsetFootnote)
                         .foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)

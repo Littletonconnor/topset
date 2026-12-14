@@ -115,7 +115,7 @@ struct AIOnHomeScreen: View {
                 1, String(localized: "Connect your AI"), String(localized: "Claude, ChatGPT, Gemini or another app."))
             stepRow(
                 2, String(localized: "Set up the check-in"),
-                String(localized: "One tap here makes it run each morning."))
+                String(localized: "It runs each morning in your AI."))
         } header: {
             intro(String(localized: "Your AI checks Topset each morning and posts here when something's new."))
         }

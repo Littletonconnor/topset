@@ -35,20 +35,20 @@ struct HomeCheckInfo: View {
             case .claude?: String(localized: "Scheduled tasks in Claude need a Pro plan or higher.")
             case .chatgpt?: String(localized: "Scheduled tasks in ChatGPT need a paid plan.")
             case .gemini?:
-                String(localized: "Gemini's scheduled actions can't use Topset yet, so ask in a chat when you like.")
+                String(localized: "In Gemini, ask for a check-in in a chat.")
             case .cursor?, .other?, nil:
-                String(localized: "Any app that runs scheduled tasks with connectors can do it.")
+                String(localized: "Any app with scheduled tasks and connectors can run it.")
             }
         return [
             String(
                 localized:
-                    "Each morning \(who) asks Topset what's due. If nothing is, it stops. If something is, it posts one finding on Home, only when it's new and backed by your numbers."
+                    "Each morning \(who) asks Topset what's due. When something new shows in your numbers, it posts one finding on Home."
             ),
             String(
                 localized:
-                    "The switches are saved in Topset and decide what counts as due. Turn one off and \(who) skips it."
+                    "The switches set what's due. Turn one off and \(who) skips it."
             ),
-            String(localized: "It runs in \(who), on your plan. You can change its time or stop it there.") + " "
+            String(localized: "It runs in \(who), on your plan. Change its time or stop it there.") + " "
                 + needs,
         ]
     }

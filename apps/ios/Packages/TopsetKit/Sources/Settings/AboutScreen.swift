@@ -79,10 +79,10 @@ struct AboutScreen: View {
                 ) {
                     Button("Show setup") { Profile(context: context).replaySetup(for: athlete) }
                 } message: {
-                    Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
+                    Text("Setup opens with your answers filled in. Your training stays.")
                 }
         } footer: {
-            Text("Setup opens from Your week. Every answer is already filled in, and your data is kept.")
+            Text("Setup opens with your answers filled in. Your training stays.")
         }
     }
 
