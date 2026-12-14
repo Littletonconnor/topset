@@ -2,7 +2,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The live workout's toolbar (Minimize, the name and clock, Ask your AI on a
+/// The live workout's toolbar (Minimize, the workout's clock, Ask your AI on a
 /// program day, Finish) and its empty state.
 extension LiveWorkoutScreen {
     var emptyState: some View {
@@ -19,14 +19,14 @@ extension LiveWorkoutScreen {
             .accessibilityLabel("Minimize")
         }
         ToolbarItem(placement: .principal) {
-            VStack(spacing: 0) {
-                Text(workout.name).font(.topsetHeadline)
-                Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false)
-                    .monospacedDigit()
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            }
-            .accessibilityElement(children: .combine)
+            // Only the clock, centred in one line: the lift is the page's title, and the
+            // workout's name is on the finish question and the Live Activity.
+            Text(timerInterval: workout.startedAt...Date.distantFuture, countsDown: false)
+                .font(.topsetHeadline).monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+                .frame(minWidth: 72)
+                .accessibilityLabel(Text("\(workout.name), time"))
         }
         if let plan {
             ToolbarItem(placement: .topBarTrailing) {
