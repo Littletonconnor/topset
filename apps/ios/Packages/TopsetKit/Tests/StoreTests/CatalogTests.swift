@@ -1,6 +1,7 @@
 import Foundation
 import Store
 import Testing
+import Training
 
 @Suite("Catalog")
 struct CatalogTests {
@@ -28,6 +29,16 @@ struct CatalogTests {
         #expect(Catalog.search("pull up").first?.id == "pull-up")
         #expect(Catalog.search("farmers carry").first?.id == "farmer-s-carry")
         #expect(Catalog.search("t bar").prefix(3).contains { $0.id == "t-bar-row" })
+    }
+
+    @Test("an accented name matches whether the accent is typed as one character or two")
+    func accents() {
+        let crepe = CatalogExercise(
+            id: "custom-crepe-curl", name: "Cr\u{E9}pe Curl", aliases: [], equipment: ["dumbbell"],
+            loadingType: .dumbbell, mechanic: .isolation, laterality: .bilateral, tracking: .weightReps)
+        #expect(Catalog.search("cr\u{E9}pe", in: [crepe]).map(\.id) == ["custom-crepe-curl"])
+        #expect(Catalog.search("cre\u{301}", in: [crepe]).map(\.id) == ["custom-crepe-curl"])
+        #expect(Catalog.search("cre", in: [crepe]).isEmpty)
     }
 
     @Test("names whose words start with the query come before aliases that do")

@@ -74,12 +74,20 @@ public enum Catalog {
     /// Exercises matching a search, best first: an exact name or alias, then
     /// names that start with the query, then names with a word starting with
     /// each word of it, then aliases that have. Ties keep the list's order.
-    public static func search(_ query: String, in exercises: [CatalogExercise] = all) -> [CatalogExercise] {
-        guard let wanted = SearchKey.Query(query) else { return exercises }
+    /// Leave `exercises` out to search the whole catalog.
+    public static func search(_ query: String, in exercises: [CatalogExercise]? = nil) -> [CatalogExercise] {
+        guard let wanted = SearchKey.Query(query) else { return exercises ?? all }
         var tiers: [[CatalogExercise]] = Array(repeating: [], count: SearchKey.tiers)
-        for exercise in exercises {
-            if let tier = (searchKeys[exercise.id] ?? SearchKey(exercise)).tier(for: wanted) {
-                tiers[tier].append(exercise)
+        // The whole catalog walks its keys in order; any other list looks each one up by id.
+        if let exercises {
+            for exercise in exercises {
+                if let tier = (searchKeys[exercise.id] ?? SearchKey(exercise)).tier(for: wanted) {
+                    tiers[tier].append(exercise)
+                }
+            }
+        } else {
+            for (exercise, key) in zip(all, orderedKeys) {
+                if let tier = key.tier(for: wanted) { tiers[tier].append(exercise) }
             }
         }
         return Array(tiers.joined())
@@ -90,8 +98,7 @@ public enum Catalog {
     public static func bestMatches(for queries: [String]) -> [CatalogExercise?] {
         let wanted = queries.map(SearchKey.Query.init)
         var best: [(tier: Int, exercise: CatalogExercise)?] = Array(repeating: nil, count: queries.count)
-        for exercise in all {
-            guard let key = searchKeys[exercise.id] else { continue }
+        for (exercise, key) in zip(all, orderedKeys) {
             for (index, query) in wanted.enumerated() {
                 guard let query, let tier = key.tier(for: query), tier < best[index]?.tier ?? SearchKey.tiers else {
                     continue
@@ -102,9 +109,13 @@ public enum Catalog {
         return best.map { $0?.exercise }
     }
 
-    /// Each catalog exercise's words, split once so a keystroke only compares.
+    /// Each catalog exercise's words, split once so a keystroke only compares,
+    /// in the catalog's order: a search walks them without hashing 677 ids.
+    private static let orderedKeys: [SearchKey] = all.map(SearchKey.init)
+
+    /// The same keys by id, for searching a list other than the whole catalog.
     private static let searchKeys: [String: SearchKey] = Dictionary(
-        all.map { ($0.id, SearchKey($0)) },
+        zip(all.map(\.id), orderedKeys).map { ($0, $1) },
         uniquingKeysWith: { first, _ in first }
     )
 

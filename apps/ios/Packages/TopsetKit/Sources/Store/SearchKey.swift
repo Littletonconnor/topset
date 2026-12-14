@@ -1,6 +1,10 @@
+import Foundation
+
 /// An exercise's name and aliases as lowercase words, for `Catalog.search`.
 /// "Farmer's Carry" is ["farmers", "carry"]: apostrophes drop, and any other
 /// mark between letters splits words, so "pull-up" matches "pull up".
+/// Words are composed (NFC), so prefixes compare as UTF-8 bytes: an "é"
+/// typed as e plus an accent still matches.
 struct SearchKey: Sendable {
     /// Exact, name starts with the query, name words, alias words.
     static let tiers = 4
@@ -44,7 +48,7 @@ struct SearchKey: Sendable {
     }
 
     static func words(_ text: String) -> [String] {
-        text.lowercased()
+        text.precomposedStringWithCanonicalMapping.lowercased()
             .filter { $0 != "'" && $0 != "\u{2019}" }
             .split { !$0.isLetter && !$0.isNumber }
             .map(String.init)
@@ -60,13 +64,13 @@ struct SearchKey: Sendable {
     func tier(for query: Query) -> Int? {
         guard query.initials & ~initials == 0 else { return nil }
         if phrases.contains(query.phrase) || phrases.contains(query.stemPhrase) { return 0 }
-        if namePhrase.hasPrefix(query.stemPhrase) { return 1 }
+        if namePhrase.utf8.starts(with: query.stemPhrase.utf8) { return 1 }
         if Self.covers(name, query.stems) { return 2 }
         return aliases.contains { Self.covers($0, query.stems) } ? 3 : nil
     }
 
     /// Every wanted word starts some word of the phrase.
     private static func covers(_ phrase: [String], _ wanted: [String]) -> Bool {
-        wanted.allSatisfy { word in phrase.contains { $0.hasPrefix(word) } }
+        wanted.allSatisfy { word in phrase.contains { $0.utf8.starts(with: word.utf8) } }
     }
 }
