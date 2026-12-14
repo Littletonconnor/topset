@@ -23,6 +23,16 @@ struct ProgressPhotosTests {
         #expect(photos.all().isEmpty)
     }
 
+    @Test("deleting all removes every photo, and does nothing when there are none")
+    func deletesAll() {
+        photos.deleteAll()
+        photos.add(Data([1]), takenOn: "2026-11-02")
+        photos.add(Data([2]), takenOn: "2026-12-14")
+        photos.deleteAll()
+        #expect(photos.all().isEmpty)
+        #expect(photos.add(Data([3]), takenOn: "2026-12-15") != nil)
+    }
+
     @Test("the photos folder is left out of iCloud and computer backups")
     func excludedFromBackup() throws {
         photos.add(Data([1]), takenOn: "2026-12-14")

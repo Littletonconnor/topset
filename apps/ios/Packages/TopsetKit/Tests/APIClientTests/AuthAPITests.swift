@@ -99,6 +99,17 @@ struct AuthAPITests {
         #expect(try stub.lastBody()["refresh_token"] as? String == "rt-0")
     }
 
+    @Test("signing out ends this phone's session with its access token")
+    func signOut() async throws {
+        let stub = Stub(status: 204, body: "")
+        try await api(stub).signOut(accessToken: "at-1")
+        let request = try #require(stub.last)
+        #expect(request.url?.absoluteString == "https://ref.supabase.test/auth/v1/logout?scope=local")
+        #expect(request.httpMethod == "POST")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer at-1")
+        #expect(request.value(forHTTPHeaderField: "apikey") == "sb_publishable_test")
+    }
+
     @Test(
         "Supabase's refusals become one reason each",
         arguments: [

@@ -64,10 +64,26 @@ public final class SupabaseSignIn: SignInService {
         }
     }
 
+    /// Forgets the session on this phone at once, then ends it on Supabase
+    /// so its refresh token stops working. Ending it there is best effort and
+    /// never holds up a sign-in that follows: offline, the token runs out on
+    /// its own within the hour.
     public func signOut() {
         athleteID = nil
         sync.configuration = nil
-        signingOut = Task { [account] in await account.signOut() }
+        signingOut = Task { [account, api] in
+            guard let token = await account.signOut() else { return }
+            Task { await Self.endOnServer(token, api: api) }
+        }
+    }
+
+    private nonisolated static func endOnServer(_ token: String, api: AuthAPI) async {
+        do throws(AuthError) {
+            try await api.signOut(accessToken: token)
+            Diagnostics.note("signed out on the server", area: "auth")
+        } catch {
+            Diagnostics.report(error, area: "auth.sign-out")
+        }
     }
 
     private func keep(_ session: AuthSession) async throws(AuthError) {

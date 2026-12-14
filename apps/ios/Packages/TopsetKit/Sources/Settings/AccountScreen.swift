@@ -2,12 +2,17 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// You › Account: how you signed in, sync, and deleting the account. Deleting
+/// You › Account: how you signed in, sync, signing out and deleting the
+/// account. Signing out syncs first and says what would be left behind. Deleting
 /// asks first, in the same place, and removes the account on the server too,
 /// as the App Store requires.
 struct AccountScreen: View {
     let athlete: Athlete
     let syncStatus: SyncService.Status
+    /// Sends what is waiting and says what is still only on this phone.
+    let onCheckSignOut: () async -> SyncService.SignOutCheck
+    /// Signs out and deletes this phone's copy; sign-in opens.
+    let onSignOut: () -> Void
     /// Deletes the account on the server, then everything on this phone. Nil when done.
     let onDelete: () async -> SyncService.DeleteFailure?
 
@@ -41,6 +46,7 @@ struct AccountScreen: View {
             } footer: {
                 Text("Logging works offline. Changes sync the moment you're back online.")
             }
+            SignOutSection(check: onCheckSignOut, signOut: onSignOut)
             DeleteSection(
                 title: "Delete account",
                 footer: "Removes your account, training data and AI connections, here and on Topset.",

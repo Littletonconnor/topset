@@ -147,22 +147,10 @@ public struct SettingsScreen: View {
         case .sync:
             SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync)
         case .account:
-            AccountScreen(athlete: athlete, syncStatus: syncStatus) { await delete(.deleteAccount) }
+            accountScreen(athlete)
         case .feedback: FeedbackScreen(version: version)
         case .about: AboutScreen(athlete: athlete, version: version)
         }
-    }
-
-    /// Deletes the server's copy first, then asks `AppFeature` to delete this
-    /// phone's, so a failure leaves everything where it was. Nil when done.
-    private func delete(_ route: SettingsRoute) async -> SyncService.DeleteFailure? {
-        if let sync {
-            let failure = route == .deleteAccount ? await sync.deleteAccount() : await sync.deleteAllData()
-            if let failure { return failure }
-        }
-        path = []
-        onRoute(route)
-        return nil
     }
 
     /// The athlete's saved preferences, made and attached if an older record has none,
@@ -177,6 +165,32 @@ public struct SettingsScreen: View {
             restDone: preferences.notifyRestDone, drafts: preferences.notifyAIDrafts,
             reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
             weekly: preferences.notifyWeeklySummary)
+    }
+}
+
+/// Signing out and deleting, which leave You for another feature.
+extension SettingsScreen {
+    private func accountScreen(_ athlete: Athlete) -> some View {
+        AccountScreen(
+            athlete: athlete, syncStatus: syncStatus,
+            onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
+            onSignOut: {
+                path = []
+                onRoute(.signOut)
+            },
+            onDelete: { await delete(.deleteAccount) })
+    }
+
+    /// Deletes the server's copy first, then asks `AppFeature` to delete this
+    /// phone's, so a failure leaves everything where it was. Nil when done.
+    private func delete(_ route: SettingsRoute) async -> SyncService.DeleteFailure? {
+        if let sync {
+            let failure = route == .deleteAccount ? await sync.deleteAccount() : await sync.deleteAllData()
+            if let failure { return failure }
+        }
+        path = []
+        onRoute(route)
+        return nil
     }
 }
 

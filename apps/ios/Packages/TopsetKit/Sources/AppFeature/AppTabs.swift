@@ -25,8 +25,8 @@ struct AppTabs: View {
     let permissions: SystemPermissions
     /// Where onboarding's last step asked to go; opened once, then cleared.
     @Binding var handoff: OnboardingResult?
-    let onDeleteAccount: () -> Void
-    let onDeleteAllData: () -> Void
+    /// Signs out, deletes the account or deletes all data: `RootView` closes the tabs first.
+    let onLeave: (SettingsRoute) -> Void
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
