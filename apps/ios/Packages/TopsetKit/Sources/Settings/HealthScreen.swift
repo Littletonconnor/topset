@@ -6,107 +6,93 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Apple Health: what Topset saves and reads, the button that opens
-/// iOS's access sheet, and which AIs may see health data.
+/// You › Apple Health: what Topset saves to Health, the latest of what it
+/// reads, and one way to change access. Which AI sees health data is on each
+/// AI's own connection screen, so this page is about Health alone.
 struct HealthScreen: View {
     let permissions: SystemPermissions
 
     @Environment(\.openURL) private var openURL
-    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
-    private var connections: [AIConnection]
-    @Query private var metrics: [BodyMetric]
+    /// Every live body entry, so weight shows the latest weigh-in however old.
+    @Query(BodyQuery.entries()) private var bodyRows: [BodyMetric]
+    /// Recovery readings of the last two weeks; older ones are no longer today's.
+    @Query private var recovery: [BodyMetric]
+    /// Until iOS has shown its sheet, the one access row asks; after, it opens Health.
+    @State private var needsAsking = false
 
     init(permissions: SystemPermissions) {
         self.permissions = permissions
         let since = Date.now.addingTimeInterval(-14 * 86_400)
-        _metrics = Query(
-            filter: #Predicate<BodyMetric> { $0.measuredAt >= since && $0.deletedAt == nil },
+        let kinds = [MetricKind.restingHrBpm, .hrvMs, .sleepMin].map(\.rawValue)
+        _recovery = Query(
+            filter: #Predicate<BodyMetric> {
+                $0.measuredAt >= since && $0.deletedAt == nil && kinds.contains($0.kindRaw)
+            },
             sort: \BodyMetric.measuredAt, order: .reverse)
     }
 
     var body: some View {
         Form {
-            Section(label: "Topset saves") {
-                LabeledContent {
-                    Text("On")
-                } label: {
-                    SettingsLabel(
-                        "Workouts", detail: "Strength training, time and calories",
-                        symbol: "figure.strengthtraining.traditional")
-                }
-                LabeledContent {
-                    Text("On")
-                } label: {
-                    SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
-                }
+            Section(label: "Saved to Health") {
+                SettingsLabel(
+                    "Workouts", detail: "Strength training, time and calories",
+                    symbol: "figure.strengthtraining.traditional")
+                SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
             }
             readings
-            // An AI section with no AI to show takes no space.
-            if !connections.isEmpty { sharedSection }
             access
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
+        .task { needsAsking = await permissions.healthNeedsAsking() }
     }
 
     private var readings: some View {
-        Section {
-            reading("Weight", .bodyweightLb, symbol: "scalemass")
-            reading("Waist", .waistIn, symbol: "scalemass")
-            reading("Resting heart rate", .restingHrBpm, symbol: "heart")
-            reading("Heart rate variability", .hrvMs, symbol: "waveform.path.ecg")
-            reading("Sleep", .sleepMin, symbol: "bed.double")
-        } header: {
-            SectionLabel("Topset reads")
-        } footer: {
-            Text("Readiness starts after 14 days of data.")
+        Section(label: "Read from Health") {
+            reading("Weight", .bodyweightLb, in: bodyRows, symbol: "scalemass")
+            reading("Waist", .waistIn, in: bodyRows, symbol: "scalemass")
+            reading("Resting heart rate", .restingHrBpm, in: recovery, symbol: "heart")
+            reading("Heart rate variability", .hrvMs, in: recovery, symbol: "waveform.path.ecg")
+            reading("Sleep", .sleepMin, in: recovery, symbol: "bed.double")
         }
     }
 
+    /// One row. Before iOS has asked, it shows Health's sheet; after, iOS
+    /// offers no link to Topset's own page in Health, so it opens Health and
+    /// says where to look.
     private var access: some View {
         Section {
-            Button("Choose what Topset can use") {
-                Task { await permissions.requestHealth() }
-            }
-            .fontWeight(.semibold)
-            .foregroundStyle(Palette.accentText)
-            Button("Open the Health app") {
-                if let url = URL(string: "x-apple-health://") { openURL(url) }
-            }
-            .fontWeight(.semibold)
-            .foregroundStyle(Palette.accentText)
-        } footer: {
-            Text("iOS asks once. After that, change access in the Health app › Profile › Apps › Topset.")
-        }
-    }
-
-    /// One row per connected AI, saying whether it may read health data; the
-    /// switch is on the connection's own screen.
-    private var sharedSection: some View {
-        Section {
-            ForEach(connections) { connection in
-                NavigationLink(value: SettingsPage.connection(connection.id)) {
-                    LabeledContent {
-                        Text(connection.sharesHealth ? "On" : "Off")
-                    } label: {
-                        HStack(spacing: Space.s3) {
-                            AIMark(client: connection.client.rawValue, size: 30)
-                            Text(verbatim: connection.displayName).foregroundStyle(Palette.ink)
-                        }
+            if needsAsking {
+                Button("Allow Apple Health") {
+                    Task {
+                        await permissions.requestHealth()
+                        needsAsking = await permissions.healthNeedsAsking()
                     }
                 }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
+            } else {
+                Button("Change access in Health") {
+                    if let url = URL(string: "x-apple-health://") { openURL(url) }
+                }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
             }
-        } header: {
-            SectionLabel("Shared with your AI")
         } footer: {
-            Text("Health data reaches an AI only if you turn it on here.")
+            if needsAsking {
+                Text("Choose what Topset saves and reads. You can change it any time.")
+            } else {
+                Text("In Health, tap your picture, then Apps › Topset.")
+            }
         }
     }
 
-    private func reading(_ title: LocalizedStringKey, _ kind: MetricKind, symbol: String) -> some View {
-        let latest = metrics.first { $0.kind == kind }
+    private func reading(
+        _ title: LocalizedStringKey, _ kind: MetricKind, in rows: [BodyMetric], symbol: String
+    ) -> some View {
+        let latest = rows.first { $0.kind == kind }
         return LabeledContent {
             Text(verbatim: latest.map { Self.text(kind, value: $0.value) } ?? "–")
                 .fontWeight(.semibold)

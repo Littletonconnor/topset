@@ -16,7 +16,8 @@ extension SystemPermissions {
                 let settings = await UNUserNotificationCenter.current().notificationSettings()
                 return settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
             },
-            saveBodyToHealth: { await health.exportBody() }
+            saveBodyToHealth: { await health.exportBody() },
+            healthNeedsAsking: { await health.needsAsking() }
         )
     }
 }

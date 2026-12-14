@@ -51,6 +51,20 @@ public final class HealthService {
         BodyExport.shareTypes.union([HKObjectType.workoutType()]).union(WorkoutExport.distanceTypes)
     }
 
+    /// Whether iOS would still show its Health sheet: never asked, or a type
+    /// Topset added since. Once false, access changes only in the Health app.
+    public func needsAsking() async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            let status = try await store.statusForAuthorizationRequest(toShare: Self.shareTypes, read: Self.readTypes)
+            return status == .shouldRequest
+        } catch {
+            Self.log.error("Health request status failed: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "health.request_status")
+            return !hasAsked
+        }
+    }
+
     /// Shows Health's permission sheet, then reads at once. Returns how many days changed.
     @discardableResult
     public func requestAccess() async -> Int {
