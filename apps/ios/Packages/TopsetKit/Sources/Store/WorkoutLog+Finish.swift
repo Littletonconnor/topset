@@ -5,14 +5,15 @@ import Training
 extension WorkoutLog {
     /// Finishes a workout: drops rows that were never logged, works out each
     /// exercise's next target and bests, and returns what the summary shows.
-    /// A workout with nothing logged is discarded instead, and returns nil.
+    /// A workout with no working set logged (nothing, or only warm-ups) is
+    /// discarded instead, and returns nil, so it never counts as a day trained.
     public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
         for exercise in workout.exercises {
             for set in exercise.sets where !set.isLogged { context.delete(set) }
             if !exercise.sets.contains(where: \.isLogged) { context.delete(exercise) }
         }
         let done = workout.orderedExercises.filter { $0.sets.contains(where: \.isLogged) }
-        guard !done.isEmpty else {
+        guard !done.isEmpty, Self.hasWorkingSet(in: workout) else {
             discard(workout)
             Diagnostics.note("workout discarded", area: "workout")
             return nil

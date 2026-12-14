@@ -84,6 +84,11 @@ extension WorkoutLog {
         workout.exercises.reduce(0) { total, exercise in total + exercise.sets.count(where: { !$0.isLogged }) }
     }
 
+    /// True once any set other than a warm-up is logged: what makes a workout worth saving.
+    public static func hasWorkingSet(in workout: Workout) -> Bool {
+        workout.exercises.contains { exercise in exercise.sets.contains { $0.isLogged && $0.type != .warmup } }
+    }
+
     func trim(_ exercise: WorkoutExercise, to count: Int) {
         let working = exercise.orderedSets.filter { $0.type != .warmup }
         for set in working.dropFirst(count) { context.delete(set) }

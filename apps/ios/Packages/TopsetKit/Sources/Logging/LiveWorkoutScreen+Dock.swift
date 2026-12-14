@@ -46,7 +46,7 @@ extension LiveWorkoutScreen {
     func perform(_ action: WorkoutDock.Action?) {
         switch action {
         case .addExercise: sheet = .picker
-        case .finish: finish()
+        case .finish: askToFinish()
         case nil: break
         }
     }

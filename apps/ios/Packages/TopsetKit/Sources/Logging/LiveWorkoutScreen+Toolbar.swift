@@ -46,6 +46,7 @@ extension LiveWorkoutScreen {
                     Text("Finish \(workout.name)?"), isPresented: $confirmingFinish, titleVisibility: .visible
                 ) {
                     Button("Finish and save", action: finish)
+                    Button("Discard workout", role: .destructive, action: discard)
                     Button("Keep going", role: .cancel) {}
                 } message: {
                     Text(finishMessage)
@@ -54,8 +55,9 @@ extension LiveWorkoutScreen {
                     "Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible
                 ) {
                     Button("Discard workout", role: .destructive, action: discard)
+                    Button("Keep going", role: .cancel) {}
                 } message: {
-                    Text("No sets are logged yet, so no workout is saved.")
+                    Text(discardMessage)
                 }
         }
     }
