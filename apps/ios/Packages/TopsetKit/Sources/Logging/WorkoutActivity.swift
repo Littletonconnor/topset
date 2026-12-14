@@ -117,6 +117,8 @@ public enum WorkoutActivity {
             let workoutLog = WorkoutLog(context: container.mainContext)
             guard let workout = workoutLog.activeWorkout(), let set = WorkoutProgress(workout).current else { return }
             let athlete = try? container.mainContext.fetch(FetchDescriptor<Athlete>()).first
+            // A lift's last set ends the rest: the next exercise follows.
+            if RestPolicy.endsLift(set), workout.restEndsAt != nil { workoutLog.endRest(of: workout) }
             workoutLog.log(set, via: .liveActivity, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
             RestNotification.follow(
                 restEndsAt: workout.restEndsAt, next: state(of: workout).next, athlete: athlete)
