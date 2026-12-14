@@ -20,6 +20,9 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     /// The catalog's movement: "hinge", "squat", "horizontal_push". Nil on
     /// custom exercises saved before it was read.
     public let movementPattern: String?
+    /// How the exercise's distance reads: yards for a carry, miles for a run,
+    /// metres for a rower. Nil for exercises without distance.
+    public let distanceUnit: DistanceUnit?
 
     public init(
         id: String,
@@ -34,7 +37,8 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         tracking: Tracking,
         equipmentBadge: String? = nil,
         icon: String? = nil,
-        movementPattern: String? = nil
+        movementPattern: String? = nil,
+        distanceUnit: DistanceUnit? = nil
     ) {
         self.id = id
         self.name = name
@@ -49,6 +53,15 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         self.equipmentBadge = equipmentBadge
         self.icon = icon
         self.movementPattern = movementPattern
+        self.distanceUnit = distanceUnit
+    }
+
+    /// The distance scale, short (yards) when the catalog names none.
+    public var scale: DistanceUnit { distanceUnit ?? .short }
+
+    /// The set table's columns for this exercise, logged in `loadMode`.
+    public func columns(_ loadMode: LoadMode) -> SetColumns {
+        SetColumns(tracking: tracking, loadMode: loadMode, scale: scale)
     }
 
     public var traits: ExerciseTraits {
@@ -60,6 +73,20 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         ExerciseInput(
             id: id, primaryMuscles: primaryMuscles, secondaryMuscles: secondaryMuscles, loadingType: loadingType,
             laterality: laterality, tracking: tracking)
+    }
+
+    /// What the exercise records, when it isn't weight and reps: "Hold",
+    /// "Weighted hold", "Carry", "Cardio", "Assisted". The picker shows it
+    /// in blue under the name.
+    public var typeLabel: String? {
+        switch tracking {
+        case .time: String(localized: "Hold")
+        case .weightTime: String(localized: "Weighted hold")
+        case .weightDistance: String(localized: "Carry")
+        case .distanceTime: String(localized: "Cardio")
+        case .assistedReps: String(localized: "Assisted")
+        case .weightReps, .reps: nil
+        }
     }
 
     /// "Chest · Barbell": the line under the name in the picker.

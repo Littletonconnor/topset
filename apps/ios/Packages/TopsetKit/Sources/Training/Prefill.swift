@@ -4,11 +4,17 @@ public enum Prefill {
         public var type: SetType
         public var loadLb: Double?
         public var reps: Int?
+        /// Seconds, for holds and cardio.
+        public var durationS: Double?
+        /// Metres, for carries and cardio.
+        public var distanceM: Double?
 
-        public init(type: SetType, loadLb: Double?, reps: Int?) {
+        public init(type: SetType, loadLb: Double?, reps: Int?, durationS: Double? = nil, distanceM: Double? = nil) {
             self.type = type
             self.loadLb = loadLb
             self.reps = reps
+            self.durationS = durationS
+            self.distanceM = distanceM
         }
     }
 
@@ -30,6 +36,14 @@ public enum Prefill {
             let start = sameLoad ? (previous ?? floor) : (floor ?? previous)
             return Row(type: .working, loadLb: loadLb, reps: start)
         }
+    }
+
+    /// Working sets for a hold, carry or piece of cardio: each starts at the
+    /// bottom of the time and distance to aim for, at the target load.
+    public static func measuredSets(sets: Int, loadLb: Double?, measure: MeasureRange) -> [Row] {
+        let row = Row(
+            type: .working, loadLb: loadLb, reps: nil, durationS: measure.startSeconds, distanceM: measure.startMetres)
+        return Array(repeating: row, count: max(sets, 1))
     }
 
     /// The row "Add set" appends: a copy of the last row, or an empty working set.

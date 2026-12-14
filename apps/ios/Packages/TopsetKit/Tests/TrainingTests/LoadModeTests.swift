@@ -31,6 +31,10 @@ struct LoadModeTests {
         #expect(LoadMode.of(bench, chosen: .repsOnly, loaded: false, isNew: true) == .weight)
         #expect(LoadMode.of(assisted, chosen: nil, loaded: false, isNew: true) == .weight)
         #expect(LoadMode.of(plank, chosen: .added, loaded: true, isNew: true) == .repsOnly)
+        let rower = ExerciseTraits(tracking: .distanceTime, loadingType: .time, laterality: .bilateral)
+        let carry = ExerciseTraits(tracking: .weightDistance, loadingType: .dumbbell, laterality: .bilateral)
+        #expect(LoadMode.of(rower, chosen: nil, loaded: false, isNew: true) == .repsOnly)
+        #expect(LoadMode.of(carry, chosen: nil, loaded: false, isNew: true) == .weight)
     }
 
     @Test("only bodyweight lifts counted in reps can switch")

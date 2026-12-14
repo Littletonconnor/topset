@@ -22,6 +22,11 @@ public final class WorkoutSet {
     var typeRaw: String
     public var loadLb: Double?
     public var reps: Int?
+    /// Seconds held or worked, for holds and cardio. Sets logged before this
+    /// field kept a hold's seconds in `reps`.
+    public var durationS: Double?
+    /// Metres, for carries and cardio.
+    public var distanceM: Double?
     /// True RPE; nil when not rated.
     public var rpe: Double?
     /// When the check was tapped; nil while the row is only planned.
@@ -42,6 +47,8 @@ public final class WorkoutSet {
         typeRaw = row.type.rawValue
         loadLb = row.loadLb
         reps = row.reps
+        durationS = row.durationS
+        distanceM = row.distanceM
         viaRaw = Via.row.rawValue
         plannedLoadLb = row.loadLb
         plannedReps = row.reps
@@ -62,8 +69,13 @@ public final class WorkoutSet {
 
     public var isLogged: Bool { completedAt != nil }
 
+    /// The set as a prefill row, for copying it into a new one.
+    public var row: Prefill.Row {
+        Prefill.Row(type: type, loadLb: loadLb, reps: reps, durationS: durationS, distanceM: distanceM)
+    }
+
     /// The set as the training math reads it.
     public var input: SetInput {
-        SetInput(type: type, loadLb: loadLb, reps: reps, rpe: rpe)
+        SetInput(type: type, loadLb: loadLb, reps: reps, rpe: rpe, durationS: durationS, distanceM: distanceM)
     }
 }

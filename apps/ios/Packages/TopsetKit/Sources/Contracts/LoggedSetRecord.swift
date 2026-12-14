@@ -47,6 +47,10 @@ public struct LoggedSetRecord: Codable, Hashable, Sendable {
     public var type: SetType
     public var loadLb: Double?
     public var reps: Int?
+    /// Seconds, for holds and cardio.
+    public var durationS: Double?
+    /// Metres, for carries and cardio.
+    public var distanceM: Double?
     /// nil when not logged.
     public var rpe: Double?
     public var completedAt: Date
@@ -61,6 +65,8 @@ public struct LoggedSetRecord: Codable, Hashable, Sendable {
         type: SetType,
         loadLb: Double?,
         reps: Int?,
+        durationS: Double? = nil,
+        distanceM: Double? = nil,
         rpe: Double?,
         completedAt: Date,
         loggedVia: LoggedVia,
@@ -73,6 +79,8 @@ public struct LoggedSetRecord: Codable, Hashable, Sendable {
         self.type = type
         self.loadLb = loadLb
         self.reps = reps
+        self.durationS = durationS
+        self.distanceM = distanceM
         self.rpe = rpe
         self.completedAt = completedAt
         self.loggedVia = loggedVia

@@ -59,7 +59,15 @@ extension WorkoutLog {
                 reason = back.because
             }
         }
-        let reps = prescription.reps.map { Bounds(min: $0.min, max: $0.max) }
+        // A hold, carry or piece of cardio aims for the progression's next
+        // time or distance, else the program's own, else a starting plan.
+        let programmed = MeasureRange(plan: prescription.target)
+        let measure =
+            exercise.tracking.isMeasured
+            ? stats?.nextMeasure ?? programmed
+                ?? MeasureRange.starting(tracking: exercise.tracking, scale: exercise.scale)
+            : nil
+        let reps = measure == nil ? prescription.reps.map { Bounds(min: $0.min, max: $0.max) } : nil
         let plan = PrescriptionInput(
             sets: prescription.sets,
             reps: reps,
@@ -73,6 +81,7 @@ extension WorkoutLog {
             targetLoadLb: load,
             lastTime: stats.flatMap { Prefill.lastTimeText($0.lastSets) }
         )
+        entry.measure = measure
         entry.workout = workout
         entry.note = prescription.note
         entry.targetReason = reason?.isEmpty == false ? reason : nil
@@ -80,7 +89,9 @@ extension WorkoutLog {
         entry.superset = prescription.superset
         entry.supersetRestSeconds = prescription.superset == nil ? nil : prescription.restSeconds
         context.insert(entry)
-        let rows = Prefill.workingSets(sets: plan.sets, reps: reps, loadLb: load, last: stats?.lastSets ?? [])
+        let rows =
+            measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
+            ?? Prefill.workingSets(sets: plan.sets, reps: reps, loadLb: load, last: stats?.lastSets ?? [])
         for (index, row) in rows.enumerated() {
             insertSet(WorkoutSet(position: index + 1, row: row), into: entry)
         }

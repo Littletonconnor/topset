@@ -3,12 +3,16 @@ import Store
 import SwiftUI
 import Training
 
-/// One set in a lift's table: Set · Last time · lb · Reps · ✓. The set's
-/// number sits in a disc, a warm-up's W in an outline. Today's plan is
-/// already typed in, in grey, so the check logs it as shown; tap a number to
-/// type over it. Effort rides on Reps as a small tag: the target in outline,
-/// the RPE you logged in blue; tap it to change it. Press and hold for the
-/// set's options.
+/// One set in a lift's table: Set · Last time · the set's numbers · ✓.
+/// The numbers follow what the lift records: lb · Reps, a hold's Time,
+/// lb · yd for a carry, m · Time for a rower piece, −lb · Reps for an
+/// assisted lift. The set's number sits in a disc, a warm-up's W in an
+/// outline. Today's plan is already typed in, in grey, so the check logs it
+/// as shown; tap a number to type over it. On a hold the check runs the
+/// hold timer instead: 3-2-1 in the time cell, then the cell counts up and
+/// fills toward the plan, and the stop square logs it. Effort rides on the
+/// last number as a small tag: the target in outline, the RPE you logged in
+/// blue; tap it to change it. Press and hold for the set's options.
 struct SetRow: View {
     enum Phase {
         case upcoming, current, done
@@ -20,7 +24,8 @@ struct SetRow: View {
     /// "185 × 10 @ 8": the same set last time. Nil hides the column, as on
     /// a lift with no history; `.some(nil)` shows a dash for a set past the end.
     let last: String??
-    let timed: Bool
+    /// The numbers the set logs, left to right.
+    let columns: SetColumns
     /// Logged with its check and its RPE still to ask: the tag on Reps says
     /// RPE in blue and opens the five RPE keys.
     let asksRPE: Bool
@@ -34,9 +39,8 @@ struct SetRow: View {
     var onDelete: (() -> Void)?
     /// The Set column: wider in a superset, for "1A".
     var labelWidth: CGFloat = SetTable.set
-    /// A bodyweight lift logs reps alone (Reps takes the weight's room) or
-    /// the weight added, "+25".
-    var loadMode: LoadMode = .weight
+    /// The hold timer, while it runs on this set.
+    var hold: HoldTimer?
 
     @State private var rating = false
 
@@ -52,19 +56,14 @@ struct SetRow: View {
             } else {
                 Spacer(minLength: 0)
             }
-            if timed {
-                cell(set.reps.map { "\($0) s" } ?? "–", field: .reps)
-                    .overlay(alignment: .topTrailing) { effort }
-                    .frame(width: SetTable.load + SetTable.reps + Space.s1)
-            } else if loadMode == .repsOnly {
-                cell(set.reps.map(String.init) ?? "–", field: .reps)
-                    .overlay(alignment: .topTrailing) { effort }
-                    .frame(width: SetTable.load + SetTable.reps + Space.s1)
-            } else {
-                cell(loadCell, field: .weight).frame(width: SetTable.load)
-                cell(set.reps.map(String.init) ?? "–", field: .reps)
-                    .overlay(alignment: .topTrailing) { effort }
-                    .frame(width: SetTable.reps)
+            let numbers = columns.columns
+            ForEach(Array(numbers.enumerated()), id: \.offset) { index, column in
+                let isLast = index == numbers.count - 1
+                numberCell(column)
+                    .overlay(alignment: .topTrailing) {
+                        if isLast { effort }
+                    }
+                    .frame(width: SetTable.width(of: index, in: numbers.count))
             }
             check
         }
@@ -90,6 +89,16 @@ struct SetRow: View {
     }
 
     private var ink: Color { phase == .done ? Palette.ink : Palette.ink2 }
+
+    /// One number, or the hold timer counting in the time cell.
+    @ViewBuilder
+    private func numberCell(_ column: SetColumns.Column) -> some View {
+        if column == .time, let hold {
+            HoldCell(timer: hold)
+        } else {
+            cell(columns.text(column, of: set.input), field: SetEntry.Field(column))
+        }
+    }
 
     private func cell(_ text: String, field: SetEntry.Field) -> some View {
         Button {
@@ -157,31 +166,32 @@ struct SetRow: View {
 
     private var check: some View {
         Button(action: onCheck) {
-            Image(glyph: "checkmark")
+            Image(glyph: hold == nil ? "checkmark" : "stop.fill")
                 .font(.footnote.weight(.heavy))
-                .foregroundStyle(set.isLogged ? Palette.onAccent : Palette.ink3)
+                .foregroundStyle(set.isLogged || hold != nil ? Palette.onAccent : Palette.ink3)
                 .frame(width: 32, height: 32)
-                .background(set.isLogged ? Palette.accent : Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
+                .background(
+                    set.isLogged || hold != nil ? Palette.accent : Palette.fillControl,
+                    in: .rect(cornerRadius: Radius.xs)
+                )
                 .frame(width: SetTable.check, height: HitTarget.min)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(set.isLogged ? "Logged. Mark as not done" : "Log set \(label)"))
+        .accessibilityLabel(Text(checkLabel))
+    }
+
+    private var checkLabel: LocalizedStringKey {
+        if hold != nil { return "Stop and log set \(label)" }
+        return set.isLogged ? "Logged. Mark as not done" : "Log set \(label)"
     }
 }
 
 extension SetRow {
-    /// "185"; on a bodyweight lift "+25", or a dash for bodyweight alone.
-    fileprivate var loadCell: String {
-        guard let load = set.loadLb else { return "–" }
-        guard loadMode == .added else { return loadText(load) }
-        return load > 0 ? "+\(loadText(load))" : "–"
-    }
-
     /// "Set 1 · 240 × 4".
     fileprivate var rpeTitle: String {
         let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
-        return "\(which) · \(WorkoutProgress.figure(of: set))"
+        return "\(which) · \(columns.figure(of: set.input))"
     }
 }
 
@@ -194,6 +204,12 @@ enum SetTable {
     static let load: CGFloat = 70
     static let reps: CGFloat = 64
     static let check: CGFloat = 40
+
+    /// A number column's width: one number takes both columns' room.
+    static func width(of index: Int, in count: Int) -> CGFloat {
+        guard count > 1 else { return load + reps + Space.s1 }
+        return index == 0 ? load : reps
+    }
 }
 
 extension SetRow {

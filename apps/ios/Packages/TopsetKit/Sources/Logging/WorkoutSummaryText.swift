@@ -45,8 +45,10 @@ enum WorkoutSummaryText {
     }
 
     /// Next time's weight with its rep range, or the reps alone on a lift
-    /// with no weight. Nil when there is nothing to aim for (timed holds).
+    /// with no weight; a hold's time, a carry's weight and distance, a
+    /// piece's distance. Nil when there is nothing to aim for.
     static func target(_ next: WorkoutResult.NextTime) -> Target? {
+        if let measure = next.measure { return measuredTarget(next, measure) }
         let reps = next.reps.map(range)
         if let load = next.loadLb {
             let shown = next.addedLoad ? "+\(loadText(load))" : loadText(load)
@@ -55,9 +57,27 @@ enum WorkoutSummaryText {
         return reps.map { Target(value: $0, unit: "reps", detail: nil) }
     }
 
-    /// The lift's working sets today: "195 × 8 · 8 · 8".
+    /// "0:45", "75 lb · 40–60 yd", "500 m · beat 1:58".
+    private static func measuredTarget(_ next: WorkoutResult.NextTime, _ measure: MeasureRange) -> Target? {
+        let scale = next.columns?.distanceScale ?? .short
+        let distance = measure.distanceM.map { metres in
+            metres.min == metres.max
+                ? scale.text(metres.min) : "\(decimalText(scale.value(ofMetres: metres.min)))–\(scale.text(metres.max))"
+        }
+        if let load = next.loadLb, load > 0 {
+            let detail = distance ?? measure.seconds.map { timeText($0.min) }
+            return Target(value: loadText(load), unit: WeightUnit.current.symbol, detail: detail)
+        }
+        if let distance {
+            return Target(value: distance, unit: "", detail: measure.seconds.map { "beat \(timeText($0.min))" })
+        }
+        return measure.seconds.map { Target(value: timeText($0.min), unit: "", detail: nil) }
+    }
+
+    /// The lift's working sets today: "195 × 8 · 8 · 8", "0:45 · 0:40".
     static func sets(_ next: WorkoutResult.NextTime) -> String? {
-        ExerciseReadout.line(next.sets, added: next.addedLoad)
+        guard let columns = next.columns else { return ExerciseReadout.line(next.sets, added: next.addedLoad) }
+        return ExerciseReadout.line(next.sets, columns: columns)
     }
 
     /// A quiet tag for a lift Topset is still learning.

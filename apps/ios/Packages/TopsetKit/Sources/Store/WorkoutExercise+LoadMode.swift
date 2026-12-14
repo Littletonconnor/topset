@@ -17,4 +17,16 @@ extension WorkoutExercise {
     public var canSwitchLoad: Bool {
         Catalog.exercise(exerciseID).map { LoadMode.canSwitch($0.traits) } ?? false
     }
+
+    /// The numbers this lift's sets log, in the table and on the keypad:
+    /// lb · Reps, Time, lb · yd, m · Time, −lb · Reps.
+    public var columns: SetColumns {
+        Catalog.exercise(exerciseID)?.columns(loadMode) ?? SetColumns(tracking: .weightReps, loadMode: loadMode)
+    }
+
+    /// True for a hold (a plank, a weighted hang): its check runs the hold timer.
+    public var isHold: Bool {
+        let columns = columns
+        return columns.hasTime && !columns.hasDistance
+    }
 }
