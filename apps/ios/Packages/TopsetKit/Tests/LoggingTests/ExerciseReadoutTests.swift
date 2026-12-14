@@ -9,11 +9,36 @@ struct ExerciseReadoutTests {
         SetInput(type: warmup ? .warmup : .working, loadLb: load, reps: reps, rpe: rpe)
     }
 
-    @Test("a set reads load × reps, reps alone without a weight, seconds when timed")
+    @Test("a set reads load × reps, reps alone without a weight")
     func setText() {
         #expect(ExerciseReadout.set(loadLb: 235, reps: 6) == "235 × 6")
         #expect(ExerciseReadout.set(loadLb: nil, reps: 12) == "12 reps")
-        #expect(ExerciseReadout.set(loadLb: nil, reps: 45, timed: true) == "45 s")
+    }
+
+    @Test("last time for holds, carries and cardio reads in their own columns")
+    func measuredLine() {
+        let plank = SetColumns(tracking: .time, loadMode: .repsOnly)
+        let holds = [
+            SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 45),
+            SetInput(type: .working, loadLb: nil, reps: 40, rpe: nil),
+        ]
+        #expect(ExerciseReadout.line(holds, columns: plank) == "0:45 · 0:40")
+        #expect(ExerciseReadout.last(1, of: holds, columns: plank) == "0:40")
+        let rower = SetColumns(tracking: .distanceTime, loadMode: .repsOnly, scale: .metres)
+        let piece = [SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 118, distanceM: 500)]
+        #expect(ExerciseReadout.line(piece, columns: rower) == "500 m in 1:58 · 1:58 /500 m")
+        let bench = SetColumns(tracking: .weightReps, loadMode: .weight)
+        #expect(ExerciseReadout.line([set(230, 6), set(230, 6)], columns: bench) == "230 × 6 · 6")
+    }
+
+    @Test("a hold's or carry's target names its time or distance")
+    func measuredTarget() {
+        let plank = SetColumns(tracking: .time, loadMode: .repsOnly)
+        let hold = MeasureRange(seconds: Bounds(min: 30, max: 60))
+        #expect(ExerciseReadout.target(hold, columns: plank, rpe: Bounds(min: 7, max: 8)) == "Target 0:30–1:00 @ 7–8")
+        let carry = SetColumns(tracking: .weightDistance, loadMode: .weight, scale: .short)
+        let yards = MeasureRange(distanceM: Bounds(min: 36.576, max: 54.864))
+        #expect(ExerciseReadout.target(yards, columns: carry, rpe: nil) == "Target 40–60 yd")
     }
 
     @Test("the target names the rep range and the RPE")

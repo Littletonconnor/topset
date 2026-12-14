@@ -6,16 +6,36 @@ import { DataSourceID, MetricID } from "./ids.ts";
 import { Instant, LocalDate } from "./primitives.ts";
 import { ReadinessBand } from "./log.ts";
 
-/** The unit is in the name. */
-export const MetricType = z.enum([
+/** Body measurements, stored in inches and shown in centimetres to a lifter who reads kilograms. */
+export const MEASUREMENT_TYPES = [
+  "waist_in",
+  "chest_in",
+  "hips_in",
+  "neck_in",
+  "shoulders_in",
+  "upper_arm_in",
+  "forearm_in",
+  "thigh_in",
+  "calf_in",
+] as const;
+
+/** What the lifter logs about their body: weight, body fat and each measurement. */
+export const BODY_TYPES = ["bodyweight_lb", "body_fat_pct", ...MEASUREMENT_TYPES] as const;
+
+/** Every metric type; the unit is in the name. */
+export const METRIC_TYPES = [
   "hrv_ms",
   "resting_hr_bpm",
   "sleep_min",
   "recovery_score",
-  "bodyweight_lb",
   "steps",
   "active_kcal",
-]);
+  ...BODY_TYPES,
+] as const;
+
+export const MetricType = z.enum(METRIC_TYPES);
+
+export const BodyMetricType = z.enum(BODY_TYPES);
 
 export const Metric = z.object({
   id: MetricID,
@@ -68,11 +88,17 @@ export const MetricUpload = z.object({
   /** Sleep counts toward the day you wake up. */
   local_date: LocalDate,
   external_id: z.string().min(1).max(128),
+  /** True removes the day's value: an entry the lifter deleted in Topset. */
+  deleted: z.boolean().optional(),
 });
 
-/** POST /v1/metrics: a batch from one source. Idempotent, so the outbox can resend. */
+/**
+ * POST /v1/metrics: a batch from one source. Idempotent, so the outbox can
+ * resend. "manual" is what the lifter typed into Topset; "apple_health" is
+ * what the phone read from Health, never Topset's own entries read back.
+ */
 export const MetricBatch = z.object({
-  provider: z.literal("apple_health"),
+  provider: z.enum(["apple_health", "manual"]),
   metrics: z.array(MetricUpload).min(1).max(500),
 });
 
@@ -89,4 +115,5 @@ export type Metric = z.infer<typeof Metric>;
 export type Readiness = z.infer<typeof Readiness>;
 export type DataSource = z.infer<typeof DataSource>;
 export type MetricUpload = z.infer<typeof MetricUpload>;
+export type BodyMetricType = z.infer<typeof BodyMetricType>;
 export type MetricBatch = z.infer<typeof MetricBatch>;

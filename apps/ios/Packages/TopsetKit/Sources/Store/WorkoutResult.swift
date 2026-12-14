@@ -34,6 +34,10 @@ public struct WorkoutResult: Hashable, Sendable {
         public var addedLoad: Bool
         /// How sure Topset was of this lift's weight going in.
         public var calibration: CalibrationState
+        /// For a hold, carry or piece of cardio: the time and distance to aim for next time.
+        public var measure: MeasureRange?
+        /// The numbers the lift logs, so its sets read as they did in the workout.
+        public var columns: SetColumns?
         public var id: String { exerciseID }
 
         public init(
@@ -45,7 +49,9 @@ public struct WorkoutResult: Hashable, Sendable {
             decision: NextTargetResult.Decision,
             sets: [SetInput] = [],
             addedLoad: Bool = false,
-            calibration: CalibrationState = .calibrated
+            calibration: CalibrationState = .calibrated,
+            measure: MeasureRange? = nil,
+            columns: SetColumns? = nil
         ) {
             self.exerciseID = exerciseID
             self.name = name
@@ -56,6 +62,8 @@ public struct WorkoutResult: Hashable, Sendable {
             self.sets = sets
             self.addedLoad = addedLoad
             self.calibration = calibration
+            self.measure = measure
+            self.columns = columns
         }
 
         /// True when the weight goes up or down, which the summary shows in accent.

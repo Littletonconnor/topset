@@ -6,16 +6,20 @@ import SwiftUI
 public struct RowIcon: View {
     private let systemImage: String
     private let prominent: Bool
+    private let tint: Color?
 
-    public init(_ systemImage: String, prominent: Bool = false) {
+    /// - Parameter tint: a data colour for a row about that data, such as
+    ///   `Palette.dataBody` for Body.
+    public init(_ systemImage: String, prominent: Bool = false, tint: Color? = nil) {
         self.systemImage = systemImage
         self.prominent = prominent
+        self.tint = tint
     }
 
     public var body: some View {
         Image(glyph: systemImage)
             .font(.topsetGlyphRow)
-            .foregroundStyle(prominent ? Palette.accentText : Palette.ink2)
+            .foregroundStyle(tint ?? (prominent ? Palette.accentText : Palette.ink2))
             .frame(width: 30, height: 30)
             .accessibilityHidden(true)
     }

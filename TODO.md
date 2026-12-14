@@ -606,21 +606,21 @@ piece can be planned, logged and charted.**
 
 - [x] 🤖 Design set entry for time, distance with load, assisted and
       cardio on the canvas (ET.0–ET.C1; Connor picked A).
-- [ ] 🤖 Store what was measured: `durationS` and `distanceM` on the
-      phone's sets, sent as `duration_s` and `distance_m`; seconds held in
-      `reps` read as seconds on the phone and the server; the server stores
-      and reports a synced set missing its type's field.
-- [ ] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
+- [x] 🤖 Server: seconds held in `reps` read as seconds; a synced set
+      missing its type's field is stored and reported.
+- [x] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
+      `duration_s` and `distance_m`.
+- [x] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
       formatter in the lifter's system.
-- [ ] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
+- [x] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
       next targets with seconds and distance; `validate_program` checks the
       kind against the exercise.
-- [ ] 🤖 Progression for holds, weighted holds, carries, assisted and
+- [x] 🤖 Progression for holds, weighted holds, carries, assisted and
       cardio, with shared fixtures in `packages/training`.
-- [ ] 🤖 The set table's columns by type, with the hold timer in the row
+- [x] 🤖 The set table's columns by type, with the hold timer in the row
       and pace under Last time.
-- [ ] 🤖 The picker, chooser and Swap list all 677 exercises, with the
-      type under the name.
+- [x] 🤖 Add exercise lists all 677, with the type under the name.
+- [ ] 🤖 The program chooser and Swap list all 677 too.
 - [ ] 🤖 Each type in the program editor, History charts, the summary,
       MCP reads and Apple Health workout activities.
 - [ ] 🤖 Canvas: replace the options with the built boards.
@@ -648,14 +648,17 @@ photos. Topset reads body weight from Apple Health only. **Done when Connor
 logs his weight and waist in Topset, sees their trend, and they appear in
 Apple Health.**
 
-- [ ] 🤖 Design the screens on the canvas (where they live, the chart,
-      entry).
-- [ ] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
+- [x] 🤖 Design the screens on the canvas (where they live, the chart,
+      entry). Connor picked Body on You, under the profile (14 Dec).
+- [x] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
       others), written to Apple Health and read from it, in pounds and
-      inches.
-- [ ] 🤖 Progress photos kept on the phone only, never synced or read by an
+      inches. Weight, waist and body fat go to Health; the others have no
+      Health type and stay in Topset.
+- [x] 🤖 Progress photos kept on the phone only, never synced or read by an
       AI.
-- [ ] 🤖 An MCP read of body weight and measurements over time.
+- [x] 🤖 An MCP read of body weight and measurements over time (`get_body`).
+- [ ] 🙋 On your phone: log your weight and waist in You › Body, then check
+      they show in the Health app.
 
 ### How to do each exercise
 

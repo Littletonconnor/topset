@@ -1,9 +1,8 @@
 // get_athlete: who the lifter is, what their gym can load, and what this
 // connection may do. The first read every AI makes.
-import { and, desc, eq, isNull } from "drizzle-orm";
 import type { GetAthleteOutput } from "@topset/schema/mcp/readPlan.ts";
 import type { z } from "zod";
-import { metrics } from "../db/metrics.ts";
+import { latestBodyweight } from "./bodyweight.ts";
 import { ALL_SCOPES } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -13,16 +12,6 @@ import { getSetup, setupCaveats } from "./setup.ts";
 
 const GOAL_WORDS = { strength: "strength", muscle: "muscle", general: "general fitness" } as const;
 const EXPERIENCE_WORDS = { new: "New lifter", intermediate: "Intermediate", advanced: "Advanced" } as const;
-
-async function latestBodyweight(deps: Deps, caller: Caller): Promise<{ value: number; date: string } | null> {
-  const [row] = await deps.db
-    .select({ value: metrics.value, date: metrics.localDate })
-    .from(metrics)
-    .where(and(eq(metrics.athleteId, caller.athleteId), eq(metrics.type, "bodyweight_lb"), isNull(metrics.deletedAt)))
-    .orderBy(desc(metrics.measuredAt))
-    .limit(1);
-  return row ?? null;
-}
 
 /** "182 lb (Dec 14)", dated when it came from a weigh-in. */
 function bodyweightLine(bodyweight: number, weighed: { date: string } | null): string {

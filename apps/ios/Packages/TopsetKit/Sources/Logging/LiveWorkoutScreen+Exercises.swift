@@ -169,7 +169,8 @@ extension LiveWorkoutScreen {
             delete: { set in Motion.animate(.layout) { log.delete(set) } },
             addSet: addSet,
             asksRPE: rpeSet,
-            rate: { rate($0) }
+            rate: { rate($0) },
+            hold: hold
         )
     }
 

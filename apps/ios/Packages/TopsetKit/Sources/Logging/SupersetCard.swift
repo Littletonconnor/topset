@@ -41,15 +41,14 @@ struct SupersetCard: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             header
             ForEach(lifts) { lift in liftLine(lift) }
-            SetTableHeader(
-                setWidth: SetTable.supersetSet, showsLastTime: !last.isEmpty, timed: allTimed, loadMode: tableLoadMode)
+            SetTableHeader(setWidth: SetTable.supersetSet, showsLastTime: !last.isEmpty, columns: tableColumns)
             ForEach(sets) { set in
                 SetRow(
                     set: set,
                     label: label(of: set),
                     phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
                     last: last.isEmpty ? nil : .some(lastText(of: set, in: last)),
-                    timed: isTimed(set.exercise),
+                    columns: set.exercise?.columns ?? tableColumns,
                     asksRPE: actions.asksRPE?.id == set.id,
                     onRate: actions.rate,
                     onCheck: { actions.check(set) },
@@ -57,7 +56,7 @@ struct SupersetCard: View {
                     onOptions: { actions.setOptions(set) },
                     onDelete: { actions.delete(set) },
                     labelWidth: SetTable.supersetSet,
-                    loadMode: set.exercise?.loadMode ?? .weight
+                    hold: actions.hold?.setID == set.id ? actions.hold : nil
                 )
             }
             Button(action: actions.addSet) {
@@ -116,19 +115,16 @@ struct SupersetCard: View {
         WorkoutProgress.label(of: set, in: set.exercise?.orderedSets ?? [set])
     }
 
-    private func isTimed(_ lift: WorkoutExercise?) -> Bool {
-        lift.flatMap { Catalog.exercise($0.exerciseID)?.tracking } == .time
-    }
-
-    private var allTimed: Bool { lifts.allSatisfy { isTimed($0) } }
-
-    /// The weight column's title: none when every lift logs reps alone, "+lb"
-    /// when every lift with weight adds it to bodyweight, else "lb". A lift
-    /// without weight widens its Reps into the column, as a timed lift does.
-    private var tableLoadMode: LoadMode {
+    /// The headings: the lifts' own columns when they share them. Mixed
+    /// lifts in reps title the weight "+lb" when every lift with weight adds
+    /// it to bodyweight, else "lb", and drop it when none take weight; any
+    /// other mix reads as weight and reps, each row showing its own numbers.
+    private var tableColumns: SetColumns {
+        let each = lifts.map(\.columns)
+        if let first = each.first, each.allSatisfy({ $0 == first }) { return first }
         let modes = lifts.map(\.loadMode).filter { $0 != .repsOnly }
-        if modes.isEmpty { return .repsOnly }
-        return modes.allSatisfy { $0 == .added } ? .added : .weight
+        if modes.isEmpty { return SetColumns(tracking: .reps, loadMode: .repsOnly) }
+        return SetColumns(tracking: .weightReps, loadMode: modes.allSatisfy { $0 == .added } ? .added : .weight)
     }
 
     /// Each lift's last session, from before this workout began, by catalog slug.
@@ -143,7 +139,7 @@ struct SupersetCard: View {
     private func lastText(of set: WorkoutSet, in last: [String: [SetInput]]) -> String? {
         guard let lift = set.exercise, let sets = last[lift.exerciseID], let round = SupersetOrder.round(of: set)
         else { return nil }
-        return ExerciseReadout.last(round, of: sets, added: lift.loadMode == .added)
+        return ExerciseReadout.last(round, of: sets, columns: lift.columns)
     }
 
     /// "rest 1:30 after each round".

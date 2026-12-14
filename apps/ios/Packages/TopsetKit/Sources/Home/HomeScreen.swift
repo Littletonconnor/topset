@@ -27,6 +27,8 @@ public enum HomeRoute: Equatable, Sendable {
     case report(id: String)
     /// The History tab, from the Calendar and Consistency widgets.
     case history
+    /// Body weight, measurements and photos, from the Bodyweight widget.
+    case body
     /// The finished program again, from next Monday.
     case startAgain
     /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.

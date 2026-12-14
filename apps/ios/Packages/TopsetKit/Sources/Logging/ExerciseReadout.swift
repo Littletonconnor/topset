@@ -4,9 +4,8 @@ import Training
 /// the set ("Target 4–6 reps @ 8"), last time ("230 × 6 · 6 · 5 · 5"), and
 /// the top set. Pure, so the page only lays out strings.
 enum ExerciseReadout {
-    /// "235 × 6", "– × 6" before a weight is typed, "45 s" for timed work.
-    static func set(loadLb: Double?, reps: Int?, timed: Bool = false, added: Bool = false) -> String {
-        if timed { return reps.map { "\($0) s" } ?? "–" }
+    /// "235 × 6", "– × 6" before a weight is typed.
+    static func set(loadLb: Double?, reps: Int?, added: Bool = false) -> String {
         let count = reps.map(String.init) ?? "–"
         guard let loadLb, !added || loadLb > 0 else { return "\(count) reps" }
         return added ? "+\(loadText(loadLb)) × \(count)" : "\(loadText(loadLb)) × \(count)"
@@ -57,6 +56,53 @@ enum ExerciseReadout {
         let working = sets.filter { $0.type != .warmup }
         guard index >= 0, index < working.count, working[index].reps != nil else { return nil }
         return set(loadLb: working[index].loadLb, reps: working[index].reps, added: added)
+    }
+
+    /// Last time in the lift's own columns: a lift in reps reads as `line`
+    /// does; a hold "0:45 · 0:40", a carry "70 × 40 yd · 70 × 40 yd", one
+    /// rower piece "500 m in 1:58 · 1:58 /500 m".
+    static func line(_ sets: [SetInput], columns: SetColumns) -> String? {
+        if columns.columns.contains(.reps), !columns.columns.contains(.load(.assist)) {
+            return line(sets, added: columns.columns.contains(.load(.added)))
+        }
+        let working = sets.filter { $0.type != .warmup && columns.isComplete($0, needsWeight: false) }
+        guard !working.isEmpty else { return nil }
+        var parts = working.map { columns.figure(of: $0) }
+        if columns.isCardio, working.count == 1, let pace = pace(working[0], columns: columns) { parts.append(pace) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The working set at `index` last time in the lift's columns, or nil past the end.
+    static func last(_ index: Int, of sets: [SetInput], columns: SetColumns) -> String? {
+        let working = sets.filter { $0.type != .warmup }
+        guard index >= 0, index < working.count, columns.isComplete(working[index], needsWeight: false) else {
+            return nil
+        }
+        return columns.figure(of: working[index])
+    }
+
+    /// "1:58 /500 m": a piece of cardio's pace, or nil without a distance and a time.
+    static func pace(_ set: SetInput, columns: SetColumns) -> String? {
+        guard let metres = set.distanceM, let seconds = set.durationS else { return nil }
+        return Piece(metres: metres, seconds: seconds, scale: columns.distanceScale ?? .long).paceText()
+    }
+
+    /// "Target 0:30–1:00 @ 7–8", "Target 40–60 yd", "Target 500 m": a hold's,
+    /// carry's or piece's plan.
+    static func target(_ measure: MeasureRange, columns: SetColumns, rpe: Bounds?) -> String? {
+        var parts: [String] = []
+        if let metres = measure.distanceM, let scale = columns.distanceScale {
+            let low = decimalText(scale.value(ofMetres: metres.min))
+            let high = scale.text(metres.max)
+            parts.append(metres.min == metres.max ? high : "\(low)–\(high)")
+        }
+        if let seconds = measure.seconds {
+            let high = timeText(seconds.max)
+            parts.append(seconds.min == seconds.max ? high : "\(timeText(seconds.min))–\(high)")
+        }
+        guard !parts.isEmpty else { return nil }
+        let effort = rpe.map { " \(Self.rpe($0))" } ?? ""
+        return "Target \(parts.joined(separator: " in "))\(effort)"
     }
 
     /// The heaviest set, then the most reps at that weight.

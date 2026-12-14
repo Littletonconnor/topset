@@ -22,6 +22,7 @@ public struct SettingsScreen: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
+    @Query(BodyQuery.entries()) private var bodyRows: [BodyMetric]
     @State private var path: [SettingsPage] = []
 
     /// - Parameters:
@@ -88,6 +89,10 @@ public struct SettingsScreen: View {
     private func rows(_ athlete: Athlete) -> some View {
         Section {
             NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
+            NavigationLink(value: SettingsPage.body) {
+                SettingsLabel(
+                    "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass", tint: Palette.dataBody)
+            }
         }
         Section(label: "Training") {
             row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "scalemass")
@@ -130,6 +135,7 @@ public struct SettingsScreen: View {
             ConnectionsScreen { onRoute(.connect($0)) }
         case .connection(let id):
             ConnectionLookup(id: id) { onRoute(.changeLog) }
+        case .body, .measurement, .photos: BodyPages(page: page, permissions: permissions)
         case .health: HealthScreen(permissions: permissions)
         case .notifications:
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
@@ -177,6 +183,11 @@ public struct SettingsScreen: View {
 /// The screens pushed from You.
 enum SettingsPage: Hashable {
     case profile
+    /// Weight, measurements and progress photos.
+    case body
+    /// One measure's entries, by `MetricKind` raw value.
+    case measurement(String)
+    case photos
     case units
     case training
     case connections
@@ -195,7 +206,8 @@ enum SettingsPage: Hashable {
     /// The page a `-TopsetScreen settings-<name>` launch opens.
     init?(tour name: String) {
         let pages: [String: SettingsPage] = [
-            "profile": .profile, "units": .units, "training": .training, "connections": .connections,
+            "profile": .profile, "body": .body, "photos": .photos, "units": .units, "training": .training,
+            "connections": .connections,
             "health": .health, "notifications": .notifications, "appearance": .appearance, "data": .data,
             "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
         ]

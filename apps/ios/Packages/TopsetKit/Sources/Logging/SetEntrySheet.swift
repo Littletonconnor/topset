@@ -3,28 +3,32 @@ import Store
 import SwiftUI
 import Training
 
-/// Type the set you did. Weight, reps and RPE side by side, the field you
-/// tapped ringed in blue; under them, one line of help (plates, last time)
-/// and chips with real numbers to tap. The keypad's Next moves weight →
-/// reps → RPE; on RPE the digits give way to five big keys. Log says what it
-/// logs. No minus and plus buttons; 240 is three taps.
+/// Type the set you did. The set's numbers side by side (weight and reps,
+/// a hold's time, a carry's weight and distance, a piece's distance and
+/// time), then RPE, the field you tapped ringed in blue; under them, one
+/// line of help (plates, last time) and chips with real numbers to tap. The
+/// keypad's Next moves along the fields; on RPE the digits give way to five
+/// big keys. Log says what it logs. No minus and plus buttons; 240 is three
+/// taps, and 1 3 0 is 1:30.
 struct SetEntrySheet: View {
     struct Context {
         let set: WorkoutSet
         let label: String
         /// "Target 4–6 reps @ 7–8".
         let target: String?
-        /// This same set last time: weight and reps.
-        let lastTime: (loadLb: Double?, reps: Int?)?
+        /// This same set last time.
+        let lastTime: SetInput?
         /// The set before this one in the same exercise, for its chip.
-        let previous: (label: String, loadLb: Double?, reps: Int?)?
+        let previous: (label: String, set: SetInput)?
+        /// The numbers this set logs, in order.
+        let columns: SetColumns
         let asksRPE: Bool
         /// The gym's bar and plates, for the plate line under a barbell weight.
         let gym: GymInput?
     }
 
     let context: Context
-    let onCommit: (_ loadLb: Double?, _ reps: Int?, _ rpe: Double?) -> Void
+    let onCommit: (SetEntry.Values) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State var entry: SetEntry
@@ -34,20 +38,19 @@ struct SetEntrySheet: View {
     let loadsWeight: Bool
     /// False on a bodyweight lift's added weight, which can stay blank.
     let needsWeight: Bool
-    let timed: Bool
     let planned: Double?
 
-    init(_ context: Context, field: SetEntry.Field = .weight, onCommit: @escaping (Double?, Int?, Double?) -> Void) {
+    init(_ context: Context, field: SetEntry.Field = .weight, onCommit: @escaping (SetEntry.Values) -> Void) {
         self.context = context
         self.onCommit = onCommit
-        loadsWeight = Self.loadsWeight(context.set)
+        loadsWeight = context.columns.hasLoad
         needsWeight = Self.needsWeight(context.set)
-        timed = context.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.tracking == .time
         planned = context.set.loadLb
+        let fields = context.columns.columns.map(SetEntry.Field.init)
         _entry = State(
             initialValue: SetEntry(
-                loadLb: context.set.loadLb, reps: context.set.reps, rpe: context.set.rpe,
-                field: Self.opening(field, loadsWeight: loadsWeight, asksRPE: context.asksRPE), timed: timed))
+                context.set.input, columns: context.columns,
+                field: Self.opening(field, fields: fields, asksRPE: context.asksRPE)))
     }
 
     var body: some View {
@@ -118,17 +121,13 @@ struct SetEntrySheet: View {
 
     private var fields: some View {
         HStack(spacing: Space.s2) {
-            if loadsWeight {
+            ForEach(context.columns.columns, id: \.self) { column in
+                let field = SetEntry.Field(column)
                 EntryField(
-                    title: needsWeight ? "Weight" : "Added", text: entry.weight, unit: WeightUnit.current.symbol,
-                    range: nil,
-                    focused: entry.field == .weight
-                ) { entry.focus(.weight) }
+                    title: name(of: field), text: text(of: field), unit: unit(of: column), range: range(of: field),
+                    focused: entry.field == field
+                ) { entry.focus(field) }
             }
-            EntryField(
-                title: timed ? "Seconds" : "Reps", text: entry.reps, unit: nil, range: repRange,
-                focused: entry.field == .reps
-            ) { entry.focus(.reps) }
             if context.asksRPE {
                 EntryField(title: "RPE", text: entry.rpeText, unit: nil, range: rpeRange, focused: entry.field == .rpe)
                 {
@@ -141,28 +140,25 @@ struct SetEntrySheet: View {
     func commit() {
         guard canLog else { return }
         onCommit(
-            loadsWeight ? entry.loadLb : context.set.loadLb,
-            entry.repCount,
-            context.asksRPE ? entry.rpe : context.set.rpe)
+            SetEntry.Values(
+                loadLb: loadsWeight ? entry.loadLb : context.set.loadLb,
+                reps: context.columns.columns.contains(.reps) ? entry.repCount : nil,
+                durationS: context.columns.hasTime ? entry.durationS : nil,
+                distanceM: context.columns.hasDistance ? entry.distanceM : nil,
+                rpe: context.asksRPE ? entry.rpe : context.set.rpe))
         dismiss()
     }
 }
 
 extension SetEntrySheet {
-    /// The field the keypad opens on: the one tapped, unless the set has no
-    /// weight (then reps) or takes no RPE, as on a warm-up (then reps).
-    static func opening(_ field: SetEntry.Field, loadsWeight: Bool, asksRPE: Bool) -> SetEntry.Field {
-        switch field {
-        case .weight: loadsWeight ? .weight : .reps
-        case .rpe: asksRPE ? .rpe : .reps
-        case .reps: .reps
-        }
-    }
-
-    /// False for sets counted in reps or seconds alone, such as pull-ups or a
-    /// plank; true for a pull-up with weight added.
-    static func loadsWeight(_ set: WorkoutSet) -> Bool {
-        set.exercise.map { $0.loadMode != .repsOnly } ?? true
+    /// The field the keypad opens on: the one tapped, when the set has it;
+    /// RPE only when the set takes one (not on a warm-up). Otherwise the
+    /// set's first number that isn't the weight: reps, time or distance.
+    static func opening(_ field: SetEntry.Field, fields: [SetEntry.Field], asksRPE: Bool) -> SetEntry.Field {
+        let measure = fields.last ?? .reps
+        if field == .rpe { return asksRPE ? .rpe : measure }
+        if fields.contains(field) { return field }
+        return fields.first { $0 != .weight } ?? measure
     }
 
     /// True when the set can't log without a weight: a bodyweight lift's

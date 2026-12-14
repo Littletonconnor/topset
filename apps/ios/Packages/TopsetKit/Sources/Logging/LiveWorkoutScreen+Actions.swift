@@ -41,43 +41,6 @@ extension LiveWorkoutScreen {
 
     var log: WorkoutLog { WorkoutLog(context: context) }
 
-    /// The check: logs a planned set as shown, or takes a logged one back.
-    /// A set that needs a weight and has none opens the keypad instead, so
-    /// nothing is logged as "–".
-    func toggle(_ set: WorkoutSet, via: WorkoutSet.Via) {
-        if !set.isLogged, set.loadLb == nil, SetEntrySheet.needsWeight(set) {
-            sheet = .edit(set, .weight)
-            return
-        }
-        goNext = false
-        guard !set.isLogged else {
-            log.unlog(set)
-            if rpeSet?.id == set.id { rpeSet = nil }
-            return
-        }
-        restExercise = set.exercise?.name
-        restOverAt = nil
-        // In a superset the next lift of the round follows straight away.
-        let roundContinues = SupersetOrder.roundContinues(after: set)
-        if roundContinues, workout.restEndsAt != nil { log.endRest(of: workout) }
-        log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
-        goNext = roundContinues
-        logTick += 1
-        rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete, calibrating: calibrating(set)) ? set : nil
-        adjustLoads(after: set)
-        advance(from: set.exercise)
-    }
-
-    /// The lift's last set, or the superset's, was just logged: fold it and
-    /// open the next one with sets left.
-    private func advance(from exercise: WorkoutExercise?) {
-        let progress = WorkoutProgress(workout)
-        guard let exercise, progress.block(of: open)?.contains(where: { $0.exercise.id == exercise.id }) == true,
-            progress.isBlockDone(exercise.id)
-        else { return }
-        open = progress.nextOpen(after: exercise.id)?.exercise.id
-    }
-
     func skip(_ exercise: WorkoutExercise) {
         let wasOpen = exercise.id == open
         log.skip(exercise)
@@ -173,8 +136,8 @@ extension LiveWorkoutScreen {
     func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
         case .edit(let set, let field):
-            SetEntrySheet(entryContext(set), field: field) { load, reps, rpe in
-                commit(set, loadLb: load, reps: reps, rpe: rpe)
+            SetEntrySheet(entryContext(set), field: field) { values in
+                commit(set, values)
             }
         case .setOptions(let set):
             setOptions(set)

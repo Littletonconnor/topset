@@ -55,6 +55,9 @@ public struct WorkoutLog {
             plan.sets = stats.nextSets
             plan.reps = stats.nextReps ?? plan.reps
         }
+        let measure =
+            stats?.nextMeasure ?? MeasureRange.starting(tracking: exercise.tracking, scale: exercise.scale)
+        if measure != nil { plan.reps = nil }
         let entry = WorkoutExercise(
             exercise: exercise,
             position: (workout.exercises.map(\.position).max() ?? 0) + 1,
@@ -62,10 +65,13 @@ public struct WorkoutLog {
             targetLoadLb: stats?.nextLoadLb,
             lastTime: stats.flatMap { Prefill.lastTimeText($0.lastSets) }
         )
+        entry.measure = measure
         entry.workout = workout
         context.insert(entry)
-        let rows = Prefill.workingSets(
-            sets: plan.sets, reps: plan.reps, loadLb: stats?.nextLoadLb, last: stats?.lastSets ?? [])
+        let rows =
+            measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: stats?.nextLoadLb, measure: $0) }
+            ?? Prefill.workingSets(
+                sets: plan.sets, reps: plan.reps, loadLb: stats?.nextLoadLb, last: stats?.lastSets ?? [])
         insertSets(rows, into: entry, athlete: athlete)
         commit(workout)
         return entry
@@ -122,6 +128,9 @@ public struct WorkoutLog {
         commit(workout)
     }
 
+}
+
+extension WorkoutLog {
     /// Appends a set: a copy of the last one, or a warm-up before the first working set.
     public func addSet(to exercise: WorkoutExercise, warmup: Bool = false) {
         guard let workout = exercise.workout else { return }
@@ -141,7 +150,7 @@ public struct WorkoutLog {
             let position = (sets.filter { $0.type == .warmup }.map(\.position).max() ?? 0) + 1
             insertSet(WorkoutSet(position: position, row: .init(type: .warmup, loadLb: load, reps: 5)), into: exercise)
         } else {
-            let rows = sets.map { Prefill.Row(type: $0.type, loadLb: $0.loadLb, reps: $0.reps) }
+            let rows = sets.map(\.row)
             let position = (sets.map(\.position).max() ?? 0) + 1
             insertSet(WorkoutSet(position: position, row: Prefill.nextRow(after: rows)), into: exercise)
         }

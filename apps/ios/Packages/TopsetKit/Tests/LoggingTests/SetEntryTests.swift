@@ -1,4 +1,5 @@
 import Testing
+import Training
 
 @testable import Logging
 
@@ -58,18 +59,43 @@ struct SetEntryTests {
     @Test("same as the last set fills both numbers")
     func fill() {
         var entry = SetEntry(loadLb: nil, reps: nil)
-        entry.fill(loadLb: 185, reps: 8)
+        entry.fill(SetInput(type: .working, loadLb: 185, reps: 8, rpe: nil))
         #expect(entry.loadLb == 185)
         #expect(entry.repCount == 8)
         entry.press(.digit(1))
         #expect(entry.weight == "1")
     }
 
-    @Test("a timed set takes seconds up to an hour")
+    @Test("a hold's time fills m:ss from the right")
     func timed() {
-        var entry = SetEntry(loadLb: nil, reps: nil, field: .reps, timed: true)
-        for key: SetEntry.Key in [.digit(1), .digit(2), .digit(0)] { entry.press(key) }
-        #expect(entry.repCount == 120)
+        let plank = SetColumns(tracking: .time, loadMode: .repsOnly)
+        var entry = SetEntry(SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil), columns: plank, field: .time)
+        for key: SetEntry.Key in [.digit(1), .digit(3), .digit(0)] { entry.press(key) }
+        #expect(entry.durationS == 90)
+        #expect(entry.timeText == "1:30")
+        #expect(entry.isComplete(needsWeight: false))
+        entry.press(.point)
+        #expect(entry.timeText == "1:30")
+    }
+
+    @Test("a plank logged before time had a field opens on its seconds")
+    func legacyTimed() {
+        let plank = SetColumns(tracking: .time, loadMode: .repsOnly)
+        let entry = SetEntry(SetInput(type: .working, loadLb: nil, reps: 45, rpe: nil), columns: plank, field: .time)
+        #expect(entry.durationS == 45)
+        #expect(entry.repCount == nil)
+    }
+
+    @Test("a carry types its distance in yards and stores metres")
+    func carry() {
+        let carry = SetColumns(tracking: .weightDistance, loadMode: .weight, scale: .short)
+        var entry = SetEntry(
+            SetInput(type: .working, loadLb: 70, reps: nil, rpe: nil, distanceM: 36.576), columns: carry,
+            field: .distance)
+        #expect(entry.distance == "40")
+        for key: SetEntry.Key in [.digit(5), .digit(0)] { entry.press(key) }
+        #expect(entry.distanceM == 50 * DistanceSymbol.metresPerYard)
+        #expect(entry.next(asksRPE: true) == .rpe)
     }
 
     @Test("a set is ready to log with reps above zero and a weight when it needs one")
@@ -107,10 +133,13 @@ struct SetEntryTests {
 
     @Test("Next moves weight, reps, then RPE when it's asked")
     func nextField() {
-        #expect(SetEntry.next(after: .weight, asksRPE: true) == .reps)
-        #expect(SetEntry.next(after: .reps, asksRPE: true) == .rpe)
-        #expect(SetEntry.next(after: .reps, asksRPE: false) == nil)
-        #expect(SetEntry.next(after: .rpe, asksRPE: true) == nil)
+        var entry = SetEntry(loadLb: nil, reps: nil)
+        #expect(entry.next(asksRPE: true) == .reps)
+        entry.focus(.reps)
+        #expect(entry.next(asksRPE: true) == .rpe)
+        #expect(entry.next(asksRPE: false) == nil)
+        entry.focus(.rpe)
+        #expect(entry.next(asksRPE: true) == nil)
     }
 
     @Test("a chip fills the focused field and Clear empties it")

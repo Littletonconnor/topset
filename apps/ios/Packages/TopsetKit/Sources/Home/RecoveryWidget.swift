@@ -64,7 +64,7 @@ struct BodyweightWidget: View {
                     if size != .small, data.weighIns.count > 1 { StrengthLine(points: data.weighIns) }
                 }
             } else {
-                EmptyWidgetBody(sentence: "Weigh-ins from Apple Health show here.")
+                EmptyWidgetBody(sentence: "Log a weigh-in, or let Apple Health fill it in.")
             }
         }
     }

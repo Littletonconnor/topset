@@ -1,3 +1,4 @@
+import type { DistanceUnit } from "../measures.ts";
 import type { ExerciseInput, GymInput, Range, SetInput, StepsInput } from "../types.ts";
 
 /** ProgressionRule from program.ts. Defaults match the schema. */
@@ -12,7 +13,20 @@ export type Target =
   | { readonly kind: "pct_e1rm"; readonly pct: number }
   | { readonly kind: "rpe" }
   | { readonly kind: "bodyweight"; readonly added_lb?: number | null }
-  | { readonly kind: "time"; readonly seconds: number };
+  | {
+      readonly kind: "time";
+      readonly seconds: number;
+      readonly max_seconds?: number | null;
+      readonly load_lb?: number | null;
+    }
+  | {
+      readonly kind: "distance";
+      readonly meters: number;
+      readonly max_meters?: number | null;
+      readonly load_lb?: number | null;
+      readonly seconds?: number | null;
+    }
+  | { readonly kind: "assisted"; readonly assist_lb: number };
 
 export interface PrescriptionInput {
   readonly sets: number;
@@ -39,7 +53,10 @@ export interface Exposure {
 export interface NextTargetInput {
   readonly rule: ProgressionRule;
   readonly prescription: PrescriptionInput;
-  readonly exercise: Pick<ExerciseInput, "loading_type" | "tracking">;
+  readonly exercise: Pick<ExerciseInput, "loading_type" | "tracking"> & {
+    /** Catalog `distance_unit`, for the words of a distance target. */
+    readonly distance_unit?: DistanceUnit | null;
+  };
   /** Most recent first. history[0] is normally the session that just finished. */
   readonly history: readonly Exposure[];
   /** The load the slot was set to before this session (the old NextTarget), if any. */
@@ -58,12 +75,24 @@ export interface NextTargetInput {
   readonly calibration_state?: "finding" | "settling" | "calibrated";
 }
 
-export type Decision = "add_load" | "add_reps" | "hold" | "drop" | "deload" | "first_time";
+export type Decision =
+  | "add_load"
+  | "add_reps"
+  | "add_time"
+  | "add_distance"
+  | "hold"
+  | "drop"
+  | "deload"
+  | "first_time";
 
 /** The NextTarget row, minus ids. */
 export interface NextTargetResult {
   readonly load_lb: number | null;
   readonly reps: Range | null;
+  /** Seconds per set, for types with time. Absent for rep-based types. */
+  readonly seconds?: Range | null;
+  /** Metres per set, for types with distance. Absent for rep-based types. */
+  readonly distance_m?: Range | null;
   /** Sets to add or remove next time (deload weeks only). */
   readonly sets_delta: number;
   readonly decision: Decision;

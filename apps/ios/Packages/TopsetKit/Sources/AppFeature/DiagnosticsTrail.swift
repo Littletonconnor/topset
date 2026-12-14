@@ -53,6 +53,7 @@ extension AppSheet {
         case .changeLog: "changeLog"
         case .reports: "reports"
         case .report: "report"
+        case .body: "body"
         }
     }
 }

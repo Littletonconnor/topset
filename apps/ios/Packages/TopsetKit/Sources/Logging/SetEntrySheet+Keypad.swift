@@ -42,11 +42,11 @@ extension SetEntrySheet {
             return Self.weightShortcuts(
                 planned: planned,
                 lastTime: context.lastTime?.loadLb,
-                previous: context.previous.map { (label: $0.label, loadLb: $0.loadLb) },
+                previous: context.previous.map { (label: $0.label, loadLb: $0.set.loadLb) },
                 loading: context.set.exercise.flatMap { Catalog.exercise($0.exerciseID) }?.loadingType)
         case .reps:
-            return timed ? [] : Self.repShortcuts(range: context.set.exercise?.repRange)
-        case .rpe:
+            return Self.repShortcuts(range: context.set.exercise?.repRange)
+        case .time, .distance, .rpe:
             return []
         }
     }
@@ -56,7 +56,7 @@ extension SetEntrySheet {
         let key: CGFloat = 54
         let gap = Space.s1 + 2
         return HStack(alignment: .top, spacing: gap) {
-            NumberPad(allowsPoint: entry.field == .weight, keyHeight: key) {
+            NumberPad(allowsPoint: entry.allowsPoint, keyHeight: key) {
                 taps += 1
                 if case .clear = $0 { entry.clear() } else if let key = $0.entryKey { entry.press(key) }
             }
@@ -90,11 +90,11 @@ extension SetEntrySheet {
     /// Moves to the next field and names it under "Next".
     func nextKey(height: CGFloat) -> some View {
         padKey(height: height, background: Palette.fillControl) {
-            if let next = SetEntry.next(after: entry.field, asksRPE: context.asksRPE) { entry.focus(next) }
+            if let next = entry.next(asksRPE: context.asksRPE) { entry.focus(next) }
         } label: {
             VStack(spacing: 2) {
                 Text("Next").font(.system(.body, weight: .semibold))
-                if let next = SetEntry.next(after: entry.field, asksRPE: context.asksRPE) {
+                if let next = entry.next(asksRPE: context.asksRPE) {
                     Text(name(of: next)).font(.caption).foregroundStyle(Palette.ink2)
                 }
             }
@@ -102,7 +102,7 @@ extension SetEntrySheet {
             .minimumScaleFactor(0.6)
             .foregroundStyle(Palette.ink)
         }
-        .disabled(SetEntry.next(after: entry.field, asksRPE: context.asksRPE) == nil)
+        .disabled(entry.next(asksRPE: context.asksRPE) == nil)
     }
 
     var rpeKeys: some View {

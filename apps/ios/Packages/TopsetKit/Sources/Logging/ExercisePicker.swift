@@ -16,18 +16,17 @@ struct ExercisePicker: View {
     @State private var creating = false
     /// Matches for the query, worked out once per keystroke rather than in `body`.
     @State private var results: [CatalogExercise] = []
-    /// The lifter's own exercises that log weight and reps.
+    /// The lifter's own exercises.
     private let custom: [CatalogExercise]
     /// Everything a search reads: the lifter's own first, then the catalog.
     private let searchable: [CatalogExercise]
 
-    /// Logging is weight and reps for now, so timed and distance work waits.
-    private static let kinds: Set<Tracking> = [.weightReps, .reps, .assistedReps]
-    private static let loggable = Catalog.all.filter { kinds.contains($0.tracking) }
+    /// Every exercise: lifts, holds, carries, cardio and assisted lifts.
+    private static let loggable = Catalog.all
 
     init(onPick: @escaping (CatalogExercise) -> Void) {
         self.onPick = onPick
-        let own = Catalog.customExercises.filter { Self.kinds.contains($0.tracking) }
+        let own = Catalog.customExercises
         custom = own
         searchable = own + Self.loggable
     }
@@ -89,10 +88,18 @@ struct ExercisePicker: View {
                 ExerciseIcon(exercise.id, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(exercise.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Self.detail(exercise).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
         }
         .listRowBackground(Palette.surface1)
+    }
+
+    /// "Core · Bodyweight", led by the type in blue when it isn't weight and
+    /// reps: "Hold · Core · Bodyweight".
+    static func detail(_ exercise: CatalogExercise) -> Text {
+        guard let type = exercise.typeLabel else { return Text(exercise.detail) }
+        let rest = exercise.detail.isEmpty ? "" : " · \(exercise.detail)"
+        return Text("\(Text(type).foregroundStyle(Palette.accentText).fontWeight(.semibold))\(rest)")
     }
 }

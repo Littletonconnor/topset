@@ -59,6 +59,20 @@ struct SessionRecordTests {
         #expect(again.exercises.first?.superset == "A")
     }
 
+    @Test("sends a hold's seconds and a carry's metres")
+    func measures() throws {
+        var session = try WireFormat.decoder().decode(SessionRecord.self, from: Self.schemaFixture())
+        session.exercises[0].sets[0].reps = nil
+        session.exercises[0].sets[0].durationS = 45
+        session.exercises[0].sets[0].distanceM = 36.576
+        let set = try Self.firstExercise(session).flatMap { ($0["sets"] as? [[String: Any]])?.first }
+        #expect(set?["duration_s"] as? Double == 45)
+        #expect(set?["distance_m"] as? Double == 36.576)
+        let again = try WireFormat.decoder().decode(SessionRecord.self, from: WireFormat.encoder().encode(session))
+        #expect(again.exercises.first?.sets.first?.durationS == 45)
+        #expect(again.exercises.first?.sets.first?.distanceM == 36.576)
+    }
+
     private static func firstExercise(_ session: SessionRecord) throws -> [String: Any]? {
         let encoded = try JSONSerialization.jsonObject(with: WireFormat.encoder().encode(session)) as? [String: Any]
         return (encoded?["exercises"] as? [[String: Any]])?.first

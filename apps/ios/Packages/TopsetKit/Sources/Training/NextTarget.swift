@@ -25,9 +25,7 @@ public func nextTarget(_ input: NextTargetInput) -> NextTargetResult {
 enum NextTarget {
     static func baseTarget(_ input: NextTargetInput) -> NextTargetResult {
         let applied = input.rule.kind
-        if case .time(let seconds) = input.prescription.target {
-            return input.result(load: nil, .hold, "Same \(seconds) s next time.", applied)
-        }
+        if let measured = timeOrDistance(input, applied) { return measured }
         let last = input.history.first
         if last?.deload ?? false { return afterDeload(input, applied) }
         let judged = last.map { DoubleProgression.judgedSets($0, scheme: input.prescription.scheme) } ?? []
@@ -39,12 +37,28 @@ enum NextTarget {
         return byRule(input.rule, input, lifted: lifted)
     }
 
+    /// Holds, carries and cardio: their own rules, or the plan again when the
+    /// target does not fit the exercise.
+    private static func timeOrDistance(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied)
+        -> NextTargetResult?
+    {
+        if input.tracking.isMeasured, let measured = MeasuredProgression.target(input) { return measured }
+        let what: String
+        switch input.prescription.target {
+        case .time(let seconds, _, _): what = timeText(Double(seconds))
+        case .distance(let meters, _, _, _): what = "\(Int(roundHalfUp(meters))) m"
+        case .load, .percentOfE1RM, .rpe, .bodyweight, .assisted: return nil
+        }
+        return input.result(load: nil, .hold, "Same \(what) next time.", applied)
+    }
+
     private static func plannedLoad(_ input: NextTargetInput) -> Double? {
         if let current = input.currentLoadLb { return current }
         switch input.prescription.target {
         case .load(let lb): return lb
         case .bodyweight(let added): return added ?? 0
-        case .percentOfE1RM, .rpe, .time: return nil
+        case .assisted(let help): return help
+        case .percentOfE1RM, .rpe, .time, .distance: return nil
         }
     }
 
@@ -61,7 +75,7 @@ enum NextTarget {
             let top = prescription.rpe?.max ?? 8
             let rir = RPE.isValid(top) ? RPE.repsInReserve(top) : 2
             raw = E1RM.loadForReps(e1rmLb: e1rm, reps: Int(prescription.reps?.min ?? 5), rir: rir)
-        case .load, .bodyweight, .time:
+        case .load, .bodyweight, .time, .distance, .assisted:
             return nil
         }
         return Loads.snap(raw, loadingType: input.loadingType, gym: input.gym, mode: .down)

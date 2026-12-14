@@ -52,6 +52,16 @@ extension SettingsScreen {
         return parts.joined(separator: " · ")
     }
 
+    /// The Body row's detail: the latest weight and waist, or what to log first.
+    static func bodySummary(_ rows: [BodyMetric], unit: WeightUnit = .current) -> String {
+        let parts = [MetricKind.bodyweightLb, .waistIn].compactMap { kind -> String? in
+            guard let day = BodyQuery.days(kind, in: rows).first else { return nil }
+            let text = BodyText.text(kind, day.value, unit: unit)
+            return kind == .bodyweightLb ? text : "\(BodyText.title(kind).lowercased()) \(text)"
+        }
+        return parts.isEmpty ? "Weight, measurements, photos" : parts.joined(separator: " · ")
+    }
+
     /// "Pounds · Downtown Gym".
     static func unitsSummary(_ athlete: Athlete) -> String {
         let gym = athlete.defaultGym?.name.trimmingCharacters(in: .whitespaces) ?? ""

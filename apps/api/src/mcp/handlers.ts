@@ -6,6 +6,7 @@ import { READ_TOOLS } from "./readTools.ts";
 import { WRITE_TOOLS } from "./writeTools.ts";
 import { HOME_TOOLS } from "./homeTools.ts";
 import { listFeedbackTool } from "./listFeedback.ts";
+import { getBodyTool } from "./getBody.ts";
 
 function byName(tools: readonly BoundTool[]): Record<string, BoundTool> {
   return Object.fromEntries(tools.map((tool) => [tool.contract.name, tool]));
@@ -16,5 +17,6 @@ export const TOOL_HANDLERS: Readonly<Record<string, BoundTool>> = {
   ...byName(WRITE_TOOLS),
   ...byName(HOME_TOOLS),
   list_feedback: listFeedbackTool,
+  get_body: getBodyTool,
   // pnpm new:tool adds each tool above this line.
 };

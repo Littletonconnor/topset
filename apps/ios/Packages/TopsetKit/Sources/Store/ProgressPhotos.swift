@@ -1,0 +1,77 @@
+import Foundation
+import os
+
+/// Progress photos, kept as files in the app's own folder on this iPhone.
+/// They never sync, never go in an export, and no AI tool can read them: the
+/// database and the server never hear of them. Each file is named by the day
+/// it was taken, so the screen groups them by month without a database row.
+public struct ProgressPhotos: Sendable {
+    private static let log = Logger(subsystem: "app.topset.Topset", category: "progress-photos")
+
+    /// One photo on disk.
+    public struct Photo: Hashable, Sendable, Identifiable {
+        public var url: URL
+        /// "2026-12-14".
+        public var localDate: String
+        public var id: URL { url }
+        /// "2026-12": the month the screen files it under.
+        public var month: String { String(localDate.prefix(7)) }
+    }
+
+    let folder: URL
+
+    /// The app's own photos folder, made on first use.
+    public init(folder: URL? = nil) {
+        let base = URL.applicationSupportDirectory.appending(path: "ProgressPhotos", directoryHint: .isDirectory)
+        self.folder = folder ?? base
+    }
+
+    /// Every photo, newest first.
+    public func all() -> [Photo] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? []
+        return names.filter { $0.hasSuffix(".jpg") }.sorted(by: >).map {
+            Photo(url: folder.appending(path: $0), localDate: String($0.prefix(10)))
+        }
+    }
+
+    /// Saves a photo's JPEG data under the day it was taken. Returns nil
+    /// when the phone is out of space, so the screen leaves the grid alone.
+    @discardableResult
+    public func add(_ jpeg: Data, takenOn localDate: String) -> Photo? {
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            excludeFromBackup()
+            let url = folder.appending(path: "\(localDate)-\(UUID().uuidString).jpg")
+            try jpeg.write(to: url, options: [.atomic, .completeFileProtection])
+            return Photo(url: url, localDate: localDate)
+        } catch {
+            Self.log.error("Could not save a progress photo: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "progress-photos.add")
+            return nil
+        }
+    }
+
+    /// Keeps the folder out of iCloud and computer backups, so the photos
+    /// never leave this iPhone. A failure is reported, never fatal: losing
+    /// the photo would be worse than a missed flag, and the next add tries again.
+    func excludeFromBackup() {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var url = folder
+        do {
+            try url.setResourceValues(values)
+        } catch {
+            Self.log.error("Could not keep photos out of backup: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "progress-photos.exclude-backup")
+        }
+    }
+
+    public func delete(_ photo: Photo) {
+        do {
+            try FileManager.default.removeItem(at: photo.url)
+        } catch {
+            Self.log.error("Could not delete a progress photo: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "progress-photos.delete")
+        }
+    }
+}

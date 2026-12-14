@@ -4,9 +4,11 @@ import HealthKit
 import Store
 
 /// Reads one value per metric per day from Apple Health: the day's average
-/// HRV and resting heart rate, the latest bodyweight, and each night's sleep.
-/// A metric the lifter declined to share reads as empty, because HealthKit
-/// never says which types were refused.
+/// HRV and resting heart rate, the latest body weight, waist and body fat, and
+/// each night's sleep. Body readings Topset wrote itself are skipped, since the
+/// phone already holds them as the lifter's own entries. A metric the lifter
+/// declined to share reads as empty, because HealthKit never says which types
+/// were refused.
 struct HealthReader {
     let store: HKHealthStore
     let calendar: Calendar
@@ -18,39 +20,53 @@ struct HealthReader {
         async let hrv = averages(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), as: .hrvMs, in: span)
         async let resting = averages(
             .restingHeartRate, unit: .count().unitDivided(by: .minute()), as: .restingHrBpm, in: span)
-        async let weight = latest(.bodyMass, unit: .pound(), as: .bodyweightLb, in: span)
+        async let weight = latest(.bodyweightLb, in: span)
+        async let waist = latest(.waistIn, in: span)
+        async let fat = latest(.bodyFatPct, in: span)
         async let sleep = sleep(from: start.addingTimeInterval(-12 * 3600), to: now)
-        return await hrv + resting + weight + sleep
+        return await hrv + resting + weight + waist + fat + sleep
     }
 
     private func averages(
         _ identifier: HKQuantityTypeIdentifier, unit: HKUnit, as kind: MetricKind, in span: DateInterval
     ) async -> [MetricRecord] {
-        await daily(identifier, options: .discreteAverage, in: span) { statistics in
+        let samples = Self.samples(HKQuantityType(identifier), in: span)
+        return await daily(samples, options: .discreteAverage, in: span) { statistics in
             statistics.averageQuantity().map { (kind, $0.doubleValue(for: unit), statistics.endDate) }
         }
     }
 
-    private func latest(
-        _ identifier: HKQuantityTypeIdentifier, unit: HKUnit, as kind: MetricKind, in span: DateInterval
-    ) async -> [MetricRecord] {
-        await daily(identifier, options: .mostRecent, in: span) { statistics in
+    /// The day's latest reading from any app but Topset, in Topset's own
+    /// unit: pounds, inches, or percent rather than Health's fraction.
+    private func latest(_ kind: MetricKind, in span: DateInterval) async -> [MetricRecord] {
+        guard let (type, unit, factor) = BodyExport.quantity(kind) else { return [] }
+        let samples = Self.samples(type, in: span, skippingTopset: true)
+        return await daily(samples, options: .mostRecent, in: span) { statistics in
             guard let quantity = statistics.mostRecentQuantity() else { return nil }
             let measured = statistics.mostRecentQuantityDateInterval()?.end ?? statistics.endDate
-            return (kind, (quantity.doubleValue(for: unit) * 10).rounded() / 10, measured)
+            return (kind, (quantity.doubleValue(for: unit) / factor * 10).rounded() / 10, measured)
         }
+    }
+
+    /// The samples of one type in the span, leaving out Topset's own when asked.
+    private static func samples(
+        _ type: HKQuantityType, in span: DateInterval, skippingTopset: Bool = false
+    ) -> HKSamplePredicate<HKQuantitySample> {
+        var predicates = [HKQuery.predicateForSamples(withStart: span.start, end: span.end)]
+        if skippingTopset {
+            let topset = HKQuery.predicateForObjects(from: HKSource.default())
+            predicates.append(NSCompoundPredicate(notPredicateWithSubpredicate: topset))
+        }
+        return .quantitySample(type: type, predicate: NSCompoundPredicate(andPredicateWithSubpredicates: predicates))
     }
 
     /// One statistics bucket per calendar day, each turned into a record.
     private func daily(
-        _ identifier: HKQuantityTypeIdentifier,
+        _ samples: HKSamplePredicate<HKQuantitySample>,
         options: HKStatisticsOptions,
         in span: DateInterval,
         value: (HKStatistics) -> (MetricKind, Double, Date)?
     ) async -> [MetricRecord] {
-        let samples = HKSamplePredicate.quantitySample(
-            type: HKQuantityType(identifier),
-            predicate: HKQuery.predicateForSamples(withStart: span.start, end: span.end))
         let query = HKStatisticsCollectionQueryDescriptor(
             predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
         guard let collection = try? await query.result(for: store) else { return [] }

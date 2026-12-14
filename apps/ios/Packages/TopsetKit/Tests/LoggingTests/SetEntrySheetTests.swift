@@ -7,14 +7,22 @@ import Training
 struct SetEntrySheetTests {
     @Test("tapping a set's RPE opens the keypad on RPE")
     func opensOnRPE() {
-        #expect(SetEntrySheet.opening(.rpe, loadsWeight: true, asksRPE: true) == .rpe)
+        #expect(SetEntrySheet.opening(.rpe, fields: [.weight, .reps], asksRPE: true) == .rpe)
     }
 
     @Test("a set that takes no RPE or no weight opens on reps")
     func fallsBackToReps() {
-        #expect(SetEntrySheet.opening(.rpe, loadsWeight: true, asksRPE: false) == .reps)
-        #expect(SetEntrySheet.opening(.weight, loadsWeight: false, asksRPE: true) == .reps)
-        #expect(SetEntrySheet.opening(.weight, loadsWeight: true, asksRPE: true) == .weight)
+        #expect(SetEntrySheet.opening(.rpe, fields: [.weight, .reps], asksRPE: false) == .reps)
+        #expect(SetEntrySheet.opening(.weight, fields: [.reps], asksRPE: true) == .reps)
+        #expect(SetEntrySheet.opening(.weight, fields: [.weight, .reps], asksRPE: true) == .weight)
+    }
+
+    @Test("a hold opens on its time, a rower piece on its distance unless time was tapped")
+    func measuredFields() {
+        #expect(SetEntrySheet.opening(.weight, fields: [.time], asksRPE: true) == .time)
+        #expect(SetEntrySheet.opening(.rpe, fields: [.time], asksRPE: false) == .time)
+        #expect(SetEntrySheet.opening(.time, fields: [.distance, .time], asksRPE: true) == .time)
+        #expect(SetEntrySheet.opening(.weight, fields: [.distance, .time], asksRPE: true) == .distance)
     }
 
     @Test("weight chips are plan, last time and the set before, each once")

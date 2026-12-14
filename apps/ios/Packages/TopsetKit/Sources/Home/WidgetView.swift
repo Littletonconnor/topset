@@ -22,7 +22,7 @@ struct WidgetView: View {
         case .program: ProgramWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .consistency: ConsistencyWidget(data: data, size: sizeClass).onTapGesture { onRoute(.history) }
         case .recovery: RecoveryWidget(data: data, size: sizeClass) { onRoute(.connectHealth) }
-        case .bodyweight: BodyweightWidget(data: data, size: sizeClass)
+        case .bodyweight: BodyweightWidget(data: data, size: sizeClass).onTapGesture { onRoute(.body) }
         case .goal:
             GoalWidget(
                 goal: data.goals.first { $0.id == widget.goalID?.rawValue } ?? data.goals.first, size: sizeClass,

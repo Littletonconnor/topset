@@ -20,6 +20,12 @@ public final class WorkoutExercise {
     public var rpeMin: Double?
     public var rpeMax: Double?
     public var targetLoadLb: Double?
+    /// For a hold, carry or piece of cardio: the seconds and metres it aims
+    /// for. Nil for lifts counted in reps.
+    public var secondsMin: Double?
+    public var secondsMax: Double?
+    public var metresMin: Double?
+    public var metresMax: Double?
     /// "185 × 8, 8, 7 @ 9", frozen when the exercise was added.
     public var lastTime: String?
     public var note: String?
@@ -73,6 +79,28 @@ public final class WorkoutExercise {
     public var rpeRange: Bounds? {
         guard let rpeMin, let rpeMax else { return nil }
         return Bounds(min: rpeMin, max: rpeMax)
+    }
+
+    /// The time and distance the plan aims for, or nil for a lift counted in reps.
+    public var measure: MeasureRange? {
+        get {
+            let seconds = secondsMin.map { Bounds(min: $0, max: secondsMax ?? $0) }
+            let metres = metresMin.map { Bounds(min: $0, max: metresMax ?? $0) }
+            return seconds == nil && metres == nil ? nil : MeasureRange(seconds: seconds, distanceM: metres)
+        }
+        set {
+            secondsMin = newValue?.seconds?.min
+            secondsMax = newValue?.seconds?.max
+            metresMin = newValue?.distanceM?.min
+            metresMax = newValue?.distanceM?.max
+        }
+    }
+
+    /// What the progression reads this exercise aimed for: its time or
+    /// distance, else the load, else an effort.
+    public var target: Target {
+        if let measured = measure?.target(loadLb: targetLoadLb) { return measured }
+        return targetLoadLb.map { .load(lb: $0) } ?? .rpe
     }
 
     /// "3 × 6–8": the plan as the subtitle shows it.
