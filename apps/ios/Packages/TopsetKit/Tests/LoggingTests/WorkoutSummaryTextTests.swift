@@ -29,6 +29,13 @@ struct WorkoutSummaryTextTests {
         #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: [next(.hold)]) == "Same weights next time.")
     }
 
+    @Test("a lift that drops or deloads is counted as going lighter, never as the same")
+    func verdictLighter() {
+        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: [next(.drop)]) == "1 lift goes lighter next time.")
+        let both = [next(.addLoad), next(.addLoad), next(.deload)]
+        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: both) == "2 lifts go up, 1 lighter next time.")
+    }
+
     @Test("a best says how far the estimate moved")
     func best() {
         let best = WorkoutResult.Best(

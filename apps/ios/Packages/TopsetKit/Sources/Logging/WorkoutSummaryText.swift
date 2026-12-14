@@ -12,19 +12,27 @@ enum WorkoutSummaryText {
     }
 
     /// One line that closes the session: "2 new bests. 3 lifts go up next time."
+    /// A lift that drops or deloads is counted as going lighter.
     static func verdict(bests: Int, nextTimes: [WorkoutResult.NextTime]) -> String {
         let ups = nextTimes.filter { $0.decision == .addLoad }.count
+        let downs = nextTimes.filter { $0.decision == .drop || $0.decision == .deload }.count
         let next =
-            switch ups {
-            case 0: "Same weights next time."
-            case 1: "1 lift goes up next time."
-            default: "\(ups) lifts go up next time."
+            switch (ups, downs) {
+            case (0, 0): "Same weights next time."
+            case (_, 0): "\(lifts(ups)) up next time."
+            case (0, _): "\(lifts(downs)) lighter next time."
+            default: "\(lifts(ups)) up, \(downs) lighter next time."
             }
         switch bests {
         case 0: return next
         case 1: return "1 new best. \(next)"
         default: return "\(bests) new bests. \(next)"
         }
+    }
+
+    /// "1 lift goes", "3 lifts go".
+    private static func lifts(_ count: Int) -> String {
+        count == 1 ? "1 lift goes" : "\(count) lifts go"
     }
 
     /// "Strongest yet. Est. 1RM 247 lb, up 7 lb."
