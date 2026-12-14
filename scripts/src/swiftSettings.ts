@@ -17,8 +17,9 @@ export const STRICT_SETTINGS = [
 /** Targets that are plain Swift (they build on Linux) or that a background actor uses; all others default to the main actor. */
 export const NONISOLATED_TARGETS = new Set(["Training", "Contracts", "APIClient", "Store"]);
 
+// A binary target takes no settings, so the loop skips it.
 const LOOP =
-  /for target in package\.targets \{\s*target\.swiftSettings = \(target\.swiftSettings \?\? \[\]\) \+ strictSettings\s*\}/;
+  /for target in package\.targets where target\.type != \.binary \{\s*target\.swiftSettings = \(target\.swiftSettings \?\? \[\]\) \+ strictSettings\s*\}/;
 
 function block(text: string, name: string): string {
   const start = text.indexOf(`let ${name}: [SwiftSetting] = [`);

@@ -116,9 +116,21 @@ boot() {
   xcrun simctl bootstatus "$simulator_id" -b >/dev/null
 }
 
+# Runs one xcodebuild compile and shows only what a reader needs: errors,
+# warnings and, at the end, Xcode's build timing summary (the time spent in
+# each kind of build step), which -quiet would hide. The whole log stays in
+# build/<name>.log.
+compile() {
+  local name=$1
+  shift
+  mkdir -p "$PWD/build"
+  xcodebuild "$@" -showBuildTimingSummary 2>&1 | tee "$PWD/build/$name.log" |
+    awk '/Build Timing Summary/ { summary = 1 } summary || /: (error|warning): / || /\*\* [A-Z -]+ FAILED \*\*/'
+}
+
 # Builds the app and its extensions, without the tests.
 build_app() {
-  xcodebuild build -quiet -showBuildTimingSummary \
+  compile build build \
     "${workspace[@]}" \
     -destination "$build_destination" -derivedDataPath "$derived_data" \
     -IDEBuildingContinueBuildingAfterErrors=YES \
@@ -207,7 +219,7 @@ case "${1:-}" in
     # the result bundle's summary prints each failure's message.
     # Code coverage stays off: nothing reads it, and it instruments every
     # module and makes each test process write its counters on exit.
-    xcodebuild build-for-testing -quiet -showBuildTimingSummary \
+    compile build-for-testing build-for-testing \
       "${workspace[@]}" \
       -destination "$build_destination" -derivedDataPath "$derived_data" \
       -enableCodeCoverage NO \

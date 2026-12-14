@@ -2,7 +2,10 @@
 // manifests declare each target as `.target(name: "X", dependencies: [...])`,
 // so a text read is enough and works on Linux, where `swift package
 // dump-package` is not installed. Every kind of target is read, so a target
-// declared another way still meets the layer check.
+// declared another way still meets the layer check, except a `.binaryTarget`:
+// that is a prebuilt framework from outside the repository, so, like a
+// `.product(...)` from another package, it is neither a target here nor a
+// dependency between this package's targets.
 
 export interface SwiftTarget {
   readonly name: string;
@@ -37,7 +40,7 @@ function dependencyNames(body: string): string[] {
 const TARGET_KINDS = /\.(target|testTarget|executableTarget|macro|plugin|binaryTarget|systemLibrary)\(/g;
 
 export function parsePackageSwift(text: string): SwiftTarget[] {
-  const targets: SwiftTarget[] = [];
+  const declared: (SwiftTarget & { readonly binary: boolean })[] = [];
   let end = 0;
   for (const match of text.matchAll(TARGET_KINDS)) {
     // A `.target(name:)` inside a dependency list is a reference, not a declaration.
@@ -49,8 +52,20 @@ export function parsePackageSwift(text: string): SwiftTarget[] {
     end = open + body.length + 2;
     const name = /name:\s*"([^"]+)"/.exec(body)?.[1];
     if (name !== undefined) {
-      targets.push({ name, dependencies: dependencyNames(body), test: match[1] === "testTarget" });
+      declared.push({
+        name,
+        dependencies: dependencyNames(body),
+        test: match[1] === "testTarget",
+        binary: match[1] === "binaryTarget",
+      });
     }
   }
-  return targets;
+  const binaries = new Set(declared.filter((target) => target.binary).map((target) => target.name));
+  return declared
+    .filter((target) => !target.binary)
+    .map(({ name, dependencies, test }) => ({
+      name,
+      dependencies: dependencies.filter((dependency) => !binaries.has(dependency)),
+      test,
+    }));
 }

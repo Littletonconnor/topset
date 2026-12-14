@@ -87,9 +87,11 @@ jobs:
       - name: Boot the simulator
         run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
 
-      # Resolved packages, keyed on the manifest and its lock file. Without
-      # it, resolving the packages (Sentry's above all) takes about 2 to 3
-      # minutes. There is no compilation cache: restoring it took up to 3
+      # Resolved packages, keyed on the manifest and its lock file: two small
+      # Apple repositories and Sentry's prebuilt framework, about 100 MB
+      # compressed. Sentry used to come as its whole git repository, which
+      # made this cache a gigabyte and took over two minutes to restore.
+      # There is no compilation cache: restoring it took up to 3
       # minutes, warm runs compiled no faster, and each run's 400 MB copy
       # pushed this cache out of the repository's 10 GB.
       - id: packages
