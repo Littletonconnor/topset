@@ -14,19 +14,25 @@ extension LiveWorkoutScreen {
         if values.durationS != nil || values.distanceM != nil {
             log.measure(set, durationS: values.durationS, distanceM: values.distanceM)
         }
-        let rated = values.rpe != set.rpe
-        if rated { log.rate(set, rpe: values.rpe) }
+        let firstRating = Self.isFirstRating(was: set.rpe, now: values.rpe)
+        if values.rpe != set.rpe { log.rate(set, rpe: values.rpe) }
         if let loadLb = values.loadLb { carry(loadLb, after: set) }
         // The keypad had its own RPE field, so the row never asks again.
         if rpeSet?.id == set.id { rpeSet = nil }
         guard !set.isLogged else {
-            // RPE added after the check: it moves the sets still to come, as logging does.
-            if rated, set.rpe != nil { adjustLoads(after: set) }
+            // RPE added after the check moves the sets still to come, as logging
+            // does. A correction never moves them again.
+            if firstRating, set.rpe != nil { adjustLoads(after: set) }
             return
         }
         if hold?.setID == set.id { hold = nil }
         toggle(set, via: .row, timing: false)
         rpeSet = nil
+    }
+
+    /// True when the keypad gives a set its first RPE, not a correction.
+    static func isFirstRating(was: Double?, now: Double?) -> Bool {
+        was == nil && now != nil
     }
 
     /// Last session's sets for every lift in the workout, read once when the
