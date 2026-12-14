@@ -61,4 +61,22 @@ struct PrefillTests {
         ]
         #expect(Prefill.lastTimeText(sets) == "240 × 4 · 235 × 4, 4, 4")
     }
+
+    @Test("last time reads a hold in time and a rower as a piece with its time")
+    func lastTimeMeasured() {
+        let hold = SetColumns(tracking: .time, loadMode: .repsOnly)
+        let holds = [
+            SetInput(type: .warmup, loadLb: nil, reps: nil, rpe: nil, durationS: 20),
+            SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 45),
+            SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 50),
+        ]
+        #expect(Prefill.lastTimeText(holds, columns: hold) == "0:45, 0:50")
+        let rower = SetColumns(tracking: .distanceTime, loadMode: .repsOnly, scale: .metres)
+        let piece = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 118, distanceM: 500)
+        #expect(Prefill.lastTimeText([piece], columns: rower) == "500 m in 1:58")
+        let bench = SetColumns(tracking: .weightReps, loadMode: .weight)
+        #expect(
+            Prefill.lastTimeText([SetInput(type: .working, loadLb: 185, reps: 8, rpe: nil)], columns: bench)
+                == "185 × 8")
+    }
 }

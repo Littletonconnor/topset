@@ -4,7 +4,7 @@ import Training
 extension MeasureRange {
     /// The time and distance a program's target names; nil for targets in
     /// reps, load or effort.
-    init?(plan target: LoadTarget) {
+    public init?(plan target: LoadTarget) {
         switch target {
         case .time(let seconds, let maxSeconds, _):
             self.init(seconds: Bounds(min: Double(seconds), max: Double(max(seconds, maxSeconds ?? seconds))))

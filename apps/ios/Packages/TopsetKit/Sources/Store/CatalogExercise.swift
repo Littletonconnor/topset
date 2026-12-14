@@ -64,6 +64,14 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         SetColumns(tracking: tracking, loadMode: loadMode, scale: scale)
     }
 
+    /// "185 × 8, 8, 8 @ 8" or "0:45, 0:50": last time's working sets in this
+    /// exercise's columns.
+    public func lastTimeText(_ sets: [SetInput]) -> String? {
+        let loaded = sets.contains { ($0.loadLb ?? 0) > 0 }
+        let mode = LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false)
+        return Prefill.lastTimeText(sets, columns: columns(mode))
+    }
+
     public var traits: ExerciseTraits {
         ExerciseTraits(tracking: tracking, loadingType: loadingType, laterality: laterality)
     }

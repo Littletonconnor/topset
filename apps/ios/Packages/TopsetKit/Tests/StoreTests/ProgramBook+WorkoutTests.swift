@@ -37,7 +37,9 @@ extension ProgramBookTests {
     func swapFromNowOn() throws {
         let (program, workout) = try startPushA()
         let plan = try #require(book.plan(of: workout))
-        let change = ProgramBook.swap("push-a.2", to: "dumbbell-bench-press", startingLb: nil)
+        let dumbbell = try #require(Catalog.exercise("dumbbell-bench-press"))
+        let reps = book.prescription("push-a.2", in: plan)?.reps
+        let change = ProgramBook.swap("push-a.2", to: dumbbell, reps: reps, startingLb: nil)
         let entry = try #require(book.saveFromNowOn([change], plan: plan))
         #expect(program.current?.number == 2)
         #expect(program.current?.plan.prescription("push-a.2")?.exerciseID == "dumbbell-bench-press")

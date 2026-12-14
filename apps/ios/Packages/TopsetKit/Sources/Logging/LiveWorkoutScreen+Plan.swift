@@ -30,9 +30,11 @@ extension LiveWorkoutScreen {
         guard let added = log.swap(exercise, for: choice, athlete: athlete) else { return }
         if wasOpen { open = added.id }
         guard fromNowOn, let plan, let slotKey else { return }
+        let book = ProgramBook(context: context)
         let startingLb = ExerciseStatsQuery.stats(for: choice.id, in: context)?.nextLoadLb
-        let change = ProgramBook.swap(slotKey, to: choice.id, startingLb: startingLb)
-        if let entry = ProgramBook(context: context).saveFromNowOn([change], plan: plan) {
+        let reps = book.prescription(slotKey, in: plan)?.reps
+        let change = ProgramBook.swap(slotKey, to: choice, reps: reps, startingLb: startingLb)
+        if let entry = book.saveFromNowOn([change], plan: plan) {
             savedFromNowOn(entry)
         }
     }
