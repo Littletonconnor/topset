@@ -34,15 +34,22 @@ public enum ExerciseStatsQuery {
         -> [WorkoutExercise]
     {
         // Filtered, sorted and cut in the store, so years of history read
-        // only the rows asked for.
+        // only the rows asked for. The fetch is of workouts, sorted by their
+        // own start: while a new workout is still unsaved (starting a program
+        // day fills its warm-ups before saving), SwiftData sorts in memory
+        // and stops the app on a sort through `\.workout?.startedAt`.
         let completed = Workout.Status.completed.rawValue
-        var descriptor = FetchDescriptor<WorkoutExercise>(
-            predicate: #Predicate<WorkoutExercise> { entry in
-                entry.exerciseID == exerciseID && (entry.workout?.statusRaw ?? "") == completed
-                    && (entry.workout?.startedAt ?? date) < date
+        var descriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate<Workout> { workout in
+                workout.statusRaw == completed && workout.startedAt < date
+                    && workout.exercises.contains { $0.exerciseID == exerciseID }
             },
-            sortBy: [SortDescriptor(\.workout?.startedAt, order: .reverse)])
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         if limit < Int.max { descriptor.fetchLimit = limit }
-        return (try? context.fetch(descriptor)) ?? []
+        let workouts = (try? context.fetch(descriptor)) ?? []
+        let entries = workouts.flatMap { workout in
+            workout.orderedExercises.filter { $0.exerciseID == exerciseID }
+        }
+        return Array(entries.prefix(limit))
     }
 }
