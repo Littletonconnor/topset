@@ -81,6 +81,9 @@ extension AskAIScreen {
             return String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
         }
         let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
+        if case .session = topic {
+            return String(localized: "\(who) suggests lifts from your training. You log them here as you go.")
+        }
         if topic != .newProgram {
             return String(localized: "Tell \(who) what's going on. The change comes back here for you to review.")
         }

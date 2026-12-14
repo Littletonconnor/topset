@@ -43,4 +43,17 @@ struct AskTopicTests {
         #expect(topic.arrives.title == "The change shows up here")
         #expect(AskTopic.newProgram.arrives.title == "A draft shows up here")
     }
+
+    @Test("a session without a program asks for lifts to log, proposes nothing, and ends where the lifter types")
+    func session() {
+        let topic = AskTopic.session(date: date)
+        let prompt = topic.prompt(goal: "strength")
+        #expect(prompt.contains("get_training_summary"))
+        #expect(prompt.contains("sets × rep range @ RPE"))
+        #expect(prompt.contains("don't propose anything"))
+        #expect(!prompt.contains("propose_session_adjustment"))
+        #expect(prompt.hasSuffix("Time I have, and how I feel: "))
+        #expect(topic.title == "Plan today's session")
+        #expect(topic.arrives.title == "Add the lifts it suggests")
+    }
 }

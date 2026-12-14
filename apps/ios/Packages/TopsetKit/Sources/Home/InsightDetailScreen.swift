@@ -3,8 +3,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// One finding in full: the sentence, the AI's why, and each figure Topset
-/// computed with its period and line. The action and the lifter's controls
+/// One finding in full: the sentence, the AI's why, each figure Topset
+/// computed with its period and line, and the sessions behind a finding about
+/// one lift. The action, Ask the AI that wrote it, and the lifter's controls
 /// sit at the bottom.
 struct InsightDetailScreen: View {
     let insight: HomeInsight
@@ -26,6 +27,10 @@ struct InsightDetailScreen: View {
                     if !record.figures.isEmpty {
                         Section("Topset’s numbers") { ForEach(record.figures, id: \.label) { FigureRow(figure: $0) } }
                     }
+                    InsightSessions(record: record) { exerciseID, day in
+                        dismiss()
+                        handlers.openDay(exerciseID, day)
+                    }
                     controls(record)
                 }
                 .navigationTitle(record.kind.title)
@@ -46,6 +51,9 @@ struct InsightDetailScreen: View {
                     dismiss()
                     handlers.act(insight, action)
                 }
+            }
+            if handlers.canAsk(insight) {
+                Button("Ask \(record.author)", glyph: "sparkles") { handlers.ask(insight) }
             }
             Button(insight.pinned ? "Unpin from Home" : "Pin to Home") { handlers.pin(insight, !insight.pinned) }
             Button("Show less like this") {

@@ -18,6 +18,12 @@ extension AppTabs {
                         connectAfterWorkout = true
                         minimizeWorkout()
                     })
+            case .askSession(let date):
+                AnyView(
+                    AskAISheet(topic: .session(date: date)) {
+                        connectAfterWorkout = true
+                        minimizeWorkout()
+                    })
             case .editFromNowOn(let plan, let slotKey):
                 AnyView(FromNowOnSheet(plan: plan, slotKey: slotKey, onSaved: onSaved))
             case .review(let proposalID):

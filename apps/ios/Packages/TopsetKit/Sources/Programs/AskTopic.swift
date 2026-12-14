@@ -2,13 +2,15 @@ import Contracts
 import Foundation
 import Store
 
-/// What Ask your AI is about: a new program, or a change to the running one
-/// at one of three scopes. The prompt names the tool that fits and the ids the
+/// What Ask your AI is about: a new program, a session for a workout started
+/// without a program day, or a change to the running one at one of three scopes. The prompt names the tool that fits and the ids the
 /// AI passes back, the same words as the server's `adjust_today`,
 /// `change_exercise` and `change_program` prompts, and ends where the lifter
 /// types what's going on. It is typed into the chat, never sent.
 public enum AskTopic: Hashable, Identifiable {
     case newProgram
+    /// A workout started without a program day: the AI suggests its lifts in the chat.
+    case session(date: Date)
     /// The program from next week on.
     case program(programID: String)
     /// One dated session, that day only.
@@ -30,6 +32,7 @@ public enum AskTopic: Hashable, Identifiable {
     var title: String {
         switch self {
         case .newProgram: String(localized: "Have your AI build it")
+        case .session: String(localized: "Plan today's session")
         case .program: String(localized: "Change your program")
         case .day(let date, _, _, _):
             String(localized: "Change \(date.formatted(.dateTime.weekday(.wide)))'s session")
@@ -44,6 +47,11 @@ public enum AskTopic: Hashable, Identifiable {
             (
                 String(localized: "A draft shows up here"),
                 String(localized: "Review the plan and edit anything. It starts once you accept.")
+            )
+        case .session:
+            (
+                String(localized: "Add the lifts it suggests"),
+                String(localized: "Tap Add exercise for each. Each one pre-fills from your last session.")
             )
         case .program:
             (
@@ -62,6 +70,7 @@ public enum AskTopic: Hashable, Identifiable {
     var askStep: String {
         switch self {
         case .newProgram: String(localized: "Ask it for a program")
+        case .session: String(localized: "Tell it how much time you have")
         case .program: String(localized: "Ask it to change your program")
         case .day, .exercise: String(localized: "Tell it what's going on")
         }
@@ -79,6 +88,18 @@ public enum AskTopic: Hashable, Identifiable {
         case .newProgram:
             return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, "
                 + "about an hour each. Keep the lifts I'm progressing on."
+        case .session(let date):
+            return """
+                Suggest a session for me today, \(Self.when(date)), from my Topset history. Read get_athlete for \
+                my constraints and equipment, get_training_summary for last_28_days, and get_readiness for 7 days \
+                for my sleep and HRV if Topset has them.
+
+                List 4 to 6 lifts by the names search_exercises gives, each as sets × rep range @ RPE with a \
+                starting load from what I lifted last. Train what I've done least lately. I'll log it in Topset \
+                as I go, so don't propose anything.
+
+                Time I have, and how I feel:\u{20}
+                """
         case .program(let programID):
             return """
                 Change my Topset program from next week on. Read get_athlete, get_program with detail "full" \

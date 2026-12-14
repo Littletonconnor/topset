@@ -121,6 +121,7 @@ struct AppTabs: View {
         case .startDay(let day): workout = log.start(day, for: athlete)
         case .review(let id): sheet = .review(id)
         case .exercise(let id): sheet = .exercise(id)
+        case .exerciseDay(let id, let day): sheet = .exerciseDay(id, day: day)
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
         case .report(let id): sheet = .report(id)

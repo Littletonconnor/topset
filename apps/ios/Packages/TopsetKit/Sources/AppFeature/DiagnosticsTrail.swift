@@ -45,7 +45,7 @@ extension AppSheet {
         switch self {
         case .review: "review"
         case .editProposal: "editProposal"
-        case .exercise: "exercise"
+        case .exercise, .exerciseDay: "exercise"
         case .connectAI: "connectAI"
         case .connectApp: "connectApp"
         case .importHistory: "importHistory"

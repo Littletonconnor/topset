@@ -26,7 +26,10 @@ extension HomeScreen {
                 board.dismiss(insight)
                 unpinFromLayout(insight)
             },
-            connectAI: { onRoute(.connectAI) })
+            connectAI: { onRoute(.connectAI) },
+            canAsk: { insight in author(of: insight)?.client.askURL(prompt: "") != nil },
+            ask: { insight in ask(about: insight) },
+            openDay: { exerciseID, day in onRoute(.exerciseDay(id: exerciseID, day: day)) })
     }
 
     /// Opens what the action row names. Track this goal sets the goal right here.
@@ -42,10 +45,16 @@ extension HomeScreen {
         }
     }
 
+    /// The connection that wrote the finding, while it's still connected.
+    private func author(of insight: HomeInsight) -> AIConnection? {
+        guard let record = insight.record else { return nil }
+        return connections.first { $0.id == record.connectionID.rawValue }
+    }
+
     /// Ask the author why, in its own app, with the finding prefilled.
     private func ask(about insight: HomeInsight) {
         guard let record = insight.record else { return }
-        let connection = connections.first { $0.id == record.connectionID.rawValue }
+        let connection = author(of: insight)
         let prompt =
             "About the Topset finding on my Home, \u{201C}\(record.headline)\u{201D}: why, and what should I do?"
         if let url = connection?.client.askURL(prompt: prompt) {
