@@ -1,10 +1,28 @@
 import CoreGraphics
+import Store
+import SwiftData
 import Testing
+import Training
 
 @testable import Logging
 
+@MainActor
 @Suite("Swiping between lifts")
 struct ExerciseRowTests {
+    @Test("the strip ticks working sets only, never warm-ups")
+    func workingSetsOnly() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let exercise = try #require(Catalog.exercise("barbell-bench-press"))
+        let lift = log.add(exercise, to: log.start(), for: nil)
+        let sets = lift.orderedSets
+        try #require(sets.count >= 2)
+        log.setType(sets[0], .warmup)
+        let row = ExerciseRow(id: lift.id, index: 0, entries: [.init(exercise: lift, sets: lift.orderedSets)])
+        #expect(row.workingSets.count == sets.count - 1)
+        #expect(!row.workingSets.contains { $0.type == .warmup })
+    }
+
     @Test("a sideways swipe goes to the next lift leftward and the one before rightward")
     func swipeStep() {
         #expect(ExerciseRow.swipeStep(CGSize(width: -80, height: 10)) == 1)
