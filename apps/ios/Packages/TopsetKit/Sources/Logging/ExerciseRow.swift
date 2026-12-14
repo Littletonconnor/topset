@@ -8,6 +8,9 @@ struct ExerciseRow: Identifiable {
     let index: Int
     let entries: [WorkoutProgress.Entry]
 
+    /// The sets the strip ticks under the drawing: working sets only, never a warm-up.
+    var workingSets: [WorkoutSet] { entries.flatMap(\.sets).filter { $0.type != .warmup } }
+
     static func rows(_ blocks: [[WorkoutProgress.Entry]]) -> [ExerciseRow] {
         blocks.indices.compactMap { index in
             blocks[index].first.map { ExerciseRow(id: $0.exercise.id, index: index, entries: blocks[index]) }

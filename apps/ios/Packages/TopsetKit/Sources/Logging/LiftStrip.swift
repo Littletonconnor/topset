@@ -3,7 +3,8 @@ import Store
 import SwiftUI
 
 /// The row of lifts across the top of the live workout: one tile per lift or
-/// superset, its drawing over a tick for every set, blue once logged. The
+/// superset, its drawing over a tick for every working set (warm-ups never
+/// show), blue once logged. The
 /// lift on screen has a blue ring, a finished one a check. Tap a tile to go
 /// to that lift, + to add one; drag a tile onto another to move it there.
 struct LiftStrip: View {
@@ -68,7 +69,7 @@ private struct LiftTile: View {
     let isSelected: Bool
     let action: () -> Void
 
-    private var sets: [WorkoutSet] { row.entries.flatMap(\.sets) }
+    private var sets: [WorkoutSet] { row.workingSets }
     private var isDone: Bool { row.entries.allSatisfy(\.isDone) }
 
     var body: some View {
@@ -119,7 +120,7 @@ private struct LiftTile: View {
             .background(Palette.bg, in: Circle().inset(by: -2))
     }
 
-    /// One tick per set, blue once logged; a long lift's ticks share the width.
+    /// One tick per working set, blue once logged; a long lift's ticks share the width.
     private var ticks: some View {
         HStack(spacing: 3) {
             ForEach(sets) { set in
