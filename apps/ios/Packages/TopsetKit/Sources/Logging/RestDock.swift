@@ -129,7 +129,7 @@ extension RestDock {
                     Text("Go")
                         .numberStyle(.lg)
                         .fontWeight(.bold)
-                        .frame(minWidth: 68, alignment: .leading)
+                        .fixedSize()
                     next(label: label)
                 }
                 .foregroundStyle(Palette.onAccent)
@@ -149,17 +149,18 @@ extension RestDock {
                 .font(.system(.callout, weight: .semibold))
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, Space.s5)
+                .foregroundStyle(Palette.accentText)
+                .padding(.horizontal, Space.s4)
                 .frame(minHeight: 48)
-                .background(Palette.bg, in: .capsule)
+                .background(Palette.onAccent, in: .capsule)
+                .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
                 .contentShape(.capsule)
-                // A black capsule on blue in both modes.
-                .environment(\.colorScheme, .dark)
+                // A white capsule with blue ink on the blue bar, in both modes.
+                .environment(\.colorScheme, .light)
             }
             .buttonStyle(.plain)
         }
-        .padding(.leading, Space.s5)
+        .padding(.leading, Space.s6)
         .padding(.trailing, Space.s2)
         .frame(height: Self.height)
         .background(Palette.accent, in: .capsule)

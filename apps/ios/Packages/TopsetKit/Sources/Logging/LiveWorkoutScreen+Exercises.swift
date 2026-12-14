@@ -65,6 +65,8 @@ extension LiveWorkoutScreen {
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             canSuperset: !supersetCandidates(for: [item]).isEmpty,
             loadMode: item.canSwitchLoad ? item.loadMode : nil,
+            warmsUp: Self.warmsUp(item),
+            warmUps: entry.sets.count(where: { $0.type == .warmup }),
             actions: menuActions(item)
         )
         Group {
@@ -80,7 +82,6 @@ extension LiveWorkoutScreen {
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
             calibration: calibrating[item.exerciseID],
             menu: menu,
-            pills: pills(entry),
             actions: cardActions(addSet: { log.addSet(to: item) }),
             pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
                 LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
@@ -88,21 +89,10 @@ extension LiveWorkoutScreen {
         )
     }
 
-    /// The pills under the lift's name.
-    private func pills(_ entry: WorkoutProgress.Entry) -> LiftPage.Pills {
-        let item = entry.exercise
-        let tracking = Catalog.exercise(item.exerciseID)?.tracking
-        var ask: (() -> Void)?
-        if let plan { ask = { sheet = .link(.ask(plan, exerciseID: item.exerciseID)) } }
-        return LiftPage.Pills(
-            ask: ask,
-            history: { sheet = .history(item) },
-            warmUp: { sheet = .warmUp(item) },
-            swap: { sheet = .swap(item) },
-            note: { sheet = .note(item) },
-            canSwap: entry.loggedCount == 0 || !entry.isDone,
-            warmsUp: tracking == nil || tracking == .weightReps
-        )
+    /// Whether the lift takes a weight, so warm-ups make sense.
+    static func warmsUp(_ exercise: WorkoutExercise) -> Bool {
+        let tracking = Catalog.exercise(exercise.exerciseID)?.tracking
+        return tracking == nil || tracking == .weightReps
     }
 
     @ViewBuilder
@@ -178,6 +168,7 @@ extension LiveWorkoutScreen {
     func menuActions(_ exercise: WorkoutExercise) -> ExerciseMenu.Actions {
         ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
+            warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },
             addSet: { warmup in

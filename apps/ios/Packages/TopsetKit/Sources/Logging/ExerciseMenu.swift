@@ -4,13 +4,14 @@ import SwiftUI
 import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
-/// and its long press: look back, swap, note, add sets, add weight to a
+/// and its long press: look back, warm-ups, swap, note, add sets, add weight to a
 /// bodyweight lift or take it off, superset it with
 /// another lift, reorder, change it from now on, ask your AI, skip or remove. The same items in both places,
 /// as iOS menus do.
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
+        let warmUp: () -> Void
         let swap: () -> Void
         let note: () -> Void
         let addSet: (_ warmup: Bool) -> Void
@@ -38,11 +39,21 @@ struct ExerciseMenu: View {
     /// How a bodyweight lift logs its weight, so the menu can switch it; nil
     /// on a lift that always logs a weight.
     var loadMode: LoadMode?
+    /// Whether the lift takes a weight, so warm-ups make sense.
+    var warmsUp = false
+    /// The warm-up sets the lift has now, beside "Warm-up".
+    var warmUps = 0
     let actions: Actions
 
     var body: some View {
         Section {
             Button("History", glyph: "clock.arrow.circlepath", action: actions.history)
+            if warmsUp {
+                Button(action: actions.warmUp) {
+                    Label("Warm-up", glyph: "flame")
+                    if warmUps > 0 { Text(warmUps == 1 ? "1 set" : "\(warmUps) sets") }
+                }
+            }
             Button("Swap exercise", glyph: "arrow.left.arrow.right", action: actions.swap)
                 .disabled(!canSwap)
             Button(hasNote ? "Edit note" : "Add note", glyph: "note.text", action: actions.note)

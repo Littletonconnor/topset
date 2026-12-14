@@ -5,11 +5,10 @@ import SwiftUI
 import Training
 
 /// The lift you're on, filling the live workout under the strip: its name
-/// and where you are ("Set 2 of 3 · 3 × 6–8 @ 8 · rest 2:30"), a row of
-/// pills for what you reach for mid-set (Ask your AI, History, Warm-up,
-/// Swap, Note), then the cue and the table of sets, warm-ups first, each
-/// beside the same set last time. The ⋯ beside the name holds the rest of
-/// the lift's menu. Under the place line, a lift still finding its weight
+/// and where you are ("Set 2 of 3 · 3 × 6–8 @ 8 · rest 2:30"), then the
+/// cue and the table of sets, warm-ups first, each beside the same set last
+/// time. The ⋯ beside the name holds everything else: History, Warm-up,
+/// Swap, Note, Ask your AI and the rest of the lift's menu. Under the place line, a lift still finding its weight
 /// says so, and the target's reason ("Hit 8, 8, 8. Adding 5 lb.") says why
 /// today's load is what it is.
 struct LiftPage: View {
@@ -18,7 +17,6 @@ struct LiftPage: View {
     /// Where Topset stands on the lift; nil when it isn't known yet.
     var calibration: CalibrationState?
     let menu: ExerciseMenu
-    let pills: Pills
     let actions: Actions
     /// The note pinned to this exercise, shown under the name every workout; tap to edit.
     var pinned: Pinned?
@@ -43,24 +41,11 @@ struct LiftPage: View {
         var hold: HoldTimer?
     }
 
-    /// The pills under the name. Ask your AI shows only on a program day.
-    struct Pills {
-        let ask: (() -> Void)?
-        let history: () -> Void
-        let warmUp: () -> Void
-        let swap: () -> Void
-        let note: () -> Void
-        let canSwap: Bool
-        /// Whether the lift takes a weight, so warm-ups make sense.
-        let warmsUp: Bool
-    }
-
     var exercise: WorkoutExercise { entry.exercise }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             header
-            pillRow
             ExerciseSets(exercise: exercise, showsLastTime: showsLastTime, actions: actions)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,45 +95,6 @@ struct LiftPage: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Note for every workout: \(pinned.text)"))
         .accessibilityHint(Text("Edit note"))
-    }
-
-    private var pillRow: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: Space.s2) {
-                if let ask = pills.ask {
-                    Button(action: ask) {
-                        Image(glyph: "sparkles").foregroundStyle(Palette.accentText)
-                    }
-                    .buttonStyle(.pill)
-                    .accessibilityLabel("Ask your AI about \(exercise.name)")
-                }
-                Button("History", glyph: "chart.line.uptrend.xyaxis", action: pills.history).buttonStyle(.pill)
-                if pills.warmsUp {
-                    Button(action: pills.warmUp) {
-                        Label {
-                            Text("Warm-up\(Text(verbatim: warmUpCount).foregroundStyle(Palette.ink2))")
-                        } icon: {
-                            Image(glyph: "flame")
-                        }
-                    }
-                    .buttonStyle(.pill)
-                }
-                Button("Swap", glyph: "arrow.left.arrow.right", action: pills.swap)
-                    .buttonStyle(.pill)
-                    .disabled(!pills.canSwap)
-                Button(exercise.note == nil ? "Note" : "Edit note", glyph: "note.text", action: pills.note)
-                    .buttonStyle(.pill)
-            }
-            .padding(.horizontal, Space.s4)
-        }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -Space.s4)
-    }
-
-    /// " 4" beside Warm-up, the warm-ups the lift has; empty with none.
-    private var warmUpCount: String {
-        let count = entry.sets.count(where: { $0.type == .warmup })
-        return count == 0 ? "" : " \(count)"
     }
 
     /// "Set 2 of 3 · 3 × 6–8 @ 8 · rest 2:30"; "Warm-up · …" before the
