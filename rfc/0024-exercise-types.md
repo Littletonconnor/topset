@@ -30,12 +30,12 @@ Rowing machines report metres and pace per 500 m, and rowers train to that split
 
 ### Plans that stop at reps
 
-A prescription's target is a load, a share of e1RM, an RPE, bodyweight, or a fixed number of seconds (`packages/schema/src/program.ts`). It cannot say "3 × 30–60 s", "3 × 40–60 yd at 70 lb" or "4 × 500 m", and next targets only carry reps. Loaded carries load the trunk and grip at levels comparable to heavy lifts [[6]](#sources), so they need the same progressive planning as any lift. What changes: targets carry a time range, a distance range and a load where the type uses one, and next targets carry seconds and distance.
+A prescription's target is a load, a share of e1RM, an RPE, bodyweight, or a fixed number of seconds (`packages/schema/src/program.ts`). It cannot say "3 × 30–60 s", "3 × 40–60 yd at 70 lb" (shown in the lifter's unit) or "4 × 500 m", and next targets only carry reps. Loaded carries load the trunk and grip at levels comparable to heavy lifts [[6]](#sources), so they need the same progressive planning as any lift. What changes: targets carry a time range, a distance range and a load where the type uses one, and next targets carry seconds and distance.
 
 ## Goals
 
 1. **Every exercise loggable.** The picker, the program chooser and Swap list all 677 catalog exercises. Checked by a unit test over the bundled catalog.
-2. **Fields as the contract says.** A synced set carries `duration_s` for every type with time and `distance_m` for every type with distance, and never seconds in `reps`. Checked by contract tests on the encoder and by the API's existing per-type field check (`logWorkoutChecks.ts`), now applied to sync as well.
+2. **Fields as the contract says.** A synced set carries `duration_s` for every type with time and `distance_m` for every type with distance, and never seconds in `reps`. Checked by contract tests on the encoder and on the server's read of stored sets.
 3. **One-tap holds.** A timed set is started and logged with the row's check alone, and the hold timer's tick does no work on the main thread beyond drawing. Checked by a UI test and the `log_set` perf budget (50 ms).
 4. **The right unit.** No screen shows a carry in miles, a treadmill run in yards or a rowing piece in anything but metres. Checked by tests over the distance formatter for every catalog exercise with distance.
 5. **Progression without AI.** A plank, a farmer's carry and a rower piece each get a next target from rules alone. Checked by shared JSON fixtures in `packages/training` that the TypeScript and Swift ports both run.
@@ -46,13 +46,15 @@ The parts are ordered by how much of the record they fix: the stored fields firs
 
 ### 1. Store what was measured
 
-`WorkoutSet` on the phone gains `durationS` and `distanceM`, both optional. The sync encoder writes them to `duration_s` and `distance_m`, and `reps` stays null for types without reps. A set of a `time` or `weight_time` exercise that holds seconds in `reps` and nothing in `durationS`, as every timed set logged before this change does, is read as seconds everywhere on the phone, and the encoder sends that value as `duration_s` with `reps` null. Such a set therefore reaches the server in the new shape the next time its session syncs, and no set on the phone has to be rewritten. The server holds the same rule for rows it already stored: a read of a `time` or `weight_time` set with `reps` and no `duration_s` returns the reps as `duration_s`. With both in place, the API applies the per-type field check it already runs on `log_session` to synced sets, and a set missing the field its type needs is rejected with a fixed error.
+`WorkoutSet` on the phone gains `durationS` and `distanceM`, both optional. The sync encoder writes them to `duration_s` and `distance_m`, and `reps` stays null for types without reps. A set of a `time` or `weight_time` exercise that holds seconds in `reps` and nothing in `durationS`, the shape every timed set logged before this RFC has, is read as seconds everywhere on the phone, and the encoder sends that value as `duration_s` with `reps` null. The server reads stored rows by the same rule, so `get_sessions` returns such a set with `duration_s`.
+
+The server never rejects a synced set over its fields, because the phone's database is the record (RFC 0008) and a rejected set would hold the whole push in the phone's sync queue. It applies the same seconds rule, stores the set, and reports a set that still lacks the field its type needs to error reporting with the tracking name and a count, never the values (RFC 0015). Writes from an AI through `log_session` keep the strict per-type check, because the caller can correct and retry.
 
 Assisted sets keep the machine's help in `load_lb`, as the contract already says. e1RM and records for assisted lifts use bodyweight minus the help, which `E1RM.effectiveLoad` already computes.
 
 ### 2. One table, columns by type
 
-Every exercise uses the live workout's set table: Set, Last time, the type's columns, and the check. The columns are:
+Every exercise uses the live workout's set table: Set, Last time, the type's columns, and the check. The columns are below, written for a lifter who uses pounds. Load columns and loads are always in the lifter's unit through the one load formatter (RFC 0022), so a kilogram lifter reads kg, −kg and 32 × 40 m.
 
 | Tracking              | Columns              | A set reads   |
 | --------------------- | -------------------- | ------------- |
@@ -67,7 +69,7 @@ Time is typed and shown as minutes and seconds. RPE rides on the last column, as
 
 ### 3. The hold timer
 
-On a set with time and no logged value, the check starts a three-second lead-in, then the Time cell counts up and fills toward the target. A haptic marks the target; the count continues past it. A second tap on the check, now a stop square, logs the seconds held. Tapping the cell instead opens the keypad to type a time, with no timer. The timer is a view that redraws once a second from the start instant, so it holds no state the store needs, survives the app going to the background, and shows on the Lock Screen through the existing Live Activity.
+On a set with time and no logged value, the check starts a three-second lead-in, then the Time cell counts up and fills toward the target. A haptic, a short vibration from the phone's motor, marks the target; the count continues past it. A second tap on the check, now a stop square, logs the seconds held. Tapping the cell instead opens the keypad to type a time, with no timer. The timer is a view that redraws once a second from the start instant, so it holds no state the store needs, survives the app going to the background, and shows on the Lock Screen through the existing Live Activity, the live card iOS keeps on the Lock Screen and in the Dynamic Island while a workout runs, much like a persistent web push notification that updates in place.
 
 ### 4. Distance units
 
@@ -99,7 +101,7 @@ Holds and carries count toward weekly hard sets for their primary muscles under 
 
 ### 7. Reading it back
 
-History and the exercise screen chart each type by its own best: longest hold, heaviest carry at its distance, best pace and longest distance for cardio, least help for assisted lifts. The workout summary lists every type's sets in the formats of part 2. `get_sessions` and `get_exercise_progress` return `duration_s`, `distance_m` and display strings in the lifter's units, so an AI quotes them without converting. A workout with cardio writes each piece to Apple Health as a workout activity of the matching type, with its distance, using HealthKit workout activities (iOS 16 and later) [[4]](#sources).
+History and the exercise screen chart each type by its own best: longest hold, heaviest carry at its distance, best pace and longest distance for cardio, least help for assisted lifts. The workout summary lists every type's sets in the formats of part 2. `get_sessions` and `get_exercise_progress` return `duration_s`, `distance_m` and display strings in the lifter's units, so an AI quotes them without converting. A workout with cardio writes each piece to Apple Health through HealthKit, Apple's on-device health database and its API, as a workout activity (`HKWorkoutActivity`, a typed segment of one workout, much like a child record with its own totals) of the matching type, with its distance, using HealthKit workout activities (iOS 16 and later) [[4]](#sources).
 
 ## Research
 
