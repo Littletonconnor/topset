@@ -73,17 +73,17 @@ function measureOf(exercise: CatalogRow, sessions: readonly LoggedSession[]): Ou
   return { kind, title: measureBestTitle(kind), best, by_session: bySession };
 }
 
-function headlineFor(
-  exercise: CatalogRow,
-  all: readonly Exposure[],
-  trend: Trend | null,
-  measure: Output["measure"],
-): string {
+/** "Plank longest hold 1:02 on 12 Dec. 1 session so far."; null for lifts in reps. */
+function measureHeadline(exercise: CatalogRow, measure: Output["measure"]): string | null {
   const last = measure?.by_session.at(-1);
-  if (measure !== null && last !== undefined) {
-    const count = plural(measure.by_session.length, "session");
-    return `${exercise.name} ${measure.title.toLowerCase()} ${last.display} on ${formatDay(last.date)}. ${count} so far.`;
+  if (measure === null || last === undefined) {
+    return null;
   }
+  const count = plural(measure.by_session.length, "session");
+  return `${exercise.name} ${measure.title.toLowerCase()} ${last.display} on ${formatDay(last.date)}. ${count} so far.`;
+}
+
+function headlineFor(exercise: CatalogRow, all: readonly Exposure[], trend: Trend | null): string {
   const latest = all.at(-1);
   if (latest === undefined) {
     return `No ${exercise.name} logged yet.`;
@@ -140,7 +140,7 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
   const measure = measureOf(exercise, loaded);
   return {
     ...envelope(context, {
-      headline: headlineFor(exercise, all, trend, measure),
+      headline: measureHeadline(exercise, measure) ?? headlineFor(exercise, all, trend),
       caveats: caveatsFor(all, recent, input.weeks),
     }),
     exercise: {
