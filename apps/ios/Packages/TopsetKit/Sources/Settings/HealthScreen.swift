@@ -22,13 +22,8 @@ struct HealthScreen: View {
 
     init(permissions: SystemPermissions) {
         self.permissions = permissions
-        let since = Date.now.addingTimeInterval(-14 * 86_400)
-        let kinds = [MetricKind.restingHrBpm, .hrvMs, .sleepMin].map(\.rawValue)
         _recovery = Query(
-            filter: #Predicate<BodyMetric> {
-                $0.measuredAt >= since && $0.deletedAt == nil && kinds.contains($0.kindRaw)
-            },
-            sort: \BodyMetric.measuredAt, order: .reverse)
+            BodyQuery.recent([.restingHrBpm, .hrvMs, .sleepMin], since: Date.now.addingTimeInterval(-14 * 86_400)))
     }
 
     var body: some View {
