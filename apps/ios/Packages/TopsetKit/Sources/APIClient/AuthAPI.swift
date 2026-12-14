@@ -55,9 +55,12 @@ public struct AuthAPI: Sendable {
     }
 
     /// Ends this phone's session on Supabase, so its refresh token stops
-    /// working. Other phones and AI connections stay signed in.
-    public func signOut(accessToken: String) async throws(AuthError) {
-        _ = try await post("logout", query: ("scope", "local"), bearer: accessToken, body: [:] as JSONBody)
+    /// working. Other phones and AI connections stay signed in. Logging out
+    /// needs a live access token, so one about to run out is refreshed first.
+    public func signOut(_ session: AuthSession) async throws(AuthError) {
+        var token = session.accessToken
+        if session.expires(within: 60, of: now()) { token = try await refresh(session.refreshToken).accessToken }
+        _ = try await post("logout", query: ("scope", "local"), bearer: token, body: [:] as JSONBody)
     }
 
     private func session(from data: Data) throws(AuthError) -> AuthSession {

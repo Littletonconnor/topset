@@ -51,6 +51,20 @@ public final class HealthService {
         BodyExport.shareTypes.union([HKObjectType.workoutType()]).union(WorkoutExport.distanceTypes)
     }
 
+    /// Whether iOS would still show its Health sheet: never asked, or a type
+    /// Topset added since. Once false, access changes only in the Health app.
+    public func needsAsking() async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            let status = try await store.statusForAuthorizationRequest(toShare: Self.shareTypes, read: Self.readTypes)
+            return status == .shouldRequest
+        } catch {
+            Self.log.error("Health request status failed: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "health.request_status")
+            return !hasAsked
+        }
+    }
+
     /// Shows Health's permission sheet, then reads at once. Returns how many days changed.
     @discardableResult
     public func requestAccess() async -> Int {
@@ -93,12 +107,11 @@ public final class HealthService {
             guard let end = workout.endedAt,
                 let id = await export.write(name: workout.name, id: workout.id, start: workout.startedAt, end: end)
             else { continue }
-            // Cardio goes beside the lifting workout, one Health workout per exercise.
-            var written = true
-            for cardio in CardioSession.of(workout) {
-                if await !export.write(cardio) { written = false }
-            }
-            if written { log.recordHealthWorkout(workout, id: id) }
+            // Cardio goes beside the lifting workout, one Health workout per
+            // exercise, tried once: a failure is reported and not retried, so
+            // a locked store never makes every sync try again.
+            for cardio in CardioSession.of(workout) { await export.write(cardio) }
+            log.recordHealthWorkout(workout, id: id)
         }
     }
 

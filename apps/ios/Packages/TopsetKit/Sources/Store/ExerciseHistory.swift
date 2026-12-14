@@ -45,13 +45,21 @@ public struct ExerciseHistory: Hashable, Sendable {
 
     /// Newest first.
     public let sessions: [Session]
+    /// What a hold, carry or piece of cardio charts; nil for lifts in reps.
+    public var best: MeasureBest?
+    /// Yards, miles or metres, as the exercise reads distance.
+    public var scale: DistanceUnit = .short
+    /// Cardio's fastest piece ever, "1:56 /500 m", worked out once on load.
+    public var bestPace: String?
 
     public init(sessions: [Session]) {
         self.sessions = sessions.sorted { $0.date > $1.date }
     }
 
-    /// Builds the figures for each workout's sets.
-    public init(_ workouts: [(id: String, date: Date, sets: [SetInput])], traits: ExerciseTraits) {
+    /// Builds the figures for each workout's sets, read on `scale`.
+    public init(
+        _ workouts: [(id: String, date: Date, sets: [SetInput])], traits: ExerciseTraits, scale: DistanceUnit = .short
+    ) {
         self.init(
             sessions: workouts.map { workout in
                 let work = workout.sets.filter { $0.type != .warmup }
@@ -67,6 +75,12 @@ public struct ExerciseHistory: Hashable, Sendable {
                     measure: measure
                 )
             })
+        best = MeasureBest(traits.tracking)
+        self.scale = scale
+        if traits.tracking == .distanceTime {
+            let pieces = sessions.compactMap { MeasureBest.fastest($0.sets, scale: scale) }
+            bestPace = pieces.min { $0.seconds / $0.metres < $1.seconds / $1.metres }?.paceText()
+        }
     }
 
     /// The latest session with an estimate: the big number.

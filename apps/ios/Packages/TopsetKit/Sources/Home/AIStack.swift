@@ -3,20 +3,45 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Where every connected AI's findings land: at most three, the top one
-/// showing and the others a swipe away. With nothing to say it stays quiet,
-/// (Home leaves it out until there is a finding, and shows it only while
-/// editing), and with no AI connected it offers to connect one; Home is
-/// complete either way.
+/// Where every connected AI's findings land, stacked like notifications on
+/// the Lock Screen: the newest on top, the edges of up to two more under it.
+/// Swipe the top one left for Options and Clear, as on any iPhone
+/// notification; clear it and the next one rises, and after the last the
+/// stack is gone and Home looks as it does without AI. With nothing to say it
+/// stays quiet (Home leaves it out until there is a finding, and shows it
+/// only while editing), and with no AI connected it offers to connect one.
 struct AIStack: View {
     let insights: [HomeInsight]
     let size: WidgetSizeClass
     let hasAI: Bool
     let handlers: InsightHandlers
-    @State private var page: String?
 
     var body: some View {
-        if insights.isEmpty {
+        if let top = insights.first, let record = top.record {
+            ZStack(alignment: .bottom) {
+                ForEach(1..<min(insights.count, 3), id: \.self) { depth in
+                    StackEdge(depth: depth)
+                }
+                SwipeToClear(
+                    clear: { handlers.dismiss(top) },
+                    options: { InsightMenu(insight: top, handlers: handlers) }
+                ) {
+                    InsightCard(
+                        insight: top, record: record, size: size,
+                        onOpen: { handlers.open(top) },
+                        onAction: { handlers.act(top, $0) },
+                        onAnswer: { handlers.answer(top, $0) }
+                    )
+                    .contextMenu { InsightMenu(insight: top, handlers: handlers) }
+                }
+                .id(top.id)
+                .motionTransition(.fade)
+                .onAppear { handlers.seen(top) }
+            }
+            .padding(.bottom, CGFloat(min(insights.count, 3) - 1) * StackEdge.peek)
+            .accessibilityElement(children: .contain)
+            .accessibilityHint(insights.count > 1 ? Text("\(insights.count - 1) more under this one") : Text(""))
+        } else {
             WidgetTile(label: "Your AI", systemImage: "sparkles", tint: Palette.dataSleep, size: size) {
                 EmptyWidgetBody(
                     sentence: hasAI
@@ -24,44 +49,78 @@ struct AIStack: View {
                         : "Connect Claude or ChatGPT to get findings about your training here.",
                     fix: hasAI ? nil : ("Connect your AI", handlers.connectAI), outline: false)
             }
-        } else {
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: Space.s3) {
-                    ForEach(insights) { insight in
-                        if let record = insight.record {
-                            card(insight, record).containerRelativeFrame(.horizontal)
-                        }
-                    }
-                }
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .scrollPosition(id: $page)
-            .overlay(alignment: .bottom) { if insights.count > 1 { dots } }
         }
     }
+}
 
-    private func card(_ insight: HomeInsight, _ record: InsightRecord) -> some View {
-        InsightCard(
-            insight: insight, record: record, size: size,
-            onOpen: { handlers.open(insight) },
-            onAction: { handlers.act(insight, $0) },
-            onAnswer: { handlers.answer(insight, $0) }
+/// The edge of a finding waiting under the top one.
+private struct StackEdge: View {
+    let depth: Int
+    /// How far each edge shows below the one above it.
+    static let peek: CGFloat = 7
+
+    var body: some View {
+        UnevenRoundedRectangle(
+            bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous
         )
-        .contextMenu { InsightMenu(insight: insight, handlers: handlers) }
-        .onAppear { handlers.seen(insight) }
-    }
-
-    private var dots: some View {
-        HStack(spacing: 6) {
-            ForEach(insights) { insight in
-                Circle().fill(insight.id == (page ?? insights.first?.id) ? Palette.ink : Palette.ink3)
-                    .frame(width: 6, height: 6)
-            }
-        }
-        .padding(.bottom, -Space.s3)
+        .fill(Palette.widgetSurface)
+        .opacity(depth == 1 ? 0.7 : 0.4)
+        .frame(height: 32)
+        .padding(.horizontal, CGFloat(depth) * Space.s3)
+        .offset(y: CGFloat(depth) * Self.peek)
         .accessibilityHidden(true)
+    }
+}
+
+/// A card that slides left to show Options and Clear behind it, like an
+/// iPhone notification. It scrolls sideways rather than reading a drag, so the
+/// page above it still scrolls up and down as usual.
+private struct SwipeToClear<Card: View, Options: View>: View {
+    let clear: () -> Void
+    @ViewBuilder let options: () -> Options
+    @ViewBuilder let card: () -> Card
+
+    /// Each button behind the card.
+    private static var buttonWidth: CGFloat { 72 }
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Space.s2) {
+                card().containerRelativeFrame(.horizontal)
+                MoreMenu(placement: .swipeAction, width: Self.buttonWidth) { options() }
+                Button(action: clear) {
+                    VStack(spacing: Space.s1) {
+                        Image(glyph: "xmark")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 36, height: 36)
+                            .background(Palette.fillControl, in: .circle)
+                        Text("Clear").font(.topsetFootnote.weight(.semibold))
+                    }
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: Self.buttonWidth)
+                    .frame(maxHeight: .infinity)
+                    .cardSurface()
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            // The buttons stand as tall as the card.
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .scrollTargetBehavior(RevealBehavior())
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .accessibilityAction(named: Text("Clear"), clear)
+    }
+}
+
+/// Rests a swiped card either closed or fully open, never halfway.
+private struct RevealBehavior: ScrollTargetBehavior {
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        let open = max(0, context.contentSize.width - context.containerSize.width)
+        let flung = context.velocity.dx
+        let opening = flung == 0 ? target.rect.minX > open / 2 : flung > 0
+        target.rect.origin.x = opening ? open : 0
     }
 }
 

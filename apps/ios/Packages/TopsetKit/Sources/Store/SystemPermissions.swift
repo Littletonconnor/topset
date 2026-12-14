@@ -4,6 +4,9 @@
 public struct SystemPermissions: Sendable {
     /// Shows iOS's Health access sheet. Returns when the lifter answers.
     public var requestHealth: @MainActor @Sendable () async -> Void
+    /// Whether iOS would still show its Health sheet. Once false, access
+    /// changes only in the Health app.
+    public var healthNeedsAsking: @MainActor @Sendable () async -> Bool
     /// Shows iOS's notification prompt the first time. Returns whether
     /// notifications are allowed.
     public var requestNotifications: @MainActor @Sendable () async -> Bool
@@ -16,9 +19,11 @@ public struct SystemPermissions: Sendable {
         requestHealth: @escaping @MainActor @Sendable () async -> Void,
         requestNotifications: @escaping @MainActor @Sendable () async -> Bool,
         notificationsAllowed: @escaping @MainActor @Sendable () async -> Bool,
-        saveBodyToHealth: @escaping @MainActor @Sendable () async -> Void = {}
+        saveBodyToHealth: @escaping @MainActor @Sendable () async -> Void = {},
+        healthNeedsAsking: @escaping @MainActor @Sendable () async -> Bool = { false }
     ) {
         self.requestHealth = requestHealth
+        self.healthNeedsAsking = healthNeedsAsking
         self.requestNotifications = requestNotifications
         self.notificationsAllowed = notificationsAllowed
         self.saveBodyToHealth = saveBodyToHealth
