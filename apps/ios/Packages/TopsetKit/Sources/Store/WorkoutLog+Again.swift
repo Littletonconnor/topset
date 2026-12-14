@@ -1,4 +1,6 @@
 import Foundation
+import SwiftData
+import Training
 
 /// Do this again: a past workout started fresh. Not a template: the lifts,
 /// their order, their supersets and how many sets each had carry over, and
