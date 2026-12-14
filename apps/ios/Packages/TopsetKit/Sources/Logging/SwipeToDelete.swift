@@ -39,6 +39,15 @@ struct SwipeToDelete: ViewModifier {
                 }
                 .clipShape(.rect(cornerRadius: Radius.sm))
                 .simultaneousGesture(drag(onDelete))
+                .onChange(of: dragging) { _, now in
+                    guard !now else { return }
+                    // A cancelled drag never ends, so put the row back where it rested.
+                    // Wait a tick: when the drag did end, its end has run by then.
+                    Task { @MainActor in
+                        guard !dragging, Self.needsSettling(offset: offset, isOpen: isOpen) else { return }
+                        Motion.animate(.tap) { offset = isOpen ? -Self.width : 0 }
+                    }
+                }
                 .accessibilityAction(named: "Delete set", onDelete)
         } else {
             content
@@ -48,6 +57,12 @@ struct SwipeToDelete: ViewModifier {
     /// The row's cells take taps only while it sits closed and still.
     static func isTappable(dragging: Bool, ending: Bool, offset: CGFloat) -> Bool {
         !dragging && !ending && offset == 0
+    }
+
+    /// Whether the row sits off its rest (closed, or open at Delete): after a drag the
+    /// system cancelled, which leaves it wherever the finger was.
+    static func needsSettling(offset: CGFloat, isOpen: Bool) -> Bool {
+        offset != (isOpen ? -width : 0)
     }
 
     /// Where a swipe leaves the row: open at Delete past half its width,
