@@ -84,7 +84,7 @@ struct TimelineRow: View {
                 Text(verbatim: row.title)
                     .font(.topsetCallout.weight(.semibold))
                     .strikethrough(row.tag == .undone, color: Palette.ink3)
-                    .foregroundStyle(row.tag == .undone ? Palette.ink3 : Palette.ink)
+                    .foregroundStyle(row.tag == .undone ? Palette.ink2 : Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: row.meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)

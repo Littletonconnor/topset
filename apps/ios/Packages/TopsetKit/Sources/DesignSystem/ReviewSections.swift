@@ -145,7 +145,7 @@ public struct ReviewSections: View {
         HStack(spacing: Space.s2) {
             Text(verbatim: line.label).font(.topsetCallout).foregroundStyle(Palette.ink)
             Spacer(minLength: Space.s2)
-            Text(verbatim: line.before).foregroundStyle(Palette.ink3)
+            Text(verbatim: line.before).foregroundStyle(Palette.ink2)
             Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
                 .accessibilityHidden(true)
             Text(verbatim: line.after).fontWeight(.bold).foregroundStyle(Palette.ink)

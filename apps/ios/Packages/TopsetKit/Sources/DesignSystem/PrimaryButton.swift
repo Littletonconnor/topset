@@ -11,6 +11,7 @@ public struct PrimaryButton: View {
     private let action: () -> Void
     private var isWorking = false
     private var leading: AnyView?
+    @Environment(\.isEnabled) private var isEnabled
 
     public init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
         self.title = Text(title)
@@ -44,8 +45,10 @@ public struct PrimaryButton: View {
                 }
             }
             .font(.topsetHeadline)
-            .foregroundStyle(Palette.onAccent)
-            .lineLimit(1)
+            .foregroundStyle(isEnabled ? Palette.onAccent : Palette.ink2)
+            // Two lines at the largest text sizes rather than cutting the label short.
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
         }
@@ -71,15 +74,17 @@ public struct PrimaryButton: View {
 }
 
 /// Solid blue with a soft shadow that lifts it off content behind it; it
-/// dims and shrinks a little while pressed, as system buttons do.
+/// dims and shrinks a little while pressed, as system buttons do. Disabled,
+/// it turns to the card surface with secondary text, which still reads at
+/// 4.5:1 where faded blue and white did not.
 private struct SolidAccentStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(Palette.accent, in: .rect(cornerRadius: Radius.xl))
-            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
-            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.45)
+            .background(isEnabled ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .shadow(color: .black.opacity(isEnabled ? 0.18 : 0), radius: 12, y: 4)
+            .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .motion(.tap, value: configuration.isPressed)
             .contentShape(.rect(cornerRadius: Radius.xl))

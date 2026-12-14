@@ -54,13 +54,16 @@ public struct ExerciseChangeRow: View {
                 }
                 HStack(spacing: 6) {
                     if let before {
-                        Text(verbatim: before).strikethrough(color: Palette.ink3).foregroundStyle(Palette.ink3)
+                        Text(verbatim: before).strikethrough(color: Palette.ink3).foregroundStyle(Palette.ink2)
                             .accessibilityLabel(Text("Was \(before)"))
                         Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
                             .accessibilityHidden(true)
                     }
                     Text(verbatim: after)
-                        .foregroundStyle(kind == .removed ? Palette.ink3 : Palette.ink2)
+                        // A removed lift's prescription is struck through, as
+                        // its old value is, rather than fainter than 4.5:1.
+                        .strikethrough(kind == .removed, color: Palette.ink3)
+                        .foregroundStyle(Palette.ink2)
                         .fontWeight(before == nil ? .medium : .semibold)
                 }
                 .font(.system(.subheadline, design: .rounded))

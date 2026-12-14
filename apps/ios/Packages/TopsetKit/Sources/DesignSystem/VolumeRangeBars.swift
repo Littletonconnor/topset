@@ -85,7 +85,7 @@ public struct VolumeRangeBars: View {
     private func value(_ row: Row) -> some View {
         HStack(spacing: 3) {
             if row.before != row.after {
-                Text(verbatim: decimalString(row.before)).foregroundStyle(Palette.ink3)
+                Text(verbatim: decimalString(row.before)).foregroundStyle(Palette.ink2)
                 Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
             }
             Text(verbatim: decimalString(row.after)).foregroundStyle(Palette.ink)
@@ -123,7 +123,7 @@ public struct VolumeRangeBars: View {
                 Text(verbatim: decimalString(mark))
                     .font(.system(.caption2, design: .rounded, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(Palette.ink3)
+                    .foregroundStyle(Palette.ink2)
                     .fixedSize()
                     .position(x: min(max(proxy.size.width * mark / top, 6), proxy.size.width - 8), y: 7)
             }

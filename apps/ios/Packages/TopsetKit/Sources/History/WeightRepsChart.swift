@@ -57,7 +57,7 @@ struct WeightRepsChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
                 AxisGridLine().foregroundStyle(Palette.separator)
-                AxisValueLabel().foregroundStyle(Palette.ink3)
+                AxisValueLabel().foregroundStyle(Palette.ink2)
             }
         }
         .frame(height: 110)
@@ -99,7 +99,7 @@ struct WeightRepsChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
                 AxisGridLine().foregroundStyle(Palette.separator)
-                AxisValueLabel().foregroundStyle(Palette.ink3)
+                AxisValueLabel().foregroundStyle(Palette.ink2)
             }
         }
         .frame(height: 96)

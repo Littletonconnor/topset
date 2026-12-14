@@ -91,7 +91,7 @@ struct LiveClock: View {
         Text(startedAt, style: .timer)
             .font(.topsetFootnote.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(Palette.ink3)
+            .foregroundStyle(Palette.ink2)
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: 64, alignment: .trailing)
     }

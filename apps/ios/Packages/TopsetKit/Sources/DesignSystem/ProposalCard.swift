@@ -68,7 +68,7 @@ public struct ProposalCard: View {
                     .lineLimit(1)
                 Spacer(minLength: Space.s2)
                 if let time {
-                    Text(verbatim: time).font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                    Text(verbatim: time).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
             Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)

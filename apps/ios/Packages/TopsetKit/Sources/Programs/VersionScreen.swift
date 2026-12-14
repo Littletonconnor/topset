@@ -85,7 +85,7 @@ struct VersionScreen: View {
                 VStack(spacing: Space.s2) {
                     CardButton(action.title, .gray, glyph: "arrow.uturn.backward") { confirming = true }
                     Text(verbatim: action.footer)
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink3).multilineTextAlignment(.center)
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2).multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)

@@ -16,13 +16,13 @@ extension ExerciseScreen {
                 ForEach(maxes.prefix(5)) { best in
                     VStack(spacing: 1) {
                         Text(best.reps == 1 ? "1 rep" : "\(best.reps) reps")
-                            .font(.topsetMicro).foregroundStyle(Palette.ink3)
+                            .font(.topsetMicro).foregroundStyle(Palette.ink2)
                         Text(verbatim: loadText(best.loadLb))
                             .font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
                             .foregroundStyle(best.reps == newest ? Palette.accentText : Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Text(verbatim: best.date.formatted(.dateTime.day().month(.abbreviated)))
-                            .font(.topsetMicro).foregroundStyle(Palette.ink3)
+                            .font(.topsetMicro).foregroundStyle(Palette.ink2)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Space.s2)

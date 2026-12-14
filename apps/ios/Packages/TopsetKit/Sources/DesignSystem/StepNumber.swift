@@ -7,6 +7,9 @@ public struct StepNumber: View {
     private let text: String
     private let quiet: Bool
     private let size: CGFloat
+    /// Grows with the text beside it, up to 1.6 times, so the number keeps up
+    /// with Dynamic Type without crowding the row.
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     /// - Parameter quiet: grey instead of blue.
     public init(_ number: Int, quiet: Bool = false) {
@@ -23,10 +26,11 @@ public struct StepNumber: View {
     }
 
     public var body: some View {
-        Text(verbatim: text)
-            .font(.system(size: size * 0.58, weight: .bold).monospacedDigit())
+        let side = size * min(max(textScale, 1), 1.6)
+        return Text(verbatim: text)
+            .font(.system(size: side * 0.58, weight: .bold).monospacedDigit())
             .foregroundStyle(quiet ? Palette.ink2 : Palette.onAccent)
-            .frame(width: size, height: size)
+            .frame(width: side, height: side)
             .background(quiet ? Palette.fillControl : Palette.accent, in: .circle)
             .accessibilityHidden(true)
     }

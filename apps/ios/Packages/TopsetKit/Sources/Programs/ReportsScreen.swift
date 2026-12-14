@@ -73,7 +73,7 @@ public struct ReportsScreen: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: .stride(by: .month)) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink2)
             }
         }
         .frame(height: 120)

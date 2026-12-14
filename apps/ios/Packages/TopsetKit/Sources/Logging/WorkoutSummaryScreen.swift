@@ -125,7 +125,7 @@ private struct NextTimeBox: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Next time").font(.topsetMicro).textCase(.uppercase).foregroundStyle(Palette.ink3)
+                Text("Next time").font(.topsetMicro).textCase(.uppercase).foregroundStyle(Palette.ink2)
                 Text(verbatim: next.because).font(.topsetFootnote).foregroundStyle(Palette.ink)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

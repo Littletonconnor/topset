@@ -63,7 +63,7 @@ struct FeedbackScreen: View {
                 if text.count > FeedbackRecord.maxCharacters - 200 {
                     Text(verbatim: "\(text.count) / \(FeedbackRecord.maxCharacters)")
                         .monospacedDigit()
-                        .foregroundStyle(text.count > FeedbackRecord.maxCharacters ? Palette.alert : Palette.ink3)
+                        .foregroundStyle(text.count > FeedbackRecord.maxCharacters ? Palette.alert : Palette.ink2)
                 }
             }
         }

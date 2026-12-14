@@ -49,7 +49,7 @@ struct MonthView: View {
         if !workouts.isEmpty {
             Text("Tap a day to see what you lifted.")
                 .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink3)
+                .foregroundStyle(Palette.ink2)
                 .frame(maxWidth: .infinity)
         } else if grid.interval.contains(.now) {
             ContentUnavailableView {

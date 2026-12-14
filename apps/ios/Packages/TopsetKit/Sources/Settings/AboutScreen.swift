@@ -28,7 +28,7 @@ struct AboutScreen: View {
                         .padding(.bottom, Space.s1)
                     Text(verbatim: "Topset").font(.topsetTitle2).foregroundStyle(Palette.ink)
                     Text("Log the set. Your AI does the rest.").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    Text(verbatim: "Version \(version)").font(.caption).monospacedDigit().foregroundStyle(Palette.ink3)
+                    Text(verbatim: "Version \(version)").font(.caption).monospacedDigit().foregroundStyle(Palette.ink2)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)

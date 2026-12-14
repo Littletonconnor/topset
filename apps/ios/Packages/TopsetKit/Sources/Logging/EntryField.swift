@@ -19,17 +19,19 @@ struct EntryField: View {
         Button(action: onFocus) {
             VStack(alignment: .leading, spacing: Space.s1) {
                 HStack {
-                    Text(title)
+                    Text(title).layoutPriority(1)
                     Spacer(minLength: Space.s1)
                     if let range { Text(verbatim: range).monospacedDigit() }
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .font(.topsetMicro).textCase(.uppercase).tracking(0.6)
-                .foregroundStyle(focused ? Palette.accentText : Palette.ink3)
+                .foregroundStyle(focused ? Palette.accentText : Palette.ink2)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(verbatim: text.isEmpty ? "–" : text)
                         .numberStyle(.lg)
                         .fontWeight(.semibold)
-                        .foregroundStyle(text.isEmpty ? Palette.ink3 : Palette.ink)
+                        .foregroundStyle(text.isEmpty ? Palette.ink2 : Palette.ink)
                         .contentTransition(.numericText())
                     if let unit, !text.isEmpty {
                         Text(verbatim: unit).font(.topsetCallout).foregroundStyle(Palette.ink2)

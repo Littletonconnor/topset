@@ -44,7 +44,7 @@ struct SetTableHeader: View {
 
     private func column(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(.topsetMicro).textCase(.uppercase).tracking(0.6).foregroundStyle(Palette.ink3)
+            .font(.topsetMicro).textCase(.uppercase).tracking(0.6).foregroundStyle(Palette.ink2)
             .lineLimit(1)
     }
 }

@@ -29,7 +29,7 @@ extension ProposalReviewScreen {
             }
             Text(draft.footer)
                 .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink3)
+                .foregroundStyle(Palette.ink2)
                 .multilineTextAlignment(.center)
         }
         .padding(.horizontal, Space.s4)

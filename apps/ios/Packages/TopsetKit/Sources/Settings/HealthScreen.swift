@@ -104,7 +104,7 @@ struct HealthScreen: View {
             Text(verbatim: latest.map { Self.text(kind, value: $0.value) } ?? "–")
                 .fontWeight(.semibold)
                 .monospacedDigit()
-                .foregroundStyle(latest == nil ? Palette.ink3 : Palette.ink)
+                .foregroundStyle(latest == nil ? Palette.ink2 : Palette.ink)
         } label: {
             SettingsLabel(title, symbol: symbol)
         }

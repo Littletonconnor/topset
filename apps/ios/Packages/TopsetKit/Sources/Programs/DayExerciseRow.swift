@@ -20,7 +20,7 @@ struct DayExerciseRow: View {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: Catalog.name(row.shown.exerciseID))
                     .font(.topsetHeadline)
-                    .foregroundStyle(struck ? Palette.ink3 : Palette.ink)
+                    .foregroundStyle(struck ? Palette.ink2 : Palette.ink)
                     .strikethrough(struck, color: Palette.ink3)
                 if !struck {
                     HStack(spacing: Space.s1) {

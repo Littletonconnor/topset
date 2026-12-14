@@ -113,7 +113,7 @@ struct WeekDiscs: View {
         HStack(spacing: 0) {
             ForEach(Array(week.days.enumerated()), id: \.element.id) { index, day in
                 VStack(spacing: 5) {
-                    if letters { Text(day.letter).font(.topsetMicro).foregroundStyle(Palette.ink3) }
+                    if letters { Text(day.letter).font(.topsetMicro).foregroundStyle(Palette.ink2) }
                     WeekDisc(
                         day: day, diameter: diameter, number: numbers,
                         planned: data.plannedWeekdays.contains(index + 1) && day.date >= today)

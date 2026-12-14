@@ -16,12 +16,12 @@ struct UpcomingTile: View {
                 Image(glyph: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1)
             }
-            .foregroundStyle(Palette.ink3)
+            .foregroundStyle(Palette.ink2)
             picture
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .opacity(0.6)
             Text(shows).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink2).lineLimit(1)
-            Text(unlock).font(.topsetFootnote).foregroundStyle(Palette.ink3).lineLimit(2)
+            Text(unlock).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2)
                 .minimumScaleFactor(0.9)
         }
         .padding(Space.s4)

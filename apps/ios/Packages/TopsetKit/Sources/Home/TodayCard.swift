@@ -13,6 +13,8 @@ struct TodayCard: View {
     let week: (now: Int, of: Int)?
     let hasAI: Bool
     let onRoute: (HomeRoute) -> Void
+    /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Card(.hero) { content }
@@ -20,9 +22,14 @@ struct TodayCard: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                eyebrow.font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2).lineLimit(1)
-                Spacer(minLength: 0)
+            let large = typeSize.isAccessibilitySize
+            let top =
+                large
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.s2))
+            top {
+                eyebrow.font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2).lineLimit(large ? 3 : 1)
+                if !large { Spacer(minLength: 0) }
                 if showsProgramLink {
                     Button {
                         onRoute(.programs)
@@ -37,11 +44,13 @@ struct TodayCard: View {
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.accentText)
                     .buttonStyle(.plain)
-                    .padding(.vertical, -Space.s3)
+                    .padding(.vertical, large ? 0 : -Space.s3)
                 }
             }
-            Text(title).font(.topsetTitle1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.top, Space.s1)
+            Text(title).font(.topsetTitle1).foregroundStyle(Palette.ink).lineLimit(large ? 4 : 1).minimumScaleFactor(
+                0.8
+            )
+            .padding(.top, Space.s1)
             if let detail {
                 Text(detail).font(isSentence ? .topsetBody : .topsetCallout).foregroundStyle(Palette.ink2)
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)

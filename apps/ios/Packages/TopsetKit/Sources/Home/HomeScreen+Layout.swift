@@ -14,7 +14,7 @@ extension HomeScreen {
     @ViewBuilder
     var grid: some View {
         if items.isEmpty, !upcoming.isEmpty {
-            Text("Home fills in as you train").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
+            Text("Home fills in as you train").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
                 .padding(.horizontal, Space.s1)
                 .padding(.bottom, -Space.s2)
         }

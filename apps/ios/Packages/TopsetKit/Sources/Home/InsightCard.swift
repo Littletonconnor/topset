@@ -11,6 +11,8 @@ struct InsightCard: View {
     let insight: HomeInsight
     let record: InsightRecord
     let size: WidgetSizeClass
+    /// Grows with the text, as the widget tiles do.
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
     let onOpen: () -> Void
     let onAction: (InsightActionRecord) -> Void
     let onAnswer: (String) -> Void
@@ -21,7 +23,7 @@ struct InsightCard: View {
                 Image(glyph: record.kind.systemImage)
                 Text(record.kind.title)
                 Spacer(minLength: Space.s2)
-                Label(record.author, glyph: "sparkles").labelStyle(.titleAndIcon).foregroundStyle(Palette.ink3)
+                Label(record.author, glyph: "sparkles").labelStyle(.titleAndIcon).foregroundStyle(Palette.ink2)
                     .lineLimit(1)
             }
             .font(.topsetLabel)
@@ -41,7 +43,10 @@ struct InsightCard: View {
             footer
         }
         .padding(Space.s4)
-        .frame(maxWidth: .infinity, minHeight: size.height, maxHeight: size.height, alignment: .topLeading)
+        .frame(
+            maxWidth: .infinity, minHeight: size.height(scaled: textScale), maxHeight: size.height(scaled: textScale),
+            alignment: .topLeading
+        )
         .background(Palette.widgetSurface, in: .rect(cornerRadius: Radius.xl, style: .continuous))
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onOpen)
@@ -58,7 +63,7 @@ struct InsightCard: View {
                 HStack {
                     Text(action.label).font(.topsetCallout.weight(.semibold))
                     Spacer()
-                    if let aside = action.aside { Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink3) }
+                    if let aside = action.aside { Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
                     Image(glyph: "chevron.right").font(.footnote.weight(.bold))
                 }
                 .foregroundStyle(Palette.accentText)
