@@ -28,11 +28,98 @@
     }
   ],
   "trend": null,
-  "rep_maxes": [
+  "records": [
+    {
+      "reps": 1,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 358,
+      "display": "265 × 8, 8 Dec; est. 358 now"
+    },
+    {
+      "reps": 2,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 336,
+      "display": "265 × 8, 8 Dec; est. 336 now"
+    },
+    {
+      "reps": 3,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 325,
+      "display": "265 × 8, 8 Dec; est. 325 now"
+    },
+    {
+      "reps": 4,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 316,
+      "display": "265 × 8, 8 Dec; est. 316 now"
+    },
+    {
+      "reps": 5,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 307,
+      "display": "265 × 8, 8 Dec; est. 307 now"
+    },
+    {
+      "reps": 6,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 298,
+      "display": "265 × 8, 8 Dec; est. 298 now"
+    },
+    {
+      "reps": 7,
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 290,
+      "display": "265 × 8, 8 Dec; est. 290 now"
+    },
     {
       "reps": 8,
-      "load_lb": 265,
-      "date": "2026-12-08"
+      "best": {
+        "load_lb": 265,
+        "reps": 8,
+        "date": "2026-12-08"
+      },
+      "estimate_lb": 283,
+      "display": "265 × 8, 8 Dec; est. 283 now"
+    },
+    {
+      "reps": 9,
+      "best": null,
+      "estimate_lb": 275,
+      "display": "est. 275 now"
+    },
+    {
+      "reps": 10,
+      "best": null,
+      "estimate_lb": 268,
+      "display": "est. 268 now"
     }
   ],
   "prs": {

@@ -1,5 +1,5 @@
 // get_exercise_progress: one exercise over time. Weekly best e1RM and its
-// trend, rep maxes, all-time PRs, RPE at familiar loads, stall and drift
+// trend, records for 1 to 10 reps, all-time PRs, RPE at familiar loads, stall and drift
 // flags, and how sure Topset is of the lift's strength (its calibration).
 // The figures are packages/training's, so the app and every AI agree.
 import { ExerciseID } from "@topset/schema/ids.ts";
@@ -21,7 +21,7 @@ import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
 import { calibrationChain, calibrationDisplay, countNearFailure, liftCalibrations } from "./liftCalibration.ts";
 import type { CalibrationScope } from "./liftCalibration.ts";
-import { repMaxes, rpeAtLoad } from "./liftRatings.ts";
+import { records, rpeAtLoad } from "./liftRatings.ts";
 import { envelope, readContext } from "./readContext.ts";
 
 type Input = z.output<typeof GetExerciseProgressInput>;
@@ -119,7 +119,7 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
     current: currentOf(all.at(-1)),
     e1rm_by_week: weeks,
     trend,
-    rep_maxes: repMaxes(all),
+    records: records(all),
     prs: {
       e1rm: e1rm === null ? null : { ...e1rm, display: `e1RM ${formatLb(e1rm.value_lb, true)}` },
       load: load === null ? null : { ...load, display: `Load PR: ${formatLb(load.value_lb)}` },

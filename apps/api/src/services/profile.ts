@@ -5,6 +5,7 @@ import type { GetAthleteOutput } from "@topset/schema/mcp/readPlan.ts";
 import type { z } from "zod";
 import { metrics } from "../db/metrics.ts";
 import { ALL_SCOPES } from "./caller.ts";
+import { exerciseById } from "./catalog.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { loadText, plural, shortDate } from "./display.ts";
 import { envelope, readContext } from "./readContext.ts";
@@ -57,6 +58,11 @@ export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.inpu
       goal_note: athlete.goal_note,
       schedule: athlete.schedule,
       constraints: athlete.constraints,
+      exercise_notes: athlete.exercise_notes.map((pinned) => ({
+        exercise_id: pinned.exercise_id,
+        name: exerciseById(pinned.exercise_id)?.name ?? pinned.exercise_id,
+        note: pinned.note,
+      })),
       bodyweight_lb: bodyweight,
       bodyweight_display: bodyweight === null ? null : bodyweightLine(bodyweight, weighed),
       units: setup.settings.units,

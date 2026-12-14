@@ -112,4 +112,22 @@ struct WorkoutLogExercisesTests {
         log.saveNote("   ", on: first)
         #expect(first.note == nil)
     }
+
+    @Test("Show every time pins the note to the exercise and queues the profile; off unpins it")
+    func pinnedNote() {
+        let context = container.mainContext
+        let athlete = Athlete(
+            displayName: "Connor", email: nil, appleUserID: nil, signIn: .email, goal: .muscle, experience: .new)
+        context.insert(athlete)
+        let workout = log.start()
+        let first = log.add(bench, to: workout, for: nil)
+        log.saveNote("Hooks on 9", everyTime: true, on: first, editingPin: false)
+        #expect(athlete.pinnedNote(for: bench.id) == "Hooks on 9")
+        #expect(first.note == nil)
+        let queued = ((try? context.fetch(FetchDescriptor<OutboxEntry>())) ?? []).map(\.kind)
+        #expect(queued.contains(.putProfile))
+        log.saveNote("Hooks on 9", everyTime: false, on: first, editingPin: true)
+        #expect(athlete.pinnedNote(for: bench.id) == nil)
+        #expect(first.note == "Hooks on 9")
+    }
 }

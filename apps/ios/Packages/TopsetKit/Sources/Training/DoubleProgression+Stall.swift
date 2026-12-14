@@ -60,3 +60,10 @@ extension DoubleProgression {
             dropped, .drop, "No e1RM gain in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back.")
     }
 }
+
+/// Stalls in a row on this lift, newest first (`stallCount` in stall.ts): 0
+/// while it still sets e1RM bests. Two or more lifts stalling in one week is
+/// what offers an early deload.
+public func stallCount(_ input: NextTargetInput) -> Int {
+    DoubleProgression.stallCount(input)
+}

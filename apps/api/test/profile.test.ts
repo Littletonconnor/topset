@@ -3,7 +3,7 @@
 import { Athlete, Gym, Settings } from "@topset/schema/athlete.ts";
 import type { AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
 import { AiConnection } from "@topset/schema/audit.ts";
-import { GymID, SettingsID } from "@topset/schema/ids.ts";
+import { ExerciseID, GymID, SettingsID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
@@ -48,6 +48,7 @@ const profile: AthleteProfile = {
   goal_note: "Squat 405",
   schedule: { days: ["mon", "tue", "thu", "fri"], session_minutes: 75 },
   constraints: [{ area: "left knee", note: "No deep lunges", since: null }],
+  exercise_notes: [{ exercise_id: ExerciseID.parse("leg-press"), note: "Seat 4, feet high." }],
   bodyweight_lb: 190,
   birth_year: 1994,
   sex: null,
@@ -93,11 +94,15 @@ const settingsSpec: SettingsSpec = {
 };
 
 describe("the lifter's profile", () => {
-  it("replaces the profile with PUT /v1/me, and an AI reads the new week and limits", async () => {
+  it("replaces the profile, keeps notes an old phone leaves out, and an AI reads the week", async () => {
     expect((await call("PUT", "/v1/me", profile)).status).toBe(204);
     const read = Athlete.parse(await (await call("GET", "/v1/me")).json());
     expect(read).toMatchObject({ id: athlete.id, ...profile });
     expect(read.rev).toBeGreaterThan(0);
+    expect((await call("PUT", "/v1/me", { ...profile, exercise_notes: undefined })).status).toBe(204);
+    expect(Athlete.parse(await (await call("GET", "/v1/me")).json()).exercise_notes).toEqual(profile.exercise_notes);
+    const twice = { ...profile, exercise_notes: Array(2).fill(profile.exercise_notes?.[0]) };
+    expect((await call("PUT", "/v1/me", twice)).status).toBe(400);
   });
 
   it("refuses a partial profile", async () => {

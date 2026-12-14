@@ -55,7 +55,7 @@ struct AppTabs: View {
                 AppTab.programs.label(selection: selection)
             }
             Tab(value: AppTab.history) {
-                HistoryScreen()
+                HistoryScreen(onAgain: startAgain)
             } label: {
                 AppTab.history.label(selection: selection)
             }
@@ -132,6 +132,7 @@ struct AppTabs: View {
         case .newProgram(let start):
             selection = .programs
             switch start {
+            case .forMe: programStart = .forMe
             case .build: programStart = .build
             case .copy: programStart = .copy
             case .ask: programStart = .ask
@@ -159,9 +160,9 @@ struct AppTabs: View {
         guard let handoff else { return }
         self.handoff = nil
         switch handoff {
-        case .buildProgram:
+        case .buildForMe, .buildProgram:
             selection = .programs
-            programStart = .build
+            programStart = handoff == .buildForMe ? .forMe : .build
         case .askAI:
             selection = .programs
             programStart = .ask

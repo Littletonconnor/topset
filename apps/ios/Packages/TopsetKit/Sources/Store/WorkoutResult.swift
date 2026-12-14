@@ -68,10 +68,12 @@ public struct WorkoutResult: Hashable, Sendable {
     public var figures: WorkoutFigures
     public var bests: [Best]
     public var nextTimes: [NextTime]
+    /// A lighter week to offer, when this workout found a second lift stalled this week.
+    public var earlyDeload: EarlyDeload?
 
     public init(
         workoutID: String, name: String, startedAt: Date, figures: WorkoutFigures, bests: [Best],
-        nextTimes: [NextTime]
+        nextTimes: [NextTime], earlyDeload: EarlyDeload? = nil
     ) {
         self.workoutID = workoutID
         self.name = name
@@ -79,6 +81,7 @@ public struct WorkoutResult: Hashable, Sendable {
         self.figures = figures
         self.bests = bests
         self.nextTimes = nextTimes
+        self.earlyDeload = earlyDeload
     }
 
     /// The best set on this lift today, if it was one.

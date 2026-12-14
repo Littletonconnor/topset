@@ -76,7 +76,7 @@ extension ProgramsScreen {
 }
 
 /// Nothing running or starting: what a program does for you, and the ways to
-/// start one, building it yourself first. Logging works the same with no
+/// start one: Topset builds it from your answers, you build it, or your AI does. Logging works the same with no
 /// program at all.
 struct EmptyProgramCard: View {
     /// The AI Ask names, once one is connected.
@@ -88,7 +88,8 @@ struct EmptyProgramCard: View {
             glyph: "list.bullet.rectangle", title: "Plan your training",
             message: "A program sets each week’s workouts and adds weight when your reps say you’re ready."
         ) {
-            CardButton("Build it yourself", glyph: "square.and.pencil") { onStart(.build) }
+            CardButton("Build it for me", glyph: "wand.and.stars") { onStart(.forMe) }
+            CardButton("Build it yourself", .gray, glyph: "square.and.pencil") { onStart(.build) }
             if let ai {
                 CardButton(verbatim: String(localized: "Ask \(ai.name)"), .gray) { onStart(.ask) }
                     .leading(AIMark(client: ai.rawValue, size: 24))

@@ -31,19 +31,8 @@ extension DaySheet {
 
     var menu: some View {
         MoreMenu {
-            ForEach(workouts) { workout in
-                Button {
-                    note = workout.note ?? ""
-                    noting = workout
-                } label: {
-                    Label {
-                        Text(workout.note == nil ? "Add a note" : "Edit note")
-                        if workouts.count > 1 { Text("\(workout.name) · \(labels[workout.id]?.time ?? "")") }
-                    } icon: {
-                        Image(glyph: "square.and.pencil")
-                    }
-                }
-            }
+            againButtons
+            noteButtons
             Section {
                 ForEach(workouts) { workout in
                     Button(role: .destructive) {
@@ -61,6 +50,43 @@ extension DaySheet {
             }
         }
         .modifier(deleteDialog(from: nil))
+    }
+
+    /// Do this again, one per workout that day.
+    private var againButtons: some View {
+        ForEach(workouts) { workout in
+            Button {
+                again(workout)
+            } label: {
+                Label {
+                    Text("Do this again")
+                    if workouts.count > 1 {
+                        Text("\(workout.name) · \(labels[workout.id]?.time ?? "")")
+                    } else {
+                        Text("Same lifts, today’s targets")
+                    }
+                } icon: {
+                    Image(glyph: "play")
+                }
+            }
+        }
+    }
+
+    /// Add or edit a note, one per workout that day.
+    private var noteButtons: some View {
+        ForEach(workouts) { workout in
+            Button {
+                note = workout.note ?? ""
+                noting = workout
+            } label: {
+                Label {
+                    Text(workout.note == nil ? "Add a note" : "Edit note")
+                    if workouts.count > 1 { Text("\(workout.name) · \(labels[workout.id]?.time ?? "")") }
+                } icon: {
+                    Image(glyph: "square.and.pencil")
+                }
+            }
+        }
     }
 
     func time(_ workout: Workout) -> String {

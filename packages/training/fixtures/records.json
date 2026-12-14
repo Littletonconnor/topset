@@ -1,0 +1,332 @@
+{
+ "about": "Records per lift: the heaviest load for at least 1 to 10 reps, and the load an e1RM gives for each count with none left (whole lb). Sets past 10 reps count for 10. On a tie the set closer to the count wins, then the earlier day. Worked by hand.",
+ "cases": [
+  {
+   "name": "no sets, no e1RM",
+   "e1rm_lb": null,
+   "sessions": [],
+   "expected": [
+    {
+     "reps": 1,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 2,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 3,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 4,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 5,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 6,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 7,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 8,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 9,
+     "best": null,
+     "estimate_lb": null
+    },
+    {
+     "reps": 10,
+     "best": null,
+     "estimate_lb": null
+    }
+   ]
+  },
+  {
+   "name": "a heavier set for more reps stands for fewer; estimates from 150",
+   "e1rm_lb": 150,
+   "sessions": [
+    {
+     "day": "2026-11-02",
+     "sets": [
+      {
+       "load_lb": 135,
+       "reps": 1
+      },
+      {
+       "load_lb": 100,
+       "reps": 10
+      }
+     ]
+    },
+    {
+     "day": "2026-11-14",
+     "sets": [
+      {
+       "load_lb": 130,
+       "reps": 3
+      },
+      {
+       "load_lb": 120,
+       "reps": 3
+      }
+     ]
+    },
+    {
+     "day": "2026-11-28",
+     "sets": [
+      {
+       "load_lb": 125,
+       "reps": 5
+      },
+      {
+       "load_lb": 125,
+       "reps": 5
+      }
+     ]
+    },
+    {
+     "day": "2026-12-11",
+     "sets": [
+      {
+       "load_lb": 115,
+       "reps": 8
+      },
+      {
+       "load_lb": 115,
+       "reps": 7
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "reps": 1,
+     "best": {
+      "load_lb": 135,
+      "reps": 1,
+      "day": "2026-11-02"
+     },
+     "estimate_lb": 150
+    },
+    {
+     "reps": 2,
+     "best": {
+      "load_lb": 130,
+      "reps": 3,
+      "day": "2026-11-14"
+     },
+     "estimate_lb": 141
+    },
+    {
+     "reps": 3,
+     "best": {
+      "load_lb": 130,
+      "reps": 3,
+      "day": "2026-11-14"
+     },
+     "estimate_lb": 136
+    },
+    {
+     "reps": 4,
+     "best": {
+      "load_lb": 125,
+      "reps": 5,
+      "day": "2026-11-28"
+     },
+     "estimate_lb": 132
+    },
+    {
+     "reps": 5,
+     "best": {
+      "load_lb": 125,
+      "reps": 5,
+      "day": "2026-11-28"
+     },
+     "estimate_lb": 129
+    },
+    {
+     "reps": 6,
+     "best": {
+      "load_lb": 115,
+      "reps": 7,
+      "day": "2026-12-11"
+     },
+     "estimate_lb": 125
+    },
+    {
+     "reps": 7,
+     "best": {
+      "load_lb": 115,
+      "reps": 7,
+      "day": "2026-12-11"
+     },
+     "estimate_lb": 122
+    },
+    {
+     "reps": 8,
+     "best": {
+      "load_lb": 115,
+      "reps": 8,
+      "day": "2026-12-11"
+     },
+     "estimate_lb": 118
+    },
+    {
+     "reps": 9,
+     "best": {
+      "load_lb": 100,
+      "reps": 10,
+      "day": "2026-11-02"
+     },
+     "estimate_lb": 115
+    },
+    {
+     "reps": 10,
+     "best": {
+      "load_lb": 100,
+      "reps": 10,
+      "day": "2026-11-02"
+     },
+     "estimate_lb": 113
+    }
+   ]
+  },
+  {
+   "name": "a tie goes to the earlier day; 15 reps counts for 10",
+   "e1rm_lb": null,
+   "sessions": [
+    {
+     "day": "2026-12-01",
+     "sets": [
+      {
+       "load_lb": 60,
+       "reps": 15
+      },
+      {
+       "load_lb": 80,
+       "reps": 6
+      }
+     ]
+    },
+    {
+     "day": "2026-11-20",
+     "sets": [
+      {
+       "load_lb": 80,
+       "reps": 6
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "reps": 1,
+     "best": {
+      "load_lb": 80,
+      "reps": 6,
+      "day": "2026-11-20"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 2,
+     "best": {
+      "load_lb": 80,
+      "reps": 6,
+      "day": "2026-11-20"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 3,
+     "best": {
+      "load_lb": 80,
+      "reps": 6,
+      "day": "2026-11-20"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 4,
+     "best": {
+      "load_lb": 80,
+      "reps": 6,
+      "day": "2026-11-20"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 5,
+     "best": {
+      "load_lb": 80,
+      "reps": 6,
+      "day": "2026-11-20"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 6,
+     "best": {
+      "load_lb": 80,
+      "reps": 6,
+      "day": "2026-11-20"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 7,
+     "best": {
+      "load_lb": 60,
+      "reps": 15,
+      "day": "2026-12-01"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 8,
+     "best": {
+      "load_lb": 60,
+      "reps": 15,
+      "day": "2026-12-01"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 9,
+     "best": {
+      "load_lb": 60,
+      "reps": 15,
+      "day": "2026-12-01"
+     },
+     "estimate_lb": null
+    },
+    {
+     "reps": 10,
+     "best": {
+      "load_lb": 60,
+      "reps": 15,
+      "day": "2026-12-01"
+     },
+     "estimate_lb": null
+    }
+   ]
+  }
+ ]
+}

@@ -13,6 +13,8 @@ extension LiveWorkoutScreen {
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
+        /// The note pinned to the lift, opened from its line under the name.
+        case pinnedNote(WorkoutExercise)
         case warmUp(WorkoutExercise)
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
         case superset(WorkoutExercise)
@@ -27,6 +29,7 @@ extension LiveWorkoutScreen {
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
+            case .pinnedNote(let exercise): "pinned-note-\(exercise.id)"
             case .warmUp(let exercise): "warm-up-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
             case .link(let link): "link-\(link.hashValue)"
@@ -186,9 +189,9 @@ extension LiveWorkoutScreen {
         case .superset(let exercise):
             supersetSheet(exercise)
         case .note(let exercise):
-            NoteSheet(initial: exercise.note ?? "", prompt: String(localized: "How did \(exercise.name) feel?")) {
-                log.saveNote($0, on: exercise)
-            }
+            noteSheet(exercise, editingPin: false)
+        case .pinnedNote(let exercise):
+            noteSheet(exercise, editingPin: true)
         case .warmUp(let exercise):
             WarmUpSheet(exercise: exercise) { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
         case .rest:

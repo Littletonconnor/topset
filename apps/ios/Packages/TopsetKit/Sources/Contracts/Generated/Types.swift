@@ -11454,6 +11454,48 @@ extension Components {
             package var schedule: Components.Schemas.Athlete.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/Athlete/constraints`.
             package var constraints: [Components.Schemas.Constraint]
+            /// - Remark: Generated from `#/components/schemas/Athlete/ExerciseNotesPayload`.
+            package struct ExerciseNotesPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Athlete/ExerciseNotesPayload/exercise_id`.
+                package var exerciseId: Components.Schemas.ExerciseID
+                /// - Remark: Generated from `#/components/schemas/Athlete/ExerciseNotesPayload/note`.
+                package var note: Swift.String
+                /// Creates a new `ExerciseNotesPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - exerciseId:
+                ///   - note:
+                package init(
+                    exerciseId: Components.Schemas.ExerciseID,
+                    note: Swift.String
+                ) {
+                    self.exerciseId = exerciseId
+                    self.note = note
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case exerciseId = "exercise_id"
+                    case note
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.exerciseId = try container.decode(
+                        Components.Schemas.ExerciseID.self,
+                        forKey: .exerciseId
+                    )
+                    self.note = try container.decode(
+                        Swift.String.self,
+                        forKey: .note
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "exercise_id",
+                        "note"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Athlete/exercise_notes`.
+            package typealias ExerciseNotesPayload = [Components.Schemas.Athlete.ExerciseNotesPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/Athlete/exercise_notes`.
+            package var exerciseNotes: Components.Schemas.Athlete.ExerciseNotesPayload
             /// - Remark: Generated from `#/components/schemas/Athlete/bodyweight_lb`.
             package var bodyweightLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/Athlete/birth_year`.
@@ -11484,6 +11526,7 @@ extension Components {
             ///   - goalNote:
             ///   - schedule:
             ///   - constraints:
+            ///   - exerciseNotes:
             ///   - bodyweightLb:
             ///   - birthYear:
             ///   - sex:
@@ -11503,6 +11546,7 @@ extension Components {
                 goalNote: Swift.String? = nil,
                 schedule: Components.Schemas.Athlete.SchedulePayload,
                 constraints: [Components.Schemas.Constraint],
+                exerciseNotes: Components.Schemas.Athlete.ExerciseNotesPayload,
                 bodyweightLb: Components.Schemas.Lb? = nil,
                 birthYear: Swift.Int? = nil,
                 sex: Components.Schemas.Athlete.SexPayload? = nil
@@ -11522,6 +11566,7 @@ extension Components {
                 self.goalNote = goalNote
                 self.schedule = schedule
                 self.constraints = constraints
+                self.exerciseNotes = exerciseNotes
                 self.bodyweightLb = bodyweightLb
                 self.birthYear = birthYear
                 self.sex = sex
@@ -11542,6 +11587,7 @@ extension Components {
                 case goalNote = "goal_note"
                 case schedule
                 case constraints
+                case exerciseNotes = "exercise_notes"
                 case bodyweightLb = "bodyweight_lb"
                 case birthYear = "birth_year"
                 case sex
@@ -11608,6 +11654,10 @@ extension Components {
                     [Components.Schemas.Constraint].self,
                     forKey: .constraints
                 )
+                self.exerciseNotes = try container.decode(
+                    Components.Schemas.Athlete.ExerciseNotesPayload.self,
+                    forKey: .exerciseNotes
+                )
                 self.bodyweightLb = try container.decodeIfPresent(
                     Components.Schemas.Lb.self,
                     forKey: .bodyweightLb
@@ -11636,6 +11686,7 @@ extension Components {
                     "goal_note",
                     "schedule",
                     "constraints",
+                    "exercise_notes",
                     "bodyweight_lb",
                     "birth_year",
                     "sex"
@@ -12361,6 +12412,48 @@ extension Components {
             package var schedule: Components.Schemas.AthleteProfile.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/constraints`.
             package var constraints: [Components.Schemas.Constraint]
+            /// - Remark: Generated from `#/components/schemas/AthleteProfile/ExerciseNotesPayload`.
+            package struct ExerciseNotesPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/AthleteProfile/ExerciseNotesPayload/exercise_id`.
+                package var exerciseId: Components.Schemas.ExerciseID
+                /// - Remark: Generated from `#/components/schemas/AthleteProfile/ExerciseNotesPayload/note`.
+                package var note: Swift.String
+                /// Creates a new `ExerciseNotesPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - exerciseId:
+                ///   - note:
+                package init(
+                    exerciseId: Components.Schemas.ExerciseID,
+                    note: Swift.String
+                ) {
+                    self.exerciseId = exerciseId
+                    self.note = note
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case exerciseId = "exercise_id"
+                    case note
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.exerciseId = try container.decode(
+                        Components.Schemas.ExerciseID.self,
+                        forKey: .exerciseId
+                    )
+                    self.note = try container.decode(
+                        Swift.String.self,
+                        forKey: .note
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "exercise_id",
+                        "note"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/AthleteProfile/exercise_notes`.
+            package typealias ExerciseNotesPayload = [Components.Schemas.AthleteProfile.ExerciseNotesPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/AthleteProfile/exercise_notes`.
+            package var exerciseNotes: Components.Schemas.AthleteProfile.ExerciseNotesPayload?
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/bodyweight_lb`.
             package var bodyweightLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/birth_year`.
@@ -12383,6 +12476,7 @@ extension Components {
             ///   - goalNote:
             ///   - schedule:
             ///   - constraints:
+            ///   - exerciseNotes:
             ///   - bodyweightLb:
             ///   - birthYear:
             ///   - sex:
@@ -12394,6 +12488,7 @@ extension Components {
                 goalNote: Swift.String? = nil,
                 schedule: Components.Schemas.AthleteProfile.SchedulePayload,
                 constraints: [Components.Schemas.Constraint],
+                exerciseNotes: Components.Schemas.AthleteProfile.ExerciseNotesPayload? = nil,
                 bodyweightLb: Components.Schemas.Lb? = nil,
                 birthYear: Swift.Int? = nil,
                 sex: Components.Schemas.AthleteProfile.SexPayload? = nil
@@ -12405,6 +12500,7 @@ extension Components {
                 self.goalNote = goalNote
                 self.schedule = schedule
                 self.constraints = constraints
+                self.exerciseNotes = exerciseNotes
                 self.bodyweightLb = bodyweightLb
                 self.birthYear = birthYear
                 self.sex = sex
@@ -12417,6 +12513,7 @@ extension Components {
                 case goalNote = "goal_note"
                 case schedule
                 case constraints
+                case exerciseNotes = "exercise_notes"
                 case bodyweightLb = "bodyweight_lb"
                 case birthYear = "birth_year"
                 case sex
@@ -12451,6 +12548,10 @@ extension Components {
                     [Components.Schemas.Constraint].self,
                     forKey: .constraints
                 )
+                self.exerciseNotes = try container.decodeIfPresent(
+                    Components.Schemas.AthleteProfile.ExerciseNotesPayload.self,
+                    forKey: .exerciseNotes
+                )
                 self.bodyweightLb = try container.decodeIfPresent(
                     Components.Schemas.Lb.self,
                     forKey: .bodyweightLb
@@ -12471,6 +12572,7 @@ extension Components {
                     "goal_note",
                     "schedule",
                     "constraints",
+                    "exercise_notes",
                     "bodyweight_lb",
                     "birth_year",
                     "sex"

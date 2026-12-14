@@ -20,4 +20,18 @@ struct AthleteProfileRecordAthleteTests {
         #expect(record.goal == "muscle")
         #expect(record.constraints.map(\.area) == ["left shoulder"])
     }
+
+    @Test("pinned exercise notes travel sorted by exercise; blank text unpins")
+    func pinnedNotes() {
+        let athlete = Athlete(
+            displayName: "Connor", email: nil, appleUserID: nil, signIn: .email, goal: .muscle, experience: .new)
+        athlete.pin("  Seat 4, pin 6 ", to: "leg-press")
+        athlete.pin("Hooks on 9", to: "back-squat")
+        athlete.pin("Elbows in", to: "barbell-curl")
+        athlete.pin("   ", to: "barbell-curl")
+        let record = AthleteProfileRecord(athlete: athlete)
+        #expect(record.exerciseNotes.map(\.exerciseID) == ["back-squat", "leg-press"])
+        #expect(record.exerciseNotes.last?.note == "Seat 4, pin 6")
+        #expect(athlete.pinnedNote(for: "barbell-curl") == nil)
+    }
 }

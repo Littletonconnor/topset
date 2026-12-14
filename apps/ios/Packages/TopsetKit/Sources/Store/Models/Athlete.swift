@@ -56,6 +56,21 @@ extension Athlete {
         set { limitsData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
 
+    /// Notes pinned to exercises, by exercise id: "Seat 4, pin 6" shows under
+    /// that lift's name every time it comes up, in any workout.
+    public var exerciseNotes: [String: String] {
+        get { exerciseNotesData.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:] }
+        set { exerciseNotesData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
+    /// The note pinned to one exercise, or nil. Setting blank text unpins it.
+    public func pinnedNote(for exerciseID: String) -> String? { exerciseNotes[exerciseID] }
+
+    public func pin(_ note: String?, to exerciseID: String) {
+        let text = note?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        exerciseNotes[exerciseID] = text.isEmpty ? nil : String(text.prefix(280))
+    }
+
     /// The onboarding step to reopen on, or nil once setup is finished.
     public var setupStep: SetupStep? {
         get { setupStepRaw.flatMap(SetupStep.init(rawValue:)) }

@@ -137,7 +137,13 @@ describe("the other reads", () => {
       { week_of: "2026-12-07", e1rm_lb: 362, best_set: "265 × 8 @ 7" },
     ]);
     expect(out.trend).toBeNull();
-    expect(out.rep_maxes).toEqual([{ reps: 8, load_lb: 265, date: "2026-12-08" }]);
+    expect(out.records.map((row) => row.reps)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(out.records[7]).toEqual({
+      reps: 8,
+      best: { load_lb: 265, reps: 8, date: "2026-12-08" },
+      estimate_lb: 286,
+      display: "265 × 8, 8 Dec; est. 286 now",
+    });
     expect(out.headline).toBe("Back Squat e1RM 362, a PR on 8 Dec. 2 sessions so far.");
     expect(out.calibration).toMatchObject({ state: "settling", source: "history", e1rm_lb: 352 });
     expect(out.calibration?.display).toBe(

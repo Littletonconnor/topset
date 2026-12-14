@@ -8,15 +8,19 @@ import SwiftUI
 public struct HistoryScreen: View {
     @State private var month = Date.now
     private let calendar = Calendar.current
+    /// Do this again on a past workout: the app starts it and opens the workout.
+    private let onAgain: (Workout) -> Void
 
-    public init() {}
+    public init(onAgain: @escaping (Workout) -> Void = { _ in }) {
+        self.onAgain = onAgain
+    }
 
     public var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Space.s5) {
                     CountsCard()
-                    MonthView(month: month, onMove: move)
+                    MonthView(month: month, onMove: move, onAgain: onAgain)
                         .id(calendar.dateInterval(of: .month, for: month)?.start)
                 }
                 .padding(.horizontal, Space.s4)
