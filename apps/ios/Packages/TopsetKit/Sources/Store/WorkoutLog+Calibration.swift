@@ -56,7 +56,8 @@ extension WorkoutLog {
         }
         let athlete = Profile(context: context).current()
         let lifter = CalibrationLifter(
-            experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw, bodyweightLb: athlete?.bodyweightLb,
+            experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
+            bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
             nearFailureSessions: nearFailure ?? nearFailureSessions())
         return Calibrate.many(
             [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,

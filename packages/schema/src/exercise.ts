@@ -2,7 +2,16 @@
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
 import { AthleteID, CatalogExerciseID, CustomExerciseID, ExerciseID } from "./ids.ts";
-import { Equipment, EquipmentBadge, ExerciseIcon, LoadingType, MovementPattern, Muscle, Tracking } from "./vocab.ts";
+import {
+  DistanceUnit,
+  Equipment,
+  EquipmentBadge,
+  ExerciseIcon,
+  LoadingType,
+  MovementPattern,
+  Muscle,
+  Tracking,
+} from "./vocab.ts";
 
 const exerciseFields = {
   name: z.string().min(1).max(80),
@@ -19,6 +28,8 @@ const exerciseFields = {
   /** Unilateral reps are per side. */
   laterality: z.enum(["bilateral", "unilateral"]),
   tracking: Tracking,
+  /** For exercises with distance: the scale it shows on. null for every other exercise. */
+  distance_unit: DistanceUnit.nullable().default(null),
   icon: ExerciseIcon,
   equipment_badge: EquipmentBadge,
 };

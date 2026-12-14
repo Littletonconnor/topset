@@ -66,4 +66,14 @@ struct SettingsScreenTests {
         let names = SettingsScreen.connectionsSummary([AIConnection(client: .claude), AIConnection(client: .chatgpt)])
         #expect(names == "Claude and ChatGPT connected")
     }
+
+    @Test("the Body row shows the latest weight and waist, or what it holds")
+    func bodySummary() {
+        #expect(SettingsScreen.bodySummary([], unit: .pounds) == "Weight, measurements, photos")
+        let weight = BodyMetric(
+            MetricRecord(type: .bodyweightLb, value: 182.4, measuredAt: .now, localDate: "2026-12-14"), at: .now)
+        let waist = BodyMetric(
+            MetricRecord(type: .waistIn, value: 33.5, measuredAt: .now, localDate: "2026-12-14"), at: .now)
+        #expect(SettingsScreen.bodySummary([weight, waist], unit: .pounds) == "182.4 lb · waist 33.5 in")
+    }
 }

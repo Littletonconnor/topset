@@ -1,0 +1,15 @@
+{
+  "why": "Only Apple Health and manual entries come from the phone.",
+  "input": {
+    "provider": "whoop",
+    "metrics": [
+      {
+        "type": "bodyweight_lb",
+        "value": 182.4,
+        "measured_at": "2026-12-13T13:12:00Z",
+        "local_date": "2026-12-13",
+        "external_id": "bodyweight_lb:2026-12-13"
+      }
+    ]
+  }
+}

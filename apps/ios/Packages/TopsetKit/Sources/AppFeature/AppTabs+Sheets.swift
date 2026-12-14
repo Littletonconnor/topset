@@ -21,6 +21,7 @@ extension AppTabs {
         case .importFile(let url): ImportHistoryFlow(file: url)
         case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
+        case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
@@ -102,6 +103,8 @@ enum AppSheet: Identifiable, Hashable {
     case changeLog
     case reports
     case report(String)
+    /// Body weight, measurements and photos.
+    case body
 
     var id: Self { self }
 }

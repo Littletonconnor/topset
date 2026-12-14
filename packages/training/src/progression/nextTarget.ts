@@ -1,4 +1,6 @@
+import { timeText } from "../measures.ts";
 import { doubleProgression } from "./double.ts";
+import { isMeasured, measuredTarget } from "./measured.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
@@ -107,18 +109,38 @@ function afterDeload(input: NextTargetInput, applied: Applied): NextTargetResult
   };
 }
 
-function baseTarget(input: NextTargetInput): NextTargetResult {
+/** A time or distance target the rules cannot judge (it does not match the exercise): the same again, or null. */
+function plannedMeasure(input: NextTargetInput, applied: Applied): NextTargetResult | null {
   const { target, reps } = input.prescription;
-  const applied: Applied = input.rule.kind;
+  let what: string;
   if (target.kind === "time") {
-    return {
-      load_lb: null,
-      reps,
-      sets_delta: 0,
-      decision: "hold",
-      because: clip(`Same ${target.seconds} s next time.`),
-      rule_applied: applied,
-    };
+    what = timeText(target.seconds);
+  } else if (target.kind === "distance") {
+    what = `${Math.round(target.meters)} m`;
+  } else {
+    return null;
+  }
+  return {
+    load_lb: null,
+    reps,
+    sets_delta: 0,
+    decision: "hold",
+    because: clip(`Same ${what} next time.`),
+    rule_applied: applied,
+  };
+}
+
+/** Holds, carries and cardio: their own rules, or the plan again when the target does not fit them. */
+function timeOrDistance(input: NextTargetInput, applied: Applied): NextTargetResult | null {
+  const measured = isMeasured(input.exercise.tracking) ? measuredTarget(input) : null;
+  return measured ?? plannedMeasure(input, applied);
+}
+
+function baseTarget(input: NextTargetInput): NextTargetResult {
+  const applied: Applied = input.rule.kind;
+  const measured = timeOrDistance(input, applied);
+  if (measured !== null) {
+    return measured;
   }
   const last = input.history[0];
   if (last?.deload === true) {

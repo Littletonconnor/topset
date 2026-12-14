@@ -11,7 +11,7 @@ import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, unknownExercise } from "./catalog.ts";
 import { recordChange } from "./changes.ts";
-import { plural, setsLine, shortDate } from "./display.ts";
+import { plural, shortDate } from "./display.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions, prsBySession } from "./history.ts";
@@ -21,6 +21,7 @@ import { blockOf } from "./periods.ts";
 import { getActiveProgram } from "./programs.ts";
 import { weekdayOf } from "./adjustmentChecks.ts";
 import { readContext } from "./readContext.ts";
+import { exerciseSetsLine } from "./setMeasures.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
 import { checkSets } from "./logWorkoutChecks.ts";
@@ -91,7 +92,10 @@ function sessionDisplay(input: Input, session: Session): string {
 /** "Goblet Squat 70 × 12 @ 8", warm-ups left out. */
 function exerciseLine(entry: SessionExercise): string {
   const name = exerciseById(entry.exercise_id)?.name ?? entry.exercise_id;
-  return `${name} ${setsLine(entry.sets.filter((set) => set.type !== "warmup"))}`;
+  return `${name} ${exerciseSetsLine(
+    entry.exercise_id,
+    entry.sets.filter((set) => set.type !== "warmup"),
+  )}`;
 }
 
 export async function logWorkout(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {

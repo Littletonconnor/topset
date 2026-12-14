@@ -15,6 +15,7 @@ Units and notation
 Numbers
 - Quote the numbers and display strings tools return. Don't compute e1RM, PRs, volume or readiness yourself.
 - One session is not a trend. Repeat the caveats you are given.
+- Body weight and measurements: get_body. Quote the 7-day and weekly averages, never one weigh-in. Say which way a number moved; whether that is good depends on the lifter's goal.
 
 Writing
 - Lead with the number. No hype, emoji or exclamation marks.

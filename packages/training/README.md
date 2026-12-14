@@ -20,6 +20,7 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 | `src/exposures.ts`    | One pass over the history: each lift's sessions with best e1RM, top set, tonnage and PRs      |
 | `src/prs.ts`          | e1RM, load, rep and volume PRs                                                                |
 | `src/trend.ts`        | e1RM trend: lb a week, up, flat or down                                                       |
+| `src/bodyTrend.ts`    | Body weight or a measurement: 7-day average, its 4-week change, and weekly averages           |
 | `src/flags.ts`        | Stall and RPE drift                                                                           |
 | `src/adherence.ts`    | Sessions and sets done against the plan                                                       |
 | `src/periods.ts`      | "last_week", "this_block" and the rest as dates, and what each is compared with               |

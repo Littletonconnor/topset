@@ -154,5 +154,6 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
       }),
     arguments: (_, posted) => ({ insight_id: field(posted, "insight_id"), ...once("resolve_insight") }),
   },
+  get_body: { arguments: () => ({ weeks: 12 }) },
   // pnpm new:tool adds a case above this line.
 };

@@ -1,6 +1,7 @@
-// The 23 MCP tools: name, scope, and the input and output each one promises.
+// The 24 MCP tools: name, scope, and the input and output each one promises.
 // The server registers tools from this list, and `pnpm gen` writes their JSON
 // Schemas, so the contract and the server cannot list different tools.
+import * as body from "./readBody.ts";
 import * as feedback from "./readFeedback.ts";
 import * as history from "./readHistory.ts";
 import { HOME_TOOLS } from "./homeTools.ts";
@@ -57,6 +58,15 @@ export const TOOLS: readonly ToolContract[] = [
       "Today's readiness band and score with each input (HRV, resting heart rate, sleep) against the lifter's 30-day baseline, plus recent days. Needs health:read.",
     input: plan.GetReadinessInput,
     output: plan.GetReadinessOutput,
+  }),
+  read({
+    name: "get_body",
+    title: "Body weight and measurements",
+    scope: "training:read",
+    description:
+      "Body weight, body fat and measurements over time: each one's latest entry, 7-day average, 4-week change and weekly averages. Read the weekly averages; one weigh-in is not a trend.",
+    input: body.GetBodyInput,
+    output: body.GetBodyOutput,
   }),
   read({
     name: "get_program",
