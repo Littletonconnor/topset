@@ -147,5 +147,6 @@
     "low_lb": 330,
     "high_lb": 374,
     "display": "Settling: e1RM about 352 (330–374), from 2 sessions. Loads still move with each rated set."
-  }
+  },
+  "measure": null
 }

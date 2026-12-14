@@ -39,9 +39,9 @@ describe("measure best", () => {
   });
 
   test("bests read in the lifter's units", () => {
-    expect(measureBestText("longest_hold", 65, "short", "lb")).toBe("1:05");
-    expect(measureBestText("heaviest_carry", 70, "short", "lb")).toBe("70 lb");
-    expect(measureBestText("farthest", 2000, "metres", "lb")).toBe("2,000 m");
-    expect(measureBestText("farthest", 1609.344, "long", "lb")).toBe("1 mi");
+    expect(measureBestText("longest_hold", 65, "short")).toBe("1:05");
+    expect(measureBestText("heaviest_carry", 70, "short")).toBe("70 lb");
+    expect(measureBestText("farthest", 2000, "metres")).toBe("2,000 m");
+    expect(measureBestText("farthest", 1609.344, "long")).toBe("1 mi");
   });
 });
