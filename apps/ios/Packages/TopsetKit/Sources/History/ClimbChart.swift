@@ -23,7 +23,7 @@ struct ClimbChart: View {
                 RectangleMark(xStart: .value("Off from", gap.start), xEnd: .value("Off to", gap.end))
                     .foregroundStyle(Palette.fillControl)
                     .annotation(position: .overlay, alignment: .top) {
-                        Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink3).padding(.top, 4)
+                        Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2).padding(.top, 4)
                     }
             }
             RuleMark(y: .value("Milestone", Self.shown(milestone.loadLb)))
@@ -58,13 +58,13 @@ struct ClimbChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine().foregroundStyle(Palette.separator)
-                AxisValueLabel().foregroundStyle(Palette.ink3)
+                AxisValueLabel().foregroundStyle(Palette.ink2)
             }
         }
         .chartXAxis {
             AxisMarks(values: long ? .stride(by: .month) : .automatic(desiredCount: 4)) { _ in
                 AxisValueLabel(format: long ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated))
-                    .foregroundStyle(Palette.ink3)
+                    .foregroundStyle(Palette.ink2)
             }
         }
         .frame(height: 180)

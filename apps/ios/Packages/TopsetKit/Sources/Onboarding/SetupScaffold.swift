@@ -41,7 +41,7 @@ struct SetupScaffold<Content: View>: View {
                 if let footnote {
                     Text(footnote)
                         .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink3)
+                        .foregroundStyle(Palette.ink2)
                         .multilineTextAlignment(.center)
                 }
             }

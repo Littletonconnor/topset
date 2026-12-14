@@ -18,7 +18,7 @@ struct SlotHeader: View {
                     .font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 if let last {
-                    Text(verbatim: last).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink3)
+                    Text(verbatim: last).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 }
             }
             Spacer(minLength: 0)

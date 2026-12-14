@@ -22,7 +22,7 @@ struct InsightDetailScreen: View {
                         Text(InsightHeadline.text(record.headline, figures: record.figures)).font(.topsetTitle3)
                         if let why = record.body { Text(why).font(.topsetBody).foregroundStyle(Palette.ink2) }
                         Text("From \(record.author) · \(record.updatedAt.formatted(.relative(presentation: .named)))")
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                     if !record.figures.isEmpty {
                         Section("Topset’s numbers") { ForEach(record.figures, id: \.label) { FigureRow(figure: $0) } }
@@ -85,7 +85,7 @@ struct FigureRow: View {
                     Text(verbatim: change).font(.topsetCallout).foregroundStyle(Palette.ink2)
                 }
                 Spacer()
-                Text(figure.period.label).font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                Text(figure.period.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if let detail = figure.detail { Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
             if figure.series.count > 1 { StrengthLine(points: figure.series.map(\.value)).frame(height: 64) }

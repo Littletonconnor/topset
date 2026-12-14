@@ -119,13 +119,13 @@ struct ReviewChangesScreen: View {
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                     .modifier(confirm)
                 Text("Version \(number - 1) stays in the change log. Your AI sees version \(number) from now on.")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink3).multilineTextAlignment(.center)
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).multilineTextAlignment(.center)
             case .acceptEdited(let name):
                 PrimaryButton("Accept with your edit", systemImage: "checkmark", action: onSave)
                 SecondaryButton("Reject draft") { confirming = true }
                     .modifier(confirm)
                 Text("\(name) sees that you edited its draft.")
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink3).multilineTextAlignment(.center)
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).multilineTextAlignment(.center)
             }
         }
         .padding(.horizontal, Space.s4)

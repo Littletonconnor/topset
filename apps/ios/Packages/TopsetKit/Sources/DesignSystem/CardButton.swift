@@ -58,7 +58,9 @@ public struct CardButton: View {
                 title
             }
             .font(.topsetHeadline)
-            .lineLimit(1)
+            // Two lines at the largest text sizes rather than cutting the label short.
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, Space.s4)
             .frame(maxWidth: .infinity, minHeight: Self.height)

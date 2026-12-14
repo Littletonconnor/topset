@@ -36,7 +36,7 @@ public struct ReviewSummary: View {
                     Text(verbatim: cell.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         if let before = cell.before {
-                            Text(verbatim: "\(before) →").foregroundStyle(Palette.ink3)
+                            Text(verbatim: "\(before) →").foregroundStyle(Palette.ink2)
                         }
                         Text(verbatim: cell.value).foregroundStyle(Palette.ink)
                         if let note = cell.note {

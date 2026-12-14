@@ -16,15 +16,18 @@ struct WidgetTile<Content: View>: View {
     /// Gold for 24 hours after a record, a goal reached or a block done.
     var event = false
     @ViewBuilder let content: Content
+    /// Tiles grow with the text in them, so larger sizes don't cut figures off.
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+    private var height: CGFloat { size.height(scaled: textScale) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
                 Image(glyph: systemImage).font(.caption.weight(.bold))
-                Text(label).font(.topsetLabel).lineLimit(1)
+                Text(label).font(.topsetLabel).lineLimit(1).layoutPriority(1)
                 if let corner {
                     Spacer(minLength: Space.s1)
-                    Text(verbatim: corner).font(.caption.weight(.medium)).foregroundStyle(Palette.ink3).lineLimit(1)
+                    Text(verbatim: corner).font(.caption.weight(.medium)).foregroundStyle(Palette.ink2).lineLimit(1)
                         .layoutPriority(-1)
                 }
             }
@@ -33,7 +36,7 @@ struct WidgetTile<Content: View>: View {
             if let verdict { VerdictText(verdict: verdict, onEvent: event) }
         }
         .padding(Space.s4)
-        .frame(maxWidth: .infinity, minHeight: size.height, maxHeight: size.height, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
         .background(background, in: .rect(cornerRadius: Radius.xl, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -58,6 +61,12 @@ enum WidgetSizeClass {
         case .small, .medium: 164
         case .large: 340
         }
+    }
+
+    /// The height grown with the text size, up to 2.2×; `textScale` is a
+    /// `@ScaledMetric` of 1 relative to body.
+    func height(scaled textScale: CGFloat) -> CGFloat {
+        height * min(max(textScale, 1), 2.2)
     }
 }
 
@@ -101,7 +110,7 @@ struct VerdictText: View {
         switch verdict.tone {
         case .up: Palette.statusUp
         case .attention: Palette.attention
-        case .neutral: Palette.ink3
+        case .neutral: Palette.ink2
         }
     }
 }

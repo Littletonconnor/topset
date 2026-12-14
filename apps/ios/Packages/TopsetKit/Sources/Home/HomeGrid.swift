@@ -103,6 +103,8 @@ struct HomeItemView: View {
     let data: HomeData
     let content: HomeGridContent
     let actions: HomeGridActions
+    /// A stack's pages grow with the text, as each tile does.
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     var body: some View {
         switch item {
@@ -116,7 +118,7 @@ struct HomeItemView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: WidgetSizeClass(size).height)
+            .frame(height: WidgetSizeClass(size).height(scaled: textScale))
         case .insight(_, let size, let insightID):
             if let insight = content.pinned[insightID.rawValue], let record = insight.record {
                 InsightCard(

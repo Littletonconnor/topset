@@ -73,7 +73,7 @@ struct ConnectAIScreen: View {
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 Text("Connect any time in You › AI connections.")
                     .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink3)
+                    .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, Space.s4)

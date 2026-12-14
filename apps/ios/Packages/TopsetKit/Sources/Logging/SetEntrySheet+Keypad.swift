@@ -69,23 +69,12 @@ extension SetEntrySheet {
                 }
                 .buttonRepeatBehavior(.enabled)
                 .accessibilityLabel("Delete")
-                padKey(height: key, background: Palette.fillControl) {
-                    if let next = SetEntry.next(after: entry.field, asksRPE: context.asksRPE) { entry.focus(next) }
-                } label: {
-                    VStack(spacing: 2) {
-                        Text("Next").font(.system(.body, weight: .semibold))
-                        if let next = SetEntry.next(after: entry.field, asksRPE: context.asksRPE) {
-                            Text(name(of: next)).font(.caption).foregroundStyle(Palette.ink2)
-                        }
-                    }
-                    .foregroundStyle(Palette.ink)
-                }
-                .disabled(SetEntry.next(after: entry.field, asksRPE: context.asksRPE) == nil)
+                nextKey(height: key)
                 padKey(height: key * 2 + gap, background: Palette.accent, action: commit) {
                     VStack(spacing: 2) {
                         Text(verbatim: logTitle).font(.system(.body, weight: .bold))
                         Text(verbatim: figure).font(.footnote.weight(.semibold)).monospacedDigit()
-                            .foregroundStyle(Palette.onAccent.opacity(0.62))
+                            .foregroundStyle(Palette.onAccent.opacity(0.85))
                     }
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Palette.onAccent)
@@ -96,6 +85,24 @@ extension SetEntrySheet {
             }
             .frame(width: 96)
         }
+    }
+
+    /// Moves to the next field and names it under "Next".
+    func nextKey(height: CGFloat) -> some View {
+        padKey(height: height, background: Palette.fillControl) {
+            if let next = SetEntry.next(after: entry.field, asksRPE: context.asksRPE) { entry.focus(next) }
+        } label: {
+            VStack(spacing: 2) {
+                Text("Next").font(.system(.body, weight: .semibold))
+                if let next = SetEntry.next(after: entry.field, asksRPE: context.asksRPE) {
+                    Text(name(of: next)).font(.caption).foregroundStyle(Palette.ink2)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(Palette.ink)
+        }
+        .disabled(SetEntry.next(after: entry.field, asksRPE: context.asksRPE) == nil)
     }
 
     var rpeKeys: some View {
@@ -110,7 +117,7 @@ extension SetEntrySheet {
                         Text(verbatim: decimalText(value)).font(.system(.title, weight: .semibold)).monospacedDigit()
                         Text(verbatim: RPE.reserveLabel(value))
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(on ? Palette.onAccent.opacity(0.62) : Palette.ink2)
+                            .foregroundStyle(on ? Palette.onAccent.opacity(0.85) : Palette.ink2)
                             .lineLimit(2).minimumScaleFactor(0.8)
                             .multilineTextAlignment(.center)
                     }

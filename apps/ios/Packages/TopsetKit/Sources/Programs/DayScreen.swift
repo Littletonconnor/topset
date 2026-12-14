@@ -65,7 +65,7 @@ struct DayScreen: View {
                 if isActive {
                     Text("Press and hold an exercise to swap or change it.")
                         .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink3)
+                        .foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s4)
                 }
             }

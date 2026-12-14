@@ -71,7 +71,7 @@ struct LiftView: View {
         VStack(alignment: .leading, spacing: 0) {
             WidgetLabel(text: lift?.name ?? "One lift", accent: true)
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Text(verbatim: figure).numberStyle(.lg).foregroundStyle(lift == nil ? Palette.ink3 : Palette.ink)
+                Text(verbatim: figure).numberStyle(.lg).foregroundStyle(lift == nil ? Palette.ink2 : Palette.ink)
                 if let lift { Text(verbatim: lift.unitSymbol).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
             }
             .padding(.top, Space.s1)
@@ -101,7 +101,7 @@ struct LiftView: View {
     @ViewBuilder private func set(_ label: String, _ text: String?) -> some View {
         if let text {
             VStack(alignment: label == "Best" ? .trailing : .leading, spacing: 0) {
-                Text(verbatim: label).font(.topsetMicro).foregroundStyle(Palette.ink3)
+                Text(verbatim: label).font(.topsetMicro).foregroundStyle(Palette.ink2)
                 Text(verbatim: text).font(.topsetFootnote.weight(.bold)).foregroundStyle(Palette.ink)
             }
         }

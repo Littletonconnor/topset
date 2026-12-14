@@ -54,7 +54,7 @@ struct WarmUpSheet: View {
         HStack(spacing: Space.s3) {
             Text(verbatim: "W")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Palette.ink3)
+                .foregroundStyle(Palette.ink2)
                 .frame(width: 30, height: 30)
                 .overlay { Circle().strokeBorder(Palette.fillControlStrong, lineWidth: 1.5) }
                 .accessibilityHidden(true)

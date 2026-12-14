@@ -20,7 +20,7 @@ struct LiftRow: View {
                             Text(start, format: .dateTime.hour().minute())
                                 .font(.topsetFootnote)
                                 .monospacedDigit()
-                                .foregroundStyle(Palette.ink3)
+                                .foregroundStyle(Palette.ink2)
                                 .frame(minHeight: 30)
                         }
                         SetChips(chips: line.chips)

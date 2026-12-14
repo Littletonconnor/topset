@@ -78,6 +78,9 @@ struct SetEntrySheet: View {
         .padding(.horizontal, Space.s3)
         .padding(.top, Space.s5)
         .padding(.bottom, Space.s2)
+        // A keypad of fixed keys, like the Phone app's: past this size its
+        // labels no longer fit the keys. The numbers are already large.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.height
@@ -94,9 +97,10 @@ struct SetEntrySheet: View {
         HStack(spacing: Space.s3) {
             if let id = context.set.exercise?.exerciseID { ExerciseIcon(id, size: 36) }
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
                 if let target = context.target {
                     Text(verbatim: target).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        .lineLimit(2)
                 }
             }
             Spacer(minLength: Space.s2)

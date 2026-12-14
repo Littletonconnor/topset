@@ -8,13 +8,17 @@ struct CountsCard: View {
     @Query private var workouts: [Workout]
     /// Counted when the workouts change, so drawing only reads.
     @State private var counts = HistoryCounts()
+    /// At the accessibility text sizes the three counts stack, so each label reads in full.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(now: Date = .now) {
         _workouts = Query(WorkoutQuery.completed(in: HistoryCounts.interval(now: now)))
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        let layout =
+            typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
             cell(counts.week, "Days this week")
             Divider().overlay(Palette.separator)
             cell(counts.month, "Days this month")
@@ -40,7 +44,7 @@ struct CountsCard: View {
                 .monospacedDigit()
                 .foregroundStyle(Palette.ink)
                 .contentTransition(.numericText())
-            Text(label).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(2).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Space.s4)

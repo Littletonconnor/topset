@@ -24,7 +24,7 @@ struct RestTimerSheet: View {
             HStack {
                 Text(exercise.map { "Rest · \($0)" } ?? String(localized: "Rest"))
                     .font(.topsetLabel).textCase(.uppercase).tracking(0.8)
-                    .foregroundStyle(Palette.ink3)
+                    .foregroundStyle(Palette.ink2)
                 Spacer()
             }
             TimelineView(.periodic(from: .now, by: 0.25)) { context in
@@ -44,7 +44,7 @@ struct RestTimerSheet: View {
                 HStack(spacing: Space.s3) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Next").font(.topsetMicro).textCase(.uppercase).tracking(0.6)
-                            .foregroundStyle(Palette.ink3)
+                            .foregroundStyle(Palette.ink2)
                         Text(verbatim: upNext).font(.topsetCallout.weight(.semibold)).monospacedDigit()
                             .foregroundStyle(Palette.ink)
                     }

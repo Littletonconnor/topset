@@ -12,6 +12,8 @@ struct MonthCalendar: View {
     let onSelect: (MonthGrid.Cell) -> Void
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s1), count: 7)
+    /// At the accessibility text sizes the arrows move under the month's name.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// A month arrow, a full touch target around the small chevron.
     private func arrow(_ title: LocalizedStringKey, glyph: String) -> some View {
@@ -22,15 +24,20 @@ struct MonthCalendar: View {
 
     var body: some View {
         VStack(spacing: Space.s3) {
-            HStack {
+            let header =
+                typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout())
+            header {
                 Text(grid.interval.start, format: .dateTime.month(.wide).year())
                     .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(action: { onMove(-1) }, label: { arrow("Previous month", glyph: "chevron.left") })
-                Button(action: { onMove(1) }, label: { arrow("Next month", glyph: "chevron.right") })
-                    .disabled(grid.interval.end > .now)
+                if !typeSize.isAccessibilitySize { Spacer() }
+                HStack(spacing: 0) {
+                    Button(action: { onMove(-1) }, label: { arrow("Previous month", glyph: "chevron.left") })
+                    Button(action: { onMove(1) }, label: { arrow("Next month", glyph: "chevron.right") })
+                        .disabled(grid.interval.end > .now)
+                }
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
@@ -39,13 +46,15 @@ struct MonthCalendar: View {
             .padding(.horizontal, Space.s2)
             LazyVGrid(columns: columns, spacing: Space.s1) {
                 ForEach(Array(grid.weekdayLetters.enumerated()), id: \.offset) { _, letter in
-                    Text(verbatim: letter).font(.topsetLabel).foregroundStyle(Palette.ink3)
+                    Text(verbatim: letter).font(.topsetLabel).foregroundStyle(Palette.ink2)
                         .accessibilityHidden(true)
                 }
                 ForEach(grid.cells) { cell in
                     day(cell)
                 }
             }
+            // Seven columns of 38 pt discs: past this size two-digit days overlap.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s4)
@@ -82,7 +91,9 @@ struct MonthCalendar: View {
         return Text(number.formatted())
             .font(.system(.callout, design: .rounded, weight: didTrain ? .bold : .semibold))
             .monospacedDigit()
-            .foregroundStyle(didTrain ? Palette.onAccent : date > .now ? Palette.ink3 : Palette.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(didTrain ? Palette.onAccent : date > .now ? Palette.ink2 : Palette.ink)
             .frame(width: 38, height: 38)
             .background(didTrain ? Palette.accent : .clear, in: .circle)
             .overlay(alignment: .bottom) {

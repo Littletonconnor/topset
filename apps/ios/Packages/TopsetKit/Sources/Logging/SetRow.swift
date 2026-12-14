@@ -46,7 +46,7 @@ struct SetRow: View {
             if let last {
                 Text(verbatim: last ?? "–")
                     .font(.topsetFootnote).monospacedDigit()
-                    .foregroundStyle(Palette.ink3)
+                    .foregroundStyle(Palette.ink2)
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -89,7 +89,7 @@ struct SetRow: View {
         phase == .done ? Palette.accentText.opacity(0.08) : .clear
     }
 
-    private var ink: Color { phase == .done ? Palette.ink : Palette.ink3 }
+    private var ink: Color { phase == .done ? Palette.ink : Palette.ink2 }
 
     private func cell(_ text: String, field: SetEntry.Field) -> some View {
         Button {
@@ -114,7 +114,7 @@ struct SetRow: View {
         let warmup = label.hasPrefix("W")
         return Text(verbatim: label)
             .font(.system(warmup ? .footnote : .callout, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(warmup ? Palette.ink3 : Palette.ink2)
+            .foregroundStyle(warmup ? Palette.ink2 : Palette.ink2)
             .lineLimit(1).minimumScaleFactor(0.7)
             .frame(width: min(labelWidth, 30), height: 30)
             .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
@@ -153,19 +153,6 @@ struct SetRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(set.rpe == nil ? "Target RPE \(text)" : "RPE \(text)"))
         }
-    }
-
-    private func tag(_ text: String, filled: Bool) -> some View {
-        Text(verbatim: text)
-            .font(.caption2.weight(.bold)).monospacedDigit()
-            .foregroundStyle(filled ? Palette.onAccent : Palette.ink3)
-            .padding(.horizontal, 4)
-            .frame(minHeight: 16)
-            .background(filled ? Palette.accent : Palette.bg, in: .capsule)
-            .overlay {
-                if !filled { Capsule().strokeBorder(Palette.fillControlStrong, lineWidth: 1) }
-            }
-            .offset(x: 4, y: 2)
     }
 
     private var check: some View {
@@ -207,4 +194,26 @@ enum SetTable {
     static let load: CGFloat = 70
     static let reps: CGFloat = 64
     static let check: CGFloat = 40
+}
+
+extension SetRow {
+    /// The RPE tag's look: filled blue once rated or asked, outlined for a target.
+    func tag(_ text: String, filled: Bool) -> some View {
+        Text(verbatim: text)
+            .font(.caption2.weight(.bold)).monospacedDigit()
+            .foregroundStyle(filled ? Palette.onAccent : Palette.ink2)
+            .padding(.horizontal, 4)
+            .frame(minHeight: 16)
+            .background(filled ? Palette.accent : Palette.bg, in: .capsule)
+            .overlay {
+                if !filled { Capsule().strokeBorder(Palette.fillControlStrong, lineWidth: 1) }
+            }
+            // A 44 pt target that leans up and right, out of the row, so
+            // most of the reps cell still opens reps. The tag itself stays
+            // where it was: just over the cell's top-right corner.
+            .offset(x: -6)
+            .frame(width: HitTarget.min, height: HitTarget.min)
+            .contentShape(.rect)
+            .offset(x: 18, y: -12)
+    }
 }

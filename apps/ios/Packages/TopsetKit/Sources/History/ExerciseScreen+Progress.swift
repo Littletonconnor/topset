@@ -17,7 +17,7 @@ extension ExerciseScreen {
                         .numberStyle(.hero).fontDesign(.rounded)
                         .foregroundStyle(Palette.ink)
                     Text(verbatim: WeightUnit.current.symbol)
-                        .font(.topsetHeadline).foregroundStyle(Palette.ink3)
+                        .font(.topsetHeadline).foregroundStyle(Palette.ink2)
                 }
                 if let change = Self.changeText(steps) {
                     Text(verbatim: change).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)

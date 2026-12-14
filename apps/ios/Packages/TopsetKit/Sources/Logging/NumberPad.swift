@@ -38,7 +38,9 @@ struct NumberPad: View {
                 Color.clear.frame(height: keyHeight)
             }
             key(.digit(0)) { Text(verbatim: "0") }
-            key(.clear, plain: true) { Text("Clear").font(.system(.callout, weight: .semibold)) }
+            key(.clear, plain: true) {
+                Text("Clear").font(.system(.callout, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            }
         }
     }
 
