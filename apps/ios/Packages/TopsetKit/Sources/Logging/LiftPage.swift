@@ -8,9 +8,10 @@ import Training
 /// and where you are ("Set 2 of 3 · 3 × 6–8 @ 8 · rest 2:30"), then the
 /// cue and the table of sets, warm-ups first, each beside the same set last
 /// time. The ⋯ beside the name holds everything else: History, Warm-up,
-/// Swap, Note, Ask your AI and the rest of the lift's menu. Under the place line, a lift still finding its weight
-/// says so, and the target's reason ("Hit 8, 8, 8. Adding 5 lb.") says why
-/// today's load is what it is.
+/// Swap, Note, Ask your AI and the rest of the lift's menu. Why today's load
+/// is what it is waits behind an ⓘ on the place line: whether Topset is still
+/// finding the lift's weight, and the target's reason ("Hit 8, 8, 8. Adding
+/// 5 lb."), so the page shows only what to lift next.
 struct LiftPage: View {
     let entry: WorkoutProgress.Entry
     let showsLastTime: Bool
@@ -20,6 +21,7 @@ struct LiftPage: View {
     let actions: Actions
     /// The note pinned to this exercise, shown under the name every workout; tap to edit.
     var pinned: Pinned?
+    @State private var showsWhy = false
 
     struct Pinned {
         let text: String
@@ -59,19 +61,12 @@ struct LiftPage: View {
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: Self.placeLine(entry))
-                    .font(.topsetCallout).monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .lineLimit(1).minimumScaleFactor(0.85)
-                if let finding = calibration.flatMap(WorkoutSummaryText.calibration) {
-                    Badge(verbatim: finding).padding(.top, Space.s1)
-                }
-                if let reason = exercise.targetReason {
-                    Text(verbatim: reason)
-                        .font(.topsetFootnote)
+                HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                    Text(verbatim: Self.placeLine(entry))
+                        .font(.topsetCallout).monospacedDigit()
                         .foregroundStyle(Palette.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, Space.s1)
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                    if let why = Self.why(calibration, reason: exercise.targetReason) { whyButton(why) }
                 }
                 if let pinned { pinnedLine(pinned) }
             }
@@ -79,6 +74,41 @@ struct LiftPage: View {
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
         }
         .padding(.leading, Space.s1)
+    }
+
+    /// The ⓘ after the place line; a tap shows why today's load is what it is.
+    private func whyButton(_ why: [String]) -> some View {
+        Button {
+            showsWhy = true
+        } label: {
+            Image(glyph: "info.circle")
+                .font(.topsetCallout)
+                .foregroundStyle(Palette.ink2)
+                .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -Space.s3)
+        .accessibilityLabel(Text("Why this weight"))
+        .popover(isPresented: $showsWhy) {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                ForEach(why, id: \.self) { line in
+                    Text(verbatim: line).font(.topsetCallout).foregroundStyle(Palette.ink)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: 280, alignment: .leading)
+            .padding(Space.s4)
+            .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    /// What the ⓘ says, in order: "Finding its weight" or "Settling in" while
+    /// Topset learns the lift, then the target's reason. Nil when there's
+    /// nothing to say, and then the page shows no ⓘ.
+    static func why(_ calibration: CalibrationState?, reason: String?) -> [String]? {
+        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason].compactMap(\.self)
+        return lines.isEmpty ? nil : lines
     }
 
     /// "Hooks on 9. Close grip." in grey with a pin, under the place line.

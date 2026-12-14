@@ -2,6 +2,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @testable import Logging
 
@@ -33,5 +34,14 @@ struct LiftPageTests {
         #expect(line() == "Set 2 of 3 · \(plan)")
         for set in sets.dropFirst(2) { log.log(set, via: .row, restSeconds: 0) }
         #expect(line() == "Done · \(plan)")
+    }
+
+    @Test("the ⓘ says whether Topset is still finding the weight, then why; no ⓘ with nothing to say")
+    func why() {
+        #expect(LiftPage.why(nil, reason: nil) == nil)
+        #expect(LiftPage.why(.calibrated, reason: nil) == nil)
+        #expect(LiftPage.why(.settling, reason: "Hit 10, 11, 10.") == ["Settling in", "Hit 10, 11, 10."])
+        #expect(LiftPage.why(.finding, reason: nil) == ["Finding its weight"])
+        #expect(LiftPage.why(.calibrated, reason: "Adding 5.") == ["Adding 5."])
     }
 }
