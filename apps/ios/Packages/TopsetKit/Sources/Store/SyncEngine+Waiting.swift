@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import os
 
 /// What still waits in the outbox, and Sync now's retry of all of it.
 extension SyncEngine {
