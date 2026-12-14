@@ -77,14 +77,24 @@ public enum LoadTarget: Hashable, Sendable {
     /// Pick a load that lands the prescribed RPE.
     case rpe
     case bodyweight(addedLb: Double?)
-    case time(seconds: Int)
+    /// A hold or timed piece: `seconds` to `maxSeconds` (nil = exactly
+    /// `seconds`); `loadLb` for a weighted hold.
+    case time(seconds: Int, maxSeconds: Int? = nil, loadLb: Double? = nil)
+    /// A carry or cardio piece in metres: `meters` to `maxMeters`; `loadLb`
+    /// for a carry; `seconds` as a goal time.
+    case distance(meters: Double, maxMeters: Double? = nil, loadLb: Double? = nil, seconds: Int? = nil)
+    /// An assisted lift: the help the machine gives. Less help is progress.
+    case assisted(assistLb: Double)
 
-    /// The pounds to start from, when the target names them.
+    /// The pounds to start from, when the target names them: an assisted
+    /// lift's help, like a logged assisted set's load.
     public var loadLb: Double? {
         switch self {
         case .load(let lb): lb
         case .bodyweight(let added): added
-        case .percentOfE1RM, .rpe, .time: nil
+        case .time(_, _, let load), .distance(_, _, let load, _): load
+        case .assisted(let help): help
+        case .percentOfE1RM, .rpe: nil
         }
     }
 }

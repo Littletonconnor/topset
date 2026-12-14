@@ -4,12 +4,13 @@ import { SessionID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
 import { DateWindow } from "@topset/schema/primitives.ts";
 import { deleteSession, saveSession } from "../services/logSession.ts";
+import { measuredSession } from "../services/setMeasures.ts";
 import { getSession, listSessions } from "../services/sessions.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 
-export function sessionRoutes(options: Pick<HttpOptions, "deps">) {
-  const { deps } = options;
+export function sessionRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
+  const { deps, logger } = options;
   return new Hono<HttpEnv>()
     .get("/", async (c) => {
       const window = DateWindow.safeParse(c.req.query());
@@ -29,7 +30,11 @@ export function sessionRoutes(options: Pick<HttpOptions, "deps">) {
       if (!session.success || session.data.id !== c.req.param("id")) {
         return c.json({ error: "invalid_input", message: "Send a whole Session whose id matches the path." }, 400);
       }
-      const refused = await saveSession(deps, c.get("caller"), session.data);
+      const { session: measured, gaps } = measuredSession(session.data);
+      if (gaps.count > 0) {
+        logger.log("warn", "sets missing their measure", { count: gaps.count, trackings: gaps.trackings.join(",") });
+      }
+      const refused = await saveSession(deps, c.get("caller"), measured);
       if (refused !== null) {
         return c.json({ error: refused.error.code, message: refused.error.message }, failureStatus(refused));
       }

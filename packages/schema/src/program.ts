@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Actor, rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionID, VersionID } from "./ids.ts";
 import { DayKey, Goal, Lb, LocalDate, Range, Reason, SlotKey, Weekday } from "./primitives.ts";
+import { Target } from "./target.ts";
 
 export const ProgressionDouble = z.object({
   kind: z.literal("double"),
@@ -18,20 +19,6 @@ export const ProgressionAi = z.object({
   fallback: z.enum(["double", "fixed"]).default("double"),
 });
 export const ProgressionRule = z.discriminatedUnion("kind", [ProgressionDouble, ProgressionFixed, ProgressionAi]);
-
-export const TargetLoad = z.object({ kind: z.literal("load"), load_lb: Lb });
-export const TargetPctE1rm = z.object({ kind: z.literal("pct_e1rm"), pct: z.number().min(40).max(100) });
-/** Pick a load that lands the prescribed RPE. */
-export const TargetRpe = z.object({ kind: z.literal("rpe") });
-export const TargetBodyweight = z.object({ kind: z.literal("bodyweight"), added_lb: Lb.nullable().default(null) });
-export const TargetTime = z.object({ kind: z.literal("time"), seconds: z.number().int().min(5) });
-export const Target = z.discriminatedUnion("kind", [
-  TargetLoad,
-  TargetPctE1rm,
-  TargetRpe,
-  TargetBodyweight,
-  TargetTime,
-]);
 
 /**
  * A prescription's fields without defaults. Patches (update_prescription,
@@ -169,8 +156,13 @@ export const NextTarget = z.object({
   program_id: ProgramID,
   slot_key: SlotKey,
   load_lb: Lb.nullable(),
-  reps: Range,
-  decision: z.enum(["add_load", "add_reps", "hold", "drop", "deload", "first_time"]),
+  /** null for exercises without reps. */
+  reps: Range.nullable(),
+  /** Seconds per set, for exercises with time. */
+  seconds: Range.nullable().default(null),
+  /** Metres per set, for exercises with distance. */
+  distance_m: Range.nullable().default(null),
+  decision: z.enum(["add_load", "add_reps", "add_time", "add_distance", "hold", "drop", "deload", "first_time"]),
   /** House voice: "Hit 8, 8, 8. Adding 5 lb." */
   because: z.string().min(1).max(80),
   set_by: Actor,
@@ -178,7 +170,6 @@ export const NextTarget = z.object({
 });
 
 export type ProgressionRule = z.infer<typeof ProgressionRule>;
-export type Target = z.infer<typeof Target>;
 export type Prescription = z.infer<typeof Prescription>;
 export type ProgramDay = z.infer<typeof ProgramDay>;
 export type Deload = z.infer<typeof Deload>;

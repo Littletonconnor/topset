@@ -4086,7 +4086,7 @@
       }
     },
     {
-      "name": "timed slot keeps its time",
+      "name": "timed slot: a fixed time held on every set stays there",
       "input": {
         "rule": {
           "kind": "double"
@@ -4111,39 +4111,732 @@
             "local_date": "2026-12-02",
             "sets": [
               {
-                "type": "warmup",
-                "load_lb": 135,
-                "reps": 5,
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "duration_s": 60,
                 "rpe": null
               },
               {
                 "type": "working",
-                "load_lb": 185,
-                "reps": 8,
-                "rpe": 8
+                "load_lb": null,
+                "reps": null,
+                "duration_s": 60,
+                "rpe": null
               },
               {
                 "type": "working",
-                "load_lb": 185,
-                "reps": 8,
-                "rpe": 8
-              },
-              {
-                "type": "working",
-                "load_lb": 185,
-                "reps": 8,
-                "rpe": 8
+                "load_lb": null,
+                "reps": null,
+                "duration_s": 60,
+                "rpe": null
               }
             ]
           }
-        ],
-        "current_load_lb": 185
+        ]
       },
       "expected": {
         "load_lb": null,
+        "seconds": {
+          "min": 60,
+          "max": 60
+        },
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Same 60 s next time.",
+        "because": "Held 1:00 on every set. Try a harder hold.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "hold: in range → five seconds more",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "time"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 45
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 45
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 40
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": null,
+        "seconds": {
+          "min": 45,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "add_time",
+        "because": "Held 0:45, 0:45, 0:40. Aim for 0:45."
+      }
+    },
+    {
+      "name": "hold: top of the range on every set → hold and suggest a harder one",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "time"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 60
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 62
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 60
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": null,
+        "seconds": {
+          "min": 60,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "hold",
+        "because": "Held 1:00 on every set. Try a harder hold."
+      }
+    },
+    {
+      "name": "hold: a set under the range → same next time",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": null,
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "time"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "duration_s": 40
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "duration_s": 35
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "duration_s": 25
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": null,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "hold",
+        "because": "Held 0:40, 0:35, 0:25, under 0:30. Same next time."
+      }
+    },
+    {
+      "name": "hold: seconds logged in reps, as before duration had a field",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 2,
+          "reps": null,
+          "rpe": null,
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "time"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 50,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": 50,
+                "rpe": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": null,
+        "seconds": {
+          "min": 55,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "add_time",
+        "because": "Held 0:50, 0:50. Aim for 0:55."
+      }
+    },
+    {
+      "name": "hold: first time → bottom of the range",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": null,
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "time"
+        },
+        "history": []
+      },
+      "expected": {
+        "load_lb": null,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "first_time",
+        "because": "First time. Aim for 0:30."
+      }
+    },
+    {
+      "name": "weighted hold: top on every set → add the step, back to the bottom",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60,
+            "load_lb": 25
+          }
+        },
+        "exercise": {
+          "loading_type": "bodyweight",
+          "tracking": "weight_time"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 60
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 60
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": null,
+                "rpe": 8,
+                "duration_s": 60
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 30,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "add_load",
+        "because": "Held 1:00 on every set. Adding 5 lb."
+      }
+    },
+    {
+      "name": "weighted hold: top but above the RPE range → same next time",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 2,
+          "reps": null,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "time",
+            "seconds": 30,
+            "max_seconds": 60,
+            "load_lb": 25
+          }
+        },
+        "exercise": {
+          "loading_type": "bodyweight",
+          "tracking": "weight_time"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": null,
+                "rpe": 10,
+                "duration_s": 60
+              },
+              {
+                "type": "working",
+                "load_lb": 25,
+                "reps": null,
+                "rpe": 10,
+                "duration_s": 60
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 25,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "hold",
+        "because": "Held 1:00 above RPE 8. Same next time."
+      }
+    },
+    {
+      "name": "carry: in range → half the range farther",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "distance",
+            "meters": 36.576,
+            "max_meters": 54.864,
+            "load_lb": 70
+          }
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_distance",
+          "distance_unit": "short"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 70,
+                "reps": null,
+                "rpe": 8,
+                "distance_m": 36.576
+              },
+              {
+                "type": "working",
+                "load_lb": 70,
+                "reps": null,
+                "rpe": 8,
+                "distance_m": 36.576
+              },
+              {
+                "type": "working",
+                "load_lb": 70,
+                "reps": null,
+                "rpe": 8,
+                "distance_m": 36.576
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 70,
+        "distance_m": {
+          "min": 45.72,
+          "max": 54.864
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "add_distance",
+        "because": "Carried 40 yd, 40 yd, 40 yd. Aim for 50 yd."
+      }
+    },
+    {
+      "name": "carry: top of the range on every set → next dumbbell, back to the bottom",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": null,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "distance",
+            "meters": 36.576,
+            "max_meters": 54.864,
+            "load_lb": 70
+          }
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_distance",
+          "distance_unit": "short"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 70,
+                "reps": null,
+                "rpe": 8,
+                "distance_m": 54.864
+              },
+              {
+                "type": "working",
+                "load_lb": 70,
+                "reps": null,
+                "rpe": 8,
+                "distance_m": 54.864
+              },
+              {
+                "type": "working",
+                "load_lb": 70,
+                "reps": null,
+                "rpe": 8,
+                "distance_m": 54.864
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 75,
+        "distance_m": {
+          "min": 36.576,
+          "max": 54.864
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "decision": "add_load",
+        "because": "Carried 60 yd on every set. Adding 5 lb."
+      }
+    },
+    {
+      "name": "cardio: rower pieces → same distance, beat the fastest",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 4,
+          "reps": null,
+          "rpe": null,
+          "target": {
+            "kind": "distance",
+            "meters": 500
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "distance_time",
+          "distance_unit": "metres"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "distance_m": 500,
+                "duration_s": 120
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "distance_m": 500,
+                "duration_s": 118
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "distance_m": 500,
+                "duration_s": 121
+              },
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "distance_m": 500,
+                "duration_s": 123
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": null,
+        "distance_m": {
+          "min": 500,
+          "max": 500
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "seconds": {
+          "min": 118,
+          "max": 118
+        },
+        "decision": "hold",
+        "because": "Same 500 m next time. Beat 1:58."
+      }
+    },
+    {
+      "name": "cardio: steady treadmill session → same distance next time",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 1,
+          "reps": null,
+          "rpe": null,
+          "target": {
+            "kind": "time",
+            "seconds": 1800
+          }
+        },
+        "exercise": {
+          "loading_type": "time",
+          "tracking": "distance_time",
+          "distance_unit": "long"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-10",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": null,
+                "reps": null,
+                "rpe": null,
+                "distance_m": 2575,
+                "duration_s": 1800
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": null,
+        "seconds": {
+          "min": 1800,
+          "max": 1800
+        },
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "distance_m": {
+          "min": 2575,
+          "max": 2575
+        },
+        "decision": "hold",
+        "because": "Same 1.6 mi next time. Beat 30:00."
+      }
+    },
+    {
+      "name": "assisted: first time starts at the planned help",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "assisted",
+            "assist_lb": 40
+          }
+        },
+        "exercise": {
+          "loading_type": "machine",
+          "tracking": "assisted_reps"
+        },
+        "history": []
+      },
+      "expected": {
+        "load_lb": 40,
+        "decision": "first_time",
+        "sets_delta": 0,
+        "because": "First time. Start at 40.",
         "rule_applied": "double"
       }
     }

@@ -16,6 +16,7 @@ import * as notes from "./notes.ts";
 import * as oauth from "./oauth.ts";
 import * as primitives from "./primitives.ts";
 import * as program from "./program.ts";
+import * as target from "./target.ts";
 import * as profileRoutes from "./profileRoutes.ts";
 import * as programSync from "./programSync.ts";
 import * as routes from "./routes.ts";
@@ -56,12 +57,14 @@ export const NAMED_SCHEMAS = {
   ProgressionFixed: program.ProgressionFixed,
   ProgressionAi: program.ProgressionAi,
   ProgressionRule: program.ProgressionRule,
-  TargetLoad: program.TargetLoad,
-  TargetPctE1rm: program.TargetPctE1rm,
-  TargetRpe: program.TargetRpe,
-  TargetBodyweight: program.TargetBodyweight,
-  TargetTime: program.TargetTime,
-  Target: program.Target,
+  TargetLoad: target.TargetLoad,
+  TargetPctE1rm: target.TargetPctE1rm,
+  TargetRpe: target.TargetRpe,
+  TargetBodyweight: target.TargetBodyweight,
+  TargetTime: target.TargetTime,
+  TargetDistance: target.TargetDistance,
+  TargetAssisted: target.TargetAssisted,
+  Target: target.Target,
   Prescription: program.Prescription,
   ProgramDay: program.ProgramDay,
   Deload: program.Deload,

@@ -1,0 +1,35 @@
+{
+  "about": "How time, distance and pace read. Distance is stored in metres and shown in the unit the equipment uses, in the lifter's system. Both the TypeScript and Swift ports run these.",
+  "distance": [
+    { "metres": 36.576, "scale": "short", "unit": "lb", "expected": "40 yd" },
+    { "metres": 36.576, "scale": "short", "unit": "kg", "expected": "37 m" },
+    { "metres": 2575, "scale": "long", "unit": "lb", "expected": "1.6 mi" },
+    { "metres": 2575, "scale": "long", "unit": "kg", "expected": "2.58 km" },
+    { "metres": 2000, "scale": "metres", "unit": "lb", "expected": "2,000 m" },
+    { "metres": 500, "scale": "metres", "unit": "kg", "expected": "500 m" },
+    { "metres": 5000, "scale": "long", "unit": "kg", "expected": "5 km" }
+  ],
+  "time": [
+    { "seconds": 0, "expected": "0:00" },
+    { "seconds": 45, "expected": "0:45" },
+    { "seconds": 90, "expected": "1:30" },
+    { "seconds": 1800, "expected": "30:00" },
+    { "seconds": 3725, "expected": "1:02:05" }
+  ],
+  "pace": [
+    { "metres": 500, "seconds": 118, "scale": "metres", "unit": "lb", "expected": "1:58 /500 m" },
+    { "metres": 2000, "seconds": 480, "scale": "metres", "unit": "kg", "expected": "2:00 /500 m" },
+    { "metres": 2575, "seconds": 1800, "scale": "long", "unit": "lb", "expected": "18:45 /mi" },
+    { "metres": 5000, "seconds": 1500, "scale": "long", "unit": "kg", "expected": "5:00 /km" },
+    { "metres": 0, "seconds": 60, "scale": "long", "unit": "lb", "expected": null }
+  ],
+  "sets": [
+    { "tracking": "time", "scale": "short", "set": { "load_lb": null, "reps": null, "duration_s": 45, "distance_m": null }, "expected": "0:45" },
+    { "tracking": "time", "scale": "short", "set": { "load_lb": null, "reps": 50, "duration_s": null, "distance_m": null }, "expected": "0:50" },
+    { "tracking": "weight_time", "scale": "short", "set": { "load_lb": 25, "reps": null, "duration_s": 45, "distance_m": null }, "expected": "25 × 0:45" },
+    { "tracking": "weight_distance", "scale": "short", "set": { "load_lb": 70, "reps": null, "duration_s": null, "distance_m": 36.576 }, "expected": "70 × 40 yd" },
+    { "tracking": "distance_time", "scale": "metres", "set": { "load_lb": null, "reps": null, "duration_s": 118, "distance_m": 500 }, "expected": "500 m in 1:58" },
+    { "tracking": "distance_time", "scale": "long", "set": { "load_lb": null, "reps": null, "duration_s": 1800, "distance_m": null }, "expected": "30:00" },
+    { "tracking": "weight_reps", "scale": "short", "set": { "load_lb": 185, "reps": 8, "duration_s": null, "distance_m": null }, "expected": null }
+  ]
+}

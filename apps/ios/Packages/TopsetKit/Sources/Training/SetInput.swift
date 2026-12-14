@@ -48,6 +48,8 @@ public struct SetInput: Codable, Hashable, Sendable {
     /// Set when left and right are logged as separate rows.
     public var side: Side?
     public var durationS: Double?
+    /// Metres, for carries and cardio.
+    public var distanceM: Double?
 
     public init(
         type: SetType,
@@ -55,7 +57,8 @@ public struct SetInput: Codable, Hashable, Sendable {
         reps: Int?,
         rpe: Double?,
         side: Side? = nil,
-        durationS: Double? = nil
+        durationS: Double? = nil,
+        distanceM: Double? = nil
     ) {
         self.type = type
         self.loadLb = loadLb
@@ -63,6 +66,7 @@ public struct SetInput: Codable, Hashable, Sendable {
         self.rpe = rpe
         self.side = side
         self.durationS = durationS
+        self.distanceM = distanceM
     }
 }
 

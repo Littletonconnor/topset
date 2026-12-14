@@ -5,7 +5,7 @@ import { rirFromRpe, isRpe } from "../rpe.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { NextTargetInput } from "./types.ts";
 
-/** The load the plan names: the current load, a fixed load, or the added load on a bodyweight lift. */
+/** The load the plan names: the current load, a fixed load, the added load on a bodyweight lift, or an assisted lift's help. */
 export function plannedLoad(input: NextTargetInput): number | null {
   const { target } = input.prescription;
   if (input.current_load_lb !== undefined && input.current_load_lb !== null) {
@@ -16,6 +16,9 @@ export function plannedLoad(input: NextTargetInput): number | null {
   }
   if (target.kind === "bodyweight") {
     return target.added_lb ?? 0;
+  }
+  if (target.kind === "assisted") {
+    return target.assist_lb;
   }
   return null;
 }

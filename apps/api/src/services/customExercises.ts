@@ -2,6 +2,7 @@
 // and sends each one whole; programs may name them next to catalog slugs.
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { CustomExercise, CustomExerciseSpec } from "@topset/schema/exercise.ts";
+import type { DistanceUnit, Tracking } from "@topset/schema/vocab.ts";
 import { CustomExerciseID } from "@topset/schema/ids.ts";
 import type { Database, Transaction } from "../db/client.ts";
 import { customExercises } from "../db/customExercises.ts";
@@ -28,6 +29,14 @@ function fields(spec: CustomExerciseSpec) {
   };
 }
 
+/** A custom exercise's distance scale: yd or m for a carry, mi or km for cardio, none otherwise. */
+export function distanceUnitFor(tracking: Tracking): DistanceUnit | null {
+  if (tracking === "weight_distance") {
+    return "short";
+  }
+  return tracking === "distance_time" ? "long" : null;
+}
+
 function toCustomExercise(row: Row): CustomExercise {
   return {
     id: row.id,
@@ -42,6 +51,7 @@ function toCustomExercise(row: Row): CustomExercise {
     mechanic: row.mechanic,
     laterality: row.laterality,
     tracking: row.tracking,
+    distance_unit: distanceUnitFor(row.tracking),
     icon: row.icon,
     equipment_badge: row.equipmentBadge,
   };

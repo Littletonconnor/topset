@@ -12,7 +12,7 @@ import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, searchCatalog } from "./catalog.ts";
 import { exerciseNames } from "./customExercises.ts";
-import { daysAgo, loadText, plural, setsLine } from "./display.ts";
+import { daysAgo, loadText, plural } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions, prsBySession } from "./history.ts";
@@ -21,6 +21,7 @@ import { prescriptionLine } from "./programSlots.ts";
 import { getActiveProgram, versionsById } from "./programs.ts";
 import type { VersionLabel } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
+import { exerciseSetsLine } from "./setMeasures.ts";
 import { getSetup } from "./setup.ts";
 import type { Setup } from "./setup.ts";
 import { decodeCursor, sessionPage } from "./sessionPages.ts";
@@ -73,7 +74,7 @@ function exerciseLine(entry: SessionExercise, session: Session, shaping: Shaping
     exercise: { id: entry.exercise_id, name: shaping.names.get(entry.exercise_id) ?? entry.exercise_id },
     prescribed: prescribedLine(entry, version, shaping.setup),
     ...(shaping.input.detail === "sets" ? { sets: setsOf(entry, session) } : {}),
-    display: setsLine(working(entry)),
+    display: exerciseSetsLine(entry.exercise_id, working(entry)),
     prs: [...(shaping.prs.get(`${session.id}:${entry.exercise_id}`) ?? [])],
     note: entry.note,
   };

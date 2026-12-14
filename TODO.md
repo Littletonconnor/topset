@@ -606,16 +606,16 @@ piece can be planned, logged and charted.**
 
 - [x] 🤖 Design set entry for time, distance with load, assisted and
       cardio on the canvas (ET.0–ET.C1; Connor picked A).
-- [ ] 🤖 Store what was measured: `durationS` and `distanceM` on the
-      phone's sets, sent as `duration_s` and `distance_m`; seconds held in
-      `reps` read as seconds on the phone and the server; the server stores
-      and reports a synced set missing its type's field.
-- [ ] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
+- [x] 🤖 Server: seconds held in `reps` read as seconds; a synced set
+      missing its type's field is stored and reported.
+- [ ] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
+      `duration_s` and `distance_m`.
+- [x] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
       formatter in the lifter's system.
-- [ ] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
+- [x] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
       next targets with seconds and distance; `validate_program` checks the
       kind against the exercise.
-- [ ] 🤖 Progression for holds, weighted holds, carries, assisted and
+- [x] 🤖 Progression for holds, weighted holds, carries, assisted and
       cardio, with shared fixtures in `packages/training`.
 - [ ] 🤖 The set table's columns by type, with the hold timer in the row
       and pace under Last time.

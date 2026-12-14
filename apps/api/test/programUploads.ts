@@ -84,6 +84,7 @@ export function customExercise(name = "Belt Squat"): CustomExerciseSpec {
     mechanic: "compound",
     laterality: "bilateral",
     tracking: "weight_reps",
+    distance_unit: null,
     icon: "squat",
     equipment_badge: "machine",
   };
