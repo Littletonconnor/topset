@@ -60,7 +60,7 @@ public struct ReviewNotice: View {
     private var background: Color {
         switch tone {
         case .warning: Palette.surface1
-        case .error: Palette.alert.opacity(0.12)
+        case .error: Palette.surface1
         case .clear: .clear
         }
     }

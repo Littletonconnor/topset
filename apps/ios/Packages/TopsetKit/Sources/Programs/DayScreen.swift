@@ -119,7 +119,7 @@ struct DayScreen: View {
                     .accessibilityAction(named: "Options") { hold(row) }
             }
         }
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 
     @ViewBuilder

@@ -50,7 +50,7 @@ export const ValidateProgramOutput = z.object({
 
 export const ProposeProgramInput = z.object({
   program: ProgramSpec,
-  /** The card title. Defaults to "{name}, {weeks} weeks". */
+  /** The card title. Defaults to the program's name; the app shows weeks and days under it. */
   title: z.string().min(1).max(80).optional(),
   ...writeInput,
   reason: Reason.describe(

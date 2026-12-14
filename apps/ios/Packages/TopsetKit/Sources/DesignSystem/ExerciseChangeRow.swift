@@ -117,7 +117,7 @@ public struct ExerciseChangeRow: View {
             .removed, exerciseID: "single-arm-dumbbell-row", name: "Single-Arm Dumbbell Row", after: "3 × 10–12",
             tag: "You", tagIsYours: true)
     }
-    .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+    .cardSurface()
     .padding()
     .background(Palette.bg)
 }

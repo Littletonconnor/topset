@@ -48,7 +48,7 @@ Targets, bottom up. Imports only point down.
   `packages/training` and runs its JSON fixtures; `Contracts` is the wire
   format from `packages/schema`; `APIClient` makes the HTTP calls.
 - `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number
-  styles), shared components (`Card`, `PrimaryButton`, `StatTile`) and the
+  styles), shared components (`Card`, `CardButton`, `PrimaryButton`) and the
   exercise drawings. Imports nothing in the package.
 - `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a
   screen makes), the outbox and sync. The only target that may import
@@ -101,6 +101,11 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   `typedLoad`, and label a column with `WeightUnit.current.symbol`. Lists of
   bars, plates and steps come from `WeightUnit.current`. SwiftLint fails on
   a hard-coded `lb` or `kg`.
+- Every card and button comes from DesignSystem, as the canvas's Design
+  system page draws them: `Card` (`.hero` once, first), `EmptyCard`,
+  `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`. Dock:
+  `PrimaryButton`/`SecondaryButton`; card or sheet: `CardButton`; row: a pill.
+  Markers never tap. SwiftLint fails on a hand-drawn card surface.
 - A screen's, card's or row's occasional actions go behind one ⋯ button,
   `MoreMenu` (`.toolbar` beside the close button, `.inline` on a card or row
   title), never a button that says "More" (RFC 0019, part 6). Rows and repeated

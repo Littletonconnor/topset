@@ -39,12 +39,7 @@ struct ProgramDayRow: View {
     @ViewBuilder
     private var trailing: some View {
         if done {
-            Image(glyph: "checkmark")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 28, height: 28)
-                .background(Palette.accent, in: .circle)
-                .accessibilityHidden(true)
+            DoneCheck()
         } else if isToday {
             Badge(verbatim: String(localized: "Today"), prominent: true)
         } else {

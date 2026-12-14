@@ -28,13 +28,6 @@ struct HomeSection<Content: View>: View {
     }
 }
 
-extension View {
-    /// The one surface Home's cards sit on: no borders, no card inside a card.
-    func homeCard() -> some View {
-        background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
-    }
-}
-
 /// A row inside a Home card: an icon or date, a title and a line under it,
 /// and whatever sits on the right.
 struct HomeRow<Leading: View, Trailing: View>: View {

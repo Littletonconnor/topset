@@ -7,16 +7,9 @@ struct OpenMailButton: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Button {
+        Button("Open Mail", glyph: "envelope") {
             if let mail = URL(string: "message:") { openURL(mail) }
-        } label: {
-            Label("Open Mail", glyph: "envelope")
-                .font(.topsetCallout)
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, Space.s4)
-                .frame(minHeight: HitTarget.min)
-                .background(Palette.fillControl, in: .capsule)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pill)
     }
 }

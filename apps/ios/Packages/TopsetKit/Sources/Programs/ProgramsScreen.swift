@@ -52,15 +52,7 @@ public struct ProgramsScreen: View {
                         onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 })
                 }
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
-                .toolbar {
-                    Menu("New program", glyph: "plus") {
-                        Button("Build it yourself", glyph: "square.and.pencil") { newProgram = .build }
-                        if !programs.isEmpty {
-                            Button("Copy a program", glyph: "doc.on.doc") { newProgram = .copy }
-                        }
-                        Button("Ask your AI", glyph: "sparkles") { newProgram = .ask }
-                    }
-                }
+                .toolbar { newProgramMenu }
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
                     NewProgramSheet(start: start) {
                         connectAfterClose = true
@@ -125,20 +117,27 @@ public struct ProgramsScreen: View {
         List {
             if let current {
                 Section {
-                    NavigationLink(value: current) {
-                        ProgramCard(program: current, next: cardNext)
+                    Button {
+                        path.append(current)
+                    } label: {
+                        ProgramCard(program: current, next: cardNext).contentShape(.rect)
                     }
-                    .listRowBackground(Palette.surface1)
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Opens the program"))
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
             } else {
-                Section { EmptyProgramCard(askDetail: askChoice.buildsDetail) { newProgram = $0 } }
-                    .listRowBackground(Palette.surface1)
+                Section { EmptyProgramCard(ai: askChoice.selected) { newProgram = $0 } }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
                     ForEach(waiting) { proposal in
                         ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-                            .listRowBackground(Palette.surface1)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
                     }
                 }
             }

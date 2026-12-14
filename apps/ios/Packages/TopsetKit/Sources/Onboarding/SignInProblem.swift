@@ -35,19 +35,8 @@ struct SignInProblem: View {
     let error: SignInError
 
     var body: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            Image(glyph: error.symbol)
-                .font(.topsetHeadline)
-                .foregroundStyle(error == .offline ? Palette.ink2 : Palette.alert)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(error.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(error.detail).font(.topsetCallout).foregroundStyle(Palette.ink2)
-            }
-        }
-        .padding(Space.s4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
-        .accessibilityElement(children: .combine)
+        Notice(
+            error == .offline ? .attention : .problem, glyph: error.symbol, title: Text(error.title),
+            detail: Text(error.detail))
     }
 }

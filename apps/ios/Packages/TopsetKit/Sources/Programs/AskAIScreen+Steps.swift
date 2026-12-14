@@ -56,11 +56,7 @@ extension AskAIScreen {
 
     func step(_ number: Int, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Space.s3) {
-            Text(verbatim: "\(number)")
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 28, height: 28)
-                .background(Palette.accent, in: .circle)
+            StepNumber(number)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)

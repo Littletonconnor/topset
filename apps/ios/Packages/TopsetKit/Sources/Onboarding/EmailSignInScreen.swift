@@ -74,9 +74,9 @@ struct EmailSignInScreen: View {
         }
         .padding(.leading, Space.s4)
         .frame(minHeight: HitTarget.gym)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.lg))
+        .cardSurface()
         .overlay {
-            RoundedRectangle(cornerRadius: Radius.lg)
+            RoundedRectangle(cornerRadius: Radius.xl)
                 .strokeBorder(focused ? Palette.accent : .clear, lineWidth: 2)
         }
         .shadow(color: focused ? Palette.accentRing : .clear, radius: 6)

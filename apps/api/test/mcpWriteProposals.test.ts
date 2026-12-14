@@ -72,11 +72,15 @@ describe("propose_program", () => {
     const args = { program: SPEC, ...write() };
     const first = okOf(await mcp.call("propose_program", args), program.ProposeProgramOutput);
     expect(first.status).toBe("pending");
+    expect(first.proposal.title).toBe(SPEC.name);
     expect(first.app_link).toBe(`https://mcp.gettopset.app/open/proposals/${first.proposal.id}`);
     const replay = okOf(await mcp.call("propose_program", args), program.ProposeProgramOutput);
     expect(replay.proposal.id).toBe(first.proposal.id);
     const reused = okOf(await mcp.call("propose_program", { ...args, title: "Another" }), program.ProposeProgramOutput);
     expect(reused.warnings.at(-1)).toContain("used before with different input");
+    const named = { program: SPEC, title: "Strength block 2", ...write() };
+    const titled = okOf(await mcp.call("propose_program", named), program.ProposeProgramOutput);
+    expect(titled.proposal.title).toBe("Strength block 2");
     const second = okOf(await mcp.call("propose_program", { program: SPEC, ...write() }), program.ProposeProgramOutput);
     const statuses = (await listProposals(database.deps, lifter, { status: "all" })).filter((p) =>
       [first.proposal.id, second.proposal.id].includes(p.id),

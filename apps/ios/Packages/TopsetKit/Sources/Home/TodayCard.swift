@@ -15,6 +15,10 @@ struct TodayCard: View {
     let onRoute: (HomeRoute) -> Void
 
     var body: some View {
+        Card(.hero) { content }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                 eyebrow.font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2).lineLimit(1)
@@ -44,9 +48,6 @@ struct TodayCard: View {
             }
             buttons.padding(.top, Space.s4)
         }
-        .padding(Space.s5)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.widgetSurface, in: .rect(cornerRadius: Radius.xl + 4, style: .continuous))
     }
 
     /// Get started and Block done explain themselves in a sentence; the rest give figures.
@@ -116,24 +117,24 @@ struct TodayCard: View {
     private var actions: some View {
         switch today {
         case .today(let day, _):
-            PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) { onRoute(.startDay(day)) }
+            CardButton(verbatim: "Start \(day.name)", glyph: "play.fill") { onRoute(.startDay(day)) }
         case .noProgram:
-            PrimaryButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
+            CardButton("Build a program", glyph: "list.bullet") { onRoute(.programs) }
             textButtons {
                 Button("Empty workout", glyph: "plus") { onRoute(.startWorkout) }
                 Button("Ask your AI", glyph: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
             }
         case .ended:
-            PrimaryButton("Start again on Monday", systemImage: "play.fill", detail: nil) { onRoute(.startAgain) }
+            CardButton("Start again on Monday", glyph: "play.fill") { onRoute(.startAgain) }
             textButtons {
                 Button("Edit it first") { onRoute(.newProgram(.copy)) }
                 Button("Write a new one") { onRoute(.newProgram(.build)) }
                 if hasAI { Button("Ask your AI", glyph: "sparkles") { onRoute(.newProgram(.ask)) } }
             }
         case .startsLater(let day, _):
-            TintedButton(title: "Start \(day.name) now") { onRoute(.startDay(day)) }
+            CardButton(verbatim: "Start \(day.name) now", .tinted, glyph: "play.fill") { onRoute(.startDay(day)) }
         case .rest, .done:
-            TintedButton(title: String(localized: "Train anyway")) { onRoute(.startWorkout) }
+            CardButton("Train anyway", .tinted, glyph: "play.fill") { onRoute(.startWorkout) }
         }
     }
 }
@@ -149,27 +150,5 @@ extension TodayCard {
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             .padding(.top, Space.s1)
-    }
-}
-
-/// The one action on a card whose day has no planned workout: full width
-/// like Start, tinted blue instead of solid, so solid blue stays the day's
-/// planned workout.
-private struct TintedButton: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label(title, glyph: "play.fill")
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.accentText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
-                .background(Palette.accentText.opacity(0.14), in: .rect(cornerRadius: Radius.xl))
-                .contentShape(.rect(cornerRadius: Radius.xl))
-        }
-        .buttonStyle(.plain)
     }
 }

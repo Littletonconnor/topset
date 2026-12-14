@@ -93,13 +93,8 @@ struct SupersetCard: View {
     private func liftLine(_ lift: WorkoutExercise) -> some View {
         let liftMenu = liftMenu(lift)
         return HStack(spacing: Space.s1) {
-            Text(verbatim: lift.supersetPlace ?? "")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 22, height: 22)
-                .background(Palette.accent, in: .circle)
+            StepNumber(letter: lift.supersetPlace ?? "")
                 .frame(width: SetTable.supersetSet)
-                .accessibilityHidden(true)
             ExerciseIcon(lift.exerciseID, size: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)

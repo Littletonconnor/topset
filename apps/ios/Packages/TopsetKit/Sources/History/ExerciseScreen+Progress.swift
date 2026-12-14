@@ -61,7 +61,7 @@ extension ExerciseScreen {
             .pickerStyle(.segmented)
         }
         .padding(Space.s4)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
     }
 
     /// "Your chart starts next session. To beat Dec 11, try 250 × 6." One
@@ -93,7 +93,7 @@ extension ExerciseScreen {
                 WeightRepsChart(work: work)
             }
             .padding(Space.s4)
-            .background(Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .cardSurface()
         }
     }
 
