@@ -22,4 +22,11 @@ struct ProgressPhotosTests {
         photos.delete(photo)
         #expect(photos.all().isEmpty)
     }
+
+    @Test("the photos folder is left out of iCloud and computer backups")
+    func excludedFromBackup() throws {
+        photos.add(Data([1]), takenOn: "2026-12-14")
+        let values = try photos.folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        #expect(values.isExcludedFromBackup == true)
+    }
 }
