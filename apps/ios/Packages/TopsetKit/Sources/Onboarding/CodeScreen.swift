@@ -56,11 +56,14 @@ struct CodeScreen: View {
             Text("Enter the 6-digit code sent to \(Text(verbatim: email).foregroundStyle(Palette.ink).bold()).")
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink2)
-            Button("Change email") { dismiss() }
-                .disabled(check.isBusy)
-                .font(.topsetCallout)
-                .foregroundStyle(Palette.accentText)
-                .frame(minHeight: HitTarget.min)
+            Button {
+                dismiss()
+            } label: {
+                Text("Change email").frame(minHeight: HitTarget.min).contentShape(.rect)
+            }
+            .disabled(check.isBusy)
+            .font(.topsetCallout)
+            .foregroundStyle(Palette.accentText)
             if !signIn.sendsEmail {
                 Text("Email isn't connected yet, so no code is sent. Enter any 6 digits.")
                     .font(.topsetFootnote)

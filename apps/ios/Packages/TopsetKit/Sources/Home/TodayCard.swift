@@ -31,11 +31,12 @@ struct TodayCard: View {
                             Text("See program")
                             Image(glyph: "chevron.right").font(.caption.weight(.bold))
                         }
+                        .frame(minHeight: HitTarget.min)
+                        .contentShape(.rect)
                     }
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.accentText)
                     .buttonStyle(.plain)
-                    .frame(minHeight: HitTarget.min)
                     .padding(.vertical, -Space.s3)
                 }
             }
