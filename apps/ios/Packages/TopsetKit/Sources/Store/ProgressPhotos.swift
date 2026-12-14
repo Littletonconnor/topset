@@ -40,7 +40,7 @@ public struct ProgressPhotos: Sendable {
     public func add(_ jpeg: Data, takenOn localDate: String) -> Photo? {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try excludeFromBackup()
+            excludeFromBackup()
             let url = folder.appending(path: "\(localDate)-\(UUID().uuidString).jpg")
             try jpeg.write(to: url, options: [.atomic, .completeFileProtection])
             return Photo(url: url, localDate: localDate)
@@ -52,12 +52,18 @@ public struct ProgressPhotos: Sendable {
     }
 
     /// Keeps the folder out of iCloud and computer backups, so the photos
-    /// never leave this iPhone.
-    func excludeFromBackup() throws {
+    /// never leave this iPhone. A failure is reported, never fatal: losing
+    /// the photo would be worse than a missed flag, and the next add tries again.
+    func excludeFromBackup() {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var url = folder
-        try url.setResourceValues(values)
+        do {
+            try url.setResourceValues(values)
+        } catch {
+            Self.log.error("Could not keep photos out of backup: \(error.localizedDescription, privacy: .public)")
+            Diagnostics.report(error, area: "progress-photos.exclude-backup")
+        }
     }
 
     public func delete(_ photo: Photo) {
