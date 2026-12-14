@@ -115,7 +115,7 @@ nonisolated struct GoalProgress: Equatable, Identifiable, Sendable {
 
 /// This program week of a program on any days: how many of its days are done,
 /// of how many, and how many days are left in the week, today included.
-struct AnyDaysWeek: Equatable {
+nonisolated struct AnyDaysWeek: Equatable, Sendable {
     let done: Int
     let of: Int
     let daysLeft: Int
