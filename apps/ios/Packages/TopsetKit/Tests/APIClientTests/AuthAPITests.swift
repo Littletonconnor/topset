@@ -102,12 +102,31 @@ struct AuthAPITests {
     @Test("signing out ends this phone's session with its access token")
     func signOut() async throws {
         let stub = Stub(status: 204, body: "")
-        try await api(stub).signOut(accessToken: "at-1")
+        let live = AuthSession(
+            accessToken: "at-1", refreshToken: "rt-1", expiresAt: .now.addingTimeInterval(3000), userID: "u", email: nil
+        )
+        try await api(stub).signOut(live)
+        #expect(stub.sent.withLock { $0.count } == 1)
         let request = try #require(stub.last)
         #expect(request.url?.absoluteString == "https://ref.supabase.test/auth/v1/logout?scope=local")
         #expect(request.httpMethod == "POST")
         #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer at-1")
         #expect(request.value(forHTTPHeaderField: "apikey") == "sb_publishable_test")
+    }
+
+    @Test("an expired session is refreshed first, so logging out still ends it")
+    func signOutExpired() async throws {
+        let stub = Stub(body: Self.tokenAnswer)
+        let expired = AuthSession(
+            accessToken: "at-0", refreshToken: "rt-0", expiresAt: .now.addingTimeInterval(-60), userID: "u", email: nil)
+        try await api(stub).signOut(expired)
+        let urls = stub.sent.withLock { $0.map { $0.url?.absoluteString } }
+        #expect(
+            urls == [
+                "https://ref.supabase.test/auth/v1/token?grant_type=refresh_token",
+                "https://ref.supabase.test/auth/v1/logout?scope=local",
+            ])
+        #expect(stub.last?.value(forHTTPHeaderField: "Authorization") == "Bearer at-1")
     }
 
     @Test(

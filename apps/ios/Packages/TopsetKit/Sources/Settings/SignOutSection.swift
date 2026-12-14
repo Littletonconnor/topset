@@ -14,6 +14,8 @@ struct SignOutSection: View {
 
     @State private var checking = false
     @State private var result: SyncService.SignOutCheck?
+    /// Progress photos on this iPhone, counted at the tap rather than on every render.
+    @State private var photos = 0
     @State private var confirming = false
 
     var body: some View {
@@ -35,7 +37,7 @@ struct SignOutSection: View {
                     signOut()
                 }
             } message: {
-                Text(verbatim: Self.message(for: result, photos: ProgressPhotos().all().count))
+                Text(verbatim: Self.message(for: result, photos: photos))
             }
         } footer: {
             Text("Your training stays in your Topset account.")
@@ -45,6 +47,7 @@ struct SignOutSection: View {
     private func askFirst() async {
         checking = true
         result = await check()
+        photos = ProgressPhotos().all().count
         checking = false
         confirming = true
     }
