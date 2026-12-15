@@ -53,6 +53,8 @@ extension LiveWorkoutScreen {
     @ViewBuilder
     func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
         let item = entry.exercise
+        let why = ExerciseMenu.why(
+            calibrating[item.exerciseID], reason: item.targetReason, onBlocks: ExerciseMenu.onBlocks(entry, gym: gym))
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
             canSkip: entry.loggedCount > 0 && !entry.isDone,
@@ -62,7 +64,8 @@ extension LiveWorkoutScreen {
             loadMode: item.canSwitchLoad ? item.loadMode : nil,
             warmsUp: Self.warmsUp(item),
             warmUps: entry.sets.count(where: { $0.type == .warmup }),
-            actions: menuActions(item)
+            hasWhy: why != nil,
+            actions: menuActions(item, why: why ?? [])
         )
         exerciseRow(entry, menu: menu)
     }
@@ -72,9 +75,8 @@ extension LiveWorkoutScreen {
         return VStack(alignment: .leading, spacing: Space.s3) {
             lighterDayNotice(for: item)
             LiftPage(
-                entry: entry, showsLastTime: athlete?.preferences?.showLastTime ?? true,
-                calibration: calibrating[item.exerciseID], gym: gym,
-                menu: menu, removeDialog: removeDialog(for: [item]),
+                entry: entry,
+                calibration: calibrating[item.exerciseID], menu: menu, removeDialog: removeDialog(for: [item]),
                 actions: cardActions(addSet: { log.addSet(to: item) }),
                 pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
                     LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
@@ -107,7 +109,6 @@ extension LiveWorkoutScreen {
         let first = lifts[0]
         return SupersetCard(
             lifts: lifts,
-            showsLastTime: athlete?.preferences?.showLastTime ?? true,
             menu: menu,
             liftMenu: { liftMenu($0, in: entries) },
             dialogs: .init(
@@ -181,16 +182,13 @@ extension LiveWorkoutScreen {
     }
 
     /// What the ⋯ menu on `exercise` does.
-    func menuActions(_ exercise: WorkoutExercise) -> ExerciseMenu.Actions {
+    func menuActions(_ exercise: WorkoutExercise, why: [String]) -> ExerciseMenu.Actions {
         ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
+            why: { sheet = .why(exercise, why) },
             warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },
-            addSet: {
-                log.addSet(to: exercise)
-                open = exercise.id
-            },
             addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
             superset: { sheet = .superset(exercise) },
             changeFromNowOn: {

@@ -30,14 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Flatten the exercise ⋯ menu and fix the line under the lift name**
-      (since 15 Dec; thread "Flatten the exercise ⋯ menu";
-      [Workout page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w),
-      "Options to pick: exercise menu and lift header"). Menu: recommended
-      **M.B · Flat and shorter** (no Program submenu, Add set only on the
-      page), or M.A · flat with every item kept. Header: recommended
-      **H.B · one line on today's weight** ("Up 5 lb from last time. Aim for
-      8–10 reps."), or H.A · the name alone.
 - [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
       page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
       boards H.0 to H.C. H.0 checks today's Home against Apple's
@@ -316,7 +308,7 @@ seed from each commit), and two of them log that year through the server
       after a break of more than 2 weeks, so an old best or an injury no
       longer reads "No e1RM gain in 30 sessions".
 - [x] 🤖 A weak lifter's deadlift asks for the load that fits, down to the
-      empty bar, and the lift's ⓘ says to set the bar on blocks or stacked
+      empty bar, and the lift's Why this weight says to set the bar on blocks or stacked
       plates under plate height (Connor picked, 15 Dec).
 - [ ] 🤖 The server marks an early deload's sessions as deloads too (today
       only the planned deload weeks; the phone marks both).
@@ -924,6 +916,16 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
       it: bump `.xcode-version`, `.swift-version` and the macOS runner
       together. GitHub's Xcode 27 runner image has been available since
       October 2026.
+
+### Drop the "show last time" setting
+
+The live workout no longer shows "Last time" on the set card, and its Settings
+toggle is gone, but the setting is still stored and synced.
+
+- [ ] 🤖 Remove `show_last_time` from the settings contract: the Zod schema
+      and `pnpm gen`, a migration (`pnpm new:migration`), the API settings
+      service, seeds, and the phone's `Preferences`. Until then an AI that
+      sets it sees it saved with no effect.
 
 ### Mutation testing
 
