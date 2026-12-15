@@ -75,6 +75,10 @@ extension ProgramBookTests {
             let date =
                 Calendar.current.date(byAdding: .day, value: session / 3 * 7 + session % 3 * 2, to: start) ?? .now
             let workout = log.start(name: "Push A", at: date)
+            // Set before the workout finishes and saves, as starting a program day does: set after, they stay
+            // unsaved, and every fetch then checks those workouts in memory as well as the store.
+            workout.programID = program.id
+            workout.dayKey = "push-a"
             let entry = log.add(bench, to: workout, for: nil)
             entry.slotKey = "push-a.1"
             for set in entry.orderedSets {
@@ -82,8 +86,6 @@ extension ProgramBookTests {
                 log.log(set, via: .row, restSeconds: 90, at: date)
             }
             _ = log.finish(workout, at: date)
-            workout.programID = program.id
-            workout.dayKey = "push-a"
         }
         // One untimed run first: the process's first SwiftData fetch of a model is a launch cost, which the
         // cold-launch budget covers, and on CI's shared simulator it alone took longer than the budget.
