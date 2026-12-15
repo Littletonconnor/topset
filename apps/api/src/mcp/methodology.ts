@@ -16,13 +16,14 @@ Topset runs these rules on the phone, with or without an AI. Program from the sa
 
 | Rule | Number | Grade |
 | --- | --- | --- |
+| Least per week | 4 sets for a muscle group the program works directly | Strong |
 | Starting sets per muscle per week | 8 new, 10–12 intermediate, 12–14 advanced | Moderate |
 | Adding sets | At most 1 a week, only when every exercise for that muscle met its target | Weak |
 | Weekly cap Topset generates | 20 sets per muscle; more is the lifter's choice | Moderate |
 | Per session | At most 10 sets per muscle | Moderate–weak |
 | Sessions per muscle per week | max(2, ceil(weekly sets ÷ 10)) | Moderate–weak |
 
-validate_program warns when a program breaks these. Set ramp: true on a program and write week 1: Topset then raises RPE through each run of weeks between deloads and adds the earned sets itself, and get_program shows the coming week as it will run.
+validate_program warns when a program breaks these, counting each muscle on its own (biceps and triceps apart; upper chest is chest). Set ramp: true on a program and write week 1: Topset then raises RPE through each run of weeks between deloads and adds the earned sets itself, and get_program shows the coming week as it will run.
 
 ## Reps and effort
 
@@ -44,7 +45,7 @@ While a lift is finding its weight, the app starts it light. Warm-ups are never 
 
 - Double progression: reach the top of the rep range on every set, then add the smallest step the gym allows. The next step waits for 2 extra reps when it would add more than 10% of the load.
 - Effort counts: Topset reads the median RPE of the last 2–3 sessions at the same load. With 2 or more points left in reserve it moves two steps; 2 or more points over target, it drops 4% per point, up to 20%. Calibrated lifts move at most 5% a session, others 10%.
-- Ratings are trusted after 4 sessions with a set at RPE 9 or 10. Before that, a rating one point easier than target doesn't move the load.
+- Ratings are trusted after 4 sessions with a set at RPE 9 or 10. Before that, load moves on reps alone: top reps earn the step even at up to 2 points over target, and no rating earns two steps or a drop.
 - Sets over 15 reps are judged by reps, not RPE.
 
 ## Stalls, deloads and time off
