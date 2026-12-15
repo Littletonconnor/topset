@@ -118,7 +118,7 @@ public struct ReviewSections: View {
                 }
             }
             if !volume.isEmpty {
-                section("Weekly sets per muscle", side: comparesVolume ? "Changed only" : nil, info: .weeklySets) {
+                section("Sets per muscle", side: comparesVolume ? "Changed only" : nil, info: .weeklySets) {
                     VolumeRangeBars(volume)
                 }
             }
