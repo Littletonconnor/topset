@@ -1,7 +1,9 @@
 // Stalls, ported from packages/training/src/progression/stall.ts: three
 // sessions in a row with no e1RM above the best before them. The second
 // stall takes 5% off (10% when 2 or more reps short of the range); from the
-// third the load holds and a swap next block is offered.
+// third the load holds and a swap next block is offered, unless the lifter
+// now misses the bottom of the range there: then it drops again, once every
+// three sessions.
 
 extension DoubleProgression {
     static let stallSessions = 3
@@ -39,20 +41,23 @@ extension DoubleProgression {
             }
     }
 
-    /// The second stall drops the load; from the third it holds and a swap is offered. Nil otherwise.
+    /// The second stall drops the load; from the third it holds and a swap is
+    /// offered, or drops again on a miss. Nil otherwise.
     static func onStall(_ judged: Judged) -> NextTargetResult? {
         let input = judged.input
         let load = judged.load
         guard !input.isAssisted, load > 0 else { return nil }
         let stalls = stallCount(input)
         let sessions = stalls * stallSessions
-        if stalls >= stallSessions {
+        let minimum = Int(input.prescription.reps?.min ?? 0)
+        let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
+        // From the third stall the load holds, unless the lifter can no longer reach the range at it.
+        if stalls >= stallSessions, fewest >= minimum {
             return judged.result(
                 load, .hold, "No e1RM gain in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
         }
         guard stalls >= 2, heldForStall(judged) else { return nil }
-        let minimum = Int(input.prescription.reps?.min ?? 0)
-        let short = minimum - (judged.sets.map { $0.reps ?? 0 }.min() ?? 0)
+        let short = minimum - fewest
         let pct = short >= 2 ? 0.1 : 0.05
         let dropped = Loads.snap(load * (1 - pct), loadingType: input.loadingType, gym: input.gym, mode: .down)
         guard dropped < load else { return nil }

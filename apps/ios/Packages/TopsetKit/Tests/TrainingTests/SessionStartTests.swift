@@ -12,6 +12,18 @@ struct SessionStartTests {
     struct Kit: Decodable, Sendable {
         let loadingType: LoadingType
         let gym: GymInput?
+        let assisted: Bool
+
+        enum CodingKeys: String, CodingKey { case loadingType, gym, assisted }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            loadingType = try container.decode(LoadingType.self, forKey: .loadingType)
+            gym = try container.decodeIfPresent(GymInput.self, forKey: .gym)
+            assisted = try container.decodeIfPresent(Bool.self, forKey: .assisted) ?? false
+        }
+
+        var kit: InSession.Kit { InSession.Kit(loadingType, gym ?? .standard, assisted: assisted) }
     }
 
     struct Dates: Decodable, Sendable {
@@ -57,7 +69,7 @@ struct SessionStartTests {
     func layoff(_ testCase: LayoffCase) {
         let load = SessionStart.afterLayoff(
             testCase.loadLb, dates: (testCase.dates.last, testCase.dates.today), age: testCase.dates.age,
-            kit: (testCase.kit.loadingType, testCase.kit.gym ?? .standard))
+            kit: testCase.kit.kit)
         #expect(load == testCase.expected)
     }
 
@@ -65,7 +77,7 @@ struct SessionStartTests {
     func offDay(_ testCase: OffDayCase) {
         let offer = SessionStart.offDayOffer(
             plannedLb: testCase.lift.plannedLb, e1rmLb: testCase.lift.e1rmLb, firstSet: testCase.firstSet,
-            kit: (testCase.kit.loadingType, testCase.kit.gym ?? .standard))
+            kit: testCase.kit.kit)
         #expect(offer == testCase.expected)
     }
 }

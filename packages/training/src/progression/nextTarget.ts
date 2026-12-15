@@ -4,8 +4,7 @@ import { isMeasured, measuredTarget } from "./measured.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
-import { e1rmLoad, plannedLoad } from "./targetLoad.ts";
-import { AI_FALLBACK_DAYS } from "./types.ts";
+import { aiFallsBack, e1rmLoad, plannedLoad } from "./targetLoad.ts";
 import type { NextTargetInput, NextTargetResult, ProgressionRule } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
 
@@ -75,8 +74,7 @@ function byRule(rule: ProgressionRule, input: NextTargetInput, lifted: number): 
       return last === undefined ? firstTime(input, "double") : doubleProgression({ ...input, rule }, last);
     }
     case "ai": {
-      const quiet = input.ai_quiet_days ?? null;
-      if (quiet === null || quiet >= AI_FALLBACK_DAYS) {
+      if (aiFallsBack(input)) {
         return byRule(rule.fallback === "fixed" ? { kind: "fixed" } : { kind: "double" }, input, lifted);
       }
       const load = plannedLoad(input) ?? lifted;

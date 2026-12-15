@@ -13,17 +13,24 @@ public enum SessionStart {
     static let openEndedRpe = 6.0
 
     /// The first load after time away: nothing for 4 weeks, then 1% a week
-    /// (2% from age 65), at most 20%, rounded down.
+    /// (2% from age 65), at most 20%, rounded down. An assisted lift gets
+    /// that much more help instead, rounded up.
     public static func afterLayoff(
         _ loadLb: Double,
         dates: (last: String, today: String),
         age: Int? = nil,
-        kit: (loadingType: LoadingType, gym: GymInput)
+        kit: InSession.Kit
     ) -> InSession.Load {
         let days = LocalDay.daysBetween(dates.last, dates.today)
         guard days > layoffFreeDays else { return InSession.Load(loadLb: loadLb, because: nil) }
         let rate = (age ?? 0) >= 65 ? 0.02 : 0.01
         let pct = min(rate * Double(days - layoffFreeDays) / 7, maxLayoffDrop)
+        if kit.assisted {
+            let more = Loads.snap(loadLb * (1 + pct), loadingType: kit.loadingType, gym: kit.gym, mode: .up)
+            guard more > loadLb else { return InSession.Load(loadLb: loadLb, because: nil) }
+            return InSession.Load(
+                loadLb: more, because: clip("\(days / 7) weeks since last time. Assist up to \(loadText(more))."))
+        }
         let lighter = Loads.snap(loadLb * (1 - pct), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
         guard lighter < loadLb else { return InSession.Load(loadLb: loadLb, because: nil) }
         return InSession.Load(
@@ -38,15 +45,16 @@ public enum SessionStart {
     /// A first working set 2 or more RPE points harder than the e1RM
     /// predicts offers a lighter day: 5% off the planned load for the sets
     /// still to come. Nil when the set felt as expected. Warm-ups are never
-    /// rated, so they never offer.
+    /// rated, so they never offer. Never on an assisted lift, whose e1RM is
+    /// not about the help it gets.
     public static func offDayOffer(
         plannedLb: Double,
         e1rmLb: Double,
         firstSet: InSession.Rated,
-        kit: (loadingType: LoadingType, gym: GymInput)
+        kit: InSession.Kit
     ) -> InSession.Load? {
         // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
-        guard let rpe = firstSet.rpe, rpe > openEndedRpe, firstSet.loadLb > 0,
+        guard !kit.assisted, let rpe = firstSet.rpe, rpe > openEndedRpe, firstSet.loadLb > 0,
             rpe - expectedRpe(e1rmLb: e1rmLb, loadLb: firstSet.loadLb, reps: firstSet.reps) >= offDayPoints
         else { return nil }
         let lighter = Loads.snap(plannedLb * (1 - offDayDrop), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
