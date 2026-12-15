@@ -24,7 +24,10 @@ if (runId === "") {
   process.stderr.write("No finished Sweep run on main yet.\n");
   process.exit(1);
 }
-const jobId = gh(`repos/{owner}/{repo}/actions/runs/${runId}/jobs`, ".jobs[0].id // empty");
+const jobId = gh(
+  `repos/{owner}/{repo}/actions/runs/${runId}/jobs`,
+  '[.jobs[] | select(.name == "sweep")][0].id // empty',
+);
 if (jobId === "") {
   process.stderr.write(`Sweep run ${runId} has no job.\n`);
   process.exit(1);
