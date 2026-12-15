@@ -51,7 +51,8 @@ struct WorkoutLogLighterDayTests {
     @Test("a first set far heavier than usual offers 5% off, and taking it moves the sets still to come")
     func offered() throws {
         try history()
-        let (entry, first) = try today(rpe: 10)
+        // e1RM about 133: 100 × 6 should feel near RPE 6, so RPE 10 is 4 points heavier.
+        let (entry, first) = try today(rpe: 10, first: (100, 6))
         let day = try #require(log.lighterDay(after: first))
         #expect(day.because.hasPrefix("First set felt heavier than usual."))
         let change = try #require(log.take(day))
