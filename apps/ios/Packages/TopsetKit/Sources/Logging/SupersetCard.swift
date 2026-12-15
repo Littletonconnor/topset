@@ -128,7 +128,9 @@ struct SupersetCard: View {
     /// time" on a lift with no history; nil for a warm-up or past its end.
     private func lastLine(of set: WorkoutSet, in last: [String: [SetInput]]) -> String? {
         guard showsLastTime, set.type != .warmup, let lift = set.exercise else { return nil }
-        guard stats.contains(where: { $0.exerciseID == lift.exerciseID }) else { return String(localized: "First time") }
+        guard stats.contains(where: { $0.exerciseID == lift.exerciseID }) else {
+            return String(localized: "First time")
+        }
         guard let sets = last[lift.exerciseID], let round = SupersetOrder.round(of: set),
             let figure = ExerciseReadout.last(round, of: sets, columns: lift.columns)
         else { return nil }

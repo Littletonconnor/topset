@@ -82,7 +82,7 @@ extension LiveWorkoutScreen {
         if values.loadLb != set.loadLb || values.reps != set.reps {
             log.update(set, loadLb: values.loadLb, reps: values.reps)
         }
-        if (values.durationS != nil || values.distanceM != nil),
+        if values.durationS != nil || values.distanceM != nil,
             values.durationS != set.durationS || values.distanceM != set.distanceM
         {
             log.measure(set, durationS: values.durationS, distanceM: values.distanceM)

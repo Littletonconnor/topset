@@ -146,7 +146,9 @@ struct SetKeypad: View {
         }
         .buttonStyle(.plain)
     }
+}
 
+extension SetKeypad {
     /// 6 7 8 / 9 10 and delete: one tap picks, the picked key in blue.
     private var rpeKeys: some View {
         Grid(horizontalSpacing: Self.gap, verticalSpacing: Self.gap) {
