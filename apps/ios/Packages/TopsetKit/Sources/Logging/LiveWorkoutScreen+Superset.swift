@@ -108,12 +108,10 @@ extension LiveWorkoutScreen {
         if wasOpen { open = WorkoutProgress(workout).opening }
     }
 
-    /// A dragged lift or superset dropped before `target` (nil: the end).
-    func drop(_ items: [String], before target: WorkoutExercise?) {
-        guard let item = items.first, let drag = LiftDrag.parse(item),
-            let lift = workout.exercises.first(where: { $0.id == drag.id })
-        else { return }
-        Motion.animate(.layout) { log.place(lift, before: target, wholeSuperset: drag.wholeSuperset) }
+    /// A lift or superset dragged in the strip, put before `target` (nil: the end).
+    func moveRow(_ id: WorkoutExercise.ID, before target: WorkoutExercise?) {
+        guard let lift = workout.exercises.first(where: { $0.id == id }) else { return }
+        Motion.animate(.layout) { log.place(lift, before: target, wholeSuperset: true) }
     }
 
     /// The program's edits for a superset from now on: its slots side by

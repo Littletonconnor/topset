@@ -32,9 +32,9 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   next. `pnpm promote <path> <Target>` moves a Swift file and its test to the
   target a second user needs it in.
 - `SIM_LIFTERS=100 SIM_SEED=<n> pnpm --filter @topset/training exec vitest run test/simulation.test.ts`:
-  simulated lifters through a year of training. Verify runs 20; the nightly
-  Simulate workflow runs 100 on the date's seed and puts its report in the job
-  summary. Replay a failing night with its seed.
+  simulated lifters through a year of training. Verify runs 20 on a fixed
+  seed; CI runs 20 on a seed from each commit, which a failing test names.
+  Replay it with that seed.
 - `pnpm check:repo`: file placement, layer imports, disable comments, pinned
   versions, shared fixtures, perf budgets, Railway's watch paths, the
   lint-override ratchet and these instruction files. `pnpm check:agents` runs only the last.
@@ -43,8 +43,7 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.
   `pnpm ios:journey` taps a new lifter's first day through with no AI.
   `pnpm ios:sweep` opens every screen with Apple's accessibility audit and
-  `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`). The nightly
-  Sweep prints its screenshots into the job log; `pnpm ios:shots` saves them.
+  `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`).
   `.mcp.json` gives agents MobileBuildMCP to drive the Simulator.
 
 ## Done
@@ -54,7 +53,9 @@ errors and no warnings. A push needs a passing `pnpm verify` on exactly the
 content pushed: the pre-push hook that `pnpm install` turns on refuses
 anything else, so edit nothing (not even `pnpm format`) between verify and
 the push. Never pass `--no-verify` to git. A Swift change is proven only on a Mac or in macOS
-CI; say so when you could not run it.
+CI; say so when you could not run it. A pull request that the iOS workflow runs on merges only once
+its `build-and-test` job has passed on the pull request's latest commit; the other checks don't hold
+up a merge.
 
 ## Layout
 
@@ -84,7 +85,7 @@ anything else (RFC 0002).
 
 - Every pull request description opens with `## What this changes`: in plain
   words, what can be done now that could not before, and what Connor has to
-  do. A check fails without it; `.github/pull_request_template.md` has the
+  do. The Claude review flags one without it; `.github/pull_request_template.md` has the
   rest.
 - When a test fails, fix the code. Change a test only when the intended
   behaviour changed, and say so in the commit, because a test edited to pass

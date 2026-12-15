@@ -41,8 +41,12 @@ struct EditProgramForm: View {
         Group {
             Section(label: "Program") {
                 TextField("Name", text: $draft.plan.name)
+            }
+            Section {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
                 DeloadPicker(plan: $draft.plan)
+            } header: {
+                InfoHeader("Length and deload", topic: .deload)
             }
             Section {
                 SchedulePicker(draft: draft)
@@ -56,9 +60,11 @@ struct EditProgramForm: View {
                         ? SchedulePicker.footer(days: draft.plan.days.count)
                         : "Each day below is on its weekday. Tap a day to move it.")
             }
-            Section(label: "How weights go up") {
+            Section {
                 ProgressionPicker(progression: $draft.plan.progression)
                 RampToggle(plan: $draft.plan)
+            } header: {
+                InfoHeader("How weights go up", topic: .progression)
             }
         }
     }

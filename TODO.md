@@ -30,11 +30,33 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Flatten the exercise ⋯ menu and fix the line under the lift name**
+      (since 15 Dec; thread "Flatten the exercise ⋯ menu";
+      [Workout page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w),
+      "Options to pick: exercise menu and lift header"). Menu: recommended
+      **M.B · Flat and shorter** (no Program submenu, Add set only on the
+      page), or M.A · flat with every item kept. Header: recommended
+      **H.B · one line on today's weight** ("Up 5 lb from last time. Aim for
+      8–10 reps."), or H.A · the name alone.
+- [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
+      page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
+      boards H.0 to H.C. H.0 checks today's Home against Apple's
+      guidelines. Recommended **A · Summary** (your workout with its lifts,
+      then Highlights Topset writes, then numbers you pin, like Apple
+      Health). Also B · one screen with Start in thumb reach, and C · tiles
+      the Fitness way. Mixing pieces is fine; say which.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
+- [ ] 🙋 **Exercise stats: how a lift's page and its mid-workout peek look**
+      (since 15 Dec; thread "Redesign the exercise stats screen"; History
+      page, "Options to pick: exercise stats"). Four directions, each drawn
+      for reviewing History and for the History peek mid-workout.
+      Recommended **A · Last time first** (next time and last time's sets on
+      top, real weights over time, best at each rep count); B Records to
+      beat, C Highlights, D Every session drawn. Pieces can be mixed.
 
 ### Other decisions
 
@@ -182,30 +204,6 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Needs Connor: price, privacy policy, final name, and the submit button.
 
-## Info sheets for the rest of the app
-
-[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
-footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`). Sets per
-muscle is done; each line below is one topic, its copy written once.
-
-- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
-      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
-      words and glyphs against each muscle's own band, the hatched gap, and its
-      sheet.
-- [ ] 🤖 RPE: replace the footers in Progression setup, Settings › Training
-      and the sets-and-reps editor.
-- [ ] 🤖 How weights go up (double progression): sets-and-reps editor,
-      Progression setup, Settings › Training.
-- [ ] 🤖 Deload: Build › the basics.
-- [ ] 🤖 Estimated one-rep max: the import preview.
-- [ ] 🤖 Plates and rounding: Your gym in setup, Settings › Gym and Units.
-- [ ] 🤖 What your AI can do: the AI connection screen and About.
-- [ ] 🤖 Versions and undo: Edit program, exercise options, the day sheet,
-      Programs.
-- [ ] 🤖 Swap Home's "How check-ins work" sheet (`HomeCheckInfo`) to
-      `InfoSheet`.
-- [ ] 🤖 `check:repo` fails on a footer past two sentences or 25 words.
-
 ## Apple critique fixes
 
 Picked by Connor on 15 Dec (all 15), and he OK'd the canvas with them the
@@ -293,7 +291,7 @@ Claude reads the same rules over MCP.**
 ## Simulated lifters
 
 A hundred simulated lifters train a year every night against the progression
-math (`packages/training/test/simulation.test.ts`, the Simulate workflow).
+math (`packages/training/test/simulation.test.ts`).
 **Done when the nightly report has no finding a coach would call wrong.**
 
 - [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
@@ -589,6 +587,9 @@ Home becomes three layers: Today (Topset), your widgets (you) and AI insights
 can add, resize, stack and remove widgets on Home, and an insight your AI
 publishes from Claude shows in the AI stack with numbers Topset checked.**
 
+On hold for Connor's pick of a new Home (Waiting on Connor): options A and B
+replace the resizable widget grid, so RFC 0016 gets an amendment once he picks.
+
 - [ ] 🙋 Schedule the daily `home_check` prompt in your AI's app once the
       tools ship (RFC 0016 part 6), or run it in a chat where it can't be
       scheduled.
@@ -676,8 +677,8 @@ Prove sign-in works from real AI clients before building every tool.
 
 ### Screen sweep
 
-The sweep and the perf tests run nightly, by hand, or with the `sweep` label
-on a pull request; they don't block merging yet.
+The sweep and the perf tests run by hand on a Mac (`pnpm ios:sweep`,
+`pnpm ios:perf`); CI no longer runs them.
 
 - [x] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
       Apple's accessibility audit.
@@ -960,6 +961,35 @@ holds what each fixed answer needs.
       says, and have a thread replay them after every MCP change and post the
       scores before and after. Today the 1–5 scores are a one-off judgment in
       the 15 Dec scorecard.
+
+### Info sheets for the rest of the app
+
+[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
+footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`), and the RFC
+now says when a sheet is the right tool, where its button goes and how it
+reads. Done 15 Dec: every topic opens from the same kind of header everywhere.
+
+- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
+      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
+      words and glyphs against each muscle's own band, the hatched gap, and its
+      sheet.
+- [x] 🤖 RPE: Progression setup, Settings › Training and the sets-and-reps
+      editor open one sheet; their three footers are gone.
+- [x] 🤖 How weights go up (double progression): Settings › Training, Build ›
+      the basics and Edit program; the sets-and-reps editor keeps its one-line
+      range note.
+- [x] 🤖 Deload: Build › the basics and Edit program.
+- [x] 🤖 Estimated one-rep max: History's lifts list and the import preview.
+- [x] 🤖 Plates and rounding: Your gym in setup and Settings › a gym.
+- [x] 🤖 What your AI can do: the AI connection screen.
+- [x] 🤖 Versions and undo: the Change log and a day's "From now on".
+- [x] 🤖 Home's "How check-ins work" is an `InfoSheet` on the switches'
+      header; the plan each AI app needs stays on screen under its steps.
+- [x] 🤖 `check:repo` fails on a footer past two sentences or 25 words
+      (`scripts/src/sectionFooters.ts`).
+- [x] 🤖 RFC 0019 extended with when to use a sheet, the five patterns, and
+      the coach voice; explainer board "0.12 Info sheets" on the canvas Design
+      system page.
 
 ### Every exercise type
 

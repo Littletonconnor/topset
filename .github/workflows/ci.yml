@@ -77,6 +77,11 @@ jobs:
 
       # `pnpm verify` without its Swift parts, which the swift job runs. One package at a time, so the
       # speed budgets in the tests measure the code, not the other packages' tests beside them.
+      # Each run sends 20 simulated lifters through a year on a seed taken from the commit, so every
+      # pull request meets new lifters and a re-run replays the same ones. A failing test names its
+      # seed; replay it with SIM_SEED=<seed> (AGENTS.md). Local verify keeps its fixed seed.
+      - run: echo "SIM_SEED=$((16#${GITHUB_SHA:0:7}))" >> "$GITHUB_ENV"
+
       - run: pnpm exec oxfmt --check
       - run: pnpm check:repo
       - run: pnpm exec turbo run verify --filter='!@topset/ios'
