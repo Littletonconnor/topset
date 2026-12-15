@@ -10,8 +10,8 @@
    "max": 16
   },
   "shoulders": {
-   "min": 8,
-   "max": 14
+   "min": 18,
+   "max": 36
   },
   "quads": {
    "min": 8,
@@ -26,8 +26,8 @@
    "max": 12
   },
   "arms": {
-   "min": 8,
-   "max": 14
+   "min": 16,
+   "max": 28
   },
   "calves": {
    "min": 6,

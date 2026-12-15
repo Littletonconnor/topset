@@ -63,7 +63,7 @@ export function observe(input: CalibrationInput, sets: readonly SetInput[]): Obs
     }
     count += 1;
     const reps = set.reps ?? 0;
-    const rir = set.rpe === null ? 2 : 10 - set.rpe + bias.reps;
+    const rir = set.rpe === null ? 0 : 10 - set.rpe + bias.reps;
     const z = load * (1 + (reps + rir) / 30);
     const r = Math.hypot(noiseFor(input.exercise, reps, set.rpe === null), 0.04 * bias.sd);
     if (best === null || z > best.z) {
