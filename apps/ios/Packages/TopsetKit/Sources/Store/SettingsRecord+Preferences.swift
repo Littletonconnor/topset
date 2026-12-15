@@ -21,6 +21,7 @@ extension SettingsRecord {
             keepAwake: preferences.keepAwake,
             appearance: preferences.appearance.rawValue,
             haptics: preferences.haptics.rawValue,
+            sounds: preferences.sounds,
             notify: Notify(
                 restDone: preferences.notifyRestDone,
                 aiDrafts: preferences.notifyAIDrafts,

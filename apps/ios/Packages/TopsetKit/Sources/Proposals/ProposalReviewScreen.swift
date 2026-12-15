@@ -47,7 +47,7 @@ public struct ProposalReviewScreen: View {
             } message: {
                 Text(verbatim: failure ?? "")
             }
-            .sensoryFeedback(.success, trigger: decided)
+            .cue(.success, trigger: decided)
         }
     }
 

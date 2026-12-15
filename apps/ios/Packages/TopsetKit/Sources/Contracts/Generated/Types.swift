@@ -11954,6 +11954,8 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/Settings/haptics`.
             package var haptics: Components.Schemas.Settings.HapticsPayload
+            /// - Remark: Generated from `#/components/schemas/Settings/sounds`.
+            package var sounds: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Settings/notify`.
             package var notify: Components.Schemas.Notify
             /// - Remark: Generated from `#/components/schemas/Settings/live_activity`.
@@ -11982,6 +11984,7 @@ extension Components {
             ///   - keepAwake:
             ///   - appearance:
             ///   - haptics:
+            ///   - sounds:
             ///   - notify:
             ///   - liveActivity:
             ///   - units:
@@ -12005,6 +12008,7 @@ extension Components {
                 keepAwake: Swift.Bool,
                 appearance: Components.Schemas.Settings.AppearancePayload,
                 haptics: Components.Schemas.Settings.HapticsPayload,
+                sounds: Swift.Bool,
                 notify: Components.Schemas.Notify,
                 liveActivity: Swift.Bool,
                 units: Components.Schemas.WeightUnit
@@ -12028,6 +12032,7 @@ extension Components {
                 self.keepAwake = keepAwake
                 self.appearance = appearance
                 self.haptics = haptics
+                self.sounds = sounds
                 self.notify = notify
                 self.liveActivity = liveActivity
                 self.units = units
@@ -12052,6 +12057,7 @@ extension Components {
                 case keepAwake = "keep_awake"
                 case appearance
                 case haptics
+                case sounds
                 case notify
                 case liveActivity = "live_activity"
                 case units
@@ -12134,6 +12140,10 @@ extension Components {
                     Components.Schemas.Settings.HapticsPayload.self,
                     forKey: .haptics
                 )
+                self.sounds = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .sounds
+                )
                 self.notify = try container.decode(
                     Components.Schemas.Notify.self,
                     forKey: .notify
@@ -12166,6 +12176,7 @@ extension Components {
                     "keep_awake",
                     "appearance",
                     "haptics",
+                    "sounds",
                     "notify",
                     "live_activity",
                     "units"
@@ -12673,6 +12684,8 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/haptics`.
             package var haptics: Components.Schemas.SettingsSpec.HapticsPayload
+            /// - Remark: Generated from `#/components/schemas/SettingsSpec/sounds`.
+            package var sounds: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/notify`.
             package var notify: Components.Schemas.Notify
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/live_activity`.
@@ -12694,6 +12707,7 @@ extension Components {
             ///   - keepAwake:
             ///   - appearance:
             ///   - haptics:
+            ///   - sounds:
             ///   - notify:
             ///   - liveActivity:
             ///   - units:
@@ -12710,6 +12724,7 @@ extension Components {
                 keepAwake: Swift.Bool,
                 appearance: Components.Schemas.SettingsSpec.AppearancePayload,
                 haptics: Components.Schemas.SettingsSpec.HapticsPayload,
+                sounds: Swift.Bool,
                 notify: Components.Schemas.Notify,
                 liveActivity: Swift.Bool,
                 units: Components.Schemas.WeightUnit
@@ -12726,6 +12741,7 @@ extension Components {
                 self.keepAwake = keepAwake
                 self.appearance = appearance
                 self.haptics = haptics
+                self.sounds = sounds
                 self.notify = notify
                 self.liveActivity = liveActivity
                 self.units = units
@@ -12743,6 +12759,7 @@ extension Components {
                 case keepAwake = "keep_awake"
                 case appearance
                 case haptics
+                case sounds
                 case notify
                 case liveActivity = "live_activity"
                 case units
@@ -12797,6 +12814,10 @@ extension Components {
                     Components.Schemas.SettingsSpec.HapticsPayload.self,
                     forKey: .haptics
                 )
+                self.sounds = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .sounds
+                )
                 self.notify = try container.decode(
                     Components.Schemas.Notify.self,
                     forKey: .notify
@@ -12822,6 +12843,7 @@ extension Components {
                     "keep_awake",
                     "appearance",
                     "haptics",
+                    "sounds",
                     "notify",
                     "live_activity",
                     "units"

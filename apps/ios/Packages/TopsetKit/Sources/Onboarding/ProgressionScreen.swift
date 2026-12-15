@@ -55,8 +55,8 @@ struct ProgressionScreen: View {
                 Text("RPE counts the reps you had left: 10 means none, 8 means two. Optional, and skipped on warm-ups.")
             }
         }
-        .sensoryFeedback(.selection, trigger: progression)
-        .sensoryFeedback(.selection, trigger: rpePrompt)
+        .cue(.selection, trigger: progression)
+        .cue(.selection, trigger: rpePrompt)
     }
 
     /// The worked example under the rules, for the one picked.

@@ -58,7 +58,7 @@ struct DayEditorScreen: View {
                 }
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: held)
+        .cue(.lightTap, trigger: held)
         .sheet(item: $editing) { prescription in
             SlotEditorSheet(prescription: prescription, dayName: day.name) { draft.update($0) }
         }

@@ -42,7 +42,7 @@ struct ConnectStepsScreen: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.success, trigger: copied)
+        .cue(.success, trigger: copied)
         .safeAreaBar(edge: .bottom) { dock }
         .onChange(of: connections.count) { arrived() }
         .task { await sync?.watchConnections() }

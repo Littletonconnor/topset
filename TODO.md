@@ -35,14 +35,11 @@ named, or tell any thread.
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
       Recommended **A · above the bar** (the dock or tab bar stays
       uncovered). Also B · in the bar and C · a pill at the top.
-- [ ] 🙋 **Delight pass: haptics, sounds and the record moment** (since 15
-      Dec; thread "Design delight: haptics, sounds, record moments").
-      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
-      Recommended **B · the top bar lights**: a new best rings the set row,
-      lights the Stack mark's bars with three rising taps and notes, and
-      never blocks the next set. Also A · tag only and C · full screen. The
-      spec board beside it (sounds you can play, Haptics Full/Minimal/Off,
-      Sounds switch) is built only after you OK it.
+- [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
+      "Design delight: haptics, sounds, record moments"). On the next
+      TestFlight build, log a set, finish a rest, beat a best and finish a
+      workout, then try You › Sounds and haptics. Say which taps or notes
+      feel off and they get retuned.
 - [ ] 🙋 **How Review changes saves your program edit** (since 15 Dec;
       thread "Polish the Review changes screen").
       [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs).

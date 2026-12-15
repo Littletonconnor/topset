@@ -49,7 +49,7 @@ struct WeekAdjustSheet: View {
                     .disabled(changes.isEmpty)
                 }
             }
-            .sensoryFeedback(.selection, trigger: setsDelta + loadPct)
+            .cue(.selection, trigger: setsDelta + loadPct)
         }
         .presentationDetents([.medium])
     }

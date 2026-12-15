@@ -35,6 +35,8 @@ public final class Preferences {
     var appearanceRaw: String = "dark"
     /// `haptics`
     var hapticsRaw: String = "full"
+    /// `sounds`
+    public var sounds: Bool = true
     /// `notify.rest_done`
     public var notifyRestDone: Bool = true
     /// `notify.ai_drafts`

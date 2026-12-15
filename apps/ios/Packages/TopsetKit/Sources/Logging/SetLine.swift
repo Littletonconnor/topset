@@ -16,6 +16,8 @@ struct SetLine: View {
     let columns: SetColumns
     /// Logged and its RPE still to ask.
     let asksRPE: Bool
+    /// Today's best set of the lift: it rings gold with the Record tag.
+    var isBest = false
     let actions: SetActions
 
     var body: some View {
@@ -39,10 +41,19 @@ struct SetLine: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(accessibilityText))
             .accessibilityHint(Text("Edit set"))
+            if isBest { SummaryTag(text: "Record", glyph: "star", record: true).motionTransition(.pop(.trailing)) }
             if asksRPE { askButton }
             check
         }
         .padding(.leading, Space.s1)
+        .background {
+            if isBest {
+                RoundedRectangle(cornerRadius: Radius.sm)
+                    .fill(Palette.record.opacity(0.12))
+                    .strokeBorder(Palette.record.opacity(0.6), lineWidth: 1.5)
+            }
+        }
+        .motion(.number, value: isBest)
         .contentShape(.rect)
         .motion(.tap, value: set.isLogged)
         .setGestures(set, actions: actions)
@@ -54,6 +65,7 @@ struct SetLine: View {
         var parts = [which, columns.figure(of: set.input)]
         if set.type != .warmup, let rpe = set.rpe { parts.append(String(localized: "RPE \(decimalText(rpe))")) }
         if set.isLogged { parts.append(String(localized: "logged")) }
+        if isBest { parts.append(String(localized: "new best")) }
         return parts.joined(separator: ", ")
     }
 

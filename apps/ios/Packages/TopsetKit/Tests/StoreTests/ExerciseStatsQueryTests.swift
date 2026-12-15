@@ -30,6 +30,18 @@ struct ExerciseStatsQueryTests {
         #expect(loads == ["back-squat": 245])
     }
 
+    @Test("bests are read once for the workout's lifts, and lifts with none are left out")
+    func bestE1RMs() {
+        insert("back-squat", next: 245)
+        insert("plank", next: nil)
+        let squat = ExerciseStats(exerciseID: "barbell-bench-press", name: "bench", performedAt: .now)
+        squat.bestE1RMLb = 240
+        container.mainContext.insert(squat)
+        let bests = ExerciseStatsQuery.bestE1RMs(
+            for: ["barbell-bench-press", "plank", "barbell-row"], in: container.mainContext)
+        #expect(bests == ["barbell-bench-press": 240])
+    }
+
     @Test("a whole program's next loads take well under a frame")
     func nextLoadsAreFast() {
         for index in 0..<300 { insert("exercise-\(index)", next: Double(100 + index)) }

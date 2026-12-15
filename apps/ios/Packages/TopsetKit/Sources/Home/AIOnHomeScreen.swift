@@ -56,7 +56,7 @@ struct AIOnHomeScreen: View {
             }
             .sheet(isPresented: $showsInfo) { HomeCheckInfo(client: choice.selected) }
         }
-        .sensoryFeedback(.success, trigger: copies)
+        .cue(.success, trigger: copies)
         .onChange(of: connections, initial: true) { updateChoice() }
         .onChange(of: remembered) { updateChoice() }
         .task(id: copies) {
