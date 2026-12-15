@@ -9,7 +9,6 @@
     "check:repo": "node scripts/checkRepo.ts",
     "check:agents": "node scripts/checkAgents.ts",
     "check:tests": "node scripts/checkTests.ts",
-    "check:pr-body": "node scripts/checkPrBody.ts",
     "test": "turbo run test",
     "gen": "turbo run gen",
     "gen:check": "turbo run gen:check",
@@ -30,7 +29,6 @@
     "ios:sweep": "pnpm --filter @topset/ios sweep",
     "ios:journey": "pnpm --filter @topset/ios journey",
     "ios:perf": "pnpm --filter @topset/ios perf",
-    "ios:shots": "node scripts/sweepShots.ts",
     "lint:swift": "node scripts/swift.ts lint",
     "swift:test": "pnpm --filter @topset/ios swift:test"
   },

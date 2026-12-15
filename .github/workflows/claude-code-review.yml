@@ -43,8 +43,9 @@ jobs:
                says so; generated files are never hand-edited
                (packages/catalog/exercises.json and exercises.csv come from build.py,
                packages/schema/openapi.json and mcp-tools.json come from `pnpm gen`);
-               pounds only, `load × reps @ RPE`, in anything a user reads; new code
-               starts in the package that uses it.
+               loads go through the one load formatter, `load × reps @ RPE`, in
+               anything a user reads; new code starts in the package that uses it;
+               the PR description opens with `## What this changes`.
             2. The RFCs in rfc/. A new dependency, top-level folder, Swift target or
                `verify` step needs an agreed RFC in rfc/; flag one that arrives without.
                Check the change against the RFC that governs it: 0002 architecture and
