@@ -17,6 +17,8 @@ struct LiftPage: View {
     let showsLastTime: Bool
     /// Where Topset stands on the lift; nil when it isn't known yet.
     var calibration: CalibrationState?
+    /// The lifter's bar and plates: a floor pull under their plate height goes on blocks.
+    var gym: GymInput = .standard
     let menu: ExerciseMenu
     /// "Remove Bench Press?", on the ⋯ that asked, so iOS draws it from there.
     let removeDialog: RemoveExerciseDialog
@@ -122,14 +124,15 @@ struct LiftPage: View {
         return lines.isEmpty ? nil : lines
     }
 
-    /// A deadlift whose next working load sits under plate height (135 lb,
-    /// 60 kg): the bar has to be raised to start where full plates would.
+    /// A deadlift whose next working load sits under the lifter's plate
+    /// height (135 lb, 60 kg in a standard gym): the bar has to be raised to
+    /// start where full plates would.
     private var onBlocks: Bool {
         guard let lift = Catalog.exercise(exercise.exerciseID), lift.loadingType == .barbell,
             WarmUps.startsFromFloor(id: lift.id, movementPattern: lift.movementPattern ?? "", loadingType: .barbell),
             let load = entry.sets.first(where: { !$0.isLogged && $0.type != .warmup })?.loadLb ?? exercise.targetLoadLb
         else { return false }
-        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: WeightUnit.current.standardGym)
+        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym)
     }
 
     /// "Hooks on 9. Close grip." in grey with a pin, under the place line.
