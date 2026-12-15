@@ -8,8 +8,9 @@ import Training
 /// Note and Swap in a row on top; Why this weight, when Topset has a reason
 /// for today's load, Warm-up, and Add weight or Bodyweight only on a
 /// bodyweight lift; Superset with… and Change from now on; then Skip the rest
-/// and Remove. Add set isn't here: the page has its own, under the sets. Lifts reorder by dragging their tiles in the strip. Ask
-/// your AI isn't here: the live workout has one, in its top bar.
+/// and Remove. Add set isn't here: the page has its own, under the sets.
+/// Lifts reorder by dragging their tiles in the strip. Ask your AI isn't
+/// here: the live workout has one, in its top bar.
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void

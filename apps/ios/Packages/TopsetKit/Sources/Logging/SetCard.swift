@@ -3,14 +3,14 @@ import Store
 import SwiftUI
 import Training
 
-/// The set you're on, opened up: "Set 2" on top, then a big field per number (lb · Reps, a hold's Time, m · Time for a
-/// rower piece) with RPE last, and a 72 pt check that logs it. Today's plan
-/// is already in the fields, in grey, so the check logs it as shown; tap a
-/// field to type over it on the keypad, which rings the field it types
-/// into. A set you're changing after logging it says when it was logged
-/// and saves from the keypad instead. On a hold the check runs the timer:
-/// 3-2-1 in the Time field, then it counts up and fills toward the plan,
-/// and the stop square logs what was held.
+/// The set you're on, opened up: "Set 2" on top, then a big field per number
+/// (lb · Reps, a hold's Time, m · Time for a rower piece) with RPE last, and
+/// a 72 pt check that logs it. Today's plan is already in the fields, in
+/// grey, so the check logs it as shown; tap a field to type over it on the
+/// keypad, which rings the field it types into. A set you're changing after
+/// logging it says when it was logged and saves from the keypad instead. On a
+/// hold the check runs the timer: 3-2-1 in the Time field, then it counts up
+/// and fills toward the plan, and the stop square logs what was held.
 struct SetCard: View {
     let set: WorkoutSet
     let label: String
