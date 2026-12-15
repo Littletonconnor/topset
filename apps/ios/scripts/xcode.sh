@@ -18,7 +18,9 @@
 #                                  largest text with Apple's accessibility
 #                                  audit (TopsetUITests), keep the screenshots
 #                                  in build/sweep, and fail on SwiftUI runtime
-#                                  warnings or errors in the app's log
+#                                  warnings or errors in the app's log; in CI,
+#                                  print each screenshot and audit into the
+#                                  job log for `pnpm ios:shots`
 #   scripts/xcode.sh journey       tap a new lifter's first day through, from
 #                                  About you to History, with no AI
 #                                  (FirstWeekJourneyTests), into build/journey
@@ -183,6 +185,34 @@ ui_tests() {
   return $status
 }
 
+# In CI, print every sweep screenshot, shrunk to a JPEG, as base64 between
+# "ios: shot-begin/-end <name>" lines, and every screen's audit between
+# "ios: audit-begin/-end <name>" lines, so the whole sweep can be read from
+# the job log (`pnpm ios:shots`) where the uploaded artifact is unreachable.
+# Only the sweep's own attachments, "<screen>-<light|dark>-<default|largest>"
+# and that name plus "-audit", are printed; XCTest's own ones are not.
+print_sweep() {
+  [[ -n "${CI:-}" && -f build/sweep/manifest.json ]] || return 0
+  local small file name
+  small=$(mktemp -d)
+  jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' build/sweep/manifest.json |
+    while IFS=$'\t' read -r file name; do
+      name=$(sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//' <<<"$name")
+      if [[ "$name" =~ ^[a-z0-9_-]+-(light|dark)-(default|largest)-audit$ ]]; then
+        echo "ios: audit-begin ${name%-audit}"
+        cat "build/sweep/$file"
+        echo
+        echo "ios: audit-end ${name%-audit}"
+      elif [[ "$name" =~ ^[a-z0-9_-]+-(light|dark)-(default|largest)$ ]] &&
+        sips -s format jpeg -s formatOptions 55 -Z 1100 "build/sweep/$file" --out "$small/$name.jpg" >/dev/null; then
+        echo "ios: shot-begin $name"
+        base64 -b 76 -i "$small/$name.jpg"
+        echo "ios: shot-end $name"
+      fi
+    done
+  rm -rf "$small"
+}
+
 # A component image the baseline tests just recorded, or a render that
 # differed from its baseline, exists only on the machine that ran them. In
 # CI, print each as base64 between markers, so it can be copied out of the
@@ -332,6 +362,7 @@ PY
     status=0
     ui_tests ScreenSweepTests sweep || status=$?
     [[ -n "${simulator_id:-}" ]] || exit $status
+    print_sweep || echo "ios: could not print the sweep into the log"
     # SwiftUI reports misuse (state changed during an update, and the like)
     # as faults in the app's own log; Topset logs its own failures as errors.
     warnings=$(xcrun simctl spawn "$simulator_id" log show --style compact --start "$started" \
@@ -339,7 +370,9 @@ PY
       grep 'Topset\[' || true)
     if [[ -n "$warnings" ]]; then
       echo "ios: the app logged $(wc -l <<<"$warnings" | tr -d ' ') runtime warnings or errors:"
-      sort -u <<<"$(sed -E 's/^[^ ]+ [^ ]+ +[A-Za-z]+ +//' <<<"$warnings")" | head -100
+      # The log can hold bytes that are not UTF-8, which BSD sort and sed
+      # refuse in a UTF-8 locale; head closing the pipe early is fine too.
+      { LC_ALL=C sed -E 's/^[^ ]+ [^ ]+ +[A-Za-z]+ +//' <<<"$warnings" | LC_ALL=C sort -u | head -100; } || true
       status=65
     fi
     echo "ios: $(find build/sweep -name '*.png' | wc -l | tr -d ' ') screenshots in build/sweep"

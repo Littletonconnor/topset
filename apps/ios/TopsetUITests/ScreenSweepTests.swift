@@ -35,8 +35,9 @@ final class ScreenSweepTests: XCTestCase {
             let app = Launch.app(options)
             Launch.settle(2)
             let size = textSize == nil ? "default" : "largest"
-            keepScreenshot(of: app, named: "\(screen.name)-\(appearance)-\(size)")
-            audit(app, screen: "\(screen.name) (\(appearance), \(size) text)")
+            let name = "\(screen.name)-\(appearance)-\(size)"
+            keepScreenshot(of: app, named: name)
+            audit(app, screen: "\(screen.name) (\(appearance), \(size) text)", named: name)
             app.terminate()
         }
     }
@@ -48,8 +49,10 @@ final class ScreenSweepTests: XCTestCase {
         add(attachment)
     }
 
-    /// Every issue on the screen in one failure, so a run lists them all.
-    @MainActor private func audit(_ app: XCUIApplication, screen: String) {
+    /// Every issue on the screen in one failure, so a run lists them all,
+    /// and as a text attachment named after the screenshot, which
+    /// `scripts/xcode.sh sweep` prints into the CI log beside it.
+    @MainActor private func audit(_ app: XCUIApplication, screen: String, named name: String) {
         var issues: [String] = []
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
@@ -61,6 +64,10 @@ final class ScreenSweepTests: XCTestCase {
             issues.append("the audit could not run: \(error.localizedDescription)")
         }
         if !issues.isEmpty {
+            let attachment = XCTAttachment(string: issues.map { "- \($0)" }.joined(separator: "\n"))
+            attachment.name = "\(name)-audit"
+            attachment.lifetime = .keepAlways
+            add(attachment)
             XCTFail("\(screen): \(issues.count) accessibility issues\n- " + issues.joined(separator: "\n- "))
         }
     }
