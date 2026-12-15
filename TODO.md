@@ -40,13 +40,6 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **How Review changes saves your program edit** (since 15 Dec;
-      thread "Polish the Review changes screen").
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs).
-      Recommended **A · ✓ saves, no dock** (back keeps editing, a blue ✓
-      top right saves). Also B · Save stays in the dock. Both get a plain
-      title, struck old value → new value rows, only the figures that move,
-      and no Discard button.
 - [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
       Dec; thread "Critique every screen against Apple's apps"). You picked
       all 15. They're drawn into the Home, Programs and You boards now

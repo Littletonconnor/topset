@@ -4,9 +4,9 @@ import Training
 
 /// How a review is worked out: the title, the days, the plan lines and the warnings.
 extension PlanReview {
-    /// The change as a title: "Add T-Bar Row on Squat day", "Swap Dumbbell
-    /// Row for Chest-Supported Row on Upper day", or "3 changes to {program}".
-    public func title(programName: String) -> String {
+    /// The change as a title, verb first: "Add T-Bar Row on Squat day",
+    /// "Train any 5 days a week", or "3 changes".
+    public var title: String {
         if changeCount == 1, program.isEmpty, let day = days.first {
             let place = Self.dayName(day.title)
             if day.isNew { return "Add \(place) day" }
@@ -24,9 +24,9 @@ extension PlanReview {
             }
         }
         if changeCount == 1, let line = program.first {
-            return "\(line.label): \(line.after)"
+            return line.headline
         }
-        return changeCount == 1 ? "1 change to \(programName)" : "\(changeCount) changes to \(programName)"
+        return changeCount == 1 ? "1 change" : "\(changeCount) changes"
     }
 
     /// "3 × 4–6 @ 8 · 2:30 rest", "5 × 3–5 · 245 lb".
@@ -104,27 +104,54 @@ extension PlanReview {
     static func lines(from old: ProgramSpec, to new: ProgramSpec) -> [Line] {
         var lines: [Line] = []
         if old.weeks != new.weeks {
-            lines.append(Line(label: "Length", before: "\(old.weeks) weeks", after: "\(new.weeks) weeks"))
+            lines.append(
+                Line(
+                    label: "Length", before: "\(old.weeks) weeks", after: "\(new.weeks) weeks",
+                    headline: "Make it \(new.weeks) weeks"))
         }
         if old.deload != new.deload {
-            lines.append(Line(label: "Deload", before: PlanText.deload(old.deload), after: PlanText.deload(new.deload)))
+            let after = PlanText.deload(new.deload)
+            lines.append(
+                Line(
+                    label: "Deload", before: PlanText.deload(old.deload), after: after,
+                    headline: new.deload?.weeks.isEmpty ?? true ? "Drop the deload" : "Deload in \(after.lowercased())")
+            )
         }
         if old.progression != new.progression {
             lines.append(
                 Line(
                     label: "Weights go up", before: PlanText.progression(old.progression),
-                    after: PlanText.progression(new.progression)))
+                    after: PlanText.progression(new.progression), headline: headline(new.progression)))
         }
         if old.ramp != new.ramp {
-            lines.append(Line(label: "Each week", before: PlanText.ramp(old.ramp), after: PlanText.ramp(new.ramp)))
+            lines.append(
+                Line(
+                    label: "Each week", before: PlanText.ramp(old.ramp), after: PlanText.ramp(new.ramp),
+                    headline: new.ramp ? "Build week to week" : "Keep each week the same"))
         }
         if old.schedule != new.schedule {
             lines.append(
                 Line(
                     label: "When you train", before: PlanText.schedule(old.schedule, days: old.days.count),
-                    after: PlanText.schedule(new.schedule, days: new.days.count)))
+                    after: PlanText.schedule(new.schedule, days: new.days.count),
+                    headline: headline(new.schedule, days: new.days.count)))
         }
         return lines
+    }
+
+    /// "Train any 4 days a week", "Train any day, once a week", or "Train on set days".
+    private static func headline(_ schedule: PlanSchedule, days: Int) -> String {
+        guard schedule == .anyDays else { return "Train on set days" }
+        return days == 1 ? "Train any day, once a week" : "Train any \(days) days a week"
+    }
+
+    /// "Add reps, then weight" for the rule a program switches to.
+    private static func headline(_ rule: PlanProgression) -> String {
+        switch rule {
+        case .double: "Add reps, then weight"
+        case .fixed: "Keep the same weights"
+        case .ai: "Let your AI adjust weights"
+        }
     }
 
     static func warnings(_ volume: [Volume]) -> [Warning] {
