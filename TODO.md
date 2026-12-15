@@ -903,6 +903,16 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
       together. GitHub's Xcode 27 runner image has been available since
       October 2026.
 
+### Drop the "show last time" setting
+
+The live workout no longer shows "Last time" on the set card, and its Settings
+toggle is gone, but the setting is still stored and synced.
+
+- [ ] 🤖 Remove `show_last_time` from the settings contract: the Zod schema
+      and `pnpm gen`, a migration (`pnpm new:migration`), the API settings
+      service, seeds, and the phone's `Preferences`. Until then an AI that
+      sets it sees it saved with no effect.
+
 ### Mutation testing
 
 - [ ] 🤖 RFC naming the mutation-testing tool for `packages/training`
