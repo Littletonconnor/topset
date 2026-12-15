@@ -16,6 +16,55 @@ so more people can join later without a rewrite.
   run yourself.
 - Where this file and the design canvas disagree on what is decided, the canvas
   wins; fix this file.
+- Every choice Connor still has to make is listed under **Waiting on Connor**,
+  just below. A thread that puts options on the canvas or asks him to decide
+  adds its line there in the same change, recommended option first. The thread
+  that builds the pick, or records the answer, deletes the line.
+
+## Waiting on Connor
+
+Each pick is drawn on the
+[design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr), under an
+"Options to pick" title at the bottom of the page linked. Reply in the thread
+named, or tell any thread.
+
+### Design picks
+
+- [ ] 🙋 **History: days, sets and trends** (since 14 Dec; thread "Redesign
+      History days and trends").
+      [History page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-history2).
+      Recommended **B · Lifts first**: History opens on your lifts like
+      Stocks, each a big chart you touch and hold. Also A · Journal (a feed
+      of days) and C · Reps you can count (a dot per rep).
+- [ ] 🙋 **Set keypad** (since 14 Dec; thread "Redesign the set keypad").
+      [Workout page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w).
+      Recommended **B · One big number**: one huge number, big keys, one
+      Next then Log button. Also A · Apple's number pad in the row and C · our
+      own pad in the dock.
+- [ ] 🙋 **Where toasts sit** (since 14 Dec; thread "Design toasts for the
+      design system").
+      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
+      Recommended **A · above the bar** (the dock or tab bar stays
+      uncovered). Also B · in the bar and C · a pill at the top.
+- [ ] 🙋 **Sets per muscle card** in Build › Your week (since 13 Dec;
+      thread "Use progressive disclosure across the app").
+      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs).
+      Recommended **A · status words**: each muscle says its state in words
+      beside its band, the gap to the band hatched. Also B · grouped by state
+      and C · a dot on a ruler.
+
+### Other decisions
+
+- [ ] 🙋 **Accept [RFC 0019](rfc/0019-progressive-disclosure.md),
+      progressive disclosure** (proposed 13 Dec): explanations move from grey
+      footers into ⓘ info sheets. Nothing is built until you say yes.
+- [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
+      minute; the free runner takes about 12 minutes). See Fast builds.
+- [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
+      app and MCP already use "Adjust today", "Change this exercise" and
+      "Change my program"; say yes to keep them.
+- [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
+      so a check can trace each one to a test. They are on the canvas today.
 
 ## Smart progression, calibration and warm-ups
 
