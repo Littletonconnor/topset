@@ -33,7 +33,7 @@ struct SoundsScreen: View {
                             Image(glyph: "play.circle.fill").font(.title2).foregroundStyle(Palette.accentText)
                         }
                     }
-                    .accessibilityLabel(Text("Play \(chime.title)"))
+                    .accessibilityLabel(Text("Play \(Text(chime.title))"))
                 }
             } footer: {
                 Text("Sounds play over your music and follow the Ring/Silent switch.")
