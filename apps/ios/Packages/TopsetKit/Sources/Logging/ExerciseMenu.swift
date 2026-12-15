@@ -5,13 +5,16 @@ import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
 /// and its long press, kept short: History, Note and Swap in a row on top;
-/// Warm-up and Add set; Add weight or Bodyweight only on a bodyweight lift;
+/// Why this weight, when Topset has a reason for today's load; Warm-up and
+/// Add set; Add weight or Bodyweight only on a bodyweight lift;
 /// Program, holding Change from now on and Superset with…; then Skip the
 /// rest and Remove. Lifts reorder by dragging their tiles in the strip. Ask
 /// your AI isn't here: the live workout has one, in its top bar.
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
+        /// Opens why today's load is what it is.
+        let why: () -> Void
         let warmUp: () -> Void
         let swap: () -> Void
         let note: () -> Void
@@ -40,6 +43,8 @@ struct ExerciseMenu: View {
     var warmsUp = false
     /// The warm-up sets the lift has now, under "Warm-up".
     var warmUps = 0
+    /// Whether Topset can say why today's load is what it is.
+    var hasWhy = false
     let actions: Actions
 
     var body: some View {
@@ -51,6 +56,9 @@ struct ExerciseMenu: View {
         }
         .controlGroupStyle(.compactMenu)
         Section {
+            if hasWhy {
+                Button("Why this weight", glyph: "info.circle", action: actions.why)
+            }
             if warmsUp {
                 Button(action: actions.warmUp) {
                     Label("Warm-up", glyph: "flame")
@@ -93,6 +101,47 @@ struct ExerciseMenu: View {
         case (true, false): String(localized: "Change from now on")
         default: String(localized: "Superset with another lift")
         }
+    }
+}
+
+extension ExerciseMenu {
+    /// What Why this weight says, in order: "Finding its weight" or "Settling
+    /// in" while Topset learns the lift, then the target's reason. Nil when
+    /// there's nothing to say, and then the menu has no Why this weight.
+    static func why(_ calibration: CalibrationState?, reason: String?) -> [String]? {
+        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason].compactMap(\.self)
+        return lines.isEmpty ? nil : lines
+    }
+}
+
+/// Why today's load is what it is, from the lift's ⋯ menu: whether Topset is
+/// still finding its weight, then the target's reason ("Hit 8, 8, 8. Adding
+/// 5 lb."). Explains only, so it has a close button and no Done.
+struct WhyWeightSheet: View {
+    let lines: [String]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                ForEach(lines, id: \.self) { line in
+                    Text(verbatim: line).font(.topsetBody).foregroundStyle(Palette.ink)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(.horizontal, Space.s5)
+            .padding(.top, Space.s2)
+            .background(Palette.bg)
+            .navigationTitle(Text("Why this weight"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.fraction(0.3), .medium])
+        .presentationDragIndicator(.visible)
     }
 }
 

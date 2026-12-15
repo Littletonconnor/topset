@@ -14,6 +14,8 @@ extension LiveWorkoutScreen {
         /// The note pinned to the lift, opened from its line under the name.
         case pinnedNote(WorkoutExercise)
         case warmUp(WorkoutExercise)
+        /// Why this weight, from the lift's ⋯: the lines to show.
+        case why(WorkoutExercise, [String])
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
         case superset(WorkoutExercise)
         case link(WorkoutLink)
@@ -27,6 +29,7 @@ extension LiveWorkoutScreen {
             case .note(let exercise): "note-\(exercise.id)"
             case .pinnedNote(let exercise): "pinned-note-\(exercise.id)"
             case .warmUp(let exercise): "warm-up-\(exercise.id)"
+            case .why(let exercise, _): "why-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
             case .link(let link): "link-\(link.hashValue)"
             case .picker: "picker"
@@ -137,6 +140,8 @@ extension LiveWorkoutScreen {
             noteSheet(exercise, editingPin: true)
         case .warmUp(let exercise):
             WarmUpSheet(exercise: exercise) { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
+        case .why(_, let lines):
+            WhyWeightSheet(lines: lines)
         case .rest:
             RestTimerSheet(
                 workout: workout,

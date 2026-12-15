@@ -30,14 +30,12 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Flatten the exercise ⋯ menu and fix the line under the lift name**
-      (since 15 Dec; thread "Flatten the exercise ⋯ menu";
+- [ ] 🙋 **Flatten the exercise ⋯ menu** (since 15 Dec; thread "Flatten the
+      exercise ⋯ menu";
       [Workout page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w),
-      "Options to pick: exercise menu and lift header"). Menu: recommended
-      **M.B · Flat and shorter** (no Program submenu, Add set only on the
-      page), or M.A · flat with every item kept. Header: recommended
-      **H.B · one line on today's weight** ("Up 5 lb from last time. Aim for
-      8–10 reps."), or H.A · the name alone.
+      "Options to pick: exercise menu"). Recommended **M.B · Flat and
+      shorter** (no Program submenu, Add set only on the page), or M.A · flat
+      with every item kept.
 - [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
       page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
       boards H.0 to H.C. H.0 checks today's Home against Apple's

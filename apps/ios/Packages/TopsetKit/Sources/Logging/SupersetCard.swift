@@ -105,12 +105,8 @@ struct SupersetCard: View {
         return HStack(spacing: Space.s1) {
             StepNumber(letter: lift.supersetPlace ?? "")
             ExerciseIcon(lift.exerciseID, size: 32)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(verbatim: LiftPage.planLine(lift))
-                    .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2).lineLimit(1)
-            }
-            .padding(.leading, Space.s1)
+            Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                .padding(.leading, Space.s1)
             Spacer(minLength: 0)
             MoreMenu("More for \(lift.name)", placement: .inline, width: HitTarget.min) { liftMenu }
                 .modifier(dialogs.lift(lift))

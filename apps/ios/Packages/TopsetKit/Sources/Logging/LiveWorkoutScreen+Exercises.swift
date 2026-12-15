@@ -56,6 +56,7 @@ extension LiveWorkoutScreen {
     @ViewBuilder
     func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
         let item = entry.exercise
+        let why = ExerciseMenu.why(calibrating[item.exerciseID], reason: item.targetReason)
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
             canSkip: entry.loggedCount > 0 && !entry.isDone,
@@ -65,7 +66,8 @@ extension LiveWorkoutScreen {
             loadMode: item.canSwitchLoad ? item.loadMode : nil,
             warmsUp: Self.warmsUp(item),
             warmUps: entry.sets.count(where: { $0.type == .warmup }),
-            actions: menuActions(item)
+            hasWhy: why != nil,
+            actions: menuActions(item, why: why ?? [])
         )
         exerciseRow(entry, menu: menu)
     }
@@ -183,9 +185,10 @@ extension LiveWorkoutScreen {
     }
 
     /// What the ⋯ menu on `exercise` does.
-    func menuActions(_ exercise: WorkoutExercise) -> ExerciseMenu.Actions {
+    func menuActions(_ exercise: WorkoutExercise, why: [String]) -> ExerciseMenu.Actions {
         ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
+            why: { sheet = .why(exercise, why) },
             warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },
