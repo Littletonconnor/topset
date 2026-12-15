@@ -1,6 +1,7 @@
 // Stalls, ported from packages/training/src/progression/stall.ts: three
-// sessions in a row with no e1RM above the best before them, counting back to
-// the last layoff of more than 4 weeks. The second
+// sessions in a row with no e1RM above the best of the six before them,
+// counting back to the last break of more than 2 weeks. Only recent sessions
+// count, so an old peak never keeps a climbing lift stalled. The second
 // stall takes 5% off (10% when 2 or more reps short of the range); from the
 // third the load holds and a swap next block is offered, unless the lifter
 // now misses the bottom of the range there: then it drops again, once every
@@ -8,6 +9,8 @@
 
 extension DoubleProgression {
     static let stallSessions = 3
+    /// Each run of 3 sessions is measured against the best of this many sessions before it.
+    static let stallLookback = 6
 
     private static func bestE1rm(_ input: NextTargetInput, _ exposure: Exposure) -> Double? {
         judgedSets(exposure, scheme: input.prescription.scheme).compactMap { set in
@@ -17,7 +20,7 @@ extension DoubleProgression {
 
     /// Past this many days between sessions, the lift is rebuilding from time
     /// away: older sessions don't count.
-    static let stallLayoffDays = 28
+    static let stallLayoffDays = 14
 
     /// Sessions since the last layoff, newest first: a lift climbing back
     /// toward an old best is not stalled.
@@ -29,14 +32,15 @@ extension DoubleProgression {
     }
 
     /// Stalls in a row, newest first: each run of 3 sessions with no e1RM
-    /// above every session before it since the last layoff.
+    /// above the 6 sessions before it since the last layoff.
     static func stallCount(_ input: NextTargetInput) -> Int {
         let bests = sinceLayoff(input.history).filter { !$0.deload }.compactMap { bestE1rm(input, $0) }
         var count = 0
         var start = 0
         while start + stallSessions < bests.count {
             let recent = bests[start..<(start + stallSessions)].max() ?? 0
-            let before = bests[(start + stallSessions)...].max() ?? 0
+            let end = min(start + stallSessions + stallLookback, bests.count)
+            let before = bests[(start + stallSessions)..<end].max() ?? 0
             if recent > before { break }
             count += 1
             start += stallSessions
@@ -74,8 +78,9 @@ extension DoubleProgression {
         guard stalls >= 2, heldForStall(judged) else { return nil }
         let short = minimum - fewest
         let pct = short >= 2 ? 0.1 : 0.05
-        let dropped = Loads.snap(load * (1 - pct), loadingType: input.loadingType, gym: input.gym, mode: .down)
-        guard dropped < load else { return nil }
+        guard let dropped = Loads.lighter(load, by: pct, loadingType: input.loadingType, gym: input.gym) else {
+            return nil
+        }
         return judged.result(
             dropped, .drop, "No e1RM gain in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back.")
     }

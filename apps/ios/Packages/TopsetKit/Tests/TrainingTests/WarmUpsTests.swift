@@ -7,6 +7,18 @@ struct WarmUpsTests {
     struct Document: Decodable, Sendable {
         let cases: [Case]
         let floor: [Floor]
+        let onBlocks: [Blocks]
+        let gyms: [String: GymInput]
+    }
+
+    struct Blocks: Decodable, Sendable, CustomTestStringConvertible {
+        let name: String
+        let loadLb: Double
+        let fromFloor: Bool
+        let gym: String
+        let expected: Bool
+
+        var testDescription: String { name }
     }
 
     struct Case: Decodable, Sendable, CustomTestStringConvertible {
@@ -51,6 +63,12 @@ struct WarmUpsTests {
         let floor = WarmUps.startsFromFloor(
             id: testCase.id, movementPattern: testCase.movementPattern, loadingType: testCase.loadingType)
         #expect(floor == testCase.expected)
+    }
+
+    @Test("floor pulls under plate height go on blocks, as warmups.json says", arguments: document?.onBlocks ?? [])
+    func blocks(_ testCase: Blocks) {
+        let gym = Self.document?.gyms[testCase.gym] ?? .standard
+        #expect(WarmUps.onBlocks(loadLb: testCase.loadLb, fromFloor: testCase.fromFloor, gym: gym) == testCase.expected)
     }
 
     @Test("the shared fixture file has cases")

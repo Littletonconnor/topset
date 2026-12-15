@@ -1,7 +1,7 @@
 // Moves within one session while a lift finds its weight: a working set far
 // off its target moves the next one. Warm-ups are never rated, so the first
 // working set is the first signal.
-import { snapLoad } from "../loads.ts";
+import { lighterLoad, snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { GymInput, LoadingType, Range } from "../types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -30,8 +30,11 @@ function snapDown(load: number, kit: Kit): number {
   return snapLoad(load, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode: "down" });
 }
 
-/** The load after a change: a share more or less, or on an assisted lift that share less or more help. */
+/** The load after a change: a share more or less (never a big kit step down), or on an assisted lift that share less or more help. */
 function moved(load: number, change: number, kit: Kit): number {
+  if (kit.assisted !== true && change < 0) {
+    return lighterLoad(load, -change, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM }) ?? load;
+  }
   if (kit.assisted !== true) {
     return snapDown(load * (1 + change), kit);
   }
@@ -105,7 +108,8 @@ function changeFor(input: SetToSetInput): number {
  * of the range, or past its top, is a point, and reps past the top offset
  * RPE over target) moves it 4% a point, at most 10% up and 15% down; a
  * first set 3 or more reps short, or at RPE 10 short of the range, drops the
- * full 15%. One point off is noise and holds. RPE 6 at the top of the range
+ * full 15%. One point off is noise and holds, and so does a drop that rounds
+ * to a big kit step (10 to 5 lb dumbbells). RPE 6 at the top of the range
  * is open-ended (4 or more left), so it counts a point further under. Two changes at most. On an
  * assisted lift the help moves the other way: lighter is more help.
  */

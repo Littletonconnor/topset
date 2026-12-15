@@ -1,5 +1,5 @@
 {
-  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a first working set 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. RPE 6 (4 or more reps left) is open-ended, so it never offers. Warm-ups are never rated. An assisted lift gets more help after time away instead (rounded up), and never a lighter-day offer.",
+  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a first working set 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. RPE 6 (4 or more reps left) is open-ended, so it never offers. Warm-ups are never rated. An assisted lift gets more help after time away instead (rounded up), and never a lighter-day offer. A drop that rounds to a big kit step down (10 to 5 lb dumbbells) holds, and offers nothing.",
   "layoff": [
     {
       "name": "61 days away: 4.7% off, 190.6 rounds down to 190",
@@ -76,6 +76,21 @@
       "expected": {
         "load_lb": 55,
         "because": "8 weeks since last time. Assist up to 55."
+      }
+    },
+    {
+      "name": "a year away on 10 lb dumbbells: 20% off rounds to 5, half the load, so it holds",
+      "load_lb": 10,
+      "dates": {
+        "last": "2025-12-01",
+        "today": "2026-12-01"
+      },
+      "kit": {
+        "loading_type": "dumbbell"
+      },
+      "expected": {
+        "load_lb": 10,
+        "because": null
       }
     }
   ],
@@ -180,6 +195,22 @@
       "kit": {
         "loading_type": "machine",
         "assisted": true
+      },
+      "expected": null
+    },
+    {
+      "name": "5% off 10 lb dumbbells rounds to 5, half the load: no offer",
+      "lift": {
+        "planned_lb": 10,
+        "e1rm_lb": 20
+      },
+      "first_set": {
+        "load_lb": 10,
+        "reps": 12,
+        "rpe": 10
+      },
+      "kit": {
+        "loading_type": "dumbbell"
       },
       "expected": null
     }

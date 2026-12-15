@@ -112,10 +112,14 @@ public enum InSession {
             ))
     }
 
-    /// The load after a change: a share more or less, or on an assisted lift that share less or more help.
+    /// The load after a change: a share more or less (never a big kit step
+    /// down), or on an assisted lift that share less or more help.
     private static func moved(
         _ loadLb: Double, change: Double, kit: Kit
     ) -> Double {
+        if !kit.assisted, change < 0 {
+            return Loads.lighter(loadLb, by: -change, loadingType: kit.loadingType, gym: kit.gym) ?? loadLb
+        }
         guard kit.assisted else { return snapDown(loadLb * (1 + change), kit.loadingType, kit.gym) }
         return Loads.snap(
             loadLb * (1 - change), loadingType: kit.loadingType, gym: kit.gym, mode: change < 0 ? .up : .down)

@@ -1,5 +1,7 @@
-// Stalls: three sessions in a row with no e1RM above the best before them,
-// counting back to the last layoff of more than 4 weeks.
+// Stalls: three sessions in a row with no e1RM above the best of the six
+// before them, counting back to the last break of more than 2 weeks. Only
+// recent sessions count, so one good day months ago, or the strength an
+// injury took, never keeps a lift that is climbing again marked as stalled.
 // The first stall builds reps at the same load (double progression already
 // does), the second takes 5% off (10% when 2 or more reps short of the
 // range), and from the third the load holds and a swap next block is offered,
@@ -7,7 +9,7 @@
 // again, once every three sessions, so a lifter who lost strength (an
 // injury, an illness) is never left grinding a load they can't lift.
 import { setE1rm } from "../e1rm.ts";
-import { snapLoad } from "../loads.ts";
+import { lighterLoad } from "../loads.ts";
 import { daysBetween } from "../weeks.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
@@ -16,6 +18,8 @@ import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
 
 export const STALL_SESSIONS = 3;
+/** Each run of 3 sessions is measured against the best of this many sessions before it. */
+export const STALL_LOOKBACK = 6;
 
 function bestE1rm(input: NextTargetInput, exposure: Exposure): number | null {
   let best: number | null = null;
@@ -29,7 +33,7 @@ function bestE1rm(input: NextTargetInput, exposure: Exposure): number | null {
 }
 
 /** Past this many days between sessions, the lift is rebuilding from time away: older sessions don't count. */
-export const STALL_LAYOFF_DAYS = 28;
+export const STALL_LAYOFF_DAYS = 14;
 
 /** Sessions since the last layoff, newest first: a lift climbing back toward an old best is not stalled. */
 function sinceLayoff(history: readonly Exposure[]): readonly Exposure[] {
@@ -41,7 +45,7 @@ function sinceLayoff(history: readonly Exposure[]): readonly Exposure[] {
   return gap === -1 ? history : history.slice(0, gap + 1);
 }
 
-/** Stalls in a row, newest first: each run of 3 sessions with no e1RM above every session before it since the last layoff. */
+/** Stalls in a row, newest first: each run of 3 sessions with no e1RM above the 6 sessions before it since the last layoff. */
 export function stallCount(input: NextTargetInput): number {
   const bests = sinceLayoff(input.history).flatMap((e) => {
     const best = e.deload === true ? null : bestE1rm(input, e);
@@ -50,7 +54,8 @@ export function stallCount(input: NextTargetInput): number {
   let count = 0;
   for (let start = 0; start + STALL_SESSIONS < bests.length; start += STALL_SESSIONS) {
     const recent = Math.max(...bests.slice(start, start + STALL_SESSIONS));
-    if (recent > Math.max(...bests.slice(start + STALL_SESSIONS))) {
+    const before = bests.slice(start + STALL_SESSIONS, start + STALL_SESSIONS + STALL_LOOKBACK);
+    if (recent > Math.max(...before)) {
       break;
     }
     count += 1;
@@ -71,18 +76,13 @@ function heldForStall(judged: Judged): boolean {
   );
 }
 
-/** 5% lighter, 10% when 2 or more reps short of the range; null when that rounds to no change. */
+/** 5% lighter, 10% when 2 or more reps short of the range; null when that rounds to no change or a big kit step. */
 function stallDrop(judged: Judged): number | null {
   const { input, load } = judged;
   const min = input.prescription.reps?.min ?? 0;
   const short = min - Math.min(...judged.sets.map((s) => s.reps ?? 0));
   const pct = short >= 2 ? 0.1 : 0.05;
-  const dropped = snapLoad(load * (1 - pct), {
-    loadingType: input.exercise.loading_type,
-    gym: input.gym ?? DEFAULT_GYM,
-    mode: "down",
-  });
-  return dropped < load ? dropped : null;
+  return lighterLoad(load, pct, { loadingType: input.exercise.loading_type, gym: input.gym ?? DEFAULT_GYM });
 }
 
 /** The second stall drops the load; from the third it holds and a swap is offered, or drops again on a miss. Null otherwise. */

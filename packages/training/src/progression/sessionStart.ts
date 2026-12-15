@@ -1,7 +1,7 @@
 // Adjustments as a lift's session starts: a lighter first load after weeks
 // away, and an offer of a lighter day when the first working set felt much
 // harder than the lift's e1RM predicts.
-import { snapLoad } from "../loads.ts";
+import { lighterLoad, snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { daysBetween } from "../weeks.ts";
 import type { InSessionLoad, Kit } from "./inSession.ts";
@@ -13,10 +13,6 @@ const OFF_DAY_POINTS = 2;
 /** A rating this low or lower is "4 or more reps left", not an exact count. */
 const OPEN_ENDED_RPE = 6;
 const OFF_DAY_DROP = 0.05;
-
-function snapDown(load: number, kit: Kit): number {
-  return snapLoad(load, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode: "down" });
-}
 
 /** An assisted lift after time away: the same share more help, rounded up. */
 function moreHelp(load: number, away: { readonly pct: number; readonly weeks: number }, kit: Kit): InSessionLoad {
@@ -31,7 +27,7 @@ function moreHelp(load: number, away: { readonly pct: number; readonly weeks: nu
 /**
  * The first load after time away: nothing for 4 weeks, then 1% a week (2%
  * from age 65), at most 20%, rounded down. An assisted lift gets that much
- * more help instead.
+ * more help instead. A drop that rounds to a big kit step down holds.
  */
 export function afterLayoff(
   load: number,
@@ -48,8 +44,8 @@ export function afterLayoff(
   if (kit.assisted === true) {
     return moreHelp(load, { pct, weeks }, kit);
   }
-  const lighter = snapDown(load * (1 - pct), kit);
-  if (lighter >= load) {
+  const lighter = lighterLoad(load, pct, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM });
+  if (lighter === null) {
     return { load_lb: load, because: null };
   }
   return { load_lb: lighter, because: clip(`${weeks} weeks since last time. Starting at ${loadText(lighter)}.`) };
@@ -81,8 +77,8 @@ export function offDayOffer(
   if (firstSet.rpe - expectedRpe(lift.e1rm_lb, firstSet) < OFF_DAY_POINTS) {
     return null;
   }
-  const lighter = snapDown(planned * (1 - OFF_DAY_DROP), kit);
-  if (lighter >= planned) {
+  const lighter = lighterLoad(planned, OFF_DAY_DROP, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM });
+  if (lighter === null) {
     return null;
   }
   return { load_lb: lighter, because: clip(`First set felt heavier than usual. A lighter day: ${loadText(lighter)}.`) };

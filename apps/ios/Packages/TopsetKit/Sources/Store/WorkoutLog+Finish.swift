@@ -79,6 +79,10 @@ extension WorkoutLog {
         discard(workout)
     }
 
+    /// Sessions of a lift the progression rule reads: enough for a third
+    /// stall (three runs of 3, each against the 6 sessions before it).
+    static let progressionHistory = 15
+
     /// Runs the progression rule for one exercise and updates its stats.
     func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
         best: PersonalBest?, previousBestLb: Double?, next: WorkoutResult.NextTime
@@ -95,12 +99,10 @@ extension WorkoutLog {
                 context.insert(created)
                 return created
             }()
-        let earlier = ExerciseStatsQuery.exposures(of: exercise.exerciseID, before: workout.startedAt, in: context)
+        let earlier = ExerciseStatsQuery.exposures(
+            of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
         let history =
-            [Exposure(localDate: workout.localDate, sets: logged)]
-            + earlier.map {
-                Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
-            }
+            [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier.map(\.exposure)
         let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure)
         let input = NextTargetInput(
             rule: loading.rule,

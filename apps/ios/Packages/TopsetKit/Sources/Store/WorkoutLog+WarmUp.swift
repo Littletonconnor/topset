@@ -36,11 +36,17 @@ extension WorkoutLog {
         let earlier = (exercise.workout?.orderedExercises ?? [])
             .prefix { $0.id != exercise.id }
             .compactMap { Catalog.exercise($0.exerciseID) }
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         let work = WarmUpPlan.Work(
             loadLb: working, reps: first.reps ?? 8, warm: WarmUpPlan.isWarm(catalog, after: Array(earlier)),
             calibrating: calibrating)
         return WarmUpPlan.steps(catalog, before: work, gym: gym)
+    }
+
+    /// The bar and plates the lifter loads: their default gym, else the
+    /// standard gym in their unit. Reads the profile, so screens read it when
+    /// the workout opens, never on a tap.
+    public var gym: GymInput {
+        Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
     }
 
     /// A lift Topset isn't sure of yet: its working sets move its load. Reads

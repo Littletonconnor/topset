@@ -10,7 +10,8 @@ extension Calibrate {
 
     /// The working load for reps @ RPE: the estimate's light end while it is
     /// still finding the weight, halfway while settling, the estimate itself
-    /// once calibrated. Rounded down to the gym, never under the floor.
+    /// once calibrated. Rounded down to the gym, never under the lightest load
+    /// the kit has; a floor pull under plate height goes on blocks.
     public static func load(
         _ calibration: Calibration,
         target: (reps: Int, rpe: Double),
@@ -24,8 +25,7 @@ extension Calibrate {
             case .calibrated: 0
             }
         let raw = calibration.e1rmLb * (1 - lightEnd * calibration.spread) * share(reps: target.reps, rpe: target.rpe)
-        let floor = CalibrationPriors.floor(
-            id: exercise.id, loadingType: exercise.loadingType, movementPattern: exercise.movementPattern, gym: gym)
+        let floor = CalibrationPriors.lightest(loadingType: exercise.loadingType, gym: gym)
         return max(floor, Loads.snap(raw, loadingType: exercise.loadingType, gym: gym, mode: .down))
     }
 

@@ -33,7 +33,6 @@ struct TrainingScreen: View {
             Section(label: "Workouts") {
                 Toggle("Fill in warm-up sets", isOn: $preferences.suggestWarmups)
                 Toggle("Start timer when I log a set", isOn: $preferences.restAutostart)
-                Toggle("Show last time while logging", isOn: $preferences.showLastTime)
                 Toggle("Keep screen awake in a workout", isOn: $preferences.keepAwake)
             }
         }
@@ -46,7 +45,6 @@ struct TrainingScreen: View {
         .onChange(of: preferences.restAccessorySeconds) { save() }
         .onChange(of: preferences.restAutostart) { save() }
         .onChange(of: preferences.steps) { save() }
-        .onChange(of: preferences.showLastTime) { save() }
         .onChange(of: preferences.keepAwake) { save() }
         .onChange(of: preferences.suggestWarmups) { save() }
     }

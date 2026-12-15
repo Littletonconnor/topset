@@ -31,8 +31,9 @@ public enum SessionStart {
             return InSession.Load(
                 loadLb: more, because: clip("\(days / 7) weeks since last time. Assist up to \(loadText(more))."))
         }
-        let lighter = Loads.snap(loadLb * (1 - pct), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
-        guard lighter < loadLb else { return InSession.Load(loadLb: loadLb, because: nil) }
+        guard let lighter = Loads.lighter(loadLb, by: pct, loadingType: kit.loadingType, gym: kit.gym) else {
+            return InSession.Load(loadLb: loadLb, because: nil)
+        }
         return InSession.Load(
             loadLb: lighter, because: clip("\(days / 7) weeks since last time. Starting at \(loadText(lighter))."))
     }
@@ -57,8 +58,8 @@ public enum SessionStart {
         guard !kit.assisted, let rpe = firstSet.rpe, rpe > openEndedRpe, firstSet.loadLb > 0,
             rpe - expectedRpe(e1rmLb: e1rmLb, loadLb: firstSet.loadLb, reps: firstSet.reps) >= offDayPoints
         else { return nil }
-        let lighter = Loads.snap(plannedLb * (1 - offDayDrop), loadingType: kit.loadingType, gym: kit.gym, mode: .down)
-        guard lighter < plannedLb else { return nil }
+        guard let lighter = Loads.lighter(plannedLb, by: offDayDrop, loadingType: kit.loadingType, gym: kit.gym)
+        else { return nil }
         return InSession.Load(
             loadLb: lighter, because: clip("First set felt heavier than usual. A lighter day: \(loadText(lighter))."))
     }

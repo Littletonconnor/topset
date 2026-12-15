@@ -9,9 +9,14 @@ export const KG_PER_LB = 0.45359237;
 
 let source: () => WeightUnit = () => "lb";
 
-/** Where display strings read the unit from. The API points this at the current request. */
-export function useDisplayUnit(read: () => WeightUnit): void {
+/**
+ * Where display strings read the unit from. The API points this at the
+ * current request. Returns the source it replaced, to put back after.
+ */
+export function useDisplayUnit(read: () => WeightUnit): () => WeightUnit {
+  const before = source;
   source = read;
+  return before;
 }
 
 /** The unit display strings are written in right now. */

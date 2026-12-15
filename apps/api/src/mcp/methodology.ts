@@ -49,7 +49,7 @@ While a lift is finding its weight, the app starts it light. Warm-ups are never 
 
 ## Stalls, deloads and time off
 
-- A stall: 3 sessions in a row with no e1RM above the best before them, counting back to the last break of more than 4 weeks. The second stall drops the load 5% (10% when 2 or more reps short) and builds back. From the third, the load holds and the app offers a swap, unless the lifter now misses the bottom of the range there: then it drops again, once every 3 sessions.
+- A stall: 3 sessions in a row with no e1RM above the best of the 6 sessions before them, counting back to the last break of more than 2 weeks. The second stall drops the load 5% (10% when 2 or more reps short) and builds back. From the third, the load holds and the app offers a swap, unless the lifter now misses the bottom of the range there: then it drops again, once every 3 sessions.
 - Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload).
 - Time off: strength holds for about 4 weeks. After that the first load drops 1% a week away (2% from age 65), up to 20%.
 - Off day: a first working set 2 or more RPE heavier than expected offers 5% off the rest of that lift's sets. A slept-badly or sick day changes that dated session only, never the program.

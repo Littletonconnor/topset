@@ -35,6 +35,27 @@ extension ProgramBookTests {
         #expect(!entry.isUndoable)
     }
 
+    @Test("a planned deload week runs every slot 10% lighter and a set shorter, marked as a deload")
+    func deloadWeek() throws {
+        let start = try #require(Calendar.current.date(byAdding: .day, value: -35, to: Self.thisMonday))
+        let program = book.start(Self.plan, startOn: start)
+        let day = try #require(program.current?.plan.days.first)
+        let plan = book.thisWeek(day, in: program)
+        #expect(plan.deload)
+        #expect(plan.slots.map(\.loadPct) == [-10, -10])
+        #expect(plan.slots.map(\.prescription.sets) == [2, 2])
+        #expect(
+            WorkoutLog.deloadReason(PlanDeload(weeks: [6]))
+                == "Deload week: 10% lighter, 1 set fewer. Back to your loads next week.")
+    }
+
+    @Test("a week that isn't a deload runs as written")
+    func notDeloadWeek() throws {
+        let program = book.start(Self.plan, startOn: Self.thisMonday)
+        let day = try #require(program.current?.plan.days.first)
+        #expect(!book.thisWeek(day, in: program).deload)
+    }
+
     @Test("a program that hasn't started takes no week changes")
     func notStarted() throws {
         let program = book.start(Self.plan, startOn: .now.addingTimeInterval(14 * 86_400))

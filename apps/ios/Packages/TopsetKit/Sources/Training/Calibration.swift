@@ -79,7 +79,11 @@ public enum Calibrate {
     static let weeklyNoise = 0.01
     static let layoffFreeDays = 28
     static let maxLayoffDrop = 0.2
-    static let maxReps = 12
+    static let maxReps = 20
+    /// Past this many reps the e1RM formula drifts further: the reading is noisier still.
+    static let highReps = 15
+    /// A rating this low or lower is "4 or more reps left": read as 4, the least it means.
+    static let openEndedRpe = 6.0
 
     struct Estimate {
         var e1rmLb: Double
@@ -187,10 +191,11 @@ public enum Calibrate {
             exercise.loadingType == .machine && ["squat", "hinge", "lunge"].contains(exercise.movementPattern)
         var mult = exercise.mechanic == .isolation || exercise.loadingType == .dumbbell ? 1.5 : 1
         if lowerMachine || reps >= 11 || assumed { mult = 2 }
+        if reps > highReps { mult = 3 }
         return setNoise * mult
     }
 
-    /// A hard working set of 1–12 reps with a load, or nil.
+    /// A working set of 1–20 reps with a load, or nil.
     private static func qualifyingLoad(
         _ set: SetInput,
         exercise: CalibrationExercise,
@@ -199,7 +204,6 @@ public enum Calibrate {
         guard set.type == .working || set.type == .failure else { return nil }
         let reps = set.reps ?? 0
         guard reps >= 1, reps <= maxReps else { return nil }
-        if let rpe = set.rpe, rpe < 7 { return nil }
         let load = E1RM.effectiveLoad(
             set, tracking: exercise.tracking, loadingType: exercise.loadingType, bodyweightLb: lifter.bodyweightLb)
         return try? load.get()
@@ -218,9 +222,11 @@ public enum Calibrate {
             guard let load = qualifyingLoad(set, exercise: exercise, lifter: lifter) else { continue }
             count += 1
             let reps = set.reps ?? 0
-            let rir = set.rpe.map { 10 - $0 + bias.reps } ?? 0
+            // RPE 6 or lower is "4 or more left": read as 4, as noisy as an unrated set.
+            let open = set.rpe.map { $0 <= openEndedRpe } ?? false
+            let rir = open ? 10 - openEndedRpe : set.rpe.map { 10 - $0 + bias.reps } ?? 0
             let estimate = load * (1 + (Double(reps) + rir) / 30)
-            let base = noise(exercise, reps: reps, assumed: set.rpe == nil)
+            let base = noise(exercise, reps: reps, assumed: set.rpe == nil || open)
             let doubt = 0.04 * bias.sd
             let total = (base * base + doubt * doubt).squareRoot()
             if best == nil || estimate > (best?.e1rmLb ?? 0) { best = (estimate, total) }

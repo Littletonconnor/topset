@@ -12,17 +12,15 @@ import Training
 /// its stats.
 struct ExerciseSets: View {
     let exercise: WorkoutExercise
-    let showsLastTime: Bool
     /// Still finding its weight: no set counts as a new best yet.
     let isCalibrating: Bool
     let actions: LiftPage.Actions
 
-    /// The lift's stats, for last time.
+    /// The lift's stats, for its best and a first time.
     @Query private var stats: [ExerciseStats]
 
-    init(exercise: WorkoutExercise, showsLastTime: Bool, isCalibrating: Bool = false, actions: LiftPage.Actions) {
+    init(exercise: WorkoutExercise, isCalibrating: Bool = false, actions: LiftPage.Actions) {
         self.exercise = exercise
-        self.showsLastTime = showsLastTime
         self.isCalibrating = isCalibrating
         self.actions = actions
         let exerciseID = exercise.exerciseID
@@ -32,7 +30,6 @@ struct ExerciseSets: View {
     var body: some View {
         let sets = exercise.orderedSets
         let open = Self.openSet(sets, typing: actions.typing?.set)
-        let working = sets.filter { $0.type != .warmup }
         let columns = exercise.columns
         let best = newBest
         return VStack(alignment: .leading, spacing: Space.s1) {
@@ -52,7 +49,6 @@ struct ExerciseSets: View {
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
                         targetRPE: ExerciseReadout.targetRPE(exercise.rpeRange),
-                        lastLine: lastLine(of: set, working: working),
                         hold: actions.hold?.setID == set.id ? actions.hold : nil,
                         actions: actions.sets
                     )
@@ -99,18 +95,6 @@ struct ExerciseSets: View {
         return sets.first { !$0.isLogged }
     }
 
-    /// "Last time 110 × 8" for a working set, "First time" on a lift with
-    /// no history, nil for a warm-up, past last time's sets, or with last
-    /// time turned off.
-    private func lastLine(of set: WorkoutSet, working: [WorkoutSet]) -> String? {
-        guard showsLastTime, set.type != .warmup else { return nil }
-        guard !stats.isEmpty else { return String(localized: "First time") }
-        guard let index = working.firstIndex(where: { $0.id == set.id }),
-            let figure = ExerciseReadout.last(index, of: lastSets, columns: exercise.columns)
-        else { return nil }
-        return String(localized: "Last time \(figure)")
-    }
-
     /// Today's best set, if it beats every earlier session; its line rings gold.
     /// Read from the stats this view already holds, as they stood before today.
     private var newBest: (best: LiveBest, setID: String)? {
@@ -118,13 +102,6 @@ struct ExerciseSets: View {
             (stats.bestAt ?? .distantPast) < started
         else { return nil }
         return exercise.liveBest(previousBestLb: stats.bestE1RMLb, isCalibrating: isCalibrating)
-    }
-
-    /// Last session's sets, from before this workout began.
-    private var lastSets: [SetInput] {
-        guard let stats = stats.first, let started = exercise.workout?.startedAt, stats.lastPerformedAt < started
-        else { return [] }
-        return stats.lastSets
     }
 
     /// On a first time with no weight yet, what the RPE means for picking one.
