@@ -42,7 +42,10 @@ struct LiftsList: View {
                     typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1)) : AnyLayout(HStackLayout())
                 header {
-                    SectionLabel(verbatim: "Est. 1RM · \(Self.months) months")
+                    HStack(spacing: Space.s1) {
+                        SectionLabel(verbatim: "Est. 1RM · \(Self.months) months")
+                        InfoButton(.e1rm)
+                    }
                     if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                     Menu {
                         Picker("Order", selection: $order) {

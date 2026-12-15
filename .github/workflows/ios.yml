@@ -7,8 +7,7 @@ name: iOS
 #
 # Screenshots never hold up the check: a run started by hand (Actions › iOS ›
 # Run workflow, on any branch) also takes light and dark screenshots of every
-# screen and uploads them as the run's `screenshots` artifact. The Sweep
-# workflow screenshots every screen too, nightly and with the `sweep` label.
+# screen and uploads them as the run's `screenshots` artifact.
 #
 # It runs only when something the app is built from changed: the app, the
 # shared schema, tokens and training packages, the pinned Xcode, or this file.

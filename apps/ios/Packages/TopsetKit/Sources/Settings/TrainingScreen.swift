@@ -61,11 +61,9 @@ struct TrainingScreen: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } header: {
-            SectionLabel("Ask for RPE")
+            InfoHeader("Ask for RPE", topic: .rpe)
         } footer: {
-            Text(
-                "RPE counts the reps you had left: 10 means none, 8 means two. Optional, and skipped on warm-ups."
-            )
+            Text("Optional, and never asked on warm-ups.")
         }
     }
 
@@ -78,7 +76,7 @@ struct TrainingScreen: View {
                 }
             }
         } header: {
-            SectionLabel("How weights go up")
+            InfoHeader("How weights go up", topic: .progression)
         } footer: {
             Text("Each program can choose its own.")
         }

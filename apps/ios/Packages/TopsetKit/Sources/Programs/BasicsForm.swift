@@ -31,13 +31,15 @@ struct BasicsForm: View {
             Section {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: 1...26)
                 DeloadPicker(plan: $draft.plan)
-            } footer: {
-                Text("A deload is a lighter week to recover: one set fewer, 10% less weight.")
+            } header: {
+                InfoHeader("Length and deload", topic: .deload)
             }
             daysSection
-            Section(label: "How weights go up") {
+            Section {
                 ProgressionPicker(progression: $draft.plan.progression)
                 RampToggle(plan: $draft.plan)
+            } header: {
+                InfoHeader("How weights go up", topic: .progression)
             }
         }
         .scrollContentBackground(.hidden)
