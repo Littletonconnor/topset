@@ -42,6 +42,13 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
+- [ ] 🙋 **Exercise stats: how a lift's page and its mid-workout peek look**
+      (since 15 Dec; thread "Redesign the exercise stats screen"; History
+      page, "Options to pick: exercise stats"). Four directions, each drawn
+      for reviewing History and for the History peek mid-workout.
+      Recommended **A · Last time first** (next time and last time's sets on
+      top, real weights over time, best at each rep count); B Records to
+      beat, C Highlights, D Every session drawn. Pieces can be mixed.
 
 ### Other decisions
 
@@ -306,7 +313,7 @@ Claude reads the same rules over MCP.**
 ## Simulated lifters
 
 A hundred simulated lifters train a year every night against the progression
-math (`packages/training/test/simulation.test.ts`, the Simulate workflow).
+math (`packages/training/test/simulation.test.ts`).
 **Done when the nightly report has no finding a coach would call wrong.**
 
 - [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
@@ -696,8 +703,8 @@ Prove sign-in works from real AI clients before building every tool.
 
 ### Screen sweep
 
-The sweep and the perf tests run nightly, by hand, or with the `sweep` label
-on a pull request; they don't block merging yet.
+The sweep and the perf tests run by hand on a Mac (`pnpm ios:sweep`,
+`pnpm ios:perf`); CI no longer runs them.
 
 - [x] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
       Apple's accessibility audit.
