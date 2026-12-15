@@ -56,4 +56,19 @@ struct ExerciseRowTests {
         #expect(!ExerciseRow.isNeighbour("c", of: "a", in: rows))
         #expect(!ExerciseRow.isNeighbour("a", of: nil, in: rows))
     }
+
+    @Test("a dragged lift takes the place of the tile it passes over")
+    func dropPlace() {
+        let rows = ["a", "b", "c"].enumerated().map { ExerciseRow(id: $1, index: $0, entries: []) }
+        // Dragged right onto the next tile: lands after it, so it really moves.
+        #expect(ExerciseRow.dropPlace(of: "a", onto: "b", in: rows)??.id == "c")
+        // Onto the last tile: the end of the workout.
+        #expect(ExerciseRow.dropPlace(of: "a", onto: "c", in: rows).map { $0 == nil } == true)
+        // Dragged left: lands before the tile.
+        #expect(ExerciseRow.dropPlace(of: "c", onto: "a", in: rows)??.id == "a")
+        #expect(ExerciseRow.dropPlace(of: "c", onto: "b", in: rows)??.id == "b")
+        // Onto itself, or a lift that's gone: no move.
+        #expect(ExerciseRow.dropPlace(of: "b", onto: "b", in: rows) == nil)
+        #expect(ExerciseRow.dropPlace(of: "x", onto: "b", in: rows) == nil)
+    }
 }

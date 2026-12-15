@@ -36,4 +36,15 @@ struct ExerciseRow: Identifiable {
     static func isNeighbour(_ id: ID, of other: ID?, in rows: [ExerciseRow]) -> Bool {
         neighbour(of: other, in: rows, step: 1)?.id == id || neighbour(of: other, in: rows, step: -1)?.id == id
     }
+
+    /// Where a dragged row goes as it passes over `target`: it takes the
+    /// target's place, so dragged right it lands after the target and dragged
+    /// left before it. `.some(nil)` is the end of the workout; nil means no move.
+    static func dropPlace(of id: ID, onto target: ID, in rows: [ExerciseRow]) -> ExerciseRow?? {
+        guard id != target, let from = rows.firstIndex(where: { $0.id == id }),
+            let to = rows.firstIndex(where: { $0.id == target })
+        else { return nil }
+        if from > to { return .some(rows[to]) }
+        return .some(rows.indices.contains(to + 1) ? rows[to + 1] : nil)
+    }
 }
