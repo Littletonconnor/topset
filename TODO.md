@@ -52,14 +52,13 @@ named, or tell any thread.
       Recommended **A · status words**: each muscle says its state in words
       beside its band, the gap to the band hatched. Also B · grouped by state
       and C · a dot on a ruler.
-- [ ] 🙋 **Apple critique fixes** (since 15 Dec; thread "Critique every
-      screen against Apple's apps").
-      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
-      has the ranked list of 15; fix boards sit on Workout, Home, Programs,
-      History and You. Pick which to build. Recommended first: **1 · make
-      the set you're on the biggest thing**, **2 · blue only where you can
-      tap**, **3 · tab bar shrinks on scroll**, **4 · fade under floating
-      buttons**, **5 · a six-row ⋯ menu**. A new list comes every Monday.
+- [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
+      Dec; thread "Critique every screen against Apple's apps"). You picked
+      all 15. They're drawn into the Home, Programs and You boards now
+      ([Home](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)),
+      and the Workout and History threads are adding them to their pages.
+      Nothing gets built until you say the canvas looks good. See "Apple
+      critique fixes" below.
 
 ### Other decisions
 
@@ -73,6 +72,31 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+## Apple critique fixes
+
+Picked by Connor on 15 Dec (all 15). Build only after he approves the canvas.
+A new critique comes every Monday.
+
+- [ ] Current set is the biggest thing in the live workout table (Workout page).
+- [ ] Blue only on things you can tap: records gold with a star, gains green
+      with an arrow, top sets bold ink, eyebrows and badges grey. Add a lint
+      rule that keeps the tint off plain Text.
+- [ ] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
+      with the workout accessory going inline.
+- [ ] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade.
+- [ ] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
+- [ ] One chart in Health's pattern: segmented range on top, header shows the
+      point you touch, gain in green.
+- [ ] The tab is called Today.
+- [ ] Home card corners say when, with a chevron on cards that open.
+- [ ] Add exercise: search at the bottom with dictation, muscle chips.
+- [ ] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
+- [ ] Swipe to delete in lists, alongside the long-press sheet.
+- [ ] Zoom transitions from a card to its screen.
+- [ ] Body sits in the profile group on You, with its colour in the icon.
+- [ ] One level of cards on the workout summary.
+- [ ] Setup has no step bar; Not now sits under Continue.
 
 ## Smart progression, calibration and warm-ups
 
