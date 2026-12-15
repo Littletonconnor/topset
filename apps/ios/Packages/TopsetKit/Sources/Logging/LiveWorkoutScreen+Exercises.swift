@@ -25,9 +25,9 @@ extension LiveWorkoutScreen {
     }
 
     /// One page of the pager: your AI's waiting change, then the lift or
-    /// superset. Its own function, with each type spelled out, so the body
-    /// type-checks quickly.
-    func page(_ row: ExerciseRow, count: Int) -> some View {
+    /// superset; with no lifts, the change alone. Its own function, with each
+    /// type spelled out, so the body type-checks quickly.
+    func page(_ row: ExerciseRow?, count: Int) -> some View {
         VStack(alignment: .leading, spacing: Space.s4) {
             if plan != nil {
                 WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
@@ -35,7 +35,9 @@ extension LiveWorkoutScreen {
                 }
                 .equatable()
             }
-            block(row, count: count)
+            if let row {
+                block(row, count: count)
+            }
         }
     }
 

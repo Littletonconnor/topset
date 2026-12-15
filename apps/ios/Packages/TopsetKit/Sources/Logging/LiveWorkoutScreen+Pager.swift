@@ -15,9 +15,15 @@ extension LiveWorkoutScreen {
         let shown: WorkoutExercise.ID? = shownRow(rows)?.id
         return ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
-                ForEach(rows) { row in
-                    liftPage(row, count: count)
+                if rows.isEmpty {
+                    // No lifts yet: one page, so a change your AI has waiting still shows.
+                    liftPage(nil, count: 0)
                         .containerRelativeFrame(.horizontal)
+                } else {
+                    ForEach(rows) { row in
+                        liftPage(row, count: count)
+                            .containerRelativeFrame(.horizontal)
+                    }
                 }
             }
             .scrollTargetLayout()
@@ -33,7 +39,7 @@ extension LiveWorkoutScreen {
     }
 
     /// One lift's page, scrolling up and down under the strip.
-    private func liftPage(_ row: ExerciseRow, count: Int) -> some View {
+    private func liftPage(_ row: ExerciseRow?, count: Int) -> some View {
         ScrollView {
             page(row, count: count)
                 .padding(.horizontal, Space.s4)
