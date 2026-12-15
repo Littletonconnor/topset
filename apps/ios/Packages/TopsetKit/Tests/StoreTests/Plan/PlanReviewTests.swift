@@ -53,20 +53,20 @@ struct PlanReviewTests {
 
     @Test("one program change is a plain sentence, never a label and its value")
     func lineTitles() {
-        func title(_ change: (inout ProgramSpec) -> Void) -> String {
-            var next = plan
+        func title(from base: ProgramSpec? = nil, _ change: (inout ProgramSpec) -> Void) -> String {
+            let from = base ?? plan
+            var next = from
             change(&next)
-            return PlanReview(from: plan, to: next, exercise: input).title
+            return PlanReview(from: from, to: next, exercise: input).title
         }
         #expect(title { $0.weeks = 6 } == "Make it 6 weeks")
         #expect(title { $0.deload = PlanDeload(weeks: [4]) } == "Deload in week 4")
         #expect(title { $0.deload = nil } == "Drop the deload")
         #expect(title { $0.schedule = .anyDays } == "Train any \(plan.days.count) days a week")
-        #expect(
-            title {
-                $0.schedule = .anyDays
-                $0.days = [$0.days[0]]
-            } == "Train any day, once a week")
+        // A one-day program switching to any days: one change, not a day removed too.
+        var oneDay = plan
+        oneDay.days = [plan.days[0]]
+        #expect(title(from: oneDay) { $0.schedule = .anyDays } == "Train any day, once a week")
     }
 
     @Test("a muscle pushed past its range is worth a look; one already past it is not")
