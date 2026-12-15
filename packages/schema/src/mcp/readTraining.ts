@@ -5,6 +5,7 @@ import { LocalDate, Rpe } from "../primitives.ts";
 import { ReadinessBand, SetType } from "../log.ts";
 import { Muscle } from "../vocab.ts";
 import { Cursor, ExerciseRef, Period, PrKind, readEnvelope } from "./envelope.ts";
+import { AdjustedDay } from "./readPlan.ts";
 
 export const GetSessionsInput = z.strictObject({
   period: Period.default("last_28_days"),
@@ -60,6 +61,12 @@ export const GetSessionsOutput = z.object({
       note: z.string().nullable(),
     }),
   ),
+  /**
+   * The active program's rest days, moved days and lighter days dated in the
+   * period, with the lifter's reason: on the first page with no exercise or
+   * muscle filter, else empty.
+   */
+  adjusted: z.array(AdjustedDay),
 });
 
 export const GetExerciseProgressInput = z.strictObject({

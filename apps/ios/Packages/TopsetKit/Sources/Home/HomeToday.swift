@@ -18,6 +18,9 @@ enum HomeToday: Equatable {
     case done(name: String, on: Date, next: Next?)
     /// Nothing planned today.
     case rest(next: Next?)
+    /// Today's day became a rest day or moved to another date this week,
+    /// by the lifter or their AI.
+    case off(day: ProgramDay, change: DatedChange, next: Next?)
     /// A program on any days: the first day not done this week, any day the
     /// lifter opens the app. `place` of `of`: "Day 3 of 4".
     case upNext(day: ProgramDay, place: Int, of: Int)
@@ -36,6 +39,19 @@ enum HomeToday: Equatable {
         log: ProgramLog,
         now: Date
     ) -> HomeToday {
+        resolve(program: program, calendar: calendar, log: log, at: Moment(now: now))
+    }
+
+    /// - Parameters:
+    ///   - log: finished workouts from at least this program week.
+    ///   - moment: now, and the program's dated changes from this week on.
+    static func resolve(
+        program: ProgramSpec?,
+        calendar: ProgramCalendar?,
+        log: ProgramLog,
+        at moment: Moment
+    ) -> HomeToday {
+        let now = moment.now
         guard let program, let calendar else { return .noProgram }
         if ProgramCalendar.runsOnAnyDays(program.days) {
             return anyDays(program: program, calendar: calendar, log: log, now: now)
@@ -46,19 +62,38 @@ enum HomeToday: Equatable {
             return .startsLater(day: first.day, on: first.date)
         }
         guard calendar.week(of: now) <= calendar.weeks else { return .ended(name: program.name) }
-        let done = calendar.done(week: calendar.week(of: now), days: days, log: log)
+        return setDays(days, calendar: calendar, log: log, at: moment)
+    }
+
+    /// A program on set weekdays, once it is running: today's day, a day
+    /// moved to today, today taken off, or a rest day.
+    private static func setDays(_ days: [ProgramDay], calendar: ProgramCalendar, log: ProgramLog, at moment: Moment)
+        -> HomeToday
+    {
+        let now = moment.now
+        let week = calendar.week(of: now)
+        let done = calendar.done(week: week, days: days, log: log)
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
-        let next = calendar.upNext(days, log: log, from: tomorrow).map {
-            Next(day: $0.day, date: $0.date)
+        let next = upNext(days, calendar: calendar, log: log, at: Moment(now: tomorrow, changes: moment.changes))
+        let today = calendar.startOfDay(now)
+        let thisWeek = moment.changes.filter { $0.week == week }
+        // A day moved to today runs today, in place of whatever was planned.
+        if let moved = thisWeek.first(where: { $0.kind == .moved(today) }),
+            let day = days.first(where: { $0.dayKey == moved.dayKey })
+        {
+            if let on = done[day.dayKey] { return .done(name: day.name, on: on, next: next) }
+            return .today(day: day, week: calendar.currentWeek(now: now))
         }
         let weekday = calendar.weekday(of: now)
         if let todays = days.first(where: { $0.weekday == weekday }) {
             // Done earlier this week counts: the day isn't asked for twice.
             if let on = done[todays.dayKey] { return .done(name: todays.name, on: on, next: next) }
+            if let change = thisWeek.first(where: { $0.dayKey == todays.dayKey }), change.kind != .changed {
+                return .off(day: todays, change: change, next: next)
+            }
             return .today(day: todays, week: calendar.currentWeek(now: now))
         }
         // A rest day on which a later day was done early.
-        let today = calendar.startOfDay(now)
         if let early = days.first(where: { done[$0.dayKey] == today }) {
             return .done(name: early.name, on: today, next: next)
         }

@@ -65,6 +65,8 @@ struct AppTabs: View {
                 AppTab.you.label(selection: selection)
             }
         }
+        // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.
+        .tabBarMinimizeBehavior(.onScrollDown)
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
         .sheet(item: $sheet) { content(for: $0) }
         .fullScreenCover(item: $workout, onDismiss: openConnectAfterWorkout) { workout in
