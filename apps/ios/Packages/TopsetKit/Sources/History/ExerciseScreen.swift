@@ -5,17 +5,18 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One exercise across time, on one page: the estimated 1RM climbing over
-/// the window you pick, your records for 1 to 10 reps, every
-/// session's sets, then the 1RM drawn as a loaded bar with the next
-/// milestone, and weight and reps per session. Opened from a day in
-/// History, that day's sets lead and its session is marked.
-/// The figures load off the main thread; the screen draws at once.
+/// One lift's page, the one every way into a lift lands on: the History
+/// tab's Lifts list, a lift on a day, or See full history in a workout.
+/// Three tabs over one chart card: Est. 1RM (the next milestone, records,
+/// sessions), Top set (what the rule has you do next time, your best at each
+/// weight) and Sets a week (hard sets, your muscles this week, how hard). A
+/// hold, carry or piece of cardio charts its own best instead. The figures
+/// load off the main thread; the screen draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.
     public struct Route: Hashable, Sendable {
         public let exerciseID: String
-        /// The local day it was opened from, "2026-12-11".
+        /// The local day it was opened from, "2026-12-11": the chart starts on that session.
         public let day: String?
         public init(_ exerciseID: String, day: String? = nil) {
             self.exerciseID = exerciseID
@@ -23,56 +24,63 @@ public struct ExerciseScreen: View {
         }
     }
 
+    /// The chart card's tabs.
+    enum Tab: Hashable {
+        case e1rm, topSet, measure, sets
+    }
+
     let exerciseID: String
     let day: String?
 
-    @Environment(\.modelContext) private var context
-    @State private var history: ExerciseHistory?
-    /// Worked out once when the history loads, not on every render.
-    @State var records: [RepRecords.Row<Date>] = []
-    /// The latest session's date, so a record set in it shows blue.
-    @State var newestSession: Date?
-    /// The window's steps, work and shared days, built off the main actor.
+    @Environment(\.modelContext) var context
+    @State var history: ExerciseHistory?
+    /// The window's steps, gaps and bests, built off the main actor.
     @State var figures = ExerciseHistory.Figures.empty
     @State var period: Period = .sixMonths
-    /// The sessions on the day the screen was opened from, oldest first.
-    @State var daySessions: [ExerciseHistory.Session] = []
-    @State var dayIDs: Set<String> = []
+    @State var tab: Tab = .e1rm
+    /// The session the chart is touched on, or the day the page was opened from.
+    @State var selected: TrendChart.Point?
+    /// Every session as a row, worked out once on load.
+    @State var rows: [SessionRows.Row] = []
+    @State var records = LiftRecords(ExerciseHistory(sessions: []))
+    @State var weekSets = WeekSets([], since: .distantPast)
     /// The default gym's bar and plates, which the estimate is drawn on.
     @State var gym = GymInput.standard
     /// The note pinned to this exercise ("Seat 4, pin 6"), shown under its name.
-    @State var pinned: String?
+    @State private var pinned: String?
     /// "Finding its weight" while Topset is still learning the lift.
     @State private var calibration: CalibrationState?
+    /// What the progression rule has you do next time.
+    @State var nextTime: (target: String, because: String)?
+    @State var showsSessions = false
+    @State var showsWeeks = false
+    /// This week's finished workouts, for Your muscles this week.
+    @Query var thisWeek: [Workout]
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
         self.day = day
+        let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
+        _thisWeek = Query(WorkoutQuery.completed(in: week))
     }
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
+            VStack(alignment: .leading, spacing: Space.s4) {
                 header
                 if let history {
                     if history.sessions.isEmpty {
                         ContentUnavailableView(
-                            "Not logged yet", glyph: "chart.xyaxis.line",
-                            description: Text("Log this exercise once and its chart starts here."))
-                    } else if let best = measureBest {
-                        ExerciseDayCard(sessions: daySessions, exerciseID: exerciseID)
-                        measureCard(history, best: best)
-                        sessions(history)
+                            "Your sessions show here", glyph: "chart.xyaxis.line",
+                            description: Text("Log this lift once and its page starts with that session."))
                     } else {
-                        let milestone = Self.milestone(figures, loading: loading)
-                        ExerciseDayCard(sessions: daySessions, exerciseID: exerciseID)
-                        climb(history, steps: figures.steps, milestone: milestone)
-                        if records.contains(where: { $0.best != nil }) { recordsSection }
-                        sessions(history)
-                        ProgressHero(
-                            history: history, figures: figures, milestone: milestone, loading: loading,
-                            gym: Self.barGym(history, gym: gym, loading: loading))
-                        weightAndReps(figures.work)
+                        if tabs.count > 1 {
+                            Picker("Chart", selection: $tab) {
+                                ForEach(tabs, id: \.self) { Text(verbatim: title(of: $0)).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                        page(history)
                     }
                 }
             }
@@ -81,52 +89,64 @@ public struct ExerciseScreen: View {
         }
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: exerciseID) {
-            let athlete = Profile(context: context).current()
-            gym = athlete?.defaultGym?.input ?? .standard
-            pinned = athlete?.pinnedNote(for: exerciseID)
-            calibration = WorkoutLog(context: context).calibration(of: exerciseID)?.state
-            let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
-            let onDay = Array(loaded.sessions.filter { Self.isOn(day, $0) }.reversed())
-            let asked = period
-            var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
-            // The period may have changed while this loaded; build that window instead.
-            if asked != period { fresh = await ExerciseHistory.figures(loaded, since: period.start()) }
-            guard !Task.isCancelled else { return }
-            figures = fresh
-            daySessions = onDay
-            dayIDs = Set(onDay.map(\.id))
-            records = loaded.records()
-            newestSession = loaded.sessions.first?.date
-            history = loaded
+        .navigationDestination(isPresented: $showsSessions) {
+            SessionsScreen(name: Catalog.name(exerciseID), rows: rows)
         }
+        .navigationDestination(isPresented: $showsWeeks) {
+            WeeksScreen(name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
+        }
+        .onChange(of: tab) { selected = nil }
+        .task(id: exerciseID) { await load() }
         .task(id: period) {
             // Cancelled when the period changes again, so a slow window never lands late.
             guard let history else { return }
             let fresh = await ExerciseHistory.figures(history, since: period.start())
-            if !Task.isCancelled { figures = fresh }
+            guard !Task.isCancelled else { return }
+            figures = fresh
+            weekSets = WeekSets(history.sessions, since: period.start())
+            selected = nil
         }
+    }
+
+    private func load() async {
+        let athlete = Profile(context: context).current()
+        gym = athlete?.defaultGym?.input ?? .standard
+        pinned = athlete?.pinnedNote(for: exerciseID)
+        calibration = WorkoutLog(context: context).calibration(of: exerciseID)?.state
+        if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context), let target = NextTimeCard.target(stats) {
+            nextTime = (target, stats.because)
+        }
+        let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+        let asked = period
+        var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
+        // The period may have changed while this loaded; build that window instead.
+        if asked != period { fresh = await ExerciseHistory.figures(loaded, since: period.start()) }
+        guard !Task.isCancelled else { return }
+        figures = fresh
+        rows = SessionRows.rows(loaded, exerciseID: exerciseID)
+        records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
+        weekSets = WeekSets(loaded.sessions, since: period.start())
+        if loaded.best != nil { tab = .measure } else if loaded.latest == nil { tab = .sets }
+        if let day, let session = loaded.sessions.first(where: { LocalDate.string(for: $0.date) == day }),
+            let e1rm = session.e1rmLb, figures.steps.count >= 3
+        {
+            selected = TrendChart.Point(id: session.id, date: session.date, value: WeightUnit.current.fromPounds(e1rm))
+        }
+        history = loaded
     }
 
     var exercise: CatalogExercise? { Catalog.exercise(exerciseID) }
     var loading: LoadingType { exercise?.traits.loadingType ?? .barbell }
+    var measureBest: MeasureBest? { exercise.flatMap { MeasureBest($0.tracking) } }
 
-    /// The one milestone the hero and the climb both aim at: the first above
-    /// the best estimate ever, so a lower latest session never shows one
-    /// already passed.
-    static func milestone(_ figures: ExerciseHistory.Figures, loading: LoadingType) -> Milestone {
-        Milestone.next(above: figures.bestLb ?? 0, loading: loading)
-    }
-
-    /// The gym to draw the estimate on, or nil when there is no honest bar to
-    /// draw: not a barbell lift, or a working set lighter than the empty bar,
-    /// so the lifter uses some other bar.
-    static func barGym(_ history: ExerciseHistory, gym: GymInput, loading: LoadingType) -> GymInput? {
-        guard loading == .barbell else { return nil }
-        let underBar = history.sessions.contains { session in
-            session.sets.contains { $0.type != .warmup && ($0.loadLb ?? gym.barLb) < gym.barLb }
+    @ViewBuilder
+    private func page(_ history: ExerciseHistory) -> some View {
+        switch tab {
+        case .e1rm: e1rmPage(history)
+        case .topSet: topSetPage(history)
+        case .measure: measurePage(history)
+        case .sets: setsPage(history)
         }
-        return underBar ? nil : gym
     }
 
     private var header: some View {
@@ -158,18 +178,4 @@ public struct ExerciseScreen: View {
         let sessions = count.map { "\($0) session\($0 == 1 ? "" : "s")" }
         return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
-
-    /// "Finding its weight" or "Settling in"; nil once Topset knows the lift.
-    static func calibrationWords(_ state: CalibrationState) -> String? {
-        switch state {
-        case .finding: String(localized: "Finding its weight")
-        case .settling: String(localized: "Settling in")
-        case .calibrated: nil
-        }
-    }
-
-    static func isOn(_ day: String?, _ session: ExerciseHistory.Session) -> Bool {
-        day != nil && LocalDate.string(for: session.date) == day
-    }
-
 }

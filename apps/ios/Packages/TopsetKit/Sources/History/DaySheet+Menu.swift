@@ -83,14 +83,24 @@ extension DaySheet {
     }
 
     /// "4 sets": working sets logged in the workout.
-    func setsText(_ workout: Workout) -> String {
-        let count = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type != .warmup }.count
-        return count == 1 ? "1 set" : "\(count) sets"
-    }
+    func setsText(_ workout: Workout) -> String { DeleteWorkoutDialog.setCount(workout) }
 }
 
 /// "Delete the Push workout started at 8:02?", pointed at what asked.
 struct DeleteWorkoutDialog: ViewModifier {
+    /// "4 sets": the working sets the delete takes with it.
+    static func setCount(_ workout: Workout) -> String {
+        let count = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type != .warmup }.count
+        return count == 1 ? "1 set" : "\(count) sets"
+    }
+
+    /// "Its 4 sets leave your history and your AI's record. This can't be undone."
+    static func message(_ workout: Workout) -> String {
+        let sets = setCount(workout)
+        let verb = sets == "1 set" ? "leaves" : "leave"
+        return "Its \(sets) \(verb) your history and your AI's record. This can't be undone."
+    }
+
     let workout: Workout?
     let time: (Workout) -> String
     let onCancel: () -> Void
@@ -104,8 +114,8 @@ struct DeleteWorkoutDialog: ViewModifier {
             presenting: workout
         ) { workout in
             Button("Delete workout", role: .destructive) { onDelete(workout) }
-        } message: { _ in
-            Text("Its sets leave your history and your AI's record. This can't be undone.")
+        } message: { workout in
+            Text(verbatim: Self.message(workout))
         }
     }
 }

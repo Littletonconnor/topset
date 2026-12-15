@@ -19,7 +19,7 @@ struct DaySummaryTests {
             exercises: exercises.map { .init(exerciseID: $0.0, name: $0.0, sets: $0.1) })
     }
 
-    @Test("one workout: each exercise once, no times, the top set marked")
+    @Test("one workout: each exercise once, no times, sets one line per weight with RPE under it")
     func oneWorkout() {
         let summary = DaySummary([
             entry(
@@ -34,10 +34,10 @@ struct DaySummaryTests {
         ])
         #expect(summary.subtitle == "Upper · 3 sets")
         #expect(summary.lifts.map(\.id) == ["overhead-press"])
-        let chips = summary.lifts[0].lines[0].chips
-        #expect(summary.lifts[0].lines[0].startedAt == nil)
-        #expect(chips.map(\.kind) == [.warmup, .working, .top, .working])
-        #expect(chips.map(\.text) == ["45 × 8", "95 × 6 @ 7", "100 × 6 @ 8", "100 × 5"])
+        let line = summary.lifts[0].lines[0]
+        #expect(line.startedAt == nil)
+        #expect(line.line.text == "95 lb × 6 · 100 lb × 6, 5")
+        #expect(line.line.rpe == "RPE 7, 8, –")
     }
 
     @Test("the same lift in two workouts shows once, a line each with its start, earliest first")
@@ -52,8 +52,7 @@ struct DaySummaryTests {
         #expect(lines.map(\.id) == ["early", "late"])
         let allTimed = lines.allSatisfy { $0.startedAt != nil }
         #expect(allTimed)
-        let tops = lines.flatMap(\.chips).filter { $0.kind == .top }
-        #expect(tops.map(\.text) == ["250 × 4"])
+        #expect(lines.map(\.line.text) == ["240 lb × 4 · 250 lb × 4", "240 lb × 4 · 235 lb × 4"])
     }
 
     @Test("different workouts are named in order")
@@ -63,22 +62,16 @@ struct DaySummaryTests {
         #expect(DaySummary.names([]) == nil)
     }
 
-    @Test("timed and bodyweight sets read plainly")
-    func text() {
-        let plank = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 45)
-        let weighted = SetInput(type: .working, loadLb: 25, reps: nil, rpe: nil, durationS: 90)
-        #expect(DaySummary.text(plank) == "45 s")
-        #expect(DaySummary.text(weighted) == "25 × 1:30")
-        #expect(DaySummary.text(set(nil, 12)) == "BW × 12")
-    }
-
     @Test("holds, carries and cardio read in their own columns")
-    func measuredChips() {
+    func measuredLines() {
+        func line(_ sets: [SetInput], _ id: String) -> String {
+            SetLine(sets, columns: DaySummary.measuredColumns(id, sets: sets)).text
+        }
         let plank = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 45)
-        #expect(DaySummary.chips([plank], exerciseID: "plank").map(\.text) == ["0:45"])
+        #expect(line([plank, plank], "plank") == "0:45, 0:45")
         let row = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 118, distanceM: 500)
-        #expect(DaySummary.chips([row], exerciseID: "rowing-machine").map(\.text) == ["500 m in 1:58"])
-        #expect(DaySummary.chips([set(185, 8)], exerciseID: "barbell-bench-press").map(\.text) == ["185 × 8"])
+        #expect(line([row], "rowing-machine") == "500 m in 1:58")
+        #expect(line([set(185, 8)], "barbell-bench-press") == "185 lb × 8")
     }
 
     @Test("a lift in a superset names the lifts it was done in turn with")

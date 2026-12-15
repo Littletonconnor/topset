@@ -1,0 +1,129 @@
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+import Training
+
+/// A lift's sessions, newest first: the date and weekday, the sets as one
+/// line per weight with RPE under it, and what moved since the session
+/// before. Time off of three weeks or more sits between two rows.
+struct SessionRows: View {
+    /// One session as a row shows it, worked out once.
+    struct Row: Hashable, Identifiable {
+        let id: String
+        let date: Date
+        let line: SetLine
+        /// "100 × 6 @ 8", for the Top set tab.
+        let top: String?
+        let change: SessionChange
+        /// Weeks off before this session, three or more; nil otherwise.
+        let weeksOff: Int?
+    }
+
+    let rows: [Row]
+    /// Only the top set, as the Top set tab reads.
+    var topOnly = false
+    /// "All 13 sessions", pushed when there are more rows than shown.
+    var more: (label: String, total: Int)?
+    var onMore: () -> Void = {}
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                if index > 0 {
+                    if let weeks = rows[index - 1].weeksOff {
+                        offRow(weeks)
+                    } else {
+                        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+                    }
+                }
+                rowView(row)
+            }
+            if let more {
+                Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+                Button(action: onMore) {
+                    HStack {
+                        Text(verbatim: more.label).foregroundStyle(Palette.accentText)
+                        Spacer(minLength: Space.s2)
+                        Chevron()
+                    }
+                    .font(.topsetBody)
+                    .padding(.horizontal, Space.s4)
+                    .frame(minHeight: HitTarget.min)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .cardSurface()
+    }
+
+    private func rowView(_ row: Row) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(row.date, format: .dateTime.month(.abbreviated).day())
+                    .font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
+                Text(row.date, format: .dateTime.weekday(.abbreviated))
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink3)
+            }
+            .frame(width: 56, alignment: .leading)
+            if topOnly, let top = row.top {
+                Text(verbatim: top)
+                    .font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+            } else {
+                SetLineView(line: row.line)
+            }
+            Spacer(minLength: Space.s2)
+            ChangeLabel(change: row.change)
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func offRow(_ weeks: Int) -> some View {
+        Text(verbatim: "\(weeks) weeks off")
+            .font(.topsetFootnote.weight(.medium)).foregroundStyle(Palette.ink3)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Space.s2)
+            .overlay(alignment: .top) { Divider().overlay(Palette.separator) }
+            .overlay(alignment: .bottom) { Divider().overlay(Palette.separator) }
+    }
+
+    /// Every session as a row, newest first, each compared with the one before it.
+    static func rows(_ history: ExerciseHistory, exerciseID: String) -> [Row] {
+        let sessions = history.sessions
+        let exercise = Catalog.exercise(exerciseID)
+        let tracking = exercise?.tracking ?? .weightReps
+        let columns = DaySummary.measuredColumns(exerciseID, sets: sessions.flatMap(\.sets))
+        return sessions.enumerated().map { index, session in
+            let before = index + 1 < sessions.count ? sessions[index + 1] : nil
+            let weeks = before.map { Int(session.date.timeIntervalSince($0.date) / (7 * 86_400)) }
+            let top = DaySummary.top(session.sets) ?? session.bestSet
+            return Row(
+                id: session.id, date: session.date, line: SetLine(session.sets, columns: columns),
+                top: top.map(PersonalBest.setText),
+                change: SessionChange.between(
+                    session.sets, before?.sets, measure: SessionChange.measure(history, tracking: tracking)),
+                weeksOff: weeks.flatMap { $0 >= 3 ? $0 : nil })
+        }
+    }
+}
+
+/// Every session of a lift, from "All 13 sessions".
+struct SessionsScreen: View {
+    let name: String
+    let rows: [SessionRows.Row]
+
+    var body: some View {
+        ScrollView {
+            SessionRows(rows: rows)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
+        }
+        .background(Palette.bg)
+        .navigationTitle(Text(verbatim: name))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

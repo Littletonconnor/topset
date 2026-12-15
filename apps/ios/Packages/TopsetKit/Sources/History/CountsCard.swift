@@ -3,7 +3,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Three counts in one card: days trained this week, this month, this year.
+/// Three counts in one card under "Days trained": this week, this month, this year.
 struct CountsCard: View {
     @Query private var workouts: [Workout]
     /// Counted when the workouts change, so drawing only reads.
@@ -19,11 +19,11 @@ struct CountsCard: View {
         let layout =
             typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         layout {
-            cell(counts.week, "Days this week")
+            cell(counts.week, "This week")
             Divider().overlay(Palette.separator)
-            cell(counts.month, "Days this month")
+            cell(counts.month, "This month")
             Divider().overlay(Palette.separator)
-            cell(counts.year, "Days this year")
+            cell(counts.year, "This year")
         }
         .fixedSize(horizontal: false, vertical: true)
         .cardSurface()
