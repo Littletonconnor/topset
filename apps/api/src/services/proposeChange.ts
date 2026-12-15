@@ -22,6 +22,7 @@ import type { ReadContext } from "./readContext.ts";
 import { getSetup } from "./setup.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
+import { lifterName } from "./athletes.ts";
 
 type Input = z.infer<typeof ProposeProgramChangeInput>;
 type Output = z.input<typeof ProposeProgramChangeOutput>;
@@ -156,7 +157,7 @@ export async function proposeProgramChange(deps: Deps, caller: Caller, input: In
         status: "pending",
         change_id: changeId,
         app_link: appLink(row.id),
-        message: `Sent to the app for review. Nothing changes until ${prepared.context.athlete.display_name} accepts it.`,
+        message: `Sent to the app for review. Nothing changes until ${lifterName(prepared.context.athlete)} accepts it.`,
         warnings: [...prepared.warnings, ...warnings],
         proposal: { id: row.id, kind: "program_change", title: input.title },
         diff: prepared.applied.diff,

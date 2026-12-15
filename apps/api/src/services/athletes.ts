@@ -5,6 +5,24 @@ import { athletes } from "../db/athletes.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { metaOf, writeMeta } from "./rows.ts";
 
+/**
+ * The name the phone sends when the lifter left theirs empty in setup: the
+ * contract needs one. AIs are told not to call the lifter by it.
+ */
+const PHONE_PLACEHOLDER_NAME = "Lifter";
+
+/** The lifter gave no name of their own. */
+export const isUnnamed = (athlete: Pick<Athlete, "display_name">): boolean =>
+  athlete.display_name === PHONE_PLACEHOLDER_NAME;
+
+/** The lifter's name for a sentence an AI reads, or "the lifter" ("The lifter" to open one) when they gave none. */
+export const lifterName = (athlete: Pick<Athlete, "display_name">, opensSentence = false): string => {
+  if (!isUnnamed(athlete)) {
+    return athlete.display_name;
+  }
+  return opensSentence ? "The lifter" : "the lifter";
+};
+
 export async function getAthlete(deps: Deps, caller: Caller): Promise<Athlete | null> {
   const [row] = await deps.db
     .select()

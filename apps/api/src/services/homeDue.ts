@@ -20,6 +20,8 @@ export interface DueFacts {
   /** Weekdays the active program trains, "mon"… */
   readonly plannedDays: readonly string[];
   readonly block: BlockInput | null;
+  /** Local date of the lifter's first finished workout, or null before it. */
+  readonly firstTrained: string | null;
   /** Local dates of today's sessions, started or finished. */
   readonly startedToday: boolean;
   /** A workout finished since this connection last asked. */
@@ -40,6 +42,9 @@ function lastUpdate(facts: DueFacts, series: InsightSeries): string | null {
 
 const since = (facts: DueFacts, series: InsightSeries, day: string) => (lastUpdate(facts, series) ?? "") >= day;
 
+/** Whether the lifter trained before `day`: a week or month that ended with nothing logged has no check-in to write. */
+const trainedBefore = (facts: DueFacts, day: string) => facts.firstTrained !== null && facts.firstTrained < day;
+
 type Check = (facts: DueFacts) => Due | null;
 
 const CHECKS: Readonly<Record<Cadence, Check>> = {
@@ -55,7 +60,7 @@ const CHECKS: Readonly<Record<Cadence, Check>> = {
       : null,
   weekly: (facts) => {
     const first = weekOf(facts.block, facts.today);
-    return since(facts, "weekly_check_in", first)
+    return !trainedBefore(facts, first) || since(facts, "weekly_check_in", first)
       ? null
       : {
           cadence: "weekly",
@@ -65,7 +70,7 @@ const CHECKS: Readonly<Record<Cadence, Check>> = {
   },
   monthly: (facts) => {
     const first = `${facts.today.slice(0, 8)}01`;
-    return since(facts, "monthly", first)
+    return !trainedBefore(facts, first) || since(facts, "monthly", first)
       ? null
       : { cadence: "monthly", series: "monthly", why: `Last month ended ${addDays(first, -1)} and has no review.` };
   },

@@ -3,7 +3,7 @@
 // lifter did to this connection's insights since it last asked, the
 // dismissals it must respect, goals and limits left. Asking moves this
 // connection's "last asked" mark, so feedback is never repeated.
-import { and, count, eq, gt, gte, isNull } from "drizzle-orm";
+import { and, count, eq, gt, gte, isNull, min } from "drizzle-orm";
 import type { BuiltInWidget, HomeItem } from "@topset/schema/home.ts";
 import type { ConnectionID } from "@topset/schema/ids.ts";
 import type { Insight } from "@topset/schema/insight.ts";
@@ -49,7 +49,7 @@ async function logFacts(deps: Deps, caller: Caller, { today, lastAsk }: { today:
   const mine = and(eq(sessions.athleteId, caller.athleteId), isNull(sessions.deletedAt));
   const [[all], [todays], [since]] = await Promise.all([
     deps.db
-      .select({ n: count() })
+      .select({ n: count(), first: min(sessions.localDate) })
       .from(sessions)
       .where(and(mine, eq(sessions.status, "completed"))),
     deps.db
@@ -61,7 +61,12 @@ async function logFacts(deps: Deps, caller: Caller, { today, lastAsk }: { today:
       .from(sessions)
       .where(and(mine, eq(sessions.status, "completed"), gte(sessions.endedAt, lastAsk))),
   ]);
-  return { workouts: all?.n ?? 0, startedToday: (todays?.n ?? 0) > 0, finishedSince: (since?.n ?? 0) > 0 };
+  return {
+    workouts: all?.n ?? 0,
+    firstTrained: all?.first ?? null,
+    startedToday: (todays?.n ?? 0) > 0,
+    finishedSinceLastAsk: (since?.n ?? 0) > 0,
+  };
 }
 
 async function lastAskOf(deps: Deps, caller: Caller): Promise<Date | null> {
@@ -160,8 +165,7 @@ export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output
     cadences,
     plannedDays: (active?.version.days ?? []).flatMap((day) => (day.weekday === null ? [] : [day.weekday])),
     block: blockOf(active),
-    startedToday: facts.startedToday,
-    finishedSinceLastAsk: facts.finishedSince,
+    ...facts,
     mine: history,
     localDateOf: (at) => localDate(at, context.athlete.tz),
   });

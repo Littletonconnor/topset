@@ -27,6 +27,7 @@ import { guardedWrite } from "./writeGuard.ts";
 import { checkSets } from "./logWorkoutChecks.ts";
 import { buildSession, UNPLANNED } from "./logWorkoutSession.ts";
 import type { Planned } from "./logWorkoutSession.ts";
+import { lifterName } from "./athletes.ts";
 
 type Input = z.infer<typeof LogSessionInput>;
 type Output = z.input<typeof LogSessionOutput>;
@@ -136,7 +137,7 @@ export async function logWorkout(deps: Deps, caller: Caller, input: Input): Prom
         status: "logged",
         change_id: changeId,
         app_link: null,
-        message: `Logged as ${input.name} on ${shortDate(input.date)}. ${context.athlete.display_name} can undo it in the change log.`,
+        message: `Logged as ${input.name} on ${shortDate(input.date)}. ${lifterName(context.athlete, true)} can undo it in the change log.`,
         warnings:
           input.day_key !== undefined && planned.dayKey === null
             ? [`${input.day_key} isn't planned on ${input.date}, so this doesn't count toward the program.`]

@@ -7,10 +7,14 @@ import { ALL_SCOPES } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { loadText, plural, shortDate } from "./display.ts";
+import { isUnnamed } from "./athletes.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
 
 const GOAL_WORDS = { strength: "strength", muscle: "muscle", general: "general fitness" } as const;
+const NO_NAME = "No name given: write to the lifter as you, never by a name.";
+const NO_DAYS =
+  "No training days set: ask which days suit them, or use any_days so the program fits whichever days they train.";
 const EXPERIENCE_WORDS = { new: "New lifter", intermediate: "Intermediate", advanced: "Advanced" } as const;
 
 /** "182 lb (Dec 14)", dated when it came from a weigh-in. */
@@ -35,11 +39,13 @@ export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.inpu
   const { athlete } = context;
   const bodyweight = weighed?.value ?? athlete.bodyweight_lb;
   const days = athlete.schedule.days.length;
+  const week = days === 0 ? "training days not set" : `${plural(days, "day")} a week`;
   const headline =
     `${EXPERIENCE_WORDS[athlete.experience]}, training for ${GOAL_WORDS[athlete.goal]}, ` +
-    `${plural(days, "day")} a week, ${athlete.schedule.session_minutes} min.`;
+    `${week}, ${athlete.schedule.session_minutes} min.`;
+  const caveats = [...(isUnnamed(athlete) ? [NO_NAME] : []), ...(days === 0 ? [NO_DAYS] : []), ...setupCaveats(setup)];
   return {
-    ...envelope(context, { headline, caveats: setupCaveats(setup) }),
+    ...envelope(context, { headline, caveats }),
     athlete: {
       name: athlete.display_name,
       experience: athlete.experience,
