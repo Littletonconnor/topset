@@ -333,7 +333,7 @@
       "key": "shoulders",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "8–14",
+      "target": "18–36",
       "status": "low"
      },
      {
@@ -361,7 +361,7 @@
       "key": "arms",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "8–14",
+      "target": "16–28",
       "status": "low"
      }
     ],
@@ -520,7 +520,7 @@
       "key": "shoulders",
       "hard_sets": 1.5,
       "prior": 1.5,
-      "target": "8–14",
+      "target": "18–36",
       "status": "low"
      },
      {
@@ -548,7 +548,7 @@
       "key": "arms",
       "hard_sets": 1.5,
       "prior": 1.5,
-      "target": "8–14",
+      "target": "16–28",
       "status": "low"
      }
     ],
@@ -731,7 +731,7 @@
       "key": "shoulders",
       "hard_sets": 1,
       "prior": null,
-      "target": "8–14",
+      "target": "18–36",
       "status": "low"
      },
      {
@@ -759,7 +759,7 @@
       "key": "arms",
       "hard_sets": 1,
       "prior": null,
-      "target": "8–14",
+      "target": "16–28",
       "status": "low"
      }
     ],

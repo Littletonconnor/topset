@@ -24,6 +24,14 @@ enum DoubleProgression {
         return rpe
     }
 
+    /// A set's RPE net of reps past the top of the range: each extra rep is a
+    /// rep the target didn't ask for, so 12 reps at RPE 10 against 8–10 @ 8
+    /// reads as RPE 8. Nil when the set has no rating that counts.
+    static func rpeForTarget(_ set: SetInput, _ input: NextTargetInput) -> Double? {
+        guard let rated = ratedRpe(set), let top = input.prescription.reps?.max else { return ratedRpe(set) }
+        return rated - max(0, Double(set.reps ?? 0) - top)
+    }
+
     /// top: every set at the top of the range, effort in range. heavy: top reps but above the RPE range.
     enum Outcome {
         case top, heavy, inRange, short, miss
@@ -37,7 +45,7 @@ enum DoubleProgression {
         if prescription.scheme != .topBackoff, sets.count < prescription.sets { return .short }
         if !hit.allSatisfy({ $0 >= reps.max }) { return .inRange }
         guard let rpe = prescription.rpe else { return .top }
-        return sets.allSatisfy { (ratedRpe($0) ?? 0) <= rpe.max } ? .top : .heavy
+        return sets.allSatisfy { (rpeForTarget($0, input) ?? 0) <= rpe.max } ? .top : .heavy
     }
 
     /// What the last exposure showed, shared by every outcome below.

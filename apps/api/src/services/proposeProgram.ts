@@ -10,8 +10,9 @@ import { programs, programVersions } from "../db/programs.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { plural } from "./display.ts";
+import { plural, shortDate } from "./display.ts";
 import { newId } from "./ids.ts";
+import { getActiveProgram } from "./programs.ts";
 import { checkProgram } from "./programValidate.ts";
 import { PROPOSAL_LIFETIME_DAYS, appLink, insertProposal } from "./proposals.ts";
 import { readContext } from "./readContext.ts";
@@ -105,13 +106,23 @@ function newProgramDiff(days: readonly ProgramDay[]): Diff {
   };
 }
 
+/** What accepting does, so the model can tell the lifter before they tap. */
+function acceptMessage(lifter: string, startOn: string, running: string | null): string {
+  const ends = running === null ? "" : ` and ends ${running}`;
+  return `Sent to the app for review. Nothing changes until ${lifter} accepts it; accepting starts it on ${shortDate(startOn)}${ends}.`;
+}
+
 export async function proposeProgram(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
   const title = input.title ?? input.program.name;
   const lint = lintFields({ reason: input.reason, title });
   if (lint !== null) {
     return lint;
   }
-  const [context, setup] = await Promise.all([readContext(deps, caller), getSetup(deps, caller)]);
+  const [context, setup, active] = await Promise.all([
+    readContext(deps, caller),
+    getSetup(deps, caller),
+    getActiveProgram(deps, caller),
+  ]);
   const checked = checkProgram(input.program, { athlete: context.athlete, setup, today: context.today });
   if (!checked.output.valid) {
     return invalidProgram(checked.output.errors);
@@ -149,7 +160,7 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
         status: "pending",
         change_id: changeId,
         app_link: appLink(row.id),
-        message: `Sent to the app for review. Nothing changes until ${lifterName(context.athlete)} accepts it.`,
+        message: acceptMessage(lifterName(context.athlete), startOn, active?.program.name ?? null),
         warnings: [...row.warnings, ...warnings],
         proposal: { id: row.id, kind: "new_program", title },
       };

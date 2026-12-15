@@ -31,7 +31,9 @@ export const DueItem = z.object({
 
 export const GetHomeContextOutput = z.object({
   ...readEnvelope,
-  stage: LifterStage,
+  stage: LifterStage.describe(
+    "How much the lifter has logged in Topset (beginner until 12 workouts), which sets what to stress on Home. Not their experience: get_athlete has that.",
+  ),
   /** false without home:write: this connection can read Home but not post to it. */
   can_post: z.boolean(),
   cadences: z.array(Cadence),
@@ -96,9 +98,15 @@ const InsightWords = {
 };
 
 export const PublishInsightInput = z.strictObject({
-  template: InsightTemplate,
-  topic: InsightTopic,
-  lifecycle: Lifecycle,
+  template: InsightTemplate.describe(
+    "attention for a heads-up, milestone for a win, recommendation with your pending proposal, question to ask; topset://insight-templates has each.",
+  ),
+  topic: InsightTopic.describe(
+    'What it is about, such as { kind: "exercise", id: "deadlift" } or { kind: "muscle_group", id: "chest" }. Dismissing blocks the topic.',
+  ),
+  lifecycle: Lifecycle.describe(
+    "temporary with ends_on (at most 7 days away), recurring with a series, or persistent until resolved.",
+  ),
   ...InsightWords,
   action: InsightActionInput.optional().describe("The one action row. Leave out for a question."),
   answers: z
@@ -122,7 +130,7 @@ export const UpdateInsightInput = z
     insight_id: InsightID.optional().describe("The insight to replace. Or name a series."),
     series: InsightSeries.optional().describe("Replace your current insight in this series, or start it."),
     ...InsightWords,
-    action: InsightActionInput.optional(),
+    action: InsightActionInput.optional().describe("The one action row. Left out, the insight keeps its action."),
     ...writeInput,
   })
   .refine((input) => (input.insight_id === undefined) !== (input.series === undefined), {
@@ -131,7 +139,7 @@ export const UpdateInsightInput = z
   });
 
 export const ResolveInsightInput = z.strictObject({
-  insight_id: InsightID,
+  insight_id: InsightID.describe("Your insight's id, from publish_insight or get_home_context."),
   /** The reason is the outcome: why it ended, in one line the lifter may read. */
   ...writeInput,
 });

@@ -10,7 +10,7 @@ import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
-import { applyChange } from "./programChange.ts";
+import { applyChange, planOf } from "./programChange.ts";
 import type { AppliedChange } from "./programChange.ts";
 import { checkProgram } from "./programValidate.ts";
 import { loadProgram } from "./programs.ts";
@@ -103,13 +103,19 @@ async function prepare(deps: Deps, caller: Caller, input: Input): Promise<Prepar
   if (isFailure(applied)) {
     return applied;
   }
-  // The changed program runs through validate_program's checks: errors refuse it, warnings ride along.
-  const spec = { name: found.program.name, goal: found.program.goal, ...applied.plan };
-  const checked = checkProgram(spec, { athlete: context.athlete, setup, today: context.today });
+  // The changed program runs through validate_program's checks: errors refuse it, and the warnings the
+  // change makes new or worse ride along. One the program already had is not this change's news.
+  const checks = { athlete: context.athlete, setup, today: context.today };
+  const named = { name: found.program.name, goal: found.program.goal };
+  const checked = checkProgram({ ...named, ...applied.plan }, checks);
   if (!checked.output.valid) {
     return invalidProgram(checked.output.errors);
   }
-  return { version: found.version, applied, warnings: checked.output.warnings.map((w) => w.message), context };
+  const before = new Set(
+    checkProgram({ ...named, ...planOf(found.version) }, checks).output.warnings.map((w) => w.message),
+  );
+  const warnings = checked.output.warnings.map((w) => w.message).filter((message) => !before.has(message));
+  return { version: found.version, applied, warnings, context };
 }
 
 export async function proposeProgramChange(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {

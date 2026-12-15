@@ -50,11 +50,6 @@ named, or tell any thread.
 
 ### Other decisions
 
-- [ ] 🙋 **Fix two progression bugs** (since 15 Dec; thread "Review
-      progression rules like a coach"). Recommended **Fix both**: reps past
-      the top of the range offset a high RPE instead of dropping the load,
-      and a stall compares the last 3 sessions with the 3 before, not the
-      all-time best. Also: fix extra reps only, or leave as is.
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The
       live workout is App Store feature-ready**, then 2 and 3.
@@ -65,6 +60,28 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+## Coaching evals
+
+Fifty real coaching asks played against the MCP server on the `week3` and
+`stalled` seeds (`pnpm db:reset --seed stalled`); `apps/api/test/coachingEvals.test.ts`
+holds what each fixed answer needs.
+
+- [x] 🤖 Run the 50 asks and fix what the tools got wrong (kg loads, hidden
+      stalls, carried loads, tonnage, per-muscle chest, field descriptions).
+- [ ] 🤖 A lighter off day's diff names each lift's new load ("Back Squat
+      115 kg"), not "Planned loads −10%", so the AI can tell the lifter what
+      to put on the bar.
+- [ ] 🤖 History logged in pounds reads "97.52 × 6" after a switch to
+      kilograms (215 lb); round loads that were entered in pounds so they
+      read like plates.
+- [ ] 🤖 Re-run the asks after each change to a tool's output or the server
+      instructions.
+- [ ] 🤖 Make the evals repeatable: keep the 50 asks in the repo, each with
+      the tool calls it needs and a checklist of what an excellent answer
+      says, and have a thread replay them after every MCP change and post the
+      scores before and after. Today the 1–5 scores are a one-off judgment in
+      the 15 Dec scorecard.
 
 ## Outcomes
 
@@ -290,6 +307,31 @@ Claude reads the same rules over MCP.**
       for me.
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.
+
+## Simulated lifters
+
+A hundred simulated lifters train a year every night against the progression
+math (`packages/training/test/simulation.test.ts`, the Simulate workflow).
+**Done when the nightly report has no finding a coach would call wrong.**
+
+- [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
+      assisted lifts losing help after a failed set or a layoff, RPE 6 at the
+      top of the range (4+ left) too small to move a set, a third stall
+      holding a load the lifter misses, AI lifts not ramping while they find
+      their weight.
+- [ ] 🤖 The app runs a program's planned deload weeks: lighter loads and
+      fewer sets that week, and those sessions marked as deloads so
+      progression skips them (today only the server's targets do).
+- [ ] 🤖 Lifts trained above 12 reps (leg press 10–15, lateral raises) and
+      lifters who only rate RPE 6 never leave "Finding its weight".
+- [ ] 🤖 Dumbbell lifts whose next step is a big jump (5 to 10 lb) cycle
+      between the two instead of building reps at the lighter one.
+- [ ] 🤖 After an injury or weeks away, stall counting starts again, so the
+      reason stops saying "No e1RM gain in 30 sessions".
+- [ ] 🤖 A weak lifter's first deadlift suggestion is 135 lb (plates at
+      floor height): offer blocks or a lighter hinge instead.
+- [ ] 🤖 Simulate the rest of the app: the server's services (sync, reports,
+      MCP reads) over the same simulated year.
 
 ## Pounds or kilograms
 

@@ -89,7 +89,9 @@ async function firstProgram() {
     await ai().call("propose_program", { program: FIRST_PROGRAM, ...write("A first block to learn the lifts") }),
     ProposeProgramOutput,
   );
-  expect(sent.message).toBe("Sent to the app for review. Nothing changes until the lifter accepts it.");
+  expect(sent.message).toMatch(
+    /^Sent to the app for review\. Nothing changes until the lifter accepts it; accepting starts it on \d+ \w+\.$/,
+  );
   const accepted = await acceptProposal(deps, lifter, { id: sent.proposal.id });
   expect(accepted).toEqual(expect.objectContaining({ status: "accepted" }));
 }

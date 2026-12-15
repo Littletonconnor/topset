@@ -8,6 +8,7 @@ public enum InSession {
     static let maxSetRaise = 0.1
     static let maxSetDrop = 0.15
     static let maxAdjustments = 2
+    static let openEndedRpe = 6.0
 
     public struct Load: Codable, Hashable, Sendable {
         public var loadLb: Double
@@ -17,6 +18,20 @@ public enum InSession {
         public init(loadLb: Double, because: String?) {
             self.loadLb = loadLb
             self.because = because
+        }
+    }
+
+    /// What a load is snapped to: the kit, the gym, and whether the load is
+    /// an assisted lift's help (lighter is then more help).
+    public struct Kit: Hashable, Sendable {
+        public var loadingType: LoadingType
+        public var gym: GymInput
+        public var assisted: Bool
+
+        public init(_ loadingType: LoadingType, _ gym: GymInput, assisted: Bool = false) {
+            self.loadingType = loadingType
+            self.gym = gym
+            self.assisted = assisted
         }
     }
 
@@ -67,27 +82,49 @@ public enum InSession {
     }
 
     /// The next working set's load. Two or more points off target (each rep
-    /// short of the range, or past its top, is a point) moves it 4% a point, at most 10% up and
+    /// short of the range, or past its top, is a point, and reps past the top
+    /// offset RPE over target) moves it 4% a point, at most 10% up and
     /// 15% down; a first set 3 or more reps short, or at RPE 10 short of the
     /// range, drops the full 15%. One point off is noise and holds. Two
-    /// changes at most.
+    /// changes at most. RPE 6 at the top of the range is open-ended (4 or more
+    /// left), so it counts a point further under. On an assisted lift the load is the help, so it moves
+    /// the other way: lighter is more help.
     public static func nextSetLoad(
         after set: Logged,
         target: (reps: Bounds, rpe: Bounds),
         progress: Progress,
-        kit: (loadingType: LoadingType, gym: GymInput)
+        kit: Kit
     ) -> Load {
+        let assisted = kit.assisted
         let loadLb = progress.loadLb
         let hold = Load(loadLb: loadLb, because: nil)
         guard !progress.settled, progress.adjustments < maxAdjustments else { return hold }
         let short = max(0, Int(target.reps.min) - set.reps)
         let extra = max(0, set.reps - Int(target.reps.max))
         let change = changeFor(set, target: target, first: progress.first)
-        let load = change == 0 ? loadLb : snapDown(loadLb * (1 + change), kit.loadingType, kit.gym)
-        guard load != loadLb, change <= 0 || load > loadLb else { return hold }
+        let load = change == 0 ? loadLb : moved(loadLb, change: change, kit: kit)
+        let wrongWay = assisted ? (change > 0) == (load > loadLb) : change > 0 && load < loadLb
+        guard load != loadLb, !wrongWay else { return hold }
         return Load(
             loadLb: load,
-            because: clip("\(said(set, target: target, short: short, extra: extra)) Next set \(loadText(load))."))
+            because: clip(
+                "\(said(set, target: target, short: short, extra: extra)) \(nextText(from: loadLb, to: load, assisted: assisted))"
+            ))
+    }
+
+    /// The load after a change: a share more or less, or on an assisted lift that share less or more help.
+    private static func moved(
+        _ loadLb: Double, change: Double, kit: Kit
+    ) -> Double {
+        guard kit.assisted else { return snapDown(loadLb * (1 + change), kit.loadingType, kit.gym) }
+        return Loads.snap(
+            loadLb * (1 - change), loadingType: kit.loadingType, gym: kit.gym, mode: change < 0 ? .up : .down)
+    }
+
+    /// "Next set 185.", or on an assisted lift "Assist up to 60."
+    private static func nextText(from: Double, to load: Double, assisted: Bool) -> String {
+        guard assisted else { return "Next set \(loadText(load))." }
+        return load > from ? "Assist up to \(loadText(load))." : "Assist down to \(loadText(load))."
     }
 
     /// The share to move the next set by: negative is lighter, 0 holds.
@@ -95,11 +132,22 @@ public enum InSession {
         let short = Double(max(0, Int(target.reps.min) - set.reps))
         let over = set.rpe.map { max(0, $0 - target.rpe.max) } ?? 0
         let extra = Double(max(0, set.reps - Int(target.reps.max)))
-        let up = short > 0 ? 0 : (set.rpe.map { max(0, target.rpe.min - $0) } ?? 0) + extra
+        let lighter =
+            short > 0 ? 0 : (set.rpe.map { max(0, target.rpe.min - $0 + openEnded(set, target: target)) } ?? 0) + extra
         if first, short >= 3 || (short > 0 && set.rpe == 10) { return -maxSetDrop }
-        let down = over + short
+        // Reps past the top offset effort over target, and effort over target
+        // offsets them: 13 reps at RPE 10 against 8–10 @ 8 is one point light.
+        let down = max(0, over + short - extra)
+        let up = max(0, lighter - over)
         if down >= 2 { return -min(perPoint * down, maxSetDrop) }
         return up >= 2 ? min(perPoint * up, maxSetRaise) : 0
+    }
+
+    /// RPE 6 means 4 or more reps left, so it may be far more: at the top of
+    /// the range it reads one point easier.
+    public static func openEnded(_ set: Logged, target: (reps: Bounds, rpe: Bounds)) -> Double {
+        guard let rpe = set.rpe, rpe <= openEndedRpe, Double(set.reps) >= target.reps.max else { return 0 }
+        return 1
     }
 
     private static func said(_ set: Logged, target: (reps: Bounds, rpe: Bounds), short: Int, extra: Int) -> String {

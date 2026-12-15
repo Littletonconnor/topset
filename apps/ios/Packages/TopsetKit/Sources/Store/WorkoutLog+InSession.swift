@@ -21,7 +21,7 @@ extension WorkoutLog {
         let load = InSession.nextSetLoad(
             after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
             progress: Self.progress(before: set, in: sets, target: target),
-            kit: (catalog.loadingType, gym))
+            kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps))
         guard let because = load.because else { return nil }
         let moving = coming.filter { $0.loadLb == from }
         guard !moving.isEmpty else { return nil }
@@ -61,12 +61,14 @@ extension WorkoutLog {
     }
 
     /// Within a point of target: in the rep range give or take one, rated
-    /// within a point of the RPE range.
+    /// within a point of the RPE range. RPE 6 at the top of the range is
+    /// open-ended, so it reads a point easier.
     static func onTarget(_ set: WorkoutSet, target: (reps: Bounds, rpe: Bounds)) -> Bool {
         guard let rpe = set.rpe, let reps = set.reps else { return false }
         let short = max(0, target.reps.min - Double(reps))
         let over = max(0, rpe - target.rpe.max)
-        let under = short > 0 ? 0 : max(0, target.rpe.min - rpe)
+        let open = InSession.openEnded(InSession.Logged(reps: reps, rpe: rpe), target: target)
+        let under = short > 0 ? 0 : max(0, target.rpe.min - rpe + open)
         return over + short < 2 && under < 2
     }
 }

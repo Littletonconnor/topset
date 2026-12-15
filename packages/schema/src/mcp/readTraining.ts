@@ -41,7 +41,6 @@ export const GetSessionsOutput = z.object({
       days_ago: z.number().int().min(0),
       program: z.object({ name: z.string(), week: z.number().int(), version: z.number().int() }).nullable(),
       duration_min: z.number().int().nullable(),
-      tonnage_lb: z.number(),
       readiness: ReadinessBand.nullable(),
       display: z.string(),
       adherence: z.object({ sets_done: z.number().int(), sets_planned: z.number().int() }).nullable(),

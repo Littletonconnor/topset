@@ -44,15 +44,18 @@ public struct VolumeRow: Codable, Hashable, Sendable {
 
 public struct PeriodVolume: Hashable, Sendable {
     /// Typical weekly hard sets for building muscle, per group. Not the
-    /// lifter's own: the summary's caveats say so.
+    /// lifter's own: the summary's caveats say so. Arms and shoulders hold
+    /// muscles trained apart, so their bands add up their muscles': arms is
+    /// biceps 8–14 plus triceps 8–14; shoulders is front delts 4–10, side
+    /// delts 8–14 and rear delts 6–12 (`GROUP_TARGETS` in periodVolume.ts).
     public static let groupTargets: [MuscleGroup: Bounds] = [
         .chest: Bounds(min: 10, max: 14),
         .back: Bounds(min: 10, max: 16),
-        .shoulders: Bounds(min: 8, max: 14),
+        .shoulders: Bounds(min: 18, max: 36),
         .quads: Bounds(min: 8, max: 14),
         .hamstrings: Bounds(min: 6, max: 12),
         .glutes: Bounds(min: 6, max: 12),
-        .arms: Bounds(min: 8, max: 14),
+        .arms: Bounds(min: 16, max: 28),
         .calves: Bounds(min: 6, max: 12),
         .core: Bounds(min: 6, max: 12),
     ]

@@ -38,18 +38,18 @@ Every exercise has a calibration state, rebuilt from the logged sets (get_exerci
 - settling: closer, still moving.
 - calibrated: within about 6%, backed by 3 rated sets over 2 sessions.
 
-While a lift is finding its weight, the app starts it light. Warm-ups are never rated, so the first working set is the first signal: after each working set the app moves the next one 4% per point when the set was 2 or more points off target (each rep short of the range, or past its top, is a point), up to +10% or −15%, at most twice. Never propose a load for a lift that is still finding its weight: propose reps and RPE, and let the app ramp.
+While a lift is finding its weight, the app starts it light. Warm-ups are never rated, so the first working set is the first signal: after each working set the app moves the next one 4% per point when the set was 2 or more points off target (each rep short of the range, or past its top, is a point, and reps past the top offset RPE over target; RPE 6 at the top of the range, 4 or more left, counts one point further under), up to +10% or −15%, at most twice. On an assisted lift the help moves the other way. Never propose a load for a lift that is still finding its weight: propose reps and RPE, and let the app ramp.
 
 ## Between sessions
 
-- Double progression: reach the top of the rep range on every set, then add the smallest step the gym allows. The next step waits for 2 extra reps when it would add more than 10% of the load.
+- Double progression: reach the top of the rep range on every set, then add the smallest step the gym allows. Reps past the top count against effort: 12 reps at RPE 10 on a target of 8–10 at RPE 8 is on target. The next step waits for 2 extra reps when it would add more than 10% of the load.
 - Effort counts: Topset reads the median RPE of the last 2–3 sessions at the same load. With 2 or more points left in reserve it moves two steps; 2 or more points over target, it drops 4% per point, up to 20%. Calibrated lifts move at most 5% a session, others 10%.
 - Ratings are trusted after 4 sessions with a set at RPE 9 or 10. Before that, load moves on reps alone: top reps earn the step even at up to 2 points over target, and no rating earns two steps or a drop.
 - Sets over 15 reps are judged by reps, not RPE.
 
 ## Stalls, deloads and time off
 
-- A stall: 3 sessions in a row with no e1RM above the best before them. The second stall drops the load 5% (10% when 2 or more reps short) and builds back. From the third, the load holds and the app offers a swap.
+- A stall: 3 sessions in a row with no e1RM above the best before them, counting back to the last break of more than 4 weeks. The second stall drops the load 5% (10% when 2 or more reps short) and builds back. From the third, the load holds and the app offers a swap, unless the lifter now misses the bottom of the range there: then it drops again, once every 3 sessions.
 - Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload).
 - Time off: strength holds for about 4 weeks. After that the first load drops 1% a week away (2% from age 65), up to 20%.
 - Off day: a first working set 2 or more RPE heavier than expected offers 5% off the rest of that lift's sets. A slept-badly or sick day changes that dated session only, never the program.

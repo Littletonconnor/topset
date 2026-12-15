@@ -483,7 +483,7 @@
       }
     },
     {
-      "name": "Sets with no RPE count, read as two in reserve, and noisier",
+      "name": "Sets with no RPE count, read as taken to failure, and noisier",
       "lifter": {
         "experience": "intermediate",
         "sex": "male",
@@ -533,12 +533,12 @@
           "state": "settling",
           "source": "history",
           "from_exercise_id": null,
-          "e1rm_lb": 266,
+          "e1rm_lb": 253,
           "spread": 0.113,
           "qualifying_sets": 3,
           "sessions": 2
         },
-        "load_lb": 200
+        "load_lb": 190
       }
     },
     {

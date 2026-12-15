@@ -5,7 +5,7 @@
 import { snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { displayUnit } from "../units.ts";
-import { atThisLoad, nextLoadUp, ratedRpe, result } from "./judged.ts";
+import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
 import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -35,7 +35,7 @@ function median(values: readonly number[]): number {
 
 /**
  * Points of room under the RPE target (negative: over it), the median of the
- * last 2–3 rated sessions at this load. Null with fewer than 2: one session
+ * last 2–3 rated sessions at this load, with reps past the top counted as room. Null with fewer than 2: one session
  * is not a trend.
  */
 export function effortRoom(judged: Judged): number | null {
@@ -44,7 +44,7 @@ export function effortRoom(judged: Judged): number | null {
     return null;
   }
   const rooms = atThisLoad(judged, 3).flatMap((sets) => {
-    const rated = sets.map(ratedRpe).filter((r) => r !== null);
+    const rated = sets.map((s) => rpeForTarget(s, judged.input)).filter((r) => r !== null);
     return rated.length === 0 ? [] : [top - Math.max(...rated)];
   });
   return rooms.length >= 2 ? median(rooms) : null;
@@ -128,6 +128,11 @@ function hardest(judged: Judged): number {
   return Math.max(...judged.sets.map((s) => ratedRpe(s) ?? 0));
 }
 
+/** The hardest set's RPE net of reps past the top of the range. */
+function hardestForTarget(judged: Judged): number {
+  return Math.max(...judged.sets.map((s) => rpeForTarget(s, judged.input) ?? 0));
+}
+
 function dropping(judged: Judged, load: number): NextTargetResult {
   const because = clip(`Hit ${judged.hit} at RPE ${hardest(judged)}. Dropping to ${loadText(load)}.`);
   return result(judged, { load_lb: load, decision: "drop", because });
@@ -146,7 +151,7 @@ function tooHard(judged: Judged): number | null {
 export function onHeavy(judged: Judged): NextTargetResult {
   const { input, load, hit } = judged;
   const top = input.prescription.rpe?.max ?? 10;
-  if (!trustedRatings(judged) && hardest(judged) - top <= UNTRUSTED_TOLERANCE) {
+  if (!trustedRatings(judged) && hardestForTarget(judged) - top <= UNTRUSTED_TOLERANCE) {
     return onTop(judged);
   }
   const lighter = tooHard(judged);

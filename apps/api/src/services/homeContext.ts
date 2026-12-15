@@ -133,7 +133,7 @@ function insightLine(insight: Insight, mine: ConnectionID): Output["insights"][n
 
 const headlineOf = (due: readonly { cadence: string }[]) =>
   due.length === 0
-    ? "Nothing is due on Home. End the run."
+    ? "Nothing is due on Home. On a scheduled run, end it; if the lifter asked, post only what is new and actionable."
     : `${plural(due.length, "thing")} due on Home: ${due.map((item) => item.cadence.replaceAll("_", " ")).join(", ")}.`;
 
 const CANNOT_POST =

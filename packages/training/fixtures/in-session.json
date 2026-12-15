@@ -1,5 +1,5 @@
 {
-  "about": "Moves within one session while a lift finds its weight. Warm-ups are never rated; the first working set is the first signal. set_to_set: a working set 2+ points off target (each rep short of the range, or past its top, is a point) moves the next set 4% a point, at most +10% and -15%; a first set 3+ reps short, or at RPE 10 short of the range, drops 15%; two changes at most. Target in set_to_set cases: 6-8 reps @ RPE 7-8.",
+  "about": "Moves within one session while a lift finds its weight. Warm-ups are never rated; the first working set is the first signal. set_to_set: a working set 2+ points off target (each rep short of the range, or past its top, is a point) moves the next set 4% a point, at most +10% and -15%; a first set 3+ reps short, or at RPE 10 short of the range, drops 15%; two changes at most. RPE 6 means 4 or more reps left, so at the top of the range it counts a point further under. Target in set_to_set cases: 6-8 reps @ RPE 7-8. On an assisted lift the load is the help, so lighter is more help (rounded up) and heavier is less (rounded down).",
   "set_to_set": [
     {
       "name": "on target holds",
@@ -242,11 +242,41 @@
       }
     },
     {
-      "name": "one point under holds",
+      "name": "RPE 6 at the top of the range is open-ended: two points under, 8% up, 145.8 rounds down to 145",
       "input": {
         "load_lb": 135,
         "set": {
           "reps": 8,
+          "rpe": 6
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 145,
+        "because": "That was RPE 6. Next set 145."
+      }
+    },
+    {
+      "name": "one point under holds",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 7,
           "rpe": 6
         },
         "target": {
@@ -392,7 +422,7 @@
       }
     },
     {
-      "name": "one rep past the range with RPE 6 adds up to two points",
+      "name": "one rep past the range at an open-ended RPE 6: three points, capped at 10% up",
       "input": {
         "load_lb": 200,
         "set": {
@@ -417,8 +447,8 @@
         "loading_type": "barbell"
       },
       "expected": {
-        "load_lb": 215,
-        "because": "9 reps at RPE 6. Next set 215."
+        "load_lb": 220,
+        "because": "9 reps at RPE 6. Next set 220."
       }
     },
     {
@@ -449,6 +479,159 @@
       "expected": {
         "load_lb": 200,
         "because": null
+      }
+    },
+    {
+      "name": "assisted: a first set at RPE 10 short of the range adds 15% help, rounded up: 69 to 70",
+      "input": {
+        "load_lb": 60,
+        "set": {
+          "reps": 2,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": {
+        "load_lb": 70,
+        "because": "2 of 6 at RPE 10. Assist up to 70."
+      }
+    },
+    {
+      "name": "assisted: three points under takes 10% help off, rounded down: 54 to 50",
+      "input": {
+        "load_lb": 60,
+        "set": {
+          "reps": 10,
+          "rpe": 6
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": {
+        "load_lb": 50,
+        "because": "10 reps at RPE 6. Assist down to 50."
+      }
+    },
+    {
+      "name": "assisted: no help to take off holds",
+      "input": {
+        "load_lb": 0,
+        "set": {
+          "reps": 10,
+          "rpe": 6
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": {
+        "load_lb": 0,
+        "because": null
+      }
+    },
+    {
+      "name": "reps past the top offset RPE: 13 at RPE 10 against 8–10 @ 7–8 is one point light, so it holds",
+      "input": {
+        "load_lb": 100,
+        "set": {
+          "reps": 13,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine"
+      },
+      "expected": {
+        "load_lb": 100,
+        "because": null
+      }
+    },
+    {
+      "name": "reps past the top with RPE on target: 14 at RPE 8 against 8–10 @ 7–8 is 4 points light",
+      "input": {
+        "load_lb": 100,
+        "set": {
+          "reps": 14,
+          "rpe": 8
+        },
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine"
+      },
+      "expected": {
+        "load_lb": 110,
+        "because": "14 reps at RPE 8. Next set 110."
       }
     }
   ]

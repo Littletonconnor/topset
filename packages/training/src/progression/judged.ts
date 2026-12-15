@@ -29,6 +29,17 @@ export function ratedRpe(set: SetInput): number | null {
   return set.rpe === null || (set.reps ?? 0) > RPE_MAX_REPS ? null : set.rpe;
 }
 
+/**
+ * A set's RPE net of reps past the top of the range: each extra rep is a rep
+ * the target didn't ask for, so 12 reps at RPE 10 against 8–10 @ 8 reads as
+ * RPE 8, the effort the target asks for. Null when the set has no rating that counts.
+ */
+export function rpeForTarget(set: SetInput, input: NextTargetInput): number | null {
+  const rated = ratedRpe(set);
+  const top = input.prescription.reps?.max ?? null;
+  return rated === null || top === null ? rated : rated - Math.max(0, (set.reps ?? 0) - top);
+}
+
 /** top: every set at the top of the range, effort in range. heavy: top reps but above the RPE range. */
 export type Outcome = "top" | "heavy" | "in_range" | "short" | "miss";
 
@@ -46,7 +57,7 @@ export function outcome(sets: readonly SetInput[], input: NextTargetInput): Outc
   if (!sets.every((s) => (s.reps ?? 0) >= reps.max)) {
     return "in_range";
   }
-  const effortOk = rpe === null || sets.every((s) => (ratedRpe(s) ?? 0) <= rpe.max);
+  const effortOk = rpe === null || sets.every((s) => (rpeForTarget(s, input) ?? 0) <= rpe.max);
   return effortOk ? "top" : "heavy";
 }
 

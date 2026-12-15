@@ -1,8 +1,10 @@
-// The load a prescription asks for, before progression adjusts it.
+// The load a prescription asks for, before progression adjusts it, and when
+// an AI's planned load holds.
 import { loadForReps } from "../e1rm.ts";
 import { snapLoad } from "../loads.ts";
 import { rirFromRpe, isRpe } from "../rpe.ts";
 import { DEFAULT_GYM } from "../types.ts";
+import { AI_FALLBACK_DAYS } from "./types.ts";
 import type { NextTargetInput } from "./types.ts";
 
 /** The load the plan names: the current load, a fixed load, the added load on a bodyweight lift, or an assisted lift's help. */
@@ -42,4 +44,10 @@ function rawE1rmLoad(input: NextTargetInput, e1rm: number): number | null {
   }
   const top = rpe?.max ?? 8;
   return loadForReps(e1rm, reps?.min ?? 5, isRpe(top) ? rirFromRpe(top) : 2);
+}
+
+/** The ai rule's fallback runs after 10 quiet days, and while the lift finds its weight: the rules ramp it. */
+export function aiFallsBack(input: NextTargetInput): boolean {
+  const quiet = input.ai_quiet_days ?? null;
+  return quiet === null || quiet >= AI_FALLBACK_DAYS || (input.calibration_state ?? "calibrated") !== "calibrated";
 }

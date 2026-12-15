@@ -1,7 +1,10 @@
 // Stalls, ported from packages/training/src/progression/stall.ts: three
-// sessions in a row with no e1RM above the best before them. The second
+// sessions in a row with no e1RM above the best before them, counting back to
+// the last layoff of more than 4 weeks. The second
 // stall takes 5% off (10% when 2 or more reps short of the range); from the
-// third the load holds and a swap next block is offered.
+// third the load holds and a swap next block is offered, unless the lifter
+// now misses the bottom of the range there: then it drops again, once every
+// three sessions.
 
 extension DoubleProgression {
     static let stallSessions = 3
@@ -12,9 +15,23 @@ extension DoubleProgression {
         }.max()
     }
 
-    /// Stalls in a row, newest first: each run of 3 sessions with no e1RM above every session before it.
+    /// Past this many days between sessions, the lift is rebuilding from time
+    /// away: older sessions don't count.
+    static let stallLayoffDays = 28
+
+    /// Sessions since the last layoff, newest first: a lift climbing back
+    /// toward an old best is not stalled.
+    private static func sinceLayoff(_ history: [Exposure]) -> ArraySlice<Exposure> {
+        let gap = history.indices.dropLast().first { index in
+            LocalDay.daysBetween(history[index + 1].localDate, history[index].localDate) > stallLayoffDays
+        }
+        return gap.map { history[...$0] } ?? history[...]
+    }
+
+    /// Stalls in a row, newest first: each run of 3 sessions with no e1RM
+    /// above every session before it since the last layoff.
     static func stallCount(_ input: NextTargetInput) -> Int {
-        let bests = input.history.filter { !$0.deload }.compactMap { bestE1rm(input, $0) }
+        let bests = sinceLayoff(input.history).filter { !$0.deload }.compactMap { bestE1rm(input, $0) }
         var count = 0
         var start = 0
         while start + stallSessions < bests.count {
@@ -39,20 +56,23 @@ extension DoubleProgression {
             }
     }
 
-    /// The second stall drops the load; from the third it holds and a swap is offered. Nil otherwise.
+    /// The second stall drops the load; from the third it holds and a swap is
+    /// offered, or drops again on a miss. Nil otherwise.
     static func onStall(_ judged: Judged) -> NextTargetResult? {
         let input = judged.input
         let load = judged.load
         guard !input.isAssisted, load > 0 else { return nil }
         let stalls = stallCount(input)
         let sessions = stalls * stallSessions
-        if stalls >= stallSessions {
+        let minimum = Int(input.prescription.reps?.min ?? 0)
+        let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
+        // From the third stall the load holds, unless the lifter can no longer reach the range at it.
+        if stalls >= stallSessions, fewest >= minimum {
             return judged.result(
                 load, .hold, "No e1RM gain in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
         }
         guard stalls >= 2, heldForStall(judged) else { return nil }
-        let minimum = Int(input.prescription.reps?.min ?? 0)
-        let short = minimum - (judged.sets.map { $0.reps ?? 0 }.min() ?? 0)
+        let short = minimum - fewest
         let pct = short >= 2 ? 0.1 : 0.05
         let dropped = Loads.snap(load * (1 - pct), loadingType: input.loadingType, gym: input.gym, mode: .down)
         guard dropped < load else { return nil }

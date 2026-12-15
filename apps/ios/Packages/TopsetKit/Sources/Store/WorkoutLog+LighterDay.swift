@@ -39,7 +39,8 @@ extension WorkoutLog {
         guard
             let offer = SessionStart.offDayOffer(
                 plannedLb: planned, e1rmLb: calibration.e1rmLb,
-                firstSet: InSession.Rated(loadLb: planned, reps: reps, rpe: rpe), kit: (catalog.loadingType, gym)),
+                firstSet: InSession.Rated(loadLb: planned, reps: reps, rpe: rpe),
+                kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps)),
             let because = offer.because
         else { return nil }
         return LighterDay(because: because, loadLb: offer.loadLb, from: planned, exercise: exercise)

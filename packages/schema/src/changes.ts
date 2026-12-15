@@ -5,22 +5,32 @@ import { ExerciseID, ProgramID } from "./ids.ts";
 import { DayKey, Lb, LocalDate, SlotKey, Weekday } from "./primitives.ts";
 import { Deload, PrescriptionFields, PrescriptionSpec, ProgramDaySpec, ProgressionRule, Schedule } from "./program.ts";
 
-export const SwapExerciseOp = z.object({
-  op: z.literal("swap_exercise"),
-  slot_key: SlotKey,
-  exercise_id: ExerciseID,
-  with: PrescriptionFields.pick({ sets: true, reps: true, target: true, rpe: true, rest_s: true }).partial().optional(),
-});
-export const UpdatePrescriptionOp = z.object({
-  op: z.literal("update_prescription"),
-  slot_key: SlotKey,
-  set: PrescriptionFields.omit({ slot_key: true, exercise_id: true }).partial(),
-});
+export const SwapExerciseOp = z
+  .object({
+    op: z.literal("swap_exercise"),
+    slot_key: SlotKey,
+    exercise_id: ExerciseID,
+    with: PrescriptionFields.pick({ sets: true, reps: true, target: true, rpe: true, rest_s: true })
+      .partial()
+      .optional()
+      .describe(
+        "Fields to change with the swap. Left out, the slot keeps its sets, reps and RPE; a load, bodyweight or assist target becomes an RPE target, because a load never carries to another lift, and the app finds the new lift's weight.",
+      ),
+  })
+  .describe("Puts another exercise in a slot, keeping its slot_key.");
+export const UpdatePrescriptionOp = z
+  .object({
+    op: z.literal("update_prescription"),
+    slot_key: SlotKey,
+    set: PrescriptionFields.omit({ slot_key: true, exercise_id: true })
+      .partial()
+      .describe("Only the fields to change, such as { reps: { min: 5, max: 8 } }."),
+  })
+  .describe("Changes a slot's sets, reps, target, RPE or rest.");
 export const AddExerciseOp = z.object({
   op: z.literal("add_exercise"),
   day_key: DayKey,
-  /** null = first in the day. */
-  after_slot_key: SlotKey.nullable(),
+  after_slot_key: SlotKey.nullable().describe("The slot it follows; null puts it first in the day."),
   prescription: PrescriptionSpec,
 });
 export const RemoveExerciseOp = z.object({ op: z.literal("remove_exercise"), slot_key: SlotKey });
@@ -29,7 +39,9 @@ export const UpdateDayOp = z.object({
   op: z.literal("update_day"),
   day_key: DayKey,
   name: z.string().min(1).max(24).optional(),
-  weekday: Weekday.nullable().optional(),
+  weekday: Weekday.nullable()
+    .optional()
+    .describe("Moves the day to this weekday from effective_from_week on. null only on an any_days program."),
 });
 export const AddDayOp = z.object({ op: z.literal("add_day"), day: ProgramDaySpec });
 export const RemoveDayOp = z.object({ op: z.literal("remove_day"), day_key: DayKey });
@@ -56,24 +68,44 @@ export const ChangeOp = z.discriminatedUnion("op", [
 
 /** Accepting it writes the next version from effective_from_week. */
 export const ProgramChange = z.object({
-  program_id: ProgramID,
-  /** The version number that was read. A mismatch is stale_base_version. */
-  base_version: z.number().int().min(1),
-  /** Defaults to next week. Never a finished week. */
-  effective_from_week: z.number().int().min(1).optional(),
-  changes: z.array(ChangeOp).min(1).max(20),
+  program_id: ProgramID.describe("The active program's id, from get_program."),
+  base_version: z
+    .number()
+    .int()
+    .min(1)
+    .describe(
+      "program.version from the get_program you read. If the program moved on, the call fails with stale_base_version.",
+    ),
+  effective_from_week: z
+    .number()
+    .int()
+    .min(1)
+    .optional()
+    .describe(
+      "The program week the change starts. Left out, next week; the current week is allowed, a finished one is not.",
+    ),
+  changes: z
+    .array(ChangeOp)
+    .min(1)
+    .max(20)
+    .describe("Every edit for this request in one list: a new proposal replaces your earlier pending one."),
 });
 
 /** Without slot_key, applies to every lift in the session. */
 export const ScaleLoadOp = z.object({
   op: z.literal("scale_load"),
-  slot_key: SlotKey.optional(),
-  pct: z.number().int().min(-30).max(10),
+  slot_key: SlotKey.optional().describe("One lift; left out, every lift in the session."),
+  pct: z.number().int().min(-30).max(10).describe("Percent change to the planned loads, such as -10."),
 });
 export const ChangeSetsOp = z.object({
   op: z.literal("change_sets"),
-  slot_key: SlotKey.optional(),
-  delta: z.number().int().min(-3).max(2),
+  slot_key: SlotKey.optional().describe("One lift; left out, every lift in the session."),
+  delta: z
+    .number()
+    .int()
+    .min(-3)
+    .max(2)
+    .describe("Sets to add or take away per lift, such as -1. A lift keeps at least 1."),
 });
 export const SetLoadOp = z.object({ op: z.literal("set_load"), slot_key: SlotKey, load_lb: Lb });
 export const AdjustSwapExerciseOp = z.object({
@@ -85,7 +117,10 @@ export const SkipExerciseOp = z.object({ op: z.literal("skip_exercise"), slot_ke
 /** A rest day: the whole session is not done that week. The only op in its adjustment. */
 export const SkipDayOp = z.object({ op: z.literal("skip_day") });
 /** The session moves to another date in the same program week, today or later. Other ops may join it. */
-export const MoveDayOp = z.object({ op: z.literal("move_day"), to: LocalDate });
+export const MoveDayOp = z.object({
+  op: z.literal("move_day"),
+  to: LocalDate.describe("The new date, today or later, in the same program week."),
+});
 
 export const AdjustOp = z.discriminatedUnion("op", [
   ScaleLoadOp,
@@ -99,11 +134,17 @@ export const AdjustOp = z.discriminatedUnion("op", [
 
 /** A one-off tweak to one planned session. No new version; next targets are unaffected. */
 export const SessionAdjustment = z.object({
-  /** A planned training day, today or later. */
-  date: LocalDate,
-  /** Defaults to the day planned on that date. */
-  day_key: DayKey.optional(),
-  changes: z.array(AdjustOp).min(1).max(10),
+  date: LocalDate.describe(
+    "The planned session's date, today or later, YYYY-MM-DD in the lifter's time zone. get_program's position.next_session gives the next one.",
+  ),
+  day_key: DayKey.optional().describe("Left out, the day planned on that date."),
+  changes: z
+    .array(AdjustOp)
+    .min(1)
+    .max(10)
+    .describe(
+      "Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day.",
+    ),
 });
 
 export type ChangeOp = z.infer<typeof ChangeOp>;

@@ -12,15 +12,19 @@ import { daysBetween } from "./weeks.ts";
 /**
  * Typical weekly hard sets for building muscle, per group. Not the lifter's
  * own: the summary's caveats say so. Muscles have no band of their own.
+ * Arms and shoulders hold muscles trained apart, and a set counts once for
+ * its group, so their bands add up their muscles': arms is biceps 8–14 plus
+ * triceps 8–14; shoulders is front delts 4–10 (mostly from pressing) plus
+ * side delts 8–14 plus rear delts 6–12.
  */
 export const GROUP_TARGETS: Readonly<Record<MuscleGroup, Range>> = {
   chest: { min: 10, max: 14 },
   back: { min: 10, max: 16 },
-  shoulders: { min: 8, max: 14 },
+  shoulders: { min: 18, max: 36 },
   quads: { min: 8, max: 14 },
   hamstrings: { min: 6, max: 12 },
   glutes: { min: 6, max: 12 },
-  arms: { min: 8, max: 14 },
+  arms: { min: 16, max: 28 },
   calves: { min: 6, max: 12 },
   core: { min: 6, max: 12 },
 };

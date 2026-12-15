@@ -7,6 +7,8 @@ import type { GymInput, LoadingType, Range } from "../types.ts";
 import { clip, loadText } from "./voice.ts";
 
 const PER_POINT = 0.04;
+/** RPE 6 means 4 or more reps left, so it may be far more: at the top of the range it reads one point easier. */
+const OPEN_ENDED_RPE = 6;
 const MAX_SET_RAISE = 0.1;
 const MAX_SET_DROP = 0.15;
 const MAX_ADJUSTMENTS = 2;
@@ -14,6 +16,8 @@ const MAX_ADJUSTMENTS = 2;
 export interface Kit {
   readonly loading_type: LoadingType;
   readonly gym?: GymInput;
+  /** An assisted lift: the load is the help, so lighter means more of it. */
+  readonly assisted?: boolean;
 }
 
 export interface InSessionLoad {
@@ -24,6 +28,23 @@ export interface InSessionLoad {
 
 function snapDown(load: number, kit: Kit): number {
   return snapLoad(load, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode: "down" });
+}
+
+/** The load after a change: a share more or less, or on an assisted lift that share less or more help. */
+function moved(load: number, change: number, kit: Kit): number {
+  if (kit.assisted !== true) {
+    return snapDown(load * (1 + change), kit);
+  }
+  const mode = change < 0 ? "up" : "down";
+  return snapLoad(load * (1 - change), { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode });
+}
+
+/** "Next set 185.", or on an assisted lift "Assist up to 60." */
+function nextText(from: number, load: number, kit: Kit): string {
+  if (kit.assisted !== true) {
+    return `Next set ${loadText(load)}.`;
+  }
+  return load > from ? `Assist up to ${loadText(load)}.` : `Assist down to ${loadText(load)}.`;
 }
 
 export interface SetToSetInput {
@@ -47,8 +68,11 @@ function points(input: SetToSetInput): {
   const short = Math.max(0, target.reps.min - set.reps);
   const extra = Math.max(0, set.reps - target.reps.max);
   const over = set.rpe === null ? 0 : Math.max(0, set.rpe - target.rpe.max);
-  const under = set.rpe === null || short > 0 ? 0 : Math.max(0, target.rpe.min - set.rpe);
-  return { down: over + short, up: under + extra, short, extra };
+  const open = set.rpe !== null && set.rpe <= OPEN_ENDED_RPE && set.reps >= target.reps.max ? 1 : 0;
+  const under = set.rpe === null || short > 0 ? 0 : Math.max(0, target.rpe.min - set.rpe + open);
+  // Reps past the top offset effort over target, and effort over target offsets them: 13 reps at RPE 10
+  // against 8–10 @ 8 is one point light, not two points heavy.
+  return { down: Math.max(0, over + short - extra), up: Math.max(0, under + extra - over), short, extra };
 }
 
 function said(input: SetToSetInput, short: number, extra: number): string {
@@ -78,9 +102,12 @@ function changeFor(input: SetToSetInput): number {
 
 /**
  * The next working set's load. Two or more points off target (each rep short
- * of the range, or past its top, is a point) moves it 4% a point, at most 10% up and 15% down; a
+ * of the range, or past its top, is a point, and reps past the top offset
+ * RPE over target) moves it 4% a point, at most 10% up and 15% down; a
  * first set 3 or more reps short, or at RPE 10 short of the range, drops the
- * full 15%. One point off is noise and holds. Two changes at most.
+ * full 15%. One point off is noise and holds. RPE 6 at the top of the range
+ * is open-ended (4 or more left), so it counts a point further under. Two changes at most. On an
+ * assisted lift the help moves the other way: lighter is more help.
  */
 export function nextSetLoad(input: SetToSetInput, kit: Kit): InSessionLoad {
   const hold = { load_lb: input.load_lb, because: null };
@@ -89,9 +116,10 @@ export function nextSetLoad(input: SetToSetInput, kit: Kit): InSessionLoad {
   }
   const { short, extra } = points(input);
   const change = changeFor(input);
-  const load = change === 0 ? input.load_lb : snapDown(input.load_lb * (1 + change), kit);
-  if (load === input.load_lb || (change > 0 && load < input.load_lb)) {
+  const load = change === 0 ? input.load_lb : moved(input.load_lb, change, kit);
+  const wrongWay = kit.assisted === true ? change > 0 === load > input.load_lb : change > 0 && load < input.load_lb;
+  if (load === input.load_lb || wrongWay) {
     return hold;
   }
-  return { load_lb: load, because: clip(`${said(input, short, extra)} Next set ${loadText(load)}.`) };
+  return { load_lb: load, because: clip(`${said(input, short, extra)} ${nextText(input.load_lb, load, kit)}`) };
 }
