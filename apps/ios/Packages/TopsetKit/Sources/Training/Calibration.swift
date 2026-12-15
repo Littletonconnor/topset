@@ -218,7 +218,7 @@ public enum Calibrate {
             guard let load = qualifyingLoad(set, exercise: exercise, lifter: lifter) else { continue }
             count += 1
             let reps = set.reps ?? 0
-            let rir = set.rpe.map { 10 - $0 + bias.reps } ?? 2
+            let rir = set.rpe.map { 10 - $0 + bias.reps } ?? 0
             let estimate = load * (1 + (Double(reps) + rir) / 30)
             let base = noise(exercise, reps: reps, assumed: set.rpe == nil)
             let doubt = 0.04 * bias.sd

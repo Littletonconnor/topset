@@ -209,7 +209,7 @@ private struct Hatch: Shape {
             .init("Back", before: 14, after: 18, range: 10...16),
             .init("Quads", before: 10, after: 12, range: 8...14),
             .init("Hamstrings", before: 4, after: 4, range: 6...12),
-            .init("Arms", before: 16, after: 16, range: 8...14),
+            .init("Arms", before: 14, after: 18, range: 16...28),
         ]
     )
     .padding()
