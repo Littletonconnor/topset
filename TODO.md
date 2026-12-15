@@ -46,12 +46,12 @@ named, or tell any thread.
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
       Recommended **A · above the bar** (the dock or tab bar stays
       uncovered). Also B · in the bar and C · a pill at the top.
-- [ ] 🙋 **Sets per muscle card** in Build › Your week (since 13 Dec;
-      thread "Use progressive disclosure across the app").
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs).
-      Recommended **A · status words**: each muscle says its state in words
-      beside its band, the gap to the band hatched. Also B · grouped by state
-      and C · a dot on a ruler.
+- [ ] 🙋 **Look over Sets per muscle A on the canvas** (since 15 Dec). You
+      picked A; it's drawn into
+      [4.07 Build · your week](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#artboard-Scr-Build-Week),
+      with the info sheets beside it as 4.07a and 4.07b. Each muscle shows
+      its gap to its own band. It gets built once you say it looks good. See
+      "Sets per muscle card" below.
 - [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
       Dec; thread "Critique every screen against Apple's apps"). You picked
       all 15. They're drawn into the Home, Programs and You boards now
@@ -72,6 +72,22 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+## Sets per muscle card
+
+Connor picked A on 15 Dec: each muscle's state in words with a glyph
+(✓ In range, ↑ 1.5 to go, ↓ 2 over), measured against that muscle's own band.
+Under the band, a hatched orange stretch runs to the band's floor. Over it, a
+solid orange stretch runs past its top. The header gets an ⓘ button and the
+footer goes. Canvas boards: 4.07, 4.07a and 4.07b. Build only after Connor
+approves the canvas. The info sheet also needs RFC 0019 accepted.
+
+- [ ] 🤖 `VolumeRangeBars` and `WeekPlanScreen`: status words and glyphs,
+      the hatched gap to each group's own floor (`PeriodVolume.groupTargets`),
+      the solid orange past the top, a 0 to 20 scale, and no footer.
+- [ ] 🤖 `InfoSheet` and `InfoTopic.weeklySets`, with the copy from 4.07a
+      and 4.07b, opened from the card's ⓘ.
+- [ ] 🤖 Use the same rows on Review changes, so both screens read the same.
 
 ## Apple critique fixes
 

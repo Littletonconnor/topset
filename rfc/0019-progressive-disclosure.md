@@ -74,7 +74,7 @@ An info sheet is a native iOS 26 sheet with the medium detent, the large detent 
 From the top, a sheet holds:
 
 1. **Title**: the topic as the screen names it, "Sets per muscle", inline in the navigation bar.
-2. **The answer**, one sentence in body text that a lifter could stop reading after: "Most lifters grow well on 6 to 16 hard sets a week, depending on the muscle; more can help, but each extra set adds less."
+2. **The answer**, one or two short sentences in body text that a lifter could stop reading after: "Give each muscle 6 to 16 hard sets a week. Land inside its shaded band and you're doing enough to grow."
 3. **Up to three short sections**, each a small-caps label and at most two sentences: what counts, why, and what to do when you are outside it.
 4. **Sources**, when the claim rests on research: one row per source with authors, year and journal, opening the paper in Safari. Footnote size, below everything else.
 
@@ -88,7 +88,7 @@ A sheet uses the voice of the rest of the app: plain words, second person, numbe
 - 120 words at most, sources excluded. A topic that needs more is two topics.
 - State what the evidence shows and how strong it is, without hedging every clause. "Studies of trained lifters found…" rather than "some research may suggest…".
 - No exclamation marks, no hype, no "simply" or "just".
-- Name the lifter's choice, not an order: "Under 10 is fine for a lighter block," not "Add sets."
+- Name the lifter's choice, not an order: "Under the band is fine for a lighter block," not "Add sets."
 
 ### 5. The first topics
 
@@ -105,7 +105,7 @@ From the audit in the Research section, these topics cover the explanations that
 | What your AI can do                    | `ConnectionScreen`, `AboutScreen`                                       |
 | Versions and undo                      | `EditProgramForm`, `SlotOptionsSheet`, `DaySlotSheet`, `ProgramsScreen` |
 
-The sets-per-muscle card is the first application. Each muscle keeps its own band, the same one the lifter's AI reads in the training summary (chest 10 to 14, hamstrings 6 to 12), shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, adds the info button to its header, and drops its footer.
+The sets-per-muscle card is the first application. Each muscle keeps its own band, the same one the lifter's AI reads in the training summary (chest 10 to 14, hamstrings 6 to 12), shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, marks the gap to the bottom of a muscle's band with a hatched stretch and the part past its top in solid orange, adds the info button to its header, and drops its footer.
 
 ### 6. The More menu
 
