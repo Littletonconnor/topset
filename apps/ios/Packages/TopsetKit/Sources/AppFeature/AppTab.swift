@@ -12,7 +12,7 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
     /// The one-word label under the icon.
     var title: String {
         switch self {
-        case .home: "Home"
+        case .home: "Today"
         case .programs: "Programs"
         case .history: "History"
         case .you: "You"

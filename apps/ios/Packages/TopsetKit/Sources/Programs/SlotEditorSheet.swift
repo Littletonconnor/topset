@@ -45,13 +45,16 @@ struct SlotEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(role: .confirm) {
                         onSave(draft)
                         dismiss()
+                    } label: {
+                        Image(glyph: "checkmark")
                     }
+                    .accessibilityLabel(Text("Save"))
                     .disabled(draft == original)
                 }
             }

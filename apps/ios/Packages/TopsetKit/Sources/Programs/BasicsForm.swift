@@ -114,7 +114,7 @@ struct StepHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            SectionLabel(verbatim: "Step \(step) of 3", accent: true)
+            SectionLabel(verbatim: "Step \(step) of 3")
             Text(title).font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
         }
         .padding(.bottom, Space.s2)

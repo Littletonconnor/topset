@@ -10,8 +10,10 @@ struct RecoveryWidget: View {
     let onConnect: () -> Void
 
     var body: some View {
-        WidgetTile(label: "Last night", systemImage: "moon.fill", tint: Palette.dataSleep, size: size, verdict: verdict)
-        {
+        WidgetTile(
+            label: "Sleep", systemImage: "moon.fill", tint: Palette.dataSleep, size: size, corner: "Last night",
+            verdict: verdict
+        ) {
             if let night = data.lastNight, night.sleep != nil || night.hrv != nil {
                 HStack(alignment: .top, spacing: Space.s5) {
                     if let sleep = night.sleep {
@@ -57,7 +59,10 @@ struct BodyweightWidget: View {
     let size: WidgetSizeClass
 
     var body: some View {
-        WidgetTile(label: "Bodyweight", systemImage: "figure", tint: Palette.dataBody, size: size, verdict: verdict) {
+        WidgetTile(
+            label: "Bodyweight", systemImage: "figure", tint: Palette.dataBody, size: size, verdict: verdict,
+            opens: true
+        ) {
             if let latest = data.weighIns.last {
                 HStack(alignment: .bottom, spacing: Space.s4) {
                     WidgetNumber(value: Self.oneDecimal(latest), unit: WeightUnit.current.symbol)

@@ -40,13 +40,6 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
-      Dec; thread "Critique every screen against Apple's apps"). You picked
-      all 15. They're drawn into the Home, Programs and You boards now
-      ([Home](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)),
-      and the Workout page has them; History is built.
-      Nothing gets built until you say the canvas looks good. See "Apple
-      critique fixes" below.
 
 ### Other decisions
 
@@ -227,28 +220,30 @@ muscle is done; each line below is one topic, its copy written once.
 
 ## Apple critique fixes
 
-Picked by Connor on 15 Dec (all 15). Build only after he approves the canvas.
+Picked by Connor on 15 Dec (all 15); he approved the canvas the same day.
 A new critique comes every Monday.
 
 - [x] Current set is the biggest thing in the live workout table (Workout page).
-- [ ] Blue only on things you can tap: records gold with a star, gains green
-      with an arrow, top sets bold ink, eyebrows and badges grey. Add a lint
-      rule that keeps the tint off plain Text.
-- [ ] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
+- [x] Blue only on things you can tap: records gold with a star, gains green
+      with an arrow, top sets bold ink, eyebrows and badges grey.
+- [ ] Add a lint rule that keeps the tint off plain Text.
+- [x] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
       with the workout accessory going inline.
 - [ ] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade.
 - [x] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
-- [ ] One chart in Health's pattern: segmented range on top, header shows the
+- [x] One chart in Health's pattern: segmented range on top, header shows the
       point you touch, gain in green.
-- [ ] The tab is called Today.
-- [ ] Home card corners say when, with a chevron on cards that open.
-- [ ] Add exercise: muscle chips (search at the bottom with dictation is built).
-- [ ] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
+- [x] The tab is called Today.
+- [x] Home card corners say when, with a chevron on cards that open.
+- [ ] Add exercise in the live workout: muscle chips (the program editor's
+      chooser has them; search at the bottom with dictation is built).
+- [x] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
 - [ ] Swipe to delete in lists, alongside the long-press sheet.
 - [ ] Zoom transitions from a card to its screen.
-- [ ] Body sits in the profile group on You, with its colour in the icon.
+- [x] Body sits in the profile group on You, its icon the same colour as the
+      other rows.
 - [ ] One level of cards on the workout summary.
-- [ ] Setup has no step bar; Not now sits under Continue.
+- [x] Setup has no step bar; Not now sits under Continue.
 
 ## Smart progression, calibration and warm-ups
 
