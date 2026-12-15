@@ -35,6 +35,6 @@ struct PlanVolumeTests {
             let bounds = PeriodVolume.groupTargets[group]
             #expect(PlanVolume.range(for: group) == bounds.map { $0.min...$0.max })
         }
-        #expect(PlanVolume.span == "6 to 16")
+        #expect(PlanVolume.span == "6 to 36")
     }
 }
