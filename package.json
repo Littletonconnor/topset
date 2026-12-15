@@ -30,6 +30,7 @@
     "ios:sweep": "pnpm --filter @topset/ios sweep",
     "ios:journey": "pnpm --filter @topset/ios journey",
     "ios:perf": "pnpm --filter @topset/ios perf",
+    "ios:shots": "node scripts/sweepShots.ts",
     "lint:swift": "node scripts/swift.ts lint",
     "swift:test": "pnpm --filter @topset/ios swift:test"
   },

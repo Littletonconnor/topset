@@ -71,7 +71,9 @@ footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`). Sets per
 muscle is done; each line below is one topic, its copy written once.
 
 - [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
-      on Build › Your week with status words and its sheet.
+      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
+      words and glyphs against each muscle's own band, the hatched gap, and its
+      sheet.
 - [ ] 🤖 RPE: replace the footers in Progression setup, Settings › Training
       and the sets-and-reps editor.
 - [ ] 🤖 How weights go up (double progression): sets-and-reps editor,

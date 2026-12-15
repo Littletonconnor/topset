@@ -118,13 +118,8 @@ public struct ReviewSections: View {
                 }
             }
             if !volume.isEmpty {
-                section("Weekly sets per muscle", side: comparesVolume ? "Changed only" : nil) {
-                    VStack(alignment: .leading, spacing: Space.s2) {
-                        VolumeRangeBars(volume)
-                        Text(verbatim: volumeNote)
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                section("Weekly sets per muscle", side: comparesVolume ? "Changed only" : nil, info: .weeklySets) {
+                    VolumeRangeBars(volume)
                 }
             }
             if !warnings.isEmpty {
@@ -155,7 +150,8 @@ public struct ReviewSections: View {
     }
 
     private func section(
-        _ title: LocalizedStringKey, side: LocalizedStringKey? = nil, @ViewBuilder content: () -> some View
+        _ title: LocalizedStringKey, side: LocalizedStringKey? = nil, info: InfoTopic? = nil,
+        @ViewBuilder content: () -> some View
     )
         -> some View
     {
@@ -164,16 +160,9 @@ public struct ReviewSections: View {
                 Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
                 if let side { Text(side).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+                if let info { InfoButton(info) }
             }
             content()
         }
-    }
-}
-
-extension ReviewSections {
-    /// What the bars count and why some numbers end in .5.
-    private var volumeNote: String {
-        "Each shaded band is where most lifters build that muscle, in hard sets a week. "
-            + "A set counts half for a muscle that only assists, like triceps on bench press."
     }
 }

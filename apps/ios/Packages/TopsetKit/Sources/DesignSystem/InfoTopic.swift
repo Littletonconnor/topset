@@ -17,11 +17,14 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// One sentence a lifter could stop reading after.
+    /// One or two short sentences a lifter could stop reading after.
     public var answer: String {
         switch self {
         case .weeklySets:
-            String(localized: "Land each muscle in its shaded band most weeks: that's where most lifters grow.")
+            String(
+                localized:
+                    "Give each muscle 6 to 16 hard sets a week. Land inside its shaded band and you're doing enough to grow."
+            )
         }
     }
 
@@ -34,21 +37,21 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
                     String(localized: "What counts"),
                     String(
                         localized:
-                            "Every working set at RPE 7 or harder, or one you didn't rate. Warm-ups don't. A muscle that only helps, like triceps on bench, gets half a set."
+                            "Any working set at RPE 7 or harder, 3 reps or fewer left; unrated sets count too, warm-ups don't. A muscle that only helps, like triceps on bench, gets half a set."
                     )
                 ),
                 InfoSection(
-                    String(localized: "Why these numbers"),
+                    String(localized: "Why the bands differ"),
                     String(
                         localized:
-                            "More hard sets build more muscle, but each one adds less than the last. Back and chest get a higher band than hamstrings or calves."
+                            "Back takes the most, 10 to 16 sets. Hamstrings, glutes and calves already work in squats and deadlifts, so 6 to 12 of their own is plenty."
                     )
                 ),
                 InfoSection(
                     String(localized: "Under or over"),
                     String(
                         localized:
-                            "Chasing strength, below the band can be plenty. Above it works for a few weeks if you recover well; when every session leaves you beat up, cut sets first."
+                            "Under it, add a set or two next week; for strength alone, the low end is enough. Over it works for a few weeks if you recover well, then pull back."
                     )
                 ),
             ]
