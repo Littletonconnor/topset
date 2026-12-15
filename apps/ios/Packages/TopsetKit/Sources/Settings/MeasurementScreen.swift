@@ -45,14 +45,6 @@ struct MeasurementScreen: View {
             }
         }
         .sheet(isPresented: $logging) { LogBodySheet(primary: kind, permissions: permissions) }
-        .confirmationDialog(
-            "Delete this entry?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible, presenting: deleting
-        ) { day in
-            Button("Delete \(BodyText.text(kind, day.value))", role: .destructive) { delete(day) }
-        } message: { _ in
-            if BodyLog.healthKinds.contains(kind) { Text("It's removed from Apple Health too.") }
-        }
     }
 
     private func entry(_ day: BodyQuery.Day) -> some View {
@@ -73,6 +65,17 @@ struct MeasurementScreen: View {
             if day.isManual {
                 Button("Delete", glyph: "trash", role: .destructive) { deleting = day }
             }
+        }
+        // On the row that was pressed, so iOS draws the dialog from it.
+        .confirmationDialog(
+            "Delete this entry?",
+            isPresented: Binding(
+                get: { deleting?.externalID == day.externalID }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete \(BodyText.text(kind, day.value))", role: .destructive) { delete(day) }
+        } message: {
+            if BodyLog.healthKinds.contains(kind) { Text("It's removed from Apple Health too.") }
         }
     }
 

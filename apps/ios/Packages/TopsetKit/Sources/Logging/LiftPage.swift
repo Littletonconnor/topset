@@ -18,6 +18,8 @@ struct LiftPage: View {
     /// Where Topset stands on the lift; nil when it isn't known yet.
     var calibration: CalibrationState?
     let menu: ExerciseMenu
+    /// "Remove Bench Press?", on the ⋯ that asked, so iOS draws it from there.
+    let removeDialog: RemoveExerciseDialog
     let actions: Actions
     /// The note pinned to this exercise, shown under the name every workout; tap to edit.
     var pinned: Pinned?
@@ -74,6 +76,7 @@ struct LiftPage: View {
             }
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
+                .modifier(removeDialog)
         }
         .padding(.leading, Space.s1)
     }

@@ -14,19 +14,27 @@ struct SupersetCard: View {
     let showsLastTime: Bool
     let menu: SupersetMenu
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
+    let dialogs: Dialogs
     let actions: LiftPage.Actions
+
+    /// The questions the ⋯ menus ask, each drawn from the ⋯ that asked.
+    struct Dialogs {
+        let superset: RemoveSupersetDialog
+        let lift: (WorkoutExercise) -> RemoveExerciseDialog
+    }
 
     /// Each lift's stats, for last time.
     @Query private var stats: [ExerciseStats]
 
     init(
         lifts: [WorkoutExercise], showsLastTime: Bool, menu: SupersetMenu,
-        liftMenu: @escaping (WorkoutExercise) -> SupersetLiftMenu, actions: LiftPage.Actions
+        liftMenu: @escaping (WorkoutExercise) -> SupersetLiftMenu, dialogs: Dialogs, actions: LiftPage.Actions
     ) {
         self.lifts = lifts
         self.showsLastTime = showsLastTime
         self.menu = menu
         self.liftMenu = liftMenu
+        self.dialogs = dialogs
         self.actions = actions
         let ids = lifts.map(\.exerciseID)
         _stats = Query(FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) }))
@@ -85,6 +93,7 @@ struct SupersetCard: View {
             }
             Spacer(minLength: 0)
             MoreMenu("More for the superset", placement: .inline) { menu }
+                .modifier(dialogs.superset)
         }
         .padding(.leading, Space.s1)
         .contextMenu { menu }
@@ -104,6 +113,7 @@ struct SupersetCard: View {
             .padding(.leading, Space.s1)
             Spacer(minLength: 0)
             MoreMenu("More for \(lift.name)", placement: .inline, width: HitTarget.min) { liftMenu }
+                .modifier(dialogs.lift(lift))
         }
         .padding(.horizontal, Space.s1)
         .contextMenu { liftMenu }
