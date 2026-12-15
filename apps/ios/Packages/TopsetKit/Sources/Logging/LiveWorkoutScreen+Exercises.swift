@@ -76,7 +76,8 @@ extension LiveWorkoutScreen {
             lighterDayNotice(for: item)
             LiftPage(
                 entry: entry, showsLastTime: athlete?.preferences?.showLastTime ?? true,
-                calibration: calibrating[item.exerciseID], gym: gym, menu: menu, removeDialog: removeDialog(for: [item]),
+                calibration: calibrating[item.exerciseID], gym: gym,
+                menu: menu, removeDialog: removeDialog(for: [item]),
                 actions: cardActions(addSet: { log.addSet(to: item) }),
                 pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
                     LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
