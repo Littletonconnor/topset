@@ -32,6 +32,17 @@ struct ExerciseChooser: View {
     /// Every catalog exercise: lifts, holds, carries, cardio and assisted.
     private static let plannable = Catalog.all
 
+    /// The catalog under each muscle chip, filtered once.
+    private static let plannableByMuscle: [MuscleFilter: [CatalogExercise]] = Dictionary(
+        uniqueKeysWithValues: MuscleFilter.allCases.map { filter in
+            (filter, plannable.filter { filter.includes($0.primaryMuscles) })
+        }
+    )
+
+    private static func plannable(for muscle: MuscleFilter) -> [CatalogExercise] {
+        plannableByMuscle[muscle] ?? plannable
+    }
+
     var body: some View {
         NavigationStack {
             exerciseList
@@ -72,25 +83,32 @@ struct ExerciseChooser: View {
     }
 
     private var exerciseList: some View {
-        List {
+        // Each list is filtered once per pass; the whole catalog per chip is
+        // filtered once per launch (RFC 0008: a chip tap stays under 8 ms).
+        let suggested = query.isEmpty ? shown(suggestions) : []
+        let recentShown = query.isEmpty ? shown(recent) : []
+        let customShown = query.isEmpty ? shown(custom) : []
+        let results =
+            query.isEmpty
+            ? Self.plannable(for: muscle)
+            : shown(Catalog.search(query, in: custom + Self.plannable))
+        return List {
             if case .swap(let replacing) = mode, query.isEmpty {
                 Section(label: "Replacing") {
                     SlotRow(prescription: replacing).listRowBackground(Palette.surface1)
                 }
             }
-            if query.isEmpty, !shown(suggestions).isEmpty {
-                Section(label: "Works the same muscles") { ForEach(shown(suggestions)) { row($0) } }
+            if !suggested.isEmpty {
+                Section(label: "Works the same muscles") { ForEach(suggested) { row($0) } }
             }
-            if query.isEmpty, !shown(recent).isEmpty {
-                Section(label: "Recent") { ForEach(shown(recent)) { row($0) } }
+            if !recentShown.isEmpty {
+                Section(label: "Recent") { ForEach(recentShown) { row($0) } }
             }
-            if query.isEmpty, !shown(custom).isEmpty {
-                Section(label: "Your exercises") { ForEach(shown(custom)) { row($0) } }
+            if !customShown.isEmpty {
+                Section(label: "Your exercises") { ForEach(customShown) { row($0) } }
             }
             Section(query.isEmpty ? "All exercises" : "Results") {
-                ForEach(shown(Catalog.search(query, in: query.isEmpty ? Self.plannable : custom + Self.plannable))) {
-                    row($0)
-                }
+                ForEach(results) { row($0) }
             }
             Section {
                 Button("New exercise", glyph: "plus") { creating = true }
