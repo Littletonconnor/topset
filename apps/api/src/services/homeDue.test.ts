@@ -7,6 +7,7 @@ const base: DueFacts = {
   cadences: ["weekly", "end_of_block"],
   plannedDays: ["mon", "wed", "fri"],
   block: { start: "2026-11-30", weeks: 8, deload_weeks: [4] },
+  firstTrained: "2026-11-30",
   startedToday: false,
   finishedSinceLastAsk: false,
   mine: [],
@@ -21,6 +22,14 @@ describe("what is due", () => {
       mine: [{ series: "weekly_check_in" as const, updatedAt: new Date("2026-12-14T09:00:00Z") }],
     };
     expect(dueItems(done)).toEqual([]);
+  });
+
+  test("a new lifter has no weekly or monthly check-in for the time before they trained", () => {
+    const facts = { ...base, cadences: ["weekly" as const, "monthly" as const] };
+    expect(dueItems({ ...facts, firstTrained: null })).toEqual([]);
+    // First workout this week and this month: last week and last month had none.
+    expect(dueItems({ ...facts, firstTrained: "2026-12-15" })).toEqual([]);
+    expect(dueItems({ ...facts, firstTrained: "2026-12-07" }).map((item) => item.cadence)).toEqual(["weekly"]);
   });
 
   test("before training only on a planned day that hasn't started", () => {

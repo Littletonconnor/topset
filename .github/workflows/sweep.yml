@@ -1,8 +1,9 @@
 name: Sweep
 
-# Opens every screen of the app in light, dark and the largest text with
-# Apple's accessibility audit, then measures the iPhone rows of
-# perf-budgets.json (`pnpm ios:sweep`, `pnpm ios:perf`). It takes longer than
+# Walks a new lifter's first day (`pnpm ios:journey`), opens every screen of
+# the app in light, dark and the largest text with Apple's accessibility
+# audit, then measures the iPhone rows of perf-budgets.json
+# (`pnpm ios:sweep`, `pnpm ios:perf`). It takes longer than
 # the iOS check, so it runs nightly on main, by hand, and on a pull request
 # with the `sweep` label (on every push while the label is on). It does not
 # block merging until the audits are clean.
@@ -74,3 +75,38 @@ jobs:
         run: |
           echo "::error::sweep: ${{ steps.sweep.outcome }}, perf: ${{ steps.perf.outcome }}. The steps above list each finding."
           exit 1
+
+  # A new lifter's first day, tapped through with no AI (FirstWeekJourneyTests).
+  # Its own job, so its result and screenshots arrive before the long sweep's.
+  journey:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'sweep') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'sweep'))
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Show the toolchain
+        run: |
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+
+      - name: Boot the simulator
+        run: nohup apps/ios/scripts/xcode.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
+
+      - uses: actions/cache@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Walk a new lifter's first day
+        run: apps/ios/scripts/xcode.sh journey
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: journey
+          path: apps/ios/build/journey/

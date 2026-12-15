@@ -3984,7 +3984,7 @@
         "load_lb": 195,
         "decision": "first_time",
         "sets_delta": 0,
-        "because": "First time. Start at 195.",
+        "because": "e1RM 247. Start at 195.",
         "rule_applied": "double"
       }
     },

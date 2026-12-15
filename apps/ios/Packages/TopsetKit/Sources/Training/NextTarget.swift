@@ -83,8 +83,11 @@ enum NextTarget {
 
     private static func firstTime(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied) -> NextTargetResult
     {
-        if let load = e1rmLoad(input) ?? plannedLoad(input) {
-            return input.result(load: load, .firstTime, "First time. Start at \(loadText(load)).", applied)
+        // New to this slot, but the lift has an e1RM from elsewhere: say where the load comes from.
+        let fromE1rm = e1rmLoad(input)
+        if let load = fromE1rm ?? plannedLoad(input) {
+            let start = fromE1rm == nil ? "First time." : "e1RM \(loadText(input.e1rmLb ?? 0))."
+            return input.result(load: load, .firstTime, "\(start) Start at \(loadText(load)).", applied)
         }
         let effort = decimalText(input.prescription.rpe?.max ?? 8)
         let count = decimalText(input.prescription.reps?.max ?? 8)

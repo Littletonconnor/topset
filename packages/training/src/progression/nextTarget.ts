@@ -13,10 +13,13 @@ type Applied = NextTargetResult["rule_applied"];
 
 function firstTime(input: NextTargetInput, applied: Applied): NextTargetResult {
   const reps = input.prescription.reps;
-  const load = e1rmLoad(input) ?? plannedLoad(input);
   const base = { reps, sets_delta: 0, decision: "first_time" as const, rule_applied: applied };
+  // New to this slot, but the lift has an e1RM from elsewhere: say where the load comes from.
+  const fromE1rm = e1rmLoad(input);
+  const load = fromE1rm ?? plannedLoad(input);
   if (load !== null) {
-    return { ...base, load_lb: load, because: clip(`First time. Start at ${loadText(load)}.`) };
+    const start = fromE1rm === null ? "First time." : `e1RM ${loadText(input.e1rm_lb ?? 0)}.`;
+    return { ...base, load_lb: load, because: clip(`${start} Start at ${loadText(load)}.`) };
   }
   const effort = input.prescription.rpe?.max ?? 8;
   const count = reps?.max ?? 8;
