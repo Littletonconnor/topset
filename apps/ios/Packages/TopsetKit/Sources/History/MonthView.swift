@@ -21,11 +21,16 @@ struct MonthView: View {
     let onAgain: (Workout) -> Void
 
     @Query private var workouts: [Workout]
+    /// Every program, for the days their weeks changed this month.
+    @Query private var programs: [Store.Program]
+    @Environment(\.modelContext) private var context
     @State private var day: Day?
     /// The workout Do this again picked, started once the day sheet has closed.
     @State private var again: Workout?
     /// Workouts finished on each day of the month, rebuilt when they change.
     @State private var trained: [String: Int] = [:]
+    /// Rest, moved and lighter days this month, rebuilt when a program's changes do.
+    @State private var offDays = OffDays(in: DateInterval())
 
     init(month: Date, isNew: Bool, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
         grid = MonthGrid(month: month)
@@ -37,10 +42,11 @@ struct MonthView: View {
 
     var body: some View {
         VStack(spacing: Space.s4) {
-            MonthCalendar(grid: grid, trained: trained, onMove: onMove) { cell in
+            MonthCalendar(grid: grid, trained: trained, rested: offDays.restKeys, onMove: onMove) { cell in
                 if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
             footer
+            if !offDays.rows.isEmpty { OffDaysCard(rows: offDays.rows) }
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
             DaySheet(key: day.key, date: day.date) { again = $0 }
@@ -48,7 +54,21 @@ struct MonthView: View {
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
         }
+        .onChange(of: overridesKey, initial: true) { findOffDays() }
         .onAppear(perform: openTour)
+    }
+
+    /// Changes whenever a program's dated changes do.
+    private var overridesKey: [String] {
+        programs.flatMap { program in program.overrides.filter(\.isActive).map(\.id) }.sorted()
+    }
+
+    private func findOffDays() {
+        let book = ProgramBook(context: context)
+        let changes = programs.flatMap { program in
+            book.datedChanges(in: program, from: grid.interval.start, to: grid.interval.end)
+        }
+        offDays = OffDays(changes, in: grid.interval)
     }
 
     /// Starts the workout Do this again picked. Only once the sheet has

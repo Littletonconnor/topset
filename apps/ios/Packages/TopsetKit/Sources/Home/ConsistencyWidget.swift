@@ -12,7 +12,7 @@ struct ConsistencyWidget: View {
     var body: some View {
         WidgetTile(
             label: "Days trained", systemImage: "checkmark.seal.fill", tint: Palette.accentText, size: size,
-            corner: size == .small ? this?.name : "3 months", verdict: verdict
+            corner: size == .small ? this?.name : "3 months", verdict: verdict, opens: true
         ) {
             if let this {
                 switch size {

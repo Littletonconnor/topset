@@ -2,12 +2,15 @@ import DesignSystem
 import SwiftUI
 
 /// The month grid: trained days on a blue disc, a dot under the number when
-/// there were two workouts or more, today ringed, days still to come dimmed.
+/// there were two workouts or more, today ringed, a day taken off (a rest
+/// day, or a session moved away) in a dashed ring, days still to come dimmed.
 /// Trained days are buttons that open the day. Chevrons move a month at a time.
 struct MonthCalendar: View {
     let grid: MonthGrid
     /// Workouts finished on each day, by its `localDate` key.
     let trained: [String: Int]
+    /// Days a planned session was taken off, by `localDate` key.
+    var rested: Set<String> = []
     let onMove: (Int) -> Void
     let onSelect: (MonthGrid.Cell) -> Void
 
@@ -77,16 +80,18 @@ struct MonthCalendar: View {
                 .accessibilityLabel(label)
                 .accessibilityValue(count > 1 ? Text("\(count) workouts") : Text("Trained"))
             } else {
-                disc(number, date: date, count: 0)
+                let isRest = cell.key.map { rested.contains($0) } ?? false
+                disc(number, date: date, count: 0, rested: isRest)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(label)
+                    .accessibilityValue(isRest ? Text("Rest day") : Text(verbatim: ""))
             }
         } else {
             Color.clear.frame(minHeight: 44).accessibilityHidden(true)
         }
     }
 
-    private func disc(_ number: Int, date: Date, count: Int) -> some View {
+    private func disc(_ number: Int, date: Date, count: Int, rested: Bool = false) -> some View {
         let didTrain = count > 0
         return Text(number.formatted())
             .font(.system(.callout, design: .rounded, weight: didTrain ? .bold : .semibold))
@@ -99,6 +104,11 @@ struct MonthCalendar: View {
             .overlay(alignment: .bottom) {
                 if count > 1 {
                     Circle().fill(Palette.onAccent.opacity(0.6)).frame(width: 4, height: 4).padding(.bottom, 4)
+                }
+            }
+            .overlay {
+                if rested && !Calendar.current.isDateInToday(date) {
+                    Circle().strokeBorder(Palette.ink2, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                 }
             }
             .overlay {

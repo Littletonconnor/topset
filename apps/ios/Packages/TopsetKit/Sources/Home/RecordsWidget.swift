@@ -62,7 +62,7 @@ struct VolumeWidget: View {
     var body: some View {
         WidgetTile(
             label: "Hard sets", systemImage: "square.stack.3d.up.fill", tint: Palette.accentText, size: size,
-            verdict: verdict
+            corner: "This week", verdict: verdict
         ) {
             if data.volume.isEmpty {
                 EmptyWidgetBody(sentence: "Log a week of training to see sets per muscle.")

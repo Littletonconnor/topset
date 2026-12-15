@@ -39,13 +39,16 @@ struct WeekAdjustSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(role: .confirm) {
                         onSave(changes)
                         dismiss()
+                    } label: {
+                        Image(glyph: "checkmark")
                     }
+                    .accessibilityLabel(Text("Save"))
                     .disabled(changes.isEmpty)
                 }
             }

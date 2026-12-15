@@ -1,4 +1,3 @@
-import CoreGraphics
 import Store
 import SwiftData
 import Testing
@@ -39,19 +38,6 @@ struct ExerciseRowTests {
         #expect(lift.orderedSets.contains { $0.type == .warmup && !$0.isLogged })
     }
 
-    @Test("a sideways swipe goes to the next lift leftward and the one before rightward")
-    func swipeStep() {
-        #expect(ExerciseRow.swipeStep(CGSize(width: -80, height: 10)) == 1)
-        #expect(ExerciseRow.swipeStep(CGSize(width: 90, height: -20)) == -1)
-    }
-
-    @Test("a scroll or a short drag is no swipe")
-    func notASwipe() {
-        #expect(ExerciseRow.swipeStep(CGSize(width: -30, height: 0)) == nil)
-        #expect(ExerciseRow.swipeStep(CGSize(width: -80, height: 70)) == nil)
-        #expect(ExerciseRow.swipeStep(CGSize(width: 5, height: 300)) == nil)
-    }
-
     @Test("the neighbour stops at the first and the last lift")
     func neighbour() {
         let rows = ["a", "b", "c"].enumerated().map { ExerciseRow(id: $1, index: $0, entries: []) }
@@ -60,6 +46,15 @@ struct ExerciseRowTests {
         #expect(ExerciseRow.neighbour(of: "c", in: rows, step: 1) == nil)
         #expect(ExerciseRow.neighbour(of: "a", in: rows, step: -1) == nil)
         #expect(ExerciseRow.neighbour(of: nil, in: rows, step: 1) == nil)
+    }
+
+    @Test("only the lift right before or after is a neighbour, so the pager slides there and jumps further")
+    func isNeighbour() {
+        let rows = ["a", "b", "c"].enumerated().map { ExerciseRow(id: $1, index: $0, entries: []) }
+        #expect(ExerciseRow.isNeighbour("b", of: "a", in: rows))
+        #expect(ExerciseRow.isNeighbour("a", of: "b", in: rows))
+        #expect(!ExerciseRow.isNeighbour("c", of: "a", in: rows))
+        #expect(!ExerciseRow.isNeighbour("a", of: nil, in: rows))
     }
 
     @Test("a dragged lift takes the place of the tile it passes over")

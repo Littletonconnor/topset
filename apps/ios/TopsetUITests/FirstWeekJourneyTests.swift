@@ -30,7 +30,7 @@ final class FirstWeekJourneyTests: XCTestCase {
             tap(app, app.buttons["Not now"], "Not now on \(step)")
         }
         keep(app, "connect-ai")
-        tap(app, app.navigationBars.buttons["Skip"], "Skip on Connect your AI")
+        tap(app, app.buttons["Not now"], "Not now on Connect your AI")
         keep(app, "import")
         tap(app, app.buttons["Not now"], "Not now on import")
 
@@ -42,7 +42,7 @@ final class FirstWeekJourneyTests: XCTestCase {
         tap(app, save, "Save and start")
 
         // Home's Today card starts the first day, today or ahead of time.
-        tap(app, app.tabBars.buttons["Home"], "the Home tab")
+        tap(app, app.tabBars.buttons["Today"], "the Today tab")
         keep(app, "home-day-one")
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start '")).firstMatch
         tap(app, start, "Start on the Today card")

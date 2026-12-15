@@ -42,7 +42,7 @@ struct RunAgainSheet: View {
             .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             .safeAreaBar(edge: .bottom) {

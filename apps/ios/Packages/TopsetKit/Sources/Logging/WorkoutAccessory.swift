@@ -15,6 +15,8 @@ public struct WorkoutAccessory: View {
     private let onOpen: () -> Void
 
     @Environment(\.modelContext) private var context
+    /// Inline beside a shrunken tab bar, it keeps the clock and drops the line of detail.
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     public init(workout: Workout, athlete: Athlete?, onOpen: @escaping () -> Void) {
         self.workout = workout
@@ -72,11 +74,14 @@ public struct WorkoutAccessory: View {
         }
     }
 
+    @ViewBuilder
     private func detail(_ next: String?, or label: String) -> some View {
-        Text(verbatim: next ?? label)
-            .font(.topsetFootnote).monospacedDigit()
-            .foregroundStyle(Palette.ink2)
-            .lineLimit(1)
+        if placement != .inline {
+            Text(verbatim: next ?? label)
+                .font(.topsetFootnote).monospacedDigit()
+                .foregroundStyle(Palette.ink2)
+                .lineLimit(1)
+        }
     }
 
     private func skip() {

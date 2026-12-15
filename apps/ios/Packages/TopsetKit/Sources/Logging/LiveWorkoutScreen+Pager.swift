@@ -1,0 +1,72 @@
+import DesignSystem
+import Store
+import SwiftUI
+
+/// The lifts side by side as pages, the way Photos and Weather page: the
+/// page follows the finger and settles on the next or previous lift when let
+/// go. Each page scrolls up and down on its own.
+extension LiveWorkoutScreen {
+    /// Every lift and superset as a page in one paging scroll view. `open`
+    /// stays the lift on screen: a swipe sets it, and when the strip, a
+    /// logged last set or an edit sets it, the pager follows.
+    func pager(_ progress: WorkoutProgress) -> some View {
+        let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
+        let count: Int = rows.count
+        let shown: WorkoutExercise.ID? = shownRow(rows)?.id
+        return ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                if rows.isEmpty {
+                    // No lifts yet: one page, so a change your AI has waiting still shows.
+                    liftPage(nil, count: 0)
+                        .containerRelativeFrame(.horizontal)
+                } else {
+                    ForEach(rows) { row in
+                        liftPage(row, count: count)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollIndicators(.hidden)
+        .scrollPosition(id: $pageID)
+        .onChange(of: shown, initial: true) { _, id in follow(id, in: rows) }
+        .onChange(of: pageID) { _, id in
+            // A swipe landed on another lift: open it. The pager setting it from `open` matches already.
+            if let id, id != shown { open = id }
+        }
+    }
+
+    /// One lift's page, scrolling up and down under the strip.
+    private func liftPage(_ row: ExerciseRow?, count: Int) -> some View {
+        ScrollView {
+            page(row, count: count)
+                .padding(.horizontal, Space.s4)
+                .padding(.top, Space.s2)
+                .padding(.bottom, Space.s8)
+                // A tap on the page, off any field or button, puts the keypad away.
+                .contentShape(.rect)
+                .onTapGesture { putKeypadAway() }
+        }
+        .scrollIndicators(.hidden)
+        // Scrolling the page puts the keypad away, as Messages does with its keyboard.
+        .onScrollPhaseChange { _, phase in
+            if phase == .interacting { putKeypadAway() }
+        }
+        // Content passing under the strip stops at a crisp edge instead of showing through.
+        .scrollEdgeEffectStyle(.hard, for: .top)
+    }
+
+    /// Moves the pager to the row `open` is in: slides to a next-door lift,
+    /// as a swipe would, and jumps to one further off rather than racing past
+    /// every page between.
+    private func follow(_ id: WorkoutExercise.ID?, in rows: [ExerciseRow]) {
+        guard let id, id != pageID else { return }
+        if ExerciseRow.isNeighbour(id, of: pageID, in: rows) {
+            Motion.animate(.scroll) { pageID = id }
+        } else {
+            pageID = id
+        }
+    }
+}

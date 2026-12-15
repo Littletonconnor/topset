@@ -17,7 +17,7 @@ struct SlotRow: View {
                 Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 if let pairedWith {
                     Text(verbatim: "Superset with \(pairedWith)")
-                        .font(.topsetFootnote).foregroundStyle(Palette.accentText)
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }
             Spacer(minLength: 0)
