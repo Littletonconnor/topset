@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Weekly hard sets per muscle against the range most lifters grow on for
-/// that muscle: a shaded band for its range, a tick where it was, the bar
-/// where it goes, and anything past the range in the caution colour. A row
-/// outside its range says so in words ("Over 14", "Under 6"), so colour is
-/// never the only signal. A row whose sets didn't move (a new program, a week plan) draws no
-/// tick and no arrow, and the key drops "Before" when no row has one.
+/// Weekly hard sets per muscle against that muscle's own band, the range
+/// most lifters grow on for it: a green band for the range, the blue bar for
+/// the sets, a tick where it was. Every row says where it stands in words with
+/// a glyph ("In range", "1.5 to go", "2 over"), so colour only repeats it.
+/// Under the band, a hatched orange stretch runs to the band's floor; past its
+/// top, the bar turns solid orange. A row whose sets didn't move (a new
+/// program, a week plan) draws no tick and no arrow.
 public struct VolumeRangeBars: View {
     public struct Row: Hashable, Sendable, Identifiable {
         let name: String
@@ -21,6 +22,9 @@ public struct VolumeRangeBars: View {
             self.after = after
             self.range = range
         }
+
+        /// Where the row's sets sit against its band.
+        public var status: Status { Status(after, range: range) }
     }
 
     private let rows: [Row]
@@ -48,11 +52,7 @@ public struct VolumeRangeBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                         Text(verbatim: row.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
-                        if let flag = flag(row) {
-                            Text(verbatim: flag)
-                                .font(.topsetFootnote.weight(.semibold))
-                                .foregroundStyle(Palette.caution)
-                        }
+                        status(row.status)
                         value(row)
                     }
                     track(row).frame(height: 10)
@@ -61,23 +61,16 @@ public struct VolumeRangeBars: View {
                 .accessibilityLabel(Text(verbatim: accessibility(row)))
             }
             scale
-            HStack(spacing: Space.s4) {
+            if compares {
                 Label {
-                    Text("Where most lifters grow")
+                    Text("Before")
                 } icon: {
-                    RoundedRectangle(cornerRadius: 3).fill(Palette.fillControlStrong).frame(width: 18, height: 10)
+                    Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 14)
                 }
-                if compares {
-                    Label {
-                        Text("Before")
-                    } icon: {
-                        Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 14)
-                    }
-                }
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .accessibilityHidden(true)
             }
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-            .accessibilityHidden(true)
         }
         .padding(framed ? Space.s4 : 0)
         .padding(.vertical, framed ? 0 : Space.s2)
@@ -87,13 +80,22 @@ public struct VolumeRangeBars: View {
     private func value(_ row: Row) -> some View {
         HStack(spacing: 3) {
             if row.before != row.after {
-                Text(verbatim: decimalString(row.before)).foregroundStyle(Palette.ink2)
+                Text(verbatim: Self.decimalString(row.before)).foregroundStyle(Palette.ink2)
                 Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
             }
-            Text(verbatim: decimalString(row.after)).foregroundStyle(Palette.ink)
+            Text(verbatim: Self.decimalString(row.after)).foregroundStyle(Palette.ink)
         }
         .font(.system(.callout, design: .rounded, weight: .bold))
         .monospacedDigit()
+    }
+
+    private func status(_ status: Status) -> some View {
+        HStack(spacing: 3) {
+            Image(glyph: status.glyph).font(.caption2.weight(.heavy))
+            Text(verbatim: status.words)
+        }
+        .font(.topsetFootnote.weight(.semibold))
+        .foregroundStyle(status.color)
     }
 
     private func track(_ row: Row) -> some View {
@@ -103,12 +105,22 @@ public struct VolumeRangeBars: View {
             let x = { (value: Double) in width * min(value, top) / top }
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.fillControl)
-                Rectangle().fill(Palette.fillControlStrong)
+                Rectangle().fill(Palette.statusUp.opacity(0.16))
+                    .overlay(alignment: .leading) { bandEdge }
+                    .overlay(alignment: .trailing) { bandEdge }
                     .frame(width: x(range.upperBound) - x(range.lowerBound))
                     .offset(x: x(range.lowerBound))
                 Capsule().fill(Palette.accentText).frame(width: max(6, x(min(row.after, range.upperBound))))
+                if row.after < range.lowerBound {
+                    Hatch()
+                        .stroke(Palette.attention, lineWidth: 2)
+                        .opacity(0.75)
+                        .frame(width: x(range.lowerBound) - x(row.after))
+                        .clipShape(.rect(bottomTrailingRadius: 5, topTrailingRadius: 5))
+                        .offset(x: x(row.after))
+                }
                 if row.after > range.upperBound {
-                    Rectangle().fill(Palette.caution)
+                    Rectangle().fill(Palette.attention)
                         .frame(width: x(row.after) - x(range.upperBound))
                         .clipShape(.rect(bottomTrailingRadius: 5, topTrailingRadius: 5))
                         .offset(x: x(range.upperBound))
@@ -120,10 +132,14 @@ public struct VolumeRangeBars: View {
         }
     }
 
+    private var bandEdge: some View {
+        Rectangle().fill(Palette.statusUp.opacity(0.55)).frame(width: 1.5)
+    }
+
     private var scale: some View {
         GeometryReader { proxy in
-            ForEach([0, top / 2, top], id: \.self) { mark in
-                Text(verbatim: decimalString(mark))
+            ForEach(marks, id: \.self) { mark in
+                Text(verbatim: Self.decimalString(mark))
                     .font(.system(.caption2, design: .rounded, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
@@ -135,22 +151,24 @@ public struct VolumeRangeBars: View {
         .accessibilityHidden(true)
     }
 
-    /// "Over 14" or "Under 6"; nil inside the row's range, which needs no word.
-    private func flag(_ row: Row) -> String? {
-        if row.after > row.range.upperBound { return "Over \(decimalString(row.range.upperBound))" }
-        if row.after < row.range.lowerBound { return "Under \(decimalString(row.range.lowerBound))" }
-        return nil
+    /// 0, 5, 10, 15, 20 on a short scale; every 10 on a longer one.
+    private var marks: [Double] {
+        Array(stride(from: 0, through: top, by: top <= 20 ? 5 : 10))
     }
 
     private func accessibility(_ row: Row) -> String {
-        let band = "\(decimalString(row.range.lowerBound)) to \(decimalString(row.range.upperBound))"
-        let place = flag(row)?.lowercased() ?? "in the \(band) range"
-        let now = "\(row.name), \(decimalString(row.after)) sets a week, \(place)"
-        return row.before == row.after ? now : "\(now), was \(decimalString(row.before))"
+        let band = "\(Self.decimalString(row.range.lowerBound)) to \(Self.decimalString(row.range.upperBound))"
+        let place =
+            switch row.status {
+            case .inRange: "in the \(band) range"
+            default: "\(row.status.words), range \(band)"
+            }
+        let now = "\(row.name), \(Self.decimalString(row.after)) sets a week, \(place)"
+        return row.before == row.after ? now : "\(now), was \(Self.decimalString(row.before))"
     }
 
     /// "24", "24.5".
-    private func decimalString(_ value: Double) -> String {
+    static func decimalString(_ value: Double) -> String {
         value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value)
     }
 }

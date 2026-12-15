@@ -40,9 +40,11 @@ struct WeekPlanScreen: View {
                     )
                     .listRowBackground(Palette.surface1)
                 } header: {
-                    SectionLabel("Sets per muscle, per week")
-                } footer: {
-                    Text("Shaded: where most lifters grow, \(PlanVolume.span) hard sets a week by muscle.")
+                    HStack {
+                        SectionLabel("Sets per muscle, per week")
+                        Spacer(minLength: Space.s2)
+                        InfoButton(.weeklySets)
+                    }
                 }
             }
         }
