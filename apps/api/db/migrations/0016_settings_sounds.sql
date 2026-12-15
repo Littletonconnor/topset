@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."settings" ADD COLUMN "sounds" boolean DEFAULT true NOT NULL;

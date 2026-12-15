@@ -59,7 +59,7 @@ struct MonthCalendar: View {
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s4)
         .cardSurface()
-        .sensoryFeedback(.selection, trigger: grid.interval)
+        .cue(.selection, trigger: grid.interval)
     }
 
     @ViewBuilder

@@ -85,7 +85,7 @@ private struct FlowChips: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .sensoryFeedback(.selection, trigger: chosen)
+        .cue(.selection, trigger: chosen)
     }
 }
 

@@ -20,6 +20,7 @@
   "keep_awake": true,
   "appearance": "dark",
   "haptics": "full",
+  "sounds": true,
   "notify": {
     "rest_done": true,
     "ai_drafts": true,

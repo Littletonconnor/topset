@@ -81,6 +81,7 @@ const settingsSpec: SettingsSpec = {
   appearance: "dark",
   units: "lb",
   haptics: "minimal",
+  sounds: false,
   notify: {
     rest_done: true,
     ai_drafts: true,
@@ -126,9 +127,7 @@ describe("settings", () => {
     const reinstalled = { ...settingsSpec, id: newId("stg", SettingsID), rest_compound_s: 200, units: "kg" as const };
     expect((await call("PUT", "/v1/settings", reinstalled)).status).toBe(204);
     const read = Settings.parse(await (await call("GET", "/v1/settings")).json());
-    expect(read.id).toBe(before.id);
-    expect(read.rest_compound_s).toBe(200);
-    expect(read.units).toBe("kg");
+    expect(read).toMatchObject({ id: before.id, rest_compound_s: 200, units: "kg", sounds: false });
     const setup = await getSetup(database.deps, lifter);
     expect(setup.defaulted).not.toContain("settings");
     expect(setup.settings.default_progression).toEqual({ kind: "fixed" });

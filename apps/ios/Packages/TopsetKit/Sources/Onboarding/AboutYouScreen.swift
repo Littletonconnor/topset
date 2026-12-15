@@ -58,8 +58,8 @@ struct AboutYouScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
-        .sensoryFeedback(.selection, trigger: form.goal)
-        .sensoryFeedback(.selection, trigger: form.experience)
+        .cue(.selection, trigger: form.goal)
+        .cue(.selection, trigger: form.experience)
     }
 
     private func goalRow(_ goal: Goal) -> some View {

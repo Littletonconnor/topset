@@ -40,7 +40,7 @@ struct WorkoutSummaryScreen: View {
             NoteSheet(initial: workout.note ?? "") { text, _ in WorkoutLog(context: context).saveNote(text, on: workout)
             }
         }
-        .sensoryFeedback(.success, trigger: result.workoutID)
+        .cueOnAppear(.workoutDone)
         .onAppear { deload = result.earlyDeload }
     }
 
@@ -54,13 +54,18 @@ struct WorkoutSummaryScreen: View {
         Motion.animate(.layout) { deload = nil }
     }
 
+    /// The Stack bars fill from the bottom as the workout-done swell plays.
     private var header: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            SectionLabel("Workout complete")
-            Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-            Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
-                .font(.topsetBody)
-                .foregroundStyle(Palette.ink2)
+        HStack(alignment: .top, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                SectionLabel("Workout complete")
+                Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+                Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink2)
+            }
+            Spacer(minLength: 0)
+            StackBars(size: 40, order: .fromBottom)
         }
         .padding(.top, Space.s4)
     }
@@ -173,7 +178,7 @@ private struct NextTimeBox: View {
 
 /// A small rounded tag beside a lift's name: "★ Record" in gold, a lift
 /// still finding its weight in grey. Markers, so never blue: blue taps.
-private struct SummaryTag: View {
+struct SummaryTag: View {
     let text: String
     var glyph: String?
     var record = false

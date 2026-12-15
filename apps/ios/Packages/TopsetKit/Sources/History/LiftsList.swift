@@ -21,6 +21,9 @@ struct LiftsList: View {
     @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
     @State private var order = Order.recent
+    /// The lifts in the chosen order, worked out only when the search, the
+    /// order, the lifts or their trends change, never on each redraw.
+    @State private var shown: [ExerciseStats] = []
 
     /// The window the sparklines and changes cover.
     static let months = 3
@@ -63,17 +66,32 @@ struct LiftsList: View {
             .task(id: stats.map(\.lastPerformedAt)) {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
+                if order == .improved { arrange() }
+            }
+            .onChange(of: Arrangement(search: search, order: order, ids: stats.map(\.exerciseID)), initial: true) {
+                arrange()
             }
         }
     }
 
-    private var shown: [ExerciseStats] {
+    /// What the order depends on, so it is worked out again only when one changes.
+    private struct Arrangement: Equatable {
+        let search: String
+        let order: Order
+        let ids: [String]
+    }
+
+    private func arrange() {
         let matching = search.isEmpty ? stats : stats.filter { $0.name.localizedStandardContains(search) }
         switch order {
-        case .recent: return matching
-        case .name: return matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        case .recent: shown = matching
+        case .name: shown = matching.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         case .improved:
-            return matching.sorted { Self.share(trends[$0.exerciseID]) > Self.share(trends[$1.exerciseID]) }
+            var shares: [String: Double] = [:]
+            for stat in matching { shares[stat.exerciseID] = Self.share(trends[stat.exerciseID]) }
+            shown = matching.sorted {
+                shares[$0.exerciseID, default: -.infinity] > shares[$1.exerciseID, default: -.infinity]
+            }
         }
     }
 

@@ -31,7 +31,10 @@ struct LibraryRow: View {
     /// "Week 3 of 8", "Starts Dec 14", "Sep 1 – Oct 26 · 30 of 32 workouts" or
     /// "May 4 – Jun 28 · replaced in week 5".
     static func detail(_ program: Program, run: ProgramRun?) -> String {
-        guard let calendar = program.calendar else { return program.originText }
+        guard let calendar = program.calendar else {
+            let weeks = program.current?.plan.weeks ?? 1
+            return weeks == 1 ? "1 week" : "\(weeks) weeks"
+        }
         if program.status == .active {
             guard calendar.hasStarted() else {
                 return "Starts \(calendar.firstDay.formatted(.dateTime.month(.abbreviated).day()))"

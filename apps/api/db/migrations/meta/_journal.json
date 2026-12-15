@@ -113,6 +113,13 @@
       "when": 1797222701305,
       "tag": "0015_program_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797312931239,
+      "tag": "0016_settings_sounds",
+      "breakpoints": true
     }
   ]
 }

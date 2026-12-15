@@ -28,6 +28,6 @@ struct AppearanceScreen: View {
         .background(Palette.bg)
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: preferences.appearance)
+        .cue(.selection, trigger: preferences.appearance)
     }
 }

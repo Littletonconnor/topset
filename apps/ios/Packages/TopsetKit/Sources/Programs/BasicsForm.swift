@@ -44,7 +44,7 @@ struct BasicsForm: View {
         .background(Palette.bg)
         .navigationTitle(copiedFrom == nil ? "New program" : "Copy a program")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: draft.goal)
+        .cue(.selection, trigger: draft.goal)
         .safeAreaBar(edge: .bottom) {
             PrimaryButton("Next: days", action: onNext)
                 .disabled(draft.plan.name.trimmingCharacters(in: .whitespaces).isEmpty || draft.plan.days.isEmpty)

@@ -105,6 +105,9 @@ public struct SettingsScreen: View {
         Section(label: "App") {
             row(.notifications, "Notifications", detail: notificationsSummary(athlete.preferences), symbol: "bell")
             row(
+                .sounds, "Sounds and haptics", detail: Self.soundsSummary(athlete.preferences),
+                symbol: "speaker.wave.2")
+            row(
                 .appearance, "Appearance",
                 detail: (athlete.preferences?.appearance ?? .dark).title,
                 symbol: "circle.lefthalf.filled")
@@ -139,6 +142,7 @@ public struct SettingsScreen: View {
         case .health: HealthScreen(permissions: permissions)
         case .notifications:
             NotificationsScreen(athlete: athlete, preferences: preferences(of: athlete), permissions: permissions)
+        case .sounds: SoundsScreen(preferences: preferences(of: athlete))
         case .appearance: AppearanceScreen(preferences: preferences(of: athlete))
         case .data:
             DataScreen(
@@ -191,42 +195,6 @@ extension SettingsScreen {
         path = []
         onRoute(route)
         return nil
-    }
-}
-
-/// The screens pushed from You.
-enum SettingsPage: Hashable {
-    case profile
-    /// Weight, measurements and progress photos.
-    case body
-    /// One measure's entries, by `MetricKind` raw value.
-    case measurement(String)
-    case photos
-    case units
-    case training
-    case connections
-    /// One AI connection, by id, so Apple Health's rows can open it too.
-    case connection(String)
-    case health
-    case notifications
-    case appearance
-    case data
-    /// What is waiting to reach the server, and Sync now.
-    case sync
-    case account
-    case feedback
-    case about
-
-    /// The page a `-TopsetScreen settings-<name>` launch opens.
-    init?(tour name: String) {
-        let pages: [String: SettingsPage] = [
-            "profile": .profile, "body": .body, "photos": .photos, "units": .units, "training": .training,
-            "connections": .connections,
-            "health": .health, "notifications": .notifications, "appearance": .appearance, "data": .data,
-            "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
-        ]
-        guard let page = pages[name] else { return nil }
-        self = page
     }
 }
 

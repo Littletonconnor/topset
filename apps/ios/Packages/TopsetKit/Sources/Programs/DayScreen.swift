@@ -83,7 +83,7 @@ struct DayScreen: View {
         }
         .safeAreaBar(edge: .bottom) { dock(thisWeek) }
         .task(id: resolveKey) { resolve() }
-        .sensoryFeedback(.impact(weight: .light), trigger: held)
+        .cue(.lightTap, trigger: held)
         .sheet(item: $options, onDismiss: runPending) { row in
             DaySlotSheet(
                 row: row, thisWeek: canChangeThisWeek ? week : nil, fromNowOn: fromNowOn, canAsk: canAsk

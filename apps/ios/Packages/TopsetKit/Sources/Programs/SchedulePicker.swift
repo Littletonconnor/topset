@@ -14,7 +14,7 @@ struct SchedulePicker: View {
             Text("Any days").tag(PlanSchedule.anyDays)
         }
         .pickerStyle(.segmented)
-        .sensoryFeedback(.selection, trigger: draft.plan.schedule)
+        .cue(.selection, trigger: draft.plan.schedule)
     }
 
     private var schedule: Binding<PlanSchedule> {

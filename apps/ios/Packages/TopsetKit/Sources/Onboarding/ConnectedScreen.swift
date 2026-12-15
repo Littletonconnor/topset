@@ -55,7 +55,7 @@ struct ConnectedScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
-        .sensoryFeedback(.success, trigger: copied)
+        .cue(.success, trigger: copied)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Space.s2) {
                 PrimaryButton("Continue") { finish(connection, then: onContinue) }

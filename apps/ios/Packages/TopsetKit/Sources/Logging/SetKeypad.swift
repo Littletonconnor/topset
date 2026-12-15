@@ -1,4 +1,5 @@
 import DesignSystem
+import Store
 import SwiftUI
 import Training
 
@@ -52,7 +53,7 @@ struct SetKeypad: View {
         )
         // Fixed keys, like the Phone app's: past this size the digits no longer fit.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .cue(.lightTap, trigger: taps)
         .motion(.tap, value: typing.field == .rpe)
     }
 

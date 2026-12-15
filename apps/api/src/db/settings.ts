@@ -38,6 +38,7 @@ export const settings = topset
       keepAwake: boolean("keep_awake").notNull(),
       appearance: text("appearance", { enum: ["system", "light", "dark"] }).notNull(),
       haptics: text("haptics", { enum: ["full", "minimal", "off"] }).notNull(),
+      sounds: boolean("sounds").notNull().default(true),
       notify: jsonb("notify").$type<z.infer<typeof Notify>>().notNull(),
       liveActivity: boolean("live_activity").notNull(),
       units: text("units", { enum: ["lb", "kg"] })

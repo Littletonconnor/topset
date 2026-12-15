@@ -23,7 +23,7 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
         case .weeklySets:
             String(
                 localized:
-                    "Give each muscle 6 to 16 hard sets a week. Land inside its shaded band and you're doing enough to grow."
+                    "Give most muscle groups 6 to 16 hard sets a week, arms and shoulders more. Land inside the shaded band and you're doing enough to grow."
             )
         }
     }
@@ -44,7 +44,7 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
                     String(localized: "Why the bands differ"),
                     String(
                         localized:
-                            "Back takes the most, 10 to 16 sets. Hamstrings, glutes and calves already work in squats and deadlifts, so 6 to 12 of their own is plenty."
+                            "Arms hold biceps and triceps, 8 to 14 sets each, so 16 to 28 together; shoulders hold three delts, 18 to 36. Hamstrings, glutes and calves already work in squats and deadlifts, so 6 to 12 of their own is plenty."
                     )
                 ),
                 InfoSection(

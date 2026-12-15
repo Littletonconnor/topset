@@ -13,14 +13,17 @@ import Training
 struct ExerciseSets: View {
     let exercise: WorkoutExercise
     let showsLastTime: Bool
+    /// Still finding its weight: no set counts as a new best yet.
+    let isCalibrating: Bool
     let actions: LiftPage.Actions
 
     /// The lift's stats, for last time.
     @Query private var stats: [ExerciseStats]
 
-    init(exercise: WorkoutExercise, showsLastTime: Bool, actions: LiftPage.Actions) {
+    init(exercise: WorkoutExercise, showsLastTime: Bool, isCalibrating: Bool = false, actions: LiftPage.Actions) {
         self.exercise = exercise
         self.showsLastTime = showsLastTime
+        self.isCalibrating = isCalibrating
         self.actions = actions
         let exerciseID = exercise.exerciseID
         _stats = Query(FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.exerciseID == exerciseID }))
@@ -31,6 +34,7 @@ struct ExerciseSets: View {
         let open = Self.openSet(sets, typing: actions.typing?.set)
         let working = sets.filter { $0.type != .warmup }
         let columns = exercise.columns
+        let best = newBest
         return VStack(alignment: .leading, spacing: Space.s1) {
             if let note = exercise.note {
                 Label(note, glyph: "note.text")
@@ -54,9 +58,7 @@ struct ExerciseSets: View {
                     )
                     .padding(.vertical, Space.s1)
                 } else {
-                    SetLine(
-                        set: set, label: label, columns: columns,
-                        asksRPE: actions.asksRPE?.id == set.id, actions: actions.sets)
+                    line(set, label: label, columns: columns, best: best)
                 }
             }
             if let hint = firstTimeHint {
@@ -72,6 +74,22 @@ struct ExerciseSets: View {
             }
             .buttonStyle(.plain)
             .padding(.top, Space.s2)
+        }
+    }
+
+    /// A logged or later set as one line, with the new-best band under the
+    /// set that just beat the lift's best.
+    @ViewBuilder
+    private func line(
+        _ set: WorkoutSet, label: String, columns: SetColumns, best: (best: LiveBest, setID: String)?
+    ) -> some View {
+        SetLine(
+            set: set, label: label, columns: columns,
+            asksRPE: actions.asksRPE?.id == set.id, isBest: best?.setID == set.id, actions: actions.sets)
+        if let best, best.setID == set.id, actions.newBestBand == exercise.id {
+            NewBestBand(best: best.best)
+                .padding(.vertical, Space.s1)
+                .motionTransition(.slide(.top))
         }
     }
 
@@ -91,6 +109,15 @@ struct ExerciseSets: View {
             let figure = ExerciseReadout.last(index, of: lastSets, columns: exercise.columns)
         else { return nil }
         return String(localized: "Last time \(figure)")
+    }
+
+    /// Today's best set, if it beats every earlier session; its line rings gold.
+    /// Read from the stats this view already holds, as they stood before today.
+    private var newBest: (best: LiveBest, setID: String)? {
+        guard let stats = stats.first, let started = exercise.workout?.startedAt,
+            (stats.bestAt ?? .distantPast) < started
+        else { return nil }
+        return exercise.liveBest(previousBestLb: stats.bestE1RMLb, isCalibrating: isCalibrating)
     }
 
     /// Last session's sets, from before this workout began.

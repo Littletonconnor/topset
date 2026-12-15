@@ -46,6 +46,17 @@ public struct AppScene: Scene {
         // The Live Activity's buttons run in this process, even in the background.
         WorkoutActivity.install(container: container)
         Catalog.warm()
+        // The three sounds render off the main thread, and rest notifications
+        // play the app's own chime from Library/Sounds; both off the launch path.
+        CuePlayer.shared.onFailure = { error, area in Diagnostics.report(error, area: area) }
+        CuePlayer.shared.prepare()
+        Task.detached(priority: .utility) {
+            do {
+                try CuePlayer.installNotificationSound()
+            } catch {
+                Diagnostics.report(error, area: "cue.notification-sound")
+            }
+        }
         Self.styleNavigationBars()
         #if DEBUG
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.

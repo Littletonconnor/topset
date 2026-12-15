@@ -47,6 +47,12 @@ struct LiveWorkoutScreen: View {
     /// follows with no rest: the dock says Go.
     @State var goNext = false
     @State var logTick = 0
+    /// What the last log plays: a tap, a finished lift, or a new best.
+    @State var logCue: Cue = .setLogged
+    /// The lift whose new-best band shows under its record set, for four seconds.
+    @State var newBestBand: String?
+    /// The set each lift celebrated today, so a best plays its moment once a workout.
+    @State var celebrated: [String: String] = [:]
     @State var restOverTick = 0
     /// Light taps at 3, 2 and 1 seconds of rest left.
     @State var restCountTick = 0
@@ -56,6 +62,8 @@ struct LiveWorkoutScreen: View {
     @State var typing: SetTyping?
     /// Lifts Topset isn't sure of yet: their loads move as working sets are rated; see `loadCalibration`.
     @State var calibrating: [String: CalibrationState] = [:]
+    /// Each lift's best est. 1RM before this workout, read with `calibrating`.
+    @State var priorBests: [String: Double] = [:]
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
     /// False until the screen has shown the first lift with sets left.
@@ -118,15 +126,17 @@ struct LiveWorkoutScreen: View {
         .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
     }
 
-    /// The haptics. Each dialog sits on the control that asks: Finish in the
-    /// toolbar, and each exercise's card for Remove.
+    /// The haptics and sounds, from the `Cue` map: a tap per set, success
+    /// when a lift is done, the full pattern for a new best, two taps and a
+    /// chime when rest is over. Each dialog sits on the control that asks:
+    /// Finish in the toolbar, and each exercise's card for Remove.
     private func haptics(_ content: some View) -> some View {
         content
-            .sensoryFeedback(.success, trigger: logTick)
-            .sensoryFeedback(.impact(weight: .heavy), trigger: restOverTick)
-            .sensoryFeedback(.impact(weight: .light), trigger: restCountTick)
-            .sensoryFeedback(.impact(weight: .light), trigger: holdTick)
-            .sensoryFeedback(.success, trigger: holdDoneTick)
+            .cue(trigger: logTick) { _, _ in logCue }
+            .cue(.restOver, trigger: restOverTick)
+            .cue(.restTick, trigger: restCountTick)
+            .cue(.restTick, trigger: holdTick)
+            .cue(.success, trigger: holdDoneTick)
     }
 
     /// The rest timer, Live Activity, rest notification, plan and screen-awake work.
@@ -134,6 +144,7 @@ struct LiveWorkoutScreen: View {
         content
             .task(id: workout.restEndsAt) { await waitForRestToEnd() }
             .task(id: hold) { await followHold() }
+            .task(id: newBestBand) { await followNewBest() }
             .onChange(of: activityKey, initial: true) {
                 WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
                 if !didOpen || (open != nil && progress.entry(open) == nil) {

@@ -42,6 +42,8 @@ struct LiftPage: View {
         let takesRPE: (WorkoutSet) -> Bool
         /// The hold timer, while it runs on one of the page's sets.
         var hold: HoldTimer?
+        /// The lift whose new-best band shows, for four seconds after its record set.
+        var newBestBand: String?
     }
 
     var exercise: WorkoutExercise { entry.exercise }
@@ -49,7 +51,8 @@ struct LiftPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             header
-            ExerciseSets(exercise: exercise, showsLastTime: showsLastTime, actions: actions)
+            ExerciseSets(
+                exercise: exercise, showsLastTime: showsLastTime, isCalibrating: calibration != nil, actions: actions)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

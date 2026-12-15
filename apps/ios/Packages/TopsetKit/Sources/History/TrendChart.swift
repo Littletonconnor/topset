@@ -91,7 +91,7 @@ struct TrendChart: View {
         .onChange(of: touched) { _, date in
             selected = date.flatMap { Self.nearest($0, in: points) }
         }
-        .sensoryFeedback(.selection, trigger: selected?.id)
+        .cue(.selection, trigger: selected?.id)
     }
 
     /// Which unbroken run each point is in: a gap starts a new one.

@@ -56,7 +56,7 @@ struct BodyChart: View {
             .pickerStyle(.segmented)
             chart(points, picked: picked)
                 .frame(height: 150)
-                .sensoryFeedback(.selection, trigger: picked?.id)
+                .cue(.selection, trigger: picked?.id)
                 .accessibilityElement()
                 .accessibilityLabel(Text(verbatim: summary(points)))
         }

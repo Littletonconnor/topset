@@ -43,7 +43,7 @@ struct SlotOptionsSheet: View {
                 }
         }
         .presentationDetents([.medium, .large])
-        .sensoryFeedback(.warning, trigger: confirming) { _, new in new }
+        .cue(trigger: confirming) { _, new in new ? .warning : nil }
     }
 
     /// Change, swap, move, superset, this week only, history: the same

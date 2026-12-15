@@ -43,8 +43,8 @@ struct CodeScreen: View {
         .background(Palette.bg)
         .navigationTitle("Check your email")
         .navigationBarTitleDisplayMode(.large)
-        .sensoryFeedback(.error, trigger: check.shakes)
-        .sensoryFeedback(.success, trigger: check.phase == .verified)
+        .cue(.error, trigger: check.shakes)
+        .cue(.success, trigger: check.phase == .verified)
         .onAppear { focused = true }
         // Leaving the screen mid-check must not finish sign-in for an
         // address the person went back to change.

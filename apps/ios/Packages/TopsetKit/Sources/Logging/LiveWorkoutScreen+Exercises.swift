@@ -154,7 +154,8 @@ extension LiveWorkoutScreen {
             asksRPE: rpeSet,
             typing: typing,
             takesRPE: { set in RestPolicy.asksForRPE(after: set, athlete: athlete) },
-            hold: hold
+            hold: hold,
+            newBestBand: newBestBand
         )
     }
 

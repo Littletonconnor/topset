@@ -33,7 +33,7 @@ struct WelcomeScreen: View {
         }
         .background(Palette.bg)
         .toolbarVisibility(.hidden, for: .navigationBar)
-        .sensoryFeedback(.error, trigger: problem)
+        .cue(.error, trigger: problem)
     }
 
     private var headline: some View {

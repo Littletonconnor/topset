@@ -33,6 +33,6 @@ public struct CheckRows<Item: Hashable>: View {
             }
             .accessibilityAddTraits(on ? .isSelected : [])
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .cue(.selection, trigger: selected)
     }
 }
