@@ -52,6 +52,14 @@ named, or tell any thread.
       Recommended **A · status words**: each muscle says its state in words
       beside its band, the gap to the band hatched. Also B · grouped by state
       and C · a dot on a ruler.
+- [ ] 🙋 **Apple critique fixes** (since 15 Dec; thread "Critique every
+      screen against Apple's apps").
+      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
+      has the ranked list of 15; fix boards sit on Workout, Home, Programs,
+      History and You. Pick which to build. Recommended first: **1 · make
+      the set you're on the biggest thing**, **2 · blue only where you can
+      tap**, **3 · tab bar shrinks on scroll**, **4 · fade under floating
+      buttons**, **5 · a six-row ⋯ menu**. A new list comes every Monday.
 
 ### Other decisions
 
