@@ -30,12 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **History: days, sets and trends** (since 14 Dec; thread "Redesign
-      History days and trends").
-      [History page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-history2).
-      Recommended **B · Lifts first**: History opens on your lifts like
-      Stocks, each a big chart you touch and hold. Also A · Journal (a feed
-      of days) and C · Reps you can count (a dot per rep).
 - [ ] 🙋 **Where toasts sit** (since 14 Dec; thread "Design toasts for the
       design system").
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
@@ -53,7 +47,7 @@ named, or tell any thread.
       Dec; thread "Critique every screen against Apple's apps"). You picked
       all 15. They're drawn into the Home, Programs and You boards now
       ([Home](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)),
-      and the Workout and History threads are adding them to their pages.
+      and the Workout page has them; History is built.
       Nothing gets built until you say the canvas looks good. See "Apple
       critique fixes" below.
 

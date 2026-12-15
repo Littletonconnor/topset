@@ -15,6 +15,8 @@ struct MonthView: View {
     }
 
     let grid: MonthGrid
+    /// No workout finished yet, ever: the month says what will show here.
+    let isNew: Bool
     let onMove: (Int) -> Void
     let onAgain: (Workout) -> Void
 
@@ -25,8 +27,9 @@ struct MonthView: View {
     /// Workouts finished on each day of the month, rebuilt when they change.
     @State private var trained: [String: Int] = [:]
 
-    init(month: Date, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
+    init(month: Date, isNew: Bool, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
         grid = MonthGrid(month: month)
+        self.isNew = isNew
         self.onMove = onMove
         self.onAgain = onAgain
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
@@ -56,25 +59,25 @@ struct MonthView: View {
         onAgain(workout)
     }
 
+    /// Nothing under a month with workouts. A new lifter reads what will
+    /// show here; a month with none says so in one line.
     @ViewBuilder
     private var footer: some View {
-        if !workouts.isEmpty {
-            Text("Tap a day to see what you lifted.")
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-                .frame(maxWidth: .infinity)
-        } else if grid.interval.contains(.now) {
-            ContentUnavailableView {
-                Label("Nothing logged this month", glyph: "calendar")
-            } description: {
+        if isNew {
+            VStack(spacing: Space.s1) {
+                Text("Nothing logged yet").font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text("Workouts you finish show on this calendar.")
+                    .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
             }
-        } else {
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, Space.s2)
+        } else if workouts.isEmpty {
             Text("No workouts in \(grid.interval.start.formatted(.dateTime.month(.wide)))")
                 .font(.topsetHeadline)
-                .foregroundStyle(Palette.ink2)
+                .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity)
-                .padding(.top, Space.s4)
+                .padding(.top, Space.s2)
         }
     }
 

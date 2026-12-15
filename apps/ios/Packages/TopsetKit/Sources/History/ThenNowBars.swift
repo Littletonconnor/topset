@@ -16,7 +16,7 @@ struct ThenNowBars: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             bar(first, top: top, on: false, trailing: "First")
             bar(last, top: top, on: true, trailing: change)
-            Text("Your chart starts at 3 sessions.")
+            Text("Your line draws from the third session.")
                 .font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
     }

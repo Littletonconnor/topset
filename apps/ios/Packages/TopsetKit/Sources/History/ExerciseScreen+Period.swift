@@ -3,6 +3,7 @@ import Foundation
 extension ExerciseScreen {
     /// How far back the chart looks.
     enum Period: String, CaseIterable, Identifiable {
+        case oneMonth = "1M"
         case threeMonths = "3M"
         case sixMonths = "6M"
         case year = "1Y"
@@ -12,10 +13,22 @@ extension ExerciseScreen {
         /// Months back, or nil for every session.
         var months: Int? {
             switch self {
+            case .oneMonth: 1
             case .threeMonths: 3
             case .sixMonths: 6
             case .year: 12
             case .all: nil
+            }
+        }
+
+        /// "6 months", "1 year", "all time": the chart card's label after the metric.
+        var words: String {
+            switch self {
+            case .oneMonth: String(localized: "1 month")
+            case .threeMonths: String(localized: "3 months")
+            case .sixMonths: String(localized: "6 months")
+            case .year: String(localized: "1 year")
+            case .all: String(localized: "all time")
             }
         }
 
