@@ -23,6 +23,7 @@ struct LiftPage: View {
     let actions: Actions
     /// The note pinned to this exercise, shown under the name every workout; tap to edit.
     var pinned: Pinned?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showsWhy = false
 
     struct Pinned {
@@ -69,7 +70,7 @@ struct LiftPage: View {
                     Text(verbatim: Self.placeLine(entry))
                         .font(.topsetCallout).monospacedDigit()
                         .foregroundStyle(Palette.ink2)
-                        .lineLimit(1).minimumScaleFactor(0.85)
+                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.85)
                     if let why = Self.why(calibration, reason: exercise.targetReason) { whyButton(why) }
                 }
                 if let pinned { pinnedLine(pinned) }

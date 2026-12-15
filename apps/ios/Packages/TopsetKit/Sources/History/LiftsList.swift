@@ -18,6 +18,7 @@ struct LiftsList: View {
     let search: String
 
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \ExerciseStats.lastPerformedAt, order: .reverse) private var stats: [ExerciseStats]
     @State private var trends: [String: LiftTrend] = [:]
     @State private var order = Order.recent
@@ -37,9 +38,12 @@ struct LiftsList: View {
             }
         } else {
             VStack(alignment: .leading, spacing: Space.s2) {
-                HStack {
+                let header =
+                    typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1)) : AnyLayout(HStackLayout())
+                header {
                     SectionLabel(verbatim: "Est. 1RM · \(Self.months) months")
-                    Spacer(minLength: Space.s2)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                     Menu {
                         Picker("Order", selection: $order) {
                             ForEach(Order.allCases) { Text(verbatim: $0.rawValue).tag($0) }
@@ -109,15 +113,24 @@ struct LiftTrendRow: View {
     let stat: ExerciseStats
     let trend: LiftTrend?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: Space.s3) {
+        // At the accessibility sizes the trend moves under the name, so the
+        // name and its figure keep the row's width instead of "Ro…".
+        let large = typeSize.isAccessibilitySize
+        let layout =
+            large
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s2))
+            : AnyLayout(HStackLayout(spacing: Space.s3))
+        layout {
             ExerciseIcon(stat.exerciseID, size: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 1)
                 Text(verbatim: Self.value(stat, trend: trend)).font(.topsetFootnote).monospacedDigit()
-                    .foregroundStyle(Palette.ink2).lineLimit(1)
+                    .foregroundStyle(Palette.ink2).lineLimit(large ? 2 : 1)
             }
-            Spacer(minLength: Space.s2)
+            if !large { Spacer(minLength: Space.s2) }
             if let trend, trend.values.count >= 2 {
                 VStack(alignment: .trailing, spacing: 2) {
                     Sparkline(values: trend.values, up: (trend.change ?? 0) > 0)
