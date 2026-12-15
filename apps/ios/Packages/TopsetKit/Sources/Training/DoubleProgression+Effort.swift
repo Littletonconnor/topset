@@ -36,11 +36,12 @@ extension DoubleProgression {
     }
 
     /// Points of room under the RPE target (negative: over it), the median of
-    /// the last 2–3 rated sessions at this load. Nil with fewer than 2.
+    /// the last 2–3 rated sessions at this load, with reps past the top
+    /// counted as room. Nil with fewer than 2.
     static func effortRoom(_ judged: Judged) -> Double? {
         guard let top = judged.input.prescription.rpe?.max else { return nil }
         let rooms = atThisLoad(judged, limit: 3).compactMap { sets in
-            sets.compactMap(ratedRpe).max().map { top - $0 }
+            sets.compactMap { rpeForTarget($0, judged.input) }.max().map { top - $0 }
         }
         guard rooms.count >= 2 else { return nil }
         let sorted = rooms.sorted()
@@ -98,6 +99,11 @@ extension DoubleProgression {
         judged.sets.map { ratedRpe($0) ?? 0 }.max() ?? 0
     }
 
+    /// The hardest set's RPE net of reps past the top of the range.
+    private static func hardestForTarget(_ judged: Judged) -> Double {
+        judged.sets.map { rpeForTarget($0, judged.input) ?? 0 }.max() ?? 0
+    }
+
     /// Two or more points too hard across recent sessions, with trusted ratings: the load that fits.
     private static func tooHard(_ judged: Judged) -> Double? {
         guard !judged.input.isAssisted, trustedRatings(judged), let room = effortRoom(judged), room <= -2
@@ -116,7 +122,7 @@ extension DoubleProgression {
     /// Top reps above the RPE range: moves on reps until ratings are trusted, then holds or drops.
     static func onHeavy(_ judged: Judged) -> NextTargetResult {
         let top = judged.input.prescription.rpe?.max ?? 10
-        if !trustedRatings(judged), hardest(judged) - top <= untrustedTolerance { return onTop(judged) }
+        if !trustedRatings(judged), hardestForTarget(judged) - top <= untrustedTolerance { return onTop(judged) }
         if let lighter = tooHard(judged) { return dropping(judged, lighter) }
         let felt = decimalText(hardest(judged))
         let load = loadText(judged.load)
