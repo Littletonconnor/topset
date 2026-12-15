@@ -1,5 +1,5 @@
 {
-  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a first working set 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. RPE 6 (4 or more reps left) is open-ended, so it never offers. Warm-ups are never rated.",
+  "about": "Adjustments as a lift's session starts. layoff: nothing for 28 days away, then 1% a week (2% from age 65), at most 20%, rounded down. off_day: a first working set 2+ RPE points harder than the e1RM predicts (RPE = 10 - (30 x e1RM / load - 30 - reps), at most 10) offers 5% off the planned load. RPE 6 (4 or more reps left) is open-ended, so it never offers. Warm-ups are never rated. An assisted lift gets more help after time away instead (rounded up), and never a lighter-day offer.",
   "layoff": [
     {
       "name": "61 days away: 4.7% off, 190.6 rounds down to 190",
@@ -60,6 +60,22 @@
       "expected": {
         "load_lb": 160,
         "because": "52 weeks since last time. Starting at 160."
+      }
+    },
+    {
+      "name": "assisted, 61 days away: 4.7% more help, 52.4 rounds up to 55",
+      "load_lb": 50,
+      "dates": {
+        "last": "2026-10-01",
+        "today": "2026-12-01"
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": {
+        "load_lb": 55,
+        "because": "8 weeks since last time. Assist up to 55."
       }
     }
   ],
@@ -149,6 +165,23 @@
         "load_lb": 95,
         "because": "First set felt heavier than usual. A lighter day: 95."
       }
+    },
+    {
+      "name": "assisted: never offers, the help is not a load",
+      "lift": {
+        "planned_lb": 60,
+        "e1rm_lb": 120
+      },
+      "first_set": {
+        "load_lb": 60,
+        "reps": 3,
+        "rpe": 10
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": null
     }
   ]
 }

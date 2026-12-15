@@ -126,7 +126,8 @@ enum NextTarget {
             doubled.rule = rule
             return DoubleProgression.next(doubled, last: last)
         case .ai(let fallback):
-            if (input.aiQuietDays ?? aiFallbackDays) >= aiFallbackDays {
+            // A lift still finding its weight ramps by the rules: the AI proposes reps and RPE, not its load.
+            if (input.aiQuietDays ?? aiFallbackDays) >= aiFallbackDays || input.calibrationState != .calibrated {
                 return byRule(fallback == .fixed ? .fixed : .double(), input, lifted: lifted)
             }
             let load = plannedLoad(input) ?? lifted

@@ -18,9 +18,20 @@ function snapDown(load: number, kit: Kit): number {
   return snapLoad(load, { loadingType: kit.loading_type, gym: kit.gym ?? DEFAULT_GYM, mode: "down" });
 }
 
+/** An assisted lift after time away: the same share more help, rounded up. */
+function moreHelp(load: number, away: { readonly pct: number; readonly weeks: number }, kit: Kit): InSessionLoad {
+  const gym = kit.gym ?? DEFAULT_GYM;
+  const more = snapLoad(load * (1 + away.pct), { loadingType: kit.loading_type, gym, mode: "up" });
+  if (more <= load) {
+    return { load_lb: load, because: null };
+  }
+  return { load_lb: more, because: clip(`${away.weeks} weeks since last time. Assist up to ${loadText(more)}.`) };
+}
+
 /**
  * The first load after time away: nothing for 4 weeks, then 1% a week (2%
- * from age 65), at most 20%, rounded down.
+ * from age 65), at most 20%, rounded down. An assisted lift gets that much
+ * more help instead.
  */
 export function afterLayoff(
   load: number,
@@ -33,11 +44,14 @@ export function afterLayoff(
   }
   const rate = (dates.age ?? 0) >= 65 ? 0.02 : 0.01;
   const pct = Math.min((rate * (days - LAYOFF_FREE_DAYS)) / 7, MAX_LAYOFF_DROP);
+  const weeks = Math.floor(days / 7);
+  if (kit.assisted === true) {
+    return moreHelp(load, { pct, weeks }, kit);
+  }
   const lighter = snapDown(load * (1 - pct), kit);
   if (lighter >= load) {
     return { load_lb: load, because: null };
   }
-  const weeks = Math.floor(days / 7);
   return { load_lb: lighter, because: clip(`${weeks} weeks since last time. Starting at ${loadText(lighter)}.`) };
 }
 
@@ -51,7 +65,8 @@ export function expectedRpe(e1rmLb: number, set: { readonly load_lb: number; rea
  * A first working set 2 or more RPE points harder than the e1RM predicts
  * offers a lighter day: 5% off the planned load for the sets still to come.
  * An offer the lifter can take, never a change; null when the set felt as
- * expected. Warm-ups are never rated, so they never offer.
+ * expected. Warm-ups are never rated, so they never offer. Never on an
+ * assisted lift, whose e1RM is not about the help it gets.
  */
 export function offDayOffer(
   lift: { readonly planned_lb: number; readonly e1rm_lb: number },
@@ -60,7 +75,7 @@ export function offDayOffer(
 ): InSessionLoad | null {
   const planned = lift.planned_lb;
   // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
-  if (firstSet.rpe === null || firstSet.rpe <= OPEN_ENDED_RPE || firstSet.load_lb <= 0) {
+  if (kit.assisted === true || firstSet.rpe === null || firstSet.rpe <= OPEN_ENDED_RPE || firstSet.load_lb <= 0) {
     return null;
   }
   if (firstSet.rpe - expectedRpe(lift.e1rm_lb, firstSet) < OFF_DAY_POINTS) {

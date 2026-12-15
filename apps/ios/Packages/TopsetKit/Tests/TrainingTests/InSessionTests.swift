@@ -11,6 +11,18 @@ struct InSessionTests {
     struct Kit: Decodable, Sendable {
         let loadingType: LoadingType
         let gym: GymInput?
+        let assisted: Bool
+
+        enum CodingKeys: String, CodingKey { case loadingType, gym, assisted }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            loadingType = try container.decode(LoadingType.self, forKey: .loadingType)
+            gym = try container.decodeIfPresent(GymInput.self, forKey: .gym)
+            assisted = try container.decodeIfPresent(Bool.self, forKey: .assisted) ?? false
+        }
+
+        var kit: InSession.Kit { InSession.Kit(loadingType, gym ?? .standard, assisted: assisted) }
     }
 
     struct Target: Decodable, Sendable {
@@ -51,7 +63,7 @@ struct InSessionTests {
             after: input.set, target: (input.target.reps, input.target.rpe),
             progress: InSession.Progress(
                 loadLb: input.loadLb, first: input.first, adjustments: input.adjustments, settled: input.settled),
-            kit: (testCase.kit.loadingType, testCase.kit.gym ?? .standard))
+            kit: testCase.kit.kit)
         #expect(load == testCase.expected)
     }
 }

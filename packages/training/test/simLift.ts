@@ -1,0 +1,171 @@
+// One lift in one simulated workout, in the order the app runs it: start
+// load, warm-ups, working sets that move while the lift finds its weight, a
+// lighter-day offer on a known lift, then the next target from the history.
+import { nextSetLoad } from "../src/progression/inSession.ts";
+import { nextTarget } from "../src/progression/nextTarget.ts";
+import { offDayOffer } from "../src/progression/sessionStart.ts";
+import type { NextTargetResult, ProgressionRule } from "../src/progression/types.ts";
+import type { SetInput } from "../src/types.ts";
+import { DELOAD } from "./simProgram.ts";
+import { liftSet } from "./simLifter.ts";
+import { capacity, ideal, startLoad, suggested, warmups } from "./simSession.ts";
+import type { LiftLog, LiftMemory, SessionContext } from "./simSession.ts";
+
+const FATIGUE_PER_SET = 0.02;
+
+interface Running {
+  load: number;
+  adjustments: number;
+  settled: boolean;
+  firstTrueRpe: number;
+  readonly moves: string[];
+  readonly sets: SetInput[];
+}
+
+function onTarget(set: SetInput, context: SessionContext): boolean {
+  const { reps, rpe } = context.slot.prescription;
+  if (reps === null || set.rpe === null || set.reps === null) {
+    return false;
+  }
+  const target = rpe ?? { min: 7, max: 9 };
+  const short = Math.max(0, reps.min - set.reps);
+  const open = set.rpe <= 6 && set.reps >= reps.max ? 1 : 0;
+  const under = short > 0 ? 0 : Math.max(0, target.min - set.rpe + open);
+  return short + Math.max(0, set.rpe - target.max) < 2 && under < 2;
+}
+
+/** The app's in-session move while the lift finds its weight. */
+function moveWhileFinding(context: SessionContext, run: Running, set: SetInput): void {
+  const first = run.sets.length === 1;
+  const { reps, rpe } = context.slot.prescription;
+  if (context.calibration.state === "calibrated" || reps === null || set.reps === null) {
+    return;
+  }
+  const kit = {
+    loading_type: context.exercise.loading_type,
+    gym: context.gym,
+    assisted: context.exercise.tracking === "assisted_reps",
+  };
+  const target = { reps, rpe: rpe ?? { min: 7, max: 9 } };
+  const moved = nextSetLoad({ load_lb: run.load, set: { reps: set.reps, rpe: set.rpe }, target, first, ...run }, kit);
+  run.settled ||= onTarget(set, context);
+  if (moved.because !== null && moved.load_lb !== run.load) {
+    run.moves.push(moved.because);
+    run.load = moved.load_lb;
+    run.adjustments += 1;
+  }
+}
+
+/** A lighter day offered after a heavy first set on a lift Topset knows; the lifter takes it most days. */
+function lighterDay(context: SessionContext, run: Running, set: SetInput): void {
+  const { calibration, exercise, random } = context;
+  if (calibration.state === "finding" || set.rpe === null || set.reps === null || set.load_lb === null) {
+    return;
+  }
+  const kit = {
+    loading_type: exercise.loading_type,
+    gym: context.gym,
+    assisted: exercise.tracking === "assisted_reps",
+  };
+  const first = { load_lb: set.load_lb, reps: set.reps, rpe: set.rpe };
+  const offer = offDayOffer({ planned_lb: run.load, e1rm_lb: calibration.e1rm_lb }, first, kit);
+  if (offer !== null && random.chance(0.7)) {
+    run.moves.push(offer.because ?? "");
+    run.load = offer.load_lb;
+  }
+}
+
+/** The reps the lifter aims for: the top of the range, or more when Topset's reason asks ("Aim for 12"). */
+function aim(context: SessionContext, memory: LiftMemory): { min: number; max: number } {
+  const reps = context.slot.prescription.reps ?? { min: 8, max: 8 };
+  const asked = Number(/Aim for (\d+)/.exec(memory.next?.because ?? "")?.[1] ?? 0);
+  return { min: reps.min, max: Math.max(reps.max, asked) };
+}
+
+function workingSets(context: SessionContext, start: number, reps: { min: number; max: number }): Running {
+  const { persona, slot, random, exercise } = context;
+  const count = slot.prescription.sets + (context.deload ? DELOAD.sets_delta : 0);
+  const run: Running = { load: start, adjustments: 0, settled: false, firstTrueRpe: 0, moves: [], sets: [] };
+  for (let i = 0; i < count; i += 1) {
+    const attempt = {
+      load_lb: run.load,
+      reps,
+      rpe: slot.prescription.rpe,
+      e1rm: context.e1rm * (1 - FATIGUE_PER_SET * i),
+      tracking: exercise.tracking,
+      bodyweight: persona.bodyweight_lb,
+    };
+    const { set, trueRpe } = liftSet(persona, attempt, random);
+    run.sets.push(set);
+    if (i === 0) {
+      run.firstTrueRpe = trueRpe;
+      lighterDay(context, run, set);
+    }
+    moveWhileFinding(context, run, set);
+  }
+  return run;
+}
+
+const RULES: Readonly<Record<SessionContext["persona"]["rule"], ProgressionRule>> = {
+  double: { kind: "double", miss_limit: 2, miss_action: "hold" },
+  ai: { kind: "ai", fallback: "double" },
+  fixed: { kind: "fixed" },
+};
+
+/** The next target, from the history with today first, as the app runs it when the workout finishes. */
+function next(
+  context: SessionContext,
+  memory: LiftMemory,
+  loads: { planned: number | null; start: number },
+): NextTargetResult {
+  const { slot, exercise } = context;
+  const { planned, start } = loads;
+  return nextTarget({
+    rule: RULES[context.persona.rule],
+    prescription: {
+      ...slot.prescription,
+      target: planned === null ? { kind: "rpe" } : { kind: "load", load_lb: start },
+    },
+    exercise,
+    history: memory.history,
+    current_load_lb: planned === null ? null : start,
+    gym: context.gym,
+    steps: context.steps,
+    calibration_state: context.calibration.state,
+    ai_quiet_days: context.ai_quiet_days,
+    ai_name: "Claude",
+  });
+}
+
+/** Runs the lift, records it in `memory` and returns what the checks read. */
+export function runLift(context: SessionContext, memory: LiftMemory): LiftLog {
+  const guess = suggested(context);
+  const { planned, start, layoff } = startLoad(context, memory);
+  const warm = warmups(context, start);
+  const run = workingSets(context, start, aim(context, memory));
+  const warmSets = warm.map((w): SetInput => ({ type: "warmup", load_lb: w.load_lb, reps: w.reps, rpe: null }));
+  memory.history.unshift({ local_date: context.date, sets: [...warmSets, ...run.sets], deload: context.deload });
+  const result = next(context, memory, { planned, start });
+  memory.next = result;
+  memory.last_date = context.date;
+  return {
+    lift: context.exercise.id,
+    kit: context.exercise.loading_type,
+    date: context.date,
+    deload: context.deload,
+    gym: context.gym,
+    state: context.calibration.state,
+    planned,
+    layoff,
+    start,
+    prescription: context.slot.prescription,
+    warmups: warm,
+    sets: run.sets,
+    first_true_rpe: run.firstTrueRpe,
+    moves: run.moves,
+    result,
+    ideal: ideal(context),
+    capacity: capacity(context),
+    suggested: guess,
+  };
+}

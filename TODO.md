@@ -311,6 +311,31 @@ Claude reads the same rules over MCP.**
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.
 
+## Simulated lifters
+
+A hundred simulated lifters train a year every night against the progression
+math (`packages/training/test/simulation.test.ts`, the Simulate workflow).
+**Done when the nightly report has no finding a coach would call wrong.**
+
+- [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
+      assisted lifts losing help after a failed set or a layoff, RPE 6 at the
+      top of the range (4+ left) too small to move a set, a third stall
+      holding a load the lifter misses, AI lifts not ramping while they find
+      their weight.
+- [ ] 🤖 The app runs a program's planned deload weeks: lighter loads and
+      fewer sets that week, and those sessions marked as deloads so
+      progression skips them (today only the server's targets do).
+- [ ] 🤖 Lifts trained above 12 reps (leg press 10–15, lateral raises) and
+      lifters who only rate RPE 6 never leave "Finding its weight".
+- [ ] 🤖 Dumbbell lifts whose next step is a big jump (5 to 10 lb) cycle
+      between the two instead of building reps at the lighter one.
+- [ ] 🤖 After an injury or weeks away, stall counting starts again, so the
+      reason stops saying "No e1RM gain in 30 sessions".
+- [ ] 🤖 A weak lifter's first deadlift suggestion is 135 lb (plates at
+      floor height): offer blocks or a lighter hinge instead.
+- [ ] 🤖 Simulate the rest of the app: the server's services (sync, reports,
+      MCP reads) over the same simulated year.
+
 ## Pounds or kilograms
 
 Lifters pick their unit in You › Units and equipment; every load reads, types

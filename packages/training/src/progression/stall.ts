@@ -2,7 +2,10 @@
 // counting back to the last layoff of more than 4 weeks.
 // The first stall builds reps at the same load (double progression already
 // does), the second takes 5% off (10% when 2 or more reps short of the
-// range), and from the third the load holds and a swap next block is offered.
+// range), and from the third the load holds and a swap next block is offered,
+// unless the lifter now misses the bottom of the range there: then it drops
+// again, once every three sessions, so a lifter who lost strength (an
+// injury, an illness) is never left grinding a load they can't lift.
 import { setE1rm } from "../e1rm.ts";
 import { snapLoad } from "../loads.ts";
 import { daysBetween } from "../weeks.ts";
@@ -82,7 +85,7 @@ function stallDrop(judged: Judged): number | null {
   return dropped < load ? dropped : null;
 }
 
-/** The second stall drops the load; from the third it holds and a swap is offered. Null otherwise. */
+/** The second stall drops the load; from the third it holds and a swap is offered, or drops again on a miss. Null otherwise. */
 export function onStall(judged: Judged): NextTargetResult | null {
   const { input, load, assisted } = judged;
   if (assisted || load <= 0) {
@@ -91,7 +94,9 @@ export function onStall(judged: Judged): NextTargetResult | null {
   const stalls = stallCount(input);
   const sessions = stalls * STALL_SESSIONS;
   const base = { reps: input.prescription.reps, sets_delta: 0, rule_applied: "double" as const };
-  if (stalls >= STALL_SESSIONS) {
+  // From the third stall the load holds, unless the lifter can no longer reach the range at it.
+  const missed = Math.min(...judged.sets.map((s) => s.reps ?? 0)) < (input.prescription.reps?.min ?? 0);
+  if (stalls >= STALL_SESSIONS && !missed) {
     const because = clip(`No e1RM gain in ${sessions} sessions. Same ${loadText(load)}; try a swap next block.`);
     return { ...base, load_lb: load, decision: "hold", because };
   }

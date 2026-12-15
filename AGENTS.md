@@ -31,6 +31,10 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   start new code from these, never by copying a file. Each prints what to do
   next. `pnpm promote <path> <Target>` moves a Swift file and its test to the
   target a second user needs it in.
+- `SIM_LIFTERS=100 SIM_SEED=<n> pnpm --filter @topset/training exec vitest run test/simulation.test.ts`:
+  simulated lifters through a year of training. Verify runs 20; the nightly
+  Simulate workflow runs 100 on the date's seed and puts its report in the job
+  summary. Replay a failing night with its seed.
 - `pnpm check:repo`: file placement, layer imports, disable comments, pinned
   versions, shared fixtures, perf budgets, Railway's watch paths, the
   lint-override ratchet and these instruction files. `pnpm check:agents` runs only the last.

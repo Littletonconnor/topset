@@ -53,7 +53,7 @@ extension WorkoutLog {
         if let base = load, let last = stats?.lastPerformedAt {
             let back = SessionStart.afterLayoff(
                 base, dates: (LocalDate.string(for: last), LocalDate.string(for: workout.startedAt)),
-                kit: (exercise.loadingType, gym))
+                kit: InSession.Kit(exercise.loadingType, gym, assisted: exercise.tracking == .assistedReps))
             if back.because != nil {
                 load = back.loadLb
                 reason = back.because
