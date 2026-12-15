@@ -46,7 +46,8 @@ function headline(valid: boolean, stats: Output["stats"], errors: number): strin
     return `Not valid: ${plural(errors, "error")}. Fix them and validate again.`;
   }
   const mins = stats.minutes.map((day) => day.min);
-  const span = mins.length === 0 ? "" : `, ${Math.min(...mins)}–${Math.max(...mins)} min a day`;
+  const [low, high] = [Math.min(...mins), Math.max(...mins)];
+  const span = mins.length === 0 ? "" : `, ${low === high ? low : `${low}–${high}`} min a day`;
   return `Valid. ${plural(stats.sessions_per_week, "day")}, ${stats.sets_per_week} sets a week${span}.`;
 }
 

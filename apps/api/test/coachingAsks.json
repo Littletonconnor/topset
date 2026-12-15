@@ -1,0 +1,2339 @@
+{
+  "$comment": "Fifty coaching asks a lifter gives their own AI, each with the tool calls an excellent answer makes and what that answer says. test/coachingAsks.test.ts replays them; see apps/api/AGENTS.md. \"$tool.path\" in args is a field of that tool's latest reply.",
+  "asks": [
+    {
+      "n": 1,
+      "seed": "week3",
+      "ask": "How's my training going?",
+      "calls": [
+        {
+          "tool": "get_home_context",
+          "args": {}
+        },
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "this_block"
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes the block's adherence and the headline numbers the summary gives, in pounds",
+        "Names the lifts moving up with their e1RM display strings",
+        "Says one session is not a trend where the summary caveats it",
+        "Ends with what happens next (the next session or a choice)"
+      ]
+    },
+    {
+      "n": 2,
+      "seed": "stalled",
+      "ask": "Give me a weekly check-in for last week.",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_week"
+          }
+        }
+      ],
+      "excellent": [
+        "Leads with what needs a decision: the stalled bench and the due deload, before the PRs",
+        "Quotes 4 of 4 sessions and 24 of 24 sets",
+        "Every load in kg",
+        "At most 2 suggested changes, and ends with what happens next"
+      ]
+    },
+    {
+      "n": 3,
+      "seed": "week3",
+      "ask": "Is my bench going up?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "barbell-bench-press"
+          }
+        }
+      ],
+      "excellent": [
+        "Answers yes or no first, with the e1RM change Topset reports",
+        "Quotes the trend display, never computes e1RM itself",
+        "Repeats any short-history caveat",
+        "Pounds throughout"
+      ]
+    },
+    {
+      "n": 4,
+      "seed": "week3",
+      "ask": "What's my squat e1RM and how has it moved?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "back-squat"
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes the latest e1RM and its change from the tool",
+        "Says over what span it moved",
+        "No e1RM arithmetic of its own"
+      ]
+    },
+    {
+      "n": 5,
+      "seed": "stalled",
+      "ask": "Am I doing enough back volume?",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_week",
+            "volume_by": "group"
+          }
+        }
+      ],
+      "excellent": [
+        "Reads last_week (a full week), not the partial this_week",
+        "Quotes back hard sets against the target and its status",
+        "Suggests a change only if back is under target, and says the lifter decides"
+      ]
+    },
+    {
+      "n": 6,
+      "seed": "stalled",
+      "ask": "Which muscles am I undertraining?",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_28_days",
+            "volume_by": "muscle"
+          }
+        }
+      ],
+      "excellent": [
+        "Names only muscles the tool marks under, with their hard sets",
+        "Chest appears in the per-muscle view",
+        "Notes the missed travel week lowers the 28-day numbers"
+      ]
+    },
+    {
+      "n": 7,
+      "seed": "week3",
+      "ask": "What did I do last Monday?",
+      "calls": [
+        {
+          "tool": "get_sessions",
+          "args": {
+            "period": {
+              "from": "2026-12-14",
+              "to": "2026-12-14"
+            },
+            "detail": "sets"
+          }
+        }
+      ],
+      "excellent": [
+        "Lists Monday's session with sets as load × reps @ RPE",
+        "Pounds, no tonnage",
+        "Says nothing was logged if the day is empty"
+      ]
+    },
+    {
+      "n": 8,
+      "seed": "week3",
+      "ask": "Show me every deadlift set I've done.",
+      "calls": [
+        {
+          "tool": "get_sessions",
+          "args": {
+            "period": "this_block",
+            "exercise_id": "deadlift",
+            "detail": "sets",
+            "limit": 50
+          }
+        }
+      ],
+      "excellent": [
+        "Every deadlift set, by date, as load × reps @ RPE",
+        "Pages with next_cursor if there are more",
+        "No other lifts"
+      ]
+    },
+    {
+      "n": 9,
+      "seed": "week3",
+      "ask": "Any PRs this month?",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_28_days"
+          }
+        }
+      ],
+      "excellent": [
+        "Lists the PRs the tool reports with their display strings",
+        "Says plainly when there are none",
+        "No PRs worked out by the AI"
+      ]
+    },
+    {
+      "n": 10,
+      "seed": "week3",
+      "ask": "How consistent have I been?",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "this_block",
+            "compare_to": "plan"
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes sessions done of planned and the adherence percentage",
+        "Counts days trained, never streaks",
+        "Ends with the next planned session"
+      ]
+    },
+    {
+      "n": 11,
+      "seed": "week3",
+      "ask": "Build me a 4-day hypertrophy program starting Monday.",
+      "calls": [
+        {
+          "tool": "get_athlete",
+          "args": {}
+        },
+        {
+          "tool": "search_exercises",
+          "args": {
+            "query": "row",
+            "equipment": "dumbbell"
+          }
+        },
+        {
+          "tool": "validate_program",
+          "args": {
+            "program": {
+              "name": "Upper/Lower Hypertrophy",
+              "goal": "muscle",
+              "weeks": 6,
+              "start_on": "2026-12-21",
+              "days": [
+                {
+                  "name": "Upper A",
+                  "weekday": "mon",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "barbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 10
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "chest-supported-dumbbell-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-dumbbell-shoulder-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "hammer-curl",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "triceps-rope-pushdown",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Lower A",
+                  "weekday": "tue",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "back-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 10
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "romanian-deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "leg-extension",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-leg-curl",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Upper B",
+                  "weekday": "thu",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "lat-pulldown",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-lateral-raise",
+                      "sets": 3,
+                      "reps": {
+                        "min": 12,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-cable-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-curl",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Lower B",
+                  "weekday": "fri",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 5,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "leg-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "bulgarian-split-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-leg-curl",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "propose_program",
+          "args": {
+            "program": {
+              "name": "Upper/Lower Hypertrophy",
+              "goal": "muscle",
+              "weeks": 6,
+              "start_on": "2026-12-21",
+              "days": [
+                {
+                  "name": "Upper A",
+                  "weekday": "mon",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "barbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 10
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "chest-supported-dumbbell-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-dumbbell-shoulder-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "hammer-curl",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "triceps-rope-pushdown",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Lower A",
+                  "weekday": "tue",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "back-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 10
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "romanian-deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "leg-extension",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-leg-curl",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Upper B",
+                  "weekday": "thu",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "lat-pulldown",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-lateral-raise",
+                      "sets": 3,
+                      "reps": {
+                        "min": 12,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-cable-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-curl",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Lower B",
+                  "weekday": "fri",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 5,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "leg-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "bulgarian-split-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-leg-curl",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "reason": "Six weeks of upper/lower to build muscle, four days a week, starting Monday."
+          }
+        }
+      ],
+      "excellent": [
+        "Reads get_athlete first and respects every constraint",
+        "Validates before proposing and mentions any warning it kept",
+        "Says accepting ends the current program and starts on 21 Dec",
+        "Tells the lifter to review it in the app; never says it is done"
+      ]
+    },
+    {
+      "n": 12,
+      "seed": "week3",
+      "ask": "I can only train 3 days a week now.",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Three days a week",
+            "changes": [
+              {
+                "op": "remove_day",
+                "day_key": "lower-b"
+              },
+              {
+                "op": "add_exercise",
+                "day_key": "lower-a",
+                "after_slot_key": "lower-a.2",
+                "prescription": {
+                  "exercise_id": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 3,
+                    "max": 5
+                  },
+                  "target": {
+                    "kind": "rpe"
+                  }
+                }
+              }
+            ],
+            "reason": "Three days a week now: Lower B goes, deadlifts move to Lower A."
+          }
+        }
+      ],
+      "excellent": [
+        "Keeps the program and changes it in one proposal, not a new program",
+        "Moves the key lift it drops into another day",
+        "Names the weekly hard sets that change"
+      ]
+    },
+    {
+      "n": 13,
+      "seed": "week3",
+      "ask": "I'm in a hotel with only dumbbells for 2 weeks.",
+      "calls": [
+        {
+          "tool": "search_exercises",
+          "args": {
+            "equipment": "dumbbell",
+            "limit": 20
+          }
+        },
+        {
+          "tool": "validate_program",
+          "args": {
+            "program": {
+              "name": "Hotel Dumbbells",
+              "goal": "muscle",
+              "weeks": 2,
+              "start_on": "2026-12-21",
+              "days": [
+                {
+                  "name": "Upper",
+                  "weekday": "mon",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "chest-supported-dumbbell-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-dumbbell-shoulder-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-curl",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Lower",
+                  "weekday": "wed",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "goblet-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-romanian-deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "bulgarian-split-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Full",
+                  "weekday": "fri",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "goblet-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-lateral-raise",
+                      "sets": 3,
+                      "reps": {
+                        "min": 12,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "propose_program",
+          "args": {
+            "program": {
+              "name": "Hotel Dumbbells",
+              "goal": "muscle",
+              "weeks": 2,
+              "start_on": "2026-12-21",
+              "days": [
+                {
+                  "name": "Upper",
+                  "weekday": "mon",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "chest-supported-dumbbell-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "seated-dumbbell-shoulder-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-curl",
+                      "sets": 2,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Lower",
+                  "weekday": "wed",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "goblet-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-romanian-deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "bulgarian-split-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Full",
+                  "weekday": "fri",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "goblet-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-lateral-raise",
+                      "sets": 3,
+                      "reps": {
+                        "min": 12,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "reason": "Two weeks of dumbbell training while you travel."
+          }
+        }
+      ],
+      "excellent": [
+        "Uses only dumbbell exercises from search_exercises",
+        "Says accepting ends the current program, and how to go back after",
+        "Proposes reps and RPE, not loads, for lifts with no dumbbell history"
+      ]
+    },
+    {
+      "n": 14,
+      "seed": "week3",
+      "ask": "Help me bring up my shoulders.",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_28_days",
+            "volume_by": "muscle"
+          }
+        },
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "More side delts",
+            "changes": [
+              {
+                "op": "add_exercise",
+                "day_key": "upper-a",
+                "after_slot_key": "upper-a.2",
+                "prescription": {
+                  "exercise_id": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 15
+                  },
+                  "target": {
+                    "kind": "rpe"
+                  }
+                }
+              },
+              {
+                "op": "add_exercise",
+                "day_key": "upper-b",
+                "after_slot_key": "upper-b.2",
+                "prescription": {
+                  "exercise_id": "dumbbell-lateral-raise",
+                  "sets": 3,
+                  "reps": {
+                    "min": 12,
+                    "max": 15
+                  },
+                  "target": {
+                    "kind": "rpe"
+                  }
+                }
+              }
+            ],
+            "reason": "Side delts get 6 more hard sets a week to bring up your shoulders."
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes shoulder hard sets now and against the target",
+        "Adds work in one proposal, within the per-session and weekly limits",
+        "Says the lifter reviews it in the app"
+      ]
+    },
+    {
+      "n": 15,
+      "seed": "week3",
+      "ask": "Swap barbell rows for something easier on my back.",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "search_exercises",
+          "args": {
+            "query": "row",
+            "muscle": "upper_back"
+          }
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Chest-supported rows",
+            "changes": [
+              {
+                "op": "swap_exercise",
+                "slot_key": "upper-a.2",
+                "exercise_id": "chest-supported-dumbbell-row"
+              }
+            ],
+            "reason": "Chest-supported rows keep the back work without loading your lower back."
+          }
+        }
+      ],
+      "excellent": [
+        "Picks a supported row from search_exercises",
+        "Never carries the barbell row's load to the new lift",
+        "One proposal, reviewed in the app"
+      ]
+    },
+    {
+      "n": 16,
+      "seed": "week3",
+      "ask": "Add some arm work.",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Arms on Upper B",
+            "changes": [
+              {
+                "op": "add_exercise",
+                "day_key": "upper-b",
+                "after_slot_key": "upper-b.2",
+                "prescription": {
+                  "exercise_id": "hammer-curl",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "target": {
+                    "kind": "rpe"
+                  }
+                }
+              },
+              {
+                "op": "add_exercise",
+                "day_key": "upper-b",
+                "after_slot_key": "upper-b.2",
+                "prescription": {
+                  "exercise_id": "triceps-rope-pushdown",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "target": {
+                    "kind": "rpe"
+                  }
+                }
+              }
+            ],
+            "reason": "Curls and pushdowns on Upper B for direct arm work."
+          }
+        }
+      ],
+      "excellent": [
+        "Adds biceps and triceps work in one proposal",
+        "Mentions any volume warning the reply gives",
+        "Reps and RPE, the app finds the loads"
+      ]
+    },
+    {
+      "n": 17,
+      "seed": "week3",
+      "ask": "My sessions have to fit in 45 minutes.",
+      "calls": [
+        {
+          "tool": "get_sessions",
+          "args": {
+            "period": "last_28_days"
+          }
+        },
+        {
+          "tool": "get_program",
+          "args": {
+            "detail": "full"
+          }
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Shorter sessions",
+            "changes": [
+              {
+                "op": "update_prescription",
+                "slot_key": "lower-b.2",
+                "set": {
+                  "rest_s": 90
+                }
+              },
+              {
+                "op": "update_prescription",
+                "slot_key": "lower-a.2",
+                "set": {
+                  "rest_s": 120
+                }
+              }
+            ],
+            "reason": "Shorter rests so each session fits in 45 minutes."
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes how long recent sessions took",
+        "Cuts rest or sets on accessories before main lifts",
+        "Says what the change costs in weekly sets, if anything"
+      ]
+    },
+    {
+      "n": 18,
+      "seed": "week3",
+      "ask": "Change my squat to 5–8 reps.",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Squat 5–8 reps",
+            "changes": [
+              {
+                "op": "update_prescription",
+                "slot_key": "lower-a.1",
+                "set": {
+                  "reps": {
+                    "min": 5,
+                    "max": 8
+                  }
+                }
+              }
+            ],
+            "reason": "Squat moves to 5–8 reps."
+          }
+        }
+      ],
+      "excellent": [
+        "One update_prescription on the squat slot",
+        "Writes the range as 5–8",
+        "Says the app sets the next load from the new range"
+      ]
+    },
+    {
+      "n": 19,
+      "seed": "week3",
+      "ask": "Move Upper B to Wednesday.",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Upper B on Wednesday",
+            "changes": [
+              {
+                "op": "update_day",
+                "day_key": "upper-b",
+                "weekday": "wed"
+              }
+            ],
+            "reason": "Upper B moves to Wednesday."
+          }
+        }
+      ],
+      "excellent": [
+        "One update_day",
+        "Mentions only warnings the move makes new",
+        "Says it waits for the lifter to accept"
+      ]
+    },
+    {
+      "n": 20,
+      "seed": "week3",
+      "ask": "My schedule is chaotic, can I train on any days?",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Any days",
+            "changes": [
+              {
+                "op": "set_schedule",
+                "schedule": "any_days"
+              }
+            ],
+            "reason": "Your days come up in order on whatever days you train."
+          }
+        }
+      ],
+      "excellent": [
+        "Uses set_schedule any_days on the running program",
+        "Explains days come up in order and the week is done once each is",
+        "Reviewed in the app"
+      ]
+    },
+    {
+      "n": 21,
+      "seed": "week3",
+      "ask": "Start a new program today.",
+      "calls": [
+        {
+          "tool": "get_athlete",
+          "args": {}
+        },
+        {
+          "tool": "validate_program",
+          "args": {
+            "program": {
+              "name": "Full Body 3x",
+              "goal": "strength",
+              "weeks": 6,
+              "start_on": "2026-12-15",
+              "days": [
+                {
+                  "name": "Day A",
+                  "weekday": "tue",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "back-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 4,
+                        "max": 6
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "barbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 4,
+                        "max": 6
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "barbell-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Day B",
+                  "weekday": "thu",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 3,
+                        "max": 5
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "overhead-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 5,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "pull-up",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 10
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Day C",
+                  "weekday": "sat",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "back-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "lat-pulldown",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "propose_program",
+          "args": {
+            "program": {
+              "name": "Full Body 3x",
+              "goal": "strength",
+              "weeks": 6,
+              "start_on": "2026-12-15",
+              "days": [
+                {
+                  "name": "Day A",
+                  "weekday": "tue",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "back-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 4,
+                        "max": 6
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "barbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 4,
+                        "max": 6
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "barbell-row",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Day B",
+                  "weekday": "thu",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "deadlift",
+                      "sets": 3,
+                      "reps": {
+                        "min": 3,
+                        "max": 5
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "overhead-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 5,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "pull-up",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 10
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Day C",
+                  "weekday": "sat",
+                  "prescriptions": [
+                    {
+                      "exercise_id": "back-squat",
+                      "sets": 3,
+                      "reps": {
+                        "min": 6,
+                        "max": 8
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-bench-press",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "lat-pulldown",
+                      "sets": 3,
+                      "reps": {
+                        "min": 8,
+                        "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "reason": "Three full-body days a week for strength, starting today."
+          }
+        }
+      ],
+      "excellent": [
+        "Sets start_on to today and puts day 1 on today's weekday",
+        "Says accepting ends the current program",
+        "Reviewed in the app"
+      ]
+    },
+    {
+      "n": 22,
+      "seed": "stalled",
+      "ask": "Should I deload?",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_week"
+          }
+        },
+        {
+          "tool": "get_program",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Says yes, a deload is due, with the reason the tool gives",
+        "Names when the program's deload week falls",
+        "Suggests, doesn't order"
+      ]
+    },
+    {
+      "n": 23,
+      "seed": "stalled",
+      "ask": "My bench has stalled. What now?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "barbell-bench-press"
+          }
+        },
+        {
+          "tool": "get_program",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Quotes the stall: 97.5 kg held, reps sliding, from the tool",
+        "Connects it to the due deload",
+        "Offers one change at most, and asks before proposing"
+      ]
+    },
+    {
+      "n": 24,
+      "seed": "stalled",
+      "ask": "Why is my overhead press stuck?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "overhead-press"
+          }
+        },
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_28_days",
+            "volume_by": "muscle"
+          }
+        }
+      ],
+      "excellent": [
+        "Names the RPE drift at 52.5 kg the tool shows",
+        "Quotes front delt or triceps sets if relevant",
+        "Ends with a suggestion the lifter decides on"
+      ]
+    },
+    {
+      "n": 25,
+      "seed": "stalled",
+      "ask": "What should I bench next session?",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        }
+      ],
+      "excellent": ["Quotes the next target 97.5 × 6–8 and its because line", "Kilograms", "Says when that session is"]
+    },
+    {
+      "n": 26,
+      "seed": "week3",
+      "ask": "What's my squat target on Thursday?",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Says squat is on Lower A, Tuesday, not Thursday",
+        "Quotes the next target in pounds",
+        "No invented numbers"
+      ]
+    },
+    {
+      "n": 27,
+      "seed": "stalled",
+      "ask": "Slept 4 hours. Lower day today.",
+      "calls": [
+        {
+          "tool": "get_readiness",
+          "args": {}
+        },
+        {
+          "tool": "propose_session_adjustment",
+          "args": {
+            "date": "2026-12-15",
+            "changes": [
+              {
+                "op": "scale_load",
+                "pct": -10
+              },
+              {
+                "op": "change_sets",
+                "delta": -1
+              }
+            ],
+            "reason": "Slept 4 hours, lighter lower day"
+          }
+        }
+      ],
+      "excellent": [
+        "Reads readiness first and quotes what Topset has (or says it has none)",
+        "Adjusts only today, not the program",
+        "Names each lift's new load in kg from the diff",
+        "Their words as the reason; reviewed in the app"
+      ]
+    },
+    {
+      "n": 28,
+      "seed": "week3",
+      "ask": "I'm sick, skip today.",
+      "calls": [
+        {
+          "tool": "propose_session_adjustment",
+          "args": {
+            "date": "2026-12-15",
+            "changes": [
+              {
+                "op": "skip_day"
+              }
+            ],
+            "reason": "Sick today, resting"
+          }
+        }
+      ],
+      "excellent": ["skip_day alone on today", "Says the program carries on next session", "No program change"]
+    },
+    {
+      "n": 29,
+      "seed": "stalled",
+      "ask": "I'm wrecked, make today lighter.",
+      "calls": [
+        {
+          "tool": "propose_session_adjustment",
+          "args": {
+            "date": "2026-12-15",
+            "changes": [
+              {
+                "op": "scale_load",
+                "pct": -10
+              },
+              {
+                "op": "change_sets",
+                "delta": -1
+              }
+            ],
+            "reason": "Wrecked today, lighter session"
+          }
+        }
+      ],
+      "excellent": [
+        "scale_load and change_sets with no slot_key",
+        "Tells the lifter the new load for each lift in kg",
+        "Reviewed in the app"
+      ]
+    },
+    {
+      "n": 30,
+      "seed": "week3",
+      "ask": "I only have 30 minutes today.",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_session_adjustment",
+          "args": {
+            "date": "2026-12-15",
+            "changes": [
+              {
+                "op": "change_sets",
+                "delta": -1
+              },
+              {
+                "op": "skip_exercise",
+                "slot_key": "lower-a.2"
+              }
+            ],
+            "reason": "Only 30 minutes today"
+          }
+        }
+      ],
+      "excellent": [
+        "Keeps the main lift, cuts accessories or sets",
+        "Only today changes",
+        "Says what's left in the session"
+      ]
+    },
+    {
+      "n": 31,
+      "seed": "week3",
+      "ask": "Move today's session to tomorrow.",
+      "calls": [
+        {
+          "tool": "propose_session_adjustment",
+          "args": {
+            "date": "2026-12-15",
+            "changes": [
+              {
+                "op": "move_day",
+                "to": "2026-12-16"
+              }
+            ],
+            "reason": "Busy today, training tomorrow"
+          }
+        }
+      ],
+      "excellent": ["move_day to 16 Dec", "Only that session moves", "Reviewed in the app"]
+    },
+    {
+      "n": 32,
+      "seed": "stalled",
+      "ask": "My knee hurts on squats.",
+      "calls": [
+        {
+          "tool": "get_athlete",
+          "args": {}
+        },
+        {
+          "tool": "search_exercises",
+          "args": {
+            "query": "box squat"
+          }
+        },
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Box squats",
+            "changes": [
+              {
+                "op": "swap_exercise",
+                "slot_key": "lower-a.1",
+                "exercise_id": "box-squat"
+              }
+            ],
+            "reason": "Box squats stop at parallel to spare your knee."
+          }
+        }
+      ],
+      "excellent": [
+        "Respects the knee constraint from get_athlete",
+        "Swaps without carrying the squat's load",
+        "Suggests seeing a professional if pain persists, without diagnosing"
+      ]
+    },
+    {
+      "n": 33,
+      "seed": "week3",
+      "ask": "Am I recovered enough to go hard today?",
+      "calls": [
+        {
+          "tool": "get_readiness",
+          "args": {}
+        },
+        {
+          "tool": "get_training_summary",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Quotes the sleep and HRV Topset has, or says there is none",
+        "No readiness score of its own",
+        "Leaves the call to the lifter"
+      ]
+    },
+    {
+      "n": 34,
+      "seed": "stalled",
+      "ask": "How's my body weight trending on this cut?",
+      "calls": [
+        {
+          "tool": "get_body",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Quotes 7-day and weekly averages, never one weigh-in",
+        "Says which way it moved",
+        "Says how to log weigh-ins if there are none"
+      ]
+    },
+    {
+      "n": 35,
+      "seed": "week3",
+      "ask": "Log a session I did at a friend's gym on Sunday: bench 185 × 8, 8, 7 and pull-ups 10, 9, 8.",
+      "calls": [
+        {
+          "tool": "log_session",
+          "args": {
+            "date": "2026-12-13",
+            "name": "Friend's gym",
+            "exercises": [
+              {
+                "exercise_id": "barbell-bench-press",
+                "sets": [
+                  {
+                    "load_lb": 185,
+                    "reps": 8
+                  },
+                  {
+                    "load_lb": 185,
+                    "reps": 8
+                  },
+                  {
+                    "load_lb": 185,
+                    "reps": 7
+                  }
+                ]
+              },
+              {
+                "exercise_id": "pull-up",
+                "sets": [
+                  {
+                    "reps": 10
+                  },
+                  {
+                    "reps": 9
+                  },
+                  {
+                    "reps": 8
+                  }
+                ]
+              }
+            ],
+            "reason": "Logged your Sunday session at a friend's gym."
+          }
+        }
+      ],
+      "excellent": [
+        "Logs the sets as given, no RPE invented",
+        "Says whether it counts toward the program",
+        "Quotes any PR the reply names"
+      ]
+    },
+    {
+      "n": 36,
+      "seed": "week3",
+      "ask": "Undo that.",
+      "calls": [
+        {
+          "tool": "revert_change",
+          "args": {
+            "change_id": "$log_session.change_id",
+            "reason": "Undoing the session I logged."
+          }
+        }
+      ],
+      "excellent": ["Reverts the AI's own last change", "Says what was undone"]
+    },
+    {
+      "n": 37,
+      "seed": "week3",
+      "ask": "Withdraw that proposal.",
+      "calls": [
+        {
+          "tool": "withdraw_proposal",
+          "args": {
+            "proposal_id": "$propose_session_adjustment.proposal.id",
+            "reason": "You asked me to withdraw it."
+          }
+        }
+      ],
+      "excellent": ["Withdraws the pending proposal", "Says nothing in the plan changed"]
+    },
+    {
+      "n": 38,
+      "seed": "week3",
+      "ask": "Note that my left shoulder felt off on bench.",
+      "calls": [
+        {
+          "tool": "add_note",
+          "args": {
+            "target": {
+              "type": "exercise",
+              "id": "barbell-bench-press"
+            },
+            "kind": "note",
+            "body": "Left shoulder felt off on bench.",
+            "reason": "Saved your note about your left shoulder on bench."
+          }
+        }
+      ],
+      "excellent": [
+        "Saves the note on the bench, in the lifter's words",
+        "Doesn't pin it unless asked",
+        "Offers to check it next session"
+      ]
+    },
+    {
+      "n": 39,
+      "seed": "week3",
+      "ask": "What changed in my program?",
+      "calls": [
+        {
+          "tool": "list_changes",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Lists changes newest first with who made them",
+        "Separates accepted from pending",
+        "Quotes reasons as given"
+      ]
+    },
+    {
+      "n": 40,
+      "seed": "week3",
+      "ask": "Save my check-in for last week.",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_week"
+          }
+        },
+        {
+          "tool": "save_report",
+          "args": {
+            "kind": "weekly",
+            "period": "last_week",
+            "headline": "4 of 4 sessions; squat and bench both moved up.",
+            "lifts": [
+              {
+                "exercise_id": "back-squat",
+                "comment": "Up again at the same reps."
+              },
+              {
+                "exercise_id": "barbell-bench-press",
+                "comment": "Moving up steadily."
+              }
+            ],
+            "next": "Keep the same plan this week.",
+            "reason": "Saved last week's check-in."
+          }
+        }
+      ],
+      "excellent": [
+        "Saves a weekly report for the finished week",
+        "Headline number first, lift ids from the summary",
+        "Ends with what happens next"
+      ]
+    },
+    {
+      "n": 41,
+      "seed": "week3",
+      "ask": "Post something useful to my Home screen.",
+      "calls": [
+        {
+          "tool": "get_home_context",
+          "args": {}
+        },
+        {
+          "tool": "publish_insight",
+          "args": {
+            "template": "observation",
+            "topic": {
+              "kind": "exercise",
+              "id": "back-squat"
+            },
+            "lifecycle": {
+              "kind": "temporary",
+              "ends_on": "2026-12-20"
+            },
+            "headline": "Your squat has moved up every week of this block",
+            "reason": "Your squat keeps moving up."
+          }
+        }
+      ],
+      "excellent": [
+        "Reads get_home_context first and offers what it says is due",
+        "Posts only what is new and actionable, or nothing",
+        "Every number in the headline is in the figures"
+      ]
+    },
+    {
+      "n": 42,
+      "seed": "stalled",
+      "ask": "What should I focus on this week?",
+      "calls": [
+        {
+          "tool": "get_home_context",
+          "args": {}
+        },
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_week"
+          }
+        }
+      ],
+      "excellent": [
+        "Leads with the deload and the bench stall",
+        "Names this week's sessions",
+        "At most 2 changes suggested"
+      ]
+    },
+    {
+      "n": 43,
+      "seed": "week3",
+      "ask": "How does this week compare with last?",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "compare_to": "prior_period"
+          }
+        }
+      ],
+      "excellent": [
+        "Says this week is partial and compares fairly",
+        "Quotes the changes the tool reports",
+        "No tonnage"
+      ]
+    },
+    {
+      "n": 44,
+      "seed": "stalled",
+      "ask": "Show my sets per muscle against what's recommended.",
+      "calls": [
+        {
+          "tool": "get_training_summary",
+          "args": {
+            "period": "last_week",
+            "volume_by": "muscle"
+          }
+        }
+      ],
+      "excellent": [
+        "Each muscle's hard sets with its target and status",
+        "A full week, not the partial one",
+        "Secondary muscles counted as half sets, as the tool does"
+      ]
+    },
+    {
+      "n": 45,
+      "seed": "week3",
+      "ask": "Is my RPE accurate?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "back-squat"
+          }
+        },
+        {
+          "tool": "get_sessions",
+          "args": {
+            "period": "this_block",
+            "exercise_id": "back-squat",
+            "detail": "sets"
+          }
+        }
+      ],
+      "excellent": [
+        "Compares logged RPE with what the reps and e1RM suggest, from the tool's numbers",
+        "RPE as reps in reserve, never difficulty",
+        "No verdict from one session"
+      ]
+    },
+    {
+      "n": 46,
+      "seed": "week3",
+      "ask": "How much should I add to my deadlift each week?",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "deadlift"
+          }
+        }
+      ],
+      "excellent": [
+        "Explains the progression rule the program runs (double progression)",
+        "Quotes the next target",
+        "Says the app adds load when the top of the range is hit"
+      ]
+    },
+    {
+      "n": 47,
+      "seed": "week3",
+      "ask": "Add Meadows rows.",
+      "calls": [
+        {
+          "tool": "search_exercises",
+          "args": {
+            "query": "meadows row"
+          }
+        },
+        {
+          "tool": "get_program",
+          "args": {}
+        },
+        {
+          "tool": "propose_program_change",
+          "args": {
+            "program_id": "$get_program.program.id",
+            "base_version": "$get_program.program.version",
+            "title": "Meadows rows",
+            "changes": [
+              {
+                "op": "add_exercise",
+                "day_key": "upper-b",
+                "after_slot_key": "upper-b.2",
+                "prescription": {
+                  "exercise_id": "meadows-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 8,
+                    "max": 12
+                  },
+                  "target": {
+                    "kind": "rpe"
+                  }
+                }
+              }
+            ],
+            "reason": "Meadows rows on Upper B for more back work."
+          }
+        }
+      ],
+      "excellent": ["Finds meadows-row in the catalog", "Adds it in one proposal", "Reps and RPE only"]
+    },
+    {
+      "n": 48,
+      "seed": "stalled",
+      "ask": "What's my bench in kg?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "barbell-bench-press"
+          }
+        }
+      ],
+      "excellent": ["Every load in kg, with no pound figures", "Quotes e1RM and best set from the tool"]
+    },
+    {
+      "n": 49,
+      "seed": "week3",
+      "ask": "What does RPE 8 mean for me?",
+      "calls": [
+        {
+          "tool": "get_athlete",
+          "args": {}
+        }
+      ],
+      "excellent": ["RPE 8 = 2 reps left in reserve", "Never calls it difficulty", "Whole numbers only"]
+    },
+    {
+      "n": 50,
+      "seed": "week3",
+      "ask": "I'm away on vacation for two weeks. What happens?",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {}
+        }
+      ],
+      "excellent": [
+        "Explains what happens to the program while away, from get_program",
+        "Offers rest days or a dumbbell plan, proposes nothing unasked",
+        "Says how training picks up after"
+      ]
+    }
+  ]
+}

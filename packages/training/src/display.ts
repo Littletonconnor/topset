@@ -20,15 +20,32 @@ function grouped(value: number, negative: boolean): string {
 
 /**
  * A load stored in pounds, in the lifter's unit, without the unit:
- * 12400 → "12,400" in pounds (whole); 220.462 → "100" and 182.5 → "82.78" in
- * kilograms (two places, so 1.25 kg plates read exactly). `whole` rounds an
+ * 12400 → "12,400" in pounds (whole); 220.462 → "100" in kilograms (two
+ * places, so 1.25 kg plates read exactly). A load entered in pounds, on the
+ * quarter-pound grid and on no hundredth of a kilogram, reads to the nearest
+ * half kilogram, like plates: 215 → "97.5", not "97.52". `whole` rounds an
  * estimate such as e1RM to a whole number in either unit.
  */
 export function formatLb(pounds: number, whole = false): string {
   const unit = displayUnit();
   const value = fromPounds(pounds, unit);
-  const shown = unit === "lb" || whole ? Math.abs(Math.round(value)) : Math.abs(Math.round(value * 100)) / 100;
-  return grouped(shown, pounds < 0);
+  return grouped(shownValue(Math.abs(value), { pounds, unit, whole }), pounds < 0);
+}
+
+/** The number formatLb prints, before grouping. */
+function shownValue(value: number, load: { pounds: number; unit: string; whole: boolean }): number {
+  if (load.unit === "lb" || load.whole) {
+    return Math.round(value);
+  }
+  return enteredInPounds(load.pounds, value) ? Math.round(value * 2) / 2 : Math.round(value * 100) / 100;
+}
+
+/** True when n is a whole number of 1/per steps. */
+const onGrid = (n: number, per: number): boolean => Math.abs(n * per - Math.round(n * per)) < 1e-6;
+
+/** A load typed in pounds: on the quarter-pound grid, and not a kilogram value to the hundredth. */
+function enteredInPounds(pounds: number, kilograms: number): boolean {
+  return onGrid(pounds, 4) && !onGrid(kilograms, 100);
 }
 
 /** A change in pounds, in the lifter's unit: "+6", "−9", or "=" for none. */

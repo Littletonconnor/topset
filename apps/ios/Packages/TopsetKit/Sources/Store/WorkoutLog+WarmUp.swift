@@ -23,6 +23,12 @@ extension WorkoutLog {
 
     /// The warm-ups this lift would get now, before its first working set.
     public func warmUpSteps(for exercise: WorkoutExercise) -> [WarmUpPlan.Step] {
+        warmUpSteps(for: exercise, calibrating: isCalibrating(exercise))
+    }
+
+    /// The warm-ups this lift would get now, with `calibrating` already read
+    /// (`calibratingLifts(in:)`), so a screen can ask without reading history.
+    public func warmUpSteps(for exercise: WorkoutExercise, calibrating: Bool) -> [WarmUpPlan.Step] {
         guard let catalog = Catalog.exercise(exercise.exerciseID),
             let first = exercise.orderedSets.first(where: { $0.type != .warmup }),
             let working = first.loadLb
@@ -32,7 +38,7 @@ extension WorkoutLog {
             .compactMap { Catalog.exercise($0.exerciseID) }
         let work = WarmUpPlan.Work(
             loadLb: working, reps: first.reps ?? 8, warm: WarmUpPlan.isWarm(catalog, after: Array(earlier)),
-            calibrating: isCalibrating(exercise))
+            calibrating: calibrating)
         return WarmUpPlan.steps(catalog, before: work, gym: gym)
     }
 
@@ -55,13 +61,23 @@ extension WorkoutLog {
     /// heaviest warm-up already there are skipped, so the ramp carries on.
     func fillWarmUps(_ exercise: WorkoutExercise) {
         let sets = exercise.orderedSets.filter { !$0.isDeleted }
-        let done = sets.filter { $0.type == .warmup }.compactMap(\.loadLb).max() ?? 0
-        let steps = warmUpSteps(for: exercise).filter { $0.loadLb > done }
+        let steps = warmUpsToAdd(for: exercise, calibrating: isCalibrating(exercise))
         guard !steps.isEmpty else { return }
         let fresh = steps.map { WorkoutSet(position: 0, row: .init(type: .warmup, loadLb: $0.loadLb, reps: $0.reps)) }
         let order = sets.filter { $0.type == .warmup } + fresh + sets.filter { $0.type != .warmup }
         for (index, set) in order.enumerated() { set.position = index + 1 }
         for set in fresh { insertSet(set, into: exercise) }
+    }
+
+    /// The warm-ups turning them on would add now: the ramp's steps above
+    /// the heaviest warm-up already there. Empty when the lift needs none,
+    /// such as a working weight that is just the bar.
+    public func warmUpsToAdd(for exercise: WorkoutExercise, calibrating: Bool) -> [WarmUpPlan.Step] {
+        let done =
+            exercise.orderedSets
+            .filter { !$0.isDeleted && $0.type == .warmup }
+            .compactMap(\.loadLb).max() ?? 0
+        return warmUpSteps(for: exercise, calibrating: calibrating).filter { $0.loadLb > done }
     }
 
     private func removeOpenWarmUps(_ exercise: WorkoutExercise) {

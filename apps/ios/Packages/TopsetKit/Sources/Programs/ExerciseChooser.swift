@@ -32,17 +32,6 @@ struct ExerciseChooser: View {
     /// Every catalog exercise: lifts, holds, carries, cardio and assisted.
     private static let plannable = Catalog.all
 
-    /// The catalog under each muscle chip, filtered once.
-    private static let plannableByMuscle: [MuscleFilter: [CatalogExercise]] = Dictionary(
-        uniqueKeysWithValues: MuscleFilter.allCases.map { filter in
-            (filter, plannable.filter { filter.includes($0.primaryMuscles) })
-        }
-    )
-
-    private static func plannable(for muscle: MuscleFilter) -> [CatalogExercise] {
-        plannableByMuscle[muscle] ?? plannable
-    }
-
     var body: some View {
         NavigationStack {
             exerciseList
@@ -61,7 +50,7 @@ struct ExerciseChooser: View {
                 }
                 .safeAreaBar(edge: .top) {
                     // A search covers the whole catalog, so the chips step aside while typing.
-                    if query.isEmpty { MuscleChips(selection: $muscle) }
+                    if query.isEmpty { FilterChips(MuscleFilter.allCases, selection: $muscle) { $0.title } }
                 }
                 .safeAreaBar(edge: .bottom) {
                     if isAdding, !picked.isEmpty {
@@ -95,7 +84,7 @@ struct ExerciseChooser: View {
         let customShown = query.isEmpty ? shown(custom) : []
         let results =
             query.isEmpty
-            ? Self.plannable(for: muscle)
+            ? muscle.catalog
             : Catalog.search(query, in: custom + Self.plannable)
         return List {
             if case .swap(let replacing) = mode, query.isEmpty {
