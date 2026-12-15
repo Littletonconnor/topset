@@ -28,21 +28,24 @@ struct SetLineView: View {
     private var sets: Text {
         var text = Text(verbatim: "")
         for (index, group) in line.groups.enumerated() {
-            if index > 0 { text = text + Text(verbatim: " · ").foregroundStyle(Palette.ink3) }
+            if index > 0 { text = Self.join(text, Text(verbatim: " · ").foregroundStyle(Palette.ink3)) }
             if let load = group.load {
-                text = text + Text(verbatim: load)
+                text = Self.join(text, Text(verbatim: load))
                 if group.hasUnit {
-                    text =
-                        text
-                        + Text(verbatim: " \(WeightUnit.current.symbol)").font(.topsetFootnote).foregroundStyle(
-                            Palette.ink3)
+                    let unit = Text(verbatim: " \(WeightUnit.current.symbol)").font(.topsetFootnote)
+                    text = Self.join(text, unit.foregroundStyle(Palette.ink3))
                 }
-                text = text + Text(verbatim: " × \(group.figures)")
+                text = Self.join(text, Text(verbatim: " × \(group.figures)"))
             } else {
-                text = text + Text(verbatim: group.figures)
+                text = Self.join(text, Text(verbatim: group.figures))
             }
         }
         return text
+    }
+
+    /// Two runs of styled text as one, the way iOS 26 joins them.
+    private static func join(_ first: Text, _ second: Text) -> Text {
+        Text("\(first)\(second)")
     }
 }
 
