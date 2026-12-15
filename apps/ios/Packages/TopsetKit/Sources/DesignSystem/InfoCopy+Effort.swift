@@ -64,14 +64,14 @@ extension InfoCopy {
                     String(localized: "When it stalls"),
                     String(
                         localized:
-                            "Three sessions with no gain in your estimated max and Topset holds the weight. Another stall takes 5% off so you can build back."
+                            "No gain in your estimated max for three sessions: keep adding reps. Another stall takes 5 to 10% off to build back; a third offers a swap next block."
                     )
                 ),
                 InfoSection(
                     String(localized: "The other rules"),
                     String(
                         localized:
-                            "Fixed keeps weights where you set them. Let my AI adjust has your AI draft new weights each week, and double progression takes over after 10 days without one."
+                            "Fixed keeps weights where you set them. Let my AI adjust has your AI draft them, and double progression takes over after 10 days without a draft."
                     )
                 ),
             ],
