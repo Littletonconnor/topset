@@ -39,12 +39,14 @@ struct EditProgramForm: View {
 
     private var programSection: some View {
         Group {
-            Section {
+            Section(label: "Program") {
                 TextField("Name", text: $draft.plan.name)
+            }
+            Section {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
                 DeloadPicker(plan: $draft.plan)
             } header: {
-                InfoHeader("Program", topic: .deload)
+                InfoHeader("Length and deload", topic: .deload)
             }
             Section {
                 SchedulePicker(draft: draft)

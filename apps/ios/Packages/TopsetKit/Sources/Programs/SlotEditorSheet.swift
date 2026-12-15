@@ -69,7 +69,7 @@ struct SlotEditorSheet: View {
                 NumberField("Reps to", value: repsMax, unit: nil, in: 1...30)
             }
         } header: {
-            InfoHeader("Prescription", topic: .progression)
+            SectionLabel("Prescription")
         } footer: {
             if let note = rangeNote { Text(note) }
         }

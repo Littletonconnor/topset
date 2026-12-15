@@ -32,7 +32,8 @@ extension SlotEditorSheet {
         switch draft.target {
         case .time: String(localized: "A range: add time each session until every set reaches the top.")
         case .distance: String(localized: "Each session aims to beat the last.")
-        default: nil
+        default:
+            draft.reps == nil ? nil : String(localized: "A range: add weight when every set reaches the top.")
         }
     }
 

@@ -116,17 +116,17 @@ A sheet uses the voice of the rest of the app: plain words, second person, loads
 
 From the audit in the Research section, these topics cover the explanations that repeat or that need more than a footer. Each opens from every place below and nowhere else:
 
-| Topic                                  | Opens from                                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------------- |
-| Sets per muscle                        | Build › Your week, Review changes                                               |
-| RPE                                    | Setup's progression step, Settings › Training, the sets-and-reps editor         |
-| How weights go up (double progression) | Settings › Training, Build › the basics, Edit program, the sets-and-reps editor |
-| Deload                                 | Build › the basics, Edit program                                                |
-| Estimated one-rep max                  | History's lifts list, the import preview                                        |
-| Plates and rounding                    | Setup's gym step, Settings › a gym's barbell                                    |
-| What your AI can do                    | An AI connection's screen                                                       |
-| Versions and undo                      | The Change log, a program day's "From now on"                                   |
-| How check-ins work                     | Your AI on Home                                                                 |
+| Topic                                  | Opens from                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| Sets per muscle                        | Build › Your week, Review changes                                       |
+| RPE                                    | Setup's progression step, Settings › Training, the sets-and-reps editor |
+| How weights go up (double progression) | Settings › Training, Build › the basics, Edit program                   |
+| Deload                                 | Build › the basics, Edit program                                        |
+| Estimated one-rep max                  | History's lifts list, the import preview                                |
+| Plates and rounding                    | Setup's gym step, Settings › a gym's barbell                            |
+| What your AI can do                    | An AI connection's screen                                               |
+| Versions and undo                      | The Change log, a program day's "From now on"                           |
+| How check-ins work                     | Your AI on Home                                                         |
 
 A new topic is a new `InfoTopic` case, written to part 4 and to the limits its tests check, and added to this table.
 

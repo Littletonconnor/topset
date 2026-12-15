@@ -952,7 +952,8 @@ reads. Done 15 Dec: every topic opens from the same kind of header everywhere.
 - [x] 🤖 RPE: Progression setup, Settings › Training and the sets-and-reps
       editor open one sheet; their three footers are gone.
 - [x] 🤖 How weights go up (double progression): Settings › Training, Build ›
-      the basics, Edit program and the sets-and-reps editor.
+      the basics and Edit program; the sets-and-reps editor keeps its one-line
+      range note.
 - [x] 🤖 Deload: Build › the basics and Edit program.
 - [x] 🤖 Estimated one-rep max: History's lifts list and the import preview.
 - [x] 🤖 Plates and rounding: Your gym in setup and Settings › a gym.
