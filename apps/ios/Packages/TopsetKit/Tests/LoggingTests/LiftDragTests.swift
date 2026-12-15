@@ -10,4 +10,11 @@ struct LiftDragTests {
         #expect(LiftDrag.setID(LiftDrag.block("sex_1")) == nil)
         #expect(LiftDrag.setID("some text") == nil)
     }
+
+    @Test("a strip drag carries its lift's id, which a set's drag never does")
+    func blockDrag() {
+        #expect(LiftDrag.blockID(LiftDrag.block("sex_1")) == "sex_1")
+        #expect(LiftDrag.blockID(LiftDrag.set("set_1")) == nil)
+        #expect(LiftDrag.blockID("some text") == nil)
+    }
 }

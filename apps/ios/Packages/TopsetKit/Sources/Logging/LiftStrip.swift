@@ -21,10 +21,6 @@ struct LiftStrip: View {
 
     static let tile: CGFloat = 52
 
-    /// The row being dragged, set as a drag from this strip starts. A drop on
-    /// the strip clears it; a drag let go elsewhere leaves it until the next
-    /// drag or tap. The lift has already moved by then, so nothing is lost.
-    @State private var dragging: ExerciseRow.ID?
     /// Counts the places a drag moved through, for a tick each time.
     @State private var moves = 0
 
@@ -33,18 +29,18 @@ struct LiftStrip: View {
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: Space.s2) {
                     ForEach(rows) { row in
-                        LiftTile(row: row, isSelected: row.id == selected) {
-                            dragging = nil
-                            onSelect(row)
-                        }
-                        .id(row.id)
-                        .onDrag {
-                            dragging = row.id
-                            return NSItemProvider(object: LiftDrag.block(row.id) as NSString)
-                        }
-                        .onDrop(of: [.plainText], delegate: drop(onto: row.id))
-                        .accessibilityAction(named: Text("Move earlier")) { step(row, by: -1) }
-                        .accessibilityAction(named: Text("Move later")) { step(row, by: 1) }
+                        LiftTile(row: row, isSelected: row.id == selected) { onSelect(row) }
+                            .id(row.id)
+                            .onDrag {
+                                // The drag names its row, so a drop reads it from the drag
+                                // itself: nothing to go stale when it's let go elsewhere.
+                                let provider = NSItemProvider(object: LiftDrag.block(row.id) as NSString)
+                                provider.suggestedName = LiftDrag.block(row.id)
+                                return provider
+                            }
+                            .onDrop(of: [.plainText], delegate: drop(onto: row.id))
+                            .accessibilityAction(named: Text("Move earlier")) { step(row, by: -1) }
+                            .accessibilityAction(named: Text("Move later")) { step(row, by: 1) }
                     }
                     addTile
                 }
@@ -53,10 +49,6 @@ struct LiftStrip: View {
             }
             .scrollIndicators(.hidden)
             .cue(.selection, trigger: moves)
-            .onChange(of: rows.map(\.id)) { _, ids in
-                // A row that left the workout mid-drag ends the drag.
-                if let dragging, !ids.contains(dragging) { self.dragging = nil }
-            }
             .onChange(of: selected) { _, id in
                 guard let id else { return }
                 Motion.animate(.scroll) { proxy.scrollTo(id, anchor: .center) }
@@ -90,7 +82,7 @@ struct LiftStrip: View {
 
     /// The drop target for one tile, or for + (nil): the end of the workout.
     private func drop(onto target: ExerciseRow.ID?) -> StripDrop {
-        StripDrop(dragging: $dragging) { id in
+        StripDrop { id in
             let place: ExerciseRow??
             if let target {
                 place = ExerciseRow.dropPlace(of: id, onto: target, in: rows)
@@ -107,26 +99,27 @@ struct LiftStrip: View {
 /// Reorders the strip live as a dragged tile passes over another tile: the
 /// lift moves the moment it enters, so letting go anywhere keeps it there,
 /// and the drop is a move, never a copy (no green +). Drags from elsewhere,
-/// like a set, are refused.
+/// like a set, carry no row and are refused.
 private struct StripDrop: DropDelegate {
-    @Binding var dragging: ExerciseRow.ID?
     let move: (ExerciseRow.ID) -> Void
 
-    func validateDrop(info _: DropInfo) -> Bool { dragging != nil }
-
-    func dropEntered(info _: DropInfo) {
-        guard let dragging else { return }
-        move(dragging)
+    /// The row a strip drag carries, named on its item; nil for any other drag.
+    private func row(_ info: DropInfo) -> ExerciseRow.ID? {
+        info.itemProviders(for: [.plainText]).lazy.compactMap { $0.suggestedName.flatMap(LiftDrag.blockID) }.first
     }
 
-    func dropUpdated(info _: DropInfo) -> DropProposal? {
-        DropProposal(operation: dragging == nil ? .forbidden : .move)
+    func validateDrop(info: DropInfo) -> Bool { row(info) != nil }
+
+    func dropEntered(info: DropInfo) {
+        guard let id = row(info) else { return }
+        move(id)
     }
 
-    func performDrop(info _: DropInfo) -> Bool {
-        defer { dragging = nil }
-        return dragging != nil
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: row(info) == nil ? .forbidden : .move)
     }
+
+    func performDrop(info: DropInfo) -> Bool { row(info) != nil }
 }
 
 /// One tile in the strip.
