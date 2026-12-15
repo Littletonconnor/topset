@@ -24,23 +24,18 @@ extension LiveWorkoutScreen {
         rows.first { row in row.entries.contains { $0.exercise.id == open } } ?? rows.last
     }
 
-    /// The page under the strip: your AI's waiting change, then the lift or
-    /// superset on screen. Its own function, with each type spelled out, so
-    /// the body type-checks quickly.
-    func page(_ progress: WorkoutProgress) -> some View {
-        let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
-        let count: Int = rows.count
-        let row: ExerciseRow? = shownRow(rows)
-        return VStack(alignment: .leading, spacing: Space.s4) {
+    /// One page of the pager: your AI's waiting change, then the lift or
+    /// superset. Its own function, with each type spelled out, so the body
+    /// type-checks quickly.
+    func page(_ row: ExerciseRow, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
             if plan != nil {
                 WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
                     sheet = .link(.review(proposalID: id))
                 }
                 .equatable()
             }
-            if let row {
-                block(row, count: count)
-            }
+            block(row, count: count)
         }
     }
 
