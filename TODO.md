@@ -201,30 +201,6 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Needs Connor: price, privacy policy, final name, and the submit button.
 
-## Info sheets for the rest of the app
-
-[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
-footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`). Sets per
-muscle is done; each line below is one topic, its copy written once.
-
-- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
-      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
-      words and glyphs against each muscle's own band, the hatched gap, and its
-      sheet.
-- [ ] 🤖 RPE: replace the footers in Progression setup, Settings › Training
-      and the sets-and-reps editor.
-- [ ] 🤖 How weights go up (double progression): sets-and-reps editor,
-      Progression setup, Settings › Training.
-- [ ] 🤖 Deload: Build › the basics.
-- [ ] 🤖 Estimated one-rep max: the import preview.
-- [ ] 🤖 Plates and rounding: Your gym in setup, Settings › Gym and Units.
-- [ ] 🤖 What your AI can do: the AI connection screen and About.
-- [ ] 🤖 Versions and undo: Edit program, exercise options, the day sheet,
-      Programs.
-- [ ] 🤖 Swap Home's "How check-ins work" sheet (`HomeCheckInfo`) to
-      `InfoSheet`.
-- [ ] 🤖 `check:repo` fails on a footer past two sentences or 25 words.
-
 ## Apple critique fixes
 
 Picked by Connor on 15 Dec (all 15). Build only after he approves the canvas.
@@ -989,6 +965,34 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Info sheets for the rest of the app
+
+[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
+footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`), and the RFC
+now says when a sheet is the right tool, where its button goes and how it
+reads. Done 15 Dec: every topic opens from the same kind of header everywhere.
+
+- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
+      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
+      words and glyphs against each muscle's own band, the hatched gap, and its
+      sheet.
+- [x] 🤖 RPE: Progression setup, Settings › Training and the sets-and-reps
+      editor open one sheet; their three footers are gone.
+- [x] 🤖 How weights go up (double progression): Settings › Training, Build ›
+      the basics, Edit program and the sets-and-reps editor.
+- [x] 🤖 Deload: Build › the basics and Edit program.
+- [x] 🤖 Estimated one-rep max: History's lifts list and the import preview.
+- [x] 🤖 Plates and rounding: Your gym in setup and Settings › a gym.
+- [x] 🤖 What your AI can do: the AI connection screen.
+- [x] 🤖 Versions and undo: the Change log and a day's "From now on".
+- [x] 🤖 Home's "How check-ins work" is an `InfoSheet` on the switches'
+      header; the plan each AI app needs stays on screen under its steps.
+- [x] 🤖 `check:repo` fails on a footer past two sentences or 25 words
+      (`scripts/src/sectionFooters.ts`).
+- [x] 🤖 RFC 0019 extended with when to use a sheet, the five patterns, and
+      the coach voice; explainer board "0.12 Info sheets" on the canvas Design
+      system page.
 
 ### Supersets in the workout
 

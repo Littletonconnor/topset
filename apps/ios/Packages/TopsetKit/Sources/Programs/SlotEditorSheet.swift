@@ -69,7 +69,7 @@ struct SlotEditorSheet: View {
                 NumberField("Reps to", value: repsMax, unit: nil, in: 1...30)
             }
         } header: {
-            SectionLabel("Prescription")
+            InfoHeader("Prescription", topic: .progression)
         } footer: {
             if let note = rangeNote { Text(note) }
         }
@@ -101,16 +101,10 @@ struct SlotEditorSheet: View {
                     in: 0...1500)
             }
         } header: {
-            SectionLabel("Rest and effort")
+            InfoHeader("Rest and effort", topic: .rpe)
         } footer: {
-            Text(verbatim: footer)
+            if draft != original { Text(verbatim: changeNote) }
         }
-    }
-
-    /// What RPE means, then what saving does once something changed.
-    private var footer: String {
-        let rpe = String(localized: "RPE 8 means about 2 reps left in the tank.")
-        return draft == original ? rpe : "\(rpe) \(changeNote)"
     }
 
     /// "Monday · last 185 × 8 @ 8", from the lifter's own history.
