@@ -38,11 +38,6 @@ named, or tell any thread.
 
 ### Other decisions
 
-- [ ] 🙋 **Split "Arms" into biceps and triceps?** (since 15 Dec; thread
-      "Score how well AIs coach through Topset"). Biceps and triceps share
-      one 16–28 target today, so an AI reads three curls and three
-      pushdowns as low and adds more. Recommended **split them, 6–12 hard
-      sets each**; or keep one group with a lower target.
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The
       live workout is App Store feature-ready**, then 2 and 3.
@@ -69,7 +64,6 @@ on 15 Dec). These are the asks still under 4.
 - [ ] 🤖 Ask 50 (3/5): "Two weeks away, what happens?" Nothing says what a
       break does to the program (weeks keep counting, targets hold). Say it
       in get_program or the methodology resource.
-- [ ] 🤖 Ask 16 (3/5) waits on the arms pick under Waiting on Connor.
 
 ## Outcomes
 
