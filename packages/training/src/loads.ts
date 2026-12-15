@@ -132,6 +132,21 @@ export function snapLoad(target: number, { loadingType, gym, mode = "nearest" }:
   }
 }
 
+/** A drop that rounds down past this share, and past twice the share asked for, is a big kit step. */
+const MAX_ROUNDED_DROP = 0.2;
+
+/**
+ * The load `share` lighter, rounded down to the gym. Null when that rounds to
+ * no change, or to a big step down (10 to 5 lb dumbbells: half the load for
+ * a 5% drop): the load holds there and reps do the work, so it never cycles
+ * between two dumbbells.
+ */
+export function lighterLoad(load: number, share: number, to: Omit<SnapTo, "mode">): number | null {
+  const dropped = snapLoad(load * (1 - share), { ...to, mode: "down" });
+  const limit = load * Math.max(2 * share, MAX_ROUNDED_DROP) + 1e-9;
+  return dropped < load && load - dropped <= limit ? dropped : null;
+}
+
 /** "Next weight up": the prescription's own step, else Settings.steps_lb for the loading type. */
 export function stepFor(
   loadingType: LoadingType,

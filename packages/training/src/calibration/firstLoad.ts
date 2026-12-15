@@ -6,7 +6,7 @@ import { DEFAULT_GYM } from "../types.ts";
 import type { GymInput } from "../types.ts";
 import { calibrate } from "./calibration.ts";
 import type { Calibration, CalibrationExercise, CalibrationLifter } from "./types.ts";
-import { calibrationFloor } from "./floor.ts";
+import { lightestLoad } from "./floor.ts";
 import type { FloorExercise } from "./floor.ts";
 import { LIFT_RATIOS } from "./priors.ts";
 
@@ -21,7 +21,8 @@ export function shareFor(reps: number, rpe: number): number {
 /**
  * The working load for reps @ RPE from a calibration: the estimate's light end
  * while it is still finding the weight, halfway while settling, the estimate
- * itself once calibrated. Rounded down to the gym, never under the floor.
+ * itself once calibrated. Rounded down to the gym, never under the lightest
+ * load the kit has; a floor pull under plate height goes on blocks.
  */
 export function calibratedLoad(
   calibration: Calibration,
@@ -30,7 +31,7 @@ export function calibratedLoad(
 ): number {
   const light = 1 - LIGHT_END[calibration.state] * calibration.spread;
   const raw = calibration.e1rm_lb * light * shareFor(target.reps, target.rpe);
-  const floor = calibrationFloor(exercise, gym);
+  const floor = lightestLoad(exercise, gym);
   return Math.max(floor, snapLoad(raw, { loadingType: exercise.loading_type, gym, mode: "down" }));
 }
 

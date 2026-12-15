@@ -110,8 +110,7 @@ extension DoubleProgression {
         else { return nil }
         let pct = min(perPoint * (-room).rounded(.down), maxDrop)
         let input = judged.input
-        let dropped = Loads.snap(judged.load * (1 - pct), loadingType: input.loadingType, gym: input.gym, mode: .down)
-        return dropped < judged.load ? dropped : nil
+        return Loads.lighter(judged.load, by: pct, loadingType: input.loadingType, gym: input.gym)
     }
 
     private static func dropping(_ judged: Judged, _ load: Double) -> NextTargetResult {

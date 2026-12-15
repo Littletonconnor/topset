@@ -22,13 +22,32 @@ public struct SessionPlan: Hashable, Sendable {
     }
 
     public var slots: [Slot]
+    /// A lighter session than the plan: the program's deload week, or a whole
+    /// day scaled lighter for the week. Progression skips it.
+    public var deload: Bool
 
-    public init(day: ProgramDay, changes: [AdjustOp]) {
+    public init(day: ProgramDay, changes: [AdjustOp], deload: Bool = false) {
         var slots = day.prescriptions.map { Slot(prescription: $0, loadLb: nil, loadPct: 0) }
         for change in changes {
             Self.apply(change, to: &slots)
         }
         self.slots = slots
+        self.deload = deload || changes.contains { Self.lighterDay($0) }
+    }
+
+    /// The changes a deload week makes to every slot: its load percent and
+    /// its sets, never below one.
+    public static func deloadChanges(_ deload: PlanDeload) -> [AdjustOp] {
+        var changes: [AdjustOp] = []
+        if deload.loadPct != 0 { changes.append(.scaleLoad(slotKey: nil, pct: deload.loadPct)) }
+        if deload.setsDelta != 0 { changes.append(.changeSets(slotKey: nil, delta: deload.setsDelta)) }
+        return changes
+    }
+
+    /// The whole day lighter: an early deload, or an off day the lifter or their AI made lighter.
+    private static func lighterDay(_ change: AdjustOp) -> Bool {
+        if case .scaleLoad(nil, let pct) = change { return pct < 0 }
+        return false
     }
 
     private static func apply(_ change: AdjustOp, to slots: inout [Slot]) {

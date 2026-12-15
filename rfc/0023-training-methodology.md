@@ -1,6 +1,6 @@
 # RFC 0023: Training methodology, calibration and warm-ups
 
-Status: Accepted (2026-12-13).
+Status: Accepted (2026-12-13). Amended by [RFC 0025](0025-training-rules-from-simulated-lifters.md): calibration past 12 reps, floor pulls on blocks, stalls against recent sessions, and big kit steps.
 
 ## Summary
 

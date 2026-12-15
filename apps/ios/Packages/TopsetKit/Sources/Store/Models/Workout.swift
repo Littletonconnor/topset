@@ -47,6 +47,10 @@ public final class Workout {
     /// instead of old sets. Nil on workouts finished before they were kept.
     public var slotsMet: [String]?
     public var slotsMissed: [String]?
+    /// A lighter session: a program's planned deload week, or a day the
+    /// lifter or their AI made lighter for the week. Progression skips it and
+    /// the next session goes back to the load lifted before it.
+    public var deload: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \WorkoutExercise.workout)
     public var exercises: [WorkoutExercise] = []
 

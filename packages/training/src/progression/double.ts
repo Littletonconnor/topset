@@ -1,4 +1,4 @@
-import { snapLoad } from "../loads.ts";
+import { lighterLoad, snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { onHeavy, onInRange, onTop } from "./effort.ts";
 import { judgedSets, liftedLoad, outcome, result } from "./judged.ts";
@@ -43,8 +43,10 @@ function onMiss(judged: Judged): NextTargetResult {
   const min = input.prescription.reps?.min ?? 0;
   const streak = missStreak(input, load, assisted);
   const action = rule.miss_action ?? "hold";
-  if (action !== "hold" && streak >= (rule.miss_limit ?? 2)) {
-    return dropAfterMisses(judged, action, streak);
+  const dropped =
+    action !== "hold" && streak >= (rule.miss_limit ?? 2) ? dropAfterMisses(judged, action, streak) : null;
+  if (dropped !== null) {
+    return dropped;
   }
   const because =
     streak >= 2
@@ -53,13 +55,18 @@ function onMiss(judged: Judged): NextTargetResult {
   return result(judged, { load_lb: load, decision: "hold", because: clip(because) });
 }
 
-/** Too many misses in a row: drop 5 or 10%, or add that much assistance. */
-function dropAfterMisses(judged: Judged, action: "drop_5" | "drop_10", streak: number): NextTargetResult {
+/** Too many misses in a row: drop 5 or 10%, or add that much assistance. Null when the drop is a big kit step: the load holds. */
+function dropAfterMisses(judged: Judged, action: "drop_5" | "drop_10", streak: number): NextTargetResult | null {
   const { input, load, assisted } = judged;
   const pct = action === "drop_5" ? 0.05 : 0.1;
-  const target = assisted ? load * (1 + pct) : load * (1 - pct);
   const gym = input.gym ?? DEFAULT_GYM;
-  const dropped = snapLoad(target, { loadingType: input.exercise.loading_type, gym, mode: assisted ? "up" : "down" });
+  const loadingType = input.exercise.loading_type;
+  const dropped = assisted
+    ? snapLoad(load * (1 + pct), { loadingType, gym, mode: "up" })
+    : lighterLoad(load, pct, { loadingType, gym });
+  if (dropped === null) {
+    return null;
+  }
   const what = assisted ? `Assist up to ${loadText(dropped)}.` : `Dropping to ${loadText(dropped)}.`;
   const because = clip(`Under ${input.prescription.reps?.min ?? 0} ${times(streak)} at ${loadText(load)}. ${what}`);
   return result(judged, { load_lb: dropped, decision: "drop", because });

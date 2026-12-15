@@ -65,6 +65,9 @@ struct LiveWorkoutScreen: View {
     @State var calibrating: [String: CalibrationState] = [:]
     /// Each lift's best est. 1RM before this workout, read with `calibrating`.
     @State var priorBests: [String: Double] = [:]
+    /// The lifter's bar and plates, read with `calibrating`, so a floor pull
+    /// under their plate height says to set the bar on blocks.
+    @State var gym: GymInput = .standard
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
     /// The row the pager rests on, following `open`; see `pager`.

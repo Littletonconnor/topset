@@ -99,7 +99,9 @@ enum DoubleProgression {
         let minimum = decimalText(judged.input.prescription.reps?.min ?? 0)
         let load = loadText(judged.load)
         let streak = missStreak(judged)
-        if action != .hold, streak >= limit { return dropAfterMisses(judged, action: action, streak: streak) }
+        if action != .hold, streak >= limit, let dropped = dropAfterMisses(judged, action: action, streak: streak) {
+            return dropped
+        }
         let because =
             streak >= 2
             ? "Under \(minimum) \(times(streak)) at \(load). Holding \(load)."
@@ -108,16 +110,19 @@ enum DoubleProgression {
     }
 
     /// Too many misses in a row: drop 5 or 10%, or add that much assistance.
+    /// Nil when the drop is a big kit step: the load holds.
     private static func dropAfterMisses(
         _ judged: Judged,
         action: ProgressionRule.MissAction,
         streak: Int
-    ) -> NextTargetResult {
+    ) -> NextTargetResult? {
         let input = judged.input
         let pct = action == .drop5 ? 0.05 : 0.1
-        let target = input.isAssisted ? judged.load * (1 + pct) : judged.load * (1 - pct)
-        let mode: Loads.SnapMode = input.isAssisted ? .up : .down
-        let dropped = Loads.snap(target, loadingType: input.loadingType, gym: input.gym, mode: mode)
+        let lighter =
+            input.isAssisted
+            ? Loads.snap(judged.load * (1 + pct), loadingType: input.loadingType, gym: input.gym, mode: .up)
+            : Loads.lighter(judged.load, by: pct, loadingType: input.loadingType, gym: input.gym)
+        guard let dropped = lighter else { return nil }
         let what = input.isAssisted ? "Assist up to \(loadText(dropped))." : "Dropping to \(loadText(dropped))."
         let minimum = decimalText(input.prescription.reps?.min ?? 0)
         let because = "Under \(minimum) \(times(streak)) at \(loadText(judged.load)). \(what)"

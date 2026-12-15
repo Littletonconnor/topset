@@ -1,13 +1,18 @@
-// What one session says about a lift's strength: its best hard set as an
+// What one session says about a lift's strength: its best working set as an
 // e1RM, read with the lifter's lean toward over-rating effort, and how noisy
-// that reading is.
+// that reading is. Sets up to 20 reps count, and an easy set (RPE 6 or
+// lower) counts as 4 reps left, the least it means; both read noisier.
 import { effectiveLoad } from "../e1rm.ts";
 import type { SetInput } from "../types.ts";
 import type { Experience } from "./priors.ts";
 import type { CalibrationExercise, CalibrationInput, CalibrationLifter } from "./types.ts";
 
 const SET_NOISE = 0.085;
-const MAX_REPS = 12;
+const MAX_REPS = 20;
+/** Past this many reps the e1RM formula drifts further: the reading is noisier still. */
+const HIGH_REPS = 15;
+/** A rating this low or lower is "4 or more reps left": read as 4, the least it means. */
+const OPEN_ENDED_RPE = 6;
 
 export interface Observation {
   readonly z: number;
@@ -35,20 +40,31 @@ function noiseFor(exercise: CalibrationExercise, reps: number, assumed: boolean)
   if (lowerMachine || reps >= 11 || assumed) {
     mult = 2;
   }
+  if (reps > HIGH_REPS) {
+    mult = 3;
+  }
   return SET_NOISE * mult;
 }
 
-/** A set that says something about strength: a hard working set of 1–12 reps with a load. */
+/** A set that says something about strength: a working set of 1–20 reps with a load. */
 function qualifyingLoad(input: CalibrationInput, set: SetInput): number | null {
   const reps = set.reps ?? 0;
   if (set.type !== "working" && set.type !== "failure") {
     return null;
   }
-  if (reps < 1 || reps > MAX_REPS || (set.rpe !== null && set.rpe < 7)) {
+  if (reps < 1 || reps > MAX_REPS) {
     return null;
   }
   const load = effectiveLoad(set, input.exercise, input.lifter.bodyweight_lb);
   return "skipped" in load ? null : load.load_lb;
+}
+
+/** Reps left a rating means: none for an unrated set and 4 for RPE 6 or lower (the least each means, both assumed), else 10 − RPE plus the lifter's lean. */
+function repsLeft(rpe: number | null, lean: number): { readonly rir: number; readonly assumed: boolean } {
+  if (rpe === null) {
+    return { rir: 0, assumed: true };
+  }
+  return rpe <= OPEN_ENDED_RPE ? { rir: 10 - OPEN_ENDED_RPE, assumed: true } : { rir: 10 - rpe + lean, assumed: false };
 }
 
 /** The session's best qualifying set as an e1RM, with its noise, and how many sets qualified. */
@@ -63,9 +79,9 @@ export function observe(input: CalibrationInput, sets: readonly SetInput[]): Obs
     }
     count += 1;
     const reps = set.reps ?? 0;
-    const rir = set.rpe === null ? 0 : 10 - set.rpe + bias.reps;
+    const { rir, assumed } = repsLeft(set.rpe, bias.reps);
     const z = load * (1 + (reps + rir) / 30);
-    const r = Math.hypot(noiseFor(input.exercise, reps, set.rpe === null), 0.04 * bias.sd);
+    const r = Math.hypot(noiseFor(input.exercise, reps, assumed), 0.04 * bias.sd);
     if (best === null || z > best.z) {
       best = { z, r, count: 0 };
     }

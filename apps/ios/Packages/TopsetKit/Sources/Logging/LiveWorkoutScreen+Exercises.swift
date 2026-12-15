@@ -53,7 +53,8 @@ extension LiveWorkoutScreen {
     @ViewBuilder
     func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
         let item = entry.exercise
-        let why = ExerciseMenu.why(calibrating[item.exerciseID], reason: item.targetReason)
+        let why = ExerciseMenu.why(
+            calibrating[item.exerciseID], reason: item.targetReason, onBlocks: ExerciseMenu.onBlocks(entry, gym: gym))
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
             canSkip: entry.loggedCount > 0 && !entry.isDone,

@@ -1,5 +1,5 @@
 {
-  "description": "Calibration: how sure Topset is of a lift's strength, from its own sessions or a first guess, and the working load that asks for. Histories are most recent first.",
+  "description": "Calibration: how sure Topset is of a lift's strength, from its own sessions or a first guess, and the working load that asks for. Histories are most recent first. Working sets of 1 to 20 reps count, noisier past 10 and noisier still past 15; a set at RPE 6 or lower reads as 4 reps left, as noisy as an unrated set.",
   "exercises": {
     "back-squat": {
       "id": "back-squat",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "name": "Deadlift, no bodyweight: starts at 135 from the floor",
+      "name": "Deadlift, no bodyweight: a guess of 135 asks for 60, pulled with the bar on blocks",
       "lifter": {
         "experience": "new",
         "sex": "male",
@@ -161,7 +161,7 @@
           "qualifying_sets": 0,
           "sessions": 0
         },
-        "load_lb": 135
+        "load_lb": 60
       }
     },
     {
@@ -542,7 +542,7 @@
       }
     },
     {
-      "name": "Deload sessions, warm-ups and easy sets say nothing",
+      "name": "Deload sessions, warm-ups and sets past 20 reps say nothing",
       "lifter": {
         "experience": "intermediate",
         "sex": "male",
@@ -575,14 +575,8 @@
               },
               {
                 "type": "working",
-                "load_lb": 185,
-                "reps": 5,
-                "rpe": 5
-              },
-              {
-                "type": "working",
-                "load_lb": 225,
-                "reps": 15,
+                "load_lb": 135,
+                "reps": 25,
                 "rpe": 9
               }
             ]
@@ -718,6 +712,113 @@
           "sessions": 1
         },
         "load_lb": 280
+      }
+    },
+    {
+      "name": "Leg press for 15 reps counts, read noisier than a set of 8",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "leg-press": [
+          {
+            "local_date": "2026-11-27",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 270,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 270,
+                "reps": 14,
+                "rpe": 9
+              }
+            ]
+          },
+          {
+            "local_date": "2026-11-24",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 260,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ]
+      },
+      "id": "leg-press",
+      "target": {
+        "reps": 10,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 383,
+          "spread": 0.116,
+          "qualifying_sets": 3,
+          "sessions": 2
+        },
+        "load_lb": 255
+      }
+    },
+    {
+      "name": "An easy set at RPE 6 counts as 4 reps left, the least it means, and reads noisier",
+      "lifter": {
+        "experience": "intermediate",
+        "sex": "male",
+        "bodyweight_lb": 185,
+        "near_failure_sessions": 6
+      },
+      "as_of": "2026-12-01",
+      "histories": {
+        "barbell-bench-press": [
+          {
+            "local_date": "2026-11-27",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 10,
+                "rpe": 6
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 10,
+                "rpe": 6
+              }
+            ]
+          }
+        ]
+      },
+      "id": "barbell-bench-press",
+      "target": {
+        "reps": 8,
+        "rpe": 8
+      },
+      "expected": {
+        "calibration": {
+          "state": "settling",
+          "source": "history",
+          "from_exercise_id": null,
+          "e1rm_lb": 195,
+          "spread": 0.149,
+          "qualifying_sets": 2,
+          "sessions": 1
+        },
+        "load_lb": 135
       }
     }
   ]

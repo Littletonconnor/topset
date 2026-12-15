@@ -7,7 +7,8 @@
   "sideEffects": false,
   "exports": {
     "./*": "./src/*",
-    "./fixtures/*": "./fixtures/*"
+    "./fixtures/*": "./fixtures/*",
+    "./test/*": "./test/*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -114,6 +114,7 @@ extension LiveWorkoutScreen {
     /// far, read once when the lifts change, so a tap never waits on a fetch.
     func loadCalibration() {
         calibrating = log.calibratingLifts(in: workout)
+        gym = log.gym
         let ids = Set(workout.orderedExercises.map(\.exerciseID))
         priorBests = ExerciseStatsQuery.bestE1RMs(for: ids, in: context)
     }

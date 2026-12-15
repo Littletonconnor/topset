@@ -1,7 +1,7 @@
-// The lightest sensible load for a lift: where a guess with nothing behind it starts.
+// Where a guess with nothing behind it starts, and the lightest load a lift can ask for.
 import { DEFAULT_GYM } from "../types.ts";
 import type { GymInput, LoadingType } from "../types.ts";
-import { startsFromFloor } from "../warmups.ts";
+import { plateHeightLb, startsFromFloor } from "../warmups.ts";
 
 export interface FloorExercise {
   readonly id: string;
@@ -9,11 +9,19 @@ export interface FloorExercise {
   readonly movement_pattern: string;
 }
 
-/** The empty bar (135 lb from the floor), the lightest dumbbell, one stack plate, or nothing added. */
+/** The first guess with nothing behind it: plate height for a floor pull (135 lb), the empty bar, the lightest dumbbell, one stack plate, or nothing added. */
 export function calibrationFloor(exercise: FloorExercise, gym: GymInput = DEFAULT_GYM): number {
+  if (exercise.loading_type === "barbell" && startsFromFloor(exercise.id, exercise.movement_pattern, "barbell")) {
+    return plateHeightLb(gym);
+  }
+  return lightestLoad(exercise, gym);
+}
+
+/** The lightest load a working set can ask for: the empty bar (a floor pull goes on blocks), the lightest dumbbell, one stack plate, or nothing added. */
+export function lightestLoad(exercise: FloorExercise, gym: GymInput = DEFAULT_GYM): number {
   switch (exercise.loading_type) {
     case "barbell": {
-      return startsFromFloor(exercise.id, exercise.movement_pattern, "barbell") ? 135 : gym.bar_lb;
+      return gym.bar_lb;
     }
     case "dumbbell": {
       return gym.dumbbells.min_lb;

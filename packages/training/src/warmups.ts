@@ -12,7 +12,7 @@ export interface WarmUpInput {
   readonly loading_type: LoadingType;
   readonly tracking: Tracking;
   readonly mechanic: "compound" | "isolation";
-  /** A deadlift pulled from the floor: no bar set, nothing under 135 lb. */
+  /** A deadlift pulled from the floor: no bar set, nothing under plate height (135 lb, 60 kg). */
   readonly from_floor: boolean;
   /** Every main muscle of the lift already did a working set this session. */
   readonly warm: boolean;
@@ -32,7 +32,8 @@ type Step = readonly [share: number, reps: number];
 export const WARMUP_MAX_SETS = 5;
 /** The heavy tier starts this far over the bar (315 lb on a 45 lb bar). */
 export const HEAVY_OVER_BAR_LB = 270;
-const FLOOR_LB = 135;
+/** The heaviest plate that is full size: 45 lb, or 20 kg (44.1 lb). */
+const FULL_PLATE_LB = 45.5;
 const BAR_REPS = 10;
 
 const FEELER: readonly Step[] = [[0.55, 8]];
@@ -72,6 +73,17 @@ export function startsFromFloor(id: string, movementPattern: string, loadingType
     return false;
   }
   return !["romanian", "stiff-leg", "landmine"].some((word) => id.includes(word));
+}
+
+/** Where a bar with full-size plates sits: the bar and two of the largest full plates (135 lb, or 60 kg). */
+export function plateHeightLb(gym: GymInput = DEFAULT_GYM): number {
+  const full = gym.plates_lb.filter((p) => p > 0 && p <= FULL_PLATE_LB);
+  return gym.bar_lb + 2 * (full.length === 0 ? 0 : Math.max(...full));
+}
+
+/** A floor pull lighter than plate height: the bar goes on blocks or stacked plates so it starts at mid-shin. */
+export function onBlocks(load_lb: number, from_floor: boolean, gym: GymInput = DEFAULT_GYM): boolean {
+  return from_floor && load_lb < plateHeightLb(gym) - 1e-6;
 }
 
 /** The gym's smallest load change for this kit. */
@@ -136,8 +148,10 @@ function withMidpoints(sets: readonly WarmUpSet[], input: WarmUpInput, gym: GymI
 
 const RAMPED: ReadonlySet<LoadingType> = new Set(["barbell", "dumbbell", "machine", "cable"]);
 
-/** The tier's sets before spacing: the bar set first, floor lifts from 135. */
+/** The tier's sets before spacing: the bar set first, floor lifts from plate height unless the work is on blocks. */
 function rawSets(input: WarmUpInput, tier: readonly Step[], gym: GymInput): WarmUpSet[] {
+  const height = plateHeightLb(gym);
+  const floor = input.from_floor && !onBlocks(input.working_lb, true, gym);
   const kit = input.loading_type;
   const maxReps = input.reps + 2;
   const sets = tier.map(([share, reps]) => ({
@@ -145,10 +159,10 @@ function rawSets(input: WarmUpInput, tier: readonly Step[], gym: GymInput): Warm
     reps: Math.min(reps, maxReps),
   }));
   const strength = input.mechanic === "compound" && !input.warm && input.reps <= 7;
-  if (kit === "barbell" && strength && !input.from_floor) {
+  if (kit === "barbell" && strength && !floor) {
     sets.unshift({ load_lb: gym.bar_lb, reps: BAR_REPS });
   }
-  return input.from_floor ? sets.map((s) => (s.load_lb < FLOOR_LB ? { load_lb: FLOOR_LB, reps: 5 } : s)) : sets;
+  return floor ? sets.map((s) => (s.load_lb < height ? { load_lb: height, reps: 5 } : s)) : sets;
 }
 
 /** Sets far enough apart and far enough under the work to be worth doing. */

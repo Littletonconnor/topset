@@ -86,11 +86,26 @@ struct ExerciseMenu: View {
 
 extension ExerciseMenu {
     /// What Why this weight says, in order: "Finding its weight" or "Settling
-    /// in" while Topset learns the lift, then the target's reason. Nil when
-    /// there's nothing to say, and then the menu has no Why this weight.
-    static func why(_ calibration: CalibrationState?, reason: String?) -> [String]? {
-        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason].compactMap(\.self)
+    /// in" while Topset learns the lift, then the target's reason, then how to
+    /// set up a floor pull lighter than plate height. Nil when there's nothing
+    /// to say, and then the menu has no Why this weight.
+    static func why(_ calibration: CalibrationState?, reason: String?, onBlocks: Bool = false) -> [String]? {
+        let blocks =
+            onBlocks ? String(localized: "Set the bar on blocks or stacked plates so it starts at mid-shin.") : nil
+        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason, blocks].compactMap(\.self)
         return lines.isEmpty ? nil : lines
+    }
+
+    /// A deadlift whose next working load sits under the lifter's plate
+    /// height (135 lb, 60 kg in a standard gym): the bar has to be raised to
+    /// start where full plates would.
+    static func onBlocks(_ entry: WorkoutProgress.Entry, gym: GymInput) -> Bool {
+        let exercise = entry.exercise
+        guard let lift = Catalog.exercise(exercise.exerciseID), lift.loadingType == .barbell,
+            WarmUps.startsFromFloor(id: lift.id, movementPattern: lift.movementPattern ?? "", loadingType: .barbell),
+            let load = entry.sets.first(where: { !$0.isLogged && $0.type != .warmup })?.loadLb ?? exercise.targetLoadLb
+        else { return false }
+        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym)
     }
 }
 
