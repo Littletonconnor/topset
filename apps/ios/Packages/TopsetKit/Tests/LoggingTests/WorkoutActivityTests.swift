@@ -61,4 +61,30 @@ struct WorkoutActivityTests {
         #expect(state.finished == "Deadlift done · top set 315 × 5")
         #expect(state.next?.exerciseID == "barbell-row")
     }
+
+    @Test("follows the lift being worked on when lifts go out of order")
+    func outOfOrder() throws {
+        let workout = log.start(name: "Push")
+        let row = log.add(try #require(Catalog.exercise("barbell-row")), to: workout, for: nil)
+        log.addSet(to: row, warmup: true)
+        let press = log.add(try #require(Catalog.exercise("overhead-press")), to: workout, for: nil)
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        log.log(press.orderedSets[0], via: .row, restSeconds: 150, at: start)
+        log.log(press.orderedSets[1], via: .row, restSeconds: 150, at: start.addingTimeInterval(200))
+
+        let state = WorkoutActivity.state(of: workout)
+        let next = try #require(state.next)
+        #expect(next.exerciseID == "overhead-press")
+        #expect(next.number == 3)
+        #expect(state.finished == nil)
+
+        for (index, set) in press.orderedSets.enumerated().dropFirst(2) {
+            set.loadLb = 95
+            set.reps = 5
+            log.log(set, via: .row, restSeconds: 0, at: start.addingTimeInterval(400 + Double(index)))
+        }
+        let after = WorkoutActivity.state(of: workout)
+        #expect(after.next?.exerciseID == "barbell-row")
+        #expect(after.finished == "Overhead Press done · top set 95 × 5")
+    }
 }

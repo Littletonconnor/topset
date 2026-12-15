@@ -30,6 +30,29 @@ struct WorkoutProgressTests {
         #expect(progress.current?.id == entry.orderedSets[1].id)
     }
 
+    @Test("going out of order, the next set follows the lift being worked on")
+    func outOfOrder() throws {
+        let workout = log.start()
+        let row = log.add(try #require(Catalog.exercise("barbell-row")), to: workout, for: nil)
+        log.addSet(to: row, warmup: true)
+        let press = log.add(try #require(Catalog.exercise("overhead-press")), to: workout, for: nil)
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        log.log(press.orderedSets[0], via: .row, restSeconds: 150, at: start)
+        log.log(press.orderedSets[1], via: .row, restSeconds: 150, at: start.addingTimeInterval(200))
+
+        let progress = WorkoutProgress(workout)
+        #expect(progress.lastLogged?.id == press.orderedSets[1].id)
+        #expect(progress.current?.id == press.orderedSets[2].id)
+        #expect(progress.opening == press.id)
+
+        for (index, set) in press.orderedSets.enumerated().dropFirst(2) {
+            log.log(set, via: .row, restSeconds: 0, at: start.addingTimeInterval(400 + Double(index)))
+        }
+        let done = WorkoutProgress(workout)
+        #expect(done.current?.id == row.orderedSets.first?.id)
+        #expect(done.current?.type == .warmup)
+    }
+
     @Test("warm-ups are labelled W and working sets count from 1")
     func labels() throws {
         let workout = log.start()
