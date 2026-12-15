@@ -2,7 +2,8 @@
 // screenshot as base64 between "ios: shot-begin <name>" and
 // "ios: shot-end <name>", and each screen's accessibility audit as text
 // between "ios: audit-begin <name>" and "ios: audit-end <name>". GitHub puts
-// a timestamp in front of every log line; it is dropped.
+// a timestamp in front of every log line, and a byte-order mark in front of
+// the first line of each chunk it stored; both are dropped.
 
 export interface SweepShot {
   /** "home-dark-largest": screen, appearance, text size. */
@@ -23,7 +24,7 @@ export interface SweepLog {
   readonly notes: readonly string[];
 }
 
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z /;
+const TIMESTAMP = /^\uFEFF?\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z /;
 const MARKER = /^ios: (shot|audit)-(begin|end) (\S+)$/;
 
 interface Open {

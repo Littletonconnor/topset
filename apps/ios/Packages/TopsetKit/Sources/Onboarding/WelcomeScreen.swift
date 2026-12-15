@@ -61,6 +61,9 @@ struct WelcomeScreen: View {
             ZStack {
                 SignInWithAppleButton(.signIn, onRequest: request, onCompletion: complete)
                     .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    // Apple's button keeps the style it was made with, so a
+                    // scheme change after launch (Appearance › Dark) remakes it.
+                    .id(colorScheme)
                     .opacity(signingIn ? 0 : 1)
                 if signingIn { signingInLabel }
             }

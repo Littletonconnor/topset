@@ -36,6 +36,9 @@ public struct DateTile: View {
             }
         }
         .frame(width: 40)
+        // A 40 pt tile: past xxxLarge "TUE" breaks a letter per line. The row
+        // beside it carries the date for VoiceOver.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityHidden(true)
     }
 }

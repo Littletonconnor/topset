@@ -21,6 +21,18 @@ describe("readSweepLog", () => {
     expect(shots[0]?.jpeg.equals(JPEG)).toBe(true);
   });
 
+  test("reads a line that starts a new log chunk with a byte-order mark", () => {
+    const log = stamped([
+      "ios: shot-begin home-light-default",
+      base64.slice(0, 5),
+      base64.slice(5),
+      "ios: shot-end home-light-default",
+    ]);
+    const lines = log.split("\n");
+    lines[2] = `\uFEFF${lines[2] ?? ""}`;
+    expect(readSweepLog(lines.join("\n")).shots[0]?.jpeg.equals(JPEG)).toBe(true);
+  });
+
   test("keeps each audit's issues and the other ios lines", () => {
     const log = stamped([
       "ios: app and UI tests built, 412s in",

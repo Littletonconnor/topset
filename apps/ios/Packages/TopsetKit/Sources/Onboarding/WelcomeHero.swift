@@ -14,6 +14,9 @@ struct WelcomeHero: View {
             pill("Deadlift", "405 × 3", size: CGSize(width: 340, height: 60), top: false)
         }
         .frame(maxWidth: .infinity)
+        // The pills are drawn at fixed sizes, like the app icon they echo, so
+        // their text stays at the default size; VoiceOver reads the label below.
+        .dynamicTypeSize(.large)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("An example log: squat 315 by 5, bench 225 by 6, deadlift 405 by 3.")
     }
