@@ -8,9 +8,15 @@ import Training
 /// this lift at all. Change a warm-up's numbers in the table, like any set.
 struct WarmUpSheet: View {
     let exercise: WorkoutExercise
+    /// True when turning warm-ups on would add a set now. A working weight
+    /// that is just the bar, for one, needs none.
+    let canAdd: () -> Bool
     let onChange: (_ on: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Why the switch can't turn on, or nil when it can. Worked out when the
+    /// sheet opens and after each flip, never while drawing.
+    @State private var blocked: LocalizedStringKey?
 
     private static let footer: LocalizedStringKey =
         "Warm-ups are logged and show in History. Sets per muscle and progression count working sets only."
@@ -29,10 +35,11 @@ struct WarmUpSheet: View {
                     }
                 }
                 Section {
-                    Toggle(isOn: Binding(get: { !warmUps.isEmpty }, set: { on in onChange(on) })) {
+                    Toggle(isOn: Binding(get: { isOn }, set: { on in flip(on) })) {
                         Text("Warm up this lift")
-                        Text("Fewer after a lift that worked the same muscles")
+                        Text(blocked ?? "Fewer after a lift that worked the same muscles")
                     }
+                    .disabled(blocked != nil)
                 } footer: {
                     Text(Self.footer)
                 }
@@ -48,6 +55,19 @@ struct WarmUpSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear(perform: refresh)
+    }
+
+    /// On while warm-ups not yet logged are waiting.
+    private var isOn: Bool { warmUps.contains { !$0.isLogged } }
+
+    private func flip(_ on: Bool) {
+        onChange(on)
+        refresh()
+    }
+
+    private func refresh() {
+        blocked = isOn || canAdd() ? nil : unavailableLine
     }
 
     private func row(_ set: WorkoutSet) -> some View {
@@ -71,6 +91,25 @@ struct WarmUpSheet: View {
                     .accessibilityLabel("Logged")
             }
         }
+    }
+
+    /// Why the switch is off and can't turn on, and what to do instead.
+    private var unavailableLine: LocalizedStringKey {
+        if !warmUps.isEmpty { return "Warm-ups done. Your first working set is next." }
+        guard exercise.orderedSets.first(where: { $0.type != .warmup })?.loadLb != nil else {
+            return "Enter today's weight to get a ramp up to it"
+        }
+        if isWarm { return "Earlier lifts today already warmed up these muscles" }
+        return "Start straight in with your first working set"
+    }
+
+    /// Earlier lifts today worked every main muscle of this one.
+    private var isWarm: Bool {
+        guard let catalog = Catalog.exercise(exercise.exerciseID) else { return false }
+        let earlier = (exercise.workout?.orderedExercises ?? [])
+            .prefix { $0.id != exercise.id }
+            .compactMap { Catalog.exercise($0.exerciseID) }
+        return WarmUpPlan.isWarm(catalog, after: Array(earlier))
     }
 
     /// "Ramps to 115 lb in 4 sets."
