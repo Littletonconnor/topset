@@ -12,7 +12,7 @@ import type { CatalogRow } from "./catalog.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { nextSlotKey, slotKeysOf } from "./programKeys.ts";
-import { exerciseName, prescriptionLine, weeksSpan } from "./programDisplay.ts";
+import { changeLines, exerciseName, prescriptionLine, weeksSpan } from "./programDisplay.ts";
 
 export interface PlanState {
   days: ProgramDay[];
@@ -89,8 +89,7 @@ function replaceSlot(context: Context, edit: SlotEdit): Failure | null {
     kind: edit.kind,
     where: where(found.day, context),
     slot_key: edit.slotKey,
-    from: prescriptionLine(item),
-    to: prescriptionLine(next.data),
+    ...changeLines(item, next.data),
   });
   return null;
 }

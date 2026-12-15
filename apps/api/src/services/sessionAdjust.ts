@@ -37,18 +37,23 @@ const scope = (day: ProgramDay, items: readonly Prescription[]): string =>
 
 const percent = (pct: number): string => `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
 
-function loadLine(item: Prescription, pct: number, gym: GymInput): string {
-  if (item.target.kind !== "load") {
-    return percent(pct);
-  }
+/** The load a slot runs at as planned: its next target, else the load the program writes. */
+function plannedLoad(item: Prescription, target: Target): number | null {
+  return target.loads.get(item.slot_key) ?? (item.target.kind === "load" ? item.target.load_lb : null);
+}
+
+/** The planned load moved by pct and rounded to the gym's plates, in the lifter's unit. */
+function scaled(load: number, item: Prescription, by: { pct: number; gym: GymInput }): string {
   const loadingType = exerciseById(item.exercise_id)?.loading_type ?? "machine";
-  return loadText(snapLoad((item.target.load_lb * (100 + pct)) / 100, { loadingType, gym }));
+  return loadText(snapLoad((load * (100 + by.pct)) / 100, { loadingType, gym: by.gym }));
 }
 
 interface Target {
   readonly day: ProgramDay;
   readonly items: readonly Prescription[];
   readonly gym: GymInput;
+  /** Each slot's planned load in pounds (its next target), by slot key. */
+  readonly loads: ReadonlyMap<string, number>;
   /** The adjustment's date, which a moved day starts from. */
   readonly date: string;
 }
@@ -67,16 +72,31 @@ function changeSets(op: OpOf<"change_sets">, target: Target): Item {
   return { kind: "sets", ...base(target), from: plural(totalSets(target.items), "set"), to: plural(after, "set") };
 }
 
-function scaleLoad(op: OpOf<"scale_load">, target: Target): Item {
-  const one = single(target);
-  const from = one?.target.kind === "load" ? loadText(one.target.load_lb) : "Planned loads";
-  const to = one === undefined ? percent(op.pct) : loadLine(one, op.pct, target.gym);
-  return { kind: "load", ...base(target), from, to };
+/**
+ * One line per lift with a planned load, naming the load to put on the bar
+ * ("Back Squat 125 kg → 112.5 kg"), so the AI can say it. A day with no
+ * planned loads yet reads as the percentage.
+ */
+function scaleLoad(op: OpOf<"scale_load">, target: Target): Item[] {
+  const lines = target.items.flatMap((item) => {
+    const load = plannedLoad(item, target);
+    if (load === null) {
+      return [];
+    }
+    const where = `${target.day.name} · ${exerciseName(item.exercise_id)}`;
+    const to = scaled(load, item, { pct: op.pct, gym: target.gym });
+    return [{ kind: "load" as const, where, slot_key: item.slot_key, from: loadText(load), to }];
+  });
+  if (lines.length > 0) {
+    return lines;
+  }
+  return [{ kind: "load", ...base(target), from: "Planned loads", to: percent(op.pct) }];
 }
 
 function setLoad(op: OpOf<"set_load">, target: Target): Item {
   const first = target.items[0];
-  const from = first?.target.kind === "load" ? loadText(first.target.load_lb) : "Planned";
+  const load = first === undefined ? null : plannedLoad(first, target);
+  const from = load === null ? "Planned" : loadText(load);
   return { kind: "load", ...base(target), from, to: loadText(op.load_lb) };
 }
 
@@ -88,7 +108,7 @@ function swap(op: OpOf<"swap_exercise">, target: Target): Item | Failure {
   return { kind: "swapped", ...base(target), from, to: exerciseName(op.exercise_id) };
 }
 
-function itemFor(op: AdjustOp, target: Target): Item | Failure {
+function itemFor(op: AdjustOp, target: Target): Item | Item[] | Failure {
   switch (op.op) {
     case "change_sets": {
       return changeSets(op, target);
@@ -154,7 +174,7 @@ export function snappedOps(day: ProgramDay, ops: readonly AdjustOp[], gym: GymIn
 export function adjustmentItems(
   day: ProgramDay,
   ops: readonly AdjustOp[],
-  plan: { gym: GymInput; date: string },
+  plan: { gym: GymInput; date: string; loads: ReadonlyMap<string, number> },
 ): Item[] | Failure {
   const problem = wholeDayProblem(ops);
   if (problem !== null) {
@@ -166,11 +186,11 @@ export function adjustmentItems(
     if (!Array.isArray(slots)) {
       return slots;
     }
-    const item = itemFor(op, { day, items: slots, gym: plan.gym, date: plan.date });
-    if ("error" in item) {
+    const item = itemFor(op, { day, items: slots, ...plan });
+    if (!Array.isArray(item) && "error" in item) {
       return item;
     }
-    items.push(item);
+    items.push(...[item].flat());
   }
   return items;
 }

@@ -5,7 +5,7 @@ import type { Target } from "@topset/schema/target.ts";
 import { exerciseById } from "./catalog.ts";
 import type { DistanceUnit } from "@topset/schema/vocab.ts";
 import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
-import { loadText, num, plural, range } from "./display.ts";
+import { clock, loadText, num, plural, range } from "./display.ts";
 
 export function exerciseName(id: string): string {
   return exerciseById(id)?.name ?? id;
@@ -68,6 +68,21 @@ export function doseLine(
 export function prescriptionLine(item: Prescription): string {
   const scale = exerciseById(item.exercise_id)?.distance_unit ?? "short";
   return `${exerciseName(item.exercise_id)} · ${doseLine(item, scale)}`;
+}
+
+const restLine = (restS: number | null): string => (restS === null ? "default rest" : `rest ${clock(restS)}`);
+
+/**
+ * A slot before and after a change. Rest joins both lines when it is all that
+ * changed, so "rest 2:30 → rest 1:30" never reads as no change.
+ */
+export function changeLines(before: Prescription, after: Prescription): { from: string; to: string } {
+  const from = prescriptionLine(before);
+  const to = prescriptionLine(after);
+  if (from !== to || before.rest_s === after.rest_s) {
+    return { from, to };
+  }
+  return { from: `${from} · ${restLine(before.rest_s)}`, to: `${to} · ${restLine(after.rest_s)}` };
 }
 
 /** "−1 set · −10%", or "None". */
