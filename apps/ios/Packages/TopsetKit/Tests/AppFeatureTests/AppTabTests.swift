@@ -7,7 +7,7 @@ import Testing
 struct AppTabTests {
     @Test("four labelled tabs, in the order the design shows them")
     func order() {
-        #expect(AppTab.allCases.map(\.title) == ["Home", "Programs", "History", "You"])
+        #expect(AppTab.allCases.map(\.title) == ["Today", "Programs", "History", "You"])
     }
 
     @Test("every tab draws Topset's glyph, outlined and filled when selected")

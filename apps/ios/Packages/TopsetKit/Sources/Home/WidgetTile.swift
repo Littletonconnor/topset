@@ -10,11 +10,14 @@ struct WidgetTile<Content: View>: View {
     let systemImage: String
     let tint: Color
     let size: WidgetSizeClass
-    /// Quiet context on the label's line: "Dec 7–13", "Est. 1RM".
+    /// When the figure is from, on the label's line: "Dec 7–13", "Last night".
     var corner: String?
     var verdict: Verdict?
     /// Gold for 24 hours after a record, a goal reached or a block done.
     var event = false
+    /// A tile that opens a screen ends its label line with a chevron, as
+    /// Health's cards do.
+    var opens = false
     @ViewBuilder let content: Content
     /// Tiles grow with the text in them, so larger sizes don't cut figures off.
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
@@ -25,10 +28,14 @@ struct WidgetTile<Content: View>: View {
             HStack(spacing: 5) {
                 Image(glyph: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1).layoutPriority(1)
+                if corner != nil || opens { Spacer(minLength: Space.s1) }
                 if let corner {
-                    Spacer(minLength: Space.s1)
                     Text(verbatim: corner).font(.caption.weight(.medium)).foregroundStyle(Palette.ink2).lineLimit(1)
                         .layoutPriority(-1)
+                }
+                if opens {
+                    Image(glyph: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink3)
+                        .accessibilityHidden(true)
                 }
             }
             .foregroundStyle(event ? Palette.onRecord : tint)

@@ -12,7 +12,7 @@ struct StrengthWidget: View {
     var body: some View {
         WidgetTile(
             label: lift.map { "Est. 1RM · \($0.name)" } ?? "Strength", systemImage: "chart.line.uptrend.xyaxis",
-            tint: Palette.accentText, size: size, verdict: verdict
+            tint: Palette.accentText, size: size, verdict: verdict, opens: lift != nil
         ) {
             if let lift {
                 if size == .small {

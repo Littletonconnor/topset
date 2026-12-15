@@ -10,7 +10,7 @@ struct ProgramWidget: View {
     var body: some View {
         WidgetTile(
             label: "Program", systemImage: "list.bullet.rectangle", tint: Palette.accentText, size: size,
-            verdict: verdict, event: isDone
+            verdict: verdict, event: isDone, opens: true
         ) {
             if let program = data.program {
                 VStack(alignment: .leading, spacing: Space.s2) {
