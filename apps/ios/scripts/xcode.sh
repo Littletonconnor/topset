@@ -216,6 +216,27 @@ print_sweep() {
   rm -rf "$small"
 }
 
+# In CI, print each MenuPlacementTests screenshot ("<screen>-menu", the
+# question it opens, or what was missing) as a shrunk JPEG in base64 between
+# "ios: shot-begin/-end <name>" lines, so the menus can be checked from the
+# job log.
+print_menus() {
+  [[ -n "${CI:-}" && -f build/journey/manifest.json ]] || return 0
+  local small file name
+  small=$(mktemp -d)
+  jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' build/journey/manifest.json |
+    while IFS=$'\t' read -r file name; do
+      name=$(sed -E 's/\.[A-Za-z]+$//; s/_[0-9]+_[0-9A-Fa-f-]{36}$//' <<<"$name")
+      if [[ "$name" =~ -(menu|delete|remove|missing|no-menu)$ ]] &&
+        sips -s format jpeg -s formatOptions 55 -Z 1100 "build/journey/$file" --out "$small/$name.jpg" >/dev/null; then
+        echo "ios: shot-begin $name"
+        base64 -b 76 -i "$small/$name.jpg"
+        echo "ios: shot-end $name"
+      fi
+    done
+  rm -rf "$small"
+}
+
 # A component image the baseline tests just recorded, or a render that
 # differed from its baseline, exists only on the machine that ran them. In
 # CI, print each as base64 between markers, so it can be copied out of the
@@ -382,7 +403,10 @@ PY
     exit $status
     ;;
   journey)
-    ui_tests "FirstWeekJourneyTests MenuPlacementTests" journey
+    status=0
+    ui_tests "FirstWeekJourneyTests MenuPlacementTests" journey || status=$?
+    print_menus || echo "ios: could not print the menu screenshots into the log"
+    exit $status
     ;;
   perf)
     status=0
