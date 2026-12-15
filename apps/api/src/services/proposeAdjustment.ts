@@ -117,7 +117,9 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
   }
   const changes = snappedOps(day, input.changes, setup.gym);
   const plan = { found, day, date: input.date, athlete: context.athlete, today: context.today, setup };
-  const loads = await plannedLoads(deps, caller, plan);
+  // Only a load op reads the planned loads, which cost a history read.
+  const needsLoads = changes.some((op) => op.op === "scale_load" || op.op === "set_load");
+  const loads = needsLoads ? await plannedLoads(deps, caller, plan) : new Map<string, number>();
   const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date, loads });
   return isFailure(items) ? items : { found, context, day, items, changes };
 }
