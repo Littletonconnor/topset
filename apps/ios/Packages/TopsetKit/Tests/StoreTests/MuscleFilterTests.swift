@@ -1,6 +1,5 @@
+import Store
 import Testing
-
-@testable import Programs
 
 @Suite("Muscle chips")
 struct MuscleFilterTests {
@@ -33,5 +32,13 @@ struct MuscleFilterTests {
         for filter in MuscleFilter.allCases where filter != .all {
             #expect(!filter.includes(["cardio", "made_up"]))
         }
+    }
+
+    @Test("each chip's catalog holds only its muscles, and All holds everything")
+    func catalogs() {
+        #expect(MuscleFilter.all.catalog.count == Catalog.all.count)
+        let chest = MuscleFilter.chest.catalog
+        #expect(!chest.isEmpty)
+        #expect(chest.allSatisfy { MuscleFilter.chest.includes($0.primaryMuscles) })
     }
 }
