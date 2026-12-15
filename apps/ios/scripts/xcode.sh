@@ -365,8 +365,12 @@ PY
     print_sweep || echo "ios: could not print the sweep into the log"
     # SwiftUI reports misuse (state changed during an update, and the like)
     # as faults in the app's own log; Topset logs its own failures as errors.
+    # Left out: XCTest's own lines, and what an unsigned simulator build
+    # always logs (no App Group, HealthKit entitlement or haptics library).
     warnings=$(xcrun simctl spawn "$simulator_id" log show --style compact --start "$started" \
-      --predicate 'process == "Topset" AND (messageType == error OR messageType == fault)' |
+      --predicate 'process == "Topset" AND (messageType == error OR messageType == fault)
+        AND NOT subsystem IN {"com.apple.dt.xctest", "com.apple.containermanager", "com.apple.HealthKit"}
+        AND NOT eventMessage CONTAINS "entitlement" AND NOT eventMessage CONTAINS "hapticpatternlibrary"' |
       grep 'Topset\[' || true)
     if [[ -n "$warnings" ]]; then
       echo "ios: the app logged $(wc -l <<<"$warnings" | tr -d ' ') runtime warnings or errors:"

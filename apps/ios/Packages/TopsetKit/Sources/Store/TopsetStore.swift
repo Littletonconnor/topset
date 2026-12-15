@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 /// The on-device database. Every tap writes here first and the screen updates
@@ -10,6 +11,12 @@ public enum TopsetStore {
     ///   touch the database on disk.
     public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema(versionedSchema: TopsetSchemaV1.self)
+        if !inMemory {
+            // The store lives in Application Support, which a fresh install
+            // doesn't have yet. CoreData would log a long "Failed to create
+            // file" error on first launch before making the folder itself.
+            try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        }
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
         return try ModelContainer(for: schema, migrationPlan: TopsetMigrationPlan.self, configurations: configuration)
     }
