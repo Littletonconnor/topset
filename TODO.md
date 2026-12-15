@@ -46,12 +46,6 @@ named, or tell any thread.
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
       Recommended **A · above the bar** (the dock or tab bar stays
       uncovered). Also B · in the bar and C · a pill at the top.
-- [ ] 🙋 **Sets per muscle card** in Build › Your week (since 13 Dec;
-      thread "Use progressive disclosure across the app").
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs).
-      Recommended **A · status words**: each muscle says its state in words
-      beside its band, the gap to the band hatched. Also B · grouped by state
-      and C · a dot on a ruler.
 - [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
       Dec; thread "Critique every screen against Apple's apps"). You picked
       all 15. They're drawn into the Home, Programs and You boards now
@@ -62,9 +56,6 @@ named, or tell any thread.
 
 ### Other decisions
 
-- [ ] 🙋 **Accept [RFC 0019](rfc/0019-progressive-disclosure.md),
-      progressive disclosure** (proposed 13 Dec): explanations move from grey
-      footers into ⓘ info sheets. Nothing is built until you say yes.
 - [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
       minute; the free runner takes about 12 minutes). See Fast builds.
 - [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
@@ -72,6 +63,28 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+## Info sheets for the rest of the app
+
+[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
+footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`). Sets per
+muscle is done; each line below is one topic, its copy written once.
+
+- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
+      on Build › Your week with status words and its sheet.
+- [ ] 🤖 RPE: replace the footers in Progression setup, Settings › Training
+      and the sets-and-reps editor.
+- [ ] 🤖 How weights go up (double progression): sets-and-reps editor,
+      Progression setup, Settings › Training.
+- [ ] 🤖 Deload: Build › the basics.
+- [ ] 🤖 Estimated one-rep max: the import preview.
+- [ ] 🤖 Plates and rounding: Your gym in setup, Settings › Gym and Units.
+- [ ] 🤖 What your AI can do: the AI connection screen and About.
+- [ ] 🤖 Versions and undo: Edit program, exercise options, the day sheet,
+      Programs.
+- [ ] 🤖 Swap Home's "How check-ins work" sheet (`HomeCheckInfo`) to
+      `InfoSheet`.
+- [ ] 🤖 `check:repo` fails on a footer past two sentences or 25 words.
 
 ## Apple critique fixes
 
