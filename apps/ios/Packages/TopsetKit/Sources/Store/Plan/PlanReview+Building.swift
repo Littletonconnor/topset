@@ -134,10 +134,15 @@ extension PlanReview {
                 Line(
                     label: "When you train", before: PlanText.schedule(old.schedule, days: old.days.count),
                     after: PlanText.schedule(new.schedule, days: new.days.count),
-                    headline: new.schedule == .anyDays ? "Train any \(new.days.count) days a week" : "Train on set days"
-                ))
+                    headline: headline(new.schedule, days: new.days.count)))
         }
         return lines
+    }
+
+    /// "Train any 4 days a week", "Train any day, once a week", or "Train on set days".
+    private static func headline(_ schedule: PlanSchedule, days: Int) -> String {
+        guard schedule == .anyDays else { return "Train on set days" }
+        return days == 1 ? "Train any day, once a week" : "Train any \(days) days a week"
     }
 
     /// "Add reps, then weight" for the rule a program switches to.

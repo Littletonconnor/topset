@@ -62,6 +62,11 @@ struct PlanReviewTests {
         #expect(title { $0.deload = PlanDeload(weeks: [4]) } == "Deload in week 4")
         #expect(title { $0.deload = nil } == "Drop the deload")
         #expect(title { $0.schedule = .anyDays } == "Train any \(plan.days.count) days a week")
+        #expect(
+            title {
+                $0.schedule = .anyDays
+                $0.days = [$0.days[0]]
+            } == "Train any day, once a week")
     }
 
     @Test("a muscle pushed past its range is worth a look; one already past it is not")
