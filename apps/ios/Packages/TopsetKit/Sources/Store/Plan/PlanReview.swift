@@ -53,6 +53,8 @@ public struct PlanReview: Sendable {
         public let label: String
         public let before: String
         public let after: String
+        /// The change as a review's title: "Make it 6 weeks".
+        public let headline: String
         public var id: String { label }
     }
 

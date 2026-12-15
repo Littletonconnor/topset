@@ -27,27 +27,29 @@ extension EditProgramScreen {
         }
     }
 
-    /// "from week 3, Monday, Dec 14" and "Wk 3".
-    func starts(_ draft: PlanDraft) -> (long: String, short: String) {
+    /// "from this week" for the week you're in, else "from week 3, Monday, Dec 14".
+    func starts(_ draft: PlanDraft) -> String {
         switch subject {
         case .program(let program):
-            let week = draft.fromWeek
-            let date = program.calendar.map { $0.firstDate(week: week) }
-            return (PlanText.starts(week: week, on: date), "Wk \(week)")
+            return starts(week: draft.fromWeek, on: program.calendar.map { $0.firstDate(week: draft.fromWeek) })
         case .proposal(let proposal):
             switch proposal.record?.payload {
             case .newProgram(let spec):
                 let date =
                     spec.startOn.flatMap { ProgramBook.date(from: $0) } ?? ProgramCalendar.nextMonday(after: .now)
-                return (PlanText.starts(on: date), date.formatted(.dateTime.month(.abbreviated).day()))
+                return PlanText.starts(on: date)
             case .programChange(let change):
                 let week = change.effectiveFromWeek ?? currentWeek
                 let date = ProgramBook(context: context).activeProgram()?.calendar.map { $0.firstDate(week: week) }
-                return (PlanText.starts(week: week, on: date), "Wk \(week)")
+                return starts(week: week, on: date)
             case .sessionAdjustment, nil:
-                return (PlanText.starts(week: currentWeek, on: nil), "Wk \(currentWeek)")
+                return starts(week: currentWeek, on: nil)
             }
         }
+    }
+
+    private func starts(week: Int, on date: Date?) -> String {
+        week == currentWeek ? String(localized: "from this week") : PlanText.starts(week: week, on: date)
     }
 
     /// Your own edit: drop it. An edited draft: reject the draft.

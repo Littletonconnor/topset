@@ -15,7 +15,7 @@ struct PlanReviewTests {
         next.days[0].prescriptions.append(PlanFixtures.slot("push-a.4", "t-bar-row"))
         let review = PlanReview(from: plan, to: next, exercise: input)
         #expect(review.changeCount == 1)
-        #expect(review.title(programName: plan.name) == "Add T-Bar Row on Push A day")
+        #expect(review.title == "Add T-Bar Row on Push A day")
         let day = try #require(review.days.first)
         #expect(day.title == "Wednesday · Push A")
         #expect(day.unchanged == 3)
@@ -35,7 +35,7 @@ struct PlanReviewTests {
         let review = PlanReview(from: plan, to: next, exercise: input)
         let kinds = try #require(review.days.first).changes.map(\.kind)
         #expect(kinds == [.changed, .swapped, .removed])
-        #expect(review.title(programName: "Upper/Lower") == "3 changes to Upper/Lower")
+        #expect(review.title == "3 changes")
         let swap = try #require(review.days.first?.changes[1])
         #expect(swap.replacedExerciseID == "incline-dumbbell-bench-press")
     }
@@ -48,6 +48,20 @@ struct PlanReviewTests {
         let review = PlanReview(from: plan, to: next, exercise: input)
         #expect(review.program.map(\.label) == ["Length", "Deload"])
         #expect(review.days.isEmpty)
+        #expect(review.title == "2 changes")
+    }
+
+    @Test("one program change is a plain sentence, never a label and its value")
+    func lineTitles() {
+        func title(_ change: (inout ProgramSpec) -> Void) -> String {
+            var next = plan
+            change(&next)
+            return PlanReview(from: plan, to: next, exercise: input).title
+        }
+        #expect(title { $0.weeks = 6 } == "Make it 6 weeks")
+        #expect(title { $0.deload = PlanDeload(weeks: [4]) } == "Deload in week 4")
+        #expect(title { $0.deload = nil } == "Drop the deload")
+        #expect(title { $0.schedule = .anyDays } == "Train any \(plan.days.count) days a week")
     }
 
     @Test("a muscle pushed past its range is worth a look; one already past it is not")
