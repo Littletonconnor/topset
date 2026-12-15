@@ -11,8 +11,10 @@ name: Sweep
 on:
   pull_request:
     types: [labeled, synchronize]
+  # Off the hour: GitHub delays or drops scheduled runs at :00, when most
+  # repos' crons fire. A Claude task reviews the screenshots at 13:17 UTC.
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "23 8 * * *"
   workflow_dispatch:
 
 # A new push or the `sweep` label replaces a running sweep; any other label
