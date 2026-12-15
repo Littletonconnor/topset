@@ -33,7 +33,7 @@ struct SoundsScreen: View {
                             Image(glyph: "play.circle.fill").font(.title2).foregroundStyle(Palette.accentText)
                         }
                     }
-                    .accessibilityLabel(Text("Play \(Text(chime.title))"))
+                    .accessibilityLabel(Text("Play \(chime.title)"))
                 }
             } footer: {
                 Text("Sounds play over your music and follow the Ring/Silent switch.")
@@ -69,7 +69,7 @@ extension Preferences.Haptics {
 }
 
 extension Chime {
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch self {
         case .restOver: "Rest over"
         case .newBest: "New best"
