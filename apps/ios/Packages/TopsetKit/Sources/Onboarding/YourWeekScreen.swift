@@ -59,7 +59,7 @@ struct YourWeekScreen: View {
                 Text("Optional. Every AI reads this before suggesting exercises.")
             }
         }
-        .sensoryFeedback(.selection, trigger: form.minutes)
+        .cue(.selection, trigger: form.minutes)
     }
 
     private func save() {

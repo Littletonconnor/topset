@@ -95,6 +95,13 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Motion\\+Access\\.swift"
     message: "Animate with a motion token: .motion(_:value:), Motion.animate or .motionTransition, which follow Reduce Motion."
     severity: error
+  raw_haptics:
+    name: "Haptic outside Cue"
+    regex: "\\.sensoryFeedback\\(|FeedbackGenerator\\(|CHHapticEngine\\("
+    excluded:
+      - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Cue(Player)?\\.swift"
+    message: "Play a Cue with .cue(_:trigger:), which follows Settings › Sounds and haptics."
+    severity: error
   more_menu:
     name: "More menu outside MoreMenu"
     regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(glyph|systemName): \"ellipsis(\\.circle)?\""

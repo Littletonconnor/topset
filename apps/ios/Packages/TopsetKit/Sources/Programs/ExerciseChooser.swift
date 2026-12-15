@@ -59,7 +59,7 @@ struct ExerciseChooser: View {
                         .padding(.bottom, Space.s2)
                     }
                 }
-                .sensoryFeedback(.selection, trigger: picked.count)
+                .cue(.selection, trigger: picked.count)
                 .sheet(isPresented: $creating) {
                     CustomExerciseSheet(name: query) { exercise in
                         custom = Catalog.customExercises

@@ -25,6 +25,6 @@ struct GoalScreen: View {
         .background(Palette.bg)
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: goal)
+        .cue(.selection, trigger: goal)
     }
 }

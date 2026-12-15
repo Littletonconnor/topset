@@ -85,7 +85,10 @@ export const Settings = z.object({
   show_last_time: z.boolean(),
   keep_awake: z.boolean(),
   appearance: z.enum(["system", "light", "dark"]),
+  /** Full plays every set; minimal keeps rest over, new bests, workout done and errors. */
   haptics: z.enum(["full", "minimal", "off"]),
+  /** The rest-over, new-best and workout-done sounds. Phones from before sounds send none. */
+  sounds: z.boolean().default(true),
   notify: Notify,
   live_activity: z.boolean(),
   /** How loads read and are typed. Phones from before units existed send none. */

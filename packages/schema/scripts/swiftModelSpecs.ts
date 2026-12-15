@@ -76,6 +76,7 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       keep_awake: { default: "true" },
       appearance: { default: '"dark"' },
       haptics: { default: '"full"' },
+      sounds: { default: "true" },
       "notify.rest_done": { default: "true" },
       "notify.ai_drafts": { name: "notifyAIDrafts", default: "true" },
       // Minutes after midnight; sent as "07:30".

@@ -3269,6 +3269,10 @@
               "off"
             ]
           },
+          "sounds": {
+            "default": true,
+            "type": "boolean"
+          },
           "notify": {
             "$ref": "#/components/schemas/Notify"
           },
@@ -3300,6 +3304,7 @@
           "keep_awake",
           "appearance",
           "haptics",
+          "sounds",
           "notify",
           "live_activity",
           "units"
@@ -3587,6 +3592,10 @@
               "off"
             ]
           },
+          "sounds": {
+            "default": true,
+            "type": "boolean"
+          },
           "notify": {
             "$ref": "#/components/schemas/Notify"
           },
@@ -3611,6 +3620,7 @@
           "keep_awake",
           "appearance",
           "haptics",
+          "sounds",
           "notify",
           "live_activity",
           "units"

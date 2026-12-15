@@ -64,6 +64,8 @@ public struct RootView: View {
         }
         .motion(.enter, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
+        // Every haptic and sound reads You › Sounds and haptics from here.
+        .environment(\.cueSettings, CueSettings(athletes.first?.preferences))
         .onAppear { PerfProbe.mark("first_frame") }
         // Every load on screen reads the lifter's unit from here.
         .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in
@@ -131,6 +133,17 @@ public struct RootView: View {
             await delete()
             deleting = false
         }
+    }
+}
+
+extension CueSettings {
+    /// The lifter's Haptics and Sounds, or the defaults before setup.
+    fileprivate init(_ preferences: Preferences?) {
+        guard let preferences else {
+            self = .standard
+            return
+        }
+        self.init(haptics: Haptics(rawValue: preferences.haptics.rawValue) ?? .full, sounds: preferences.sounds)
     }
 }
 

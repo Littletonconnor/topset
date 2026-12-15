@@ -24,3 +24,14 @@ struct SettingsRecordTests {
         #expect(written.contains(#""reminder_time":null"#))
     }
 }
+
+extension SettingsRecordTests {
+    @Test("a server from before sounds sends none: they stay on, and the phone sends them back")
+    func soundsDefaultOn() throws {
+        var record = try WireFormat.decoder().decode(SettingsRecord.self, from: Data(Self.json.utf8))
+        #expect(record.sounds)
+        record.sounds = false
+        let written = String(decoding: try WireFormat.encoder().encode(record), as: UTF8.self)
+        #expect(written.contains(#""sounds":false"#))
+    }
+}

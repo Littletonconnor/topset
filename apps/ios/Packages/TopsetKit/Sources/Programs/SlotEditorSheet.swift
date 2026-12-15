@@ -55,7 +55,7 @@ struct SlotEditorSheet: View {
                     .disabled(draft == original)
                 }
             }
-            .sensoryFeedback(.selection, trigger: draft)
+            .cue(.selection, trigger: draft)
         }
         .presentationDetents([.large])
     }

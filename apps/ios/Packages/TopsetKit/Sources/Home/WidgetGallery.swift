@@ -93,7 +93,7 @@ struct GalleryRow: View {
         }
         .accessibilityValue(added ? Text("On Home") : Text(""))
         .accessibilityHint(added ? Text("Removes it from Home") : Text("Adds it to Home"))
-        .sensoryFeedback(.selection, trigger: added)
+        .cue(.selection, trigger: added)
     }
 }
 

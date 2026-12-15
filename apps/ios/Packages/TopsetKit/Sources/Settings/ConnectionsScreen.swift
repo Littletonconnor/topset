@@ -51,7 +51,7 @@ struct ConnectionsScreen: View {
         .background(Palette.bg)
         .navigationTitle("AI connections")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.success, trigger: copied)
+        .cue(.success, trigger: copied)
     }
 
     /// No AI yet: what connecting does, above the apps to pick from.

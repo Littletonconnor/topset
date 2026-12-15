@@ -175,8 +175,8 @@ struct Toast: View {
         }
         .accessibilityAction(.escape) { onClose(false) }
         // Your own change already had its tap; one Topset made is felt once.
-        .sensoryFeedback(trigger: message.id) { _, _ in message.kind == .topset ? .impact(weight: .light) : nil }
-        .sensoryFeedback(.selection, trigger: acted)
+        .cue(trigger: message.id) { _, _ in message.kind == .topset ? .lightTap : nil }
+        .cue(.selection, trigger: acted)
     }
 }
 

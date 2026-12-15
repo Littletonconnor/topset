@@ -60,6 +60,15 @@ struct SettingsScreenTests {
         #expect(SettingsScreen.trainingSummary(preferences) == "Fixed · no RPE")
     }
 
+    @Test("the sounds row reads the haptics level and the sounds switch")
+    func soundsSummary() {
+        let preferences = Preferences()
+        #expect(SettingsScreen.soundsSummary(preferences) == "Full haptics · Sounds on")
+        preferences.haptics = .minimal
+        preferences.sounds = false
+        #expect(SettingsScreen.soundsSummary(preferences) == "Minimal haptics · Sounds off")
+    }
+
     @Test("connections list by name, or say there are none")
     func connectionsSummary() {
         #expect(SettingsScreen.connectionsSummary([]) == "None yet")

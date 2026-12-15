@@ -41,7 +41,7 @@ struct TrainingScreen: View {
         .background(Palette.bg)
         .navigationTitle("Training")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: preferences.progression)
+        .cue(.selection, trigger: preferences.progression)
         .onChange(of: preferences.restCompoundSeconds) { save() }
         .onChange(of: preferences.restAccessorySeconds) { save() }
         .onChange(of: preferences.restAutostart) { save() }

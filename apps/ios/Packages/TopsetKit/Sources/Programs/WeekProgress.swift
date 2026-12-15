@@ -48,7 +48,7 @@ struct WeekSegments: View {
                 segment(week)
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .cue(.selection, trigger: selected)
     }
 
     private func segment(_ week: Int) -> some View {

@@ -82,6 +82,17 @@ extension SettingsScreen {
         return "\(progression) · \(rpe)"
     }
 
+    /// "Full haptics · Sounds on", "Minimal haptics · Sounds off", "Haptics off · Sounds on".
+    static func soundsSummary(_ preferences: Preferences?) -> String {
+        let haptics: String =
+            switch preferences?.haptics ?? .full {
+            case .full: "Full haptics"
+            case .minimal: "Minimal haptics"
+            case .off: "Haptics off"
+            }
+        return "\(haptics) · \(preferences?.sounds ?? true ? "Sounds on" : "Sounds off")"
+    }
+
     /// "Claude connected", "Claude and ChatGPT connected", or "None yet".
     static func connectionsSummary(_ connections: [AIConnection]) -> String {
         connections.isEmpty

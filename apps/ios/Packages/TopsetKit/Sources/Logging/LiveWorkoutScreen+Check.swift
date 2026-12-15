@@ -34,6 +34,7 @@ extension LiveWorkoutScreen {
         if roundContinues || RestPolicy.endsLift(set), workout.restEndsAt != nil { log.endRest(of: workout) }
         log.log(set, via: via, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
         goNext = roundContinues
+        logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
         logTick += 1
         rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
         adjustLoads(after: set)

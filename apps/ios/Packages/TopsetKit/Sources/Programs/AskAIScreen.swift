@@ -42,7 +42,7 @@ struct AskAIScreen: View {
         .background(Palette.bg)
         .navigationTitle("Ask your AI")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.success, trigger: copied)
+        .cue(.success, trigger: copied)
         .onChange(of: connections, initial: true) { updateChoice() }
         .onChange(of: remembered) { updateChoice() }
         .safeAreaBar(edge: .bottom) {
@@ -83,7 +83,7 @@ struct AskAIScreen: View {
         } header: {
             titleHeader(choice, label: "Ask in")
         }
-        .sensoryFeedback(.selection, trigger: remembered)
+        .cue(.selection, trigger: remembered)
     }
 
     // MARK: The button

@@ -1,0 +1,39 @@
+import Foundation
+
+/// The screens pushed from You.
+enum SettingsPage: Hashable {
+    case profile
+    /// Weight, measurements and progress photos.
+    case body
+    /// One measure's entries, by `MetricKind` raw value.
+    case measurement(String)
+    case photos
+    case units
+    case training
+    case connections
+    /// One AI connection, by id, so Apple Health's rows can open it too.
+    case connection(String)
+    case health
+    case notifications
+    case sounds
+    case appearance
+    case data
+    /// What is waiting to reach the server, and Sync now.
+    case sync
+    case account
+    case feedback
+    case about
+
+    /// The page a `-TopsetScreen settings-<name>` launch opens.
+    init?(tour name: String) {
+        let pages: [String: SettingsPage] = [
+            "profile": .profile, "body": .body, "photos": .photos, "units": .units, "training": .training,
+            "connections": .connections,
+            "health": .health, "notifications": .notifications, "sounds": .sounds, "appearance": .appearance,
+            "data": .data,
+            "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
+        ]
+        guard let page = pages[name] else { return nil }
+        self = page
+    }
+}

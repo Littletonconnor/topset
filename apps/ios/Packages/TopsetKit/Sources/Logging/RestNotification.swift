@@ -1,4 +1,5 @@
 import Activities
+import DesignSystem
 import Foundation
 import Store
 import UserNotifications
@@ -24,7 +25,10 @@ enum RestNotification {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Rest over")
         content.body = body(next: next)
-        content.sound = .default
+        // The same two-note chime as in the app, unless the lifter turned sounds off.
+        content.sound =
+            athlete?.preferences?.sounds ?? true
+            ? UNNotificationSound(named: UNNotificationSoundName(Chime.restOver.fileName)) : .default
         content.interruptionLevel = .timeSensitive
         content.userInfo = ["link": DeepLink.workout.url?.absoluteString ?? ""]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)

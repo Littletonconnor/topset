@@ -82,6 +82,8 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
     public var keepAwake: Bool
     public var appearance: String
     public var haptics: String
+    /// The rest-over, new-best and workout-done sounds.
+    public var sounds: Bool
     public var notify: Notify
     public var liveActivity: Bool
     /// "lb" or "kg": how loads read and are typed. Storage stays pounds.
@@ -90,7 +92,8 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
     public init(
         id: SettingsID, restCompoundS: Int, restAccessoryS: Int, restAutostart: Bool, rpePrompt: String,
         progressionKind: String, steps: Steps, suggestWarmups: Bool, showLastTime: Bool, keepAwake: Bool,
-        appearance: String, haptics: String, notify: Notify, liveActivity: Bool, units: String = "lb"
+        appearance: String, haptics: String, sounds: Bool = true, notify: Notify, liveActivity: Bool,
+        units: String = "lb"
     ) {
         self.id = id
         self.restCompoundS = restCompoundS
@@ -104,13 +107,14 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         self.keepAwake = keepAwake
         self.appearance = appearance
         self.haptics = haptics
+        self.sounds = sounds
         self.notify = notify
         self.liveActivity = liveActivity
         self.units = units
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, appearance, haptics, notify, units
+        case id, appearance, haptics, sounds, notify, units
         case restCompoundS = "rest_compound_s"
         case restAccessoryS = "rest_accessory_s"
         case restAutostart = "rest_autostart"
@@ -137,6 +141,7 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         keepAwake = try container.decode(Bool.self, forKey: .keepAwake)
         appearance = try container.decode(String.self, forKey: .appearance)
         haptics = try container.decode(String.self, forKey: .haptics)
+        sounds = try container.decodeIfPresent(Bool.self, forKey: .sounds) ?? true
         notify = try container.decode(Notify.self, forKey: .notify)
         liveActivity = try container.decode(Bool.self, forKey: .liveActivity)
         units = try container.decodeIfPresent(String.self, forKey: .units) ?? "lb"
@@ -156,6 +161,7 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         try container.encode(keepAwake, forKey: .keepAwake)
         try container.encode(appearance, forKey: .appearance)
         try container.encode(haptics, forKey: .haptics)
+        try container.encode(sounds, forKey: .sounds)
         try container.encode(notify, forKey: .notify)
         try container.encode(liveActivity, forKey: .liveActivity)
         try container.encode(units, forKey: .units)
