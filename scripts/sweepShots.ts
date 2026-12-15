@@ -4,7 +4,7 @@
 // carries them because Actions artifacts are not reachable from every
 // machine. `pnpm ios:shots [run id] [folder]`; needs `gh` signed in.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readSweepLog } from "./src/sweepLog.ts";
 
@@ -31,9 +31,20 @@ if (jobId === "") {
 }
 const sweep = readSweepLog(gh(`repos/{owner}/{repo}/actions/jobs/${jobId}/logs`));
 
+if (sweep.shots.length === 0) {
+  process.stderr.write(`Sweep run ${runId} printed no screenshots; the app may not have built. Read its job log.\n`);
+  process.exit(1);
+}
+// Only a folder this script wrote (it holds notes.txt) is ever cleared, and only of what it writes.
 const folder = resolve(folderArg ?? "apps/ios/build/sweep-shots");
-rmSync(folder, { recursive: true, force: true });
+if (existsSync(folder) && readdirSync(folder).length > 0 && !existsSync(join(folder, "notes.txt"))) {
+  process.stderr.write(`${folder} holds other files; pass an empty or new folder.\n`);
+  process.exit(1);
+}
 mkdirSync(folder, { recursive: true });
+for (const old of readdirSync(folder).filter((file) => file.endsWith(".jpg"))) {
+  rmSync(join(folder, old));
+}
 for (const shot of sweep.shots) {
   writeFileSync(join(folder, `${shot.name}.jpg`), shot.jpeg);
 }
