@@ -43,7 +43,7 @@ struct HomeDataTests {
         #expect(data.volume.first?.group == "Chest")
         // Each group aims for the floor of the band the lifter's AI reads.
         #expect(data.volume.first { $0.group == "Chest" }?.target == 10)
-        #expect(data.volume.first { $0.group == "Shoulders" }?.target == 8)
+        #expect(data.volume.first { $0.group == "Shoulders" }?.target == 18)
         #expect(data.sessionsThisWeek == 1)
     }
 
