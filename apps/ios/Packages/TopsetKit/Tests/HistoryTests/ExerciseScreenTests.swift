@@ -25,47 +25,28 @@ struct ExerciseScreenTests {
         #expect(ExerciseScreen.milestone(figures, loading: .barbell).loadLb == 405)
     }
 
-    @Test("the climb's header says how far the estimate moved in the window, and nothing for one session")
-    func changeText() {
-        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
-        let history = ExerciseHistory(
-            [
-                (id: "a", date: day(0), sets: [single(300)]),
-                (id: "b", date: day(7), sets: [single(320)]),
-            ], traits: traits)
-        let steps = ExerciseHistory.Figures(history, since: day(0)).steps
-        let since = day(0).formatted(.dateTime.day().month(.abbreviated))
-        #expect(ExerciseScreen.changeText(steps) == "+20 lb since \(since)")
-        #expect(ExerciseScreen.changeText(Array(steps.prefix(1))) == nil)
+    @Test("the chart card says how far the estimate moved, in green only when it went up")
+    func change() {
+        let since = day(0).formatted(.dateTime.month(.abbreviated).day())
+        #expect(ExerciseScreen.change(20, since: day(0)) == .change("20 lb", up: true, since: "since \(since)"))
+        #expect(ExerciseScreen.change(-5, since: day(0)) == .change("5 lb lower", up: false, since: "since \(since)"))
+        #expect(ExerciseScreen.change(0.2, since: day(0)) == .note("Level since \(since)"))
     }
 
-    @Test("the weight and reps sentence says what changed since last time")
-    func workSentence() {
-        let before = ExerciseHistory.Work(id: "a", date: day(0), topLoadLb: 250, reps: [4, 4, 4, 4])
-        let more = ExerciseHistory.Work(id: "b", date: day(7), topLoadLb: 250, reps: [5, 5, 4, 4])
-        let heavier = ExerciseHistory.Work(id: "c", date: day(14), topLoadLb: 260, reps: [4, 4, 4])
-        let reps = ExerciseScreen.workSentence(last: more, previous: before)
-        let load = ExerciseScreen.workSentence(last: heavier, previous: more)
-        #expect(reps == "250 lb for 18 reps, 2 more than last time.")
-        #expect(load == "Up to 260 lb, 10 more than last time.")
-    }
-
-    @Test("one session names its date and one more rep on its best set, never 'today'")
-    func nextTime() {
+    @Test("back after three weeks off under the best, the card says the best still stands")
+    func backAfterBreak() {
         let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
-        let history = ExerciseHistory(
+        let back = ExerciseHistory(
             [
-                (
-                    id: "a", date: day(0),
-                    sets: [
-                        SetInput(type: .working, loadLb: 40, reps: 5, rpe: nil),
-                        SetInput(type: .working, loadLb: 45, reps: 5, rpe: nil),
-                    ]
-                )
+                (id: "a", date: day(0), sets: [single(264)]),
+                (id: "b", date: day(7), sets: [single(260)]),
+                (id: "c", date: day(35), sets: [single(250)]),
             ], traits: traits)
-        let date = day(0).formatted(.dateTime.day().month(.abbreviated))
-        #expect(
-            ExerciseScreen.nextTimeText(history.latest)
-                == "Your chart starts next session. To beat \(date), try 45 × 6.")
+        let date = day(0).formatted(.dateTime.month(.abbreviated).day())
+        #expect(ExerciseScreen.backAfterBreak(back) == "Your best is still 264 lb, from \(date).")
+        let steady = ExerciseHistory(
+            [(id: "a", date: day(0), sets: [single(264)]), (id: "b", date: day(7), sets: [single(250)])],
+            traits: traits)
+        #expect(ExerciseScreen.backAfterBreak(steady) == nil)
     }
 }

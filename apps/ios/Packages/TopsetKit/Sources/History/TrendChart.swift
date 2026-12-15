@@ -1,0 +1,175 @@
+import Charts
+import DesignSystem
+import Foundation
+import Store
+import SwiftUI
+
+/// One line through a lift's sessions, the way Health draws a trend: green,
+/// with a soft fill under it, the latest session as a dot. Time off of three
+/// weeks or more is shaded and labelled "Off", and the line breaks across
+/// it. Touch and hold to read a session; the card above shows it.
+struct TrendChart: View {
+    struct Point: Hashable, Identifiable, Sendable {
+        let id: String
+        let date: Date
+        /// In the unit the axis reads: the lifter's weight unit, seconds or metres.
+        let value: Double
+    }
+
+    let points: [Point]
+    var gaps: [ExerciseHistory.Gap] = []
+    /// Dots at every session instead of a filled area: the top set chart.
+    var dots = false
+    /// The y axis's label for a value.
+    let axis: (Double) -> String
+    @Binding var selected: Point?
+    @State private var touched: Date?
+
+    var body: some View {
+        let runs = Self.runs(points, gaps: gaps)
+        let fill = !dots && gaps.isEmpty
+        let domain = Self.domain(points)
+        return Chart {
+            ForEach(gaps, id: \.start) { gap in
+                RectangleMark(xStart: .value("Off from", gap.start), xEnd: .value("Off to", gap.end))
+                    .foregroundStyle(Palette.fillControl)
+                    .annotation(position: .overlay, alignment: .top) {
+                        Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2).padding(
+                            .top, Space.s1)
+                    }
+            }
+            ForEach(points) { point in
+                if fill {
+                    AreaMark(
+                        x: .value("Date", point.date), yStart: .value("Floor", domain.lowerBound),
+                        yEnd: .value("Value", point.value)
+                    )
+                    .foregroundStyle(
+                        .linearGradient(
+                            colors: [Palette.statusUp.opacity(0.28), Palette.statusUp.opacity(0)], startPoint: .top,
+                            endPoint: .bottom))
+                }
+                LineMark(
+                    x: .value("Date", point.date), y: .value("Value", point.value),
+                    series: .value("Run", runs[point.id] ?? 0)
+                )
+                .foregroundStyle(Palette.statusUp)
+                .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                if dots || point.id == points.last?.id {
+                    PointMark(x: .value("Date", point.date), y: .value("Value", point.value))
+                        .foregroundStyle(Palette.statusUp)
+                        .symbolSize(point.id == points.last?.id ? 70 : 30)
+                }
+            }
+            if let selected {
+                RuleMark(x: .value("Date", selected.date)).foregroundStyle(Palette.ink2)
+                PointMark(x: .value("Date", selected.date), y: .value("Value", selected.value))
+                    .foregroundStyle(Palette.statusUp)
+                    .symbolSize(110)
+            }
+        }
+        .chartXSelection(value: $touched)
+        .chartYScale(domain: domain)
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
+                AxisValueLabel {
+                    if let number = value.as(Double.self) { Text(verbatim: axis(number)) }
+                }
+                .foregroundStyle(Palette.ink3)
+            }
+        }
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                AxisValueLabel(
+                    format: Self.isLong(points) ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
+                )
+                .foregroundStyle(Palette.ink3)
+            }
+        }
+        .frame(height: 180)
+        .onChange(of: touched) { _, date in
+            selected = date.flatMap { Self.nearest($0, in: points) }
+        }
+        .sensoryFeedback(.selection, trigger: selected?.id)
+    }
+
+    /// Which unbroken run each point is in: a gap starts a new one.
+    static func runs(_ points: [Point], gaps: [ExerciseHistory.Gap]) -> [String: Int] {
+        var run = 0
+        var result: [String: Int] = [:]
+        var previous: Date?
+        for point in points {
+            if let previous, gaps.contains(where: { $0.start >= previous && $0.end <= point.date }) { run += 1 }
+            result[point.id] = run
+            previous = point.date
+        }
+        return result
+    }
+
+    /// Room above and below the line, so it never touches the card's edges.
+    static func domain(_ points: [Point]) -> ClosedRange<Double> {
+        let values = points.map(\.value)
+        guard let low = values.min(), let high = values.max() else { return 0...1 }
+        let pad = max((high - low) * 0.15, max(abs(high) * 0.02, 1))
+        return (low - pad)...(high + pad)
+    }
+
+    /// Whether the line covers more than about two months, so the axis names months.
+    static func isLong(_ points: [Point]) -> Bool {
+        guard let first = points.first, let last = points.last else { return false }
+        return last.date.timeIntervalSince(first.date) > 60 * 86_400
+    }
+
+    /// The session closest to a date, by binary search over the sorted points.
+    static func nearest(_ date: Date, in points: [Point]) -> Point? {
+        guard !points.isEmpty else { return nil }
+        var low = 0
+        var high = points.count - 1
+        while low < high {
+            let mid = (low + high) / 2
+            if points[mid].date < date { low = mid + 1 } else { high = mid }
+        }
+        guard low > 0 else { return points[low] }
+        let before = points[low - 1]
+        let after = points[low]
+        return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date) ? before : after
+    }
+}
+
+/// Hard sets each week as bars, this week bright, the weekly average as a
+/// dashed line.
+struct WeekBars: View {
+    let weeks: [WeekSets.Week]
+    let average: Double
+
+    var body: some View {
+        Chart {
+            ForEach(weeks) { week in
+                BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Hard sets", week.sets))
+                    .foregroundStyle(Palette.statusUp.opacity(week.id == weeks.last?.id ? 1 : 0.55))
+                    .cornerRadius(Radius.xs / 2)
+            }
+            if average > 0 {
+                RuleMark(y: .value("Average", average))
+                    .foregroundStyle(Palette.ink2)
+                    .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
+                AxisValueLabel().foregroundStyle(Palette.ink3)
+            }
+        }
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .month)) { _ in
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
+            }
+        }
+        .frame(height: 170)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Hard sets each week"))
+        .accessibilityValue(Text(verbatim: "Average \(WeekSets.setsText(average)) a week"))
+    }
+}
