@@ -1,9 +1,11 @@
-// Stalls: three sessions in a row with no e1RM above the best before them.
+// Stalls: three sessions in a row with no e1RM above the best before them,
+// counting back to the last layoff of more than 4 weeks.
 // The first stall builds reps at the same load (double progression already
 // does), the second takes 5% off (10% when 2 or more reps short of the
 // range), and from the third the load holds and a swap next block is offered.
 import { setE1rm } from "../e1rm.ts";
 import { snapLoad } from "../loads.ts";
+import { daysBetween } from "../weeks.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
 import type { Judged } from "./judged.ts";
@@ -23,9 +25,22 @@ function bestE1rm(input: NextTargetInput, exposure: Exposure): number | null {
   return best;
 }
 
-/** Stalls in a row, newest first: each run of 3 sessions with no e1RM above every session before it. */
+/** Past this many days between sessions, the lift is rebuilding from time away: older sessions don't count. */
+export const STALL_LAYOFF_DAYS = 28;
+
+/** Sessions since the last layoff, newest first: a lift climbing back toward an old best is not stalled. */
+function sinceLayoff(history: readonly Exposure[]): readonly Exposure[] {
+  const gap = history.findIndex(
+    (exposure, i) =>
+      i + 1 < history.length &&
+      daysBetween(history[i + 1]?.local_date ?? exposure.local_date, exposure.local_date) > STALL_LAYOFF_DAYS,
+  );
+  return gap === -1 ? history : history.slice(0, gap + 1);
+}
+
+/** Stalls in a row, newest first: each run of 3 sessions with no e1RM above every session before it since the last layoff. */
 export function stallCount(input: NextTargetInput): number {
-  const bests = input.history.flatMap((e) => {
+  const bests = sinceLayoff(input.history).flatMap((e) => {
     const best = e.deload === true ? null : bestE1rm(input, e);
     return best === null ? [] : [best];
   });

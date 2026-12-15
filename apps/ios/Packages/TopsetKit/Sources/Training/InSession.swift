@@ -67,7 +67,8 @@ public enum InSession {
     }
 
     /// The next working set's load. Two or more points off target (each rep
-    /// short of the range, or past its top, is a point) moves it 4% a point, at most 10% up and
+    /// short of the range, or past its top, is a point, and reps past the top
+    /// offset RPE over target) moves it 4% a point, at most 10% up and
     /// 15% down; a first set 3 or more reps short, or at RPE 10 short of the
     /// range, drops the full 15%. One point off is noise and holds. Two
     /// changes at most.
@@ -95,9 +96,12 @@ public enum InSession {
         let short = Double(max(0, Int(target.reps.min) - set.reps))
         let over = set.rpe.map { max(0, $0 - target.rpe.max) } ?? 0
         let extra = Double(max(0, set.reps - Int(target.reps.max)))
-        let up = short > 0 ? 0 : (set.rpe.map { max(0, target.rpe.min - $0) } ?? 0) + extra
+        let lighter = short > 0 ? 0 : (set.rpe.map { max(0, target.rpe.min - $0) } ?? 0) + extra
         if first, short >= 3 || (short > 0 && set.rpe == 10) { return -maxSetDrop }
-        let down = over + short
+        // Reps past the top offset effort over target, and effort over target
+        // offsets them: 13 reps at RPE 10 against 8–10 @ 8 is one point light.
+        let down = max(0, over + short - extra)
+        let up = max(0, lighter - over)
         if down >= 2 { return -min(perPoint * down, maxSetDrop) }
         return up >= 2 ? min(perPoint * up, maxSetRaise) : 0
     }

@@ -1,5 +1,6 @@
 // Stalls, ported from packages/training/src/progression/stall.ts: three
-// sessions in a row with no e1RM above the best before them. The second
+// sessions in a row with no e1RM above the best before them, counting back to
+// the last layoff of more than 4 weeks. The second
 // stall takes 5% off (10% when 2 or more reps short of the range); from the
 // third the load holds and a swap next block is offered.
 
@@ -12,9 +13,23 @@ extension DoubleProgression {
         }.max()
     }
 
-    /// Stalls in a row, newest first: each run of 3 sessions with no e1RM above every session before it.
+    /// Past this many days between sessions, the lift is rebuilding from time
+    /// away: older sessions don't count.
+    static let stallLayoffDays = 28
+
+    /// Sessions since the last layoff, newest first: a lift climbing back
+    /// toward an old best is not stalled.
+    private static func sinceLayoff(_ history: [Exposure]) -> ArraySlice<Exposure> {
+        let gap = history.indices.dropLast().first { index in
+            LocalDay.daysBetween(history[index + 1].localDate, history[index].localDate) > stallLayoffDays
+        }
+        return gap.map { history[...$0] } ?? history[...]
+    }
+
+    /// Stalls in a row, newest first: each run of 3 sessions with no e1RM
+    /// above every session before it since the last layoff.
     static func stallCount(_ input: NextTargetInput) -> Int {
-        let bests = input.history.filter { !$0.deload }.compactMap { bestE1rm(input, $0) }
+        let bests = sinceLayoff(input.history).filter { !$0.deload }.compactMap { bestE1rm(input, $0) }
         var count = 0
         var start = 0
         while start + stallSessions < bests.count {
