@@ -30,8 +30,10 @@ struct LiveWorkoutScreen: View {
     @Environment(\.modelContext) var context
     /// The program day this workout is; nil without a program. See `loadPlan`.
     @State var plan: WorkoutPlan?
-    /// "Saved as version 4." with Undo, after a change from now on.
-    @State var toast: UndoToast.Message?
+    /// The way back from the last change: "Saved as version 4", loads Topset moved.
+    @State var toast: ToastMessage?
+    /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.
+    @State var lighterDay: LighterDay?
     @State var sheet: Sheet?
     @State var rpeSet: WorkoutSet?
     /// The rest bar swiped down to a pill; stays that way for the workout.
@@ -100,6 +102,8 @@ struct LiveWorkoutScreen: View {
             if progress.entries.isEmpty { emptyState }
         }
         .background(Palette.bg)
+        // Before the dock, so the toast sits above the rest timer and Log set, never on them.
+        .toast($toast)
         .safeAreaBar(edge: .bottom) {
             if let typing {
                 keypad(typing).motionTransition(.slide(.bottom))
@@ -108,15 +112,6 @@ struct LiveWorkoutScreen: View {
             }
         }
         .motion(typing == nil ? .exit : .enter, value: typing == nil)
-        .overlay(alignment: .bottom) {
-            if let toast {
-                UndoToast(message: toast) { self.toast = nil }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s3)
-                    .motionTransition(.slide(.bottom))
-            }
-        }
-        .motion(toast == nil ? .exit : .enter, value: toast)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet, content: sheetContent)

@@ -20,7 +20,7 @@ public struct ChangeLogScreen: View {
     @Query(ProgramQuery.changes()) private var changes: [ChangeEntry]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @State private var confirming: ChangeEntry?
-    @State private var toast: UndoToast.Message?
+    @State private var toast: ToastMessage?
     @State private var data: ChangeLogData?
 
     /// - Parameters:
@@ -69,15 +69,7 @@ public struct ChangeLogScreen: View {
         } message: { entry in
             Text(verbatim: dialogMessage(entry))
         }
-        .overlay(alignment: .bottom) {
-            if let toast {
-                UndoToast(message: toast) { self.toast = nil }
-                    .padding(.horizontal, Space.s5)
-                    .padding(.bottom, Space.s4)
-                    .motionTransition(.slide(.bottom))
-            }
-        }
-        .motion(toast == nil ? .exit : .enter, value: toast)
+        .toast($toast)
         .onChange(of: ChangeLogData.key(programs: programs, changes: changes, proposals: proposals), initial: true) {
             data = ChangeLogData(programs: programs, changes: changes, proposals: proposals)
         }

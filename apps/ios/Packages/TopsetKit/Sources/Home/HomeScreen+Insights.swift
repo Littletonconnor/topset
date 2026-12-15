@@ -72,30 +72,13 @@ extension HomeScreen {
         }
     }
 
-    /// Takes a finding off Home at once, with Undo for four seconds. It is
+    /// Takes a finding off Home at once, with Undo while the toast shows. It is
     /// dismissed for good, its topic blocked for every AI, when the toast goes.
     func clear(_ insight: HomeInsight) {
         let earlier = clearing.clear(insight.id)
         if let earlier { dismiss(id: earlier) }
         Motion.animate(.layout) { sortInsights() }
-        toast = UndoToast.Message(
-            text: String(localized: "Finding cleared"),
-            redo: { undoClearing() },
-            actionTitle: String(localized: "Undo"))
-    }
-
-    /// "Finding cleared" with Undo, for four seconds after a clear.
-    @ViewBuilder
-    var toastView: some View {
-        if let toast {
-            UndoToast(message: toast) {
-                commitClearing()
-                self.toast = nil
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s2)
-            .motionTransition(.slide(.bottom))
-        }
+        toast = .undo(String(localized: "Finding cleared")) { undoClearing() }
     }
 
     /// Dismisses the finding the toast still holds.

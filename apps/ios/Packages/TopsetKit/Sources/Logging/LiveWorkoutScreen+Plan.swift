@@ -48,17 +48,14 @@ extension LiveWorkoutScreen {
         }
     }
 
-    /// "Saved as version 4." with Undo, which puts the program back as it was.
+    /// "Saved as version 4" with Undo, which puts the program back as it was.
     func savedFromNowOn(_ entry: ChangeEntry) {
         loadPlan()
-        let version = entry.afterVersion.map { String(localized: "Saved as version \($0).") }
-        toast = UndoToast.Message(
-            text: version ?? String(localized: "Saved to your program."),
-            redo: { [context] in
-                ProgramBook(context: context).undo(entry)
-                loadPlan()
-            },
-            actionTitle: String(localized: "Undo"))
+        let version = entry.afterVersion.map { String(localized: "Saved as version \($0)") }
+        toast = .undo(version ?? String(localized: "Saved to your program")) { [context] in
+            ProgramBook(context: context).undo(entry)
+            loadPlan()
+        }
     }
 
     /// What Remove says: what goes with the lift, and how far the program reaches.

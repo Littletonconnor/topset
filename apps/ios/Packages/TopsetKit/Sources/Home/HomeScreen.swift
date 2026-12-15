@@ -86,7 +86,7 @@ public struct HomeScreen: View {
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase
-    @State var toast: UndoToast.Message?
+    @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 
     public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
@@ -124,8 +124,7 @@ public struct HomeScreen: View {
             .background(Palette.bg)
             // Solid under the bar once scrolled, so cards never show through the title.
             .scrollEdgeEffectStyle(.hard, for: .top)
-            .overlay(alignment: .bottom) { toastView }
-            .motion(toast == nil ? .exit : .enter, value: toast)
+            .toast($toast) { commitClearing() }
             .onDisappear {
                 commitClearing()
                 toast = nil

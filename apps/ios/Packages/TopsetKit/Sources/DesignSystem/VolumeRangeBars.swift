@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// Weekly hard sets per muscle against the range most lifters grow on for
-/// that muscle: a shaded band for its range, a tick where it was, the bar
-/// where it goes, and anything past the range in the caution colour. A row
-/// outside its range says so in words ("Over 14", "Under 6"), so colour is
-/// never the only signal. A row whose sets didn't move (a new program, a week plan) draws no
-/// tick and no arrow, and the key drops "Before" when no row has one.
+/// that muscle. Each row says where it stands in words with a glyph: "In
+/// range" in green, "2 to go" or "3 over" in orange, so colour only repeats
+/// what the words say. The track shades the muscle's band, draws the sets in
+/// blue, hatches the stretch still to go below the band, and fills what runs
+/// past it in orange. A row whose sets moved also shows a tick where it was.
+/// Why the bands sit where they do lives in `InfoTopic.weeklySets`.
 public struct VolumeRangeBars: View {
     public struct Row: Hashable, Sendable, Identifiable {
         let name: String
@@ -48,11 +49,7 @@ public struct VolumeRangeBars: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                         Text(verbatim: row.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
-                        if let flag = flag(row) {
-                            Text(verbatim: flag)
-                                .font(.topsetFootnote.weight(.semibold))
-                                .foregroundStyle(Palette.caution)
-                        }
+                        status(row)
                         value(row)
                     }
                     track(row).frame(height: 10)
@@ -61,23 +58,16 @@ public struct VolumeRangeBars: View {
                 .accessibilityLabel(Text(verbatim: accessibility(row)))
             }
             scale
-            HStack(spacing: Space.s4) {
+            if compares {
                 Label {
-                    Text("Where most lifters grow")
+                    Text("Before")
                 } icon: {
-                    RoundedRectangle(cornerRadius: 3).fill(Palette.fillControlStrong).frame(width: 18, height: 10)
+                    Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 14)
                 }
-                if compares {
-                    Label {
-                        Text("Before")
-                    } icon: {
-                        Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 3, height: 14)
-                    }
-                }
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .accessibilityHidden(true)
             }
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-            .accessibilityHidden(true)
         }
         .padding(framed ? Space.s4 : 0)
         .padding(.vertical, framed ? 0 : Space.s2)
@@ -87,10 +77,10 @@ public struct VolumeRangeBars: View {
     private func value(_ row: Row) -> some View {
         HStack(spacing: 3) {
             if row.before != row.after {
-                Text(verbatim: decimalString(row.before)).foregroundStyle(Palette.ink2)
+                Text(verbatim: Self.decimalString(row.before)).foregroundStyle(Palette.ink2)
                 Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
             }
-            Text(verbatim: decimalString(row.after)).foregroundStyle(Palette.ink)
+            Text(verbatim: Self.decimalString(row.after)).foregroundStyle(Palette.ink)
         }
         .font(.system(.callout, design: .rounded, weight: .bold))
         .monospacedDigit()
@@ -103,12 +93,21 @@ public struct VolumeRangeBars: View {
             let x = { (value: Double) in width * min(value, top) / top }
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.fillControl)
-                Rectangle().fill(Palette.fillControlStrong)
+                Rectangle().fill(Palette.statusUp.opacity(0.18))
+                    .overlay(alignment: .leading) { Rectangle().fill(Palette.statusUp.opacity(0.5)).frame(width: 1.5) }
+                    .overlay(alignment: .trailing) { Rectangle().fill(Palette.statusUp.opacity(0.5)).frame(width: 1.5) }
                     .frame(width: x(range.upperBound) - x(range.lowerBound))
                     .offset(x: x(range.lowerBound))
+                if row.after < range.lowerBound {
+                    Hatch()
+                        .stroke(Palette.attention.opacity(0.8), lineWidth: 1.5)
+                        .clipShape(.rect(bottomTrailingRadius: 5, topTrailingRadius: 5))
+                        .frame(width: x(range.lowerBound) - x(row.after))
+                        .offset(x: x(row.after))
+                }
                 Capsule().fill(Palette.accentText).frame(width: max(6, x(min(row.after, range.upperBound))))
                 if row.after > range.upperBound {
-                    Rectangle().fill(Palette.caution)
+                    Rectangle().fill(Palette.attention)
                         .frame(width: x(row.after) - x(range.upperBound))
                         .clipShape(.rect(bottomTrailingRadius: 5, topTrailingRadius: 5))
                         .offset(x: x(range.upperBound))
@@ -120,10 +119,22 @@ public struct VolumeRangeBars: View {
         }
     }
 
+    /// "✓ In range", "↑ 2 to go", "↓ 3 over": the row's state in words, a
+    /// glyph beside them, green only when in range and orange otherwise.
+    private func status(_ row: Row) -> some View {
+        let state = Standing(row)
+        return HStack(spacing: 3) {
+            Image(glyph: state.glyph).font(.caption2.weight(.bold))
+            Text(verbatim: state.words)
+        }
+        .font(.topsetFootnote.weight(.semibold))
+        .foregroundStyle(state.inRange ? Palette.statusUp : Palette.attention)
+    }
+
     private var scale: some View {
         GeometryReader { proxy in
             ForEach([0, top / 2, top], id: \.self) { mark in
-                Text(verbatim: decimalString(mark))
+                Text(verbatim: Self.decimalString(mark))
                     .font(.system(.caption2, design: .rounded, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)
@@ -135,31 +146,70 @@ public struct VolumeRangeBars: View {
         .accessibilityHidden(true)
     }
 
-    /// "Over 14" or "Under 6"; nil inside the row's range, which needs no word.
-    private func flag(_ row: Row) -> String? {
-        if row.after > row.range.upperBound { return "Over \(decimalString(row.range.upperBound))" }
-        if row.after < row.range.lowerBound { return "Under \(decimalString(row.range.lowerBound))" }
-        return nil
-    }
-
     private func accessibility(_ row: Row) -> String {
-        let band = "\(decimalString(row.range.lowerBound)) to \(decimalString(row.range.upperBound))"
-        let place = flag(row)?.lowercased() ?? "in the \(band) range"
-        let now = "\(row.name), \(decimalString(row.after)) sets a week, \(place)"
-        return row.before == row.after ? now : "\(now), was \(decimalString(row.before))"
+        let band = "\(Self.decimalString(row.range.lowerBound)) to \(Self.decimalString(row.range.upperBound))"
+        let state = Standing(row)
+        let place = state.inRange ? "in its \(band) range" : "\(state.words), for a \(band) range"
+        let now = "\(row.name), \(Self.decimalString(row.after)) sets a week, \(place)"
+        return row.before == row.after ? now : "\(now), was \(Self.decimalString(row.before))"
     }
 
     /// "24", "24.5".
-    private func decimalString(_ value: Double) -> String {
+    fileprivate static func decimalString(_ value: Double) -> String {
         value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value)
+    }
+
+}
+
+/// Where a row's sets stand against its band, in the words the row shows.
+struct Standing: Equatable {
+    let inRange: Bool
+    let words: String
+    let glyph: String
+
+    init(_ row: VolumeRangeBars.Row) {
+        self.init(sets: row.after, range: row.range)
+    }
+
+    init(sets: Double, range: ClosedRange<Double>) {
+        if sets < range.lowerBound {
+            inRange = false
+            words = String(localized: "\(VolumeRangeBars.decimalString(range.lowerBound - sets)) to go")
+            glyph = "arrow.up"
+        } else if sets > range.upperBound {
+            inRange = false
+            words = String(localized: "\(VolumeRangeBars.decimalString(sets - range.upperBound)) over")
+            glyph = "arrow.down"
+        } else {
+            inRange = true
+            words = String(localized: "In range")
+            glyph = "checkmark"
+        }
+    }
+}
+
+/// Diagonal stripes, for the sets still to go below a band.
+private struct Hatch: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let step: CGFloat = 4
+        var x = rect.minX - rect.height
+        while x < rect.maxX {
+            path.move(to: CGPoint(x: x, y: rect.maxY))
+            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
+            x += step
+        }
+        return path
     }
 }
 
 #Preview {
     VolumeRangeBars(
         [
-            .init("Back", before: 14, after: 18, range: 10...16), .init("Quads", before: 10, after: 12, range: 8...14),
-            .init("Hamstrings", before: 5, after: 5, range: 6...12),
+            .init("Back", before: 14, after: 18, range: 10...16),
+            .init("Quads", before: 10, after: 12, range: 8...14),
+            .init("Hamstrings", before: 4, after: 4, range: 6...12),
+            .init("Arms", before: 16, after: 16, range: 8...14),
         ]
     )
     .padding()

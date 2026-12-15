@@ -39,7 +39,8 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.
   `pnpm ios:journey` taps a new lifter's first day through with no AI.
   `pnpm ios:sweep` opens every screen with Apple's accessibility audit and
-  `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`).
+  `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`). The nightly
+  Sweep prints its screenshots into the job log; `pnpm ios:shots` saves them.
   `.mcp.json` gives agents MobileBuildMCP to drive the Simulator.
 
 ## Done

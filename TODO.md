@@ -36,36 +36,21 @@ named, or tell any thread.
       Recommended **B · Lifts first**: History opens on your lifts like
       Stocks, each a big chart you touch and hold. Also A · Journal (a feed
       of days) and C · Reps you can count (a dot per rep).
-- [ ] 🙋 **Set keypad** (since 14 Dec; thread "Redesign the set keypad").
-      [Workout page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w).
-      Recommended **B · One big number**: one huge number, big keys, one
-      Next then Log button. Also A · Apple's number pad in the row and C · our
-      own pad in the dock.
 - [ ] 🙋 **Where toasts sit** (since 14 Dec; thread "Design toasts for the
       design system").
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
       Recommended **A · above the bar** (the dock or tab bar stays
       uncovered). Also B · in the bar and C · a pill at the top.
-- [ ] 🙋 **Sets per muscle card** in Build › Your week (since 13 Dec;
-      thread "Use progressive disclosure across the app").
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs).
-      Recommended **A · status words**: each muscle says its state in words
-      beside its band, the gap to the band hatched. Also B · grouped by state
-      and C · a dot on a ruler.
-- [ ] 🙋 **Apple critique fixes** (since 15 Dec; thread "Critique every
-      screen against Apple's apps").
-      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
-      has the ranked list of 15; fix boards sit on Workout, Home, Programs,
-      History and You. Pick which to build. Recommended first: **1 · make
-      the set you're on the biggest thing**, **2 · blue only where you can
-      tap**, **3 · tab bar shrinks on scroll**, **4 · fade under floating
-      buttons**, **5 · a six-row ⋯ menu**. A new list comes every Monday.
+- [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
+      Dec; thread "Critique every screen against Apple's apps"). You picked
+      all 15. They're drawn into the Home, Programs and You boards now
+      ([Home](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)),
+      and the Workout and History threads are adding them to their pages.
+      Nothing gets built until you say the canvas looks good. See "Apple
+      critique fixes" below.
 
 ### Other decisions
 
-- [ ] 🙋 **Accept [RFC 0019](rfc/0019-progressive-disclosure.md),
-      progressive disclosure** (proposed 13 Dec): explanations move from grey
-      footers into ⓘ info sheets. Nothing is built until you say yes.
 - [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
       minute; the free runner takes about 12 minutes). See Fast builds.
 - [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
@@ -73,6 +58,55 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+## Info sheets for the rest of the app
+
+[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
+footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`). Sets per
+muscle is done; each line below is one topic, its copy written once.
+
+- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
+      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
+      words and glyphs against each muscle's own band, the hatched gap, and its
+      sheet.
+- [ ] 🤖 RPE: replace the footers in Progression setup, Settings › Training
+      and the sets-and-reps editor.
+- [ ] 🤖 How weights go up (double progression): sets-and-reps editor,
+      Progression setup, Settings › Training.
+- [ ] 🤖 Deload: Build › the basics.
+- [ ] 🤖 Estimated one-rep max: the import preview.
+- [ ] 🤖 Plates and rounding: Your gym in setup, Settings › Gym and Units.
+- [ ] 🤖 What your AI can do: the AI connection screen and About.
+- [ ] 🤖 Versions and undo: Edit program, exercise options, the day sheet,
+      Programs.
+- [ ] 🤖 Swap Home's "How check-ins work" sheet (`HomeCheckInfo`) to
+      `InfoSheet`.
+- [ ] 🤖 `check:repo` fails on a footer past two sentences or 25 words.
+
+## Apple critique fixes
+
+Picked by Connor on 15 Dec (all 15). Build only after he approves the canvas.
+A new critique comes every Monday.
+
+- [x] Current set is the biggest thing in the live workout table (Workout page).
+- [ ] Blue only on things you can tap: records gold with a star, gains green
+      with an arrow, top sets bold ink, eyebrows and badges grey. Add a lint
+      rule that keeps the tint off plain Text.
+- [ ] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
+      with the workout accessory going inline.
+- [ ] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade.
+- [x] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
+- [ ] One chart in Health's pattern: segmented range on top, header shows the
+      point you touch, gain in green.
+- [ ] The tab is called Today.
+- [ ] Home card corners say when, with a chevron on cards that open.
+- [ ] Add exercise: muscle chips (search at the bottom with dictation is built).
+- [ ] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
+- [ ] Swipe to delete in lists, alongside the long-press sheet.
+- [ ] Zoom transitions from a card to its screen.
+- [ ] Body sits in the profile group on You, with its colour in the icon.
+- [ ] One level of cards on the workout summary.
+- [ ] Setup has no step bar; Not now sits under Continue.
 
 ## Smart progression, calibration and warm-ups
 
