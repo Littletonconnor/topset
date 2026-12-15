@@ -15,7 +15,7 @@ extension LiveWorkoutScreen {
             selected: shownRow(rows)?.id,
             onSelect: { row in open = row.id },
             onAdd: { sheet = .picker },
-            onDrop: { items, before in drop(items, before: before) }
+            onMove: { id, before in moveRow(id, before: before) }
         )
     }
 

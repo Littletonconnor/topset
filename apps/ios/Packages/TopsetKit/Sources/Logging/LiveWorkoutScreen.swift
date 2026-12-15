@@ -93,8 +93,15 @@ struct LiveWorkoutScreen: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.top, Space.s2)
                     .padding(.bottom, Space.s8)
+                    // A tap on the page, off any field or button, puts the keypad away.
+                    .contentShape(.rect)
+                    .onTapGesture { putKeypadAway() }
             }
             .scrollIndicators(.hidden)
+            // Scrolling the page puts the keypad away, as Messages does with its keyboard.
+            .onScrollPhaseChange { _, phase in
+                if phase == .interacting { putKeypadAway() }
+            }
             // Swipe sideways for the next or the previous lift; up and down still scroll.
             .simultaneousGesture(
                 DragGesture(minimumDistance: 30).onEnded { value in swipe(value.translation, progress) }
