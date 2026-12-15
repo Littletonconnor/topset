@@ -14,6 +14,9 @@ struct WarmUpSheet: View {
     let onChange: (_ on: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Why the switch can't turn on, or nil when it can. Worked out when the
+    /// sheet opens and after each flip, never while drawing.
+    @State private var blocked: LocalizedStringKey?
 
     private static let footer: LocalizedStringKey =
         "Warm-ups are logged and show in History. Sets per muscle and progression count working sets only."
@@ -32,13 +35,11 @@ struct WarmUpSheet: View {
                     }
                 }
                 Section {
-                    let isOn = warmUps.contains { !$0.isLogged }
-                    let available = isOn || canAdd()
-                    Toggle(isOn: Binding(get: { isOn }, set: { on in onChange(on) })) {
+                    Toggle(isOn: Binding(get: { isOn }, set: { on in flip(on) })) {
                         Text("Warm up this lift")
-                        Text(available ? "Fewer after a lift that worked the same muscles" : unavailableLine)
+                        Text(blocked ?? "Fewer after a lift that worked the same muscles")
                     }
-                    .disabled(!available)
+                    .disabled(blocked != nil)
                 } footer: {
                     Text(Self.footer)
                 }
@@ -54,6 +55,19 @@ struct WarmUpSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear(perform: refresh)
+    }
+
+    /// On while warm-ups not yet logged are waiting.
+    private var isOn: Bool { warmUps.contains { !$0.isLogged } }
+
+    private func flip(_ on: Bool) {
+        onChange(on)
+        refresh()
+    }
+
+    private func refresh() {
+        blocked = isOn || canAdd() ? nil : unavailableLine
     }
 
     private func row(_ set: WorkoutSet) -> some View {
