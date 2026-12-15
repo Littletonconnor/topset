@@ -61,12 +61,6 @@ named, or tell any thread.
 - [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
       app and MCP already use "Adjust today", "Change this exercise" and
       "Change my program"; say yes to keep them.
-- [ ] 🙋 **Arms as one volume group** (since 15 Dec; thread "Score how well
-      AIs coach through Topset"). Biceps and triceps share one 8–14 target, so
-      a program with 3 curls and 3 pushdowns a week reads "Arms 19.5, over"
-      once rows and presses add their half sets, and an AI cuts arm work.
-      Recommended: split **biceps** and **triceps** into their own groups at
-      6–12 each. Or keep one group and raise its target to 12–20.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
@@ -86,6 +80,11 @@ holds what each fixed answer needs.
       read like plates.
 - [ ] 🤖 Re-run the asks after each change to a tool's output or the server
       instructions.
+- [ ] 🤖 Make the evals repeatable: keep the 50 asks in the repo, each with
+      the tool calls it needs and a checklist of what an excellent answer
+      says, and have a thread replay them after every MCP change and post the
+      scores before and after. Today the 1–5 scores are a one-off judgment in
+      the 15 Dec scorecard.
 
 ## Outcomes
 
