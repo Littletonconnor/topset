@@ -21,6 +21,9 @@
 #                                  warnings or errors in the app's log; in CI,
 #                                  print each screenshot and audit into the
 #                                  job log for `pnpm ios:shots`
+#   scripts/xcode.sh journey       tap a new lifter's first day through, from
+#                                  About you to History, with no AI
+#                                  (FirstWeekJourneyTests), into build/journey
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
@@ -373,6 +376,9 @@ PY
     echo "ios: $(find build/sweep -name '*.png' | wc -l | tr -d ' ') screenshots in build/sweep"
     exit $status
     ;;
+  journey)
+    ui_tests FirstWeekJourneyTests journey
+    ;;
   perf)
     status=0
     ui_tests PerfTests perf || status=$?
@@ -428,7 +434,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh boot|build|test|screenshots|sweep|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh boot|build|test|screenshots|sweep|journey|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

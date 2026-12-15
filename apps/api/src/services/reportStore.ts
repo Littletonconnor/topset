@@ -24,6 +24,9 @@ import { writeMeta } from "./rows.ts";
 type Input = z.infer<typeof SaveReportInput>;
 type Output = z.input<typeof SaveReportOutput>;
 
+/** A name to open a sentence with: "the lifter" becomes "The lifter". */
+const opening = (name: string): string => `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
 export interface ReportToStore {
   readonly input: Input;
   readonly span: { readonly label: string; readonly from: string; readonly to: string };
@@ -166,7 +169,7 @@ export async function storeReport(write: Write, report: ReportToStore): Promise<
     status: "saved",
     change_id: changeId,
     app_link: reportLink(id),
-    message: `Saved to Topset. ${report.athleteName} sees it on Home.`,
+    message: `Saved to Topset. ${opening(report.athleteName)} sees it on Home.`,
     warnings: [],
     report: summary,
     figures: report.figures,

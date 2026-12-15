@@ -22,6 +22,7 @@ import { hasScope, writer } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import { getActiveProgram } from "./programs.ts";
 import { checkInFigures, updateCheckIn } from "./reportSeries.ts";
+import { lifterName } from "./athletes.ts";
 
 type Input = z.infer<typeof SaveReportInput>;
 type Output = z.input<typeof SaveReportOutput>;
@@ -108,7 +109,7 @@ async function figuresFor(deps: Deps, caller: Caller, input: Input) {
       input.kind === "weekly" ? 'Use period "last_week".' : "Save the block review once its last week has ended.";
     return failure("period_open", { message: `${span.label} hasn't ended (it runs to ${span.to}).`, fix });
   }
-  const athleteName = loaded.context.athlete.display_name;
+  const athleteName = lifterName(loaded.context.athlete);
   const proposal = await attachedProposal(deps, caller, { id: input.proposal_id, athleteName });
   if (isFailure(proposal)) {
     return proposal;

@@ -156,9 +156,22 @@ extension WorkoutLog {
         }
     }
 
-    public func delete(_ set: WorkoutSet) {
-        guard let workout = set.exercise?.workout else { return }
+    /// Deletes a set, and returns what Undo needs to put it back.
+    @discardableResult
+    public func delete(_ set: WorkoutSet) -> DeletedSet? {
+        guard let workout = set.exercise?.workout else { return nil }
+        let deleted = DeletedSet(set)
         context.delete(set)
+        commit(workout)
+        return deleted
+    }
+
+    /// Puts a deleted set back where it was, with its numbers and check.
+    public func restore(_ deleted: DeletedSet) {
+        guard let workout = deleted.exercise.workout,
+            !deleted.exercise.sets.contains(where: { $0.id == deleted.id })
+        else { return }
+        insertSet(deleted.remade(), into: deleted.exercise)
         commit(workout)
     }
 

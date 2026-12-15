@@ -25,7 +25,7 @@ extension WorkoutLog {
         guard let because = load.because else { return nil }
         let moving = coming.filter { $0.loadLb == from }
         guard !moving.isEmpty else { return nil }
-        let change = LoadChange(because: because, previous: moving.map { ($0, from) })
+        let change = LoadChange(because: because, loadLb: load.loadLb, previous: moving.map { ($0, from) })
         for next in moving { next.loadLb = load.loadLb }
         commit(workout)
         Diagnostics.note("loads adjusted", area: "workout", ["sets": .int(moving.count)])

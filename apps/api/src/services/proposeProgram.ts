@@ -22,6 +22,7 @@ import type { Write } from "./writes.ts";
 import type { Diff } from "@topset/schema/audit.ts";
 import { unknownExercise } from "./catalog.ts";
 import type { ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
+import { lifterName } from "./athletes.ts";
 
 type Input = z.infer<typeof ProposeProgramInput>;
 type Output = z.input<typeof ProposeProgramOutput>;
@@ -148,7 +149,7 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
         status: "pending",
         change_id: changeId,
         app_link: appLink(row.id),
-        message: `Sent to the app for review. Nothing changes until ${context.athlete.display_name} accepts it.`,
+        message: `Sent to the app for review. Nothing changes until ${lifterName(context.athlete)} accepts it.`,
         warnings: [...row.warnings, ...warnings],
         proposal: { id: row.id, kind: "new_program", title },
       };

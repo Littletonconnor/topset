@@ -27,6 +27,7 @@ import { adjustmentItems, snappedOps } from "./sessionAdjust.ts";
 import { getSetup } from "./setup.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
+import { lifterName } from "./athletes.ts";
 
 type Input = z.infer<typeof ProposeSessionAdjustmentInput>;
 type Output = z.input<typeof ProposeSessionAdjustmentOutput>;
@@ -138,13 +139,13 @@ export async function proposeSessionAdjustment(deps: Deps, caller: Caller, input
       if (autoAccept) {
         await acceptAtOnce(write, { row, title, reason: input.reason });
       }
-      const name = context.athlete.display_name;
+      const name = lifterName(context.athlete);
       return {
         status: autoAccept ? "accepted" : "pending",
         change_id: changeId,
         app_link: appLink(row.id),
         message: autoAccept
-          ? `Applied to ${day.name} on ${shortDate(input.date)}; auto-accept is on. ${name} gets a notice and can undo it.`
+          ? `Applied to ${day.name} on ${shortDate(input.date)}; auto-accept is on. ${lifterName(context.athlete, true)} gets a notice and can undo it.`
           : `Sent to the app. If ${name} doesn't answer before ${day.name} on ${shortDate(input.date)}, it expires.`,
         warnings,
         proposal: { id: row.id, kind: "session_adjustment", title },

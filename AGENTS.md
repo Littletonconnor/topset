@@ -37,6 +37,7 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
 - `pnpm ios:test` and `pnpm ios:build`: need a Mac with Xcode. Elsewhere they
   print a skip line. `pnpm ios:run --seed week3` opens the app in the
   Simulator with a lifter three weeks in; `pnpm ios:logs` streams its log.
+  `pnpm ios:journey` taps a new lifter's first day through with no AI.
   `pnpm ios:sweep` opens every screen with Apple's accessibility audit and
   `pnpm ios:perf` measures the iPhone budgets (`TopsetUITests`). The nightly
   Sweep prints its screenshots into the job log; `pnpm ios:shots` saves them.
@@ -67,7 +68,9 @@ CI; say so when you could not run it.
   `check:agents`.
 - `.railway/railway.ts`: the Railway service that hosts the API (build,
   start, health check, region, variable names).
-- `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap.
+- `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap; its
+  Waiting on Connor list holds every pick or decision he still owes. Add a
+  line when you ask him one, and delete it once it is answered.
 
 `scripts/src/placement.ts` names the one home for each kind of file and
 `scripts/src/layers.ts` the imports each layer may make; `pnpm verify` fails on
