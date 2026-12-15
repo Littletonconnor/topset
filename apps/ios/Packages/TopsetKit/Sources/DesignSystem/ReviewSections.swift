@@ -97,7 +97,7 @@ public struct ReviewSections: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: Space.s6) {
             if !lines.isEmpty {
-                section("The whole program") {
+                section("Program", side: lines.count == 1 ? "1 change" : "\(lines.count) changes") {
                     VStack(spacing: 0) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                             if index > 0 { Divider().overlay(Palette.separator) }
@@ -134,19 +134,23 @@ public struct ReviewSections: View {
         }
     }
 
+    /// What changes on top, the old value struck through and the new one
+    /// under it, so a long value wraps instead of squeezing the label.
     private func lineRow(_ line: Line) -> some View {
-        HStack(spacing: Space.s2) {
-            Text(verbatim: line.label).font(.topsetCallout).foregroundStyle(Palette.ink)
-            Spacer(minLength: Space.s2)
-            Text(verbatim: line.before).foregroundStyle(Palette.ink2)
-            Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
-                .accessibilityHidden(true)
-            Text(verbatim: line.after).fontWeight(.bold).foregroundStyle(Palette.ink)
+        let before = Text(verbatim: line.before).strikethrough().foregroundStyle(Palette.ink3)
+        let after = Text(verbatim: line.after).fontWeight(.bold).foregroundStyle(Palette.ink)
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: line.label).font(.topsetHeadline).foregroundStyle(Palette.ink)
+            Text("\(before) → \(after)")
+                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                .foregroundStyle(Palette.ink3)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.system(.callout, design: .rounded))
-        .monospacedDigit()
-        .frame(minHeight: 48)
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .padding(.vertical, Space.s2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(line.label): \(line.before), now \(line.after)"))
     }
 
     private func section(

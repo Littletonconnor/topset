@@ -92,7 +92,7 @@ struct EditProgramScreen: View {
             case .review:
                 ReviewChangesScreen(
                     review: review(of: draft), mode: reviewMode, programName: draft.plan.name,
-                    starts: starts(draft).long, startsShort: starts(draft).short,
+                    starts: starts(draft),
                     onSave: { save(draft) },
                     onDiscard: discard)
             }
