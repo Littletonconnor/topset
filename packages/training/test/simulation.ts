@@ -17,6 +17,8 @@ export interface Simulation {
 export function simulate(count: number, seed: number): Simulation {
   const years: Year[] = [];
   const findings: Finding[] = [];
+  // Put back whatever source the caller had, such as the API's per-request unit.
+  const before = useDisplayUnit(() => "lb");
   try {
     for (const [index, persona] of personas(count, seed).entries()) {
       useDisplayUnit(() => persona.unit);
@@ -25,7 +27,7 @@ export function simulate(count: number, seed: number): Simulation {
       findings.push(...perLog(year), ...perLift(year));
     }
   } finally {
-    useDisplayUnit(() => "lb");
+    useDisplayUnit(before);
   }
   return { seed, years, findings };
 }

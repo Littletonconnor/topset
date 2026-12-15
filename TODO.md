@@ -312,9 +312,11 @@ Claude reads the same rules over MCP.**
 
 ## Simulated lifters
 
-A hundred simulated lifters train a year every night against the progression
-math (`packages/training/test/simulation.test.ts`).
-**Done when the nightly report has no finding a coach would call wrong.**
+Simulated lifters train a year against the progression math
+(`packages/training/test/simulation.test.ts`; verify runs 20, CI 20 on a
+seed from each commit), and two of them log that year through the server
+(`apps/api/test/simulatedYear.test.ts`).
+**Done when a 100-lifter report has no finding a coach would call wrong.**
 
 - [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
       assisted lifts losing help after a failed set or a layoff, RPE 6 at the
@@ -340,8 +342,12 @@ math (`packages/training/test/simulation.test.ts`).
       only the planned deload weeks; the phone marks both).
 - [x] 🤖 The phone judged stalls from a lift's last 6 sessions, too few for
       the second stall's drop; it now reads 15 when a workout finishes.
-- [ ] 🤖 Simulate the rest of the app: the server's services (sync, reports,
-      MCP reads) over the same simulated year.
+- [x] 🤖 Two simulated lifters (pounds and kilograms, each with a break)
+      sync their year to the server, and an AI reads it back every four
+      weeks and saves a check-in: every read in its contract and unit, no
+      broken numbers, reads inside 300 ms, and the server's calibration
+      agrees with the phone's. A sim run had left display strings in pounds
+      for a kilogram lifter; it now puts the unit back.
 
 ## Pounds or kilograms
 
