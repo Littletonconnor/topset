@@ -31,15 +31,12 @@ struct ProgramCard: View {
         }
     }
 
-    /// "5 days a week · built by you · version 2", or "5 a week, any days · …".
+    /// "5 days a week", or "5 a week, any days".
     private var meta: String {
         let plan = program.current?.plan
         let days = plan?.days.count ?? 0
-        let version = program.current.map { " · version \($0.number)" } ?? ""
-        let schedule =
-            plan.map { ProgramCalendar.runsOnAnyDays($0.days) } == true
+        return plan.map { ProgramCalendar.runsOnAnyDays($0.days) } == true
             ? "\(days) a week, any days" : "\(days) day\(days == 1 ? "" : "s") a week"
-        return "\(schedule) · \(program.originText.lowercasedFirst)\(version)"
     }
 
     private func nextRow(_ next: Next, plan: ProgramSpec) -> some View {
@@ -109,12 +106,5 @@ struct ProgramCard: View {
             default: next.date.formatted(.dateTime.month(.abbreviated).day())
             }
         return Next(day: next.day, date: next.date, label: "\(next.day.name) · \(when)")
-    }
-}
-
-extension String {
-    /// "Built by you" → "built by you", for the middle of a line.
-    fileprivate var lowercasedFirst: String {
-        prefix(1).lowercased() + dropFirst()
     }
 }
