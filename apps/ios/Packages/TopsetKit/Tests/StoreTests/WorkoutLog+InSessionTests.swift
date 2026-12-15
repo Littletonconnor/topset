@@ -53,7 +53,8 @@ struct WorkoutLogInSessionTests {
     func firstSetRaise() throws {
         let entry = try press()
         let sets = working(entry)
-        done(sets[0], reps: 10, rpe: 6)
+        // Two reps past the 8–10 range with 4+ left: three points under target.
+        done(sets[0], reps: 12, rpe: 6)
         let change = try #require(log.adjustLoads(after: sets[0]))
         #expect(sets[0].loadLb == 100)
         #expect(sets.dropFirst().allSatisfy { ($0.loadLb ?? 0) > 100 })
