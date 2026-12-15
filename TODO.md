@@ -30,23 +30,11 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Where toasts sit** (since 14 Dec; thread "Design toasts for the
-      design system").
-      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
-      Recommended **A · above the bar** (the dock or tab bar stays
-      uncovered). Also B · in the bar and C · a pill at the top.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
-      Dec; thread "Critique every screen against Apple's apps"). You picked
-      all 15. They're drawn into the Home, Programs and You boards now
-      ([Home](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)),
-      and the Workout page has them; History is built.
-      Nothing gets built until you say the canvas looks good. See "Apple
-      critique fixes" below.
 
 ### Other decisions
 
@@ -175,7 +163,6 @@ MacroFactor).
 4. **Today is App Store feature-ready.** Thumb stack built, the AI card's
    findings stack, every early and sparse state, widgets on Home.
    - Usable Home within 600 ms of a cold launch; first frame within 400 ms.
-   - Needs Connor: OK the canvas Home page with the critique fixes.
    - Covers: Home as a training journal, Home Apple critique fixes.
 5. **History and progress are App Store feature-ready.** Lifts first (B), one
    Health-style chart, records per lift, recap.
@@ -227,7 +214,8 @@ muscle is done; each line below is one topic, its copy written once.
 
 ## Apple critique fixes
 
-Picked by Connor on 15 Dec (all 15). Build only after he approves the canvas.
+Picked by Connor on 15 Dec (all 15), and he OK'd the canvas with them the
+same morning, so they are ready to build.
 A new critique comes every Monday.
 
 - [x] Current set is the biggest thing in the live workout table (Workout page).
@@ -505,10 +493,10 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
       add an organization token as the `SENTRY_AUTH_TOKEN` Actions secret.
 - [x] 🤖 Put the project's DSN in `CrashReporting.swift` and its org and
       project in `testflight.sh`.
-- [ ] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
+- [x] 🙋 Connect the Sentry connector in Claude, so threads can read issues.
 - [x] 🤖 Send the API's errors and logs to Sentry too, no-op without
       `SENTRY_DSN`; lint and `check:repo` make new code log and report.
-- [ ] 🙋 Create the `topset-api` Sentry project (Node.js) and set its DSN as
+- [x] 🙋 Create the `topset-api` Sentry project (Node.js) and set its DSN as
       `SENTRY_DSN` on the Railway service, then press Deploy.
 - [ ] 🤖 Report the widget extension's crashes: it does not start Sentry.
 - [x] 🤖 A way to crash a TestFlight build on purpose: About Topset › "Send
@@ -616,10 +604,10 @@ publishes from Claude shows in the AI stack with numbers Topset checked.**
       `resolve_insight`, the `topset://insight-templates` resource, the
       `home:write` scope and the number check; `save_report` updates the
       weekly check-in series.
-- [ ] 🤖 iPhone: Home layout with the Today card first, the ten built-in
+- [x] 🤖 iPhone: Home layout with the Today card first, the ten built-in
       widgets (Calendar included) with starting widgets by stage, edit mode (drag, resize, stack, remove), the widget gallery and
       auto-add until the first edit.
-- [ ] 🤖 iPhone: the AI stack with insight kinds and one action row,
+- [x] 🤖 iPhone: the AI stack with insight kinds and one action row,
       insight detail, pin, dismiss and "show less",
       and the "Your AI on Home" settings with the cadences.
 - [ ] 🤖 Budgets and tests: usable Home within 600 ms with 20 items, 8 ms
@@ -822,39 +810,6 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 - [ ] 🤖 A complication that opens today's workout.
 - [ ] 🙋 Log a workout from the Watch and check it on the phone.
 
-### Every exercise type
-
-Planks, carries, cardio and assisted lifts log, plan, progress and chart like
-any lift, on the same set table ([RFC 0024](rfc/0024-exercise-types.md);
-canvas pick A, 14 Dec). **Done when a plank, a farmer's carry and a rower
-piece can be planned, logged and charted.**
-
-- [x] 🤖 Design set entry for time, distance with load, assisted and
-      cardio on the canvas (ET.0–ET.C1; Connor picked A).
-- [x] 🤖 Server: seconds held in `reps` read as seconds; a synced set
-      missing its type's field is stored and reported.
-- [x] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
-      `duration_s` and `distance_m`.
-- [x] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
-      formatter in the lifter's system.
-- [x] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
-      next targets with seconds and distance; `validate_program` checks the
-      kind against the exercise.
-- [x] 🤖 Progression for holds, weighted holds, carries, assisted and
-      cardio, with shared fixtures in `packages/training`.
-- [x] 🤖 The set table's columns by type, with the hold timer in the row
-      and pace under Last time.
-- [x] 🤖 Add exercise lists all 677, with the type under the name.
-- [x] 🤖 The program chooser and Swap list all 677 too.
-- [x] 🤖 Each type in the program editor: a hold's seconds, a carry's or
-      cardio's distance, an assisted lift's help; Last time in its columns.
-- [x] 🤖 History charts each type by its best (longest hold, heaviest
-      carry, farthest, best pace); sets read in their columns;
-      `get_exercise_progress` returns `measure`; cardio goes to Apple Health
-      as its own workout of the matching type with its distance (Health keeps
-      one activity type per workout).
-- [ ] 🤖 Canvas: replace the options with the built boards.
-
 ### Notes that stick to an exercise
 
 Machine settings and cues you want every time ("Seat 4, pin 6"). Hevy has
@@ -989,6 +944,39 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Every exercise type
+
+Planks, carries, cardio and assisted lifts log, plan, progress and chart like
+any lift, on the same set table ([RFC 0024](rfc/0024-exercise-types.md);
+canvas pick A, 14 Dec). **Done when a plank, a farmer's carry and a rower
+piece can be planned, logged and charted.**
+
+- [x] 🤖 Design set entry for time, distance with load, assisted and
+      cardio on the canvas (ET.0–ET.C1; Connor picked A).
+- [x] 🤖 Server: seconds held in `reps` read as seconds; a synced set
+      missing its type's field is stored and reported.
+- [x] 🤖 Phone: `durationS` and `distanceM` on its sets, sent as
+      `duration_s` and `distance_m`.
+- [x] 🤖 Catalog `distance_unit` (short, long, metres) and one distance
+      formatter in the lifter's system.
+- [x] 🤖 Target kinds `time` (range, load), `distance` and `assisted`;
+      next targets with seconds and distance; `validate_program` checks the
+      kind against the exercise.
+- [x] 🤖 Progression for holds, weighted holds, carries, assisted and
+      cardio, with shared fixtures in `packages/training`.
+- [x] 🤖 The set table's columns by type, with the hold timer in the row
+      and pace under Last time.
+- [x] 🤖 Add exercise lists all 677, with the type under the name.
+- [x] 🤖 The program chooser and Swap list all 677 too.
+- [x] 🤖 Each type in the program editor: a hold's seconds, a carry's or
+      cardio's distance, an assisted lift's help; Last time in its columns.
+- [x] 🤖 History charts each type by its best (longest hold, heaviest
+      carry, farthest, best pace); sets read in their columns;
+      `get_exercise_progress` returns `measure`; cardio goes to Apple Health
+      as its own workout of the matching type with its distance (Health keeps
+      one activity type per workout).
+- [x] 🤖 Canvas: replace the options with the built boards.
 
 ### Supersets in the workout
 
