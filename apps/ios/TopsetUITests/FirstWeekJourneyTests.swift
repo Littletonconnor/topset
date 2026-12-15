@@ -25,12 +25,14 @@ final class FirstWeekJourneyTests: XCTestCase {
             tap(app, app.buttons["Continue"], "Continue on \(step)")
         }
         // The Health and notification primers wait: a person often says Not now.
-        for step in ["health", "notifications", "import"] {
+        for step in ["health", "notifications"] {
             keep(app, step)
             tap(app, app.buttons["Not now"], "Not now on \(step)")
         }
         keep(app, "connect-ai")
         tap(app, app.navigationBars.buttons["Skip"], "Skip on Connect your AI")
+        keep(app, "import")
+        tap(app, app.buttons["Not now"], "Not now on import")
 
         // The first program, built by Topset's own rules.
         keep(app, "first-program")
