@@ -59,7 +59,10 @@ struct ExerciseChooser: View {
                     // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 }
-                .safeAreaBar(edge: .top) { MuscleChips(selection: $muscle) }
+                .safeAreaBar(edge: .top) {
+                    // A search covers the whole catalog, so the chips step aside while typing.
+                    if query.isEmpty { MuscleChips(selection: $muscle) }
+                }
                 .safeAreaBar(edge: .bottom) {
                     if isAdding, !picked.isEmpty {
                         PrimaryButton(
@@ -85,13 +88,15 @@ struct ExerciseChooser: View {
     private var exerciseList: some View {
         // Each list is filtered once per pass; the whole catalog per chip is
         // filtered once per launch (RFC 0008: a chip tap stays under 8 ms).
+        // Search results ignore the chip, so a search never comes back empty
+        // because of a filter the lifter forgot.
         let suggested = query.isEmpty ? shown(suggestions) : []
         let recentShown = query.isEmpty ? shown(recent) : []
         let customShown = query.isEmpty ? shown(custom) : []
         let results =
             query.isEmpty
             ? Self.plannable(for: muscle)
-            : shown(Catalog.search(query, in: custom + Self.plannable))
+            : Catalog.search(query, in: custom + Self.plannable)
         return List {
             if case .swap(let replacing) = mode, query.isEmpty {
                 Section(label: "Replacing") {
