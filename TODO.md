@@ -227,8 +227,9 @@ A new critique comes every Monday.
       point you touch, gain in green.
 - [x] The tab is called Today.
 - [x] Home card corners say when, with a chevron on cards that open.
-- [ ] Add exercise in the live workout: muscle chips (the program editor's
-      chooser has them; search at the bottom with dictation is built).
+- [x] Add exercise in the live workout: muscle chips, the same `FilterChips`
+      and `MuscleFilter` as the program editor's chooser (search at the
+      bottom with dictation is built).
 - [x] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
 - [ ] Swipe to delete in lists, alongside the long-press sheet.
 - [ ] Zoom transitions from a card to its screen.
