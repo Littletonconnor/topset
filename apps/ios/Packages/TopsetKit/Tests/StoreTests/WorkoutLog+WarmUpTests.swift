@@ -15,10 +15,10 @@ struct WorkoutLogWarmUpTests {
         log = WorkoutLog(context: container.mainContext)
     }
 
-    private func press() throws -> WorkoutExercise {
+    private func press(loadLb: Double = 115) throws -> WorkoutExercise {
         let workout = log.start()
         let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: workout, for: nil)
-        for set in entry.orderedSets { log.update(set, loadLb: 115, reps: 8) }
+        for set in entry.orderedSets { log.update(set, loadLb: loadLb, reps: 8) }
         return entry
     }
 
@@ -61,5 +61,22 @@ struct WorkoutLogWarmUpTests {
         #expect(loads.count == ramp)
         #expect(loads == loads.sorted())
         #expect(Set(loads).count == ramp)
+    }
+
+    @Test("a working weight that is just the bar has no warm-ups to add")
+    func emptyBar() throws {
+        let entry = try press(loadLb: 45)
+        #expect(log.warmUpsToAdd(for: entry, calibrating: true).isEmpty)
+        let working = entry.orderedSets.count
+        log.setWarmUps(entry, on: true)
+        #expect(entry.orderedSets.count == working)
+    }
+
+    @Test("once the ramp is in, there is nothing more to add")
+    func nothingMore() throws {
+        let entry = try press()
+        #expect(!log.warmUpsToAdd(for: entry, calibrating: false).isEmpty)
+        log.setWarmUps(entry, on: true)
+        #expect(log.warmUpsToAdd(for: entry, calibrating: false).isEmpty)
     }
 }

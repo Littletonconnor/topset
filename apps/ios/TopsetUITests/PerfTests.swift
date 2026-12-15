@@ -56,7 +56,7 @@ final class PerfTests: XCTestCase {
         var worstDropped: [Double] = []
         for _ in 0..<runs {
             let seen = window {
-                for tab in ["Programs", "History", "You", "Home"] {
+                for tab in ["Programs", "History", "You", "Today"] {
                     app.tabBars.buttons[tab].tap()
                     Launch.settle(0.5)
                 }

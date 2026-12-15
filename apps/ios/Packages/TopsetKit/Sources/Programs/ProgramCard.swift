@@ -18,7 +18,7 @@ struct ProgramCard: View {
             VStack(alignment: .leading, spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     if let calendar = program.calendar {
-                        SectionLabel(verbatim: Self.eyebrow(calendar), accent: true)
+                        SectionLabel(verbatim: Self.eyebrow(calendar))
                     }
                     Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
                     Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)

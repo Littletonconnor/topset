@@ -91,5 +91,17 @@
       "more_exercises": 0,
       "note": null
     }
+  ],
+  "adjusted": [
+    {
+      "week": 3,
+      "day_key": "upper-b",
+      "name": "Upper B",
+      "planned_on": "2026-12-17",
+      "runs_on": null,
+      "display": "Rest day",
+      "reason": "Sick, resting Thursday.",
+      "by": "Claude"
+    }
   ]
 }

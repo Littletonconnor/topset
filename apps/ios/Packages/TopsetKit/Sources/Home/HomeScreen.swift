@@ -75,6 +75,8 @@ public struct HomeScreen: View {
     @State var sheet: HomeSheet?
     /// Worked out when the data changes, never in `body`.
     @State var today = HomeToday.noProgram
+    /// What this week changed about today's session, and why.
+    @State var todayNote: String?
     @State var stacked: [HomeInsight] = []
     @State var pinned: [String: HomeInsight] = [:]
     /// The layout's items, decoded once each time the layout is saved.
@@ -169,7 +171,7 @@ public struct HomeScreen: View {
 
     private var todayCard: some View {
         TodayCard(
-            today: today, week: data.program.map { (now: $0.week, of: $0.weeks) },
+            today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
             hasAI: !connections.isEmpty, onRoute: onRoute)
     }
 
@@ -180,6 +182,8 @@ public struct HomeScreen: View {
         var key: [String] = recent.map { "\($0.id):\($0.rev)" }
         key += stats.map(Self.statsKey)
         key += programs.map { "\($0.id):\($0.current?.number ?? 0):\($0.status):\($0.startedOn)" }
+        // A rest day, moved day or lighter day, made or undone, changes today's card.
+        key += activeProgram?.overrides.filter(\.isActive).map(\.id).sorted() ?? []
         key += health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
         key += goals.map { "\($0.id):\($0.status.rawValue)" }
         key.append("\(insights.isEmpty)")

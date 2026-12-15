@@ -5,7 +5,8 @@ import SwiftUI
 import Training
 
 /// Add exercise: recent exercises first, then the lifter's own, then the
-/// whole catalog, searchable by name or alias ("rdl", "bench"). Tapping one
+/// whole catalog, searchable by name or alias ("rdl", "bench"). Muscle chips
+/// narrow every list to a body part; a search covers everything. Tapping one
 /// adds it and closes; New exercise makes one the catalog lacks.
 struct ExercisePicker: View {
     let onPick: (CatalogExercise) -> Void
@@ -14,6 +15,8 @@ struct ExercisePicker: View {
     @Query(ExerciseStatsQuery.recent()) private var recent: [ExerciseStats]
     @State private var query = ""
     @State private var creating = false
+    /// The muscle chip above the list; All shows every exercise.
+    @State private var muscle = MuscleFilter.all
     /// Matches for the query, worked out once per keystroke rather than in `body`.
     @State private var results: [CatalogExercise] = []
     /// The lifter's own exercises.
@@ -33,48 +36,65 @@ struct ExercisePicker: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if query.isEmpty, !recentExercises.isEmpty {
-                    Section(label: "Recent") {
-                        ForEach(recentExercises) { row($0) }
+            exerciseList
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(Palette.bg)
+                .searchable(text: $query, prompt: "Search exercises")
+                .safeAreaBar(edge: .top) {
+                    // A search covers the whole catalog, so the chips step aside while typing.
+                    if query.isEmpty { FilterChips(MuscleFilter.allCases, selection: $muscle) { $0.title } }
+                }
+                .navigationTitle("Add exercise")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", glyph: "xmark") { dismiss() }
+                    }
+                    // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                }
+                .onChange(of: query) { _, typed in results = Catalog.search(typed, in: searchable) }
+                .sheet(isPresented: $creating) {
+                    NewExerciseSheet(name: query) { exercise in
+                        onPick(exercise)
+                        dismiss()
                     }
                 }
-                if query.isEmpty, !custom.isEmpty {
-                    Section(label: "Your exercises") {
-                        ForEach(custom) { row($0) }
-                    }
-                }
-                Section(query.isEmpty ? "All exercises" : "Results") {
-                    ForEach(query.isEmpty ? Self.loggable : results) { row($0) }
-                }
-                Section {
-                    Button("New exercise", glyph: "plus") { creating = true }
-                        .listRowBackground(Palette.surface1)
-                } footer: {
-                    Text("Can't find it? Make your own.")
+        }
+    }
+
+    private var exerciseList: some View {
+        // Each list is filtered once per pass and each chip's catalog once
+        // per launch, so a chip tap stays inside a frame. A search ignores
+        // the chip, so it never comes back empty for a filter left on.
+        let recentShown = query.isEmpty ? shown(recentExercises) : []
+        let customShown = query.isEmpty ? shown(custom) : []
+        return List {
+            if !recentShown.isEmpty {
+                Section(label: "Recent") {
+                    ForEach(recentShown) { row($0) }
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .searchable(text: $query, prompt: "Search exercises")
-            .navigationTitle("Add exercise")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", glyph: "xmark") { dismiss() }
+            if !customShown.isEmpty {
+                Section(label: "Your exercises") {
+                    ForEach(customShown) { row($0) }
                 }
-                // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
-                DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
-            .onChange(of: query) { _, typed in results = Catalog.search(typed, in: searchable) }
-            .sheet(isPresented: $creating) {
-                NewExerciseSheet(name: query) { exercise in
-                    onPick(exercise)
-                    dismiss()
-                }
+            Section(query.isEmpty ? "All exercises" : "Results") {
+                ForEach(query.isEmpty ? muscle.catalog : results) { row($0) }
+            }
+            Section {
+                Button("New exercise", glyph: "plus") { creating = true }
+                    .listRowBackground(Palette.surface1)
+            } footer: {
+                Text("Can't find it? Make your own.")
             }
         }
+    }
+
+    private func shown(_ exercises: [CatalogExercise]) -> [CatalogExercise] {
+        exercises.filter { muscle.includes($0.primaryMuscles) }
     }
 
     private var recentExercises: [CatalogExercise] {

@@ -1,4 +1,3 @@
-import CoreGraphics
 import Store
 import Training
 
@@ -33,6 +32,11 @@ struct ExerciseRow: Identifiable {
         return rows[index + step]
     }
 
+    /// True when `id`'s row sits right before or after `other`'s.
+    static func isNeighbour(_ id: ID, of other: ID?, in rows: [ExerciseRow]) -> Bool {
+        neighbour(of: other, in: rows, step: 1)?.id == id || neighbour(of: other, in: rows, step: -1)?.id == id
+    }
+
     /// Where a dragged row goes as it passes over `target`: it takes the
     /// target's place, so dragged right it lands after the target and dragged
     /// left before it. `.some(nil)` is the end of the workout; nil means no move.
@@ -42,14 +46,5 @@ struct ExerciseRow: Identifiable {
         else { return nil }
         if from > to { return .some(rows[to]) }
         return .some(rows.indices.contains(to + 1) ? rows[to + 1] : nil)
-    }
-
-    /// A sideways swipe on the page: 1 for the next lift (finger to the left),
-    /// -1 for the one before, nil for a scroll or a short drag.
-    static func swipeStep(_ translation: CGSize) -> Int? {
-        guard abs(translation.width) >= 60, abs(translation.width) > abs(translation.height) * 1.5 else {
-            return nil
-        }
-        return translation.width < 0 ? 1 : -1
     }
 }

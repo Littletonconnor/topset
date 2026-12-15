@@ -5,6 +5,7 @@ import type { DiffItem } from "@topset/schema/audit.ts";
 import { ProposeSessionAdjustmentOutput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProposeSessionAdjustmentInput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProgramDay } from "@topset/schema/program.ts";
+import type { AdjustOp } from "@topset/schema/changes.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
@@ -24,6 +25,7 @@ import type { ProposalRow } from "./proposals.ts";
 import { overrideFromAdjustment } from "./sessionOverrides.ts";
 import { readContext } from "./readContext.ts";
 import { adjustmentItems, snappedOps } from "./sessionAdjust.ts";
+import { plannedLoads } from "./plannedLoads.ts";
 import { getSetup } from "./setup.ts";
 import { lintFields } from "./voiceLint.ts";
 import { guardedWrite } from "./writeGuard.ts";
@@ -41,19 +43,33 @@ export function endOfLocalDay(date: string, tz: string): Date {
   return new Date(guess.getTime() + (utc.getTime() - local.getTime()));
 }
 
-/** "rest day", "185 lb → 165 lb", "3 changes". */
-function headOf(items: readonly DiffLine[]): string {
+/** "rest day", "185 lb → 165 lb", "loads −10%", "3 changes": one per change asked for. */
+function headOf(items: readonly DiffLine[], ops: readonly AdjustOp[]): string {
   const first = items[0];
   if (first?.kind === "skipped" && first.slot_key === null) {
     return "rest day";
   }
-  return first !== undefined && items.length === 1
-    ? `${first.from ?? ""} → ${first.to ?? "skipped"}`
-    : `${items.length} changes`;
+  if (first !== undefined && items.length === 1) {
+    return `${first.from ?? ""} → ${first.to ?? "skipped"}`;
+  }
+  return scaledHead(ops) ?? `${ops.length} changes`;
 }
 
-function titleFor(day: ProgramDay, date: string, items: readonly DiffLine[]): string {
-  const what = headOf(items);
+/** "loads −10%" when the one change scales every load on the day. */
+function scaledHead(ops: readonly AdjustOp[]): string | null {
+  const op = ops[0];
+  if (ops.length !== 1 || op?.op !== "scale_load") {
+    return null;
+  }
+  return `loads ${op.pct > 0 ? "+" : "−"}${Math.abs(op.pct)}%`;
+}
+
+function titleFor(
+  day: ProgramDay,
+  date: string,
+  diff: { items: readonly DiffLine[]; ops: readonly AdjustOp[] },
+): string {
+  const what = headOf(diff.items, diff.ops);
   return `${day.name} on ${dayDate(date)}: ${what}`.slice(0, 80);
 }
 
@@ -100,7 +116,11 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
     return day;
   }
   const changes = snappedOps(day, input.changes, setup.gym);
-  const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date });
+  const plan = { found, day, date: input.date, athlete: context.athlete, today: context.today, setup };
+  // Only a load op reads the planned loads, which cost a history read.
+  const needsLoads = changes.some((op) => op.op === "scale_load" || op.op === "set_load");
+  const loads = needsLoads ? await plannedLoads(deps, caller, plan) : new Map<string, number>();
+  const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date, loads });
   return isFailure(items) ? items : { found, context, day, items, changes };
 }
 
@@ -110,7 +130,7 @@ export async function proposeSessionAdjustment(deps: Deps, caller: Caller, input
     return planned;
   }
   const { found, context, day, items, changes } = planned;
-  const title = titleFor(day, input.date, items);
+  const title = titleFor(day, input.date, { items, ops: changes });
   const diff = { from_version: null, to_version: null, effective_from_week: null, items, unchanged: null };
   const expiresAt = endOfLocalDay(input.date, context.athlete.tz);
   const autoAccept = caller.connection?.autoAccept === "session_adjustments";

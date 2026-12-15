@@ -96,7 +96,7 @@ struct BuildReviewScreen: View {
             .listRowBackground(Color.clear)
         } header: {
             VStack(alignment: .leading, spacing: Space.s1) {
-                SectionLabel(verbatim: label, accent: true)
+                SectionLabel(verbatim: label)
                 Text(verbatim: plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink).textCase(nil)
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)

@@ -139,7 +139,13 @@ extension LiveWorkoutScreen {
         case .pinnedNote(let exercise):
             noteSheet(exercise, editingPin: true)
         case .warmUp(let exercise):
-            WarmUpSheet(exercise: exercise) { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
+            WarmUpSheet(
+                exercise: exercise,
+                canAdd: {
+                    !log.warmUpsToAdd(for: exercise, calibrating: calibrating[exercise.exerciseID] != nil).isEmpty
+                },
+                onChange: { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
+            )
         case .why(_, let lines):
             WhyWeightSheet(lines: lines)
         case .rest:
