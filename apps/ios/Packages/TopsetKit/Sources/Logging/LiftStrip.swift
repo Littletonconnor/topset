@@ -1,21 +1,28 @@
 import DesignSystem
 import Store
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The row of lifts across the top of the live workout: one tile per lift or
 /// superset, its drawing over a tick for every working set (warm-ups never
 /// show), blue once logged. The
 /// lift on screen has a blue ring, a finished one a check. Tap a tile to go
-/// to that lift, + to add one; drag a tile onto another to move it there.
+/// to that lift, + to add one. Hold a tile and drag it: the others make room
+/// as it passes, like icons on the Home Screen, and it stays where you let go.
 struct LiftStrip: View {
     let rows: [ExerciseRow]
     /// The first lift of the row on screen.
     let selected: WorkoutExercise.ID?
     let onSelect: (ExerciseRow) -> Void
     let onAdd: () -> Void
-    let onDrop: (_ items: [String], _ before: WorkoutExercise?) -> Void
+    /// Moves the row (a lift, or a whole superset) before another row's first
+    /// lift, or to the end for nil.
+    let onMove: (_ row: ExerciseRow.ID, _ before: WorkoutExercise?) -> Void
 
     static let tile: CGFloat = 52
+
+    /// Counts the places a drag moved through, for a tick each time.
+    @State private var moves = 0
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -24,11 +31,16 @@ struct LiftStrip: View {
                     ForEach(rows) { row in
                         LiftTile(row: row, isSelected: row.id == selected) { onSelect(row) }
                             .id(row.id)
-                            .draggable(LiftDrag.block(row.id))
-                            .dropDestination(for: String.self) { items, _ in
-                                onDrop(items, row.entries.first?.exercise)
-                                return true
+                            .onDrag {
+                                // The drag names its row, so a drop reads it from the drag
+                                // itself: nothing to go stale when it's let go elsewhere.
+                                let provider = NSItemProvider(object: LiftDrag.block(row.id) as NSString)
+                                provider.suggestedName = LiftDrag.block(row.id)
+                                return provider
                             }
+                            .onDrop(of: [.plainText], delegate: drop(onto: row.id))
+                            .accessibilityAction(named: Text("Move earlier")) { step(row, by: -1) }
+                            .accessibilityAction(named: Text("Move later")) { step(row, by: 1) }
                     }
                     addTile
                 }
@@ -36,6 +48,7 @@ struct LiftStrip: View {
                 .padding(.vertical, Space.s1)
             }
             .scrollIndicators(.hidden)
+            .cue(.selection, trigger: moves)
             .onChange(of: selected) { _, id in
                 guard let id else { return }
                 Motion.animate(.scroll) { proxy.scrollTo(id, anchor: .center) }
@@ -56,11 +69,57 @@ struct LiftStrip: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add exercise")
-        .dropDestination(for: String.self) { items, _ in
-            onDrop(items, nil)
-            return true
+        .onDrop(of: [.plainText], delegate: drop(onto: nil))
+    }
+
+    /// VoiceOver's way to reorder: one place earlier (-1) or later (1).
+    private func step(_ row: ExerciseRow, by offset: Int) {
+        guard let next = ExerciseRow.neighbour(of: row.id, in: rows, step: offset),
+            let place = ExerciseRow.dropPlace(of: row.id, onto: next.id, in: rows)
+        else { return }
+        onMove(row.id, place?.entries.first?.exercise)
+    }
+
+    /// The drop target for one tile, or for + (nil): the end of the workout.
+    private func drop(onto target: ExerciseRow.ID?) -> StripDrop {
+        StripDrop { id in
+            let place: ExerciseRow??
+            if let target {
+                place = ExerciseRow.dropPlace(of: id, onto: target, in: rows)
+            } else {
+                place = rows.last?.id == id ? nil : .some(nil)
+            }
+            guard let place else { return }
+            moves += 1
+            onMove(id, place?.entries.first?.exercise)
         }
     }
+}
+
+/// Reorders the strip live as a dragged tile passes over another tile: the
+/// lift moves the moment it enters, so letting go anywhere keeps it there,
+/// and the drop is a move, never a copy (no green +). Drags from elsewhere,
+/// like a set, carry no row and are refused.
+private struct StripDrop: DropDelegate {
+    let move: (ExerciseRow.ID) -> Void
+
+    /// The row a strip drag carries, named on its item; nil for any other drag.
+    private func row(_ info: DropInfo) -> ExerciseRow.ID? {
+        info.itemProviders(for: [.plainText]).lazy.compactMap { $0.suggestedName.flatMap(LiftDrag.blockID) }.first
+    }
+
+    func validateDrop(info: DropInfo) -> Bool { row(info) != nil }
+
+    func dropEntered(info: DropInfo) {
+        guard let id = row(info) else { return }
+        move(id)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: row(info) == nil ? .forbidden : .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool { row(info) != nil }
 }
 
 /// One tile in the strip.

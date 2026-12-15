@@ -26,7 +26,8 @@ extension LiveWorkoutScreen {
         commit(typing.set, typing.values)
     }
 
-    /// Swiped down, another set tapped or another lift opened: keeps what
+    /// Hidden, swiped down, the page tapped or scrolled, another set tapped
+    /// or another lift opened: keeps what
     /// was typed without logging. A number left blank keeps the set's own.
     func putKeypadAway() {
         guard let typing else { return }

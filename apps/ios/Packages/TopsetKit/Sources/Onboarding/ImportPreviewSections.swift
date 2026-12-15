@@ -49,11 +49,9 @@ struct ImportPreviewSections: View {
         Section {
             ForEach(preview.starting) { ImportStartingRow(number: $0, showsSet: true) }
         } header: {
-            SectionLabel("Your starting numbers")
+            InfoHeader("Your starting numbers", topic: .e1rm)
         } footer: {
-            Text(
-                "Estimated one-rep max per main lift, from your best recent set. \(preview.summary.sets) sets in all."
-            )
+            Text("Estimated one-rep max from your best recent set. \(preview.summary.sets) sets in all.")
         }
     }
 

@@ -109,9 +109,7 @@ struct ConnectionScreen: View {
             SettingsLabel("Propose programs and changes", symbol: "square.and.pencil")
             SettingsLabel("Save notes and reports", symbol: "pencil")
         } header: {
-            SectionLabel("Can")
-        } footer: {
-            Text("It can never change a logged set. Nothing it drafts goes live until you accept it.")
+            InfoHeader("Can", topic: .aiAccess)
         }
     }
 
