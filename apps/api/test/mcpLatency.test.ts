@@ -1,7 +1,9 @@
 // The heaviest reads stay inside the MCP read budget in AGENTS.md (p95 at most
 // 300 ms) for a lifter with years of history. Every summary and progress read
 // walks the whole history once, because a PR is judged against all of it, so
-// this seeds two years: about 400 sessions and 9,600 sets on top of week3.
+// this seeds two years: about 400 sessions and 9,600 sets on top of week3. A
+// lighter off day reads that history too, for each lift's planned load, and
+// stays inside the write budget (p95 at most 500 ms).
 import { sql } from "drizzle-orm";
 import { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import type { Rpe } from "@topset/schema/primitives.ts";
@@ -20,7 +22,10 @@ import { mcpAs } from "./mcpClient.ts";
 import { connectAi } from "./aiConnection.ts";
 
 const MCP_READ_P95_MS = 300;
+const MCP_WRITE_P95_MS = 500;
 const CALLS = 20;
+/** A connection may write 10 times a minute and the clock stands still: one check, a warm-up and 8 timed. */
+const WRITE_CALLS = 8;
 const WEEKS = 104;
 /** 21 sequential calls of a few hundred ms each need more than Vitest's 5 s default. */
 const TIMEOUT_MS = 30_000;
@@ -68,13 +73,13 @@ beforeAll(async () => {
 
 afterAll(async () => database.drop());
 
-/** p95 of CALLS sequential calls after one warm-up, in milliseconds. */
-async function p95(call: () => Promise<unknown>): Promise<number> {
-  const runs = Array.from({ length: CALLS + 1 }, (_, index) => index);
-  const durations = await runs.reduce<Promise<number[]>>(async (previous) => {
+/** p95 of `calls` sequential calls after one warm-up, in milliseconds. */
+async function p95(call: (index: number) => Promise<unknown>, calls = CALLS): Promise<number> {
+  const runs = Array.from({ length: calls + 1 }, (_, index) => index);
+  const durations = await runs.reduce<Promise<number[]>>(async (previous, index) => {
     const done = await previous;
     const started = performance.now();
-    await call();
+    await call(index);
     return [...done, performance.now() - started];
   }, Promise.resolve([]));
   const sorted = durations.slice(1).toSorted((a, b) => a - b);
@@ -82,6 +87,15 @@ async function p95(call: () => Promise<unknown>): Promise<number> {
 }
 
 const mcp = () => mcpAs(database.deps, ai);
+
+/** An off day: every load on today's Lower A 10% lighter. A new key each time, so none is a replay. */
+const lighter = async (index: number) =>
+  mcp().call("propose_session_adjustment", {
+    date: "2026-12-15",
+    changes: [{ op: "scale_load", pct: -10 }],
+    reason: "Slept badly, a lighter day",
+    idempotency_key: `latency-${index}`,
+  });
 
 describe("two years of history", () => {
   it(
@@ -112,6 +126,15 @@ describe("two years of history", () => {
       expect(
         await p95(async () => mcp().call("get_sessions", { detail: "sets", limit: 50, period: "last_28_days" })),
       ).toBeLessThanOrEqual(MCP_READ_P95_MS);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "a lighter day, which reads each lift's planned load",
+    async () => {
+      expect((await lighter(-1)).isError ?? false).toBe(false);
+      expect(await p95(lighter, WRITE_CALLS)).toBeLessThanOrEqual(MCP_WRITE_P95_MS);
     },
     TIMEOUT_MS,
   );

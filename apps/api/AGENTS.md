@@ -65,6 +65,18 @@ the AI's tools, so the two can never disagree.
   Postgres; each test file makes its own database.
 - `pnpm vitest run test/<file>`: one test file.
 - `pnpm db:migrate`: apply migrations to `DATABASE_URL` (Railway's pre-deploy).
+- `COACHING_TRANSCRIPT=/tmp/asks.md pnpm vitest run test/coachingAsks.test.ts`:
+  replays the 50 coaching asks in `test/coachingAsks.json` and writes every
+  reply beside each ask's checklist.
+
+## Coaching evals
+
+After any change to what a tool returns, a tool's description or
+`src/mcp/instructions.ts`, replay the asks on main and on your branch, score
+each ask 1–5 against its checklist (what the replies let an AI say), add both
+runs to `test/coachingScores.json`, and put the before and after averages in
+the pull request. Pin a fixed answer you fixed in `test/coachingEvals*.test.ts`.
+A new kind of ask goes into `coachingAsks.json` with its calls and checklist.
 
 ## Where things live
 

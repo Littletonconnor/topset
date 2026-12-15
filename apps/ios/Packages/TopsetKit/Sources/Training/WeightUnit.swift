@@ -57,11 +57,26 @@ public final class WeightUnitSetting: Observable, Sendable {
 }
 
 /// A load's number in the lifter's unit, the way Topset writes numbers: 185 →
-/// "185", 102.5 → "102.5", 61.25 → "61.25". `whole` rounds to a whole number,
-/// for estimates such as e1RM.
+/// "185", 102.5 → "102.5", 61.25 → "61.25". A load entered in pounds reads to
+/// the nearest half kilogram in kilograms, like plates: 215 lb → "97.5", not
+/// "97.52". `whole` rounds to a whole number, for estimates such as e1RM.
 public func loadText(_ pounds: Double, unit: WeightUnit = .current, whole: Bool = false) -> String {
     let value = unit.fromPounds(pounds)
-    return whole ? decimalText(roundHalfUp(value)) : decimalText(value)
+    if whole { return decimalText(roundHalfUp(value)) }
+    if unit == .kilograms, enteredInPounds(pounds, kilograms: value) {
+        return decimalText(roundHalfUp(value * 2) / 2)
+    }
+    return decimalText(value)
+}
+
+/// A load typed in pounds: on the quarter-pound grid, and not a kilogram value
+/// to the hundredth, which is how a load typed in kilograms is kept.
+func enteredInPounds(_ pounds: Double, kilograms: Double) -> Bool {
+    onGrid(pounds, per: 4) && !onGrid(kilograms, per: 100)
+}
+
+private func onGrid(_ value: Double, per steps: Double) -> Bool {
+    abs(value * steps - (value * steps).rounded()) < 1e-6
 }
 
 /// A load with its unit: "185 lb", "100 kg".

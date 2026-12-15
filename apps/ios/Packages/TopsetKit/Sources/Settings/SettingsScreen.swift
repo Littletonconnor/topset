@@ -91,7 +91,7 @@ public struct SettingsScreen: View {
             NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
             NavigationLink(value: SettingsPage.body) {
                 SettingsLabel(
-                    "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass", tint: Palette.dataBody)
+                    "Body", verbatimDetail: Self.bodySummary(bodyRows), symbol: "scalemass")
             }
         }
         Section(label: "Training") {

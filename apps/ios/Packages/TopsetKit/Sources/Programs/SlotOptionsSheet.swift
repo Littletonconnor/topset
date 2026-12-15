@@ -38,7 +38,7 @@ struct SlotOptionsSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", glyph: "xmark") { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
                 }
         }

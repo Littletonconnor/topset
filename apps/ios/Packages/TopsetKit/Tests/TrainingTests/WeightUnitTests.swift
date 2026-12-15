@@ -19,9 +19,17 @@ struct WeightUnitTests {
     func text() {
         #expect(loadLabel(185, unit: .pounds) == "185 lb")
         #expect(loadLabel(220.462_262_185, unit: .kilograms) == "100 kg")
-        #expect(loadLabel(226.0, unit: .kilograms) == "102.51 kg")
+        #expect(loadLabel(226.3, unit: .kilograms) == "102.65 kg")
         #expect(loadText(250.3, unit: .kilograms, whole: true) == "114")
         #expect(WeightUnit.kilograms.toPounds(1) == 1 / 0.453_592_37)
+    }
+
+    @Test("history entered in pounds reads like plates in kilograms")
+    func poundHistoryInKilograms() {
+        #expect(loadText(215, unit: .kilograms) == "97.5")
+        #expect(loadText(182.5, unit: .kilograms) == "83")
+        #expect(loadText(226, unit: .kilograms) == "102.5")
+        #expect(loadText(215, unit: .pounds) == "215")
     }
 
     @Test("typing accepts a comma as the decimal mark and refuses words")

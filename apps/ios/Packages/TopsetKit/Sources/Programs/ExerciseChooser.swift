@@ -24,6 +24,8 @@ struct ExerciseChooser: View {
     @State private var query = ""
     @State private var picked: [CatalogExercise] = []
     @State private var creating = false
+    /// The muscle chip under the title; All shows every exercise.
+    @State private var muscle = MuscleFilter.all
     /// The lifter's own exercises, re-read when one is made here.
     @State private var custom = Catalog.customExercises
 
@@ -36,16 +38,19 @@ struct ExerciseChooser: View {
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
-                .searchable(
-                    text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: Text(verbatim: "Search \(Self.plannable.count) exercises")
-                )
+                .searchable(text: $query, prompt: "Search exercises")
                 .navigationTitle(isAdding ? "Add exercise" : "Swap exercise")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
+                    // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                }
+                .safeAreaBar(edge: .top) {
+                    // A search covers the whole catalog, so the chips step aside while typing.
+                    if query.isEmpty { FilterChips(MuscleFilter.allCases, selection: $muscle) { $0.title } }
                 }
                 .safeAreaBar(edge: .bottom) {
                     if isAdding, !picked.isEmpty {
@@ -70,23 +75,34 @@ struct ExerciseChooser: View {
     }
 
     private var exerciseList: some View {
-        List {
+        // Each list is filtered once per pass; the whole catalog per chip is
+        // filtered once per launch (RFC 0008: a chip tap stays under 8 ms).
+        // Search results ignore the chip, so a search never comes back empty
+        // because of a filter the lifter forgot.
+        let suggested = query.isEmpty ? shown(suggestions) : []
+        let recentShown = query.isEmpty ? shown(recent) : []
+        let customShown = query.isEmpty ? shown(custom) : []
+        let results =
+            query.isEmpty
+            ? muscle.catalog
+            : Catalog.search(query, in: custom + Self.plannable)
+        return List {
             if case .swap(let replacing) = mode, query.isEmpty {
                 Section(label: "Replacing") {
                     SlotRow(prescription: replacing).listRowBackground(Palette.surface1)
                 }
             }
-            if query.isEmpty, !suggestions.isEmpty {
-                Section(label: "Works the same muscles") { ForEach(suggestions) { row($0) } }
+            if !suggested.isEmpty {
+                Section(label: "Works the same muscles") { ForEach(suggested) { row($0) } }
             }
-            if query.isEmpty, !recent.isEmpty {
-                Section(label: "Recent") { ForEach(recent) { row($0) } }
+            if !recentShown.isEmpty {
+                Section(label: "Recent") { ForEach(recentShown) { row($0) } }
             }
-            if query.isEmpty, !custom.isEmpty {
-                Section(label: "Your exercises") { ForEach(custom) { row($0) } }
+            if !customShown.isEmpty {
+                Section(label: "Your exercises") { ForEach(customShown) { row($0) } }
             }
             Section(query.isEmpty ? "All exercises" : "Results") {
-                ForEach(Catalog.search(query, in: query.isEmpty ? Self.plannable : custom + Self.plannable)) { row($0) }
+                ForEach(results) { row($0) }
             }
             Section {
                 Button("New exercise", glyph: "plus") { creating = true }
@@ -106,6 +122,11 @@ struct ExerciseChooser: View {
             onPick([exercise])
             dismiss()
         }
+    }
+
+    /// The exercises the muscle chip lets through.
+    private func shown(_ exercises: [CatalogExercise]) -> [CatalogExercise] {
+        exercises.filter { muscle.includes($0.primaryMuscles) }
     }
 
     private var isAdding: Bool {
@@ -147,11 +168,12 @@ struct ExerciseChooser: View {
     }
 
     /// "Chest · Barbell · 185 × 8, 8, 8", or "Never done"; a hold, carry,
-    /// cardio or assisted exercise leads with its kind in blue.
+    /// cardio or assisted exercise leads with its kind in bold. Blue is kept
+    /// for what can be tapped.
     private func detail(_ exercise: CatalogExercise) -> Text {
         let last = lastByID[exercise.id].flatMap { exercise.lastTimeText($0.lastSets) } ?? "Never done"
         let rest = [exercise.detail, last].filter { !$0.isEmpty }.joined(separator: " · ")
         guard let type = exercise.typeLabel else { return Text(verbatim: rest) }
-        return Text("\(Text(type).foregroundStyle(Palette.accentText).fontWeight(.semibold)) · \(rest)")
+        return Text("\(Text(type).foregroundStyle(Palette.ink).fontWeight(.semibold)) · \(rest)")
     }
 }

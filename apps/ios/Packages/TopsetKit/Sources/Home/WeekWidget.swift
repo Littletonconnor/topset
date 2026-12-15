@@ -13,7 +13,7 @@ struct WeekWidget: View {
     var body: some View {
         WidgetTile(
             label: "This week", systemImage: "calendar", tint: Palette.accentText, size: size,
-            corner: size == .small ? nil : data.weekRanges.first, verdict: verdict
+            corner: size == .small ? nil : data.weekRanges.first, verdict: verdict, opens: true
         ) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 if let anyDays = data.anyDays {

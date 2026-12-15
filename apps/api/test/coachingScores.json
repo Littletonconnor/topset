@@ -1,0 +1,21 @@
+{
+  "$comment": "Each replay of coachingAsks.json, scored 1–5 per ask against its checklist: what the tool replies let an AI say. Index 0 is ask 1. Add a run after every change to a tool's output or the server instructions.",
+  "runs": [
+    {
+      "date": "2026-12-15",
+      "change": "Baseline: main before PR \"Off-day loads, kg history, repeatable evals\"",
+      "scores": [
+        4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 2, 5, 5, 5, 4, 5, 4, 3, 5, 5, 3, 5, 3, 4, 4, 5, 4, 5, 5, 5, 4,
+        5, 4, 5, 4, 5, 4, 5, 3, 4, 5, 4, 4, 3
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "change": "Off-day diff names each lift's load; pound history reads like plates in kg; rest shows in a diff; one-length days read as one time",
+      "scores": [
+        4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 3, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
+        5, 4, 5, 4, 5, 4, 5, 3, 4, 5, 5, 4, 3
+      ]
+    }
+  ]
+}

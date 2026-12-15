@@ -35,12 +35,22 @@ describe("display in kilograms", () => {
     expect(formatSet({ load_lb: kg(100), reps: 5, rpe: 8 })).toBe("100 × 5 @ 8");
     expect(formatLb(kg(102.5))).toBe("102.5");
     expect(formatLb(kg(101.25))).toBe("101.25");
-    expect(formatLb(182.5)).toBe("82.78");
+    expect(formatLb(kg(82.78))).toBe("82.78");
+    expect(formatLb(kg(97.5))).toBe("97.5");
     expect(formatLb(kg(112.34), true)).toBe("112");
     expect(formatLb(kg(1240))).toBe("1,240");
     expect(formatDelta(kg(2.5))).toBe("+2.5");
     expect(formatDelta(-kg(5))).toBe("−5");
     expect(formatDelta(0)).toBe("=");
+  });
+
+  test("history entered in pounds reads like plates in kilograms", () => {
+    useDisplayUnit(() => "kg");
+    expect(formatLb(215)).toBe("97.5");
+    expect(formatLb(182.5)).toBe("83");
+    expect(formatLb(135)).toBe("61");
+    expect(formatSet({ load_lb: 215, reps: 6, rpe: 8 })).toBe("97.5 × 6 @ 8");
+    expect(formatLb(212.345)).toBe("96.32");
   });
 
   test("a trend reads in kilograms a week", () => {

@@ -45,12 +45,15 @@ extension HomeScreen {
     func rebuild() async {
         data = await HomeData.load(from: context.container, now: now)
         let week = WeekDays(containing: now).interval
-        today =
-            HomeSnapshot(
-                program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, recent: recent,
-                now: now
-            )
-            .today
+        let changes = activeProgram.map { program in
+            let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now
+            return ProgramBook(context: context).datedChanges(in: program, from: now, to: nextWeek)
+        }
+        let snapshot = HomeSnapshot(
+            program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, recent: recent,
+            now: now, changes: changes ?? [])
+        today = snapshot.today
+        todayNote = snapshot.todayNote
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         built = true
         grow()

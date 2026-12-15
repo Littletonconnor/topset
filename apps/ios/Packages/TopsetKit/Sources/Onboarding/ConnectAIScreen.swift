@@ -36,11 +36,12 @@ struct ConnectAIScreen: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
+        .safeAreaBar(edge: .bottom) {
             if let onLater {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Skip", action: onLater)
-                }
+                Button("Not now", action: onLater)
+                    .font(.topsetHeadline)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
+                    .padding(.bottom, Space.s2)
             }
         }
     }

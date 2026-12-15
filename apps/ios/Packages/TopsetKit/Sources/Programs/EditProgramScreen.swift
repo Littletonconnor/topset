@@ -46,7 +46,7 @@ struct EditProgramScreen: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") {
+                        Button(role: .close) {
                             if draft?.changes.isEmpty ?? true { dismiss() } else { confirmingDiscard = true }
                         }
                         .confirmationDialog(
