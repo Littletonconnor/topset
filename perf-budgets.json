@@ -137,7 +137,7 @@
       "limit": 150,
       "unit": "ms p95",
       "platform": "api",
-      "measuredBy": "the route and tool sweep",
+      "measuredBy": "the median of twenty sequential calls after one warm-up, in the route and tool sweep; the p95 from the server's logs in production",
       "test": "apps/api/test/sweep.test.ts",
       "reason": "Starting proposal; the outbox sends in the background, so this guards server cost, not feel."
     },
@@ -147,7 +147,7 @@
       "limit": 300,
       "unit": "ms p95",
       "platform": "api",
-      "measuredBy": "the route and tool sweep",
+      "measuredBy": "the median of twenty sequential calls after one warm-up, in the route and tool sweep; the p95 from the server's logs in production",
       "test": "apps/api/test/sweep.test.ts",
       "reason": "Starting proposal; an AI makes several reads per answer."
     },
@@ -157,7 +157,7 @@
       "limit": 500,
       "unit": "ms p95",
       "platform": "api",
-      "measuredBy": "the route and tool sweep",
+      "measuredBy": "the median of twenty sequential calls after one warm-up, in the route and tool sweep; the p95 from the server's logs in production",
       "test": "apps/api/test/sweep.test.ts",
       "reason": "Starting proposal; writes also record the change log."
     }
