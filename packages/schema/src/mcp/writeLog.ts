@@ -9,9 +9,11 @@ import { Period, PrKind, writeInput, writeResult } from "./envelope.ts";
 
 /** Fields are checked against the exercise's tracking type. */
 export const LogSetInput = z.object({
-  load_lb: Lb.optional(),
+  load_lb: Lb.optional().describe(
+    "Pounds, whatever unit the lifter reads; convert their number first. Left out for a bodyweight set.",
+  ),
   reps: z.number().int().min(0).max(100).optional(),
-  rpe: Rpe.optional(),
+  rpe: Rpe.optional().describe("Only when the lifter said it; never guess."),
   type: SetType.default("working"),
   duration_s: z.number().int().min(1).optional(),
   distance_m: z.number().min(0).optional(),
@@ -19,17 +21,18 @@ export const LogSetInput = z.object({
 
 /** A workout done away from the app. */
 export const LogSessionInput = z.object({
-  /** Today or earlier, within a year. */
-  date: LocalDate,
-  name: z.string().min(1).max(40).default("Workout"),
-  /** Counts it as that planned day, if that day is planned on date. */
-  day_key: DayKey.optional(),
-  duration_min: z.number().int().min(1).max(600).optional(),
+  date: LocalDate.describe("The day it was done: today or earlier, within a year, in the lifter's time zone."),
+  name: z.string().min(1).max(40).default("Workout").describe('What the lifter calls it, such as "Hotel upper".'),
+  day_key: DayKey.optional().describe(
+    "The program day it stands in for, from get_program, so it counts toward the plan. Only when that day is planned on date.",
+  ),
+  duration_min: z.number().int().min(1).max(600).optional().describe("Only when the lifter said how long it took."),
   exercises: z
     .array(z.object({ exercise_id: ExerciseID, sets: z.array(LogSetInput).min(1).max(30) }))
     .min(1)
-    .max(30),
-  note: NoteBody.optional(),
+    .max(30)
+    .describe("Each exercise in the order done, with its sets. Ids come from search_exercises."),
+  note: NoteBody.optional().describe("Anything the lifter said about the session, in their words."),
   ...writeInput,
 });
 
@@ -45,12 +48,17 @@ export const LogSessionOutput = z.object({
 });
 
 export const AddNoteInput = z.object({
-  target: NoteTarget,
-  /** block_review notes come only from save_report. */
-  kind: NoteKind.exclude(["block_review"]),
-  body: NoteBody,
-  /** Exercise targets only. */
-  pinned: z.boolean().optional(),
+  target: NoteTarget.describe(
+    "What the note sits on: an exercise id, a session id from get_sessions, a program id, a day_key, or the athlete id.",
+  ),
+  kind: NoteKind.exclude(["block_review"]).describe(
+    "note for anything the lifter tells you; debrief after a session; check_in for a weekly check-in you don't save as a report.",
+  ),
+  body: NoteBody.describe("The note, in the lifter's words where you have them."),
+  pinned: z
+    .boolean()
+    .optional()
+    .describe("Exercise targets only: shows the note under the lift every time it comes up, such as a seat setting."),
   ...writeInput,
 });
 
@@ -65,20 +73,33 @@ export const AddNoteOutput = z.object({
  */
 export const SaveReportInput = z
   .object({
-    kind: ReportKind,
-    /** A finished week or block. */
+    kind: ReportKind.describe("weekly for a finished week, block for a finished program."),
     period: Period,
-    headline: z.string().min(1).max(140),
-    /** 1–3 for a weekly report, up to 6 for a block. Each must be trained in the period. */
-    lifts: z.array(ReportLift).min(1).max(6),
-    volume: z.string().max(280).optional(),
-    /** Ignored without health:read. */
-    recovery: z.string().max(280).optional(),
-    /** Block reports only. */
-    carry_forward: z.array(z.string().min(1).max(140)).max(3).optional(),
-    next: z.string().min(1).max(280),
-    /** This connection's pending proposal to attach. */
-    proposal_id: ProposalID.optional(),
+    headline: z.string().min(1).max(140).describe("One sentence, number first."),
+    lifts: z
+      .array(ReportLift)
+      .min(1)
+      .max(6)
+      .describe(
+        "1–3 lifts for a weekly report, up to 6 for a block, each trained in the period, with one comment each.",
+      ),
+    volume: z
+      .string()
+      .max(280)
+      .optional()
+      .describe("Hard sets per muscle against their targets, in a sentence or two."),
+    recovery: z
+      .string()
+      .max(280)
+      .optional()
+      .describe("Sleep and readiness in the period. Ignored without health:read."),
+    carry_forward: z
+      .array(z.string().min(1).max(140))
+      .max(3)
+      .optional()
+      .describe("Block reports only: up to 3 things to keep doing in the next block."),
+    next: z.string().min(1).max(280).describe("What happens next, in plain words. Every report ends with it."),
+    proposal_id: ProposalID.optional().describe("Your pending proposal that acts on this report, to show beside it."),
     ...writeInput,
   })
   .refine((input) => input.kind === "block" || input.lifts.length <= 3, {
@@ -105,7 +126,12 @@ export const SaveReportOutput = z.object({
   home_updated: z.boolean().default(false),
 });
 
-export const RevertChangeInput = z.object({ change_id: ChangeID, ...writeInput });
+export const RevertChangeInput = z.object({
+  change_id: ChangeID.describe(
+    "The change to undo: one of yours (yours: true) from list_changes, or a write's change_id.",
+  ),
+  ...writeInput,
+});
 
 export const RevertChangeOutput = z.object({
   ...writeResult,

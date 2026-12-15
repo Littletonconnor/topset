@@ -82,7 +82,9 @@ describe("get_training_summary", () => {
     expect(out.program).toMatchObject({ name: "Upper/Lower Strength", week: 3, of: 12 });
     expect(out.lifts.map((lift) => lift.exercise.id)).toEqual(["barbell-bench-press", "barbell-row"]);
     expect(out.lifts[0]?.e1rm?.display).toBe("e1RM 294 (+7)");
-    expect(out.caveats[0]).toBe("Week 3 runs to 20 Dec; figures count only what's logged so far.");
+    expect(out.caveats[0]).toBe(
+      "Week 3 runs to 20 Dec; figures count only what's logged so far, so hard sets read low until it ends.",
+    );
     expect(out.recovery?.days).toBeUndefined();
   });
 

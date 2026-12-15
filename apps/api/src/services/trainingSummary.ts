@@ -26,7 +26,15 @@ import type { ActiveProgram } from "./programs.ts";
 import { loadMetrics } from "./readiness.ts";
 import { envelope, readContext } from "./readContext.ts";
 import type { ReadContext } from "./readContext.ts";
-import { exerciseRef, liftLine, recoveryOf, SHOWN_LIFTS, summaryHeadline, volumeRows } from "./summaryShape.ts";
+import {
+  exerciseRef,
+  liftLine,
+  recoveryOf,
+  SHOWN_LIFTS,
+  shownLifts,
+  summaryHeadline,
+  volumeRows,
+} from "./summaryShape.ts";
 
 type Input = z.output<typeof GetTrainingSummaryInput>;
 type Output = z.input<typeof GetTrainingSummaryOutput>;
@@ -36,7 +44,9 @@ function inProgressCaveat(span: Span, today: string): string[] {
   if (span.to <= today) {
     return [];
   }
-  return [`${span.label} runs to ${formatDay(span.to)}; figures count only what's logged so far.`];
+  return [
+    `${span.label} runs to ${formatDay(span.to)}; figures count only what's logged so far, so hard sets read low until it ends.`,
+  ];
 }
 
 const NO_HEALTH_SCOPE = "Recovery is left out: this connection wasn't granted health:read.";
@@ -125,8 +135,9 @@ export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
   const span = summary.period;
   const program = programLine(active, block, span.to < context.today ? span.to : context.today);
   const weeks = program === null ? null : { week: program.week, deloads: active?.version.deload?.weeks ?? [] };
+  const deload = deloadDue(summary.lifts, weeks);
   return {
-    ...envelope(context, { headline: summaryHeadline(summary), caveats }),
+    ...envelope(context, { headline: summaryHeadline(summary, deload.due), caveats }),
     period: summary.period,
     compare:
       summary.compare === null
@@ -141,12 +152,12 @@ export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
       pct: summary.adherence.pct,
       display: summary.adherence.display,
     },
-    lifts: summary.lifts.slice(0, SHOWN_LIFTS).map(liftLine),
+    lifts: shownLifts(summary.lifts).map(liftLine),
     more_lifts: Math.max(0, summary.lifts.length - SHOWN_LIFTS),
     volume: volumeRows(summary.volume, input.volume_by),
     prs: summary.prs.map((pr) => ({ exercise: exerciseRef(pr.exercise_id), kind: pr.kind, display: pr.display })),
     recovery: recoveryOf(summary.recovery, input.series),
-    deload: deloadDue(summary.lifts, weeks),
+    deload,
     ...(summary.weeks === undefined ? {} : { weeks: summary.weeks.map(weekLine) }),
   };
 }

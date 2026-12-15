@@ -3,7 +3,7 @@
 // and a headline leads with what a check-in would say first.
 import type { GetTrainingSummaryOutput } from "@topset/schema/mcp/readSummary.ts";
 import { Rpe } from "@topset/schema/primitives.ts";
-import { MuscleGroup } from "@topset/schema/vocab.ts";
+import { Muscle, MuscleGroup } from "@topset/schema/vocab.ts";
 import type { LiftFigures } from "@topset/training/liftSummary.ts";
 import type { VolumeRow } from "@topset/training/periodVolume.ts";
 import type { Recovery } from "@topset/training/recovery.ts";
@@ -17,6 +17,17 @@ type Group = z.infer<typeof MuscleGroup>;
 
 /** Lifts listed in full; the rest are counted in more_lifts. */
 export const SHOWN_LIFTS = 6;
+
+const flagged = (lift: LiftFigures): boolean => lift.flags.stall || lift.flags.rpe_drift;
+
+/**
+ * The lifts a check-in sees in full: stalled and drifting lifts first, since
+ * they are what a coach acts on, then the rest in the summary's order. A week
+ * of PRs must never push a stall into more_lifts.
+ */
+export function shownLifts(lifts: readonly LiftFigures[]): LiftFigures[] {
+  return [...lifts.filter(flagged), ...lifts.filter((lift) => !flagged(lift))].slice(0, SHOWN_LIFTS);
+}
 
 export const exerciseRef = (id: string) => ({ id, name: exerciseById(id)?.name ?? id });
 
@@ -42,6 +53,7 @@ export function liftLine(lift: LiftFigures): Output["lifts"][number] {
 }
 
 const isGroup = (key: string): key is Group => MuscleGroup.safeParse(key).success;
+const isMuscle = (key: string): key is z.infer<typeof Muscle> => Muscle.safeParse(key).success;
 
 const base = (row: VolumeRow) => ({
   hard_sets: row.hard_sets,
@@ -50,11 +62,16 @@ const base = (row: VolumeRow) => ({
   status: row.status,
 });
 
+/**
+ * Rows keyed by group or by muscle, as asked. Chest, quads, hamstrings, glutes
+ * and calves name both a group and a muscle, so a muscle row is never told
+ * apart by its key: the summary was built for one view only.
+ */
 export function volumeRows(rows: readonly VolumeRow[], by: "group" | "muscle"): Output["volume"] {
   if (by === "group") {
     return rows.flatMap((row) => (isGroup(row.key) ? [{ group: row.key, ...base(row) }] : []));
   }
-  return rows.flatMap((row) => (isGroup(row.key) ? [] : [{ muscle: row.key, ...base(row) }]));
+  return rows.flatMap((row) => (isMuscle(row.key) ? [{ muscle: row.key, ...base(row) }] : []));
 }
 
 export function recoveryOf(recovery: Recovery | null, series: boolean): Output["recovery"] {
@@ -70,15 +87,16 @@ export function recoveryOf(recovery: Recovery | null, series: boolean): Output["
 
 const liftName = (lift: LiftFigures) => exerciseRef(lift.exercise_id).name;
 
+/** Stalls first: they need a decision, PRs don't. */
 function liftNews(lifts: readonly LiftFigures[]): string | null {
   const prs = lifts.filter((lift) => lift.prs.length > 0).map((lift) => `${liftName(lift)} PR`);
   const stalled = lifts.filter((lift) => lift.flags.stall).map((lift) => `${liftName(lift)} stalled`);
-  const news = [...prs, ...stalled].slice(0, 3);
+  const news = [...stalled, ...prs].slice(0, 3);
   return news.length === 0 ? null : news.join(", ");
 }
 
-/** "Week 3: 2 of 4 sessions, 31 of 33 sets (94%). Back Squat PR, Incline Press stalled." */
-export function summaryHeadline(summary: TrainingSummary): string {
+/** "Week 3: 2 of 4 sessions, 31 of 33 sets (94%). Incline Press stalled, Back Squat PR. A deload is due." */
+export function summaryHeadline(summary: TrainingSummary, deloadDue = false): string {
   const { adherence, period } = summary;
   if (summary.sessions === 0) {
     return `${period.label}: no sessions logged.`;
@@ -88,5 +106,6 @@ export function summaryHeadline(summary: TrainingSummary): string {
       ? plural(summary.sessions, "session")
       : `${adherence.sessions_done} of ${plural(adherence.sessions_planned, "session")}`;
   const news = liftNews(summary.lifts);
-  return `${period.label}: ${sessions}, ${adherence.display}.${news === null ? "" : ` ${news}.`}`;
+  const deload = deloadDue ? " A deload is due." : "";
+  return `${period.label}: ${sessions}, ${adherence.display}.${news === null ? "" : ` ${news}.`}${deload}`;
 }

@@ -9,7 +9,11 @@ import { ProgramSpec } from "../program.ts";
 import { MuscleGroup } from "../vocab.ts";
 import { ProposalRef, writeInput, writeResult } from "./envelope.ts";
 
-export const ValidateProgramInput = z.object({ program: ProgramSpec });
+export const ValidateProgramInput = z.object({
+  program: ProgramSpec.describe(
+    "The whole program: name, goal, weeks, start_on, days with their prescriptions. topset://schema/program has every field; topset://methodology the rules to write it by.",
+  ),
+});
 
 const Finding = z.object({
   /** An error code such as unknown_exercise, or a warning code such as volume_low. */
@@ -49,9 +53,15 @@ export const ValidateProgramOutput = z.object({
 });
 
 export const ProposeProgramInput = z.object({
-  program: ProgramSpec,
-  /** The card title. Defaults to the program's name; the app shows weeks and days under it. */
-  title: z.string().min(1).max(80).optional(),
+  program: ProgramSpec.describe(
+    "The whole program: name, goal, weeks, start_on, days with their prescriptions. topset://schema/program has every field; topset://methodology the rules to write it by.",
+  ),
+  title: z
+    .string()
+    .min(1)
+    .max(80)
+    .optional()
+    .describe("The review card's title. Left out, the program's name; the app shows weeks and days under it."),
   ...writeInput,
   reason: Reason.describe(
     'The overview the lifter reads first: what this program is for and what to focus on, in one or two plain sentences to them. Words in full, no shorthand, nothing about tools or the app. E.g. "Eight weeks to build your squat and press. Stop each set with 2 to 3 reps left, and add weight once you reach the top of the range."',
@@ -61,8 +71,13 @@ export const ProposeProgramInput = z.object({
 export const ProposeProgramOutput = z.object({ ...writeResult, proposal: ProposalRef });
 
 export const ProposeProgramChangeInput = ProgramChange.extend({
-  /** The card headline. */
-  title: z.string().min(1).max(80),
+  title: z
+    .string()
+    .min(1)
+    .max(80)
+    .describe(
+      "The review card's headline, in the lifter's words, such as \"Chest-supported rows instead of barbell rows\".",
+    ),
   ...writeInput,
 });
 
@@ -79,7 +94,10 @@ export const ProposeSessionAdjustmentOutput = z.object({
   expires_at: Instant,
 });
 
-export const WithdrawProposalInput = z.object({ proposal_id: ProposalID, reason: Reason });
+export const WithdrawProposalInput = z.object({
+  proposal_id: ProposalID.describe("Your pending proposal's id, from the propose call or get_program's proposals."),
+  reason: Reason.describe("Why, in one plain sentence to the lifter."),
+});
 
 export const WithdrawProposalOutput = z.object({
   status: z.literal("withdrawn"),

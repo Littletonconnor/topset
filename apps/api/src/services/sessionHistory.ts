@@ -12,7 +12,7 @@ import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, searchCatalog } from "./catalog.ts";
 import { exerciseNames } from "./customExercises.ts";
-import { daysAgo, loadText, plural } from "./display.ts";
+import { daysAgo, plural } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions, prsBySession } from "./history.ts";
@@ -25,7 +25,7 @@ import { exerciseSetsLine } from "./setMeasures.ts";
 import { getSetup } from "./setup.ts";
 import type { Setup } from "./setup.ts";
 import { decodeCursor, sessionPage } from "./sessionPages.ts";
-import { minutesOf, plannedSets, tonnageOf } from "./sessionTotals.ts";
+import { minutesOf, plannedSets } from "./sessionTotals.ts";
 
 type Input = z.output<typeof GetSessionsInput>;
 type Output = z.input<typeof GetSessionsOutput>;
@@ -86,14 +86,8 @@ function sessionLine(session: Session, today: string, shaping: Shaping) {
   const shown = shaping.input.detail === "sets" ? entries : entries.slice(0, SUMMARY_EXERCISES);
   const setsDone = session.exercises.reduce((total, entry) => total + working(entry).length, 0);
   const minutes = minutesOf(session);
-  const tonnage = tonnageOf(session);
   const planned = plannedSets(session, version);
-  const parts = [
-    session.name,
-    minutes === null ? null : `${minutes} min`,
-    plural(setsDone, "set"),
-    `Tonnage ${loadText(tonnage)}`,
-  ];
+  const parts = [session.name, minutes === null ? null : `${minutes} min`, plural(setsDone, "set")];
   return {
     id: session.id,
     name: session.name,
@@ -102,7 +96,6 @@ function sessionLine(session: Session, today: string, shaping: Shaping) {
     program:
       version === undefined ? null : { name: version.programName, week: session.week ?? 1, version: version.number },
     duration_min: minutes,
-    tonnage_lb: tonnage,
     readiness: session.readiness === null || session.readiness.band === "none" ? null : session.readiness.band,
     display: parts.filter((part) => part !== null).join(" · "),
     adherence: planned === null ? null : { sets_done: setsDone, sets_planned: planned },

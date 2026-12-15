@@ -399,7 +399,7 @@
     {
       "name": "get_training_summary",
       "title": "Training summary",
-      "description": "The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags. Start here for \"how is my training going\".",
+      "description": "The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags, and whether a deload is due. Start here for \"how is my training going\"; mid-week, ask for last_week too, since this_week counts only what is logged so far.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -1461,9 +1461,6 @@
                     }
                   ]
                 },
-                "tonnage_lb": {
-                  "type": "number"
-                },
                 "readiness": {
                   "anyOf": [
                     {
@@ -1676,7 +1673,6 @@
                 "days_ago",
                 "program",
                 "duration_min",
-                "tonnage_lb",
                 "readiness",
                 "display",
                 "adherence",
@@ -4151,11 +4147,13 @@
         "type": "object",
         "properties": {
           "since": {
+            "description": "First day to list, YYYY-MM-DD. Left out, 30 days ago.",
             "type": "string",
             "format": "date"
           },
           "author": {
             "default": "all",
+            "description": "me: this connection's own changes, the ones it may revert. lifter: what they changed themselves.",
             "type": "string",
             "enum": [
               "me",
@@ -4165,6 +4163,7 @@
           },
           "limit": {
             "default": 20,
+            "description": "Most changes per page.",
             "type": "integer",
             "minimum": 1,
             "maximum": 50
@@ -4326,10 +4325,12 @@
         "type": "object",
         "properties": {
           "program_id": {
+            "description": "Only this program's reports.",
             "type": "string",
             "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
           },
           "kind": {
+            "description": "Only weekly check-ins or block reviews.",
             "type": "string",
             "enum": [
               "weekly",
@@ -4337,11 +4338,13 @@
             ]
           },
           "report_id": {
+            "description": "One report, with its sections.",
             "type": "string",
             "pattern": "^rpt_[0-9A-HJKMNP-TV-Z]{26}$"
           },
           "limit": {
             "default": 8,
+            "description": "Most reports per page.",
             "type": "integer",
             "minimum": 1,
             "maximum": 20
@@ -5207,7 +5210,8 @@
               "goal",
               "weeks",
               "days"
-            ]
+            ],
+            "description": "The whole program: name, goal, weeks, start_on, days with their prescriptions. topset://schema/program has every field; topset://methodology the rules to write it by."
           }
         },
         "required": [
@@ -5449,7 +5453,7 @@
     {
       "name": "propose_program",
       "title": "Propose a program",
-      "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app.",
+      "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. Validate it first. One pending proposal per connection: a new one replaces your earlier pending one.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {
@@ -6081,9 +6085,11 @@
               "goal",
               "weeks",
               "days"
-            ]
+            ],
+            "description": "The whole program: name, goal, weeks, start_on, days with their prescriptions. topset://schema/program has every field; topset://methodology the rules to write it by."
           },
           "title": {
+            "description": "The review card's title. Left out, the program's name; the app shows weeks and days under it.",
             "type": "string",
             "minLength": 1,
             "maxLength": 80
@@ -6097,7 +6103,8 @@
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -6190,7 +6197,7 @@
     {
       "name": "propose_program_change",
       "title": "Propose a program change",
-      "description": "Edits to the current version, addressed by keys from get_program. Accepting writes the next version.",
+      "description": "Edits to the active program, addressed by the keys and version get_program returns. Accepting writes the next version from effective_from_week. Put every edit for one request in one call: a new proposal replaces your earlier pending one. Warnings list only what the change makes new or worse.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {
@@ -6206,14 +6213,17 @@
         "properties": {
           "program_id": {
             "type": "string",
-            "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The active program's id, from get_program."
           },
           "base_version": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "program.version from the get_program you read. If the program moved on, the call fails with stale_base_version."
           },
           "effective_from_week": {
+            "description": "The program week the change starts. Left out, next week; the current week is allowed, a finished one is not.",
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
@@ -6240,6 +6250,7 @@
                       "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
                     },
                     "with": {
+                      "description": "Fields to change with the swap. Left out, the slot keeps its sets, reps and RPE; a load, bodyweight or assist target becomes an RPE target, because a load never carries to another lift, and the app finds the new lift's weight.",
                       "type": "object",
                       "properties": {
                         "sets": {
@@ -6504,7 +6515,8 @@
                     "op",
                     "slot_key",
                     "exercise_id"
-                  ]
+                  ],
+                  "description": "Puts another exercise in a slot, keeping its slot_key."
                 },
                 {
                   "type": "object",
@@ -6910,14 +6922,16 @@
                             }
                           ]
                         }
-                      }
+                      },
+                      "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }."
                     }
                   },
                   "required": [
                     "op",
                     "slot_key",
                     "set"
-                  ]
+                  ],
+                  "description": "Changes a slot's sets, reps, target, RPE or rest."
                 },
                 {
                   "type": "object",
@@ -6939,7 +6953,8 @@
                         {
                           "type": "null"
                         }
-                      ]
+                      ],
+                      "description": "The slot it follows; null puts it first in the day."
                     },
                     "prescription": {
                       "type": "object",
@@ -7428,6 +7443,7 @@
                       "maxLength": 24
                     },
                     "weekday": {
+                      "description": "Moves the day to this weekday from effective_from_week on. null only on an any_days program.",
                       "anyOf": [
                         {
                           "type": "string",
@@ -8108,22 +8124,26 @@
                   ]
                 }
               ]
-            }
+            },
+            "description": "Every edit for this request in one list: a new proposal replaces your earlier pending one."
           },
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "The review card's headline, in the lifter's words, such as \"Chest-supported rows instead of barbell rows\"."
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -8370,9 +8390,11 @@
         "properties": {
           "date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "description": "The planned session's date, today or later, YYYY-MM-DD in the lifter's time zone. get_program's position.next_session gives the next one."
           },
           "day_key": {
+            "description": "Left out, the day planned on that date.",
             "type": "string",
             "pattern": "^[a-z0-9-]{1,24}$"
           },
@@ -8390,13 +8412,15 @@
                       "const": "scale_load"
                     },
                     "slot_key": {
+                      "description": "One lift; left out, every lift in the session.",
                       "type": "string",
                       "pattern": "^[a-z0-9-]{1,24}\\.[0-9]{1,2}$"
                     },
                     "pct": {
                       "type": "integer",
                       "minimum": -30,
-                      "maximum": 10
+                      "maximum": 10,
+                      "description": "Percent change to the planned loads, such as -10."
                     }
                   },
                   "required": [
@@ -8412,13 +8436,15 @@
                       "const": "change_sets"
                     },
                     "slot_key": {
+                      "description": "One lift; left out, every lift in the session.",
                       "type": "string",
                       "pattern": "^[a-z0-9-]{1,24}\\.[0-9]{1,2}$"
                     },
                     "delta": {
                       "type": "integer",
                       "minimum": -3,
-                      "maximum": 2
+                      "maximum": 2,
+                      "description": "Sets to add or take away per lift, such as -1. A lift keeps at least 1."
                     }
                   },
                   "required": [
@@ -8509,7 +8535,8 @@
                     },
                     "to": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "description": "The new date, today or later, in the same program week."
                     }
                   },
                   "required": [
@@ -8518,17 +8545,20 @@
                   ]
                 }
               ]
-            }
+            },
+            "description": "Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day."
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -8762,7 +8792,7 @@
     {
       "name": "log_session",
       "title": "Log a workout",
-      "description": "Logs a workout done away from the app. Lands at once, attributed to this connection, with undo.",
+      "description": "Logs a workout done away from the app, such as at a hotel or a friend's gym. Lands at once, attributed to this connection, with undo. Loads go in pounds. It can't change sets the lifter logged in the app.",
       "scope": "log:write",
       "audience": "lifter",
       "annotations": {
@@ -8778,19 +8808,23 @@
         "properties": {
           "date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "description": "The day it was done: today or earlier, within a year, in the lifter's time zone."
           },
           "name": {
             "default": "Workout",
+            "description": "What the lifter calls it, such as \"Hotel upper\".",
             "type": "string",
             "minLength": 1,
             "maxLength": 40
           },
           "day_key": {
+            "description": "The program day it stands in for, from get_program, so it counts toward the plan. Only when that day is planned on date.",
             "type": "string",
             "pattern": "^[a-z0-9-]{1,24}$"
           },
           "duration_min": {
+            "description": "Only when the lifter said how long it took.",
             "type": "integer",
             "minimum": 1,
             "maximum": 600
@@ -8814,6 +8848,7 @@
                     "type": "object",
                     "properties": {
                       "load_lb": {
+                        "description": "Pounds, whatever unit the lifter reads; convert their number first. Left out for a bodyweight set.",
                         "type": "number",
                         "minimum": 0,
                         "maximum": 2000
@@ -8824,6 +8859,7 @@
                         "maximum": 100
                       },
                       "rpe": {
+                        "description": "Only when the lifter said it; never guess.",
                         "type": "number",
                         "enum": [
                           6,
@@ -8860,9 +8896,11 @@
                 "exercise_id",
                 "sets"
               ]
-            }
+            },
+            "description": "Each exercise in the order done, with its sets. Ids come from search_exercises."
           },
           "note": {
+            "description": "Anything the lifter said about the session, in their words.",
             "type": "string",
             "minLength": 1,
             "maxLength": 1000
@@ -8870,12 +8908,14 @@
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -8984,7 +9024,7 @@
     {
       "name": "add_note",
       "title": "Add a note",
-      "description": "A note the lifter sees in the app, on a session, exercise, day, program or the athlete.",
+      "description": "A note the lifter sees in the app, on a session, exercise, day, program or the athlete. Use it for what they tell you that should outlast the chat, such as a joint that felt off. Pin exercise notes they need every time.",
       "scope": "notes:write",
       "audience": "lifter",
       "annotations": {
@@ -9020,7 +9060,8 @@
             "required": [
               "type",
               "id"
-            ]
+            ],
+            "description": "What the note sits on: an exercise id, a session id from get_sessions, a program id, a day_key, or the athlete id."
           },
           "kind": {
             "type": "string",
@@ -9028,25 +9069,30 @@
               "note",
               "check_in",
               "debrief"
-            ]
+            ],
+            "description": "note for anything the lifter tells you; debrief after a session; check_in for a weekly check-in you don't save as a report."
           },
           "body": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 1000
+            "maxLength": 1000,
+            "description": "The note, in the lifter's words where you have them."
           },
           "pinned": {
+            "description": "Exercise targets only: shows the note under the lift every time it comes up, such as a seat setting.",
             "type": "boolean"
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -9167,7 +9213,8 @@
             "enum": [
               "weekly",
               "block"
-            ]
+            ],
+            "description": "weekly for a finished week, block for a finished program."
           },
           "period": {
             "anyOf": [
@@ -9208,7 +9255,8 @@
           "headline": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "One sentence, number first."
           },
           "lifts": {
             "minItems": 1,
@@ -9231,17 +9279,21 @@
                 "exercise_id",
                 "comment"
               ]
-            }
+            },
+            "description": "1–3 lifts for a weekly report, up to 6 for a block, each trained in the period, with one comment each."
           },
           "volume": {
+            "description": "Hard sets per muscle against their targets, in a sentence or two.",
             "type": "string",
             "maxLength": 280
           },
           "recovery": {
+            "description": "Sleep and readiness in the period. Ignored without health:read.",
             "type": "string",
             "maxLength": 280
           },
           "carry_forward": {
+            "description": "Block reports only: up to 3 things to keep doing in the next block.",
             "maxItems": 3,
             "type": "array",
             "items": {
@@ -9253,21 +9305,25 @@
           "next": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 280
+            "maxLength": 280,
+            "description": "What happens next, in plain words. Every report ends with it."
           },
           "proposal_id": {
+            "description": "Your pending proposal that acts on this report, to show beside it.",
             "type": "string",
             "pattern": "^prp_[0-9A-HJKMNP-TV-Z]{26}$"
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -9423,12 +9479,14 @@
         "properties": {
           "proposal_id": {
             "type": "string",
-            "pattern": "^prp_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^prp_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Your pending proposal's id, from the propose call or get_program's proposals."
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter."
           }
         },
         "required": [
@@ -9493,17 +9551,20 @@
         "properties": {
           "change_id": {
             "type": "string",
-            "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The change to undo: one of yours (yours: true) from list_changes, or a write's change_id."
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -9645,7 +9706,8 @@
               "beginner",
               "building",
               "advanced"
-            ]
+            ],
+            "description": "How much the lifter has logged in Topset (beginner until 12 workouts), which sets what to stress on Home. Not their experience: get_athlete has that."
           },
           "can_post": {
             "type": "boolean"
@@ -10260,7 +10322,8 @@
               "check_in",
               "experiment",
               "question"
-            ]
+            ],
+            "description": "attention for a heads-up, milestone for a win, recommendation with your pending proposal, question to ask; topset://insight-templates has each."
           },
           "topic": {
             "type": "object",
@@ -10286,7 +10349,8 @@
             "required": [
               "kind",
               "id"
-            ]
+            ],
+            "description": "What it is about, such as { kind: \"exercise\", id: \"deadlift\" } or { kind: \"muscle_group\", id: \"chest\" }. Dismissing blocks the topic."
           },
           "lifecycle": {
             "oneOf": [
@@ -10342,7 +10406,8 @@
                   "kind"
                 ]
               }
-            ]
+            ],
+            "description": "temporary with ends_on (at most 7 days away), recurring with a series, or persistent until resolved."
           },
           "headline": {
             "type": "string",
@@ -10518,12 +10583,14 @@
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -10858,6 +10925,7 @@
             }
           },
           "action": {
+            "description": "The one action row. Left out, the insight keeps its action.",
             "type": "object",
             "properties": {
               "kind": {
@@ -10941,12 +11009,14 @@
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
@@ -11185,17 +11255,20 @@
         "properties": {
           "insight_id": {
             "type": "string",
-            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^ins_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Your insight's id, from publish_insight or get_home_context."
           },
           "reason": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 140
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
           }
         },
         "required": [
