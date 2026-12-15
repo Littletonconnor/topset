@@ -1,3 +1,4 @@
+import Activities
 import Foundation
 import Sentry
 import Store
@@ -12,9 +13,8 @@ import Store
 /// about the lifter: no account, no IP address, no screenshots, no network
 /// requests and no training data.
 enum CrashReporting {
-    /// The Sentry project's client key. It is built to ship inside apps: it
-    /// can send events to the project and read nothing. Empty turns reporting off.
-    static let dsn = "https://90b5f7baa66ef59b5ea982d6a79436ce@o297905.ingest.us.sentry.io/4512587342479360"
+    /// The Sentry project's client key, shared with the widget extension.
+    static let dsn = CrashReportingKey.dsn
 
     /// What a report is tagged with before the App Store has said where the
     /// build came from: the last launch's answer, else TestFlight, where every

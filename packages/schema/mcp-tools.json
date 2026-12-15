@@ -1682,6 +1682,64 @@
               ],
               "additionalProperties": false
             }
+          },
+          "adjusted": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "week": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "day_key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,24}$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "planned_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "runs_on": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "display": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "by": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "week",
+                "day_key",
+                "name",
+                "planned_on",
+                "runs_on",
+                "display",
+                "reason",
+                "by"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -1690,7 +1748,8 @@
           "headline",
           "caveats",
           "next_cursor",
-          "sessions"
+          "sessions",
+          "adjusted"
         ],
         "additionalProperties": false
       }
