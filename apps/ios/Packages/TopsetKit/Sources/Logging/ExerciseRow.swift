@@ -1,5 +1,6 @@
 import CoreGraphics
 import Store
+import Training
 
 /// One lift or superset in the strip, with its place: a lift on its own, or a superset's
 /// lifts. Keyed by its first lift, so moving it keeps its card.

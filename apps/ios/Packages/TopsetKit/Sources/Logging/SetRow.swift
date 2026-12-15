@@ -79,7 +79,11 @@ struct SetRow: View {
         .motion(.tap, value: phase)
         .contextMenu { menu }
         .draggable(LiftDrag.set(set.id))
-        .dropDestination(for: String.self) { items, _ in onDrop(items) }
+        // The explicit return picks the overload that reports whether the drop
+        // landed; iOS 26 adds one returning nothing, which would drop the answer.
+        .dropDestination(for: String.self) { items, _ in
+            return onDrop(items)
+        }
         .accessibilityElement(children: .contain)
     }
 
