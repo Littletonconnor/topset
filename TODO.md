@@ -35,6 +35,14 @@ named, or tell any thread.
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
       Recommended **A · above the bar** (the dock or tab bar stays
       uncovered). Also B · in the bar and C · a pill at the top.
+- [ ] 🙋 **Delight pass: haptics, sounds and the record moment** (since 15
+      Dec; thread "Design delight: haptics, sounds, record moments").
+      [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
+      Recommended **B · the top bar lights**: a new best rings the set row,
+      lights the Stack mark's bars with three rising taps and notes, and
+      never blocks the next set. Also A · tag only and C · full screen. The
+      spec board beside it (sounds you can play, Haptics Full/Minimal/Off,
+      Sounds switch) is built only after you OK it.
 - [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
       Dec; thread "Critique every screen against Apple's apps"). You picked
       all 15. They're drawn into the Home, Programs and You boards now
@@ -45,6 +53,9 @@ named, or tell any thread.
 
 ### Other decisions
 
+- [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
+      for a world-class app"). See Outcomes below. Recommended **1 · The
+      live workout is App Store feature-ready**, then 2 and 3.
 - [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
       minute; the free runner takes about 12 minutes). See Fast builds.
 - [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
@@ -52,6 +63,124 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+## Outcomes
+
+Big goals Claude plans and runs end to end, ranked. Connor picks one; a
+thread then owns it until every line of its bar is proven. Each outcome turns
+into its own checklist sections lower in this file once picked, and the
+sections named on its Covers line fold into it.
+
+### How an outcome runs
+
+1. **Measure.** The thread scores today's app against the bar, line by line,
+   with numbers from CI (Sweep, `pnpm ios:perf`, journey tests), and posts
+   the scorecard in its thread.
+2. **Design.** Every visible change is drawn on the canvas first. Connor picks
+   or says the canvas looks good; nothing visible is built before that.
+3. **Build.** Batched PRs, merged as they land, each with its tests.
+4. **Prove.** Every bar line is green in macOS CI, then Connor checks it on
+   his phone from TestFlight. Cloud threads can't compile Swift, so a line
+   counts only once macOS CI has run it.
+5. **Hold.** The bar's checks stay in CI (perf budgets, audits, journeys) so a
+   later PR can't quietly undo it. The weekly Apple critique scores against it.
+
+### The feature-ready bar
+
+Every screen outcome below must meet all of this, on top of its own lines.
+It is what Apple's editors look for (design, experience, accessibility,
+innovation) turned into checks, compared against Apple's own apps (Fitness,
+Health, Stocks, Reminders) and the best workout apps (Strong, Hevy, Fitbod,
+MacroFactor).
+
+- **Instant**, in a Release build on the CI simulator: every RFC 0008 budget
+  for the screen met (tap to change next frame, at most 8 ms main thread; no
+  hang of 250 ms; hitches at most 5 ms a second), and no spinner anywhere.
+- **Accessible**: zero issues in Apple's accessibility audit, light and dark,
+  default and the largest text size; no truncated text at the largest size;
+  a VoiceOver UI test completes the screen's main job.
+- **Native**: system controls, sheets, menus, search, swipe actions, zoom
+  transitions and tab bar behave like Apple's apps; every Apple critique fix
+  for the screen is built.
+- **Complete without AI**: the screen's no-AI state is designed and tested
+  first; an empty AI section takes no space.
+- **Matches the canvas 1:1**: each Sweep screenshot sits beside its canvas
+  board with no differences left that Connor hasn't approved.
+- **As few taps as the best rival**: the screen's main job takes no more taps
+  than the best of Strong, Hevy or Fitbod (counted from their current
+  screens and docs; Connor confirms any count he doubts).
+- **Never loses data**: killed, offline or out of storage, nothing typed is
+  lost, with a test for each.
+- **Says what helps**: every string passes the voice rules, loads go through
+  the one formatter, and the screen is ready to translate (String Catalog).
+
+### Ranked
+
+1. **The live workout is App Store feature-ready.** The screen used most,
+   and the one Connor cares about most mid-set.
+   - Logging a set as planned takes one tap; changing a number and logging
+     takes at most three. Log a set within 50 ms, resume within 150 ms.
+   - Log the next set from the Lock Screen Live Activity without unlocking.
+   - A UI test logs every exercise type (weight, bodyweight, timed, carry,
+     cardio, assisted), a superset and warm-ups.
+   - Kill the app mid-set in airplane mode: it reopens on the same lift and
+     set, with nothing lost.
+   - Swiping between lifts, rest timer, ⋯ menu, keypad and summary each meet
+     the bar.
+   - Needs Connor: OK each canvas change; log three real workouts on
+     TestFlight and say where he hesitated.
+   - Covers: Apple critique fixes (Workout), Info sheets (RPE), Smart
+     progression warm-ups.
+2. **A new lifter's first week is great without AI.** First impressions
+   decide whether anyone stays.
+   - Install to first logged set in under 60 seconds, with only goal and
+     experience asked.
+   - First-time lifts calibrate in one session; week 2 targets come from the
+     rules and read as sensible to a coach (checked against RFC 0023's
+     examples).
+   - The scripted first week (API suite and `pnpm ios:journey`) runs in CI on
+     every PR touching the app.
+   - Needs Connor: have one person who has never seen Topset set it up while
+     he watches.
+   - Covers: Welcome back on sign-in, setup Apple critique fixes.
+3. **Your AI connects in two minutes and gives good answers.** The other half
+   of the thesis.
+   - Claude and ChatGPT both connect, sign in and call every tool; the
+     report draws inline in both.
+   - An evals suite of 25 lifter questions (progress, off days, a new block)
+     runs against the seeded lifter, and every answer quotes Topset's numbers
+     and follows the server instructions.
+   - MCP reads p95 at most 300 ms and writes 500 ms on Railway, measured.
+   - Needs Connor: the ChatGPT connect test on a computer, and the Supabase
+     test athlete (Milestone 2).
+4. **Today is App Store feature-ready.** Thumb stack built, the AI card's
+   findings stack, every early and sparse state, widgets on Home.
+   - Usable Home within 600 ms of a cold launch; first frame within 400 ms.
+   - Needs Connor: OK the canvas Home page with the critique fixes.
+   - Covers: Home as a training journal, Home Apple critique fixes.
+5. **History and progress are App Store feature-ready.** Lifts first (B), one
+   Health-style chart, records per lift, recap.
+   - Touch and hold any chart point reads out like Health and Stocks.
+   - Needs Connor: OK the History canvas once B is drawn in full.
+6. **Programs are App Store feature-ready.** Build, review changes, change
+   log, set or any days, Ask your AI.
+   - Make a 4-day program by hand in at most the taps Hevy needs.
+   - Needs Connor: OK the Programs canvas.
+7. **Ten outside lifters trust it for a month.** Beta on TestFlight.
+   - Crash-free sessions at least 99.5% in Sentry; zero lost sets across
+     every lifter; sync push p95 at most 150 ms.
+   - Feedback from You › Send feedback is read and answered weekly.
+   - Needs Connor: Sentry setup, invite the testers, privacy policy.
+   - Covers: Crash reports, Milestone 5 testers.
+8. **Topset feels at home across Apple's devices.** Watch app, Lock Screen,
+   widgets, Siri and Shortcuts, Control Center, Action button.
+   - Each meets the bar for its surface; the five watch budgets hold.
+   - Needs Connor: log a workout from his Watch.
+   - Covers: Apple Watch app, App Shortcuts, Notifications.
+9. **The App Store page is ready to submit.** Product page, screenshots and
+   preview video drawn on the canvas, privacy and accessibility labels,
+   review guidelines checked line by line, in-app events planned.
+   - Needs Connor: price, privacy policy, final name, and the submit button.
 
 ## Info sheets for the rest of the app
 

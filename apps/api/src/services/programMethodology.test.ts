@@ -80,7 +80,55 @@ describe("methodology warnings", () => {
     ]);
     const days = [bench, lower];
     const messages = methodologyWarnings(spec(days), days).map((f) => f.message);
-    expect(messages).toContain("shoulders gets 6.5 hard sets on 1 day a week. Spread them over 2 days or more.");
+    expect(messages).toContain("front delts gets 6.5 hard sets on 1 day a week. Spread them over 2 days or more.");
+  });
+});
+
+describe("volume is judged per muscle", () => {
+  test("biceps and triceps in one session are two muscles, not 12 arm sets", () => {
+    const arms = day("Arms", [
+      { id: "barbell-curl", sets: 6 },
+      { id: "overhead-cable-triceps-extension", sets: 6 },
+    ]);
+    const days = [arms, lower, arms, lower];
+    expect(codes(spec(days), days)).not.toContain("session_volume_high");
+  });
+
+  test("upper chest is chest: flat and incline add up", () => {
+    const push = day("Push", [
+      { id: "barbell-bench-press", sets: 6 },
+      { id: "incline-barbell-bench-press", sets: 6 },
+    ]);
+    const days = [push, lower, push, lower];
+    const found = methodologyWarnings(spec(days), days);
+    expect(found).toContainEqual({
+      code: "session_volume_high",
+      path: "days[0]",
+      message: "Push gives chest 12 hard sets. Up to 10 a session works best; move the rest to another day.",
+    });
+  });
+
+  test("12 biceps and 12 triceps sets a week stay under the weekly cap", () => {
+    const arms = day("Arms", [
+      { id: "barbell-curl", sets: 6 },
+      { id: "overhead-cable-triceps-extension", sets: 6 },
+    ]);
+    const days = [arms, lower, arms, lower];
+    expect(codes(spec(days), days)).not.toContain("weekly_volume_high");
+  });
+
+  test("more than 20 sets a week for one muscle", () => {
+    const quads = day("Legs", [
+      { id: "back-squat", sets: 4 },
+      { id: "leg-extension", sets: 4 },
+    ]);
+    const days = [quads, quads, quads];
+    const found = methodologyWarnings(spec(days), days);
+    expect(found).toContainEqual({
+      code: "weekly_volume_high",
+      path: "days",
+      message: "quads gets 24 hard sets a week. Up to 20 grows it nearly as well in less time.",
+    });
   });
 });
 
