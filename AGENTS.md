@@ -66,7 +66,9 @@ CI; say so when you could not run it.
   `check:agents`.
 - `.railway/railway.ts`: the Railway service that hosts the API (build,
   start, health check, region, variable names).
-- `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap.
+- `rfc/`: every hard-to-undo decision. `TODO.md` is the roadmap; its
+  Waiting on Connor list holds every pick or decision he still owes. Add a
+  line when you ask him one, and delete it once it is answered.
 
 `scripts/src/placement.ts` names the one home for each kind of file and
 `scripts/src/layers.ts` the imports each layer may make; `pnpm verify` fails on
