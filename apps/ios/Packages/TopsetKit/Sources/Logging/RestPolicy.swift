@@ -3,8 +3,9 @@ import Store
 import Training
 
 /// How long to rest after a set: the lifter's setting for compound or
-/// accessory work. Warm-ups get a short breather instead, and no timer starts
-/// when the lifter turned that off. In a superset there's no rest until the
+/// accessory work. Warm-ups start no rest, except the last one before the
+/// working sets, which gets a short breather; no timer starts when the
+/// lifter turned that off. In a superset there's no rest until the
 /// round is done, then the superset's own rest. Rest runs only between sets:
 /// the last set of a lift, or a superset's last round, starts none, because
 /// what follows is the next exercise.
@@ -14,7 +15,7 @@ enum RestPolicy {
     static func seconds(after set: WorkoutSet, athlete: Athlete?) -> Int {
         let preferences = athlete?.preferences
         guard preferences?.restAutostart ?? true, !endsLift(set) else { return 0 }
-        if set.type == .warmup { return warmupSeconds }
+        if set.type == .warmup { return endsWarmUps(set) ? warmupSeconds : 0 }
         guard let lift = set.exercise, lift.superset != nil else { return usual(after: set.exercise, preferences) }
         if SupersetOrder.roundContinues(after: set) { return 0 }
         return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, preferences)
@@ -26,6 +27,16 @@ enum RestPolicy {
         guard let lift = set.exercise else { return false }
         let lifts = lift.superset == nil ? [lift] : lift.supersetLifts
         return lifts.allSatisfy { $0.sets.allSatisfy { $0.id == set.id || $0.isLogged } }
+    }
+
+    /// True when `set` is the last warm-up left of its lift, or of its
+    /// superset: once it's logged, the working sets come next.
+    static func endsWarmUps(_ set: WorkoutSet) -> Bool {
+        guard set.type == .warmup, let lift = set.exercise else { return false }
+        let lifts = lift.superset == nil ? [lift] : lift.supersetLifts
+        return lifts.allSatisfy { other in
+            other.sets.allSatisfy { $0.id == set.id || $0.type != .warmup || $0.isLogged }
+        }
     }
 
     /// The lift's usual rest by the lifter's settings, ignoring supersets.

@@ -1,3 +1,4 @@
+import Foundation
 import Store
 import Training
 
@@ -17,8 +18,13 @@ struct WorkoutProgress {
     let entries: [Entry]
     /// The lifts as the page shows them: a superset's lifts together.
     let blocks: [[Entry]]
-    /// The first set not yet logged, in exercise order; a superset's in rounds.
+    /// The next set to do. While the lift (or superset) last logged has sets
+    /// left, it's that lift's next one, so going out of order follows the
+    /// lift being worked on. Otherwise the first set not yet logged, in
+    /// exercise order; a superset's in rounds.
     let current: WorkoutSet?
+    /// The set logged most recently, by when it was logged.
+    let lastLogged: WorkoutSet?
     let loggedCount: Int
     let totalCount: Int
 
@@ -27,7 +33,16 @@ struct WorkoutProgress {
         blocks = lifts.map { block in block.map { Entry(exercise: $0, sets: $0.orderedSets) } }
         entries = Array(blocks.joined())
         let all = entries.flatMap(\.sets)
-        current = lifts.lazy.flatMap { SupersetOrder.sets(of: $0) }.first { !$0.isLogged }
+        // On a tie the later set in the workout wins, as it was logged after.
+        let last = all.reduce(nil as WorkoutSet?) { best, set in
+            guard let at = set.completedAt else { return best }
+            return at >= (best?.completedAt ?? .distantPast) ? set : best
+        }
+        let working = lifts.first { block in block.contains { $0.id == last?.exercise?.id } }
+        lastLogged = last
+        current =
+            working.flatMap { SupersetOrder.sets(of: $0).first { !$0.isLogged } }
+            ?? lifts.lazy.flatMap { SupersetOrder.sets(of: $0) }.first { !$0.isLogged }
         loggedCount = all.count(where: \.isLogged)
         totalCount = all.count
     }

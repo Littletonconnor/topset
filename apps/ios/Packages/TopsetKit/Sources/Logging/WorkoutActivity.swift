@@ -43,15 +43,12 @@ public enum WorkoutActivity {
         )
     }
 
-    /// "Deadlift done · top set 315 × 5" when the next set opens a new
-    /// exercise right after the last one was finished; nil otherwise.
+    /// "Deadlift done · top set 315 × 5" when the lift last logged is done and
+    /// the next set opens another exercise not yet started; nil otherwise.
     static func finished(before progress: WorkoutProgress) -> String? {
-        guard let current = progress.current,
-            let index = progress.entries.firstIndex(where: { $0.exercise.id == current.exercise?.id }), index > 0,
-            progress.entries[index].loggedCount == 0
+        guard let current = progress.current, let done = progress.entry(progress.lastLogged?.exercise?.id),
+            done.isDone, let next = progress.entry(current.exercise?.id), next.loggedCount == 0
         else { return nil }
-        let done = progress.entries[index - 1]
-        guard done.isDone else { return nil }
         let working = done.sets.filter { $0.type != .warmup }
         let top = working.max { ($0.loadLb ?? 0, $0.reps ?? 0) < ($1.loadLb ?? 0, $1.reps ?? 0) }
         guard let top, top.loadLb != nil else { return String(localized: "\(done.exercise.name) done") }

@@ -59,7 +59,19 @@ struct RestPolicyTests {
         #expect(!RestPolicy.asksForRPE(after: set, athlete: athlete))
     }
 
-    @Test("warm-ups rest a minute and never ask for RPE")
+    @Test("only the last warm-up before the working sets rests, a minute")
+    func lastWarmUpRests() throws {
+        let entry = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        for set in entry.orderedSets { log.update(set, loadLb: 135, reps: 10) }
+        log.setWarmUps(entry, on: true)
+        let warmups = entry.orderedSets.filter { $0.type == .warmup }
+        #expect(warmups.count == 2)
+        #expect(RestPolicy.seconds(after: warmups[0], athlete: nil) == 0)
+        log.log(warmups[0], via: .row, restSeconds: 0)
+        #expect(RestPolicy.seconds(after: warmups[1], athlete: nil) == RestPolicy.warmupSeconds)
+    }
+
+    @Test("a lone warm-up rests a minute and never asks for RPE")
     func warmups() throws {
         let set = try firstSet(of: "barbell-bench-press")
         log.setType(set, .warmup)
