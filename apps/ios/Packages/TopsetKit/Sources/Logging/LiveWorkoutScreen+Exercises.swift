@@ -192,10 +192,6 @@ extension LiveWorkoutScreen {
             warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },
-            addSet: {
-                log.addSet(to: exercise)
-                open = exercise.id
-            },
             addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
             superset: { sheet = .superset(exercise) },
             changeFromNowOn: {

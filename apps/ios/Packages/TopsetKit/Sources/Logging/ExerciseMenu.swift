@@ -4,11 +4,11 @@ import SwiftUI
 import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
-/// and its long press, kept short: History, Note and Swap in a row on top;
-/// Why this weight, when Topset has a reason for today's load; Warm-up and
-/// Add set; Add weight or Bodyweight only on a bodyweight lift;
-/// Program, holding Change from now on and Superset with…; then Skip the
-/// rest and Remove. Lifts reorder by dragging their tiles in the strip. Ask
+/// and its long press, kept short and flat, with no menu inside it: History,
+/// Note and Swap in a row on top; Why this weight, when Topset has a reason
+/// for today's load, Warm-up, and Add weight or Bodyweight only on a
+/// bodyweight lift; Superset with… and Change from now on; then Skip the rest
+/// and Remove. Add set isn't here: the page has its own, under the sets. Lifts reorder by dragging their tiles in the strip. Ask
 /// your AI isn't here: the live workout has one, in its top bar.
 struct ExerciseMenu: View {
     struct Actions {
@@ -18,7 +18,6 @@ struct ExerciseMenu: View {
         let warmUp: () -> Void
         let swap: () -> Void
         let note: () -> Void
-        let addSet: () -> Void
         /// Add weight (true) or Bodyweight only (false), on a bodyweight lift.
         let addsWeight: (Bool) -> Void
         let superset: () -> Void
@@ -65,25 +64,14 @@ struct ExerciseMenu: View {
                     if warmUps > 0 { Text(warmUps == 1 ? "1 set" : "\(warmUps) sets") }
                 }
             }
-            Button("Add set", glyph: "plus", action: actions.addSet)
             LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
         }
-        if inProgram || canSuperset {
-            Section {
-                Menu {
-                    if inProgram {
-                        Button(action: actions.changeFromNowOn) {
-                            Label("Change from now on", glyph: "square.and.pencil")
-                            Text("Sets, reps and weight in your program")
-                        }
-                    }
-                    if canSuperset {
-                        Button("Superset with…", glyph: "link", action: actions.superset)
-                    }
-                } label: {
-                    Label("Program", glyph: "list.bullet.rectangle")
-                    Text(programSubtitle)
-                }
+        Section {
+            if canSuperset {
+                Button("Superset with…", glyph: "link", action: actions.superset)
+            }
+            if inProgram {
+                Button("Change from now on", glyph: "square.and.pencil", action: actions.changeFromNowOn)
             }
         }
         Section {
@@ -91,15 +79,6 @@ struct ExerciseMenu: View {
                 Button("Skip the rest", glyph: "forward", action: actions.skip)
             }
             Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
-        }
-    }
-
-    /// "Change from now on, superset", naming what Program holds.
-    private var programSubtitle: String {
-        switch (inProgram, canSuperset) {
-        case (true, true): String(localized: "Change from now on, superset")
-        case (true, false): String(localized: "Change from now on")
-        default: String(localized: "Superset with another lift")
         }
     }
 }
