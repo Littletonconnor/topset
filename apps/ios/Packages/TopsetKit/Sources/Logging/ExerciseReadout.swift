@@ -19,6 +19,14 @@ enum ExerciseReadout {
         return "Set \(index + 1) of \(count)"
     }
 
+    /// "8" or "7–8": the effort a plan asks for, with no "@", as the set
+    /// card's RPE field shows it before one is logged.
+    static func targetRPE(_ rpe: Bounds?) -> String? {
+        rpe.map { range in
+            range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
+        }
+    }
+
     static func target(reps: Bounds?, rpe: Bounds?) -> String? {
         guard let reps else { return rpe.map { "Target \(Self.rpe($0))" } }
         let range = range(reps)

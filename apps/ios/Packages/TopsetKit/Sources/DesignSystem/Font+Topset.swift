@@ -29,6 +29,13 @@ extension Font {
     public static let topsetGlyphCard = Font.system(size: 24)
     /// The drawn glyph above an empty state's title.
     public static let topsetGlyphEmpty = Font.system(size: 40)
+    /// A digit on the set keypad, as on Apple's number pad. Fixed, like the
+    /// Phone app's keys: the pad keeps the keyboard's height.
+    public static let topsetKey = Font.system(size: 26)
+    /// The letters under a keypad digit (ABC, DEF).
+    public static let topsetKeyLetters = Font.system(size: 9.5, weight: .bold)
+    /// The five big RPE keys, 6 to 10.
+    public static let topsetRPEKey = Font.system(size: 36)
 }
 
 extension View {

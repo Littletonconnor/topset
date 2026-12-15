@@ -6,11 +6,9 @@ import SwiftUI
 import Training
 
 /// A superset's page on the live workout: its title with the rest after each
-/// round and ⋯ for the whole superset, a line per lift (its letter over the
-/// Set column, its ⋯ over the check), then one table in the order the sets
-/// are done: 1A, 1B, 2A, 2B. Every column has the same fixed width as a
-/// single lift's table, so the numbers line up row to row; only Last time
-/// stretches, and it clips.
+/// round and ⋯ for the whole superset, a line per lift with its letter and
+/// its ⋯, then the sets in the order they're done: 1A, 1B, 2A, 2B, each
+/// folded to a line but the one you're on, which opens into a card.
 struct SupersetCard: View {
     let lifts: [WorkoutExercise]
     let showsLastTime: Bool
@@ -36,37 +34,42 @@ struct SupersetCard: View {
 
     var body: some View {
         let sets = SupersetOrder.sets(of: lifts)
-        let next = sets.first { !$0.isLogged }
+        let open = ExerciseSets.openSet(sets, typing: actions.typing?.set)
         let last = lastSets
-        VStack(alignment: .leading, spacing: Space.s2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             header
             ForEach(lifts) { lift in liftLine(lift) }
-            SetTableHeader(setWidth: SetTable.supersetSet, showsLastTime: !last.isEmpty, columns: tableColumns)
+                .padding(.bottom, Space.s1)
             ForEach(sets) { set in
-                SetRow(
-                    set: set,
-                    label: label(of: set),
-                    phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
-                    last: last.isEmpty ? nil : .some(lastText(of: set, in: last)),
-                    columns: set.exercise?.columns ?? tableColumns,
-                    asksRPE: actions.asksRPE?.id == set.id,
-                    onCheck: { actions.check(set) },
-                    onEdit: { actions.edit(set, $0) },
-                    menu: actions.menu(set),
-                    onDrop: { actions.drop($0, set) },
-                    labelWidth: SetTable.supersetSet,
-                    hold: actions.hold?.setID == set.id ? actions.hold : nil
-                )
+                let columns = set.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight)
+                if set.id == open?.id {
+                    SetCard(
+                        set: set,
+                        label: label(of: set),
+                        columns: columns,
+                        typing: actions.typing?.set.id == set.id ? actions.typing : nil,
+                        takesRPE: actions.takesRPE(set),
+                        targetRPE: ExerciseReadout.targetRPE(set.exercise?.rpeRange),
+                        lastLine: lastLine(of: set, in: last),
+                        hold: actions.hold?.setID == set.id ? actions.hold : nil,
+                        actions: actions.sets
+                    )
+                    .padding(.vertical, Space.s1)
+                } else {
+                    SetLine(
+                        set: set, label: label(of: set), columns: columns,
+                        asksRPE: actions.asksRPE?.id == set.id, actions: actions.sets)
+                }
             }
             Button(action: actions.addSet) {
                 Label("Add round", glyph: "plus")
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                     .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
             }
             .buttonStyle(.plain)
-            .padding(.top, Space.s1)
+            .padding(.top, Space.s2)
         }
     }
 
@@ -92,7 +95,6 @@ struct SupersetCard: View {
         let liftMenu = liftMenu(lift)
         return HStack(spacing: Space.s1) {
             StepNumber(letter: lift.supersetPlace ?? "")
-                .frame(width: SetTable.supersetSet)
             ExerciseIcon(lift.exerciseID, size: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
@@ -101,7 +103,7 @@ struct SupersetCard: View {
             }
             .padding(.leading, Space.s1)
             Spacer(minLength: 0)
-            MoreMenu("More for \(lift.name)", placement: .inline, width: SetTable.check) { liftMenu }
+            MoreMenu("More for \(lift.name)", placement: .inline, width: HitTarget.min) { liftMenu }
         }
         .padding(.horizontal, Space.s1)
         .contextMenu { liftMenu }
@@ -114,18 +116,6 @@ struct SupersetCard: View {
         WorkoutProgress.label(of: set, in: set.exercise?.orderedSets ?? [set])
     }
 
-    /// The headings: the lifts' own columns when they share them. Mixed
-    /// lifts in reps title the weight "+lb" when every lift with weight adds
-    /// it to bodyweight, else "lb", and drop it when none take weight; any
-    /// other mix reads as weight and reps, each row showing its own numbers.
-    private var tableColumns: SetColumns {
-        let each = lifts.map(\.columns)
-        if let first = each.first, each.allSatisfy({ $0 == first }) { return first }
-        let modes = lifts.map(\.loadMode).filter { $0 != .repsOnly }
-        if modes.isEmpty { return SetColumns(tracking: .reps, loadMode: .repsOnly) }
-        return SetColumns(tracking: .weightReps, loadMode: modes.allSatisfy { $0 == .added } ? .added : .weight)
-    }
-
     /// Each lift's last session, from before this workout began, by catalog slug.
     private var lastSets: [String: [SetInput]] {
         guard showsLastTime, let started = lifts.first?.workout?.startedAt else { return [:] }
@@ -134,11 +124,15 @@ struct SupersetCard: View {
         return result
     }
 
-    /// The same set of the same lift last time, or nil past its end.
-    private func lastText(of set: WorkoutSet, in last: [String: [SetInput]]) -> String? {
-        guard let lift = set.exercise, let sets = last[lift.exerciseID], let round = SupersetOrder.round(of: set)
+    /// "Last time 110 × 8": the same set of the same lift last time; "First
+    /// time" on a lift with no history; nil for a warm-up or past its end.
+    private func lastLine(of set: WorkoutSet, in last: [String: [SetInput]]) -> String? {
+        guard showsLastTime, set.type != .warmup, let lift = set.exercise else { return nil }
+        guard stats.contains(where: { $0.exerciseID == lift.exerciseID }) else { return String(localized: "First time") }
+        guard let sets = last[lift.exerciseID], let round = SupersetOrder.round(of: set),
+            let figure = ExerciseReadout.last(round, of: sets, columns: lift.columns)
         else { return nil }
-        return ExerciseReadout.last(round, of: sets, columns: lift.columns)
+        return String(localized: "Last time \(figure)")
     }
 
     /// "rest 1:30 after each round".

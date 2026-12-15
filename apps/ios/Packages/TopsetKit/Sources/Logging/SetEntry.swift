@@ -166,6 +166,11 @@ struct SetEntry: Equatable {
         write(text)
     }
 
+    /// What a field shows in its row while typing: "240", "8", "1:30", "40".
+    func display(_ field: Field) -> String {
+        field == .time ? timeText : text(of: field)
+    }
+
     /// True when the focused field takes a decimal point.
     var allowsPoint: Bool { field == .weight || field == .distance }
 }

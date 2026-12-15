@@ -5,9 +5,11 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The open card's body: the cue, the note, the table of sets and Add set.
-/// Its own view, so only the open lift queries its stats; folded cards on
-/// a resumed workout cost nothing to build.
+/// The lift's sets under its name: the note, then every set folded to a
+/// line but one, which opens into a card. That one is the set the keypad
+/// types into, else the next set to log; once every set is logged they're
+/// all lines. Then Add set. Its own view, so only the open lift queries
+/// its stats.
 struct ExerciseSets: View {
     let exercise: WorkoutExercise
     let showsLastTime: Bool
@@ -26,79 +28,83 @@ struct ExerciseSets: View {
 
     var body: some View {
         let sets = exercise.orderedSets
-        let next = sets.first { !$0.isLogged }
+        let open = Self.openSet(sets, typing: actions.typing?.set)
         let working = sets.filter { $0.type != .warmup }
-        let last = lastSets
         let columns = exercise.columns
-        return VStack(alignment: .leading, spacing: Space.s2) {
-            if let cue { Text(cue).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1) }
+        return VStack(alignment: .leading, spacing: Space.s1) {
             if let note = exercise.note {
                 Label(note, glyph: "note.text")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
+                    .padding(.bottom, Space.s1)
             }
-            SetTableHeader(showsLastTime: !last.isEmpty, columns: columns)
             ForEach(sets) { set in
-                let index = working.firstIndex { $0.id == set.id }
-                SetRow(
-                    set: set,
-                    label: WorkoutProgress.label(of: set, in: sets),
-                    phase: set.isLogged ? .done : set.id == next?.id ? .current : .upcoming,
-                    last: last.isEmpty
-                        ? nil : .some(index.flatMap { ExerciseReadout.last($0, of: last, columns: columns) }),
-                    columns: columns,
-                    asksRPE: actions.asksRPE?.id == set.id,
-                    targetRPE: targetRPE,
-                    onCheck: { actions.check(set) },
-                    onEdit: { actions.edit(set, $0) },
-                    menu: actions.menu(set),
-                    onDrop: { actions.drop($0, set) },
-                    hold: actions.hold?.setID == set.id ? actions.hold : nil
-                )
+                let label = WorkoutProgress.label(of: set, in: sets)
+                if set.id == open?.id {
+                    SetCard(
+                        set: set,
+                        label: label,
+                        columns: columns,
+                        typing: actions.typing?.set.id == set.id ? actions.typing : nil,
+                        takesRPE: actions.takesRPE(set),
+                        targetRPE: ExerciseReadout.targetRPE(exercise.rpeRange),
+                        lastLine: lastLine(of: set, working: working),
+                        hold: actions.hold?.setID == set.id ? actions.hold : nil,
+                        actions: actions.sets
+                    )
+                    .padding(.vertical, Space.s1)
+                } else {
+                    SetLine(
+                        set: set, label: label, columns: columns,
+                        asksRPE: actions.asksRPE?.id == set.id, actions: actions.sets)
+                }
+            }
+            if let hint = firstTimeHint {
+                Text(verbatim: hint).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
             }
             Button(action: actions.addSet) {
                 Label("Add set", glyph: "plus")
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                     .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
             }
             .buttonStyle(.plain)
-            .padding(.top, Space.s1)
+            .padding(.top, Space.s2)
         }
     }
 
-    /// "8" or "7–8": the effort the plan asks for, or nil without one.
-    private var targetRPE: String? {
-        exercise.rpeRange.map { range in
-            range.min == range.max ? decimalText(range.max) : "\(decimalText(range.min))–\(decimalText(range.max))"
-        }
+    /// The set shown as a card: the one being typed into, else the next to log.
+    static func openSet(_ sets: [WorkoutSet], typing: WorkoutSet?) -> WorkoutSet? {
+        if let typing, sets.contains(where: { $0.id == typing.id }) { return typing }
+        return sets.first { !$0.isLogged }
     }
 
-    /// Last session's working sets, from before this workout began.
+    /// "Last time 110 × 8" for a working set, "First time" on a lift with
+    /// no history, nil for a warm-up, past last time's sets, or with last
+    /// time turned off.
+    private func lastLine(of set: WorkoutSet, working: [WorkoutSet]) -> String? {
+        guard showsLastTime, set.type != .warmup else { return nil }
+        guard !stats.isEmpty else { return String(localized: "First time") }
+        guard let index = working.firstIndex(where: { $0.id == set.id }),
+            let figure = ExerciseReadout.last(index, of: lastSets, columns: exercise.columns)
+        else { return nil }
+        return String(localized: "Last time \(figure)")
+    }
+
+    /// Last session's sets, from before this workout began.
     private var lastSets: [SetInput] {
-        guard showsLastTime, let stats = stats.first, let started = exercise.workout?.startedAt,
-            stats.lastPerformedAt < started
+        guard let stats = stats.first, let started = exercise.workout?.startedAt, stats.lastPerformedAt < started
         else { return [] }
         return stats.lastSets
     }
 
-    /// "Last time 185 × 10 · 10 · 9". With no history: that it's the first
-    /// time and, for a lift planned by effort, what the RPE means for the weight.
-    private var cue: String? {
-        if let line = ExerciseReadout.line(lastSets, columns: exercise.columns) {
-            return String(localized: "Last time \(line)")
-        }
-        guard showsLastTime, stats.isEmpty else {
-            if let measure = exercise.measure {
-                return ExerciseReadout.target(measure, columns: exercise.columns, rpe: exercise.rpeRange)
-            }
-            return ExerciseReadout.target(reps: exercise.repRange, rpe: exercise.rpeRange)
-        }
-        let needsWeight = exercise.orderedSets.contains { $0.loadLb == nil } && exercise.loadMode == .weight
-        if needsWeight, let rpe = exercise.rpeRange {
-            return String(localized: "First time on this lift. \(ExerciseReadout.effortHint(rpe: rpe)).")
-        }
-        return String(localized: "First time on this lift.")
+    /// On a first time with no weight yet, what the RPE means for picking one.
+    private var firstTimeHint: String? {
+        guard stats.isEmpty, exercise.loadMode == .weight, let rpe = exercise.rpeRange,
+            exercise.orderedSets.contains(where: { !$0.isLogged && $0.loadLb == nil })
+        else { return nil }
+        return "\(ExerciseReadout.effortHint(rpe: rpe))."
     }
 }

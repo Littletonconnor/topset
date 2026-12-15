@@ -38,7 +38,7 @@ public enum WorkoutActivity {
             number: number,
             count: working.count,
             figure: WorkoutProgress.figure(of: set),
-            target: exercise.flatMap { SetEntrySheet.target($0) },
+            target: exercise.flatMap { ExerciseReadout.target(reps: $0.repRange, rpe: $0.rpeRange) },
             lastTime: exercise?.lastTime
         )
     }

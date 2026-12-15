@@ -17,7 +17,7 @@ extension LiveWorkoutScreen {
             return
         }
         if !set.isLogged, let missing = missingField(set) {
-            sheet = .edit(set, missing)
+            type(set, missing)
             return
         }
         goNext = false
