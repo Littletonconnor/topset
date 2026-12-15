@@ -66,7 +66,7 @@ One UI test opens every screen of the app.
 - **It fails on** any issue from `performAccessibilityAudit` [[3]](#sources), any SwiftUI runtime warning or error-level entry in the app's log, and any screen whose load signpost passes its budget ([RFC 0008](0008-instant.md)).
 - **It saves a screenshot** of every screen and configuration to `artifacts/screens/`. CI attaches them to the pull request, so the reviewer flips through the change on a phone.
 - **How it is built (12 Dec 2026).** The sweep is the `TopsetUITests` target, run by `pnpm ios:sweep`. Each launch passes launch arguments a debug build reads: the screen, the seed, an empty phone (`-TopsetFresh`, because a UI test cannot delete the app) and the appearance (`-TopsetAppearance`, because the simulator's own setting is ignored when tests run from the command line), plus the system's text size argument. Screens come from the same names the screenshot tour uses, listed once in the test target. Screenshots are kept in the test results and copied to `build/sweep`. After the tests, the app's log since the start of the run must hold no error or fault.
-- **Rollout.** Until a first run comes back clean, the sweep runs nightly, by hand, and on pull requests with the `sweep` label, and does not block merging. Once it is clean, it joins the iOS check.
+- **Rollout.** The sweep runs by hand on a Mac and does not block merging. Its nightly CI run was removed on 15 Dec 2026: it took over an hour on two macOS runners and failed most nights. Once it comes back clean by hand, it can join the iOS check.
 
 ### 3. The tool sweep
 

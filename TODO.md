@@ -313,7 +313,7 @@ Claude reads the same rules over MCP.**
 ## Simulated lifters
 
 A hundred simulated lifters train a year every night against the progression
-math (`packages/training/test/simulation.test.ts`, the Simulate workflow).
+math (`packages/training/test/simulation.test.ts`).
 **Done when the nightly report has no finding a coach would call wrong.**
 
 - [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
@@ -699,8 +699,8 @@ Prove sign-in works from real AI clients before building every tool.
 
 ### Screen sweep
 
-The sweep and the perf tests run nightly, by hand, or with the `sweep` label
-on a pull request; they don't block merging yet.
+The sweep and the perf tests run by hand on a Mac (`pnpm ios:sweep`,
+`pnpm ios:perf`); CI no longer runs them.
 
 - [x] 🤖 `pnpm ios:sweep`: every screen in light, dark and large text, with
       Apple's accessibility audit.
