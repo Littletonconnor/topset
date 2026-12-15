@@ -30,6 +30,13 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
+      page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
+      boards H.0 to H.C. H.0 checks today's Home against Apple's
+      guidelines. Recommended **A · Summary** (your workout with its lifts,
+      then Highlights Topset writes, then numbers you pin, like Apple
+      Health). Also B · one screen with Start in thumb reach, and C · tiles
+      the Fitness way. Mixing pieces is fine; say which.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a
@@ -594,6 +601,9 @@ Home becomes three layers: Today (Topset), your widgets (you) and AI insights
 (your AI), per [RFC 0016](rfc/0016-home-and-insights.md). **Done when you
 can add, resize, stack and remove widgets on Home, and an insight your AI
 publishes from Claude shows in the AI stack with numbers Topset checked.**
+
+On hold for Connor's pick of a new Home (Waiting on Connor): options A and B
+replace the resizable widget grid, so RFC 0016 gets an amendment once he picks.
 
 - [ ] 🙋 Schedule the daily `home_check` prompt in your AI's app once the
       tools ship (RFC 0016 part 6), or run it in a chat where it can't be
