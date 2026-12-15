@@ -5,25 +5,11 @@ import Store
 import SwiftUI
 
 extension ProgramScreen {
-    /// Who built it, then its name as the large title.
+    /// The program's name as the large title. Who changed what lives in its change log.
     var header: some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            HStack(spacing: Space.s2) {
-                if program.origin != Actor.you.name {
-                    AIMark(client: program.origin.lowercased(), size: 28)
-                }
-                Text(verbatim: originLine).font(.topsetCallout).foregroundStyle(Palette.ink2)
-            }
-            Text(verbatim: program.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-        }
-        .padding(.top, Space.s2)
-    }
-
-    /// "Built by Claude · version 2".
-    private var originLine: String {
-        let version = program.current.map { " · version \($0.number)" } ?? ""
-        return program.originText + version
+        Text(verbatim: program.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, Space.s2)
     }
 
     /// The calendar's week now, while this program is in use and has started.

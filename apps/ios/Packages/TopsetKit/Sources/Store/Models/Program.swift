@@ -82,11 +82,4 @@ public final class Program {
     public var calendar: ProgramCalendar? {
         ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1)
     }
-
-    /// "Built by ChatGPT", "Built by you", with "· edited by you" once you changed it.
-    public var originText: String {
-        let maker = origin == Actor.you.name ? "you" : origin
-        let edited = versions.contains { $0.number > 1 && $0.authorName == Actor.you.name }
-        return "Built by \(maker)" + (edited && maker != "you" ? " · edited by you" : "")
-    }
 }
