@@ -20,7 +20,7 @@ struct DaySheet: View {
     @Query var workouts: [Workout]
     @Query private var stats: [ExerciseStats]
     @State private var path: [ExerciseScreen.Route] = []
-    @State private var detent: PresentationDetent = .medium
+    @State private var detent: PresentationDetent = Self.firstDetent
     @State var deleting: Workout?
     /// The lift row whose long press asked to delete, or nil for the ⋯ menu.
     @State var deletingFrom: String?
@@ -41,6 +41,11 @@ struct DaySheet: View {
 
     /// "Today", "Yesterday", else "Friday, December 11". Fixed for the sheet.
     private let title: String
+
+    /// Opens a little over half the screen, so the ⋯ sits in the top half and
+    /// iOS drops its menu down inside the sheet. At `.medium` the ⋯ falls
+    /// just below the middle, and the menu opens upward over the calendar.
+    static var firstDetent: PresentationDetent { .fraction(0.62) }
 
     init(key: String, date: Date, onAgain: @escaping (Workout) -> Void) {
         self.key = key
@@ -84,7 +89,7 @@ struct DaySheet: View {
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
             }
         }
-        .presentationDetents([.medium, .large], selection: $detent)
+        .presentationDetents([Self.firstDetent, .large], selection: $detent)
         .presentationDragIndicator(.visible)
         .onChange(of: path.isEmpty) { _, isEmpty in
             if !isEmpty { detent = .large }

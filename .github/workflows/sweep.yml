@@ -102,7 +102,7 @@ jobs:
           path: apps/ios/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
 
-      - name: Walk a new lifter's first day
+      - name: Walk a new lifter's first day and open every ⋯ menu
         run: apps/ios/scripts/xcode.sh journey
 
       - uses: actions/upload-artifact@v6

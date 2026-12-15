@@ -67,10 +67,7 @@ extension LiveWorkoutScreen {
             warmUps: entry.sets.count(where: { $0.type == .warmup }),
             actions: menuActions(item)
         )
-        Group {
-            exerciseRow(entry, menu: menu)
-        }
-        .modifier(removeDialog(for: [item]))
+        exerciseRow(entry, menu: menu)
     }
 
     private func exerciseRow(_ entry: WorkoutProgress.Entry, menu: ExerciseMenu) -> some View {
@@ -79,7 +76,7 @@ extension LiveWorkoutScreen {
             lighterDayNotice(for: item)
             LiftPage(
                 entry: entry, showsLastTime: athlete?.preferences?.showLastTime ?? true,
-                calibration: calibrating[item.exerciseID], menu: menu,
+                calibration: calibrating[item.exerciseID], menu: menu, removeDialog: removeDialog(for: [item]),
                 actions: cardActions(addSet: { log.addSet(to: item) }),
                 pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
                     LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
@@ -104,20 +101,7 @@ extension LiveWorkoutScreen {
             canRemoveRound: WorkoutLog.canRemoveRound(first),
             actions: supersetActions(first)
         )
-        Group {
-            supersetRow(entries, menu: menu)
-        }
-        .modifier(removeDialog(for: lifts))
-        .confirmationDialog(
-            "Remove the superset's lifts?",
-            isPresented: Binding(
-                get: { removingSuperset?.id == first.id }, set: { if !$0 { removingSuperset = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button("Remove from today", role: .destructive) { removeSuperset(first) }
-        } message: {
-            Text("Their logged sets go with them. Your program stays the same.")
-        }
+        supersetRow(entries, menu: menu)
     }
 
     private func supersetRow(_ entries: [WorkoutProgress.Entry], menu: SupersetMenu) -> some View {
@@ -128,11 +112,19 @@ extension LiveWorkoutScreen {
             showsLastTime: athlete?.preferences?.showLastTime ?? true,
             menu: menu,
             liftMenu: { liftMenu($0, in: entries) },
+            dialogs: .init(
+                superset: RemoveSupersetDialog(
+                    isPresented: Binding(
+                        get: { removingSuperset?.id == first.id }, set: { if !$0 { removingSuperset = nil } }),
+                    onRemove: { removeSuperset(first) }
+                ),
+                lift: { removeDialog(for: [$0]) }
+            ),
             actions: cardActions(addSet: { log.addRound(first) })
         )
     }
 
-    /// "Remove Bench Press?" on the card whose ⋯ asked, so iOS points the dialog at it.
+    /// "Remove Bench Press?", put on the ⋯ that asked, so iOS draws the dialog from it.
     func removeDialog(for lifts: [WorkoutExercise]) -> RemoveExerciseDialog {
         let ids = Set(lifts.map(\.id))
         let asked = removing.flatMap { ids.contains($0.id) ? $0 : nil }

@@ -23,7 +23,8 @@
 #                                  job log for `pnpm ios:shots`
 #   scripts/xcode.sh journey       tap a new lifter's first day through, from
 #                                  About you to History, with no AI
-#                                  (FirstWeekJourneyTests), into build/journey
+#                                  (FirstWeekJourneyTests), and open every ⋯
+#                                  menu (MenuPlacementTests), into build/journey
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
 #   scripts/xcode.sh run [--seed week3]
@@ -154,11 +155,13 @@ build_app() {
   echo "ios: app built in ${SECONDS}s"
 }
 
-# Builds the app and TopsetUITests, then runs one UI test class on the
-# booted simulator into build/<name>.xcresult, and copies what the tests
-# attached (screenshots, measurements) to build/<name>.
+# Builds the app and TopsetUITests, then runs the UI test classes named (one
+# or more, space-separated) on the booted simulator into
+# build/<name>.xcresult, and copies what the tests attached (screenshots,
+# measurements) to build/<name>.
 ui_tests() {
-  local class=$1 name=$2
+  local classes=$1 name=$2 class only=()
+  for class in $classes; do only+=(-only-testing:"TopsetUITests/$class"); done
   local results="$PWD/build/$name.xcresult" out="$PWD/build/$name"
   rm -rf "$results" "$out"
   xcodebuild build-for-testing -quiet -showBuildTimingSummary \
@@ -175,7 +178,7 @@ ui_tests() {
     xcodebuild test-without-building -quiet \
     -project Topset.xcodeproj -scheme TopsetUITests \
     -destination "$destination" -derivedDataPath "$derived_data" \
-    -resultBundlePath "$results" -only-testing:"TopsetUITests/$class" \
+    -resultBundlePath "$results" "${only[@]}" \
     "${settings[@]}" || status=65
   mkdir -p "$out"
   xcrun xcresulttool export attachments --path "$results" --output-path "$out" >/dev/null || true
@@ -379,7 +382,7 @@ PY
     exit $status
     ;;
   journey)
-    ui_tests FirstWeekJourneyTests journey
+    ui_tests "FirstWeekJourneyTests MenuPlacementTests" journey
     ;;
   perf)
     status=0
