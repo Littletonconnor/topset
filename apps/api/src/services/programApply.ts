@@ -8,6 +8,7 @@ import { Prescription } from "@topset/schema/program.ts";
 import type { Deload, ProgramDay, ProgressionRule, Schedule } from "@topset/schema/program.ts";
 import type { z } from "zod";
 import { exerciseById, unknownExercise } from "./catalog.ts";
+import type { CatalogRow } from "./catalog.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { nextSlotKey, slotKeysOf } from "./programKeys.ts";
@@ -94,14 +95,36 @@ function replaceSlot(context: Context, edit: SlotEdit): Failure | null {
   return null;
 }
 
+/** Targets that name one exercise's weight: a load, bodyweight or an assist means nothing on another lift. */
+const EXERCISE_BOUND: ReadonlySet<Prescription["target"]["kind"]> = new Set(["load", "bodyweight", "assisted"]);
+
+/**
+ * The target a swapped-in exercise starts from when the op gives none. A load
+ * never carries across lifts (a 165 lb barbell row is no dumbbell row): the new
+ * lift starts on RPE, or bodyweight when it is logged in reps alone, and the
+ * app finds its weight.
+ */
+function carriedTarget(target: Prescription["target"], tracking: CatalogRow["tracking"]): Prescription["target"] {
+  if (!EXERCISE_BOUND.has(target.kind)) {
+    return target;
+  }
+  return tracking === "reps" ? { kind: "bodyweight", added_lb: null } : { kind: "rpe" };
+}
+
 export const swapExercise: Handler<"swap_exercise"> = (op, context) => {
-  if (exerciseById(op.exercise_id) === undefined) {
+  const exercise = exerciseById(op.exercise_id);
+  if (exercise === undefined) {
     return unknownExercise(op.exercise_id);
   }
   return replaceSlot(context, {
     slotKey: op.slot_key,
     kind: "swapped",
-    patch: (item) => ({ ...item, ...op.with, exercise_id: op.exercise_id }),
+    patch: (item) => ({
+      ...item,
+      target: carriedTarget(item.target, exercise.tracking),
+      ...op.with,
+      exercise_id: op.exercise_id,
+    }),
   });
 };
 

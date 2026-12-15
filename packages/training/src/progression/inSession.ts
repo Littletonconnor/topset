@@ -70,7 +70,9 @@ function points(input: SetToSetInput): {
   const over = set.rpe === null ? 0 : Math.max(0, set.rpe - target.rpe.max);
   const open = set.rpe !== null && set.rpe <= OPEN_ENDED_RPE && set.reps >= target.reps.max ? 1 : 0;
   const under = set.rpe === null || short > 0 ? 0 : Math.max(0, target.rpe.min - set.rpe + open);
-  return { down: over + short, up: under + extra, short, extra };
+  // Reps past the top offset effort over target, and effort over target offsets them: 13 reps at RPE 10
+  // against 8–10 @ 8 is one point light, not two points heavy.
+  return { down: Math.max(0, over + short - extra), up: Math.max(0, under + extra - over), short, extra };
 }
 
 function said(input: SetToSetInput, short: number, extra: number): string {
@@ -100,7 +102,8 @@ function changeFor(input: SetToSetInput): number {
 
 /**
  * The next working set's load. Two or more points off target (each rep short
- * of the range, or past its top, is a point) moves it 4% a point, at most 10% up and 15% down; a
+ * of the range, or past its top, is a point, and reps past the top offset
+ * RPE over target) moves it 4% a point, at most 10% up and 15% down; a
  * first set 3 or more reps short, or at RPE 10 short of the range, drops the
  * full 15%. One point off is noise and holds. RPE 6 at the top of the range
  * is open-ended (4 or more left), so it counts a point further under. Two changes at most. On an

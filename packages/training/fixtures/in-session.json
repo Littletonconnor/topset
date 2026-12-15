@@ -573,6 +573,66 @@
         "load_lb": 0,
         "because": null
       }
+    },
+    {
+      "name": "reps past the top offset RPE: 13 at RPE 10 against 8–10 @ 7–8 is one point light, so it holds",
+      "input": {
+        "load_lb": 100,
+        "set": {
+          "reps": 13,
+          "rpe": 10
+        },
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": true,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine"
+      },
+      "expected": {
+        "load_lb": 100,
+        "because": null
+      }
+    },
+    {
+      "name": "reps past the top with RPE on target: 14 at RPE 8 against 8–10 @ 7–8 is 4 points light",
+      "input": {
+        "load_lb": 100,
+        "set": {
+          "reps": 14,
+          "rpe": 8
+        },
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false
+      },
+      "kit": {
+        "loading_type": "machine"
+      },
+      "expected": {
+        "load_lb": 110,
+        "because": "14 reps at RPE 8. Next set 110."
+      }
     }
   ]
 }

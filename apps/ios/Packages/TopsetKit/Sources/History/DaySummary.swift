@@ -3,7 +3,8 @@ import Store
 import Training
 
 /// What History's day sheet shows: every exercise done that day once, with
-/// each workout's sets on its own line, and a quiet line naming the workouts.
+/// each workout's sets as one line per weight, and a quiet line naming the
+/// workouts.
 /// Plain values, so it is tested without a database.
 struct DaySummary {
     /// One workout, as the summary reads it.
@@ -23,26 +24,16 @@ struct DaySummary {
         let exercises: [Exercise]
     }
 
-    /// One logged set, written the house way.
-    struct Chip: Hashable {
-        enum Kind: Hashable {
-            case warmup
-            case working
-            /// The heaviest working set of the exercise that day.
-            case top
-        }
-
-        let text: String
-        let kind: Kind
-    }
-
     /// One workout's sets of an exercise.
     struct Line: Identifiable {
         /// The workout's id.
         let id: String
         /// Shown only when the exercise was done in more than one workout that day.
         let startedAt: Date?
-        let chips: [Chip]
+        /// The sets as one line per weight, RPE under it.
+        let line: SetLine
+        /// Logged sets, warm-ups included, to compare with the lift's session before.
+        let sets: [SetInput]
     }
 
     struct Lift: Identifiable {
@@ -81,19 +72,11 @@ struct DaySummary {
         }
         lifts = order.map { id in
             let done = sets[id] ?? []
-            let top = Self.top(done.flatMap(\.sets))
             let measured = Self.measuredColumns(id, sets: done.flatMap(\.sets))
-            var marked = false
             let lines = done.map { workout, sets in
                 Line(
-                    id: workout.workoutID,
-                    startedAt: done.count > 1 ? workout.startedAt : nil,
-                    chips: sets.map { set in
-                        let isTop = !marked && top == set
-                        if isTop { marked = true }
-                        let text = measured?.figure(of: set) ?? Self.text(set)
-                        return Chip(text: text, kind: set.type == .warmup ? .warmup : isTop ? .top : .working)
-                    })
+                    id: workout.workoutID, startedAt: done.count > 1 ? workout.startedAt : nil,
+                    line: SetLine(sets, columns: measured), sets: sets)
             }
             let paired = partners[id] ?? []
             return Lift(
@@ -111,15 +94,6 @@ struct DaySummary {
         return entry.exercises.filter {
             $0.superset == letter && $0.exerciseID != exercise.exerciseID && !$0.sets.isEmpty
         }.map(\.name)
-    }
-
-    /// Chips for a list of sets, the top set marked: the Exercise screen's day card.
-    static func chips(_ sets: [SetInput], exerciseID: String) -> [Chip] {
-        DaySummary([
-            Entry(
-                workoutID: "", name: "", startedAt: .distantPast,
-                exercises: [.init(exerciseID: exerciseID, name: "", sets: sets)])
-        ]).lifts.first?.lines.first?.chips ?? []
     }
 
     /// The columns of a hold, carry, piece of cardio or assisted lift, whose
@@ -140,15 +114,6 @@ struct DaySummary {
             return unique.isEmpty ? nil : unique.joined(separator: " · ")
         }
         return names.count == 2 ? "\(name), twice" : "\(name), \(names.count) times"
-    }
-
-    /// "185 × 8 @ 8", "BW × 12", "45 s", "25 × 1:30".
-    static func text(_ set: SetInput) -> String {
-        guard set.reps == nil, let seconds = set.durationS else { return PersonalBest.setText(set) }
-        let whole = Int(seconds.rounded())
-        let time = whole < 60 ? "\(whole) s" : "\(whole / 60):" + String(format: "%02d", whole % 60)
-        guard let load = set.loadLb, load > 0 else { return time }
-        return "\(loadText(load)) × \(time)"
     }
 
     /// The heaviest working set with a load, and the most reps at that load.

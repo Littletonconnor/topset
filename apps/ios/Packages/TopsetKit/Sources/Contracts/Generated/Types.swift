@@ -15629,6 +15629,8 @@ extension Components {
                 ])
             }
         }
+        /// Puts another exercise in a slot, keeping its slot_key.
+        ///
         /// - Remark: Generated from `#/components/schemas/SwapExerciseOp`.
         package struct SwapExerciseOp: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SwapExerciseOp/op`.
@@ -15641,6 +15643,8 @@ extension Components {
             package var slotKey: Components.Schemas.SlotKey
             /// - Remark: Generated from `#/components/schemas/SwapExerciseOp/exercise_id`.
             package var exerciseId: Components.Schemas.ExerciseID
+            /// Fields to change with the swap. Left out, the slot keeps its sets, reps and RPE; a load, bodyweight or assist target becomes an RPE target, because a load never carries to another lift, and the app finds the new lift's weight.
+            ///
             /// - Remark: Generated from `#/components/schemas/SwapExerciseOp/with`.
             package struct WithPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/SwapExerciseOp/with/sets`.
@@ -15712,6 +15716,8 @@ extension Components {
                     ])
                 }
             }
+            /// Fields to change with the swap. Left out, the slot keeps its sets, reps and RPE; a load, bodyweight or assist target becomes an RPE target, because a load never carries to another lift, and the app finds the new lift's weight.
+            ///
             /// - Remark: Generated from `#/components/schemas/SwapExerciseOp/with`.
             package var with: Components.Schemas.SwapExerciseOp.WithPayload?
             /// Creates a new `SwapExerciseOp`.
@@ -15720,7 +15726,7 @@ extension Components {
             ///   - op:
             ///   - slotKey:
             ///   - exerciseId:
-            ///   - with:
+            ///   - with: Fields to change with the swap. Left out, the slot keeps its sets, reps and RPE; a load, bodyweight or assist target becomes an RPE target, because a load never carries to another lift, and the app finds the new lift's weight.
             package init(
                 op: Components.Schemas.SwapExerciseOp.OpPayload,
                 slotKey: Components.Schemas.SlotKey,
@@ -15764,6 +15770,8 @@ extension Components {
                 ])
             }
         }
+        /// Changes a slot's sets, reps, target, RPE or rest.
+        ///
         /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp`.
         package struct UpdatePrescriptionOp: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/op`.
@@ -15774,6 +15782,8 @@ extension Components {
             package var op: Components.Schemas.UpdatePrescriptionOp.OpPayload
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/slot_key`.
             package var slotKey: Components.Schemas.SlotKey
+            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }.
+            ///
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set`.
             package struct SetPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/superset`.
@@ -15944,6 +15954,8 @@ extension Components {
                     ])
                 }
             }
+            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }.
+            ///
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set`.
             package var set: Components.Schemas.UpdatePrescriptionOp.SetPayload
             /// Creates a new `UpdatePrescriptionOp`.
@@ -15951,7 +15963,7 @@ extension Components {
             /// - Parameters:
             ///   - op:
             ///   - slotKey:
-            ///   - set:
+            ///   - set: Only the fields to change, such as { reps: { min: 5, max: 8 } }.
             package init(
                 op: Components.Schemas.UpdatePrescriptionOp.OpPayload,
                 slotKey: Components.Schemas.SlotKey,
@@ -16566,21 +16578,29 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/ProgramChange`.
         package struct ProgramChange: Codable, Hashable, Sendable {
+            /// The active program's id, from get_program.
+            ///
             /// - Remark: Generated from `#/components/schemas/ProgramChange/program_id`.
             package var programId: Components.Schemas.ProgramID
+            /// program.version from the get_program you read. If the program moved on, the call fails with stale_base_version.
+            ///
             /// - Remark: Generated from `#/components/schemas/ProgramChange/base_version`.
             package var baseVersion: Swift.Int
+            /// The program week the change starts. Left out, next week; the current week is allowed, a finished one is not.
+            ///
             /// - Remark: Generated from `#/components/schemas/ProgramChange/effective_from_week`.
             package var effectiveFromWeek: Swift.Int?
+            /// Every edit for this request in one list: a new proposal replaces your earlier pending one.
+            ///
             /// - Remark: Generated from `#/components/schemas/ProgramChange/changes`.
             package var changes: [Components.Schemas.ChangeOp]
             /// Creates a new `ProgramChange`.
             ///
             /// - Parameters:
-            ///   - programId:
-            ///   - baseVersion:
-            ///   - effectiveFromWeek:
-            ///   - changes:
+            ///   - programId: The active program's id, from get_program.
+            ///   - baseVersion: program.version from the get_program you read. If the program moved on, the call fails with stale_base_version.
+            ///   - effectiveFromWeek: The program week the change starts. Left out, next week; the current week is allowed, a finished one is not.
+            ///   - changes: Every edit for this request in one list: a new proposal replaces your earlier pending one.
             package init(
                 programId: Components.Schemas.ProgramID,
                 baseVersion: Swift.Int,
@@ -16632,16 +16652,20 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/ScaleLoadOp/op`.
             package var op: Components.Schemas.ScaleLoadOp.OpPayload
+            /// One lift; left out, every lift in the session.
+            ///
             /// - Remark: Generated from `#/components/schemas/ScaleLoadOp/slot_key`.
             package var slotKey: Components.Schemas.SlotKey?
+            /// Percent change to the planned loads, such as -10.
+            ///
             /// - Remark: Generated from `#/components/schemas/ScaleLoadOp/pct`.
             package var pct: Swift.Int
             /// Creates a new `ScaleLoadOp`.
             ///
             /// - Parameters:
             ///   - op:
-            ///   - slotKey:
-            ///   - pct:
+            ///   - slotKey: One lift; left out, every lift in the session.
+            ///   - pct: Percent change to the planned loads, such as -10.
             package init(
                 op: Components.Schemas.ScaleLoadOp.OpPayload,
                 slotKey: Components.Schemas.SlotKey? = nil,
@@ -16685,16 +16709,20 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/ChangeSetsOp/op`.
             package var op: Components.Schemas.ChangeSetsOp.OpPayload
+            /// One lift; left out, every lift in the session.
+            ///
             /// - Remark: Generated from `#/components/schemas/ChangeSetsOp/slot_key`.
             package var slotKey: Components.Schemas.SlotKey?
+            /// Sets to add or take away per lift, such as -1. A lift keeps at least 1.
+            ///
             /// - Remark: Generated from `#/components/schemas/ChangeSetsOp/delta`.
             package var delta: Swift.Int
             /// Creates a new `ChangeSetsOp`.
             ///
             /// - Parameters:
             ///   - op:
-            ///   - slotKey:
-            ///   - delta:
+            ///   - slotKey: One lift; left out, every lift in the session.
+            ///   - delta: Sets to add or take away per lift, such as -1. A lift keeps at least 1.
             package init(
                 op: Components.Schemas.ChangeSetsOp.OpPayload,
                 slotKey: Components.Schemas.SlotKey? = nil,
@@ -16915,13 +16943,15 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/MoveDayOp/op`.
             package var op: Components.Schemas.MoveDayOp.OpPayload
+            /// The new date, today or later, in the same program week.
+            ///
             /// - Remark: Generated from `#/components/schemas/MoveDayOp/to`.
             package var to: Swift.String
             /// Creates a new `MoveDayOp`.
             ///
             /// - Parameters:
             ///   - op:
-            ///   - to:
+            ///   - to: The new date, today or later, in the same program week.
             package init(
                 op: Components.Schemas.MoveDayOp.OpPayload,
                 to: Swift.String
@@ -17018,18 +17048,24 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/SessionAdjustment`.
         package struct SessionAdjustment: Codable, Hashable, Sendable {
+            /// The planned session's date, today or later, YYYY-MM-DD in the lifter's time zone. get_program's position.next_session gives the next one.
+            ///
             /// - Remark: Generated from `#/components/schemas/SessionAdjustment/date`.
             package var date: Swift.String
+            /// Left out, the day planned on that date.
+            ///
             /// - Remark: Generated from `#/components/schemas/SessionAdjustment/day_key`.
             package var dayKey: Components.Schemas.DayKey?
+            /// Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day.
+            ///
             /// - Remark: Generated from `#/components/schemas/SessionAdjustment/changes`.
             package var changes: [Components.Schemas.AdjustOp]
             /// Creates a new `SessionAdjustment`.
             ///
             /// - Parameters:
-            ///   - date:
-            ///   - dayKey:
-            ///   - changes:
+            ///   - date: The planned session's date, today or later, YYYY-MM-DD in the lifter's time zone. get_program's position.next_session gives the next one.
+            ///   - dayKey: Left out, the day planned on that date.
+            ///   - changes: Lighter: scale_load and change_sets with no slot_key. A rest day: skip_day alone. Another day: move_day.
             package init(
                 date: Swift.String,
                 dayKey: Components.Schemas.DayKey? = nil,

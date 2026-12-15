@@ -12,7 +12,8 @@ import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
 import { exerciseById } from "./catalog.ts";
 import type { CatalogRow } from "./catalog.ts";
-import { clock, num, range } from "./display.ts";
+import { formatLb } from "@topset/training/display.ts";
+import { clock, range } from "./display.ts";
 import type { LoggedSession } from "./history.ts";
 import type { Setup } from "./setup.ts";
 
@@ -55,12 +56,12 @@ function measuredWork(slot: Prescription, exercise: CatalogRow | undefined): str
   return "?";
 }
 
-/** "190", "BW" for bodyweight, or "?" when there is no load yet. */
+/** "190" in the lifter's unit, "BW" for bodyweight, or "?" when there is no load yet. */
 function loadText(loadLb: number | null): string {
   if (loadLb === null) {
     return "?";
   }
-  return loadLb === 0 ? "BW" : num(loadLb);
+  return loadLb === 0 ? "BW" : formatLb(loadLb);
 }
 
 function rangeText(value: Range, text: (n: number) => string, bare: (n: number) => string): string {

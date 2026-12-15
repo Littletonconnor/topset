@@ -1,0 +1,67 @@
+import DesignSystem
+import SwiftUI
+import Training
+
+/// A `SetLine` on screen: the weights bold with a small unit, the reps after
+/// them, and the RPE of each set on a quieter line under it.
+struct SetLineView: View {
+    let line: SetLine
+    var style: Font.TextStyle = .body
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            sets
+                .font(.system(style, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let rpe = line.rpe {
+                Text(verbatim: rpe)
+                    .font(.topsetFootnote).monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [line.text, line.rpe].compactMap { $0 }.joined(separator: ", ")))
+    }
+
+    private var sets: Text {
+        var text = Text(verbatim: "")
+        for (index, group) in line.groups.enumerated() {
+            if index > 0 { text = text + Text(verbatim: " · ").foregroundStyle(Palette.ink3) }
+            if let load = group.load {
+                text = text + Text(verbatim: load)
+                if group.hasUnit {
+                    text =
+                        text
+                        + Text(verbatim: " \(WeightUnit.current.symbol)").font(.topsetFootnote).foregroundStyle(
+                            Palette.ink3)
+                }
+                text = text + Text(verbatim: " × \(group.figures)")
+            } else {
+                text = text + Text(verbatim: group.figures)
+            }
+        }
+        return text
+    }
+}
+
+/// "+5 lb" in green with an up arrow for a gain; anything else in grey.
+struct ChangeLabel: View {
+    let change: SessionChange
+
+    var body: some View {
+        HStack(spacing: 2) {
+            if change.isUp {
+                Image(glyph: "arrow.up").font(.caption2.weight(.bold))
+            }
+            Text(verbatim: change.text.replacingOccurrences(of: "+", with: change.isUp ? "" : "+"))
+        }
+        .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+        .foregroundStyle(change.isUp ? Palette.statusUp : Palette.ink2)
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: change.text))
+    }
+}

@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What you lifted on one day: each exercise once with its sets as chips, and
-/// the workout names on one quiet line. Tap an exercise for its history; ⋯,
+/// What you lifted on one day: each lift once with its sets as one line per
+/// weight and what moved since it last ran, and the workout names on one
+/// quiet line. Tap a lift for its page; ⋯,
 /// or a long press on an exercise, repeats, notes or deletes a workout. Do
 /// this again at the foot starts the day's workout fresh, with today's targets. Reads the phone's database only.
 struct DaySheet: View {
@@ -30,6 +31,8 @@ struct DaySheet: View {
     @State private var summary = DaySummary([])
     /// Exercises whose best estimated max ever was set on this day.
     @State private var bests: Set<String> = []
+    /// What moved in each lift since its session before this day.
+    @State private var changes: [String: SessionChange] = [:]
     /// "Squat · 8:02 AM · 4 sets", each workout's menu group title, by id.
     @State var labels: [String: String] = [:]
 
@@ -94,6 +97,7 @@ struct DaySheet: View {
             labels = Dictionary(
                 uniqueKeysWithValues: workouts.map { ($0.id, "\($0.name) · \(time($0)) · \(setsText($0))") })
         }
+        .task(id: summary.lifts.map(\.id)) { await loadChanges() }
         .onChange(of: stats.map(\.bestAt), initial: true) {
             let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
             bests = Set(onDay.map(\.exerciseID))
@@ -105,18 +109,11 @@ struct DaySheet: View {
     @ViewBuilder
     private var againButton: some View {
         if let last = workouts.max(by: { $0.startedAt < $1.startedAt }) {
-            VStack(spacing: Space.s2) {
-                PrimaryButton(running ? "Resume workout" : "Do this again") { again(last) }
-                if !running {
-                    Text("Same lifts and sets. Weights from your latest numbers.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.top, Space.s2)
-            .background(Palette.bg)
-            .onAppear { running = WorkoutLog(context: context).activeWorkout() != nil }
+            PrimaryButton(running ? "Resume workout" : "Do this again") { again(last) }
+                .padding(.horizontal, Space.s4)
+                .padding(.top, Space.s2)
+                .background(Palette.bg)
+                .onAppear { running = WorkoutLog(context: context).activeWorkout() != nil }
         }
     }
 
@@ -130,7 +127,7 @@ struct DaySheet: View {
             ForEach(summary.lifts) { lift in
                 if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 74) }
                 NavigationLink(value: ExerciseScreen.Route(lift.id, day: key)) {
-                    LiftRow(lift: lift, isBest: bests.contains(lift.id))
+                    LiftRow(lift: lift, isBest: bests.contains(lift.id), change: changes[lift.id])
                 }
                 .buttonStyle(.plain)
                 // The row lifts as its own card, so the menu reads as the pressed row's.
@@ -143,6 +140,23 @@ struct DaySheet: View {
             }
         }
         .cardSurface()
+    }
+
+    /// Each lift's day against its last session before the day: the day's
+    /// first workout of it, so two workouts of one lift compare once.
+    private func loadChanges() async {
+        var found: [String: SessionChange] = [:]
+        let start = Calendar.current.startOfDay(for: date)
+        for lift in summary.lifts {
+            let history = await ExerciseHistoryQuery.load(lift.id, from: context.container)
+            guard !Task.isCancelled else { return }
+            let before = history.sessions.first { $0.date < start }
+            let today = lift.lines.flatMap(\.sets)
+            let tracking = Catalog.exercise(lift.id)?.tracking ?? .weightReps
+            found[lift.id] = SessionChange.between(
+                today, before?.sets, measure: SessionChange.measure(history, tracking: tracking))
+        }
+        changes = found
     }
 
     /// The day's workouts that logged this lift.

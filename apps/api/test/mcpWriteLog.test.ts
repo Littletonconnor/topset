@@ -118,7 +118,7 @@ describe("save_report and list_reports", () => {
     expect(out.report.period).toEqual({ from: "2026-12-07", to: "2026-12-13" });
     // The report app draws exactly this; it parses before drawing.
     const { figures } = ReportView.parse(out);
-    expect(figures.tiles.map((tile) => tile.label)).toEqual(["Sessions", "Sets", "Tonnage", "Bests"]);
+    expect(figures.tiles.map((tile) => tile.label)).toEqual(["Sessions", "Sets", "Bests"]);
     expect(figures.author).toBe("Claude");
     const [squat] = figures.lifts;
     expect(squat?.exercise).toEqual({ id: "back-squat", name: "Back Squat" });

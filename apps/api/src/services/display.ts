@@ -2,7 +2,7 @@
 // unit (stored in pounds), `load × reps @ RPE`, ranges with an en dash, numbers
 // with thousands commas.
 import type { Range } from "@topset/schema/primitives.ts";
-import { formatSet } from "@topset/training/display.ts";
+import { formatLb, formatSet } from "@topset/training/display.ts";
 import { displayUnit, fromPounds } from "@topset/training/units.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -26,7 +26,15 @@ export function range(value: Range): string {
 /** "315 × 5 @ 8", "315 × 5", "× 12" with no load: packages/training's notation. */
 export const setLine = formatSet;
 
-/** Working sets in one line: "185 × 8, 8, 7 @ 8–9" when the load holds, else each set. */
+/** A held load for setsLine: none, "BW" for bodyweight, or the load in the lifter's unit. */
+function headLoad(loadLb: number | null): string {
+  if (loadLb === null) {
+    return "";
+  }
+  return loadLb === 0 ? "BW" : formatLb(loadLb);
+}
+
+/** Working sets in one line: "185 × 8, 8, 7 @ 8–9" when the load holds, else each set. Load 0 is bodyweight: "BW × 8, 8, 7". */
 export function setsLine(sets: readonly { load_lb: number | null; reps: number | null; rpe: number | null }[]): string {
   const first = sets[0];
   if (first === undefined) {
@@ -38,7 +46,7 @@ export function setsLine(sets: readonly { load_lb: number | null; reps: number |
   }
   const rpes = sets.flatMap((set) => (set.rpe === null ? [] : [set.rpe]));
   const reps = sets.map((set) => (set.reps === null ? "?" : String(set.reps))).join(", ");
-  const head = first.load_lb === null ? "" : num(first.load_lb);
+  const head = headLoad(first.load_lb);
   const rpe = rpes.length === 0 ? "" : ` @ ${range({ min: Math.min(...rpes), max: Math.max(...rpes) })}`;
   return `${head} × ${reps}${rpe}`.trim();
 }

@@ -70,10 +70,12 @@ export const readEnvelope = {
 
 /** Every write takes these, except withdraw_proposal (withdrawing twice is harmless). */
 export const writeInput = {
-  /** Shown to the lifter on the card and in the change log. */
-  reason: Reason,
-  /** Sending the same key again returns the first result and writes nothing. */
-  idempotency_key: IdempotencyKey,
+  reason: Reason.describe(
+    "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log.",
+  ),
+  idempotency_key: IdempotencyKey.describe(
+    'Any string unique to this write, such as "swap-row-2026-12-15". Sending the same key again returns the first result and writes nothing, so a retry never doubles it.',
+  ),
 };
 
 export const WriteStatus = z.enum([
