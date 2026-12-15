@@ -476,10 +476,12 @@ with the rest of the program unchanged.**
 - [x] 🤖 The program's week and Day screen show this week's changes: rest
       and moved days, swapped, lighter and skipped exercises, who made each
       change and its reason, with Undo on the day.
-- [ ] 🤖 Show the adjusted day as dated on Home and History too, with the
+- [x] 🤖 Show the adjusted day as dated on Home and History too, with the
       reason ("Zero sleep, lighter day"), a moved day on its new date, and
-      the AI can read it back from `get_sessions` too. `get_program` already
-      lists them under `adjusted`.
+      the AI can read it back from `get_sessions` too: Today's card says a
+      day is off or moved and why, the next session passes over rest days,
+      History rings days taken off and lists Changed days under the month,
+      and `get_sessions` returns `adjusted` beside the sessions.
 - [x] 🤖 A sweep case and an end-to-end test: an adjustment for today,
       accepted, changes today's session and leaves next week's targets
       alone.
@@ -505,7 +507,9 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
       `SENTRY_DSN`; lint and `check:repo` make new code log and report.
 - [x] 🙋 Create the `topset-api` Sentry project (Node.js) and set its DSN as
       `SENTRY_DSN` on the Railway service, then press Deploy.
-- [ ] 🤖 Report the widget extension's crashes: it does not start Sentry.
+- [x] 🤖 Report the widget extension's crashes: the extension starts Sentry
+      itself in release builds, crashes only (no hang tracking, which Sentry
+      says misfires in widgets), with the app's DSN and environment.
 - [x] 🤖 A way to crash a TestFlight build on purpose: About Topset › "Send
       a test crash" ends the app through Sentry. It shows only in TestFlight
       builds, so it stays for the next time reporting needs proving.

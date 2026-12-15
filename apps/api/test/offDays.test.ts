@@ -2,6 +2,7 @@
 // the AI proposes a dated change to that day, the lifter accepts it, and only
 // that day changes. The program's targets for next week stay as they were.
 import { GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
+import { GetSessionsOutput } from "@topset/schema/mcp/readTraining.ts";
 import { ProposeSessionAdjustmentOutput } from "@topset/schema/mcp/writeProgram.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userCaller } from "../src/services/caller.ts";
@@ -93,6 +94,32 @@ describe("an off day", () => {
 });
 
 const mcp = () => mcpAs(database.deps, ai);
+
+const sessions = async (args: Readonly<Record<string, unknown>>) =>
+  okOf(await mcp().call("get_sessions", args), GetSessionsOutput);
+
+describe("reading the week back", () => {
+  it("lists this week's lighter, rest and moved days beside the sessions, with their reasons", async () => {
+    const out = await sessions({ period: { from: TODAY, to: "2026-12-20" } });
+    expect(out.adjusted.map((day) => [day.day_key, day.planned_on, day.runs_on, day.reason])).toEqual([
+      ["lower-a", TODAY, TODAY, "Zero sleep, lighter day"],
+      ["upper-b", "2026-12-17", null, "Sick, resting Thursday"],
+      ["lower-b", "2026-12-18", "2026-12-19", "Busy Friday, Lower B on Saturday"],
+    ]);
+  });
+
+  it("finds a moved day by its new date", async () => {
+    const out = await sessions({ period: { from: "2026-12-19", to: "2026-12-19" } });
+    expect(out.adjusted.map((day) => day.day_key)).toEqual(["lower-b"]);
+  });
+
+  it("leaves them out of a period before them and of one lift's sessions", async () => {
+    expect((await sessions({ period: { from: "2026-12-01", to: "2026-12-14" } })).adjusted).toEqual([]);
+    expect((await sessions({ period: { from: TODAY, to: "2026-12-20" }, exercise_id: "back-squat" })).adjusted).toEqual(
+      [],
+    );
+  });
+});
 
 describe("off-day checks", () => {
   it("keeps a rest day on its own", async () => {

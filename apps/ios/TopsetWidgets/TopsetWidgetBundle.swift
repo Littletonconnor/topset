@@ -7,6 +7,11 @@ import Widgets
 /// `Packages/TopsetKit/Sources/Widgets`.
 @main
 struct TopsetWidgetBundle: WidgetBundle {
+    /// Crashes in a widget or the Live Activity reach Sentry, like the app's.
+    init() {
+        WidgetCrashReporting.start()
+    }
+
     var body: some Widget {
         TodayWidget()
         WeekWidget()

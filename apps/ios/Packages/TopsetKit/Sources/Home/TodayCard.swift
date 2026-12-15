@@ -10,6 +10,8 @@ import Training
 /// a workout runs: the workout bar above the tabs resumes it.
 struct TodayCard: View {
     let today: HomeToday
+    /// What this week changed about the day, and why: "Lighter day · Claude: Zero sleep".
+    var note: String?
     let week: (now: Int, of: Int)?
     let hasAI: Bool
     let onRoute: (HomeRoute) -> Void
@@ -51,6 +53,7 @@ struct TodayCard: View {
                 0.8
             )
             .padding(.top, Space.s1)
+            noteLine
             if let detail {
                 Text(detail).font(isSentence ? .topsetBody : .topsetCallout).foregroundStyle(Palette.ink2)
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)
@@ -60,67 +63,15 @@ struct TodayCard: View {
         }
     }
 
-    /// Get started and Block done explain themselves in a sentence; the rest give figures.
-    private var isSentence: Bool {
-        switch today {
-        case .noProgram, .ended: return true
-        default: return false
-        }
-    }
-
-    /// See program sits on the eyebrow line when the day has no planned workout to start.
-    private var showsProgramLink: Bool {
-        switch today {
-        case .rest, .done, .startsLater, .weekDone: return true
-        default: return false
-        }
-    }
-
-    private var eyebrow: Text { Text(eyebrowText) }
-
-    private var eyebrowText: String {
-        let ofWeeks = week.map { " · week \($0.now) of \($0.of)" } ?? ""
-        switch today {
-        case .noProgram: return String(localized: "Get started")
-        case .ended: return String(localized: "Block done")
-        case .startsLater(_, let date): return "Program starts \(date.formatted(.dateTime.weekday(.wide)))"
-        case .today: return "Today\(ofWeeks)"
-        case .done(_, let on, _):
-            let when = Calendar.current.isDateInToday(on) ? "today" : on.formatted(.dateTime.weekday(.wide))
-            return "Done \(when)\(ofWeeks)"
-        case .rest: return "Rest day\(ofWeeks)"
-        case .upNext: return "Up next\(ofWeeks)"
-        case .weekDone(let count, _):
-            return week.map { "Week \($0.now) done · \(count) of \(count)" } ?? "Week done · \(count) of \(count)"
-        }
-    }
-
-    private var title: String {
-        switch today {
-        case .noProgram: return String(localized: "What will you train?")
-        case .ended(let name): return "\(name) is done"
-        case .startsLater(let day, _), .today(let day, _): return day.name
-        case .done(let name, _, _): return name
-        case .rest(let next), .weekDone(_, let next):
-            return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" } ?? "Rest"
-        case .upNext(let day, _, _): return day.name
-        }
-    }
-
-    private var detail: String? {
-        switch today {
-        case .noProgram:
-            return String(
-                localized:
-                    "Build a program, or just start lifting. Topset suggests next time’s weights from what you log.")
-        case .ended:
-            return String(
-                localized: "Same days from Monday, with weights from what you logged.")
-        case .startsLater(let day, _), .today(let day, _): return PlanText.summary(day)
-        case .done(_, _, let next):
-            return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
-        case .rest(let next), .weekDone(_, let next): return next.map { PlanText.summary($0.day) }
-        case .upNext(let day, let place, let of): return "Day \(place) of \(of) · \(PlanText.summary(day))"
+    /// What this week changed about the day, under its title.
+    @ViewBuilder
+    private var noteLine: some View {
+        if let note = shownNote {
+            Label(note, glyph: "calendar.badge.clock")
+                .font(.topsetFootnote.weight(.semibold))
+                .foregroundStyle(Palette.ink2)
+                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.s1)
         }
     }
 
@@ -155,6 +106,12 @@ struct TodayCard: View {
             CardButton(verbatim: "Start \(day.name) now", .tinted, glyph: "play.fill") { onRoute(.startDay(day)) }
         case .rest, .done:
             CardButton("Train anyway", .tinted, glyph: "play.fill") { onRoute(.startWorkout) }
+        case .off(let day, let change, _):
+            if case .moved = change.kind {
+                CardButton(verbatim: "Start \(day.name) now", .tinted, glyph: "play.fill") { onRoute(.startDay(day)) }
+            } else {
+                CardButton("Train anyway", .tinted, glyph: "play.fill") { onRoute(.startWorkout) }
+            }
         }
     }
 }

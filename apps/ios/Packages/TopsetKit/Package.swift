@@ -45,7 +45,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-http-types", exact: "1.8.0"),
     ],
     targets: [
-        // Sentry: crash, hang and out-of-memory reports from release builds. Only AppFeature links it.
+        // Sentry: crash, hang and out-of-memory reports from release builds. AppFeature links it for the app,
+        // and Widgets for the widget extension, which is its own process.
         // This is the prebuilt framework that sentry-cocoa's "Sentry" product points at, pinned by version
         // and checksum. Depending on it directly skips cloning sentry-cocoa's repository: about a gigabyte
         // that every CI run either downloaded or restored from cache before compiling anything.
@@ -96,7 +97,9 @@ let package = Package(
         .target(name: "Health", dependencies: ["Store", "Training", "Contracts"], swiftSettings: uiSettings),
 
         // The widgets and the Live Activity's views, for the widget extension.
-        .target(name: "Widgets", dependencies: ["Activities", "DesignSystem"], swiftSettings: uiSettings),
+        .target(
+            name: "Widgets", dependencies: ["Activities", "DesignSystem", "Sentry"], swiftSettings: uiSettings,
+            linkerSettings: [.linkedLibrary("c++")]),
 
         // Features: one target each, and they never import each other.
         .target(
@@ -143,7 +146,8 @@ let package = Package(
         .testTarget(name: "StoreTests", dependencies: ["Store", "Contracts", "Training", "APIClient"]),
         .testTarget(name: "ActivitiesTests", dependencies: ["Activities"], swiftSettings: uiSettings),
         .testTarget(name: "HealthTests", dependencies: ["Health", "Store"], swiftSettings: uiSettings),
-        .testTarget(name: "WidgetsTests", dependencies: ["Widgets", "Activities"], swiftSettings: uiSettings),
+        .testTarget(
+            name: "WidgetsTests", dependencies: ["Widgets", "Activities", "Sentry"], swiftSettings: uiSettings),
         .testTarget(
             name: "HomeTests", dependencies: ["Home", "Store", "Training", "Activities"], swiftSettings: uiSettings),
         .testTarget(

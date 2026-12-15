@@ -12,6 +12,7 @@ import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, searchCatalog } from "./catalog.ts";
 import { exerciseNames } from "./customExercises.ts";
+import { datedAdjustments } from "./datedAdjustments.ts";
 import { daysAgo, plural } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -165,7 +166,8 @@ export async function sessionHistory(deps: Deps, caller: Caller, input: Input): 
     limit: input.limit,
   });
   const exerciseIds = [...new Set(page.sessions.flatMap((s) => s.exercises.map((e) => e.exercise_id)))];
-  const [loaded, versions, names] = await Promise.all([
+  const withAdjusted = ids === null && after === null;
+  const [loaded, versions, names, adjusted] = await Promise.all([
     exerciseIds.length === 0 ? [] : loadSessions(deps, caller, { exerciseIds, to: span.to }),
     versionsById(
       deps,
@@ -173,6 +175,7 @@ export async function sessionHistory(deps: Deps, caller: Caller, input: Input): 
       page.sessions.flatMap((s) => (s.version_id === null ? [] : [s.version_id])),
     ),
     exerciseNames(deps, caller, exerciseIds),
+    withAdjusted ? datedAdjustments({ deps, caller }, active, span) : [],
   ]);
   const prs = prsBySession(loaded, historyOf(loaded));
   const shaping = { input, prs, versions, setup, names, only: ids === null ? null : new Set<string>(ids) };
@@ -183,5 +186,6 @@ export async function sessionHistory(deps: Deps, caller: Caller, input: Input): 
       nextCursor: page.nextCursor,
     }),
     sessions: page.sessions.map((session) => sessionLine(session, context.today, shaping)),
+    adjusted,
   };
 }
