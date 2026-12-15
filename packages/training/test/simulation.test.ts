@@ -3,8 +3,8 @@
 // through the progression math in the order the app runs it. Some checks
 // must never fail; the rest are judgment calls, held to a budget per lifter
 // so a change that makes them worse fails. `pnpm verify` runs 20 lifters on
-// a fixed seed; the nightly Simulate workflow runs 100 on a new seed each
-// night (SIM_LIFTERS, SIM_SEED) and writes the report to SIM_REPORT.
+// a fixed seed and CI on a seed from the commit; SIM_LIFTERS and SIM_SEED
+// run others, and SIM_REPORT names a file for the report.
 import { writeFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { report, simulate } from "./simulation.ts";
