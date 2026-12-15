@@ -5,11 +5,14 @@ import SwiftUI
 
 /// You › Body › Progress photos: photos by month, newest first, added from the
 /// photo library. They stay on this iPhone: never synced, never exported, and
-/// never shown to an AI. Long-press a photo to share or delete it.
+/// never shown to an AI. Touch and hold a photo to share or delete it; a
+/// delete waits for its Undo to go before the file goes.
 struct ProgressPhotosScreen: View {
     @State private var photos: [ProgressPhotos.Photo] = []
     @State private var picked: [PhotosPickerItem] = []
-    @State private var deleting: ProgressPhotos.Photo?
+    /// Deleted, kept on disk until its Undo goes.
+    @State private var pending: ProgressPhotos.Photo?
+    @State private var toast: ToastMessage?
     private let store = ProgressPhotos()
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 3)
 
@@ -47,20 +50,34 @@ struct ProgressPhotosScreen: View {
                 }
             }
         }
-        .onAppear { photos = store.all() }
+        .onAppear { reload() }
         .onChange(of: picked) { _, items in
             guard !items.isEmpty else { return }
             Task { await add(items) }
         }
-        .confirmationDialog(
-            "Delete this photo?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible, presenting: deleting
-        ) { photo in
-            Button("Delete photo", role: .destructive) {
-                store.delete(photo)
-                photos = store.all()
-            }
+        .toast($toast) { commitDelete() }
+        .onDisappear { commitDelete() }
+    }
+
+    private func reload() {
+        photos = store.all().filter { $0.id != pending?.id }
+    }
+
+    /// Off the grid at once, with Undo; the file goes when the toast does.
+    private func delete(_ photo: ProgressPhotos.Photo) {
+        commitDelete()
+        pending = photo
+        Motion.animate(.layout) { reload() }
+        toast = .undo(String(localized: "Photo deleted")) {
+            pending = nil
+            Motion.animate(.layout) { reload() }
         }
+    }
+
+    private func commitDelete() {
+        guard let photo = pending else { return }
+        pending = nil
+        store.delete(photo)
     }
 
     private func tile(_ photo: ProgressPhotos.Photo) -> some View {
@@ -76,7 +93,7 @@ struct ProgressPhotosScreen: View {
             .clipped()
             .contextMenu {
                 ShareLink(item: photo.url)
-                Button("Delete", glyph: "trash", role: .destructive) { deleting = photo }
+                Button("Delete", glyph: "trash", role: .destructive) { delete(photo) }
             }
             .accessibilityLabel(Text(verbatim: "Progress photo, \(photo.localDate)"))
     }
@@ -88,7 +105,7 @@ struct ProgressPhotosScreen: View {
             store.add(data, takenOn: LocalDate.string(for: .now))
         }
         picked = []
-        photos = store.all()
+        reload()
     }
 
     struct Month {

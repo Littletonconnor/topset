@@ -13,7 +13,7 @@ struct VersionScreen: View {
     let program: Program
     let number: Int
     /// After an undo or a go-back: what to say, and how to redo it.
-    let onChanged: (UndoToast.Message) -> Void
+    let onChanged: (ToastMessage) -> Void
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -155,10 +155,12 @@ struct VersionScreen: View {
             book.restore(version, of: program)
         }
         let saved = program.current?.number ?? number
-        let redo: (() -> Void)? = undone.map { target in
-            { ProgramBook(context: context).restore(target, of: program) }
+        if let undone {
+            onChanged(
+                .redo(String(localized: "Undone. Saved as version \(saved).")) { [context] in
+                    ProgramBook(context: context).restore(undone, of: program)
+                })
         }
-        onChanged(UndoToast.Message(text: "Undone. Saved as version \(saved).", redo: redo))
         dismiss()
     }
 }

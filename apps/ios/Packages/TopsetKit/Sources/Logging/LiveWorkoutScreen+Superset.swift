@@ -97,10 +97,9 @@ extension LiveWorkoutScreen {
             savedFromNowOn(entry)
             return
         }
-        toast = UndoToast.Message(
-            text: String(localized: "Ungrouped. Logged sets stay."),
-            redo: { [log] in log.arrangeSuperset(undo.lifts, restSeconds: undo.restSeconds) },
-            actionTitle: String(localized: "Undo"))
+        toast = .undo(String(localized: "Ungrouped. Logged sets stay.")) { [log] in
+            log.arrangeSuperset(undo.lifts, restSeconds: undo.restSeconds)
+        }
     }
 
     func removeSuperset(_ lift: WorkoutExercise) {

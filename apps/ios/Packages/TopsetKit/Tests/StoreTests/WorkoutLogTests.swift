@@ -34,6 +34,27 @@ struct WorkoutLogTests {
         #expect(entry.repRange == Bounds(min: 8, max: 12))
     }
 
+    @Test("a deleted set comes back with Undo exactly as it was")
+    func deleteAndRestore() throws {
+        let workout = log.start()
+        let entry = log.add(bench, to: workout, for: nil)
+        let set = try #require(entry.orderedSets.dropFirst().first)
+        log.update(set, loadLb: 185, reps: 8)
+        log.log(set, via: .row, restSeconds: 0)
+        log.rate(set, rpe: 8)
+        let id = set.id
+        let position = set.position
+        let deleted = try #require(log.delete(set))
+        #expect(entry.orderedSets.count == 2)
+        log.restore(deleted)
+        let back = try #require(entry.orderedSets.first { $0.id == id })
+        #expect(entry.orderedSets.count == 3)
+        #expect(back.position == position)
+        #expect(back.loadLb == 185 && back.reps == 8 && back.rpe == 8 && back.isLogged)
+        log.restore(deleted)
+        #expect(entry.orderedSets.count == 3)
+    }
+
     @Test("logging a set saves it and starts the rest timer")
     func logSet() throws {
         let workout = log.start()

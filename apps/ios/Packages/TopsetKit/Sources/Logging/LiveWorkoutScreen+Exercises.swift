@@ -77,16 +77,17 @@ extension LiveWorkoutScreen {
 
     private func exerciseRow(_ entry: WorkoutProgress.Entry, menu: ExerciseMenu) -> some View {
         let item = entry.exercise
-        return LiftPage(
-            entry: entry,
-            showsLastTime: athlete?.preferences?.showLastTime ?? true,
-            calibration: calibrating[item.exerciseID],
-            menu: menu,
-            actions: cardActions(addSet: { log.addSet(to: item) }),
-            pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
-                LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
-            }
-        )
+        return VStack(alignment: .leading, spacing: Space.s3) {
+            lighterDayNotice(for: item)
+            LiftPage(
+                entry: entry, showsLastTime: athlete?.preferences?.showLastTime ?? true,
+                calibration: calibrating[item.exerciseID], menu: menu,
+                actions: cardActions(addSet: { log.addSet(to: item) }),
+                pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
+                    LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
+                }
+            )
+        }
     }
 
     /// Whether the lift takes a weight, so warm-ups make sense.
@@ -172,7 +173,7 @@ extension LiveWorkoutScreen {
                 switchType: { log.setType(set, set.type == .warmup ? .working : .warmup) },
                 markNotDone: { toggle(set, via: .row) },
                 move: { offset in Motion.animate(.layout) { log.moveSet(set, by: offset) } },
-                delete: { Motion.animate(.layout) { log.delete(set) } }
+                delete: { deleteSet(set) }
             )
         )
     }
