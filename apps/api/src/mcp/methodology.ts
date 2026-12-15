@@ -16,7 +16,6 @@ Topset runs these rules on the phone, with or without an AI. Program from the sa
 
 | Rule | Number | Grade |
 | --- | --- | --- |
-| Least per week | 4 sets for a muscle group the program works directly | Strong |
 | Starting sets per muscle per week | 8 new, 10–12 intermediate, 12–14 advanced | Moderate |
 | Adding sets | At most 1 a week, only when every exercise for that muscle met its target | Weak |
 | Weekly cap Topset generates | 20 sets per muscle; more is the lifter's choice | Moderate |

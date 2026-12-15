@@ -108,6 +108,15 @@ describe("volume is judged per muscle", () => {
     });
   });
 
+  test("12 biceps and 12 triceps sets a week stay under the weekly cap", () => {
+    const arms = day("Arms", [
+      { id: "barbell-curl", sets: 6 },
+      { id: "overhead-cable-triceps-extension", sets: 6 },
+    ]);
+    const days = [arms, lower, arms, lower];
+    expect(codes(spec(days), days)).not.toContain("weekly_volume_high");
+  });
+
   test("more than 20 sets a week for one muscle", () => {
     const quads = day("Legs", [
       { id: "back-squat", sets: 4 },
@@ -120,22 +129,6 @@ describe("volume is judged per muscle", () => {
       path: "days",
       message: "quads gets 24 hard sets a week. Up to 20 grows it nearly as well in less time.",
     });
-  });
-
-  test("a group worked directly with fewer than 4 sets a week; helper-only work is not judged", () => {
-    const thin = day("Full", [
-      { id: "barbell-bench-press", sets: 3 },
-      { id: "back-squat", sets: 3 },
-      { id: "standing-calf-raise", sets: 2 },
-    ]);
-    const days = [thin];
-    const found = methodologyWarnings(spec(days), days).filter((f) => f.code === "weekly_volume_low");
-    expect(found.map((f) => f.message)).toEqual([
-      "chest gets 3 hard sets a week. 4 or more is the least that reliably grows it.",
-      "glutes gets 3 hard sets a week. 4 or more is the least that reliably grows it.",
-      "quads gets 3 hard sets a week. 4 or more is the least that reliably grows it.",
-      "calves gets 2 hard sets a week. 4 or more is the least that reliably grows it.",
-    ]);
   });
 });
 

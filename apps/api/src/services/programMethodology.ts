@@ -5,15 +5,13 @@
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import { exerciseById } from "./catalog.ts";
 import { num, plural } from "./display.ts";
-import { directGroups, groupSets, muscleSets, weeklyTotals } from "./muscleSets.ts";
+import { muscleSets, weeklyTotals } from "./muscleSets.ts";
 import type { Finding } from "./programNormalize.ts";
 
 /** Past this many hard sets for one muscle in a session, more sets add little. */
 export const SESSION_MUSCLE_SETS = 10;
 /** Past this many hard sets for one muscle in a week, Topset never generates more. */
 export const WEEKLY_MUSCLE_SETS = 20;
-/** Under this many hard sets a week, a muscle group gets less than the smallest dose that grows it. */
-export const WEEKLY_GROUP_MIN_SETS = 4;
 /** The rep window where hypertrophy is similar at any load. */
 export const REP_WINDOW = { min: 5, max: 30 } as const;
 /** A block longer than this many weeks wants a deload. */
@@ -71,22 +69,6 @@ function weeklyHigh(perDay: readonly ReadonlyMap<string, number>[]): Finding[] {
   );
 }
 
-/** A group the program trains directly, but with fewer than 4 sets a week. */
-function weeklyLow(days: readonly ProgramDay[]): Finding[] {
-  const direct = directGroups(days);
-  return [...weeklyTotals(days.map((day) => groupSets(day.prescriptions)))].flatMap(([group, sets]): Finding[] =>
-    direct.has(group) && sets < WEEKLY_GROUP_MIN_SETS
-      ? [
-          {
-            code: "weekly_volume_low",
-            path: "days",
-            message: `${group} gets ${num(sets)} hard sets a week. ${WEEKLY_GROUP_MIN_SETS} or more is the least that reliably grows it.`,
-          },
-        ]
-      : [],
-  );
-}
-
 function prescriptionHits(spec: ProgramSpec, item: Prescription, path: string): Finding[] {
   const exercise = exerciseById(item.exercise_id);
   const found: Finding[] = [];
@@ -127,12 +109,5 @@ export function methodologyWarnings(spec: ProgramSpec, days: readonly ProgramDay
     day.prescriptions.flatMap((item, j) => prescriptionHits(spec, item, `days[${i}].prescriptions[${j}]`)),
   );
   const perDay = days.map((day) => muscleSets(day.prescriptions));
-  return [
-    ...sessionVolume(days),
-    ...frequency(perDay),
-    ...weeklyHigh(perDay),
-    ...weeklyLow(days),
-    ...perSlot,
-    ...deload(spec),
-  ];
+  return [...sessionVolume(days), ...frequency(perDay), ...weeklyHigh(perDay), ...perSlot, ...deload(spec)];
 }

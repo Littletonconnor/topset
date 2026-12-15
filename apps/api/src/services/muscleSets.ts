@@ -1,7 +1,6 @@
-// Hard sets a program gives each muscle and group, per day and per week:
+// Hard sets a program gives each muscle, per day and per week:
 // what the volume warnings in validate_program count.
-import type { Prescription, ProgramDay } from "@topset/schema/program.ts";
-import type { MuscleGroup } from "@topset/schema/vocab.ts";
+import type { Prescription } from "@topset/schema/program.ts";
 import { muscleCredits } from "@topset/training/muscles.ts";
 import type { Muscle } from "@topset/training/muscles.ts";
 import { exerciseById } from "./catalog.ts";
@@ -62,20 +61,6 @@ export function muscleSets(prescriptions: readonly Prescription[]): Map<string, 
   return totals;
 }
 
-export function groupSets(prescriptions: readonly Prescription[]): Map<MuscleGroup, number> {
-  const totals = new Map<MuscleGroup, number>();
-  for (const item of prescriptions) {
-    const exercise = exerciseById(item.exercise_id);
-    if (exercise === undefined) {
-      continue;
-    }
-    for (const [group, credit] of muscleCredits(exercise).groups) {
-      totals.set(group, (totals.get(group) ?? 0) + credit * item.sets);
-    }
-  }
-  return totals;
-}
-
 export function weeklyTotals<K>(perDay: readonly ReadonlyMap<K, number>[]): Map<K, number> {
   const weekly = new Map<K, number>();
   for (const day of perDay) {
@@ -84,23 +69,4 @@ export function weeklyTotals<K>(perDay: readonly ReadonlyMap<K, number>[]): Map<
     }
   }
   return weekly;
-}
-
-/** Groups some exercise in the program works directly, not just as a helper. */
-export function directGroups(days: readonly ProgramDay[]): Set<MuscleGroup> {
-  const direct = new Set<MuscleGroup>();
-  for (const [group] of weeklyTotals(days.map((day) => groupSets(day.prescriptions)))) {
-    const worked = days.some((day) =>
-      day.prescriptions.some((item) => {
-        const exercise = exerciseById(item.exercise_id);
-        return (
-          exercise !== undefined && muscleCredits(exercise).groups.some(([g, credit]) => g === group && credit === 1)
-        );
-      }),
-    );
-    if (worked) {
-      direct.add(group);
-    }
-  }
-  return direct;
 }
