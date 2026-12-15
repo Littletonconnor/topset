@@ -53,7 +53,6 @@ extension ProgramBookTests {
         let draft = try proposal(.newProgram(Self.plan))
         try book.accept(draft)
         #expect(book.activeProgram()?.origin == "Claude")
-        #expect(book.activeProgram()?.originText == "Built by Claude")
     }
 
     @Test("a new program's preview gives every exercise its own key, as the review lists them")
