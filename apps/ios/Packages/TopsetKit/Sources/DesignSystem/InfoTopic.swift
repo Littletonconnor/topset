@@ -23,7 +23,7 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
         case .weeklySets:
             String(
                 localized:
-                    "Give most muscle groups 6 to 16 hard sets a week, arms and shoulders more. Land inside the shaded band and you're doing enough to grow."
+                    "Give most muscle groups 6 to 16 hard sets a week, arms and shoulders more. Inside the shaded band is enough to grow."
             )
         }
     }
@@ -37,21 +37,21 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
                     String(localized: "What counts"),
                     String(
                         localized:
-                            "Any working set at RPE 7 or harder, 3 reps or fewer left; unrated sets count too, warm-ups don't. A muscle that only helps, like triceps on bench, gets half a set."
+                            "Working sets at RPE 7 or harder count, unrated ones too; warm-ups don't. A muscle that only helps, like triceps on bench, gets half a set."
                     )
                 ),
                 InfoSection(
                     String(localized: "Why the bands differ"),
                     String(
                         localized:
-                            "Arms hold biceps and triceps, 8 to 14 sets each, so 16 to 28 together; shoulders hold three delts, 18 to 36. Hamstrings, glutes and calves already work in squats and deadlifts, so 6 to 12 of their own is plenty."
+                            "Arms are biceps and triceps together, 16 to 28; shoulders are three delts, 18 to 36. Squats and deadlifts already train hamstrings, glutes and calves, so 6 to 12 of their own is plenty."
                     )
                 ),
                 InfoSection(
                     String(localized: "Under or over"),
                     String(
                         localized:
-                            "Under it, add a set or two next week; for strength alone, the low end is enough. Over it works for a few weeks if you recover well, then pull back."
+                            "Under it, add a set or two; for strength, the low end is enough. Over is fine for a few weeks if you recover well."
                     )
                 ),
             ]
