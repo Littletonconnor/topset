@@ -11,7 +11,6 @@ import Training
 /// everything else, Why this weight included.
 struct LiftPage: View {
     let entry: WorkoutProgress.Entry
-    let showsLastTime: Bool
     /// Where Topset stands on the lift; nil when it isn't known yet.
     var calibration: CalibrationState?
     let menu: ExerciseMenu
@@ -48,7 +47,7 @@ struct LiftPage: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             header
             ExerciseSets(
-                exercise: exercise, showsLastTime: showsLastTime, isCalibrating: calibration != nil, actions: actions)
+                exercise: exercise, isCalibrating: calibration != nil, actions: actions)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -77,7 +77,7 @@ extension LiveWorkoutScreen {
         return VStack(alignment: .leading, spacing: Space.s3) {
             lighterDayNotice(for: item)
             LiftPage(
-                entry: entry, showsLastTime: athlete?.preferences?.showLastTime ?? true,
+                entry: entry,
                 calibration: calibrating[item.exerciseID], menu: menu, removeDialog: removeDialog(for: [item]),
                 actions: cardActions(addSet: { log.addSet(to: item) }),
                 pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
@@ -111,7 +111,6 @@ extension LiveWorkoutScreen {
         let first = lifts[0]
         return SupersetCard(
             lifts: lifts,
-            showsLastTime: athlete?.preferences?.showLastTime ?? true,
             menu: menu,
             liftMenu: { liftMenu($0, in: entries) },
             dialogs: .init(

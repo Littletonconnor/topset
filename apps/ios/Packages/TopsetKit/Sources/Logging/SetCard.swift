@@ -3,8 +3,7 @@ import Store
 import SwiftUI
 import Training
 
-/// The set you're on, opened up: "Set 2" and last time's same set on top,
-/// then a big field per number (lb · Reps, a hold's Time, m · Time for a
+/// The set you're on, opened up: "Set 2" on top, then a big field per number (lb · Reps, a hold's Time, m · Time for a
 /// rower piece) with RPE last, and a 72 pt check that logs it. Today's plan
 /// is already in the fields, in grey, so the check logs it as shown; tap a
 /// field to type over it on the keypad, which rings the field it types
@@ -22,8 +21,6 @@ struct SetCard: View {
     let takesRPE: Bool
     /// "8" or "7–8": the effort the plan asks for.
     let targetRPE: String?
-    /// "Last time 110 × 8", "First time", or nil with last time turned off.
-    let lastLine: String?
     /// The hold timer, while it runs on this set.
     let hold: HoldTimer?
     let actions: SetActions
@@ -67,12 +64,10 @@ struct SetCard: View {
         label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
     }
 
-    /// When a logged set was logged, while you change it; else last time.
+    /// When a logged set was logged, while you change it.
     private var detail: String? {
-        if typing != nil, let at = set.completedAt {
-            return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
-        }
-        return lastLine
+        guard typing != nil, let at = set.completedAt else { return nil }
+        return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
     }
 
     @ViewBuilder
