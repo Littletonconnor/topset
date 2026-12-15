@@ -1,4 +1,5 @@
 import Foundation
+import Training
 
 /// A set just deleted from a workout, kept so Undo can put it back exactly
 /// as it was: same id, place and numbers.
