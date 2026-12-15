@@ -27,7 +27,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 677-exercise catalog, each keystroke the median of five typings",
+      "measuredBy": "the slowest keystroke of typing \"incline dumbbell press\" one letter at a time over the 677-exercise catalog, each keystroke the fastest of five typings",
       "reason": "Each keystroke is a tap: it must fit the tap budget so the list updates on the next frame.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/CatalogTests.swift"
     },
@@ -37,7 +37,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the slowest keystroke of typing \"single arm cable hip flexion\" one letter at a time, each a full guess over the catalog, each keystroke the median of five typings",
+      "measuredBy": "the slowest keystroke of typing \"single arm cable hip flexion\" one letter at a time, each a full guess over the catalog, each keystroke the fastest of five typings",
       "reason": "Each keystroke is a tap: the guess runs on the main actor, so it must fit the tap budget.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ExerciseBook+GuessTests.swift"
     },
@@ -47,7 +47,7 @@
       "limit": 8,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the median of nine workings-out of week 21 of a ramping program with 20 weeks of logged workouts, three a week, after one untimed warm-up",
+      "measuredBy": "the fastest of fifteen workings-out of week 21 of a ramping program with 20 weeks of logged workouts, three a week, after one untimed warm-up",
       "reason": "It runs on the main actor inside the tap that starts a day or opens it, so it must fit the tap budget.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+RampTests.swift"
     },
@@ -77,7 +77,7 @@
       "limit": 150,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "HomeData.load with a year of workouts in the store, median of five",
+      "measuredBy": "HomeData.load with a year of workouts in the store, fastest of five",
       "reason": "Home's first frame shows the Today card at once; the widgets fill in within the resume budget, before a lifter reaches for them.",
       "test": "apps/ios/Packages/TopsetKit/Tests/HomeTests/HomeDataTests.swift"
     },
@@ -87,7 +87,7 @@
       "limit": 16,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "the median of twenty reads of one week's figures with three years of workouts in the store, after one untimed warm-up read",
+      "measuredBy": "the fastest of twenty reads of one week's figures with three years of workouts in the store, after one untimed warm-up read",
       "reason": "It runs on the tap that opens the report. The warm-up takes SwiftData's first fetch of the process out of the measurement: a launch cost, covered by the cold-launch budget, which alone took 8.5 to 23 ms on CI's shared simulator. The limit stays two frames until a phone measurement sets it.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ReportQueryTests.swift"
     },

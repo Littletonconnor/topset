@@ -50,9 +50,9 @@ struct ProgressionScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } header: {
-                SectionLabel("Ask for RPE")
+                InfoHeader("Ask for RPE", topic: .rpe)
             } footer: {
-                Text("RPE counts the reps you had left: 10 means none, 8 means two. Optional, and skipped on warm-ups.")
+                Text("Optional, and never asked on warm-ups.")
             }
         }
         .cue(.selection, trigger: progression)

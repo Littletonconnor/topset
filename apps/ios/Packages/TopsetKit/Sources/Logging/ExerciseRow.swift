@@ -33,6 +33,17 @@ struct ExerciseRow: Identifiable {
         return rows[index + step]
     }
 
+    /// Where a dragged row goes as it passes over `target`: it takes the
+    /// target's place, so dragged right it lands after the target and dragged
+    /// left before it. `.some(nil)` is the end of the workout; nil means no move.
+    static func dropPlace(of id: ID, onto target: ID, in rows: [ExerciseRow]) -> ExerciseRow?? {
+        guard id != target, let from = rows.firstIndex(where: { $0.id == id }),
+            let to = rows.firstIndex(where: { $0.id == target })
+        else { return nil }
+        if from > to { return .some(rows[to]) }
+        return .some(rows.indices.contains(to + 1) ? rows[to + 1] : nil)
+    }
+
     /// A sideways swipe on the page: 1 for the next lift (finger to the left),
     /// -1 for the one before, nil for a scroll or a short drag.
     static func swipeStep(_ translation: CGSize) -> Int? {

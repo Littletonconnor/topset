@@ -26,8 +26,6 @@ struct AIOnHomeScreen: View {
     @State private var choice = AskAIChoice(connections: [], remembered: nil)
     @State private var copies = 0
     @State private var showsCopied = false
-    @State private var showsInfo = false
-
     var body: some View {
         NavigationStack {
             Form {
@@ -43,10 +41,6 @@ struct AIOnHomeScreen: View {
             .navigationTitle("Your AI on Home")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("How it works", glyph: "info.circle") { showsInfo = true }
-                        .labelStyle(.iconOnly)
-                }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .safeAreaBar(edge: .bottom) {
@@ -54,7 +48,6 @@ struct AIOnHomeScreen: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s2)
             }
-            .sheet(isPresented: $showsInfo) { HomeCheckInfo(client: choice.selected) }
         }
         .cue(.success, trigger: copies)
         .onChange(of: connections, initial: true) { updateChoice() }
@@ -106,6 +99,8 @@ struct AIOnHomeScreen: View {
             .accessibilityHint("Copies what to paste into \(client.name)")
         } header: {
             intro(Self.intro(client))
+        } footer: {
+            Text(verbatim: Self.needs(client))
         }
     }
 
@@ -132,7 +127,7 @@ struct AIOnHomeScreen: View {
                 }
             }
         } header: {
-            Text(verbatim: String(localized: "What \(who) looks at"))
+            InfoHeader("What \(who) looks at", topic: .checkIns)
         }
     }
 
@@ -163,4 +158,13 @@ struct AIOnHomeScreen: View {
         copies += 1
     }
 
+    /// What the lifter's AI app needs to run the check-in, under its steps.
+    static func needs(_ client: AIClient) -> String {
+        switch client {
+        case .claude: String(localized: "Scheduled tasks in Claude need a Pro plan or higher.")
+        case .chatgpt: String(localized: "Scheduled tasks in ChatGPT need a paid plan.")
+        case .gemini: String(localized: "In Gemini, ask for a check-in in a chat.")
+        case .cursor, .other: String(localized: "Any app with scheduled tasks and connectors can run it.")
+        }
+    }
 }
