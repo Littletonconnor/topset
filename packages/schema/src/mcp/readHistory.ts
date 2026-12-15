@@ -7,11 +7,12 @@ import { Instant, LocalDate } from "../primitives.ts";
 import { Cursor, DateSpan, readEnvelope } from "./envelope.ts";
 
 export const ListChangesInput = z.strictObject({
-  /** Defaults to 30 days ago. */
-  since: LocalDate.optional(),
-  /** me: this connection's own changes. */
-  author: z.enum(["me", "lifter", "all"]).default("all"),
-  limit: z.number().int().min(1).max(50).default(20),
+  since: LocalDate.optional().describe("First day to list, YYYY-MM-DD. Left out, 30 days ago."),
+  author: z
+    .enum(["me", "lifter", "all"])
+    .default("all")
+    .describe("me: this connection's own changes, the ones it may revert. lifter: what they changed themselves."),
+  limit: z.number().int().min(1).max(50).default(20).describe("Most changes per page."),
   cursor: Cursor.optional(),
 });
 
@@ -36,11 +37,10 @@ export const ListChangesOutput = z.object({
 });
 
 export const ListReportsInput = z.strictObject({
-  program_id: ProgramID.optional(),
-  kind: ReportKind.optional(),
-  /** One report, with its sections. */
-  report_id: ReportID.optional(),
-  limit: z.number().int().min(1).max(20).default(8),
+  program_id: ProgramID.optional().describe("Only this program's reports."),
+  kind: ReportKind.optional().describe("Only weekly check-ins or block reviews."),
+  report_id: ReportID.optional().describe("One report, with its sections."),
+  limit: z.number().int().min(1).max(20).default(8).describe("Most reports per page."),
   cursor: Cursor.optional(),
 });
 

@@ -28,7 +28,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Training summary",
     scope: "training:read",
     description:
-      'The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags. Start here for "how is my training going".',
+      'The check-in tool. One period against another: sessions and sets done vs planned, top sets, e1RM changes, PRs, hard sets per muscle group, stall and RPE-drift flags, and whether a deload is due. Start here for "how is my training going"; mid-week, ask for last_week too, since this_week counts only what is logged so far.',
     input: summary.GetTrainingSummaryInput,
     output: summary.GetTrainingSummaryOutput,
   }),
@@ -115,7 +115,8 @@ export const TOOLS: readonly ToolContract[] = [
     name: "propose_program",
     title: "Propose a program",
     scope: "program:propose",
-    description: "A whole new program as a draft. The lifter accepts, edits or rejects it in the app.",
+    description:
+      "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. Validate it first. One pending proposal per connection: a new one replaces your earlier pending one.",
     input: program.ProposeProgramInput,
     output: program.ProposeProgramOutput,
   }),
@@ -123,7 +124,8 @@ export const TOOLS: readonly ToolContract[] = [
     name: "propose_program_change",
     title: "Propose a program change",
     scope: "program:propose",
-    description: "Edits to the current version, addressed by keys from get_program. Accepting writes the next version.",
+    description:
+      "Edits to the active program, addressed by the keys and version get_program returns. Accepting writes the next version from effective_from_week. Put every edit for one request in one call: a new proposal replaces your earlier pending one. Warnings list only what the change makes new or worse.",
     input: program.ProposeProgramChangeInput,
     output: program.ProposeProgramChangeOutput,
   }),
@@ -140,7 +142,8 @@ export const TOOLS: readonly ToolContract[] = [
     name: "log_session",
     title: "Log a workout",
     scope: "log:write",
-    description: "Logs a workout done away from the app. Lands at once, attributed to this connection, with undo.",
+    description:
+      "Logs a workout done away from the app, such as at a hotel or a friend's gym. Lands at once, attributed to this connection, with undo. Loads go in pounds. It can't change sets the lifter logged in the app.",
     input: log.LogSessionInput,
     output: log.LogSessionOutput,
   }),
@@ -148,7 +151,8 @@ export const TOOLS: readonly ToolContract[] = [
     name: "add_note",
     title: "Add a note",
     scope: "notes:write",
-    description: "A note the lifter sees in the app, on a session, exercise, day, program or the athlete.",
+    description:
+      "A note the lifter sees in the app, on a session, exercise, day, program or the athlete. Use it for what they tell you that should outlast the chat, such as a joint that felt off. Pin exercise notes they need every time.",
     input: log.AddNoteInput,
     output: log.AddNoteOutput,
   }),

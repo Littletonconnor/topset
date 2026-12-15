@@ -1,24 +1,15 @@
 // The parts of a report's figures that read the whole period: the stat tiles
-// across the top and the hard-sets chart. Every string is house notation, so
-// the report app only lays them out.
+// across the top and the hard-sets chart. Volume is hard sets, never tonnage.
+// Every string is house notation, so the report app only lays them out.
 import type { Lift, Tile, Volume } from "@topset/report-app/figures.ts";
-import { formatCount, formatCountDelta, formatDelta, formatLb, unitSymbol } from "@topset/training/display.ts";
-import { displayUnit, fromPounds } from "@topset/training/units.ts";
-import { GROUP_TARGETS, periodVolume } from "@topset/training/periodVolume.ts";
+import { formatCount, formatDelta, formatLb, unitSymbol } from "@topset/training/display.ts";
+import { GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import type { BandStatus } from "@topset/training/periodVolume.ts";
 import type { TrainingSummary } from "@topset/training/summary.ts";
-import type { SessionInput } from "@topset/training/types.ts";
 import { MuscleGroup } from "@topset/schema/vocab.ts";
-import { trainingCatalog } from "./catalog.ts";
 import { exerciseRef } from "./summaryShape.ts";
 
 const PR_WORDS = { e1rm: "e1RM", load: "load", rep: "rep", volume: "volume" } as const;
-
-/** 84213 → "84.2k"; under 10,000 in full: "8,450". In the lifter's unit. */
-function compactLb(pounds: number): string {
-  const value = fromPounds(pounds, displayUnit());
-  return value < 10_000 ? formatCount(value) : `${(Math.round(value / 100) / 10).toFixed(1)}k`;
-}
 
 function sessionsTile(summary: TrainingSummary, kind: "weekly" | "block"): Tile {
   const { sessions_done: done, sessions_planned: planned } = summary.adherence;
@@ -38,23 +29,6 @@ function setsTile(summary: TrainingSummary): Tile {
     value: formatCount(done),
     suffix: planned === 0 ? null : `of ${formatCount(planned)}`,
     detail: pct === null ? null : `${pct}%`,
-  };
-}
-
-/** Tonnage against the comparison period, worked out over the same sessions. */
-function tonnageTile(summary: TrainingSummary, sessions: readonly SessionInput[]): Tile {
-  const { compare } = summary;
-  const prior =
-    compare === null
-      ? 0
-      : periodVolume({ sessions, catalog: trainingCatalog(), period: compare, compare: null, by: "group" }).tonnage_lb;
-  const change = prior > 0 ? Math.round((100 * (summary.tonnage_lb - prior)) / prior) : null;
-  const vs = compare === null ? "" : ` vs ${compare.label.toLowerCase()}`;
-  return {
-    label: "Tonnage",
-    value: compactLb(summary.tonnage_lb),
-    suffix: unitSymbol(),
-    detail: change === null ? null : `${formatCountDelta(change)}%${vs}`,
   };
 }
 
@@ -83,16 +57,16 @@ function strengthTile(lifts: readonly Lift[]): Tile | null {
 }
 
 export function reportTiles(
-  loaded: { readonly summary: TrainingSummary; readonly sessions: readonly SessionInput[] },
+  loaded: { readonly summary: TrainingSummary },
   report: { readonly kind: "weekly" | "block"; readonly lifts: readonly Lift[] },
 ): Tile[] {
-  const { summary, sessions } = loaded;
+  const { summary } = loaded;
   if (report.kind === "weekly") {
-    return [sessionsTile(summary, "weekly"), setsTile(summary), tonnageTile(summary, sessions), bestsTile(summary)];
+    return [sessionsTile(summary, "weekly"), setsTile(summary), bestsTile(summary)];
   }
   const strength = strengthTile(report.lifts);
-  const fourth = strength ?? tonnageTile(summary, sessions);
-  return [sessionsTile(summary, "block"), setsTile(summary), bestsTile(summary), fourth];
+  const tiles = [sessionsTile(summary, "block"), setsTile(summary), bestsTile(summary)];
+  return strength === null ? tiles : [...tiles, strength];
 }
 
 const FLAGS: Readonly<Record<BandStatus, "under" | "low" | "over" | null>> = {

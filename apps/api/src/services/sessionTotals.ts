@@ -1,24 +1,7 @@
-// A logged session's totals for get_sessions: tonnage, minutes trained and the
-// sets its program day planned.
+// A logged session's totals for get_sessions: minutes trained and the sets its
+// program day planned. Never tonnage: volume is hard sets.
 import type { Session } from "@topset/schema/log.ts";
-import { setTonnage } from "@topset/training/sets.ts";
-import { exerciseById } from "./catalog.ts";
 import type { VersionLabel } from "./programs.ts";
-
-/** Pounds lifted, as the training math counts them. */
-export function tonnageOf(session: Session): number {
-  let total = 0;
-  for (const entry of session.exercises) {
-    const exercise = exerciseById(entry.exercise_id);
-    if (exercise === undefined) {
-      continue;
-    }
-    for (const set of entry.sets) {
-      total += setTonnage(set, exercise, session.bodyweight_lb);
-    }
-  }
-  return Math.round(total);
-}
 
 /** Minutes from start to end, pauses taken out; null without both times. */
 export function minutesOf(session: Session): number | null {
