@@ -1,6 +1,6 @@
 # RFC 0019: Progressive disclosure
 
-Status: Proposed.
+Status: Accepted (15 Dec 2026).
 
 ## Summary
 

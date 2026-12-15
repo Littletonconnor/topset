@@ -46,12 +46,6 @@ named, or tell any thread.
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
       Recommended **A · above the bar** (the dock or tab bar stays
       uncovered). Also B · in the bar and C · a pill at the top.
-- [ ] 🙋 **Look over Sets per muscle A on the canvas** (since 15 Dec). You
-      picked A; it's drawn into
-      [4.07 Build · your week](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#artboard-Scr-Build-Week),
-      with the info sheets beside it as 4.07a and 4.07b. Each muscle shows
-      its gap to its own band. It gets built once you say it looks good. See
-      "Sets per muscle card" below.
 - [ ] 🙋 **Look over the canvas with the Apple critique fixes** (since 15
       Dec; thread "Critique every screen against Apple's apps"). You picked
       all 15. They're drawn into the Home, Programs and You boards now
@@ -62,9 +56,6 @@ named, or tell any thread.
 
 ### Other decisions
 
-- [ ] 🙋 **Accept [RFC 0019](rfc/0019-progressive-disclosure.md),
-      progressive disclosure** (proposed 13 Dec): explanations move from grey
-      footers into ⓘ info sheets. Nothing is built until you say yes.
 - [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
       minute; the free runner takes about 12 minutes). See Fast builds.
 - [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
@@ -73,21 +64,29 @@ named, or tell any thread.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
-## Sets per muscle card
+## Info sheets for the rest of the app
 
-Connor picked A on 15 Dec: each muscle's state in words with a glyph
-(✓ In range, ↑ 1.5 to go, ↓ 2 over), measured against that muscle's own band.
-Under the band, a hatched orange stretch runs to the band's floor. Over it, a
-solid orange stretch runs past its top. The header gets an ⓘ button and the
-footer goes. Canvas boards: 4.07, 4.07a and 4.07b. Build only after Connor
-approves the canvas. The info sheet also needs RFC 0019 accepted.
+[RFC 0019](rfc/0019-progressive-disclosure.md): explanations move out of grey
+footers into one ⓘ sheet per topic (`InfoTopic`, `InfoHeader`). Sets per
+muscle is done; each line below is one topic, its copy written once.
 
-- [ ] 🤖 `VolumeRangeBars` and `WeekPlanScreen`: status words and glyphs,
-      the hatched gap to each group's own floor (`PeriodVolume.groupTargets`),
-      the solid orange past the top, a 0 to 20 scale, and no footer.
-- [ ] 🤖 `InfoSheet` and `InfoTopic.weeklySets`, with the copy from 4.07a
-      and 4.07b, opened from the card's ⓘ.
-- [ ] 🤖 Use the same rows on Review changes, so both screens read the same.
+- [x] 🤖 `InfoTopic`, `InfoSheet`, `InfoButton`, `InfoHeader`; Sets per muscle
+      on Build › Your week and Review changes (Connor picked A, 15 Dec): status
+      words and glyphs against each muscle's own band, the hatched gap, and its
+      sheet.
+- [ ] 🤖 RPE: replace the footers in Progression setup, Settings › Training
+      and the sets-and-reps editor.
+- [ ] 🤖 How weights go up (double progression): sets-and-reps editor,
+      Progression setup, Settings › Training.
+- [ ] 🤖 Deload: Build › the basics.
+- [ ] 🤖 Estimated one-rep max: the import preview.
+- [ ] 🤖 Plates and rounding: Your gym in setup, Settings › Gym and Units.
+- [ ] 🤖 What your AI can do: the AI connection screen and About.
+- [ ] 🤖 Versions and undo: Edit program, exercise options, the day sheet,
+      Programs.
+- [ ] 🤖 Swap Home's "How check-ins work" sheet (`HomeCheckInfo`) to
+      `InfoSheet`.
+- [ ] 🤖 `check:repo` fails on a footer past two sentences or 25 words.
 
 ## Apple critique fixes
 
