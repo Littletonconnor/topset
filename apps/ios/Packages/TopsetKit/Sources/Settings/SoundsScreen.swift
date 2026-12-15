@@ -69,7 +69,7 @@ extension Preferences.Haptics {
 }
 
 extension Chime {
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch self {
         case .restOver: "Rest over"
         case .newBest: "New best"
