@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// A set's options, on a long press of its row, as an iOS menu: change it,
 /// make it a warm-up or a working set, undo its check, move it, delete it.
