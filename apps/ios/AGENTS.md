@@ -94,8 +94,7 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   your training"), because a sentence about what Topset lacks answers a
   question nobody asked. A negative is only for a promise about their data
   ("It can never change a logged set"). Titles and buttons say what happens;
-  supporting text is outcome first, at most two short sentences, longer goes
-  behind an info button. Name the connected AI, write for the lifter with no
+  supporting text is outcome first, at most two short sentences. What a term or rule means is an `InfoTopic` behind `InfoHeader`, written once (RFC 0019 parts 1 to 4); a footer keeps only consequences, errors and live values. Name the connected AI, write for the lifter with no
   AI first, and set tone by the moment: terse mid-workout, plain in errors.
   Cut any sentence the lifter would act the same without: time estimates, what the screen does by itself, hedges, reassurance. `pnpm check:repo` catches "there's no", "we", hype, exclamation marks, "about a minute", "by itself", "often" and "something went wrong".
 - Loads are pounds in the store and the lifter's unit on screen. Show one

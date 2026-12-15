@@ -1,84 +1,58 @@
 import Foundation
 
-/// A topic an info sheet explains: written once here, opened from every
-/// screen that shows it, so two screens never explain it two ways. Each one
-/// leads with the answer, keeps every section to two sentences, and stays
-/// under 120 words before its sources.
+/// A topic an info sheet explains: written once, opened from every screen
+/// that shows it, so two screens never explain it two ways. Each one leads
+/// with the answer, keeps every section to two sentences, and stays under
+/// 120 words before its sources. The words live in `InfoCopy`.
 public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
     /// Weekly hard sets per muscle against each muscle's band.
     case weeklySets
+    /// Reps in reserve, the effort scale every set can carry.
+    case rpe
+    /// Double progression and the other rules that move weights.
+    case progression
+    /// The planned light week in a program.
+    case deload
+    /// Estimated one-rep max, the number every lift's trend is drawn in.
+    case e1rm
+    /// Plates owned in pairs, and how suggested weights round to them.
+    case plates
+    /// What a connected AI reads, drafts and never touches.
+    case aiAccess
+    /// Program versions, who made each, and undo.
+    case versions
+    /// The morning check-in an AI runs for Home.
+    case checkIns
 
     public var id: String { rawValue }
 
-    /// The topic as the screen names it, and the sheet's title.
-    public var title: String {
+    /// The sheet's words.
+    var copy: InfoCopy {
         switch self {
-        case .weeklySets: String(localized: "Sets per muscle")
+        case .weeklySets: .weeklySets
+        case .rpe: .rpe
+        case .progression: .progression
+        case .deload: .deload
+        case .e1rm: .e1rm
+        case .plates: .plates
+        case .aiAccess: .aiAccess
+        case .versions: .versions
+        case .checkIns: .checkIns
         }
     }
+
+    /// The topic as the screen names it, and the sheet's title.
+    public var title: String { copy.title }
 
     /// One or two short sentences a lifter could stop reading after.
-    public var answer: String {
-        switch self {
-        case .weeklySets:
-            String(
-                localized:
-                    "Give most muscle groups 6 to 16 hard sets a week, arms and shoulders more. Inside the shaded band is enough to grow."
-            )
-        }
-    }
+    public var answer: String { copy.answer }
 
     /// Up to three short sections: what counts, why, and what to do outside it.
-    public var sections: [InfoSection] {
-        switch self {
-        case .weeklySets:
-            [
-                InfoSection(
-                    String(localized: "What counts"),
-                    String(
-                        localized:
-                            "Working sets at RPE 7 or harder count, unrated ones too; warm-ups don't. A muscle that only helps, like triceps on bench, gets half a set."
-                    )
-                ),
-                InfoSection(
-                    String(localized: "Why the bands differ"),
-                    String(
-                        localized:
-                            "Arms are biceps and triceps together, 16 to 28; shoulders are three delts, 18 to 36. Squats and deadlifts already train hamstrings, glutes and calves, so 6 to 12 of their own is plenty."
-                    )
-                ),
-                InfoSection(
-                    String(localized: "Under or over"),
-                    String(
-                        localized:
-                            "Under it, add a set or two; for strength, the low end is enough. Over is fine for a few weeks if you recover well."
-                    )
-                ),
-            ]
-        }
-    }
+    public var sections: [InfoSection] { copy.sections }
 
-    /// The research behind the answer, newest claims last. Empty when the
-    /// topic explains Topset itself rather than a training claim.
-    public var sources: [InfoSource] {
-        switch self {
-        case .weeklySets:
-            [
-                InfoSource(
-                    "Schoenfeld, Ogborn & Krieger", "2017 · Journal of Sports Sciences · 15 studies",
-                    "https://doi.org/10.1080/02640414.2016.1210197"),
-                InfoSource(
-                    "Schoenfeld et al.", "2019 · Medicine & Science in Sports & Exercise",
-                    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6303131"),
-                InfoSource(
-                    "Baz-Valle et al.", "2022 · Journal of Human Kinetics",
-                    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877"),
-                InfoSource(
-                    "Pelland et al.", "2024 · SportRxiv preprint · 67 studies",
-                    "https://sportrxiv.org/index.php/server/preprint/view/460"),
-            ]
-        }
-    }
+    /// The research behind the answer. Empty when the topic explains Topset
+    /// itself rather than a training claim.
+    public var sources: [InfoSource] { copy.sources }
 
     /// Words in the answer and sections, the part a lifter reads before the sources.
     public var wordCount: Int {
@@ -86,6 +60,14 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
             .map { $0.split(whereSeparator: \.isWhitespace).count }
             .reduce(0, +)
     }
+}
+
+/// The words of one info sheet.
+struct InfoCopy {
+    let title: String
+    let answer: String
+    let sections: [InfoSection]
+    let sources: [InfoSource]
 }
 
 /// A small-caps label and at most two sentences under it.

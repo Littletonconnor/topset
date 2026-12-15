@@ -6,7 +6,7 @@ Status: Accepted (15 Dec 2026).
 
 A lifter opens Topset between sets, with a few seconds of attention and often one free thumb. Every sentence on a screen competes with the number that screen exists to show. Topset's screens today carry 69 explanatory footers across 178 list sections, and they mix three different jobs: what happens if you tap this, what a term means, and why a number matters. Only the first needs to be read at the moment of acting. The other two are read once, if ever, and then sit on the screen forever.
 
-This RFC adopts progressive disclosure as an app-wide rule. A screen shows what the lifter needs to decide or act now: the number, its state in words, and the consequence of the control in front of them. Definitions, reasons and research move behind a small info button that opens a native sheet, written once per topic and reused wherever the topic appears. Progressive disclosure is a long-standing usability practice that improves learnability, efficiency and error rate [[1]](#sources), and the iOS Human Interface Guidelines recommend it for controls and sheets [[2]](#sources) [[3]](#sources). People rarely read help text before acting [[5]](#sources), so text that is always visible costs everyone and helps few; text one tap away costs nothing until it is wanted.
+This RFC adopts progressive disclosure as an app-wide rule. A screen shows what the lifter needs to decide or act now: the number, its state in words, and the consequence of the control in front of them. Definitions, reasons and research move behind a small info button that opens a native sheet, written once per topic and reused wherever the topic appears. The proposal says when a sheet is the right tool and when another pattern is (part 1), where its button goes (part 2), what the sheet holds (part 3) and how it reads (part 4). Progressive disclosure is a long-standing usability practice that improves learnability, efficiency and error rate [[1]](#sources), and the iOS Human Interface Guidelines recommend it for controls and sheets [[2]](#sources) [[3]](#sources). People rarely read help text before acting [[5]](#sources), so text that is always visible costs everyone and helps few; text one tap away costs nothing until it is wanted.
 
 ## Problem
 
@@ -32,7 +32,7 @@ What changes: a sheet has room for a short answer, what counts, the reason, and 
 
 ## Goals
 
-1. Every footer in the app is a consequence, an error or a live value. Checked by `pnpm check:repo`, which fails on a footer string of more than two sentences or 25 words, the limit [RFC 0020](0020-voice-and-tone.md) sets for supporting text, and by review against the rules below.
+1. Every footer in the app is a consequence, an error or a live value. Checked by `pnpm check:repo` (`scripts/src/sectionFooters.ts`), which fails on a footer string of more than two sentences or 25 words, the limit [RFC 0020](0020-voice-and-tone.md) sets for supporting text, and by review against the rules below.
 2. Each topic is explained in exactly one place. Checked by the `InfoTopic` list: a topic's copy exists once, and a test fails if two topics share a title.
 3. An info sheet is read in under 30 seconds. Checked by a test that fails on a sheet body over 120 words, sources excluded.
 4. No state is shown by colour alone, and no info button hides something the lifter needs to act. Checked by the accessibility audit in `pnpm ios:sweep`, and by review against the rules below.
@@ -57,6 +57,26 @@ Everything else, meaning definitions, how a number is computed, why a range or r
 
 Nothing moves two levels deep. A sheet never opens another info sheet; designs that need a third level are usually too complex and lose people [[1]](#sources).
 
+#### Choosing the pattern
+
+An info sheet is one of five ways Topset explains something, and each fits one kind of need. The pattern follows from what the lifter needs the words for:
+
+| The lifter needs                                                  | Pattern                                                              | In Topset                                        |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
+| To act now: a consequence, an error, a live value, a consent line | On screen, as a footer, a row's detail or a `Notice`                 | "Week 3 only. Next week goes back to the plan."  |
+| What a term, rule or range means, the same for every lifter       | An info sheet, opened from the ⓘ on the header that names the topic  | RPE, deload, sets per muscle                     |
+| Why one computed number is what it is, from their own data        | A popover anchored to that number, holding the lines Topset computed | Why this weight, on a lift's page in the workout |
+| A subject with its own data, controls or more than 120 words      | A screen of its own, reached by a row with a chevron                 | An exercise's history; Topset and AI in About    |
+| To confirm a loss before it happens                               | An action sheet or an alert                                          | Delete a workout                                 |
+
+Three questions settle a new case, in order:
+
+1. **Would the lifter act wrongly without it?** Then it stays on screen, whatever its length, and is cut until it fits two sentences.
+2. **Is it computed from the lifter's own data?** Then it is a value on screen, or a popover reason for one number. An info sheet is static: the same words for every lifter, written by Topset, so it works the same with or without an AI.
+3. **Does it explain a term, a rule or a range?** Then it is an info sheet, and if the topic already has one, the new screen opens that one. A topic is never explained in two places, and a screen never writes its own sheet.
+
+Some text earns none of these. Words that repeat the control ("Choose your rest"), tell the lifter to tap a row that has a chevron, or describe the screen itself are cut ([RFC 0020](0020-voice-and-tone.md)).
+
 ### 2. The info button
 
 An info button is the SF Symbol `info.circle`, drawn at 17 pt in the secondary text colour (`Palette.ink2`) at the trailing end of a section header or card title, with a 44 × 44 pt tap area [[4]](#sources). SF Symbols is the system icon set, the iOS equivalent of an icon font. Its accessibility label is "About" followed by the topic, for example "About sets per muscle".
@@ -64,6 +84,7 @@ An info button is the SF Symbol `info.circle`, drawn at 17 pt in the secondary t
 - One info button per section, and at most two per screen. The platform guidance on help buttons is one per window, because several make the result of each hard to predict [[4]](#sources); two allows a screen with two unrelated charts.
 - The button sits on the header, never on each row. A topic that differs per row, such as one exercise's history, is a row that opens a screen, not an info button.
 - No label introduces it. People know what the symbol does [[4]](#sources).
+- The header it sits on names the topic, or the section the topic governs ("Ask for RPE" opens RPE). When the topic is the whole screen rather than one section, the button sits at the trailing end of the screen's lead line, as on the Change log, never in the navigation bar, where it competes with the screen's actions.
 - Never in the workout dock, on the set keypad, or anywhere a tap logs a set. Mid-workout screens are for logging, and a stray tap there must not cover the set the lifter is about to log.
 - Never as the only way to reach an action. A sheet explains; it does not hold the button that fixes the problem.
 
@@ -78,32 +99,36 @@ From the top, a sheet holds:
 3. **Up to three short sections**, each a small-caps label and at most two sentences: what counts, why, and what to do when you are outside it.
 4. **Sources**, when the claim rests on research: one row per source with authors, year and journal, opening the paper in Safari. Footnote size, below everything else.
 
-In SwiftUI the sheet is one `DesignSystem` view, `InfoSheet`, driven by an `InfoTopic` enum. An enum is a closed list of named cases, like a TypeScript string union; each case carries its title, answer, sections and sources. A screen shows the button with one modifier, `.infoButton(.weeklySets)`, so no screen writes its own sheet. Sheets are static and written by Topset, never by an AI, so they work the same for a lifter who has none.
+In SwiftUI the sheet is one `DesignSystem` view, `InfoSheet`, driven by an `InfoTopic` enum. An enum is a closed list of named cases, like a TypeScript string union; each case carries its title, answer, sections and sources. A list section shows the button with `InfoHeader("Ask for RPE", topic: .rpe)` as its header; a header Topset draws itself places `InfoButton(.rpe)` at its trailing end. Either way no screen writes its own sheet. Sheets are static and written by Topset, never by an AI, so they work the same for a lifter who has none. Where a fact a lifter needs to act depends on their setup, such as which plan their AI app needs for scheduled tasks, it stays on screen beside the action and the sheet stays the same for everyone.
 
 ### 4. Voice
 
-A sheet uses the voice of the rest of the app: plain words, second person, numbers in pounds, whole-number RPE. In addition:
+A sheet uses the voice of the rest of the app: plain words, second person, loads in the lifter's unit, whole-number RPE. It reads like a coach at the rack, not a textbook: direct, specific to lifting, and in the lifter's own terms (sets, reps, RPE, the bar). In addition:
 
 - Lead with the answer. The first sentence must stand alone.
+- Show it with the lifter's numbers. "The plan says 3 × 8–10 and you get 10, 9 and 8" teaches double progression faster than a definition of it.
 - 120 words at most, sources excluded. A topic that needs more is two topics.
 - State what the evidence shows and how strong it is, without hedging every clause. "Studies of trained lifters found…" rather than "some research may suggest…".
 - No exclamation marks, no hype, no "simply" or "just".
 - Name the lifter's choice, not an order: "Under the band is fine for a lighter block," not "Add sets."
 
-### 5. The first topics
+### 5. The topics
 
-From the audit in the Research section, these topics cover the explanations that repeat or that need more than a footer:
+From the audit in the Research section, these topics cover the explanations that repeat or that need more than a footer. Each opens from every place below and nowhere else:
 
-| Topic                                  | Replaces footers in                                                     |
+| Topic                                  | Opens from                                                              |
 | -------------------------------------- | ----------------------------------------------------------------------- |
-| Sets per muscle                        | `WeekPlanScreen`, `NewExerciseForm`                                     |
-| RPE                                    | `ProgressionScreen`, `TrainingScreen`, `SlotEditorSheet`                |
-| How weights go up (double progression) | `SlotEditorSheet`, `ProgressionScreen`, `TrainingScreen`                |
-| Deload                                 | `BasicsForm`                                                            |
-| Estimated one-rep max                  | `ImportPreviewSections`                                                 |
-| Plates and rounding                    | `YourGymScreen`, `GymScreen`, `UnitsScreen`                             |
-| What your AI can do                    | `ConnectionScreen`, `AboutScreen`                                       |
-| Versions and undo                      | `EditProgramForm`, `SlotOptionsSheet`, `DaySlotSheet`, `ProgramsScreen` |
+| Sets per muscle                        | Build › Your week, Review changes                                       |
+| RPE                                    | Setup's progression step, Settings › Training, the sets-and-reps editor |
+| How weights go up (double progression) | Settings › Training, Build › the basics, Edit program                   |
+| Deload                                 | Build › the basics, Edit program                                        |
+| Estimated one-rep max                  | History's lifts list, the import preview                                |
+| Plates and rounding                    | Setup's gym step, Settings › a gym's barbell                            |
+| What your AI can do                    | An AI connection's screen                                               |
+| Versions and undo                      | The Change log, a program day's "From now on"                           |
+| How check-ins work                     | Your AI on Home                                                         |
+
+A new topic is a new `InfoTopic` case, written to part 4 and to the limits its tests check, and added to this table.
 
 The sets-per-muscle card is the first application. Each muscle keeps its own band, the same one the lifter's AI reads in the training summary (chest 10 to 14, hamstrings 6 to 12), shows each muscle's state in words and a status glyph (under, in range, over) in the status colours that never include red, marks the gap to the bottom of a muscle's band with a hatched stretch and the part past its top in solid orange, adds the info button to its header, and drops its footer.
 
@@ -159,7 +184,7 @@ Sources 6 and 7 were read in full; 8, 9 and 10 from their abstracts and summarie
 
 **Inline expanding text ("Learn more" that grows the section).** Best case: no modal, the explanation appears next to its subject. A `DisclosureGroup`, the SwiftUI view that expands and collapses a group of rows like an HTML `<details>` element, is the platform's control for hiding detail in place [[2]](#sources). It loses on two counts: an expanded section pushes the content the lifter was reading down the screen, and an expanded explanation in a list cannot hold a sources list without making the list itself long. Disclosure groups stay the right choice for hiding options, such as advanced settings, rather than explanations.
 
-**Popovers or tooltips.** Best case: lightest possible, the text floats beside the icon. On iPhone a popover is presented as a sheet anyway unless forced, a forced popover covers the content it explains, and a tooltip that appears on press has no room for sources and no VoiceOver-friendly way to stay open.
+**Popovers or tooltips.** Best case: lightest possible, the text floats beside the icon. On iPhone a popover is presented as a sheet anyway unless forced, a forced popover covers the content it explains, and a tooltip that appears on press has no room for sources and no VoiceOver-friendly way to stay open. They lose for topics. They keep one job, the reason behind a single computed number (part 1), where two or three lines anchored to the number cover less than a sheet would.
 
 **A Help screen in Settings.** Best case: all explanations in one place, nothing on the working screens. People do not leave a task to look things up [[5]](#sources), and help that is not opened from its context is help for a different moment [[4]](#sources).
 

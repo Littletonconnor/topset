@@ -82,9 +82,7 @@ struct GymScreen: View {
             }
             .padding(.vertical, Space.s1)
         } header: {
-            SectionLabel("Barbell")
-        } footer: {
-            Text("Plates you own in pairs. Used for plate math and for rounding suggested weights.")
+            InfoHeader("Barbell", topic: .plates)
         }
     }
 
