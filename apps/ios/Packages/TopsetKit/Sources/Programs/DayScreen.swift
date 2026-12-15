@@ -33,7 +33,7 @@ struct DayScreen: View {
     @State var swapping: SwapRequest?
     @State var asking: AskTopic?
     @State var connectAfterAsk = false
-    @State var toast: UndoToast.Message?
+    @State var toast: ToastMessage?
     @State var resolved: Resolved?
     @State private var held = 0
 
@@ -73,6 +73,8 @@ struct DayScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
+        // Before the dock, so the toast sits above Start and never on it.
+        .toast($toast)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if canAsk {
@@ -125,10 +127,6 @@ struct DayScreen: View {
     @ViewBuilder
     private func dock(_ thisWeek: DayWeek) -> some View {
         VStack(spacing: Space.s2) {
-            if let toast {
-                UndoToast(message: toast) { self.toast = nil }
-                    .motionTransition(.slide(.bottom))
-            }
             if isActive, running.isEmpty, thisWeek.whole != .rest {
                 PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) {
                     onRoute(.startDay(day))
@@ -137,7 +135,6 @@ struct DayScreen: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
-        .motion(toast == nil ? .exit : .enter, value: toast)
     }
 
     /// "Rest day this week", "Moved to Fri, Dec 18 this week".

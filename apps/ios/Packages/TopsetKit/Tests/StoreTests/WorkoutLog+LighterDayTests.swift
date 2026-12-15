@@ -64,6 +64,21 @@ struct WorkoutLogLighterDayTests {
         #expect(rest.allSatisfy { $0.loadLb == 100 })
     }
 
+    @Test("the offer stays open until the next working set is logged, and taking it reports the new load")
+    func staysOpen() throws {
+        try history()
+        let (entry, first) = try today(rpe: 10, first: (100, 6))
+        let day = try #require(log.lighterDay(after: first))
+        #expect(day.isOpen)
+        let second = try #require(entry.orderedSets.first { $0.type == .working && !$0.isLogged })
+        log.log(second, via: .row, restSeconds: 0)
+        #expect(!day.isOpen)
+        log.unlog(second)
+        let change = try #require(log.take(day))
+        #expect(change.loadLb == day.loadLb)
+        #expect(!day.isOpen)
+    }
+
     @Test("a first set that felt as its e1RM predicts offers nothing")
     func asExpected() throws {
         try history()

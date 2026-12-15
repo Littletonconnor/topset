@@ -144,10 +144,9 @@ extension DayScreen {
         guard let override = Motion.animate(.layout, { book.changeThisWeek(changes, day: day, in: program) }),
             let entry = book.entry(adding: override)
         else { return }
-        toast = UndoToast.Message(
-            text: String(localized: "Week \(override.week) only."),
-            redo: { [context] in Motion.animate(.layout) { ProgramBook(context: context).undo(entry) } },
-            actionTitle: String(localized: "Undo"))
+        toast = .undo(String(localized: "Changed for week \(override.week) only")) { [context] in
+            Motion.animate(.layout) { ProgramBook(context: context).undo(entry) }
+        }
     }
 
     /// Saves one edit as the next version from this week on; the toast offers Undo.
@@ -162,10 +161,9 @@ extension DayScreen {
         guard let version = Motion.animate(.layout, { book.save(draft.plan, to: program, fromWeek: from) }),
             let entry = book.entry(creating: version, of: program)
         else { return }
-        toast = UndoToast.Message(
-            text: String(localized: "Saved as version \(version.number)."),
-            redo: { [context] in Motion.animate(.layout) { ProgramBook(context: context).undo(entry) } },
-            actionTitle: String(localized: "Undo"))
+        toast = .undo(String(localized: "Saved as version \(version.number)")) { [context] in
+            Motion.animate(.layout) { ProgramBook(context: context).undo(entry) }
+        }
     }
 
     func undo(_ line: DayChangesCard.Line) {

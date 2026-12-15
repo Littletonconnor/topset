@@ -7,9 +7,17 @@ import Training
 public struct LighterDay {
     /// "First set felt heavier than usual. A lighter day: 175."
     public let because: String
-    let loadLb: Double
+    /// The lighter load, in pounds.
+    public let loadLb: Double
     let from: Double
-    let exercise: WorkoutExercise
+    public let exercise: WorkoutExercise
+
+    /// Still worth offering: one working set logged, and sets still waiting at
+    /// the planned load. Logging the next set, or typing a weight, ends it.
+    public var isOpen: Bool {
+        let sets = exercise.orderedSets.filter { $0.type != .warmup }
+        return sets.count(where: \.isLogged) == 1 && sets.contains { !$0.isLogged && $0.loadLb == from }
+    }
 }
 
 extension WorkoutLog {
@@ -43,7 +51,7 @@ extension WorkoutLog {
     public func take(_ day: LighterDay) -> LoadChange? {
         let moving = day.exercise.orderedSets.filter { $0.type != .warmup && !$0.isLogged && $0.loadLb == day.from }
         guard !moving.isEmpty, let workout = day.exercise.workout else { return nil }
-        let change = LoadChange(because: day.because, previous: moving.map { ($0, day.from) })
+        let change = LoadChange(because: day.because, loadLb: day.loadLb, previous: moving.map { ($0, day.from) })
         for set in moving { set.loadLb = day.loadLb }
         commit(workout)
         Diagnostics.note("lighter day taken", area: "workout", ["sets": .int(moving.count)])
