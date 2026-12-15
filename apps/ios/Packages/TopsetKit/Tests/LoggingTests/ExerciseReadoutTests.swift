@@ -23,7 +23,6 @@ struct ExerciseReadoutTests {
             SetInput(type: .working, loadLb: nil, reps: 40, rpe: nil),
         ]
         #expect(ExerciseReadout.line(holds, columns: plank) == "0:45 · 0:40")
-        #expect(ExerciseReadout.last(1, of: holds, columns: plank) == "0:40")
         let rower = SetColumns(tracking: .distanceTime, loadMode: .repsOnly, scale: .metres)
         let piece = [SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 118, distanceM: 500)]
         #expect(ExerciseReadout.line(piece, columns: rower) == "500 m in 1:58 · 1:58 /500 m")
@@ -65,14 +64,6 @@ struct ExerciseReadoutTests {
         #expect(ExerciseReadout.line(held) == "230 × 6 · 6 · 5 · 5")
         #expect(ExerciseReadout.line([set(230, 6), set(225, 5)]) == "230 × 6 · 225 × 5")
         #expect(ExerciseReadout.line([set(135, 5, warmup: true)]) == nil)
-    }
-
-    @Test("each set lines up with the same working set last time")
-    func last() {
-        let sets = [set(135, 5, warmup: true), set(230, 6), set(225, 5)]
-        #expect(ExerciseReadout.last(0, of: sets) == "230 × 6")
-        #expect(ExerciseReadout.last(1, of: sets) == "225 × 5")
-        #expect(ExerciseReadout.last(2, of: sets) == nil)
     }
 
     @Test("the top set is the heaviest, then the most reps")

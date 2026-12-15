@@ -59,13 +59,6 @@ enum ExerciseReadout {
         return parts.joined(separator: " · ")
     }
 
-    /// The working set at `index` last time, "230 × 6", or nil past the end.
-    static func last(_ index: Int, of sets: [SetInput], added: Bool = false) -> String? {
-        let working = sets.filter { $0.type != .warmup }
-        guard index >= 0, index < working.count, working[index].reps != nil else { return nil }
-        return set(loadLb: working[index].loadLb, reps: working[index].reps, added: added)
-    }
-
     /// Last time in the lift's own columns: a lift in reps reads as `line`
     /// does; a hold "0:45 · 0:40", a carry "70 × 40 yd · 70 × 40 yd", one
     /// rower piece "500 m in 1:58 · 1:58 /500 m".
@@ -78,15 +71,6 @@ enum ExerciseReadout {
         var parts = working.map { columns.figure(of: $0) }
         if columns.isCardio, working.count == 1, let pace = pace(working[0], columns: columns) { parts.append(pace) }
         return parts.joined(separator: " · ")
-    }
-
-    /// The working set at `index` last time in the lift's columns, or nil past the end.
-    static func last(_ index: Int, of sets: [SetInput], columns: SetColumns) -> String? {
-        let working = sets.filter { $0.type != .warmup }
-        guard index >= 0, index < working.count, columns.isComplete(working[index], needsWeight: false) else {
-            return nil
-        }
-        return columns.figure(of: working[index])
     }
 
     /// "1:58 /500 m": a piece of cardio's pace, or nil without a distance and a time.

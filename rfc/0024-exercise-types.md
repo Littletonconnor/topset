@@ -54,7 +54,7 @@ Assisted sets keep the machine's help in `load_lb`, as the contract already says
 
 ### 2. One table, columns by type
 
-Every exercise uses the live workout's set table: Set, Last time, the type's columns, and the check. The columns are below, written for a lifter who uses pounds. Load columns and loads are always in the lifter's unit through the one load formatter (RFC 0022), so a kilogram lifter reads kg, −kg and 32 × 40 m.
+Every exercise uses the live workout's set table: Set, the type's columns, and the check. The columns are below, written for a lifter who uses pounds. Load columns and loads are always in the lifter's unit through the one load formatter (RFC 0022), so a kilogram lifter reads kg, −kg and 32 × 40 m.
 
 | Tracking              | Columns              | A set reads   |
 | --------------------- | -------------------- | ------------- |
@@ -65,7 +65,7 @@ Every exercise uses the live workout's set table: Set, Last time, the type's col
 | `weight_distance`     | lb, yd (or m)        | 70 × 40 yd    |
 | `distance_time`       | distance, Time       | 500 m in 1:58 |
 
-Time is typed and shown as minutes and seconds. RPE rides on the last column, as on Reps today, and is optional on cardio. Pace (per 500 m for rowers and ski ergs, per mile or kilometre for runs and bikes) is computed from distance and time and shown under Last time; it is never typed. One table keeps supersets, swipe to delete, the set keypad and the Live Activity working for every type without a second layout.
+Time is typed and shown as minutes and seconds. RPE rides on the last column, as on Reps today, and is optional on cardio. Pace (per 500 m for rowers and ski ergs, per mile or kilometre for runs and bikes) is computed from distance and time and shown with the piece wherever a past session is read, such as the lift's history; it is never typed. One table keeps supersets, swipe to delete, the set keypad and the Live Activity working for every type without a second layout.
 
 ### 3. The hold timer
 
