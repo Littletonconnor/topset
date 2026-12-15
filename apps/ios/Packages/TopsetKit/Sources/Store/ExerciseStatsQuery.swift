@@ -21,6 +21,18 @@ public enum ExerciseStatsQuery {
             uniquingKeysWith: { first, _ in first })
     }
 
+    /// Each exercise's best est. 1RM before today, in one fetch, read when a
+    /// workout opens so logging a set never waits on a fetch. Exercises with
+    /// no best yet are left out.
+    public static func bestE1RMs(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: Double] {
+        let ids = Array(exerciseIDs)
+        let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
+        let stats = (try? context.fetch(descriptor)) ?? []
+        return Dictionary(
+            stats.compactMap { stat in stat.bestE1RMLb.map { (stat.exerciseID, $0) } },
+            uniquingKeysWith: { first, _ in first })
+    }
+
     /// The exercises logged most recently, for the picker's Recent section.
     public static func recent(limit: Int = 8) -> FetchDescriptor<ExerciseStats> {
         var descriptor = FetchDescriptor<ExerciseStats>(sortBy: [SortDescriptor(\.lastPerformedAt, order: .reverse)])

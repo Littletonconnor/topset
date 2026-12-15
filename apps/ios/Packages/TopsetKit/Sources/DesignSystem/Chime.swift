@@ -4,7 +4,8 @@ import Foundation
 /// Each is a few soft sine bells, synthesized here instead of shipped as
 /// audio files, so the notes the design system draws are the sound. They
 /// play quieter than system sounds and last under a second and a half.
-public enum Chime: String, CaseIterable, Sendable {
+/// Nonisolated, so the app renders them off the main thread.
+nonisolated public enum Chime: String, CaseIterable, Sendable {
     /// Two notes rising a fourth: time to lift, not an alarm.
     case restOver = "rest-over"
     /// Three notes climbing with the haptic's three taps, then a shimmer.

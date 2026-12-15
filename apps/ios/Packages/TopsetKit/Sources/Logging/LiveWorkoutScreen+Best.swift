@@ -13,7 +13,7 @@ extension LiveWorkoutScreen {
         let plain: Cue = endsLift ? .liftDone : .setLogged
         guard let exercise = set.exercise, set.type != .warmup,
             let found = exercise.liveBest(
-                previousBestLb: ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)?.bestE1RMLb,
+                previousBestLb: priorBests[exercise.exerciseID],
                 isCalibrating: calibrating[exercise.exerciseID] != nil),
             found.setID == set.id, !found.best.isQuiet
         else { return plain }

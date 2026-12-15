@@ -36,4 +36,17 @@ struct LiveBestTests {
         let best = LiveBest.find(sets: [top], traits: bench, previousBestLb: 200, isCalibrating: false)
         #expect(best?.isQuiet == true)
     }
+
+    @Test("checking a long lift for a best takes a sliver of the 50 ms log-a-set budget")
+    func fast() {
+        let sets = [warmUp] + Array(repeating: top, count: 11)
+        let runs = 200
+        let elapsed = ContinuousClock().measure {
+            for _ in 0..<runs {
+                _ = LiveBest.find(sets: sets, traits: bench, previousBestLb: 240, isCalibrating: false)
+            }
+        }
+        // Logging a set may spend 50 ms in all; this keeps a wide margin.
+        #expect(elapsed / runs < .milliseconds(1))
+    }
 }

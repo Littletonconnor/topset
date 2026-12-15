@@ -62,6 +62,8 @@ struct LiveWorkoutScreen: View {
     @State var typing: SetTyping?
     /// Lifts Topset isn't sure of yet: their loads move as working sets are rated; see `loadCalibration`.
     @State var calibrating: [String: CalibrationState] = [:]
+    /// Each lift's best est. 1RM before this workout, read with `calibrating`.
+    @State var priorBests: [String: Double] = [:]
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
     /// False until the screen has shown the first lift with sets left.

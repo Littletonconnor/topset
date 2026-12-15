@@ -13,7 +13,13 @@ public final class CuePlayer {
 
     private var engine: CHHapticEngine?
     private var players: [Chime: AVAudioPlayer] = [:]
+    private var rendering: Task<Void, Never>?
     private var audioReady = false
+
+    /// Where a failure goes: the app points it at crash reporting. The
+    /// area is a fixed name such as "cue.haptics"; a cue that fails still
+    /// shows on screen.
+    public var onFailure: (any Error, String) -> Void = { _, _ in }
 
     private init() {}
 
@@ -30,34 +36,70 @@ public final class CuePlayer {
         if let chime = settings.sound(for: cue) { play(chime) }
     }
 
-    /// Plays a sound once, whatever the Sounds switch says: You › Sounds and haptics' Hear them rows.
+    /// Plays a sound once, whatever the Sounds switch says: You › Sounds and
+    /// haptics' Hear them rows. Sounds are rendered off the main thread when
+    /// the app opens; one asked for before that plays once they are ready.
     public func play(_ chime: Chime) {
         prepareAudio()
-        let player = players[chime] ?? (try? AVAudioPlayer(data: chime.wav()))
-        players[chime] = player
-        player?.currentTime = 0
-        player?.play()
+        guard let player = players[chime] else {
+            let waiting = prepare()
+            Task {
+                await waiting.value
+                players[chime]?.play()
+            }
+            return
+        }
+        player.currentTime = 0
+        player.play()
+    }
+
+    /// Renders the three sounds off the main thread and keeps a player for
+    /// each, so no tap waits on synthesis. Call when the app opens.
+    @discardableResult
+    public func prepare() -> Task<Void, Never> {
+        if let rendering { return rendering }
+        let task = Task {
+            let sounds = await Task.detached(priority: .utility) {
+                Dictionary(uniqueKeysWithValues: Chime.allCases.map { ($0, $0.wav()) })
+            }.value
+            for (chime, data) in sounds {
+                do {
+                    let player = try AVAudioPlayer(data: data)
+                    player.prepareToPlay()
+                    players[chime] = player
+                } catch {
+                    onFailure(error, "cue.sound")
+                }
+            }
+        }
+        rendering = task
+        return task
     }
 
     /// Writes the rest-over chime where notifications find their sounds
     /// (Library/Sounds), so a rest that ends in a pocket sounds the same.
-    /// Cheap after the first time; call when the app opens.
-    public nonisolated static func installNotificationSound() {
+    /// Cheap after the first time; call off the main thread when the app opens.
+    /// Throws when the file cannot be written; the notification then plays
+    /// iOS's own sound.
+    public nonisolated static func installNotificationSound() throws {
         let manager = FileManager.default
         guard let library = manager.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
         let folder = library.appending(path: "Sounds", directoryHint: .isDirectory)
         let file = folder.appending(path: Chime.restOver.fileName)
         guard !manager.fileExists(atPath: file.path()) else { return }
-        // A missing sound only means the notification plays iOS's own.
-        try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? Chime.restOver.wav().write(to: file, options: .atomic)
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Chime.restOver.wav().write(to: file, options: .atomic)
     }
 
     private func prepareAudio() {
         guard !audioReady else { return }
         audioReady = true
-        // Failing leaves the default category, which the switch still silences.
-        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient)
+        } catch {
+            // The default category still follows the silent switch.
+            onFailure(error, "cue.audio-session")
+        }
     }
 
     private func play(_ pattern: CuePattern) {
@@ -74,6 +116,7 @@ public final class CuePlayer {
         } catch {
             // The engine can be busy (a call, the camera); the moment still shows on screen.
             self.engine = nil
+            onFailure(error, "cue.haptics")
         }
     }
 
