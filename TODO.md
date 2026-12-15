@@ -36,11 +36,6 @@ named, or tell any thread.
       Recommended **B · Lifts first**: History opens on your lifts like
       Stocks, each a big chart you touch and hold. Also A · Journal (a feed
       of days) and C · Reps you can count (a dot per rep).
-- [ ] 🙋 **Set keypad** (since 14 Dec; thread "Redesign the set keypad").
-      [Workout page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2w).
-      Recommended **B · One big number**: one huge number, big keys, one
-      Next then Log button. Also A · Apple's number pad in the row and C · our
-      own pad in the dock.
 - [ ] 🙋 **Where toasts sit** (since 14 Dec; thread "Design toasts for the
       design system").
       [Design system page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations).
@@ -93,19 +88,19 @@ muscle is done; each line below is one topic, its copy written once.
 Picked by Connor on 15 Dec (all 15). Build only after he approves the canvas.
 A new critique comes every Monday.
 
-- [ ] Current set is the biggest thing in the live workout table (Workout page).
+- [x] Current set is the biggest thing in the live workout table (Workout page).
 - [ ] Blue only on things you can tap: records gold with a star, gains green
       with an arrow, top sets bold ink, eyebrows and badges grey. Add a lint
       rule that keeps the tint off plain Text.
 - [ ] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
       with the workout accessory going inline.
 - [ ] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade.
-- [ ] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
+- [x] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
 - [ ] One chart in Health's pattern: segmented range on top, header shows the
       point you touch, gain in green.
 - [ ] The tab is called Today.
 - [ ] Home card corners say when, with a chevron on cards that open.
-- [ ] Add exercise: search at the bottom with dictation, muscle chips.
+- [ ] Add exercise: muscle chips (search at the bottom with dictation is built).
 - [ ] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
 - [ ] Swipe to delete in lists, alongside the long-press sheet.
 - [ ] Zoom transitions from a card to its screen.

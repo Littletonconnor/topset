@@ -1,0 +1,146 @@
+import DesignSystem
+import Store
+import SwiftUI
+import Training
+
+/// A set folded to one line, for every set but the one you're on: its
+/// number in a disc (a warm-up's W in an outline), the set as one figure
+/// ("195 × 5"), the RPE you logged dim after it, and on the right a blue
+/// check once it's logged or an open circle that logs it as planned. A
+/// working set logged without its RPE shows a blue RPE button that opens
+/// the keypad on it. Tap the line to type into the set; press and hold
+/// for its menu, or hold and drag to move it.
+struct SetLine: View {
+    let set: WorkoutSet
+    let label: String
+    let columns: SetColumns
+    /// Logged and its RPE still to ask.
+    let asksRPE: Bool
+    let actions: SetActions
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            SetBadge(label: label)
+            Button {
+                actions.edit(set, set.isLogged ? Self.firstField(columns) : .weight)
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Text(verbatim: columns.figure(of: set.input))
+                        .foregroundStyle(set.isLogged ? Palette.ink : Palette.ink2)
+                    if set.type != .warmup, let rpe = set.rpe {
+                        Text("RPE \(decimalText(rpe))").foregroundStyle(Palette.ink3)
+                    }
+                }
+                .font(.topsetBody.weight(.medium)).monospacedDigit()
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: HitTarget.min, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(accessibilityText))
+            .accessibilityHint(Text("Edit set"))
+            if asksRPE { askButton }
+            check
+        }
+        .padding(.leading, Space.s1)
+        .contentShape(.rect)
+        .motion(.tap, value: set.isLogged)
+        .setGestures(set, actions: actions)
+    }
+
+    /// "Set 2, 195 × 5, RPE 8, logged".
+    private var accessibilityText: String {
+        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        var parts = [which, columns.figure(of: set.input)]
+        if set.type != .warmup, let rpe = set.rpe { parts.append(String(localized: "RPE \(decimalText(rpe))")) }
+        if set.isLogged { parts.append(String(localized: "logged")) }
+        return parts.joined(separator: ", ")
+    }
+
+    private var askButton: some View {
+        Button {
+            actions.edit(set, .rpe)
+        } label: {
+            Text("RPE")
+                .font(.topsetLabel)
+                .foregroundStyle(Palette.onAccent)
+                .padding(.horizontal, Space.s2)
+                .frame(minHeight: 24)
+                .background(Palette.accent, in: .capsule)
+                .frame(minHeight: HitTarget.min)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Add RPE for set \(label)"))
+    }
+
+    /// A blue check once logged, a tap takes it back; an open circle before,
+    /// a tap logs the set as planned.
+    private var check: some View {
+        Button {
+            actions.check(set)
+        } label: {
+            Group {
+                if set.isLogged {
+                    Image(glyph: "checkmark").font(.body.weight(.bold)).foregroundStyle(Palette.accentText)
+                } else {
+                    Circle().strokeBorder(Palette.fillControlStrong, lineWidth: 1.5).frame(width: 22, height: 22)
+                }
+            }
+            .frame(width: HitTarget.min, height: HitTarget.min)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(set.isLogged ? "Logged. Mark as not done" : "Log set \(label)"))
+    }
+
+    /// The field a tap on a logged line opens: its first number.
+    static func firstField(_ columns: SetColumns) -> SetEntry.Field {
+        columns.columns.first.map(SetEntry.Field.init) ?? .reps
+    }
+}
+
+/// The set's number in a disc; a warm-up's W in an outline.
+struct SetBadge: View {
+    let label: String
+
+    var body: some View {
+        let warmup = label.hasPrefix("W")
+        Text(verbatim: label)
+            .font(.topsetLabel).monospacedDigit()
+            .foregroundStyle(warmup ? Palette.ink3 : Palette.ink2)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(minWidth: 26, minHeight: 26)
+            .background(warmup ? Color.clear : Palette.fillControl, in: .capsule)
+            .overlay {
+                if warmup { Capsule().strokeBorder(Palette.fillControlStrong, lineWidth: 1.2) }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// What a set's line or card can ask the workout for.
+struct SetActions {
+    /// The check: logs the set, or takes a logged one back.
+    let check: (WorkoutSet) -> Void
+    /// Opens the keypad on a number of the set.
+    let edit: (WorkoutSet, SetEntry.Field) -> Void
+    /// The long press's menu.
+    let menu: (WorkoutSet) -> SetMenu
+    /// Sets dropped on a set; true when one moved.
+    let drop: (_ items: [String], _ onto: WorkoutSet) -> Bool
+}
+
+extension View {
+    /// A set's long press menu, and hold and drag to move it before another set.
+    func setGestures(_ set: WorkoutSet, actions: SetActions) -> some View {
+        contextMenu { actions.menu(set) }
+            .draggable(LiftDrag.set(set.id))
+            // The explicit return picks the overload that reports whether the drop
+            // landed; iOS 26 adds one returning nothing, which would drop the answer.
+            .dropDestination(for: String.self) { items, _ in
+                return actions.drop(items, set)
+            }
+            .accessibilityElement(children: .contain)
+    }
+}

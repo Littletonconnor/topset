@@ -14,8 +14,10 @@ import UIKit
 /// set moves on to the next lift with sets left; swipe the page sideways for
 /// the next or previous lift, or tap the strip for any other. Each lift's ⋯
 /// menu holds history, swap, notes, sets, order, changes from now on, skip
-/// and remove. Press and hold a set for its menu, or hold and drag it to move
-/// it. Rest runs in a glass dock at the bottom.
+/// and remove. Each set is a line but the one you're on, a card with big
+/// fields and the check; tap a number to type on the keypad, which takes the
+/// dock's place. Press and hold a set for its menu, or hold and drag it to
+/// move it. Rest runs in a glass dock at the bottom.
 struct LiveWorkoutScreen: View {
     let workout: Workout
     let athlete: Athlete?
@@ -50,9 +52,9 @@ struct LiveWorkoutScreen: View {
     @State var restCountTick = 0
     /// When the last rest ran out, while the dock shows "Go" and the next set's Log button.
     @State var restOverAt: Date?
-    /// Each lift's last session, for the keypad; see `loadLastSessions`.
-    @State var lastSessions: [String: (performedAt: Date, sets: [SetInput])] = [:]
-    /// Lifts Topset isn't sure of yet: their loads move as working sets are rated; see `loadLastSessions`.
+    /// The set the keypad types into, and what it holds; nil with the keypad away.
+    @State var typing: SetTyping?
+    /// Lifts Topset isn't sure of yet: their loads move as working sets are rated; see `loadCalibration`.
     @State var calibrating: [String: CalibrationState] = [:]
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
@@ -102,7 +104,14 @@ struct LiveWorkoutScreen: View {
         .background(Palette.bg)
         // Before the dock, so the toast sits above the rest timer and Log set, never on them.
         .toast($toast)
-        .safeAreaBar(edge: .bottom) { dock(progress) }
+        .safeAreaBar(edge: .bottom) {
+            if let typing {
+                keypad(typing).motionTransition(.slide(.bottom))
+            } else {
+                dock(progress)
+            }
+        }
+        .motion(typing == nil ? .exit : .enter, value: typing == nil)
         .toolbar { toolbar(progress) }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sheet, content: sheetContent)
@@ -132,7 +141,8 @@ struct LiveWorkoutScreen: View {
                     didOpen = true
                 }
             }
-            .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadLastSessions() }
+            .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadCalibration() }
+            .onChange(of: open) { putKeypadAway() }
             .onChange(of: workout.restEndsAt, initial: true) { _, ends in
                 RestNotification.follow(
                     restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
@@ -140,7 +150,7 @@ struct LiveWorkoutScreen: View {
             .onAppear {
                 loadPlan()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
-                if ScreenTour.current == "workout-keypad", let set = progress.current { sheet = .edit(set, .weight) }
+                if ScreenTour.current == "workout-keypad", let set = progress.current { type(set, .weight) }
             }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

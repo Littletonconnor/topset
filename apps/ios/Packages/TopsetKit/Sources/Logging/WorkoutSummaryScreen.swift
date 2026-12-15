@@ -56,7 +56,7 @@ struct WorkoutSummaryScreen: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            SectionLabel("Workout complete", accent: true)
+            SectionLabel("Workout complete")
             Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
             Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
                 .font(.topsetBody)
@@ -117,7 +117,7 @@ private struct LiftResultRow: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     Spacer(minLength: Space.s2)
-                    if best != nil { SummaryTag(text: "New best", glyph: "arrow.up.right", accent: true) }
+                    if best != nil { SummaryTag(text: "Record", glyph: "star", record: true) }
                     if let calibrating = WorkoutSummaryText.calibration(next.calibration) {
                         SummaryTag(text: calibrating)
                     }
@@ -128,9 +128,10 @@ private struct LiftResultRow: View {
                 if let best {
                     Text(verbatim: WorkoutSummaryText.best(best))
                         .font(.topsetFootnote.weight(.medium))
-                        .foregroundStyle(Palette.accentText)
+                        .foregroundStyle(Palette.statusUp)
                 }
             }
+            Divider()
             NextTimeBox(next: next)
         }
         .accessibilityElement(children: .combine)
@@ -138,7 +139,7 @@ private struct LiftResultRow: View {
 }
 
 /// Next time's reason on the left, the weight and rep range on the right;
-/// blue when the weight goes up.
+/// green when the weight goes up, as every gain is.
 private struct NextTimeBox: View {
     let next: WorkoutResult.NextTime
 
@@ -154,41 +155,38 @@ private struct NextTimeBox: View {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text(verbatim: target.value).numberStyle(.sm)
                         Text(verbatim: target.unit).font(.topsetFootnote.weight(.semibold))
-                            .foregroundStyle(rising ? Palette.accentText : Palette.ink2)
+                            .foregroundStyle(rising ? Palette.statusUp : Palette.ink2)
                     }
                     if let detail = target.detail {
                         Text(verbatim: detail).font(.topsetFootnote)
-                            .foregroundStyle(rising ? Palette.accentText : Palette.ink2)
+                            .foregroundStyle(rising ? Palette.statusUp : Palette.ink2)
                     }
                 }
-                .foregroundStyle(rising ? Palette.accentText : Palette.ink)
+                .foregroundStyle(rising ? Palette.statusUp : Palette.ink)
                 .fixedSize()
             }
         }
-        .padding(.horizontal, Space.s3)
-        .padding(.vertical, 10)
-        .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
     }
 
     private var rising: Bool { next.decision == .addLoad }
 }
 
-/// A small rounded tag beside a lift's name: "New best" in blue, a lift
-/// still finding its weight in grey.
+/// A small rounded tag beside a lift's name: "★ Record" in gold, a lift
+/// still finding its weight in grey. Markers, so never blue: blue taps.
 private struct SummaryTag: View {
     let text: String
     var glyph: String?
-    var accent = false
+    var record = false
 
     var body: some View {
         HStack(spacing: Space.s1) {
             if let glyph { Image(glyph: glyph).font(.topsetMicro) }
             Text(verbatim: text).font(.topsetLabel)
         }
-        .foregroundStyle(accent ? Palette.accentText : Palette.ink2)
+        .foregroundStyle(record ? Palette.record : Palette.ink2)
         .padding(.horizontal, Space.s2)
         .frame(minHeight: 22)
-        .background(accent ? Palette.accentText.opacity(0.14) : Palette.fillControl, in: .capsule)
+        .background(record ? Palette.record.opacity(0.16) : Palette.fillControl, in: .capsule)
         .fixedSize()
     }
 }

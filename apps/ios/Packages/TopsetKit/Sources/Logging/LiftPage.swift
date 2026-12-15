@@ -5,9 +5,9 @@ import SwiftUI
 import Training
 
 /// The lift you're on, filling the live workout under the strip: its name
-/// and where you are ("Set 2 of 3 · 3 × 6–8 @ 8 · rest 2:30"), then the
-/// cue and the table of sets, warm-ups first, each beside the same set last
-/// time. The ⋯ beside the name holds everything else: History, Warm-up,
+/// and where you are ("Set 2 of 3 · 3 × 6–8 @ 8 · rest 2:30"), then its
+/// sets, warm-ups first: each folded to a line but the one you're on, which
+/// opens into a card with big fields and the check. The ⋯ beside the name holds everything else: History, Warm-up,
 /// Swap, Note, Ask your AI and the rest of the lift's menu. Why today's load
 /// is what it is waits behind an ⓘ on the place line: whether Topset is still
 /// finding the lift's weight, and the target's reason ("Hit 8, 8, 8. Adding
@@ -28,17 +28,16 @@ struct LiftPage: View {
         let edit: () -> Void
     }
 
-    /// What the card can ask the workout for.
+    /// What the page can ask the workout for.
     struct Actions {
-        let check: (WorkoutSet) -> Void
-        let edit: (WorkoutSet, SetEntry.Field) -> Void
-        /// A set's long-press menu.
-        let menu: (WorkoutSet) -> SetMenu
-        /// Sets dropped on a set; true when one moved.
-        let drop: (_ items: [String], _ onto: WorkoutSet) -> Bool
+        let sets: SetActions
         let addSet: () -> Void
-        /// The set whose RPE is still to ask: its tag opens the keypad on RPE.
+        /// The set whose RPE is still to ask: its line shows a blue RPE button.
         let asksRPE: WorkoutSet?
+        /// The set the keypad types into, and what it holds.
+        let typing: SetTyping?
+        /// True when a set takes an RPE: a working set, as Settings › Training asks.
+        let takesRPE: (WorkoutSet) -> Bool
         /// The hold timer, while it runs on one of the page's sets.
         var hold: HoldTimer?
     }

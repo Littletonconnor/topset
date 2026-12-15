@@ -41,7 +41,7 @@ struct SwapSheet: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises")
+            .searchable(text: $query, prompt: "Search exercises")
             .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID) }
             .onChange(of: query) { _, text in
                 results = Self.results(text, excluding: exercise.exerciseID)
@@ -52,6 +52,8 @@ struct SwapSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", glyph: "xmark") { dismiss() }
                 }
+                // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
+                DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
         }
     }

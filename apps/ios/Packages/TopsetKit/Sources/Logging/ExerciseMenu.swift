@@ -4,29 +4,27 @@ import SwiftUI
 import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
-/// and its long press: look back, warm-ups, swap, note, add sets, add weight to a
-/// bodyweight lift or take it off, superset it with
-/// another lift, reorder, change it from now on, skip or remove. The same items in both places,
-/// as iOS menus do. Ask your AI isn't here: the live workout has one, in its top bar.
+/// and its long press, kept short: History, Note and Swap in a row on top;
+/// Warm-up and Add set; Add weight or Bodyweight only on a bodyweight lift;
+/// Program, holding Change from now on and Superset with…; then Skip the
+/// rest and Remove. Lifts reorder by dragging their tiles in the strip. Ask
+/// your AI isn't here: the live workout has one, in its top bar.
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
         let warmUp: () -> Void
         let swap: () -> Void
         let note: () -> Void
-        let addSet: (_ warmup: Bool) -> Void
+        let addSet: () -> Void
         /// Add weight (true) or Bodyweight only (false), on a bodyweight lift.
         let addsWeight: (Bool) -> Void
         let superset: () -> Void
-        let move: (_ offset: Int) -> Void
         let changeFromNowOn: () -> Void
         let skip: () -> Void
         let remove: () -> Void
     }
 
     let hasNote: Bool
-    let isFirst: Bool
-    let isLast: Bool
     /// Some sets logged and some left: Skip keeps the logged ones.
     let canSkip: Bool
     /// Working sets left to move, or nothing logged yet.
@@ -40,38 +38,43 @@ struct ExerciseMenu: View {
     var loadMode: LoadMode?
     /// Whether the lift takes a weight, so warm-ups make sense.
     var warmsUp = false
-    /// The warm-up sets the lift has now, beside "Warm-up".
+    /// The warm-up sets the lift has now, under "Warm-up".
     var warmUps = 0
     let actions: Actions
 
     var body: some View {
-        Section {
+        ControlGroup {
             Button("History", glyph: "clock.arrow.circlepath", action: actions.history)
+            Button(hasNote ? "Edit note" : "Note", glyph: "note.text", action: actions.note)
+            Button("Swap", glyph: "arrow.left.arrow.right", action: actions.swap)
+                .disabled(!canSwap)
+        }
+        .controlGroupStyle(.compactMenu)
+        Section {
             if warmsUp {
                 Button(action: actions.warmUp) {
                     Label("Warm-up", glyph: "flame")
                     if warmUps > 0 { Text(warmUps == 1 ? "1 set" : "\(warmUps) sets") }
                 }
             }
-            Button("Swap exercise", glyph: "arrow.left.arrow.right", action: actions.swap)
-                .disabled(!canSwap)
-            Button(hasNote ? "Edit note" : "Add note", glyph: "note.text", action: actions.note)
-        }
-        Section {
-            Button("Add set", glyph: "plus") { actions.addSet(false) }
-            Button("Add warm-up set", glyph: "thermometer.low") { actions.addSet(true) }
+            Button("Add set", glyph: "plus", action: actions.addSet)
             LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
-            if canSuperset {
-                Button("Superset with…", glyph: "link", action: actions.superset)
-            }
-            Button("Move up", glyph: "arrow.up") { actions.move(-1) }.disabled(isFirst)
-            Button("Move down", glyph: "arrow.down") { actions.move(1) }.disabled(isLast)
         }
-        if inProgram {
+        if inProgram || canSuperset {
             Section {
-                Button(action: actions.changeFromNowOn) {
-                    Label("Change from now on", glyph: "square.and.pencil")
-                    Text("Sets, reps and weight in your program")
+                Menu {
+                    if inProgram {
+                        Button(action: actions.changeFromNowOn) {
+                            Label("Change from now on", glyph: "square.and.pencil")
+                            Text("Sets, reps and weight in your program")
+                        }
+                    }
+                    if canSuperset {
+                        Button("Superset with…", glyph: "link", action: actions.superset)
+                    }
+                } label: {
+                    Label("Program", glyph: "list.bullet.rectangle")
+                    Text(programSubtitle)
                 }
             }
         }
@@ -80,6 +83,15 @@ struct ExerciseMenu: View {
                 Button("Skip the rest", glyph: "forward", action: actions.skip)
             }
             Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
+        }
+    }
+
+    /// "Change from now on, superset", naming what Program holds.
+    private var programSubtitle: String {
+        switch (inProgram, canSuperset) {
+        case (true, true): String(localized: "Change from now on, superset")
+        case (true, false): String(localized: "Change from now on")
+        default: String(localized: "Superset with another lift")
         }
     }
 }

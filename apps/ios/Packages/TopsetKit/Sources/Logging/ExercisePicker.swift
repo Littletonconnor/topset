@@ -57,13 +57,15 @@ struct ExercisePicker: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search exercises")
+            .searchable(text: $query, prompt: "Search exercises")
             .navigationTitle("Add exercise")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", glyph: "xmark") { dismiss() }
                 }
+                // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
+                DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
             .onChange(of: query) { _, typed in results = Catalog.search(typed, in: searchable) }
             .sheet(isPresented: $creating) {

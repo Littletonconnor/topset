@@ -1,0 +1,163 @@
+import DesignSystem
+import Store
+import SwiftUI
+import Training
+
+/// The set you're on, opened up: "Set 2" and last time's same set on top,
+/// then a big field per number (lb · Reps, a hold's Time, m · Time for a
+/// rower piece) with RPE last, and a 72 pt check that logs it. Today's plan
+/// is already in the fields, in grey, so the check logs it as shown; tap a
+/// field to type over it on the keypad, which rings the field it types
+/// into. A set you're changing after logging it says when it was logged
+/// and saves from the keypad instead. On a hold the check runs the timer:
+/// 3-2-1 in the Time field, then it counts up and fills toward the plan,
+/// and the stop square logs what was held.
+struct SetCard: View {
+    let set: WorkoutSet
+    let label: String
+    let columns: SetColumns
+    /// What the keypad holds while it types into this set.
+    let typing: SetTyping?
+    /// A working set that takes an RPE, as Settings › Training asks.
+    let takesRPE: Bool
+    /// "8" or "7–8": the effort the plan asks for.
+    let targetRPE: String?
+    /// "Last time 110 × 8", "First time", or nil with last time turned off.
+    let lastLine: String?
+    /// The hold timer, while it runs on this set.
+    let hold: HoldTimer?
+    let actions: SetActions
+
+    static let field: CGFloat = 72
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            header
+            HStack(spacing: Space.s2) {
+                ForEach(Array(columns.columns.enumerated()), id: \.offset) { _, column in
+                    numberField(column)
+                }
+                if takesRPE { rpeField }
+                if !(typing != nil && set.isLogged) { check }
+            }
+        }
+        .padding(Space.s3 + 2)
+        .cardSurface()
+        .motion(.tap, value: typing?.field)
+        .setGestures(set, actions: actions)
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: Space.s2)
+            if let detail {
+                Text(verbatim: detail)
+                    .font(.topsetFootnote.weight(.medium)).monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+                    .lineLimit(1).minimumScaleFactor(0.85)
+            }
+        }
+        .padding(.horizontal, Space.s1)
+    }
+
+    /// "Set 2", or "Warm-up".
+    private var title: String {
+        label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+    }
+
+    /// When a logged set was logged, while you change it; else last time.
+    private var detail: String? {
+        if typing != nil, let at = set.completedAt {
+            return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
+        }
+        return lastLine
+    }
+
+    @ViewBuilder
+    private func numberField(_ column: SetColumns.Column) -> some View {
+        let field = SetEntry.Field(column)
+        if column == .time, let hold {
+            HoldCell(timer: hold, title: columns.title(column))
+        } else {
+            let typed = typing.map { $0.entry.display(field) }
+            let own = columns.text(column, of: set.input)
+            fieldBox(
+                title: columns.title(column),
+                value: typed.map { $0.isEmpty ? "–" : $0 } ?? own,
+                ghost: typed.map(\.isEmpty) ?? !set.isLogged,
+                field: field)
+        }
+    }
+
+    /// RPE: the logged or typed number, else the target in grey.
+    private var rpeField: some View {
+        let typed = typing.map { $0.entry.display(.rpe) }
+        let logged = set.rpe.map(decimalText)
+        let value = typed.flatMap { $0.isEmpty ? nil : $0 } ?? logged ?? targetRPE ?? "–"
+        let ghost = typed.map(\.isEmpty) ?? (logged == nil)
+        return fieldBox(title: "RPE", value: value, ghost: ghost, field: .rpe)
+            .frame(maxWidth: 76)
+    }
+
+    private func fieldBox(title: String, value: String, ghost: Bool, field: SetEntry.Field) -> some View {
+        let focused = typing?.field == field
+        return Button {
+            actions.edit(set, field)
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: title)
+                    .font(.topsetMicro).textCase(.uppercase).tracking(0.6)
+                    .foregroundStyle(Palette.ink2)
+                HStack(spacing: 2) {
+                    Text(verbatim: value)
+                        .numberStyle(.md)
+                        .foregroundStyle(ghost ? Palette.ink3 : Palette.ink)
+                        .contentTransition(.numericText())
+                        .motion(.number, value: value)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if focused {
+                        Capsule().fill(Palette.accentText).frame(width: 2.5, height: 28)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .padding(.horizontal, Space.s3)
+            .frame(maxWidth: .infinity, minHeight: Self.field, maxHeight: Self.field, alignment: .leading)
+            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
+            .overlay {
+                if focused { RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.accentText, lineWidth: 2) }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "\(title) \(value)"))
+        .accessibilityHint(Text(ghost ? "Planned. Type to change" : "Type to change"))
+        .accessibilityAddTraits(focused ? .isSelected : [])
+    }
+
+    /// Logs the set: off until it has what it needs while typing; a stop
+    /// square while a hold runs.
+    private var check: some View {
+        let ready = typing?.canLog ?? true
+        return Button {
+            actions.check(set)
+        } label: {
+            Group {
+                if hold != nil {
+                    RoundedRectangle(cornerRadius: 5).fill(Palette.onAccent).frame(width: 22, height: 22)
+                } else {
+                    Image(glyph: "checkmark").font(.title.weight(.bold))
+                }
+            }
+            .foregroundStyle(ready ? Palette.onAccent : Palette.ink3)
+            .frame(width: Self.field, height: Self.field)
+            .background(ready ? Palette.accent : Palette.fillControl, in: .circle)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(!ready)
+        .accessibilityLabel(Text(hold != nil ? "Stop and log set \(label)" : "Log set \(label)"))
+    }
+}

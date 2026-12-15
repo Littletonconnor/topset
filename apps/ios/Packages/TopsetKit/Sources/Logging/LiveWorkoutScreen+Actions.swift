@@ -8,7 +8,6 @@ import Training
 extension LiveWorkoutScreen {
     /// Everything that opens over the live workout.
     enum Sheet: Identifiable {
-        case edit(WorkoutSet, SetEntry.Field)
         case history(WorkoutExercise)
         case swap(WorkoutExercise)
         case note(WorkoutExercise)
@@ -23,7 +22,6 @@ extension LiveWorkoutScreen {
 
         var id: String {
             switch self {
-            case .edit(let set, _): "edit-\(set.id)"
             case .history(let exercise): "history-\(exercise.id)"
             case .swap(let exercise): "swap-\(exercise.id)"
             case .note(let exercise): "note-\(exercise.id)"
@@ -123,10 +121,6 @@ extension LiveWorkoutScreen {
     @ViewBuilder
     func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
-        case .edit(let set, let field):
-            SetEntrySheet(entryContext(set), field: field) { values in
-                commit(set, values)
-            }
         case .history(let exercise):
             LiftHistorySheet(exercise: exercise, links: links)
         case .swap(let exercise):

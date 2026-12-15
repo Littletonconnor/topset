@@ -1,0 +1,189 @@
+import DesignSystem
+import SwiftUI
+import Training
+
+/// The keypad that types into a set's row, docked under the page like
+/// Apple's number pad. A bar on top: ⌃ and ⌄ to the previous and next
+/// number, and Log across the rest. Under it the digits, or on RPE five
+/// big keys, 6 to 10, at the same height so nothing jumps. Drawn by Topset
+/// rather than the system keyboard so it shows on the next frame and RPE
+/// swaps in without the keyboard dropping. Swipe it down to put it away;
+/// what was typed stays.
+struct SetKeypad: View {
+    struct Actions {
+        let key: (SetEntry.Key) -> Void
+        /// A tap on an RPE key: picks it, or clears it when already picked.
+        let pick: (Double) -> Void
+        let move: (SetEntry.Field) -> Void
+        let log: () -> Void
+        let close: () -> Void
+    }
+
+    let typing: SetTyping
+    /// The set's label, "2" or "W", for VoiceOver's "Log set 2".
+    let label: String
+    let actions: Actions
+
+    @State private var taps = 0
+
+    static let keyHeight: CGFloat = 47
+    static let gap: CGFloat = 7
+    /// Two RPE rows fill the same height as four rows of digits.
+    static let rpeKeyHeight: CGFloat = (keyHeight * 4 + gap * 3 - gap) / 2
+
+    var body: some View {
+        VStack(spacing: Space.s2 + 2) {
+            bar
+            if typing.field == .rpe { rpeKeys } else { digits }
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, Space.s2 + 2)
+        .padding(.bottom, Space.s1)
+        .frame(maxWidth: .infinity)
+        .background(Palette.surface2, in: .rect(topLeadingRadius: Radius.dock, topTrailingRadius: Radius.dock))
+        .background(alignment: .bottom) {
+            // Fills under the home indicator, where the rounded panel stops.
+            Palette.surface2.frame(height: 60).offset(y: 60).ignoresSafeArea()
+        }
+        .gesture(
+            DragGesture(minimumDistance: 20).onEnded { value in
+                if value.translation.height > 40 { actions.close() }
+            }
+        )
+        // Fixed keys, like the Phone app's: past this size the digits no longer fit.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .motion(.tap, value: typing.field == .rpe)
+    }
+
+    /// ⌃ ⌄ in one capsule, then Log across the rest.
+    private var bar: some View {
+        HStack(spacing: Space.s2 + 2) {
+            HStack(spacing: 0) {
+                arrow("chevron.up", to: typing.previous, label: "Previous")
+                arrow("chevron.down", to: typing.next, label: "Next")
+            }
+            .background(Palette.fillControl, in: .capsule)
+            Button {
+                taps += 1
+                actions.log()
+            } label: {
+                Label(typing.set.isLogged ? LocalizedStringKey("Save") : "Log", glyph: "checkmark")
+                    .labelStyle(.titleOnly)
+                    .font(.topsetHeadline)
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Palette.accent, in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .disabled(!typing.canLog)
+            .opacity(typing.canLog ? 1 : 0.5)
+            .accessibilityLabel(Text(typing.set.isLogged ? "Save set \(label)" : "Log set \(label)"))
+        }
+        .padding(.horizontal, Space.s1)
+    }
+
+    private func arrow(_ glyph: String, to field: SetEntry.Field?, label: LocalizedStringKey) -> some View {
+        Button {
+            if let field { actions.move(field) }
+        } label: {
+            Image(glyph: glyph)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(field == nil ? Palette.ink3 : Palette.ink)
+                .frame(width: 50, height: 50)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(field == nil)
+        .accessibilityLabel(Text(label))
+    }
+
+    /// 1 to 9, then the point where the number takes one, 0 and delete.
+    private var digits: some View {
+        Grid(horizontalSpacing: Self.gap, verticalSpacing: Self.gap) {
+            ForEach(0..<3, id: \.self) { row in
+                GridRow {
+                    ForEach(1...3, id: \.self) { column in
+                        let digit = row * 3 + column
+                        key(.digit(digit), letters: Self.letters[digit]) { Text(verbatim: "\(digit)") }
+                    }
+                }
+            }
+            GridRow {
+                if typing.entry.allowsPoint {
+                    key(.point, plain: true) { Text(verbatim: ".") }
+                        .accessibilityLabel("Point")
+                } else {
+                    Color.clear.frame(height: Self.keyHeight)
+                }
+                key(.digit(0)) { Text(verbatim: "0") }
+                key(.delete, plain: true) { Image(glyph: "delete.left").font(.title3) }
+                    .buttonRepeatBehavior(.enabled)
+                    .accessibilityLabel("Delete")
+            }
+        }
+    }
+
+    private func key(
+        _ key: SetEntry.Key, letters: String? = nil, plain: Bool = false, @ViewBuilder label: () -> some View
+    ) -> some View {
+        Button {
+            taps += 1
+            actions.key(key)
+        } label: {
+            VStack(spacing: 0) {
+                label().font(.topsetKey)
+                if let letters {
+                    Text(verbatim: letters).font(.topsetKeyLetters).tracking(2)
+                        .accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: .infinity, minHeight: Self.keyHeight, maxHeight: Self.keyHeight)
+            .background(plain ? Color.clear : Palette.surface1, in: .rect(cornerRadius: Radius.xs))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+extension SetKeypad {
+    /// 6 7 8 / 9 10 and delete: one tap picks, the picked key in blue.
+    private var rpeKeys: some View {
+        Grid(horizontalSpacing: Self.gap, verticalSpacing: Self.gap) {
+            GridRow {
+                ForEach([6.0, 7, 8], id: \.self) { rpeKey($0) }
+            }
+            GridRow {
+                ForEach([9.0, 10], id: \.self) { rpeKey($0) }
+                key(.delete, plain: true) { Image(glyph: "delete.left").font(.title3) }
+                    .frame(height: Self.rpeKeyHeight)
+                    .accessibilityLabel("Clear RPE")
+            }
+        }
+    }
+
+    private func rpeKey(_ value: Double) -> some View {
+        let on = typing.entry.rpe == value
+        return Button {
+            taps += 1
+            actions.pick(value)
+        } label: {
+            Text(verbatim: decimalText(value))
+                .font(.topsetRPEKey).monospacedDigit()
+                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: Self.rpeKeyHeight, maxHeight: Self.rpeKeyHeight)
+                .background(on ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// The letters under each digit, as on Apple's number pad.
+    static let letters: [Int: String] = [
+        2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ",
+    ]
+}

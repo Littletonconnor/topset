@@ -58,8 +58,6 @@ extension LiveWorkoutScreen {
         let item = entry.exercise
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
-            isFirst: index == 0,
-            isLast: index == count - 1,
             canSkip: entry.loggedCount > 0 && !entry.isDone,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
@@ -154,12 +152,16 @@ extension LiveWorkoutScreen {
     /// The page's actions; `addSet` adds a set, or a round to a superset.
     func cardActions(addSet: @escaping () -> Void) -> LiftPage.Actions {
         .init(
-            check: { toggle($0, via: .row) },
-            edit: { sheet = .edit($0, $1) },
-            menu: { setMenu($0) },
-            drop: { items, onto in dropSets(items, onto: onto) },
+            sets: SetActions(
+                check: { set in check(set) },
+                edit: { set, field in type(set, field) },
+                menu: { set in setMenu(set) },
+                drop: { items, onto in dropSets(items, onto: onto) }
+            ),
             addSet: addSet,
             asksRPE: rpeSet,
+            typing: typing,
+            takesRPE: { set in RestPolicy.asksForRPE(after: set, athlete: athlete) },
             hold: hold
         )
     }
@@ -169,7 +171,7 @@ extension LiveWorkoutScreen {
         SetMenu(
             set: set,
             actions: .init(
-                edit: { sheet = .edit(set, .weight) },
+                edit: { type(set, set.exercise.map { SetLine.firstField($0.columns) } ?? .weight) },
                 switchType: { log.setType(set, set.type == .warmup ? .working : .warmup) },
                 markNotDone: { toggle(set, via: .row) },
                 move: { offset in Motion.animate(.layout) { log.moveSet(set, by: offset) } },
@@ -194,13 +196,12 @@ extension LiveWorkoutScreen {
             warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
             note: { sheet = .note(exercise) },
-            addSet: { warmup in
-                log.addSet(to: exercise, warmup: warmup)
+            addSet: {
+                log.addSet(to: exercise)
                 open = exercise.id
             },
             addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
             superset: { sheet = .superset(exercise) },
-            move: { offset in Motion.animate(.layout) { log.move(exercise, by: offset) } },
             changeFromNowOn: {
                 if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
             },
