@@ -59,6 +59,11 @@ named, or tell any thread.
 
 ### Other decisions
 
+- [ ] 🙋 **Fix two progression bugs** (since 15 Dec; thread "Review
+      progression rules like a coach"). Recommended **Fix both**: reps past
+      the top of the range offset a high RPE instead of dropping the load,
+      and a stall compares the last 3 sessions with the 3 before, not the
+      all-time best. Also: fix extra reps only, or leave as is.
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The
       live workout is App Store feature-ready**, then 2 and 3.
