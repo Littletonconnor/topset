@@ -18,7 +18,7 @@ if (out !== undefined && out !== "") {
 }
 
 /** Never acceptable: a load the gym can't load, a broken reason, a jump past the cap, help taken away. */
-const NEVER = ["unloadable", "reason", "warm-ups", "jump", "wrong way", "deload return"] as const;
+const NEVER = ["unloadable", "reason", "warm-ups", "jump", "wrong way", "deload return", "stall count"] as const;
 
 /** Findings per lifter each judgment call may reach before the run fails. */
 const BUDGET: Readonly<Record<string, number>> = {

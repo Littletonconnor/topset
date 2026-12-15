@@ -32,9 +32,13 @@ extension ProgramBook {
     /// The day as it runs this week: a ramping program's sets and RPE, then its overrides.
     public func thisWeek(_ day: ProgramDay, in program: Program, at date: Date = .now) -> SessionPlan {
         guard let week = program.calendar?.week(of: date) else { return SessionPlan(day: day, changes: []) }
+        // A planned deload week runs lighter and shorter before the week's own changes.
+        let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
         return SessionPlan(
             day: ramped(day, in: program, week: week),
-            changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes))
+            changes: (deload.map(SessionPlan.deloadChanges) ?? [])
+                + program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
+            deload: deload != nil)
     }
 
     /// The change-log line that added an override, for undoing it from the day.

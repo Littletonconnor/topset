@@ -43,5 +43,9 @@ struct LiftPageTests {
         #expect(LiftPage.why(.settling, reason: "Hit 10, 11, 10.") == ["Settling in", "Hit 10, 11, 10."])
         #expect(LiftPage.why(.finding, reason: nil) == ["Finding its weight"])
         #expect(LiftPage.why(.calibrated, reason: "Adding 5.") == ["Adding 5."])
+        #expect(
+            LiftPage.why(nil, reason: nil, onBlocks: true) == [
+                "Set the bar on blocks or stacked plates so it starts at mid-shin."
+            ])
     }
 }

@@ -100,6 +100,21 @@ public enum Loads {
         }
     }
 
+    /// A drop that rounds down past this share, and past twice the share asked for, is a big kit step.
+    static let maxRoundedDrop = 0.2
+
+    /// The load `share` lighter, rounded down to the gym. Nil when that rounds
+    /// to no change, or to a big step down (10 to 5 lb dumbbells: half the
+    /// load for a 5% drop): the load holds there and reps do the work, so it
+    /// never cycles between two dumbbells.
+    public static func lighter(
+        _ load: Double, by share: Double, loadingType: LoadingType, gym: GymInput = WeightUnit.current.standardGym
+    ) -> Double? {
+        let dropped = snap(load * (1 - share), loadingType: loadingType, gym: gym, mode: .down)
+        let limit = load * max(2 * share, maxRoundedDrop) + 1e-9
+        return dropped < load && load - dropped <= limit ? dropped : nil
+    }
+
     /// "Next weight up": the prescription's own step, else the setting for the loading type.
     public static func step(
         for loadingType: LoadingType,

@@ -27,6 +27,7 @@ extension WorkoutLog {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             add(exercise, to: workout, slot: slot, position: index + 1)
         }
+        markDeload(workout, plan: plan, program: program)
         tidySupersets(workout.orderedExercises)
         if athlete?.preferences?.suggestWarmups == true {
             for exercise in workout.orderedExercises { fillWarmUps(exercise) }
@@ -40,6 +41,29 @@ extension WorkoutLog {
         Diagnostics.note(
             "workout started", area: "workout", ["plan": .name("program"), "exercises": .int(plan.slots.count)])
         return workout
+    }
+
+    /// Marks a lighter session so progression skips it, and in a planned
+    /// deload week says why every lift is lighter where nothing else does.
+    private func markDeload(_ workout: Workout, plan: SessionPlan, program: Program?) {
+        workout.deload = plan.deload
+        guard let calendar = program?.calendar, let deload = program?.current?.plan.deload,
+            deload.weeks.contains(calendar.week(of: workout.startedAt))
+        else { return }
+        let reason = Self.deloadReason(deload)
+        for entry in workout.orderedExercises where entry.targetReason == nil { entry.targetReason = reason }
+    }
+
+    /// "Deload week: 10% lighter, 1 set fewer. Back to your loads next week."
+    public static func deloadReason(_ deload: PlanDeload) -> String {
+        var parts: [String] = []
+        if deload.loadPct < 0 { parts.append(String(localized: "\(abs(deload.loadPct))% lighter")) }
+        if deload.setsDelta < 0 {
+            let fewer = abs(deload.setsDelta)
+            parts.append(fewer == 1 ? String(localized: "1 set fewer") : String(localized: "\(fewer) sets fewer"))
+        }
+        let what = parts.isEmpty ? "" : " " + parts.joined(separator: ", ") + "."
+        return String(localized: "Deload week:\(what) Back to your loads next week.")
     }
 
     private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int) {

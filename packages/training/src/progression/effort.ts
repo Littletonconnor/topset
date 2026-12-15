@@ -2,7 +2,7 @@
 // lifter's ratings are trusted, two or more RPE points of room earn two
 // steps while two or more points too hard take load off. A step over 10% of
 // the load waits for two extra reps. Each session's rise is capped.
-import { snapLoad } from "../loads.ts";
+import { lighterLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { displayUnit } from "../units.ts";
 import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
@@ -112,16 +112,11 @@ export function onTop(judged: Judged): NextTargetResult {
   return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? adding(judged, up, "");
 }
 
-/** Take 4% per point of effort over target off, rounded down; null when that rounds to no change. */
+/** Take 4% per point of effort over target off, rounded down; null when that rounds to no change or a big kit step. */
 function dropFor(judged: Judged, over: number): number | null {
   const pct = Math.min(PER_POINT * Math.floor(over), MAX_DROP);
   const gym = judged.input.gym ?? DEFAULT_GYM;
-  const dropped = snapLoad(judged.load * (1 - pct), {
-    loadingType: judged.input.exercise.loading_type,
-    gym,
-    mode: "down",
-  });
-  return dropped < judged.load ? dropped : null;
+  return lighterLoad(judged.load, pct, { loadingType: judged.input.exercise.loading_type, gym });
 }
 
 function hardest(judged: Judged): number {

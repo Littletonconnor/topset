@@ -1,8 +1,10 @@
 // Checks across a lift's whole year: loads stuck out of reach or far too
-// light, loads that flip-flop, a deload that never comes back, a first guess
+// light, loads that flip-flop, a deload that never comes back, stalls
+// counted from before a break, a first guess
 // heavier than the lifter can lift, a lift that never finds its weight, and
 // where the load ends up against what the lifter can really do.
 import { snapLoad } from "../src/loads.ts";
+import { daysBetween } from "../src/weeks.ts";
 import { groupBy } from "./simChecks.ts";
 import type { Finding } from "./simChecks.ts";
 import type { LiftLog } from "./simSession.ts";
@@ -14,6 +16,8 @@ const OUT_OF_REACH_RUN = 3;
 const TOO_LIGHT_RUN = 6;
 const FLIP_WINDOW = 10;
 const FLIP_LIMIT = 6;
+/** A break this long or longer: a lift climbing back from it is rebuilding, not stalled. */
+const BREAK_DAYS = 15;
 
 interface Streak {
   readonly test: (log: LiftLog) => boolean;
@@ -112,9 +116,25 @@ function firstGuess(logs: readonly LiftLog[]): Found[] {
   return [{ date: first.date, check: "first guess", detail }];
 }
 
-/** A set calibration reads: rated 7 or harder, 1 to 12 reps. */
+/** A reason that counts stalled sessions from before the lift's last break: an old best it can't reach yet. */
+function stallSinceBreak(logs: readonly LiftLog[]): Found[] {
+  let since = 0;
+  for (const [i, log] of logs.entries()) {
+    const prev = logs[i - 1];
+    since = prev !== undefined && daysBetween(prev.date, log.date) >= BREAK_DAYS ? 1 : since + 1;
+    const counted = Number(/No e1RM gain in (\d+) sessions/.exec(log.result.because)?.[1] ?? 0);
+    if (counted > since) {
+      return [
+        { date: log.date, check: "stall count", detail: `${log.result.because} (${since} since the last break)` },
+      ];
+    }
+  }
+  return [];
+}
+
+/** A set calibration reads: rated, 1 to 20 reps. */
 function readable(log: LiftLog): boolean {
-  return log.sets.some((s) => (s.rpe ?? 0) >= 7 && (s.reps ?? 0) >= 1 && (s.reps ?? 0) <= 12);
+  return log.sets.some((s) => s.rpe !== null && (s.reps ?? 0) >= 1 && (s.reps ?? 0) <= 20);
 }
 
 /** Still "finding its weight" at the end of the year after 10 or more workouts calibration could read. */
@@ -167,6 +187,7 @@ export function perLift(year: Year): Finding[] {
       ...streak(logs, { test: outOfReach, length: OUT_OF_REACH_RUN, check: "out of reach" }),
       ...(fixed ? [] : streak(logs, { test: tooLight, length: TOO_LIGHT_RUN, check: "too light" })),
       ...flips(logs),
+      ...stallSinceBreak(logs),
       ...(year.persona.rule === "ai" ? [] : deloadReturn(logs)),
       ...firstGuess(logs),
       ...neverFinds(logs),

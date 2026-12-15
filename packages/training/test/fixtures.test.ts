@@ -10,7 +10,7 @@ import { hardSetCredit } from "../src/sets.ts";
 import { DEFAULT_GYM } from "../src/types.ts";
 import type { ExerciseInput, GymInput, LoadingType, SessionInput, SetInput, Tracking } from "../src/types.ts";
 import { indexCatalog, weeklyVolume } from "../src/volume.ts";
-import { startsFromFloor, warmUpSets } from "../src/warmups.ts";
+import { onBlocks, startsFromFloor, warmUpSets } from "../src/warmups.ts";
 import type { WarmUpInput, WarmUpSet } from "../src/warmups.ts";
 import { addDays } from "../src/weeks.ts";
 import { fixture } from "./loadFixture.ts";
@@ -125,11 +125,25 @@ describe("warmups.json", () => {
     loading_type: LoadingType;
     expected: boolean;
   }
-  const doc = fixture("warmups") as Cases<C> & { floor: readonly F[] };
+  interface B {
+    name: string;
+    load_lb: number;
+    from_floor: boolean;
+    gym: string;
+    expected: boolean;
+  }
+  const doc = fixture("warmups") as Cases<C> & {
+    floor: readonly F[];
+    on_blocks: readonly B[];
+    gyms: Partial<Record<string, GymInput>>;
+  };
   test.each(doc.cases)("$name", (c) => {
     expect(warmUpSets({ ...c, gym: DEFAULT_GYM })).toEqual(c.expected);
   });
   test.each(doc.floor)("floor: $name", (c) => {
     expect(startsFromFloor(c.id, c.movement_pattern, c.loading_type)).toBe(c.expected);
+  });
+  test.each(doc.on_blocks)("on blocks: $name", (c) => {
+    expect(onBlocks(c.load_lb, c.from_floor, doc.gyms[c.gym] ?? DEFAULT_GYM)).toBe(c.expected);
   });
 });

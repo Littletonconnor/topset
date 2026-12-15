@@ -1,5 +1,5 @@
 {
-  "about": "warmUpSets: the warm-up sets before a lift's first working set, lightest first. A gym of null is the default gym (45 lb bar; plates 45, 35, 25, 10, 5, 2.5; dumbbells 5–100 by 5; stack step 5). Tiers: none, feeler 55% × 8, building (8+ reps) 50% × 8 and 75% × 4 (dumbbells 70%), strength (7 or fewer) bar × 10 then 40/60/80% (dumbbells 30/50/70%, machines 30/50/70/85%), heavy (bar + 270 lb or 3 or fewer reps) adds 90% × 1. Loads round down; each set at least max(one step, 10 lb) over the last and max(one step, 5%, 10 lb) under the work; floor lifts swap steps under 135 lb for 135 × 5; a jump over max(45 lb, 25%) gets one midpoint; at most 5 sets, the heaviest kept.",
+  "about": "warmUpSets: the warm-up sets before a lift's first working set, lightest first. A gym of null is the default gym (45 lb bar; plates 45, 35, 25, 10, 5, 2.5; dumbbells 5–100 by 5; stack step 5). Tiers: none, feeler 55% × 8, building (8+ reps) 50% × 8 and 75% × 4 (dumbbells 70%), strength (7 or fewer) bar × 10 then 40/60/80% (dumbbells 30/50/70%, machines 30/50/70/85%), heavy (bar + 270 lb or 3 or fewer reps) adds 90% × 1. Loads round down; each set at least max(one step, 10 lb) over the last and max(one step, 5%, 10 lb) under the work; floor lifts swap steps under plate height (the bar and two of the largest full plates up to 45 lb: 135 lb, 60 kg) for plate height × 5, unless the work itself is under plate height: then the bar goes on blocks and the lift ramps like any barbell lift (on_blocks); a jump over max(45 lb, 25%) gets one midpoint; at most 5 sets, the heaviest kept.",
   "cases": [
     {
       "name": "squat 225 × 5: strength tier with a bar set",
@@ -80,6 +80,32 @@
         {
           "load_lb": 280,
           "reps": 1
+        }
+      ]
+    },
+    {
+      "name": "deadlift 95 × 5: under plate height the bar goes on blocks, so it ramps from the bar",
+      "working_lb": 95,
+      "reps": 5,
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "mechanic": "compound",
+      "from_floor": true,
+      "warm": false,
+      "calibrating": false,
+      "gym": null,
+      "expected": [
+        {
+          "load_lb": 45,
+          "reps": 10
+        },
+        {
+          "load_lb": 55,
+          "reps": 4
+        },
+        {
+          "load_lb": 75,
+          "reps": 3
         }
       ]
     },
@@ -363,5 +389,62 @@
       "loading_type": "dumbbell",
       "expected": false
     }
-  ]
+  ],
+  "on_blocks": [
+    {
+      "name": "deadlift 95: under 135, on blocks",
+      "load_lb": 95,
+      "from_floor": true,
+      "gym": "lb",
+      "expected": true
+    },
+    {
+      "name": "deadlift 135: plate height, from the floor",
+      "load_lb": 135,
+      "from_floor": true,
+      "gym": "lb",
+      "expected": false
+    },
+    {
+      "name": "romanian deadlift 95 starts from the hips",
+      "load_lb": 95,
+      "from_floor": false,
+      "gym": "lb",
+      "expected": false
+    },
+    {
+      "name": "deadlift 55 kg: under 60 kg with 20 kg plates, on blocks",
+      "load_lb": 121.25424420168267,
+      "from_floor": true,
+      "gym": "kg",
+      "expected": true
+    },
+    {
+      "name": "deadlift 60 kg: plate height with 20 kg plates",
+      "load_lb": 132.27735731092653,
+      "from_floor": true,
+      "gym": "kg",
+      "expected": false
+    }
+  ],
+  "gyms": {
+    "kg": {
+      "bar_lb": 44.09245243697551,
+      "plates_lb": [
+        55.11556554621939,
+        44.09245243697551,
+        33.06933932773163,
+        22.046226218487757,
+        11.023113109243878,
+        5.511556554621939,
+        2.7557782773109696
+      ],
+      "dumbbells": {
+        "min_lb": 4.409245243697551,
+        "max_lb": 110.23113109243879,
+        "step_lb": 4.409245243697551
+      },
+      "machine_step_lb": 11.023113109243878
+    }
+  }
 }

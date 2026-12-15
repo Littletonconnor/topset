@@ -10,7 +10,7 @@ public enum WarmUps {
         public var loadingType: LoadingType
         public var tracking: Tracking
         public var mechanic: Mechanic
-        /// A deadlift pulled from the floor: no bar set, nothing under 135 lb.
+        /// A deadlift pulled from the floor: no bar set, nothing under plate height (135 lb, 60 kg).
         public var fromFloor: Bool
         /// Every main muscle of the lift already did a working set this session.
         public var warm: Bool
@@ -48,7 +48,8 @@ public enum WarmUps {
     public static let maxSets = 5
     /// The heavy tier starts this far over the bar (315 lb on a 45 lb bar).
     public static let heavyOverBarLb = 270.0
-    private static let floorLb = 135.0
+    /// The heaviest plate that is full size: 45 lb, or 20 kg (44.1 lb).
+    private static let fullPlateLb = 45.5
     private static let barReps = 10
 
     private static let feeler: [Step] = [(0.55, 8)]
@@ -64,6 +65,18 @@ public enum WarmUps {
         case .dumbbell: [(0.3, 8), (0.5, 5), (0.7, 3)]
         default: [(0.3, 8), (0.5, 5), (0.7, 3), (0.85, 1)]
         }
+    }
+
+    /// Where a bar with full-size plates sits: the bar and two of the largest
+    /// full plates (135 lb, or 60 kg).
+    public static func plateHeightLb(_ gym: GymInput = .standard) -> Double {
+        gym.barLb + 2 * (gym.platesLb.filter { $0 > 0 && $0 <= fullPlateLb }.max() ?? 0)
+    }
+
+    /// A floor pull lighter than plate height: the bar goes on blocks or
+    /// stacked plates so it starts at mid-shin.
+    public static func onBlocks(loadLb: Double, fromFloor: Bool, gym: GymInput = .standard) -> Bool {
+        fromFloor && loadLb < plateHeightLb(gym) - 1e-6
     }
 
     /// True for a deadlift pulled from the floor, from the catalog's fields.
@@ -104,20 +117,23 @@ public enum WarmUps {
         return heavy && input.loadingType == .barbell ? base + [(0.9, 1)] : base
     }
 
-    /// The tier's sets before spacing: the bar set first, floor lifts from 135.
+    /// The tier's sets before spacing: the bar set first, floor lifts from
+    /// plate height unless the work is on blocks.
     private static func rawSets(_ input: Input, tier: [Step], gym: GymInput) -> [Set] {
         let kit = input.loadingType
+        let height = plateHeightLb(gym)
+        let floor = input.fromFloor && !onBlocks(loadLb: input.workingLb, fromFloor: true, gym: gym)
         var sets = tier.map { step in
             Set(
                 loadLb: Loads.snap(input.workingLb * step.share, loadingType: kit, gym: gym, mode: .down),
                 reps: min(step.reps, input.reps + 2))
         }
         let strength = input.mechanic == .compound && !input.warm && input.reps <= 7
-        if kit == .barbell, strength, !input.fromFloor {
+        if kit == .barbell, strength, !floor {
             sets.insert(Set(loadLb: gym.barLb, reps: barReps), at: 0)
         }
-        guard input.fromFloor else { return sets }
-        return sets.map { $0.loadLb < floorLb ? Set(loadLb: floorLb, reps: 5) : $0 }
+        guard floor else { return sets }
+        return sets.map { $0.loadLb < height ? Set(loadLb: height, reps: 5) : $0 }
     }
 
     /// Sets far enough apart and far enough under the work to be worth doing.

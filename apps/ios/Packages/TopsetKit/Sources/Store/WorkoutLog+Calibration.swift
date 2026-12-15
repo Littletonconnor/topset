@@ -50,9 +50,7 @@ extension WorkoutLog {
         guard Catalog.exercise(exerciseID) != nil else { return nil }
         var histories: [String: [Exposure]] = [:]
         for id in Self.calibrationChain(exerciseID) {
-            histories[id] = ExerciseStatsQuery.exposures(of: id, before: started, in: context).map {
-                Exposure(localDate: $0.workout?.localDate ?? "", sets: $0.orderedSets.filter(\.isLogged).map(\.input))
-            }
+            histories[id] = ExerciseStatsQuery.exposures(of: id, before: started, in: context).map(\.exposure)
         }
         let athlete = Profile(context: context).current()
         let lifter = CalibrationLifter(

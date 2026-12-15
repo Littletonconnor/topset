@@ -61,17 +61,29 @@ public enum CalibrationPriors {
         liftRatios.filter { $0.value.from == id }.map(\.key).sorted()
     }
 
-    /// The empty bar (135 lb from the floor), the lightest dumbbell, one stack
-    /// plate, or nothing added.
+    /// The first guess with nothing behind it: plate height for a floor pull
+    /// (135 lb), the empty bar, the lightest dumbbell, one stack plate, or
+    /// nothing added.
     public static func floor(
         id: String,
         loadingType: LoadingType,
         movementPattern: String,
         gym: GymInput = .standard
     ) -> Double {
+        if loadingType == .barbell,
+            WarmUps.startsFromFloor(id: id, movementPattern: movementPattern, loadingType: .barbell)
+        {
+            return WarmUps.plateHeightLb(gym)
+        }
+        return lightest(loadingType: loadingType, gym: gym)
+    }
+
+    /// The lightest load a working set can ask for: the empty bar (a floor
+    /// pull goes on blocks), the lightest dumbbell, one stack plate, or
+    /// nothing added.
+    public static func lightest(loadingType: LoadingType, gym: GymInput = .standard) -> Double {
         switch loadingType {
-        case .barbell:
-            WarmUps.startsFromFloor(id: id, movementPattern: movementPattern, loadingType: .barbell) ? 135 : gym.barLb
+        case .barbell: gym.barLb
         case .dumbbell: gym.dumbbells.minLb
         case .machine, .cable: gym.machineStepLb
         case .bodyweight, .time: 0

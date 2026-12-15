@@ -319,17 +319,25 @@ math (`packages/training/test/simulation.test.ts`, the Simulate workflow).
       top of the range (4+ left) too small to move a set, a third stall
       holding a load the lifter misses, AI lifts not ramping while they find
       their weight.
-- [ ] 🤖 The app runs a program's planned deload weeks: lighter loads and
-      fewer sets that week, and those sessions marked as deloads so
-      progression skips them (today only the server's targets do).
-- [ ] 🤖 Lifts trained above 12 reps (leg press 10–15, lateral raises) and
-      lifters who only rate RPE 6 never leave "Finding its weight".
-- [ ] 🤖 Dumbbell lifts whose next step is a big jump (5 to 10 lb) cycle
-      between the two instead of building reps at the lighter one.
-- [ ] 🤖 After an injury or weeks away, stall counting starts again, so the
-      reason stops saying "No e1RM gain in 30 sessions".
-- [ ] 🤖 A weak lifter's first deadlift suggestion is 135 lb (plates at
-      floor height): offer blocks or a lighter hinge instead.
+- [x] 🤖 The app runs a program's planned deload weeks: lighter loads and
+      fewer sets that week, with a "Deload week" reason, and those sessions
+      (and whole days made lighter for the week) marked so progression skips
+      them.
+- [x] 🤖 Lifts trained above 12 reps and lifters who only rate RPE 6 find
+      their weight: calibration reads sets up to 20 reps and RPE 6 as noisier
+      readings ([RFC 0025](rfc/0025-training-rules-from-simulated-lifters.md)).
+- [x] 🤖 A drop that rounds to a big kit step (10 to 5 lb dumbbells) holds,
+      so dumbbell lifts build reps instead of cycling between two weights.
+- [x] 🤖 Stalls count against the 6 sessions before each run and restart
+      after a break of more than 2 weeks, so an old best or an injury no
+      longer reads "No e1RM gain in 30 sessions".
+- [x] 🤖 A weak lifter's deadlift asks for the load that fits, down to the
+      empty bar, and the lift's ⓘ says to set the bar on blocks or stacked
+      plates under plate height (Connor picked, 15 Dec).
+- [ ] 🤖 The server marks an early deload's sessions as deloads too (today
+      only the planned deload weeks; the phone marks both).
+- [x] 🤖 The phone judged stalls from a lift's last 6 sessions, too few for
+      the second stall's drop; it now reads 15 when a workout finishes.
 - [ ] 🤖 Simulate the rest of the app: the server's services (sync, reports,
       MCP reads) over the same simulated year.
 

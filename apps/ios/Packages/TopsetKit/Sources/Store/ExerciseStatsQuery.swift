@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Training
 
 /// Reads of the per-exercise figures computed when workouts finish.
 public enum ExerciseStatsQuery {
@@ -63,5 +64,15 @@ public enum ExerciseStatsQuery {
             workout.orderedExercises.filter { $0.exerciseID == exerciseID }
         }
         return Array(entries.prefix(limit))
+    }
+}
+
+extension WorkoutExercise {
+    /// Its logged sets as the progression rule and calibration read them,
+    /// on its workout's day, marked when that workout was a deload.
+    var exposure: Exposure {
+        Exposure(
+            localDate: workout?.localDate ?? "", sets: orderedSets.filter(\.isLogged).map(\.input),
+            deload: workout?.deload ?? false)
     }
 }

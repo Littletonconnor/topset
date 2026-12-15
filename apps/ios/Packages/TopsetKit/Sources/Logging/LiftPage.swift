@@ -71,7 +71,9 @@ struct LiftPage: View {
                         .font(.topsetCallout).monospacedDigit()
                         .foregroundStyle(Palette.ink2)
                         .lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.85)
-                    if let why = Self.why(calibration, reason: exercise.targetReason) { whyButton(why) }
+                    if let why = Self.why(calibration, reason: exercise.targetReason, onBlocks: onBlocks) {
+                        whyButton(why)
+                    }
                 }
                 if let pinned { pinnedLine(pinned) }
             }
@@ -110,11 +112,24 @@ struct LiftPage: View {
     }
 
     /// What the ⓘ says, in order: "Finding its weight" or "Settling in" while
-    /// Topset learns the lift, then the target's reason. Nil when there's
-    /// nothing to say, and then the page shows no ⓘ.
-    static func why(_ calibration: CalibrationState?, reason: String?) -> [String]? {
-        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason].compactMap(\.self)
+    /// Topset learns the lift, then the target's reason, then how to set up a
+    /// floor pull lighter than plate height. Nil when there's nothing to say,
+    /// and then the page shows no ⓘ.
+    static func why(_ calibration: CalibrationState?, reason: String?, onBlocks: Bool = false) -> [String]? {
+        let blocks =
+            onBlocks ? String(localized: "Set the bar on blocks or stacked plates so it starts at mid-shin.") : nil
+        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason, blocks].compactMap(\.self)
         return lines.isEmpty ? nil : lines
+    }
+
+    /// A deadlift whose next working load sits under plate height (135 lb,
+    /// 60 kg): the bar has to be raised to start where full plates would.
+    private var onBlocks: Bool {
+        guard let lift = Catalog.exercise(exercise.exerciseID), lift.loadingType == .barbell,
+            WarmUps.startsFromFloor(id: lift.id, movementPattern: lift.movementPattern ?? "", loadingType: .barbell),
+            let load = entry.sets.first(where: { !$0.isLogged && $0.type != .warmup })?.loadLb ?? exercise.targetLoadLb
+        else { return false }
+        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: WeightUnit.current.standardGym)
     }
 
     /// "Hooks on 9. Close grip." in grey with a pin, under the place line.
