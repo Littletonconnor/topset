@@ -5,11 +5,12 @@ import Training
 
 /// The keypad that types into a set's row, docked under the page like
 /// Apple's number pad. A bar on top: ⌃ and ⌄ to the previous and next
-/// number, and Log across the rest. Under it the digits, or on RPE five
-/// big keys, 6 to 10, at the same height so nothing jumps. Drawn by Topset
-/// rather than the system keyboard so it shows on the next frame and RPE
-/// swaps in without the keyboard dropping. Swipe it down to put it away;
-/// what was typed stays.
+/// number, Log across the middle, and the keyboard-down key that puts the
+/// pad away. Under it the digits, or on RPE five big keys, 6 to 10, at the
+/// same height so nothing jumps. Drawn by Topset rather than the system
+/// keyboard so it shows on the next frame and RPE swaps in without the
+/// keyboard dropping. The keyboard-down key, a swipe down anywhere on the
+/// pad, a tap on the page or a scroll put it away; what was typed stays.
 struct SetKeypad: View {
     struct Actions {
         let key: (SetEntry.Key) -> Void
@@ -46,9 +47,10 @@ struct SetKeypad: View {
             // Fills under the home indicator, where the rounded panel stops.
             Palette.surface2.frame(height: 60).offset(y: 60).ignoresSafeArea()
         }
-        .gesture(
+        // Simultaneous, so a swipe down that starts on a key puts the pad away too.
+        .simultaneousGesture(
             DragGesture(minimumDistance: 20).onEnded { value in
-                if value.translation.height > 40 { actions.close() }
+                if Self.closes(value.translation) { actions.close() }
             }
         )
         // Fixed keys, like the Phone app's: past this size the digits no longer fit.
@@ -57,7 +59,12 @@ struct SetKeypad: View {
         .motion(.tap, value: typing.field == .rpe)
     }
 
-    /// ⌃ ⌄ in one capsule, then Log across the rest.
+    /// True for a swipe that runs more down than sideways, at least 40 pt.
+    static func closes(_ translation: CGSize) -> Bool {
+        translation.height > 40 && translation.height > abs(translation.width)
+    }
+
+    /// ⌃ ⌄ in one capsule, Log across the middle, then the keyboard-down key.
     private var bar: some View {
         HStack(spacing: Space.s2 + 2) {
             HStack(spacing: 0) {
@@ -81,8 +88,25 @@ struct SetKeypad: View {
             .disabled(!typing.canLog)
             .opacity(typing.canLog ? 1 : 0.5)
             .accessibilityLabel(Text(typing.set.isLogged ? "Save set \(label)" : "Log set \(label)"))
+            done
         }
         .padding(.horizontal, Space.s1)
+    }
+
+    /// Apple's keyboard-down key: puts the pad away, keeping what was typed.
+    private var done: some View {
+        Button {
+            actions.close()
+        } label: {
+            Image(glyph: "keyboard.chevron.compact.down")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 50, height: 50)
+                .background(Palette.fillControl, in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Hide keypad"))
     }
 
     private func arrow(_ glyph: String, to field: SetEntry.Field?, label: LocalizedStringKey) -> some View {
