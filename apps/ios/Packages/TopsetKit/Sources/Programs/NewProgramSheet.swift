@@ -52,7 +52,7 @@ struct NewProgramSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             .navigationDestination(for: Step.self) { step in

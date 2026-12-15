@@ -16,7 +16,7 @@ struct TimelineCard: View {
                 HStack(spacing: Space.s2) {
                     Text(verbatim: program.name).font(.topsetTitle3).foregroundStyle(Palette.ink)
                     Spacer(minLength: Space.s2)
-                    Badge(verbatim: status, prominent: program.status == .active)
+                    Badge(verbatim: status)
                 }
                 Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
@@ -89,7 +89,7 @@ struct TimelineRow: View {
                 Text(verbatim: row.meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                 switch row.tag {
-                case .current: Badge(verbatim: "Current", prominent: true).padding(.top, 3)
+                case .current: Badge(verbatim: "Current").padding(.top, 3)
                 case .undone: Badge(verbatim: "Undone").padding(.top, 3)
                 case nil: EmptyView()
                 }

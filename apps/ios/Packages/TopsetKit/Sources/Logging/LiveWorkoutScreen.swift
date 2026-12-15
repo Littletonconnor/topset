@@ -11,8 +11,9 @@ import UIKit
 /// the top, a tick per set under each; the lift you're on fills the page
 /// under it, warm-ups first, every set beside last time's. A superset is one
 /// page, its sets in rounds, resting after the round. Logging a lift's last
-/// set moves on to the next lift with sets left; swipe the page sideways for
-/// the next or previous lift, or tap the strip for any other. Each lift's ⋯
+/// set moves on to the next lift with sets left; the lifts are pages side by
+/// side that follow the finger, so swipe for the next or previous lift, or
+/// tap the strip for any other. Each lift's ⋯
 /// menu holds history, swap, notes, sets, order, changes from now on, skip
 /// and remove. Each set is a line but the one you're on, a card with big
 /// fields and the check; tap a number to type on the keypad, which takes the
@@ -69,6 +70,8 @@ struct LiveWorkoutScreen: View {
     @State var gym: GymInput = .standard
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
+    /// The row the pager rests on, following `open`; see `pager`.
+    @State var pageID: WorkoutExercise.ID?
     /// False until the screen has shown the first lift with sets left.
     @State var didOpen = false
     /// True while the rest timer runs; the dock shows it.
@@ -91,31 +94,8 @@ struct LiveWorkoutScreen: View {
     private func screen(_ progress: WorkoutProgress) -> some View {
         VStack(spacing: Space.s2) {
             if !progress.entries.isEmpty { strip(progress) }
-            ScrollView {
-                page(progress)
-                    .padding(.horizontal, Space.s4)
-                    .padding(.top, Space.s2)
-                    .padding(.bottom, Space.s8)
-                    // A tap on the page, off any field or button, puts the keypad away.
-                    .contentShape(.rect)
-                    .onTapGesture { putKeypadAway() }
-            }
-            .scrollIndicators(.hidden)
-            // Scrolling the page puts the keypad away, as Messages does with its keyboard.
-            .onScrollPhaseChange { _, phase in
-                if phase == .interacting { putKeypadAway() }
-            }
-            // Swipe sideways for the next or the previous lift; up and down still scroll.
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 30).onEnded { value in swipe(value.translation, progress) }
-            )
-            // Content passing under the strip stops at a crisp edge instead of showing through.
-            .scrollEdgeEffectStyle(.hard, for: .top)
-            // A new lift is a new page, starting at its top.
-            .id(shownRow(ExerciseRow.rows(progress.blocks))?.id)
-            .motionTransition(.fade)
+            pager(progress)
         }
-        .motion(.enter, value: shownRow(ExerciseRow.rows(progress.blocks))?.id)
         .overlay {
             if progress.entries.isEmpty { emptyState }
         }
@@ -179,15 +159,6 @@ struct LiveWorkoutScreen: View {
     /// Changes when anything the Live Activity shows does: a write, or the rest timer moving.
     private var activityKey: [Double] {
         [Double(workout.rev), workout.restEndsAt?.timeIntervalSinceReferenceDate ?? 0]
-    }
-
-    /// Opens the lift a sideways swipe points to, if there is one.
-    private func swipe(_ translation: CGSize, _ progress: WorkoutProgress) {
-        let rows = ExerciseRow.rows(progress.blocks)
-        guard let step = ExerciseRow.swipeStep(translation),
-            let row = ExerciseRow.neighbour(of: shownRow(rows)?.id, in: rows, step: step)
-        else { return }
-        open = row.id
     }
 
     func label(of set: WorkoutSet) -> String {

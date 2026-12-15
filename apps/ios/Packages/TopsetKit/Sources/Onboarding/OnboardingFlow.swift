@@ -89,31 +89,27 @@ public struct OnboardingFlow: View {
             }
         case .aboutYou(let identity):
             AboutYouScreen(name: identity.name) { form in aboutYouDone(identity, form) }
-                .setupProgress(SetupProgress(position: 1))
         case .setup(let step):
             if let athlete = athletes.first {
                 screen(for: step, athlete: athlete)
             }
         case .connect(let client):
-            ConnectStepsScreen(client: client) { path.append(.connected(connectionID: $0.id)) }
-                .setupProgress(SetupProgress(.connectAI))
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Skip") { advance(past: .connectAI) }
-                    }
-                }
+            ConnectStepsScreen(
+                client: client,
+                onLater: { advance(past: .connectAI) },
+                onConnected: { path.append(.connected(connectionID: $0.id)) }
+            )
         case .connected(let id):
             ConnectedScreen(
                 connectionID: id,
                 onContinue: { advance(past: .connectAI) },
                 onConnectAnother: { popToAppChooser() }
             )
-            .setupProgress(SetupProgress(.connectAI))
         }
     }
 
     private func screen(for step: SetupStep, athlete: Athlete) -> some View {
-        stepScreen(for: step, athlete: athlete).setupProgress(SetupProgress(step))
+        stepScreen(for: step, athlete: athlete)
     }
 
     @ViewBuilder

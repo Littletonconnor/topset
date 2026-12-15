@@ -212,29 +212,30 @@ MacroFactor).
 
 ## Apple critique fixes
 
-Picked by Connor on 15 Dec (all 15), and he OK'd the canvas with them the
-same morning, so they are ready to build.
+Picked by Connor on 15 Dec (all 15); he approved the canvas the same day.
 A new critique comes every Monday.
 
 - [x] Current set is the biggest thing in the live workout table (Workout page).
-- [ ] Blue only on things you can tap: records gold with a star, gains green
-      with an arrow, top sets bold ink, eyebrows and badges grey. Add a lint
-      rule that keeps the tint off plain Text.
-- [ ] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
+- [x] Blue only on things you can tap: records gold with a star, gains green
+      with an arrow, top sets bold ink, eyebrows and badges grey.
+- [ ] Add a lint rule that keeps the tint off plain Text.
+- [x] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
       with the workout accessory going inline.
 - [ ] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade.
 - [x] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
-- [ ] One chart in Health's pattern: segmented range on top, header shows the
+- [x] One chart in Health's pattern: segmented range on top, header shows the
       point you touch, gain in green.
-- [ ] The tab is called Today.
-- [ ] Home card corners say when, with a chevron on cards that open.
-- [ ] Add exercise: muscle chips (search at the bottom with dictation is built).
-- [ ] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
+- [x] The tab is called Today.
+- [x] Home card corners say when, with a chevron on cards that open.
+- [ ] Add exercise in the live workout: muscle chips (the program editor's
+      chooser has them; search at the bottom with dictation is built).
+- [x] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
 - [ ] Swipe to delete in lists, alongside the long-press sheet.
 - [ ] Zoom transitions from a card to its screen.
-- [ ] Body sits in the profile group on You, with its colour in the icon.
+- [x] Body sits in the profile group on You, its icon the same colour as the
+      other rows.
 - [ ] One level of cards on the workout summary.
-- [ ] Setup has no step bar; Not now sits under Continue.
+- [x] Setup has no step bar; Not now sits under Continue.
 
 ## Smart progression, calibration and warm-ups
 
@@ -481,10 +482,12 @@ with the rest of the program unchanged.**
 - [x] 🤖 The program's week and Day screen show this week's changes: rest
       and moved days, swapped, lighter and skipped exercises, who made each
       change and its reason, with Undo on the day.
-- [ ] 🤖 Show the adjusted day as dated on Home and History too, with the
+- [x] 🤖 Show the adjusted day as dated on Home and History too, with the
       reason ("Zero sleep, lighter day"), a moved day on its new date, and
-      the AI can read it back from `get_sessions` too. `get_program` already
-      lists them under `adjusted`.
+      the AI can read it back from `get_sessions` too: Today's card says a
+      day is off or moved and why, the next session passes over rest days,
+      History rings days taken off and lists Changed days under the month,
+      and `get_sessions` returns `adjusted` beside the sessions.
 - [x] 🤖 A sweep case and an end-to-end test: an adjustment for today,
       accepted, changes today's session and leaves next week's targets
       alone.
@@ -510,7 +513,9 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
       `SENTRY_DSN`; lint and `check:repo` make new code log and report.
 - [x] 🙋 Create the `topset-api` Sentry project (Node.js) and set its DSN as
       `SENTRY_DSN` on the Railway service, then press Deploy.
-- [ ] 🤖 Report the widget extension's crashes: it does not start Sentry.
+- [x] 🤖 Report the widget extension's crashes: the extension starts Sentry
+      itself in release builds, crashes only (no hang tracking, which Sentry
+      says misfires in widgets), with the app's DSN and environment.
 - [x] 🤖 A way to crash a TestFlight build on purpose: About Topset › "Send
       a test crash" ends the app through Sentry. It shows only in TestFlight
       builds, so it stays for the next time reporting needs proving.
