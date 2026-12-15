@@ -362,6 +362,7 @@ PY
     status=0
     ui_tests ScreenSweepTests sweep || status=$?
     [[ -n "${simulator_id:-}" ]] || exit $status
+    print_sweep || echo "ios: could not print the sweep into the log"
     # SwiftUI reports misuse (state changed during an update, and the like)
     # as faults in the app's own log; Topset logs its own failures as errors.
     warnings=$(xcrun simctl spawn "$simulator_id" log show --style compact --start "$started" \
@@ -369,10 +370,11 @@ PY
       grep 'Topset\[' || true)
     if [[ -n "$warnings" ]]; then
       echo "ios: the app logged $(wc -l <<<"$warnings" | tr -d ' ') runtime warnings or errors:"
-      sort -u <<<"$(sed -E 's/^[^ ]+ [^ ]+ +[A-Za-z]+ +//' <<<"$warnings")" | head -100
+      # The log can hold bytes that are not UTF-8, which BSD sort and sed
+      # refuse in a UTF-8 locale; head closing the pipe early is fine too.
+      { LC_ALL=C sed -E 's/^[^ ]+ [^ ]+ +[A-Za-z]+ +//' <<<"$warnings" | LC_ALL=C sort -u | head -100; } || true
       status=65
     fi
-    print_sweep || echo "ios: could not print the sweep into the log"
     echo "ios: $(find build/sweep -name '*.png' | wc -l | tr -d ' ') screenshots in build/sweep"
     exit $status
     ;;
