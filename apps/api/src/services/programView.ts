@@ -105,7 +105,7 @@ function positionOf(scope: PlanScope | null, sessions: readonly LoggedSession[],
 }
 
 /** The program's own sessions: completed, since it started, on one of its days. */
-async function programSessions(deps: Deps, caller: Caller, scope: { found: ActiveProgram; today: string }) {
+export async function programSessions(deps: Deps, caller: Caller, scope: { found: ActiveProgram; today: string }) {
   const start = scope.found.program.started_on;
   if (start === null) {
     return { all: [], program: [] };

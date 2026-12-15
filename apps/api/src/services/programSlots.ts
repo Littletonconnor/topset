@@ -120,13 +120,13 @@ function deloadNext(context: SlotContext) {
   return { sets_delta: deload.sets_delta, load_pct: deload.load_pct };
 }
 
-/** The slot's next target and why, or null for an exercise outside the catalog. */
-export function slotNext(slot: Prescription, context: SlotContext): { display: string; because: string | null } | null {
+/** What the slot's progression rule gives next, or null for an exercise outside the catalog. */
+export function slotTarget(slot: Prescription, context: SlotContext): NextTargetResult | null {
   const exercise = exerciseById(slot.exercise_id);
   if (exercise === undefined) {
     return null;
   }
-  const result = nextTarget({
+  return nextTarget({
     rule: slot.progression ?? context.version.progression,
     prescription: {
       sets: slot.sets,
@@ -145,5 +145,14 @@ export function slotNext(slot: Prescription, context: SlotContext): { display: s
     deload_next: deloadNext(context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
   });
-  return { display: targetLine(result, exercise.distance_unit ?? "short"), because: result.because };
+}
+
+/** The slot's next target and why, or null for an exercise outside the catalog. */
+export function slotNext(slot: Prescription, context: SlotContext): { display: string; because: string | null } | null {
+  const result = slotTarget(slot, context);
+  if (result === null) {
+    return null;
+  }
+  const scale = exerciseById(slot.exercise_id)?.distance_unit ?? "short";
+  return { display: targetLine(result, scale), because: result.because };
 }

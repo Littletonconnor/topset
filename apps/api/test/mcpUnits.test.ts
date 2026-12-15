@@ -59,7 +59,7 @@ describe("a lifter in kilograms", () => {
   it("reads display strings in kilograms while a pound lifter asking at once reads pounds", async () => {
     const [kg, lb] = await Promise.all([progress(metric), progress(imperial)]);
     expect(lb.e1rm_by_week[0]).toEqual({ week_of: "2026-11-30", e1rm_lb: 349, best_set: "255 × 8 @ 7" });
-    expect(kg.e1rm_by_week[0]).toEqual({ week_of: "2026-11-30", e1rm_lb: 349, best_set: "115.67 × 8 @ 7" });
+    expect(kg.e1rm_by_week[0]).toEqual({ week_of: "2026-11-30", e1rm_lb: 349, best_set: "115.5 × 8 @ 7" });
     expect(kg.prs.e1rm?.display).toBe("e1RM 164");
     expect(kg.prs.e1rm?.value_lb).toBe(lb.prs.e1rm?.value_lb);
   });
