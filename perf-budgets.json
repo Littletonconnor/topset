@@ -42,6 +42,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ExerciseBook+GuessTests.swift"
     },
     {
+      "id": "rebuild_stats",
+      "path": "Rebuild a lift's figures after a sign-in restore or an import: one main-actor slice per lift",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten rebuilds of a lift with 200 finished workouts, its whole-history best already read off the main thread; the same test holds it under twice the time with 20 workouts",
+      "reason": "No tap waits on it: one lift per main-actor slice between yields while workouts arrive in the background, the same reads finishing a workout makes for that lift. It measured 19 to 27 ms on the shared CI runner; 50 ms is the log-set budget, below Apple's 50 to 100 ms noticeable-hang range, and the 20-workout comparison keeps it from growing with history.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ExerciseBestsTests.swift"
+    },
+    {
       "id": "program_week_ramp",
       "path": "A ramping program's day: this week's sets and RPE worked out, as a day starts or its screen opens",
       "limit": 8,

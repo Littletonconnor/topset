@@ -116,7 +116,7 @@ public struct HistoryImporter {
         Catalog.register(written.made)
         let log = WorkoutLog(context: context)
         for id in written.touched.sorted() {
-            log.rebuildStats(for: [id])
+            log.rebuildStats(for: [id], bests: written.bests)
             await Task.yield()
         }
         return finish(written, plan: plan, source: file.source)

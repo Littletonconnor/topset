@@ -84,7 +84,10 @@ extension WorkoutLog {
     static let progressionHistory = 15
 
     /// Runs the progression rule for one exercise and updates its stats.
-    func progress(_ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings) -> (
+    /// Pass `earlier` when its sessions before this workout are already read.
+    func progress(
+        _ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings, earlier: [WorkoutExercise]? = nil
+    ) -> (
         best: PersonalBest?, previousBestLb: Double?, next: WorkoutResult.NextTime
     ) {
         let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
@@ -99,11 +102,13 @@ extension WorkoutLog {
                 context.insert(created)
                 return created
             }()
-        let earlier = ExerciseStatsQuery.exposures(
-            of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
-        let history =
-            [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier.map(\.exposure)
-        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure)
+        let sessions =
+            earlier
+            ?? ExerciseStatsQuery.exposures(
+                of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
+        let earlier = sessions.map(\.exposure)
+        let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
+        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier)
         let input = NextTargetInput(
             rule: loading.rule,
             prescription: PrescriptionInput(
