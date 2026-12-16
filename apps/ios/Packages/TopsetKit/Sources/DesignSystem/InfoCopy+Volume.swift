@@ -29,7 +29,7 @@ extension InfoCopy {
                     String(localized: "Under or over"),
                     String(
                         localized:
-                            "Under the band, add 2 sets a week; for strength, the low end is enough. Past 20 for one muscle, fatigue climbs faster than growth."
+                            "Under the band, add 2 sets a week; for strength, the low end is enough. Past the top of the band, fatigue climbs faster than growth."
                     )
                 ),
             ],
