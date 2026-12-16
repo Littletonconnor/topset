@@ -198,7 +198,7 @@ wait for one check-in per block. **Done when a simulated lifter of any kind
 gets targets at their own pace, every program shows a fit check, the end of a
 block opens a check-in, and Claude reads the same lifter model over MCP.**
 
-- [ ] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
+- [x] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
       (median of pairwise slopes, priors by experience and lift kind), shared
       fixtures, perf budget 40 lifts a year at most 10 ms.
 - [ ] 🤖 Pace sets step size and timing in `nextTarget`; simulation check
