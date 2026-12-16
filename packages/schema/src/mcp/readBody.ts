@@ -1,6 +1,8 @@
-// get_body: the lifter's body weight, body fat and measurements over time.
+// get_body and get_readiness: body weight, body fat and measurements over time,
+// and the sleep and heart readings Apple Health sends.
 import { z } from "zod";
-import { BodyMetricType } from "../body.ts";
+import { BodyMetricType, MetricType } from "../body.ts";
+import { ReadinessBand } from "../log.ts";
 import { LocalDate, WeightUnit } from "../primitives.ts";
 import { readEnvelope } from "./envelope.ts";
 
@@ -57,4 +59,39 @@ export const GetBodyOutput = z.object({
   }),
   /** Body weight first, then body fat, then each measurement the lifter has logged. Empty when nothing is logged. */
   series: z.array(BodySeries),
+});
+
+export const GetReadinessInput = z.strictObject({
+  days: z.number().int().min(1).max(30).default(7).describe("How many days of history, today included."),
+});
+
+/**
+ * Sleep, resting heart rate and HRV against the lifter's own 30-day
+ * baseline. The band only sums up which way the inputs lean; Topset shows
+ * lifters the raw numbers and never a readiness score, so quote the inputs.
+ */
+export const GetReadinessOutput = z.object({
+  ...readEnvelope,
+  today: z
+    .object({
+      date: LocalDate,
+      band: ReadinessBand.describe(
+        "Which way today's inputs lean against baseline. Quote the inputs, never the band alone.",
+      ),
+      inputs: z.array(
+        z.object({
+          metric: MetricType,
+          value: z.number(),
+          baseline: z.number(),
+          delta_pct: z.number(),
+          effect: z.enum(["up", "neutral", "down"]),
+          display: z.string(),
+        }),
+      ),
+      /** "Apple Health". */
+      source: z.string().nullable(),
+    })
+    .nullable(),
+  days: z.array(z.object({ date: LocalDate, band: ReadinessBand })),
+  baseline_days: z.number().int().min(0).max(30),
 });

@@ -1,7 +1,7 @@
-// The 24 MCP tools: name, scope, and the input and output each one promises.
+// The 25 MCP tools: name, scope, and the input and output each one promises.
 // The server registers tools from this list, and `pnpm gen` writes their JSON
 // Schemas, so the contract and the server cannot list different tools.
-import * as body from "./readBody.ts";
+import { BODY_TOOLS } from "./bodyTools.ts";
 import * as feedback from "./readFeedback.ts";
 import * as history from "./readHistory.ts";
 import { HOME_TOOLS } from "./homeTools.ts";
@@ -50,24 +50,7 @@ export const TOOLS: readonly ToolContract[] = [
     input: training.GetExerciseProgressInput,
     output: training.GetExerciseProgressOutput,
   }),
-  read({
-    name: "get_readiness",
-    title: "Readiness",
-    scope: "health:read",
-    description:
-      "Today's readiness band and score with each input (HRV, resting heart rate, sleep) against the lifter's 30-day baseline, plus recent days. Needs health:read.",
-    input: plan.GetReadinessInput,
-    output: plan.GetReadinessOutput,
-  }),
-  read({
-    name: "get_body",
-    title: "Body weight and measurements",
-    scope: "training:read",
-    description:
-      "Body weight, body fat and measurements over time: each one's latest entry, 7-day average, 4-week change and weekly averages. Read the weekly averages; one weigh-in is not a trend.",
-    input: body.GetBodyInput,
-    output: body.GetBodyOutput,
-  }),
+  ...BODY_TOOLS,
   read({
     name: "get_program",
     title: "Current program",
@@ -164,6 +147,15 @@ export const TOOLS: readonly ToolContract[] = [
       "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
     input: log.SaveReportInput,
     output: log.SaveReportOutput,
+  }),
+  write({
+    name: "add_exercise",
+    title: "Add an exercise",
+    scope: "program:propose",
+    description:
+      "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. Search with search_exercises first: 677 lifts are already there under many names. It shows in the app's exercise list on the next sync.",
+    input: program.AddExerciseInput,
+    output: program.AddExerciseOutput,
   }),
   write({
     name: "withdraw_proposal",

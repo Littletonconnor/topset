@@ -155,5 +155,17 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
     arguments: (_, posted) => ({ insight_id: field(posted, "insight_id"), ...once("resolve_insight") }),
   },
   get_body: { arguments: () => ({ weeks: 12 }) },
+  add_exercise: {
+    arguments: () => ({
+      name: "Sweep row",
+      movement_pattern: "horizontal_pull",
+      primary_muscles: ["lats"],
+      equipment: ["cable"],
+      loading_type: "cable",
+      mechanic: "compound",
+      laterality: "bilateral",
+      ...once("add_exercise"),
+    }),
+  },
   // pnpm new:tool adds a case above this line.
 };

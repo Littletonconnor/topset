@@ -3,10 +3,10 @@
 import { z } from "zod";
 import { Diff } from "../audit.ts";
 import { ProgramChange, SessionAdjustment } from "../changes.ts";
-import { ProposalID } from "../ids.ts";
+import { CatalogExerciseID, CustomExerciseID, ProposalID } from "../ids.ts";
 import { Instant, Reason } from "../primitives.ts";
 import { ProgramSpec } from "../program.ts";
-import { MuscleGroup } from "../vocab.ts";
+import { Equipment, LoadingType, MovementPattern, Muscle, MuscleGroup, Tracking } from "../vocab.ts";
 import { ProposalRef, writeInput, writeResult } from "./envelope.ts";
 
 export const ValidateProgramInput = z.object({
@@ -102,4 +102,34 @@ export const WithdrawProposalInput = z.object({
 export const WithdrawProposalOutput = z.object({
   status: z.literal("withdrawn"),
   proposal: ProposalRef.pick({ id: true, kind: true }),
+});
+
+/**
+ * A lift the catalog doesn't have, added to the lifter's own exercises at
+ * once, so a program can name it. Search first: most lifts are already there.
+ */
+export const AddExerciseInput = z.strictObject({
+  name: z.string().trim().min(1).max(80).describe('The name the lifter uses, such as "Meadows row".'),
+  aliases: z.array(z.string().trim().min(1).max(80)).max(5).default([]).describe("Other names it goes by."),
+  movement_pattern: MovementPattern.describe(
+    "How it moves, from the catalog's vocabulary: progression and the drawing follow it.",
+  ),
+  primary_muscles: z.array(Muscle).min(1).max(4).describe("Each counts 1 hard set toward its muscle."),
+  secondary_muscles: z.array(Muscle).max(6).default([]).describe("Each counts half a set."),
+  equipment: z.array(Equipment).min(1).max(4).describe("The main implement first."),
+  loading_type: LoadingType.describe("What the load is: sets the weight steps the app rounds to."),
+  mechanic: z.enum(["compound", "isolation"]).describe("compound: more than one joint moves."),
+  laterality: z.enum(["bilateral", "unilateral"]).describe("unilateral: reps are logged per side."),
+  tracking: Tracking.default("weight_reps").describe(
+    "What each set records; weight and reps unless it is timed, carried or done for distance.",
+  ),
+  like_exercise_id: CatalogExerciseID.optional().describe(
+    "A catalog lift it resembles, from search_exercises: the new one borrows its drawing. Left out, Topset picks one by pattern and equipment.",
+  ),
+  ...writeInput,
+});
+
+export const AddExerciseOutput = z.object({
+  ...writeResult,
+  exercise: z.object({ id: CustomExerciseID, name: z.string(), drawing_from: z.string() }),
 });
