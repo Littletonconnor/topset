@@ -22,6 +22,8 @@ struct NewProgramSheet: View {
     let start: ProgramStart
     /// The program to copy, when Copy came from that program; else the sheet asks which.
     var source: Program?
+    /// From your last 4 weeks: the program Programs made from History as it opened.
+    var historyPlan: ProgramSpec?
     /// Ask your AI with nothing connected: close and open Connect your AI.
     var onConnect: () -> Void = {}
 
@@ -138,7 +140,10 @@ struct NewProgramSheet: View {
         case .ask: return
         case .forMe: return
         case .fromHistory:
-            Task { await beginFromHistory() }
+            guard let plan = historyPlan else { return }
+            let experience = athletes.first?.experience ?? .intermediate
+            draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
+            Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
         case .copy:
             if let source { copy(source) }
         case .build:
@@ -151,20 +156,6 @@ struct NewProgramSheet: View {
             if let preferences = athlete?.preferences { blank.plan.progression = preferences.planProgression }
             draft = blank
         }
-    }
-
-    /// From your last 4 weeks: built off the main actor, then shown for review.
-    private func beginFromHistory() async {
-        let athlete = athletes.first
-        let experience = athlete?.experience ?? .intermediate
-        let rest = (athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90)
-        guard
-            let plan = await ProgramFromHistory.plan(
-                in: context.container, goal: athlete?.goal ?? .general, experience: experience, rest: rest),
-            draft == nil
-        else { return }
-        draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
-        Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
     }
 
     private func copy(_ program: Program) {
