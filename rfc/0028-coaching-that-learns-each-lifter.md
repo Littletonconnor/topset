@@ -1,6 +1,6 @@
 # RFC 0028: Coaching that learns each lifter
 
-Status: Proposed. Extends [RFC 0023](0023-training-methodology.md) parts 5 and 6, and [RFC 0025](0025-training-rules-from-simulated-lifters.md).
+Status: Accepted (2026-12-16). Extends [RFC 0023](0023-training-methodology.md) parts 5 and 6, and [RFC 0025](0025-training-rules-from-simulated-lifters.md).
 
 ## Summary
 
