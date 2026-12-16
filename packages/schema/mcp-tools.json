@@ -9253,7 +9253,7 @@
     {
       "name": "save_report",
       "title": "Save a progress report",
-      "description": "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them. Chats with MCP Apps draw the result as a report.",
+      "description": "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
       "scope": "notes:write",
       "audience": "lifter",
       "annotations": {

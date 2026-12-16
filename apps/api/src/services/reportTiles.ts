@@ -1,7 +1,7 @@
 // The parts of a report's figures that read the whole period: the stat tiles
 // across the top and the hard-sets chart. Volume is hard sets, never tonnage.
-// Every string is house notation, so the report app only lays them out.
-import type { Lift, Tile, Volume } from "@topset/report-app/figures.ts";
+// Every string is house notation, so the phone only lays them out.
+import type { Lift, Tile, Volume } from "./reportFigureShape.ts";
 import { formatCount, formatDelta, formatLb, unitSymbol } from "@topset/training/display.ts";
 import { GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import type { BandStatus } from "@topset/training/periodVolume.ts";

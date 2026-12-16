@@ -22,7 +22,6 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@sentry/node": "11.27.0",
     "@topset/catalog": "workspace:*",
-    "@topset/report-app": "workspace:*",
     "@topset/schema": "workspace:*",
     "@topset/training": "workspace:*",
     "drizzle-orm": "0.45.4",

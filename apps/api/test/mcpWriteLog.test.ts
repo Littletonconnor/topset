@@ -4,9 +4,9 @@
 import { ListChangesOutput, ListReportsOutput } from "@topset/schema/mcp/readHistory.ts";
 import * as log from "@topset/schema/mcp/writeLog.ts";
 import { ProposeSessionAdjustmentOutput } from "@topset/schema/mcp/writeProgram.ts";
-import { ReportView } from "@topset/report-app/figures.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userCaller } from "../src/services/caller.ts";
+import { ReportFigures } from "../src/services/reportFigureShape.ts";
 import type { Caller } from "../src/services/caller.ts";
 import { savedReports } from "../src/services/savedReports.ts";
 import { WRITES_PER_MINUTE } from "../src/services/rateLimits.ts";
@@ -116,8 +116,7 @@ describe("save_report and list_reports", () => {
     const out = okOf(await mcp.call("save_report", { ...REPORT, ...write() }), log.SaveReportOutput);
     expect(out.status).toBe("saved");
     expect(out.report.period).toEqual({ from: "2026-12-07", to: "2026-12-13" });
-    // The report app draws exactly this; it parses before drawing.
-    const { figures } = ReportView.parse(out);
+    const figures = ReportFigures.parse(out.figures);
     expect(figures.tiles.map((tile) => tile.label)).toEqual(["Sessions", "Sets", "Bests"]);
     expect(figures.author).toBe("Claude");
     const [squat] = figures.lifts;
@@ -172,7 +171,7 @@ describe("save_report with a proposal", () => {
       await mcp.call("save_report", { ...REPORT, proposal_id: drafted.proposal.id, ...write() }),
       log.SaveReportOutput,
     );
-    expect(ReportView.parse(out).figures.proposal).toEqual({
+    expect(ReportFigures.parse(out.figures).proposal).toEqual({
       id: drafted.proposal.id,
       title: drafted.proposal.title,
       context: "Session adjustment · waiting for Sam",

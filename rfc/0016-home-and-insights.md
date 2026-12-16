@@ -26,7 +26,7 @@ Topset's AI is the lifter's own AI chat app, connected over MCP. The protocol le
 
 ### Every number must still be Topset's
 
-The server computes e1RM, sets, records and readiness inputs, and the AI writes words (the server instructions in `apps/api/src/mcp/instructions.ts` say so to every model). Reports already follow this: the AI sends lift ids and text, and Topset freezes the figures ([RFC 0013](0013-report-mcp-app.md)). An insight that lets the model type "your deadlift is up 21 lb" breaks the rule the moment the model rounds or misreads.
+The server computes e1RM, sets, records and readiness inputs, and the AI writes words (the server instructions in `apps/api/src/mcp/instructions.ts` say so to every model). Reports already follow this: the AI sends lift ids and text, and Topset freezes the figures. An insight that lets the model type "your deadlift is up 21 lb" breaks the rule the moment the model rounds or misreads.
 
 ### People already know how to edit a screen of widgets
 

@@ -161,7 +161,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Save a progress report",
     scope: "notes:write",
     description:
-      "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them. Chats with MCP Apps draw the result as a report.",
+      "Saves a weekly check-in or block review once its period has ended: your words and lift ids, with Topset's figures and charts for the period frozen beside them.",
     input: log.SaveReportInput,
     output: log.SaveReportOutput,
   }),

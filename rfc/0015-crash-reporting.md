@@ -122,7 +122,7 @@ The API already writes every log line as one JSON object to stdout through `src/
 
 The server's privacy rules match the app's. The SDK's data collection is switched off item by item, through a type that fails the build when an SDK update adds an item, so each new kind of data is a decision [[19]](#sources): no user, cookies, headers, request or response bodies, query strings, database query values, MCP tool arguments or results, or local variables. Each event's request is dropped, because a path carries record ids, and request logs name the route as registered (`/v1/sessions/:id`), never the path. Database errors end with the values the query was given; those are cut from every exception's message before it is sent. Tracing stays off: request durations are already a field of every request log.
 
-The progress report the AI apps draw (the MCP App in `packages/report-app`) gets no SDK. It runs inside Claude's or ChatGPT's sandboxed frame, which allows network calls only to hosts the server declares, and every figure it draws is computed by the API, whose failures this part reports. The other packages run inside the API or the app and report through them.
+The packages run inside the API or the app and report through them.
 
 ### 8. Logs that ship with the code
 
@@ -182,8 +182,6 @@ Claims about the SDK's options were checked against [[11]](#sources), with Xcode
 **Doing nothing.** Crashes keep arriving as descriptions, and each fix starts with questions.
 
 **Railway's log alone for the API.** It already holds every JSON line, for free, with search. It loses because it neither groups errors into issues nor alerts on a new one, and it holds the server's lines apart from the app's, so a failure that crosses both is read in two places.
-
-**Sentry's browser SDK in the report MCP App.** It would catch a chart that fails to draw inside Claude or ChatGPT. It loses for now because the host's frame blocks undeclared hosts, the SDK would grow a page that ships inline with every report, and the report's figures come from the API, which part 7 covers.
 
 ## Tradeoffs and risks
 

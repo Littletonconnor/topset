@@ -28,7 +28,7 @@ const TOP_FILES = new Set([
 // Files a tool reads from a fixed path outside the folders above.
 const TOOL_FILES = new Set([".railway/railway.ts"]);
 const APPS = new Set(["api", "ios"]);
-const PACKAGES = new Set(["catalog", "report-app", "schema", "tokens", "training"]);
+const PACKAGES = new Set(["catalog", "schema", "tokens", "training"]);
 const API_LAYERS = new Set(["config", "db", "http", "mcp", "services"]);
 const CATCH_ALL = /^(utils?|helpers?|common|misc|shared|core|extensions?)$/i;
 const SWIFT_HOMES = [
@@ -53,7 +53,7 @@ function topLevel(file: string): string | null {
     return "apps/ holds ios/ and api/ only.";
   }
   if (first === "packages" && !PACKAGES.has(second)) {
-    return "packages/ holds schema, training, catalog, tokens and report-app.";
+    return "packages/ holds schema, training, catalog and tokens.";
   }
   return null;
 }
