@@ -4,6 +4,8 @@
 public enum ProgramStart: String, Identifiable, Sendable {
     /// Build it for me: Topset's rules, no AI, reviewed before it starts.
     case forMe
+    /// From your last 4 weeks: the days the lifter already repeats, reviewed the same way.
+    case fromHistory
     case build
     case copy
     case ask

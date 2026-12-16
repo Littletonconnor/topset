@@ -75,11 +75,13 @@ extension ProgramsScreen {
 }
 
 /// Nothing running or starting: what a program does for you, and the ways to
-/// start one: Topset builds it from your answers, you build it, or your AI does. Logging works the same with no
+/// start one: Topset builds it from your answers or your last 4 weeks, you build it, or your AI does. Logging works the same with no
 /// program at all.
 struct EmptyProgramCard: View {
     /// The AI Ask names, once one is connected.
     let ai: AIClient?
+    /// History has enough workouts, imported or logged, for From your last 4 weeks.
+    var fromHistory = false
     let onStart: (ProgramStart) -> Void
 
     var body: some View {
@@ -88,6 +90,11 @@ struct EmptyProgramCard: View {
             message: "A program sets each week’s workouts and adds weight when your reps say you’re ready."
         ) {
             CardButton("Build it for me", systemImage: "wand.and.stars") { onStart(.forMe) }
+            if fromHistory {
+                CardButton("From your last 4 weeks", .gray, systemImage: "clock.arrow.circlepath") {
+                    onStart(.fromHistory)
+                }
+            }
             CardButton("Build it yourself", .gray, systemImage: "square.and.pencil") { onStart(.build) }
             if let ai {
                 CardButton(verbatim: String(localized: "Ask \(ai.name)"), .gray) { onStart(.ask) }
