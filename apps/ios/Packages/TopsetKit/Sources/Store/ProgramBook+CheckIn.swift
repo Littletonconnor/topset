@@ -23,7 +23,14 @@ extension ProgramBook {
             defaults.stringArray(forKey: Self.answerKey(program.id, endsOn: schedule.lastDate(week: schedule.weeks)))
                 == nil
         else { return nil }
-        return checkIn(for: program, at: date, calendar: calendar)
+        // The review reads every lift's sessions, so Home's refreshes reuse it until a day,
+        // a version or a workout changes it.
+        let workouts = (try? context.fetchCount(WorkoutQuery.completed(programID: program.id))) ?? 0
+        let key = "\(program.id).\(program.current?.number ?? 0).\(workouts).\(LocalDate.string(for: date))"
+        if let cached = CheckInCache.entry, cached.key == key { return cached.checkIn }
+        let checkIn = checkIn(for: program, at: date, calendar: calendar)
+        CheckInCache.entry = (key, checkIn)
+        return checkIn
     }
 
     /// The lifter's answer: the changes switched off. The next block starts the
@@ -111,4 +118,10 @@ extension ProgramBook {
     private static func answerKey(_ programID: String, endsOn: Date) -> String {
         "blockCheckIn.\(programID).\(LocalDate.string(for: endsOn))"
     }
+}
+
+/// The last check-in worked out, by program, version, workouts logged and day.
+@MainActor
+private enum CheckInCache {
+    static var entry: (key: String, checkIn: BlockCheckIn?)?
 }

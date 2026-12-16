@@ -1,8 +1,9 @@
 import Contracts
 import Foundation
-import Store
 import SwiftData
 import Testing
+
+@testable import Store
 
 extension ProgramBookTests {
     /// Six weeks, the last one lighter.
@@ -95,5 +96,60 @@ extension ProgramBookTests {
         logWorkout(on: program, at: Self.day(-9))
         let next = try #require(book.startNextBlock(at: Self.day(2), defaults: defaults))
         #expect(next.startedOn == LocalDate.string(for: Self.day(2)))
+    }
+
+    @Test("the block review fits its budget, and Home's next refresh reuses it")
+    func reviewBudget() throws {
+        let lifts = [
+            ["barbell-bench-press", "incline-dumbbell-bench-press", "barbell-row", "dumbbell-lateral-raise"],
+            ["back-squat", "romanian-deadlift", "lat-pulldown", "leg-extension"],
+        ]
+        var plan = Self.sixWeeks
+        plan.days = lifts.enumerated().map { index, ids in
+            ProgramDay(
+                dayKey: "", name: index == 0 ? "Upper" : "Lower", weekday: index == 0 ? .mon : .thu,
+                prescriptions: ids.map { Self.slot("", $0, load: 100) })
+        }
+        let program = book.start(plan, startOn: Self.day(-35), at: Self.day(-36))
+        let log = WorkoutLog(context: container.mainContext)
+        for session in 0..<18 {
+            let date = Self.day(-38 + session * 2)
+            let workout = log.start(at: date)
+            for id in lifts[session % 2] {
+                let entry = log.add(try #require(Catalog.exercise(id)), to: workout, for: nil)
+                for set in entry.orderedSets where set.type != .warmup {
+                    log.update(set, loadLb: 100 + Double(session / 2) * 5, reps: 8)
+                    log.log(set, via: .row, restSeconds: 0, at: date)
+                    log.rate(set, rpe: 8)
+                }
+            }
+            _ = log.finish(workout, at: date)
+        }
+        let calendar = Calendar.current
+        _ = book.checkIn(for: program, at: Self.day(2), calendar: calendar)
+        let clock = ContinuousClock()
+        let times = (0..<5).map { _ in
+            clock.measure { _ = book.checkIn(for: program, at: Self.day(2), calendar: calendar) }
+        }
+        let fastest = try #require(times.min())
+        let limit = try Self.budget("block_check_in")
+        #expect(fastest < .milliseconds(limit), "block_check_in took \(fastest), budget \(limit) ms")
+
+        let defaults = try freshDefaults()
+        _ = book.blockCheckIn(at: Self.day(2), defaults: defaults)
+        let cached = clock.measure { _ = book.blockCheckIn(at: Self.day(2), defaults: defaults) }
+        #expect(cached < fastest, "a cached refresh took \(cached), the review \(fastest)")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/ProgramBook+CheckInTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
     }
 }

@@ -102,6 +102,16 @@
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
+      "id": "block_check_in",
+      "path": "Block check-in: the block review for Home's card, uncached",
+      "limit": 40,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of five reviews of an 8-lift, two-day block with 18 logged sessions of every lift, after one untimed run",
+      "reason": "Runs on the main actor once a day or after a workout in a block's last week, then Home reuses it; it must stay well under Apple's 100 ms hang threshold.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+CheckInTests.swift"
+    },
+    {
       "id": "home_data",
       "path": "Home's widgets: their data read and worked out off the main actor",
       "limit": 150,
