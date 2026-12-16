@@ -39,7 +39,7 @@ extension ProgramBookTests {
         #expect(checkIn.lighterLastWeek)
         #expect(Calendar.current.isDate(checkIn.endsOn, inSameDayAs: Self.day(6)))
         #expect(Calendar.current.isDate(checkIn.startsOn, inSameDayAs: Self.day(7)))
-        #expect(checkIn.summary == "6 weeks · deload in week 6")
+        #expect(checkIn.summary == "Build · 6 weeks · deload in week 6")
 
         var short = Self.plan
         short.weeks = 2

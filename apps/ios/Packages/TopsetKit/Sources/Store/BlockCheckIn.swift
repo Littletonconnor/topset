@@ -12,8 +12,8 @@ public struct BlockCheckIn: Hashable, Sendable {
         public enum Kind: Hashable, Sendable {
             /// Weekly hard sets for a muscle group: "Chest", 12 → 14.
             case sets(group: String, from: Int, to: Int)
-            /// A lift's rep range: "Leg press", 10–15 → 6–10.
-            case reps(exercise: String, from: WireRange, to: WireRange)
+            /// A lift's rep range: "Leg press", 10–15 → 6–10; `from` nil for a lift with no range before.
+            case reps(exercise: String, from: WireRange?, to: WireRange)
             /// A lift replaced; `to` nil until a lift is picked.
             case swap(from: String, to: String?)
         }
@@ -54,7 +54,8 @@ public struct BlockCheckIn: Hashable, Sendable {
         public var value: String? {
             switch kind {
             case .sets(_, let from, let to): "\(from) → \(to)"
-            case .reps(_, let from, let to): "\(Self.range(from)) → \(Self.range(to)) reps"
+            case .reps(_, let from?, let to): "\(Self.range(from)) → \(Self.range(to)) reps"
+            case .reps(_, nil, let to): "\(Self.range(to)) reps"
             case .swap: nil
             }
         }
@@ -80,6 +81,8 @@ public struct BlockCheckIn: Hashable, Sendable {
     public var changes: [Change]
     /// Muscle groups whose sets stay as they are.
     public var kept: [String]
+    /// The next block's length and deload when they differ from this one's, as a test week does. No switch.
+    public var weekEdits: [ChangeOp] = []
 
     public init(
         programID: String, block: Int, weeks: Int, purpose: String? = nil, lighterLastWeek: Bool, endsOn: Date,
@@ -143,10 +146,10 @@ public struct BlockCheckIn: Hashable, Sendable {
             ? String(localized: "\(names) keeps its sets.") : String(localized: "\(names) keep their sets.")
     }
 
-    /// The next block's plan: this one's, with every ready change not switched off applied,
-    /// from week 1. A change whose edits no longer fit the plan is left out.
+    /// The next block's plan: this one's at the next block's length, with every ready change
+    /// not switched off applied, from week 1. A change whose edits no longer fit the plan is left out.
     public func plan(from current: ProgramSpec, off: Set<String>) -> ProgramSpec {
-        var plan = current
+        var plan = (try? current.applying(weekEdits)) ?? current
         for change in changes where change.isReady && !off.contains(change.id) {
             if let next = try? plan.applying(change.edits) { plan = next }
         }

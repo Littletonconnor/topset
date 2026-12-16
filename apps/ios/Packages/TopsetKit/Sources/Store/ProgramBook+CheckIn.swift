@@ -13,17 +13,17 @@ extension ProgramBook {
     static let activeDays = 14
 
     /// The check-in to offer now: the active program is in its last week,
-    /// runs at least three weeks, and the lifter hasn't answered it yet.
+    /// runs at least three weeks or follows an earlier block, and the lifter hasn't answered it yet.
     public func blockCheckIn(
         at date: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current
     ) -> BlockCheckIn? {
         // The cheap tests first: every Home refresh asks, and most weeks are not a block's last.
-        guard let program = activeProgram(), let schedule = program.calendar, schedule.weeks >= Self.checkInWeeks,
-            schedule.hasStarted(now: date), !schedule.isStopped(on: date), schedule.week(of: date) == schedule.weeks,
+        guard let program = activeProgram(), let schedule = program.calendar, schedule.hasStarted(now: date),
+            !schedule.isStopped(on: date), schedule.week(of: date) == schedule.weeks,
             defaults.stringArray(forKey: Self.answerKey(program.id, endsOn: schedule.lastDate(week: schedule.weeks)))
                 == nil
         else { return nil }
-        return checkIn(for: program, calendar: calendar)
+        return checkIn(for: program, at: date, calendar: calendar)
     }
 
     /// The lifter's answer: the changes switched off. The next block starts the
@@ -46,35 +46,36 @@ extension ProgramBook {
     public func startNextBlock(
         at date: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current
     ) -> Program? {
+        // The cheap tests first: this runs at every foreground.
         guard let program = activeProgram(), let current = program.current?.plan,
-            let checkIn = checkIn(for: program, calendar: calendar),
             let schedule = program.calendar, schedule.week(of: date) > schedule.weeks,
-            trainedLately(program, before: checkIn.startsOn, calendar: calendar)
+            trainedLately(program, before: schedule.lastDate(week: schedule.weeks), calendar: calendar),
+            let checkIn = checkIn(for: program, at: date, calendar: calendar)
         else { return nil }
         let off = answer(for: checkIn, defaults: defaults)
         let today = calendar.startOfDay(for: date)
         // A block that ended a week or more ago starts today, never in its own second week.
         let late = (calendar.dateComponents([.day], from: checkIn.startsOn, to: today).day ?? 0) >= 7
-        let plan = checkIn.plan(from: current, off: Set(off ?? []))
+        // Unanswered, every change stays off: the next block runs the same plan.
+        let plan = checkIn.plan(from: current, off: off.map(Set.init) ?? Set(checkIn.changes.map(\.id)))
         let next = start(plan, startOn: late ? today : checkIn.startsOn, at: date)
         defaults.removeObject(forKey: Self.answerKey(checkIn.programID, endsOn: checkIn.endsOn))
         Diagnostics.note(
             "next block started", area: "programs",
-            ["answered": .bool(off != nil), "changes": .int(checkIn.changes.count - (off?.count ?? 0))])
+            ["answered": .bool(off != nil), "changes": .int(off.map { checkIn.changes.count - $0.count } ?? 0)])
         return next
     }
 
     /// The check-in for a program, answered or not: nil for a block too short for one.
-    func checkIn(for program: Program, calendar: Calendar) -> BlockCheckIn? {
-        guard let plan = program.current?.plan, plan.weeks >= Self.checkInWeeks, let schedule = program.calendar
-        else { return nil }
+    func checkIn(for program: Program, at date: Date = .now, calendar: Calendar) -> BlockCheckIn? {
+        guard let plan = program.current?.plan, let schedule = program.calendar else { return nil }
+        let block = blockNumber(of: program)
+        // A one-week test block in a run of blocks has its check-in too.
+        guard plan.weeks >= Self.checkInWeeks || block > 1 else { return nil }
         let ends = schedule.lastDate(week: schedule.weeks)
         let starts = calendar.date(byAdding: .day, value: 1, to: ends) ?? ends
-        // Training's block review fills in the changes, the purpose and the
-        // groups kept; until then the next block runs the same plan.
-        return BlockCheckIn(
-            programID: program.id, block: blockNumber(of: program), weeks: plan.weeks,
-            lighterLastWeek: plan.deload?.weeks.contains(plan.weeks) ?? false, endsOn: ends, startsOn: starts)
+        let next = nextBlock(for: program, plan: plan, before: min(date, starts))
+        return BlockCheckIn(next, program: program, plan: plan, block: block, endsOn: ends, startsOn: starts)
     }
 
     /// 1 for a lifter's first run of a program; 2 once a block of the same name ran before it.
@@ -86,8 +87,9 @@ extension ProgramBook {
         return max(1, (try? context.fetchCount(descriptor)) ?? 1)
     }
 
-    /// True when a workout on the program was logged in the block's last two weeks.
-    private func trainedLately(_ program: Program, before end: Date, calendar: Calendar) -> Bool {
+    /// True when a workout on the program was logged in the block's last two weeks, up to its last day.
+    private func trainedLately(_ program: Program, before lastDay: Date, calendar: Calendar) -> Bool {
+        let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: lastDay)) ?? lastDay
         let since = calendar.date(byAdding: .day, value: -Self.activeDays, to: end) ?? end
         let id: String? = program.id
         let completed = Workout.Status.completed.rawValue

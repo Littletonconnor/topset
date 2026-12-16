@@ -1,7 +1,9 @@
 import Contracts
 import Foundation
-import Store
 import Testing
+import Training
+
+@testable import Store
 
 @MainActor
 @Suite("Block check-in")
@@ -85,5 +87,23 @@ struct BlockCheckInTests {
                 == "Back, quads and arms keep their sets.")
         #expect(Self.checkIn(kept: ["Back"]).keptLine == "Back keeps its sets.")
         #expect(Self.checkIn().keptLine == nil)
+    }
+
+    @Test("a test week changes the block's length and drops its deload, with no switch")
+    func weekEdits() {
+        var checkIn = Self.checkIn()
+        checkIn.weekEdits = [.setWeeks(1), .setDeload(nil)]
+        let next = checkIn.plan(from: Self.plan, off: [])
+        #expect(next.weeks == 1)
+        #expect(next.deload == nil)
+    }
+
+    @Test("a review edit changes only the fields it names")
+    func reviewEdit() throws {
+        let op = BlockCheckIn.op(.updatePrescription(slotKey: "push-a.1", sets: 5, reps: nil, rpe: nil))
+        let next = try Self.plan.applying([op])
+        #expect(next.days[0].prescriptions[0].sets == 5)
+        #expect(next.days[0].prescriptions[0].reps == WireRange(min: 6, max: 8))
+        #expect(next.days[0].prescriptions[0].rpe == WireRange(min: 8, max: 8))
     }
 }
