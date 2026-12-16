@@ -86,6 +86,30 @@ extension NextTargetTests {
         let aiQuietDays: Int?
         let aiName: String?
         let calibrationState: CalibrationState?
+        /// Absent in most cases: false.
+        let linear: Bool
+
+        private enum CodingKeys: String, CodingKey {
+            case rule, prescription, exercise, history, currentLoadLb, e1rmLb, gym, steps, deloadNext, aiQuietDays
+            case aiName, calibrationState, linear
+        }
+
+        init(from decoder: any Decoder) throws {
+            let json = try decoder.container(keyedBy: CodingKeys.self)
+            rule = try json.decode(Rule.self, forKey: .rule)
+            prescription = try json.decode(Prescription.self, forKey: .prescription)
+            exercise = try json.decode(Exercise.self, forKey: .exercise)
+            history = try json.decode([Exposure].self, forKey: .history)
+            currentLoadLb = try json.decodeIfPresent(Double.self, forKey: .currentLoadLb)
+            e1rmLb = try json.decodeIfPresent(Double.self, forKey: .e1rmLb)
+            gym = try json.decodeIfPresent(GymInput.self, forKey: .gym)
+            steps = try json.decodeIfPresent(LoadSteps.self, forKey: .steps)
+            deloadNext = try json.decodeIfPresent(Deload.self, forKey: .deloadNext)
+            aiQuietDays = try json.decodeIfPresent(Int.self, forKey: .aiQuietDays)
+            aiName = try json.decodeIfPresent(String.self, forKey: .aiName)
+            calibrationState = try json.decodeIfPresent(CalibrationState.self, forKey: .calibrationState)
+            linear = try json.decodeIfPresent(Bool.self, forKey: .linear) ?? false
+        }
     }
 
     struct Expected: Decodable, Sendable {
@@ -139,6 +163,7 @@ extension NextTargetTests.Input {
             aiQuietDays: aiQuietDays,
             aiName: aiName,
             calibrationState: calibrationState ?? .calibrated,
+            linear: linear,
             distanceUnit: exercise.distanceUnit
         )
     }

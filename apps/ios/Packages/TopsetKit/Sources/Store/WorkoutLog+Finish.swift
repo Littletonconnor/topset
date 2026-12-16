@@ -124,6 +124,7 @@ extension WorkoutLog {
             gym: loading.gym,
             steps: loading.steps,
             calibrationState: calibration,
+            linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
             distanceUnit: catalog?.distanceUnit
         )
         let target = nextTarget(input)
@@ -169,11 +170,19 @@ struct LoadingSettings {
     var steps: LoadSteps
     /// Recent workouts with a near-failure set, read once for every lift.
     var nearFailure: Int
+    /// The lifter's experience, which puts a new lifter's barbell compounds on linear progression.
+    var experience: String?
 
     init(athlete: Athlete?, nearFailure: Int) {
         rule = athlete?.preferences?.progressionRule ?? .double()
         gym = athlete?.defaultGym?.input ?? .standard
         steps = athlete?.preferences?.steps ?? .standard
         self.nearFailure = nearFailure
+        experience = athlete?.experience.rawValue
+    }
+
+    /// Whether this lifter's lift progresses linearly.
+    func linear(_ loadingType: LoadingType, compound: Bool) -> Bool {
+        linearFor(experience: experience, loadingType: loadingType, compound: compound)
     }
 }

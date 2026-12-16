@@ -2,11 +2,14 @@
 // and one week give a muscle, how often a muscle is trained, rep ranges, RPE
 // 10 under a barbell, and long blocks with no deload. Warnings, never errors:
 // the lifter or their AI may choose otherwise.
+import type { Athlete } from "@topset/schema/athlete.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import { exerciseById } from "./catalog.ts";
 import { num, plural } from "./display.ts";
 import { muscleSets, weeklyTotals } from "./muscleSets.ts";
 import type { Finding } from "./programNormalize.ts";
+
+type Experience = Athlete["experience"];
 
 /** Past this many hard sets for one muscle in a session, more sets add little. */
 export const SESSION_MUSCLE_SETS = 10;
@@ -91,9 +94,10 @@ function prescriptionHits(spec: ProgramSpec, item: Prescription, path: string): 
   return found;
 }
 
-function deload(spec: ProgramSpec): Finding[] {
+/** A new lifter deloads only when lifts stall, so their long blocks need no planned deload. */
+function deload(spec: ProgramSpec, experience: Experience): Finding[] {
   const planned = spec.deload?.weeks.length ?? 0;
-  return spec.weeks > DELOAD_AFTER_WEEKS && planned === 0
+  return experience !== "new" && spec.weeks > DELOAD_AFTER_WEEKS && planned === 0
     ? [
         {
           code: "no_deload",
@@ -104,10 +108,14 @@ function deload(spec: ProgramSpec): Finding[] {
     : [];
 }
 
-export function methodologyWarnings(spec: ProgramSpec, days: readonly ProgramDay[]): Finding[] {
+export function methodologyWarnings(
+  spec: ProgramSpec,
+  days: readonly ProgramDay[],
+  experience: Experience = "intermediate",
+): Finding[] {
   const perSlot = days.flatMap((day, i) =>
     day.prescriptions.flatMap((item, j) => prescriptionHits(spec, item, `days[${i}].prescriptions[${j}]`)),
   );
   const perDay = days.map((day) => muscleSets(day.prescriptions));
-  return [...sessionVolume(days), ...frequency(perDay), ...weeklyHigh(perDay), ...perSlot, ...deload(spec)];
+  return [...sessionVolume(days), ...frequency(perDay), ...weeklyHigh(perDay), ...perSlot, ...deload(spec, experience)];
 }

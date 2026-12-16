@@ -135,7 +135,7 @@ extension PlanDraft {
             reps: start.reps,
             target: start.target,
             rpe: WireRange(min: 8, max: 8),
-            restSeconds: Catalog.defaultRest(exercise.id)
+            restSeconds: Catalog.defaultRest(exercise.id, reps: start.reps?.max)
         )
     }
 

@@ -131,6 +131,10 @@ public struct NextTargetInput: Hashable, Sendable {
     /// How sure Topset is of this lift's strength; a lift still settling may
     /// rise 10% a session, not 5%.
     public var calibrationState: CalibrationState
+    /// Beginner linear progression (a new lifter's barbell compound, see
+    /// `linearFor`): every set at the bottom of the range or better, at or
+    /// under the RPE target, earns the step.
+    public var linear: Bool
     /// Catalog `distance_unit`, for the words of a distance target.
     public var distanceUnit: DistanceUnit?
 
@@ -148,6 +152,7 @@ public struct NextTargetInput: Hashable, Sendable {
         aiQuietDays: Int? = nil,
         aiName: String? = nil,
         calibrationState: CalibrationState = .calibrated,
+        linear: Bool = false,
         distanceUnit: DistanceUnit? = nil
     ) {
         self.rule = rule
@@ -163,6 +168,7 @@ public struct NextTargetInput: Hashable, Sendable {
         self.aiQuietDays = aiQuietDays
         self.aiName = aiName
         self.calibrationState = calibrationState
+        self.linear = linear
         self.distanceUnit = distanceUnit
     }
 

@@ -71,6 +71,11 @@ export interface NextTargetInput {
   readonly ai_quiet_days?: number | null;
   /** For "ai": the connection's name in messages ("Claude"). */
   readonly ai_name?: string;
+  /**
+   * Beginner linear progression (a new lifter's barbell compound, see linearFor): every set at the bottom of the
+   * range or better, at or under the RPE target, earns the step. Default false.
+   */
+  readonly linear?: boolean;
   /** How sure Topset is of this lift's strength; a lift still settling may rise 10% a session, not 5%. Default calibrated. */
   readonly calibration_state?: "finding" | "settling" | "calibrated";
 }
