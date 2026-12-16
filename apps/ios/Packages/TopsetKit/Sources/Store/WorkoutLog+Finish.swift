@@ -144,7 +144,7 @@ extension WorkoutLog {
             decision: target.decision,
             sets: logged.filter { $0.type != .warmup },
             addedLoad: exercise.loadMode == .added,
-            calibration: calibration,
+            calibration: input.calibrationState,
             measure: MeasureRange(target),
             columns: exercise.columns,
             lastTime: lastTime

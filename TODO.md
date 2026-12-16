@@ -201,8 +201,10 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
 - [x] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
       (median of pairwise slopes, priors by experience and lift kind), shared
       fixtures, perf budget 40 lifts a year at most 10 ms.
-- [ ] 🤖 Pace sets step size and timing in `nextTarget`; simulation check
-      that 4× different gain rates reach the same share of ceiling.
+- [x] 🤖 Pace sets step size in `nextTarget` (two steps when the lift's pace
+      covers both).
+- [ ] 🤖 Simulation check that 4× different gain rates reach the same share
+      of ceiling.
 - [ ] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
       rep-outs, read by progression, the set-to-set rule and calibration.
 - [ ] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
