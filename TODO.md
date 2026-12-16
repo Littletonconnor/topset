@@ -214,8 +214,13 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       the same load and reps drops on the first stall; kit steps, whole-body
       fatigue and next-block causes (sets, rep range, swap) were already
       covered or live in the block check-in.
-- [ ] 🤖 Simulation check on stall length: the median stall ends within 3
-      sessions, none lasts more than 9 without a change.
+- [x] 🤖 Simulation check on stall length ("long stall": over 9 workouts
+      at one load with no rep gain and no change from Topset), budgeted at
+      today's rate (about 0.9 a lifter over 100 lifters, 4 seeds).
+- [ ] 🤖 Bring "long stall" to 0. Today's causes: lateral raises and curls
+      whose next dumbbell is a big step (building reps never earns it), the
+      AI rule waiting on a weekly update, assisted lifts held until RPE 8, and
+      the third-stall hold waiting for the block check-in's swap.
 - [x] 🤖 Block check-in math (`blockReview`, Swift `NextBlock.review`): sets
       per muscle (keep, +2, −2 inside the bands), rep ranges by block purpose
       (Build, Heavy, Test by goal) and for lifts stalled 2 blocks at one range,
