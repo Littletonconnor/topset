@@ -88,8 +88,10 @@ public final class ProfilePhoto {
             let height = properties[kCGImagePropertyPixelHeight] as? Int,
             width > 0, height > 0
         else { return nil }
-        // The short side lands on maxPixels, so the centre square needs no upscaling.
-        let longSide = Double(max(width, height)) * Double(maxPixels) / Double(min(width, height))
+        // The short side lands on maxPixels, so the centre square needs no upscaling;
+        // a picture already smaller keeps its own size.
+        let scaled = Double(max(width, height)) * Double(maxPixels) / Double(min(width, height))
+        let longSide = min(scaled, Double(max(width, height)))
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
