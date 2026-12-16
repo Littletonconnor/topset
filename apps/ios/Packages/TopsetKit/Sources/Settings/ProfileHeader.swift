@@ -5,18 +5,19 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The athlete's initial, name and a one-line summary at the top of You.
+/// The athlete's photo (or initial until they set one), name and a one-line summary at the top of You.
 struct ProfileHeader: View {
     let athlete: Athlete
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: initial)
-                .font(.topsetTitle2)
-                .foregroundStyle(Palette.onAccent)
-                .frame(width: 56, height: 56)
-                .background(Palette.accent, in: .circle)
-                .accessibilityHidden(true)
+            ProfileAvatar(size: 56) {
+                Text(verbatim: initial)
+                    .font(.topsetTitle2)
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(width: 56, height: 56)
+                    .background(Palette.accent, in: .circle)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName)
                     .font(.topsetTitle3)

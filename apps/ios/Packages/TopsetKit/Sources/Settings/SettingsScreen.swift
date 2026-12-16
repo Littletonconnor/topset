@@ -118,7 +118,10 @@ public struct SettingsScreen: View {
                 symbol: "externaldrive")
         }
         Section {
-            row(.account, "Account", detail: Self.accountSummary(athlete), symbol: "person.crop.circle")
+            NavigationLink(value: SettingsPage.account) {
+                SettingsLabel("Account", verbatimDetail: Self.accountSummary(athlete), symbol: "person.crop.circle")
+                    .photoIcon()
+            }
             row(.feedback, "Send feedback", detail: "What works, what doesn't", symbol: "bubble.left")
             row(.about, "About Topset", detail: "Version \(version)", symbol: "info.circle")
         }
