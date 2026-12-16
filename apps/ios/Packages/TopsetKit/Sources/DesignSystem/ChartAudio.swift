@@ -65,13 +65,13 @@ public struct ChartAudio: AXChartDescriptorRepresentable {
     }
 
     /// "12.5 sets": one decimal at most.
-    public static func spoken(_ value: Double, unit: String) -> String {
+    public nonisolated static func spoken(_ value: Double, unit: String) -> String {
         let number = value.formatted(.number.precision(.fractionLength(0...1)))
         return unit.isEmpty ? number : "\(number) \(unit)"
     }
 
     /// The lowest to the highest value, never empty: one point still plays.
-    static func span(_ values: [Double]) -> ClosedRange<Double> {
+    nonisolated static func span(_ values: [Double]) -> ClosedRange<Double> {
         let low = values.min() ?? 0
         return low...max(values.max() ?? low, low + 1)
     }
