@@ -23,6 +23,8 @@ public struct HistoryScreen: View {
 
     public init(onAgain: @escaping (Workout) -> Void = { _ in }) {
         self.onAgain = onAgain
+        // Debug builds launched with `-TopsetScreen history-lifts` open on the Lifts list.
+        _mode = State(initialValue: ScreenTour.page(in: "history") == "lifts" ? .lifts : .calendar)
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
         _latest = Query(newest)
