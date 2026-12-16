@@ -8,7 +8,7 @@ import SwiftData
 /// the same plan. The lifter's switches stay on this phone until then.
 extension ProgramBook {
     /// Blocks shorter than this end without a check-in.
-    public static let checkInWeeks = 3
+    nonisolated public static let checkInWeeks = 3
     /// The next block starts only for a lifter who trained in the block's last this many days.
     static let activeDays = 14
 
