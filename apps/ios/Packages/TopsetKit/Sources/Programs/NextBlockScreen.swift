@@ -16,6 +16,8 @@ public struct NextBlockScreen: View {
     @Environment(\.modelContext) private var context
     @State private var checkIn: BlockCheckIn?
     @State private var off: Set<String> = []
+    /// "Monday, Dec 21", formatted once on load.
+    @State private var startsText = ""
 
     public init(onClose: @escaping () -> Void) {
         self.onClose = onClose
@@ -42,7 +44,7 @@ public struct NextBlockScreen: View {
                 if let checkIn {
                     PrimaryButton(
                         String(localized: "Start block \(checkIn.next)"),
-                        detail: checkIn.startsOn.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+                        detail: startsText
                     ) { start(checkIn) }
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s2)
@@ -60,6 +62,7 @@ public struct NextBlockScreen: View {
             return
         }
         checkIn = found
+        startsText = found.startsOn.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
         off = Set(found.changes.filter { !$0.isReady }.map(\.id))
     }
 

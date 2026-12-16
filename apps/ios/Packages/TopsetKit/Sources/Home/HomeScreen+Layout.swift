@@ -55,6 +55,7 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         checkIn = ProgramBook(context: context).blockCheckIn(at: now)
+        checkInDetail = checkIn?.detail(now: now) ?? ""
         // From the stats Home already holds, so the lineup costs no fetch.
         let lineup = Set(today.lineupIDs)
         loads = Dictionary(
@@ -80,7 +81,7 @@ extension HomeScreen {
                 dismiss: { answer(deload, take: false) })
         }
         if let checkIn {
-            BlockCheckInCard(checkIn: checkIn, now: now) { onRoute(.nextBlock) }
+            BlockCheckInCard(checkIn: checkIn, detail: checkInDetail) { onRoute(.nextBlock) }
         }
     }
 

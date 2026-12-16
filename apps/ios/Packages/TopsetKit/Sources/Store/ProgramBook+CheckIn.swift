@@ -17,11 +17,13 @@ extension ProgramBook {
     public func blockCheckIn(
         at date: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current
     ) -> BlockCheckIn? {
-        guard let program = activeProgram(), let checkIn = checkIn(for: program, calendar: calendar),
-            let schedule = program.calendar, schedule.hasStarted(now: date), !schedule.isStopped(on: date),
-            schedule.week(of: date) == schedule.weeks, answer(for: checkIn, defaults: defaults) == nil
+        // The cheap tests first: every Home refresh asks, and most weeks are not a block's last.
+        guard let program = activeProgram(), let schedule = program.calendar, schedule.weeks >= Self.checkInWeeks,
+            schedule.hasStarted(now: date), !schedule.isStopped(on: date), schedule.week(of: date) == schedule.weeks,
+            defaults.stringArray(forKey: Self.answerKey(program.id, endsOn: schedule.lastDate(week: schedule.weeks)))
+                == nil
         else { return nil }
-        return checkIn
+        return checkIn(for: program, calendar: calendar)
     }
 
     /// The lifter's answer: the changes switched off. The next block starts the
@@ -29,7 +31,7 @@ extension ProgramBook {
     public func answer(
         _ checkIn: BlockCheckIn, off: Set<String>, defaults: UserDefaults = .standard
     ) {
-        defaults.set(off.sorted(), forKey: Self.answerKey(checkIn))
+        defaults.set(off.sorted(), forKey: Self.answerKey(checkIn.programID, endsOn: checkIn.endsOn))
         defaults.set(Date.now.timeIntervalSince1970, forKey: Self.answeredAtKey)
         Diagnostics.note(
             "block check-in answered", area: "programs",
@@ -55,7 +57,7 @@ extension ProgramBook {
         let late = (calendar.dateComponents([.day], from: checkIn.startsOn, to: today).day ?? 0) >= 7
         let plan = checkIn.plan(from: current, off: Set(off ?? []))
         let next = start(plan, startOn: late ? today : checkIn.startsOn, at: date)
-        defaults.removeObject(forKey: Self.answerKey(checkIn))
+        defaults.removeObject(forKey: Self.answerKey(checkIn.programID, endsOn: checkIn.endsOn))
         Diagnostics.note(
             "next block started", area: "programs",
             ["answered": .bool(off != nil), "changes": .int(checkIn.changes.count - (off?.count ?? 0))])
@@ -87,18 +89,24 @@ extension ProgramBook {
     /// True when a workout on the program was logged in the block's last two weeks.
     private func trainedLately(_ program: Program, before end: Date, calendar: Calendar) -> Bool {
         let since = calendar.date(byAdding: .day, value: -Self.activeDays, to: end) ?? end
-        let workouts = (try? context.fetch(WorkoutQuery.completed(programID: program.id))) ?? []
-        return workouts.contains { $0.startedAt >= since && $0.startedAt < end }
+        let id: String? = program.id
+        let completed = Workout.Status.completed.rawValue
+        var descriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate {
+                $0.programID == id && $0.statusRaw == completed && $0.startedAt >= since && $0.startedAt < end
+            })
+        descriptor.fetchLimit = 1
+        return ((try? context.fetchCount(descriptor)) ?? 0) > 0
     }
 
     private func answer(for checkIn: BlockCheckIn, defaults: UserDefaults) -> [String]? {
-        defaults.stringArray(forKey: Self.answerKey(checkIn))
+        defaults.stringArray(forKey: Self.answerKey(checkIn.programID, endsOn: checkIn.endsOn))
     }
 
     /// When the lifter last answered a check-in, so Home can drop its card.
     public static let answeredAtKey = "blockCheckIn.answeredAt"
 
-    private static func answerKey(_ checkIn: BlockCheckIn) -> String {
-        "blockCheckIn.\(checkIn.programID).\(LocalDate.string(for: checkIn.endsOn))"
+    private static func answerKey(_ programID: String, endsOn: Date) -> String {
+        "blockCheckIn.\(programID).\(LocalDate.string(for: endsOn))"
     }
 }

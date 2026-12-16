@@ -97,6 +97,7 @@ public struct HomeScreen: View {
     @State var deload: EarlyDeload?
     /// The check-in in a block's last week, until the lifter answers it.
     @State var checkIn: BlockCheckIn?
+    @State var checkInDetail = ""
     /// Set when a check-in is answered, so the card leaves.
     @AppStorage(ProgramBook.answeredAtKey) var checkInAnsweredAt = 0.0
     /// A finding the lifter just cleared, off Home until its Undo goes.
