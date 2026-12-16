@@ -38,6 +38,13 @@ extension TopsetAPI {
         try await send(.deleteMe)
     }
 
+    /// Ends Topset's Sign in with Apple grant with a fresh code from Apple,
+    /// just before `deleteAccount`. A refusal (502) throws; the caller deletes
+    /// the account anyway.
+    public func revokeAppleSignIn(authorizationCode: String) async throws {
+        try await send(.revokeAppleSignIn, body: AppleRevokeBody(authorizationCode: authorizationCode))
+    }
+
     /// Deletes every workout, program, draft, note, report and metric. The
     /// account, settings, gyms and AI connections stay. Idempotent.
     public func deleteAllData() async throws {
@@ -96,5 +103,14 @@ extension TopsetAPI {
     public func reports(since: Date?) async throws -> [SavedReportRecord] {
         let query = since.map { [URLQueryItem(name: "since", value: $0.formatted(.iso8601))] } ?? []
         return try await fetch(.listReports, query: query, as: SavedReportList.self).reports
+    }
+}
+
+/// POST /v1/me/apple-revoke's body.
+struct AppleRevokeBody: Encodable {
+    let authorizationCode: String
+
+    enum CodingKeys: String, CodingKey {
+        case authorizationCode = "authorization_code"
     }
 }

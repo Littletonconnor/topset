@@ -72,11 +72,14 @@ struct WelcomeScreen: View {
             SecondaryButton("Continue with email", systemImage: "envelope", action: onEmail)
                 .opacity(signingIn ? 0.4 : 1)
                 .disabled(signingIn)
-            Text("By continuing you agree to the Terms and Privacy Policy.")
-                .font(.caption)
-                .foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-                .padding(.top, Space.s1)
+            // Literal links: Markdown in a string key opens them in Safari.
+            Text(
+                "By continuing you agree to the [Terms](https://mcp.gettopset.app/terms) and [Privacy Policy](https://mcp.gettopset.app/privacy)."
+            )
+            .font(.caption)
+            .foregroundStyle(Palette.ink2)
+            .multilineTextAlignment(.center)
+            .padding(.top, Space.s1)
         }
     }
 

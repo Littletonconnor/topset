@@ -575,8 +575,9 @@ export default defineConfig({
       },
     },
     {
-      // Supabase Auth's client module: its signing keys and its consent endpoints (RFC 0010, part 4).
-      files: ["apps/api/src/services/supabaseAuth.ts"],
+      // The sign-in client modules: Supabase Auth's signing keys and consent endpoints (RFC 0010, part 4),
+      // and Apple's token and revoke endpoints, which end a Sign in with Apple grant on Delete account.
+      files: ["apps/api/src/services/supabaseAuth.ts", "apps/api/src/services/appleSignIn.ts"],
       rules: { "no-restricted-globals": "off" },
     },
     {

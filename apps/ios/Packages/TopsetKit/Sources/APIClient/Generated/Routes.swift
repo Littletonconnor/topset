@@ -40,6 +40,8 @@ enum Route: Sendable {
     case putMe
     /// Deletes the lifter's account: everything Topset keeps for them, every AI connection, and their sign-in. Idempotent, so the app can send it again.
     case deleteMe
+    /// Ends Topset's Sign in with Apple grant, sent just before deleteMe by a lifter who signed in with Apple. A refusal never blocks deleting the account.
+    case revokeAppleSignIn
     /// Deletes every workout, program, draft, note, report, metric and Home card. The account, settings, gyms and AI connections stay. Idempotent.
     case deleteMyData
     /// The lifter's settings.
@@ -97,6 +99,7 @@ enum Route: Sendable {
         case .listReports: "GET"
         case .putMe: "PUT"
         case .deleteMe: "DELETE"
+        case .revokeAppleSignIn: "POST"
         case .deleteMyData: "DELETE"
         case .getSettings: "GET"
         case .putSettings: "PUT"
@@ -139,6 +142,7 @@ enum Route: Sendable {
         case .listReports: "v1/reports"
         case .putMe: "v1/me"
         case .deleteMe: "v1/me"
+        case .revokeAppleSignIn: "v1/me/apple-revoke"
         case .deleteMyData: "v1/me/data"
         case .getSettings: "v1/settings"
         case .putSettings: "v1/settings"
@@ -181,6 +185,7 @@ enum Route: Sendable {
         case .listReports: [200]
         case .putMe: [204]
         case .deleteMe: [204]
+        case .revokeAppleSignIn: [204]
         case .deleteMyData: [204]
         case .getSettings: [200]
         case .putSettings: [204]
