@@ -26,7 +26,7 @@ struct BasicsForm: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                Text(verbatim: "Sets the default rep ranges. \(goalNote)")
+                Text(verbatim: "Sets the starting rep ranges: \(goalNote)")
             }
             Section {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: 1...26)
@@ -104,7 +104,7 @@ struct BasicsForm: View {
     private var goalNote: String {
         let reps = StartingPlan.reps(goal: draft.goal, experience: draft.experience, mechanic: .compound)
         let isolation = StartingPlan.reps(goal: draft.goal, experience: draft.experience, mechanic: .isolation)
-        return "Compound lifts \(decimalText(reps.min))–\(decimalText(reps.max)) reps, "
+        return "compound lifts \(decimalText(reps.min))–\(decimalText(reps.max)) reps, "
             + "isolation \(decimalText(isolation.min))–\(decimalText(isolation.max))."
     }
 }

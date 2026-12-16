@@ -16,8 +16,10 @@ struct BlockFormScreen: View {
             } header: {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Build it for me").font(.topsetTitle1).foregroundStyle(Palette.ink).textCase(nil)
-                    Text("Pick what this block is for. Topset builds it by the same rules, then you review it.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
+                    Text(
+                        "Pick the block’s goal and days. Topset sets the lifts, sets and reps from your history, then you review every one."
+                    )
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
                 }
                 .listRowInsets(EdgeInsets())
             }
