@@ -3,12 +3,82 @@ import Foundation
 import SwiftData
 import Training
 
-/// What the block check-in reads: the block review in Training, fed from the
-/// program that is ending and the lifter's own logged sets, and its answer
-/// turned into the check-in's rows and the next block's edits.
-extension ProgramBook {
+/// Works out the block check-in on any context, so Home can do it off the
+/// main actor: whether one is due, and the block review in Training fed from
+/// the program that is ending and the lifter's own logged sets. Reads only;
+/// answering and starting the next block are `ProgramBook`'s.
+public struct BlockReviewer {
+    /// Blocks shorter than this end without a check-in.
+    public static let checkInWeeks = 3
     /// Sessions read per lift: a long block's sessions and the stall lookback before it.
     static let reviewSessions = 30
+    /// When the lifter last answered a check-in, so Home can drop its card.
+    public static let answeredAtKey = "blockCheckIn.answeredAt"
+
+    let context: ModelContext
+
+    public init(context: ModelContext) {
+        self.context = context
+    }
+
+    /// The check-in to offer now, worked out on a context of its own off the main actor.
+    @concurrent
+    public static func offer(in container: ModelContainer, at date: Date) async -> BlockCheckIn? {
+        BlockReviewer(context: ModelContext(container)).offer(at: date)
+    }
+
+    /// The check-in to offer now: the active program is in its last week, runs
+    /// at least three weeks or follows an earlier block, and the lifter hasn't
+    /// answered it yet.
+    public func offer(
+        at date: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current
+    ) -> BlockCheckIn? {
+        // The cheap tests first: most weeks are not a block's last.
+        guard let program = activeProgram(), let schedule = program.calendar, schedule.hasStarted(now: date),
+            !schedule.isStopped(on: date), schedule.week(of: date) == schedule.weeks,
+            defaults.stringArray(forKey: Self.answerKey(program.id, endsOn: schedule.lastDate(week: schedule.weeks)))
+                == nil
+        else { return nil }
+        return checkIn(for: program, at: date, calendar: calendar)
+    }
+
+    /// The check-in for a program, answered or not: nil for a block too short for one.
+    func checkIn(for program: Program, at date: Date = .now, calendar: Calendar) -> BlockCheckIn? {
+        guard let plan = program.current?.plan, let schedule = program.calendar else { return nil }
+        let block = blockNumber(of: program)
+        // A one-week test block in a run of blocks has its check-in too.
+        guard plan.weeks >= Self.checkInWeeks || block > 1 else { return nil }
+        let ends = schedule.lastDate(week: schedule.weeks)
+        let starts = calendar.date(byAdding: .day, value: 1, to: ends) ?? ends
+        let next = nextBlock(for: program, plan: plan, before: min(date, starts))
+        return BlockCheckIn(next, program: program, plan: plan, block: block, endsOn: ends, startsOn: starts)
+    }
+
+    /// 1 for a lifter's first run of a program; 2 once a block of the same name ran before it.
+    func blockNumber(of program: Program) -> Int {
+        let name = program.name
+        let created = program.createdAt
+        let descriptor = FetchDescriptor<Program>(
+            predicate: #Predicate { $0.name == name && $0.createdAt <= created })
+        return max(1, (try? context.fetchCount(descriptor)) ?? 1)
+    }
+
+    /// The lifter's answer: the changes switched off, or nil before they answer.
+    static func answer(for checkIn: BlockCheckIn, defaults: UserDefaults) -> [String]? {
+        defaults.stringArray(forKey: answerKey(checkIn.programID, endsOn: checkIn.endsOn))
+    }
+
+    static func answerKey(_ programID: String, endsOn: Date) -> String {
+        "blockCheckIn.\(programID).\(LocalDate.string(for: endsOn))"
+    }
+
+    private func activeProgram() -> Program? {
+        let active = Program.Status.active.rawValue
+        var descriptor = FetchDescriptor<Program>(
+            predicate: #Predicate { $0.statusRaw == active }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
 
     /// The next block for a program ending now, from its plan and every lift's sessions.
     func nextBlock(for program: Program, plan: ProgramSpec, before date: Date) -> NextBlock {
@@ -26,7 +96,7 @@ extension ProgramBook {
                 ?? BlockChoices.defaultWeeks
         let input = BlockReviewInput(
             goal: Self.trainingGoal(program.goal),
-            experience: Profile(context: context).current()?.experience ?? .intermediate,
+            experience: lifter()?.experience ?? .intermediate,
             finished: .init(purpose: Self.purpose(of: plan), start: program.startedOn), weeks: weeks, slots: slots,
             weeklySets: weekly)
         return NextBlock.review(input)
@@ -50,6 +120,12 @@ extension ProgramBook {
             mechanic: exercise.mechanic,
             exercise: .init(loadingType: exercise.loadingType, tracking: exercise.tracking), history: history,
             blocksAtRange: max(1, blocks))
+    }
+
+    private func lifter() -> Athlete? {
+        var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
     }
 
     /// Programs of the same name, newest first: this one and the blocks before it.
@@ -95,7 +171,7 @@ extension BlockCheckIn {
         let weekEdits = Self.weekEdits(next.weeks, plan: plan)
         let lighter =
             weekEdits.isEmpty
-            ? plan.deload?.weeks.contains(next.weeks) ?? false : next.weeks >= ProgramBook.checkInWeeks
+            ? plan.deload?.weeks.contains(next.weeks) ?? false : next.weeks >= BlockReviewer.checkInWeeks
         self.init(
             programID: program.id, block: block, weeks: next.weeks, purpose: next.purpose.name,
             lighterLastWeek: lighter, endsOn: endsOn, startsOn: startsOn, changes: changes,
@@ -131,7 +207,7 @@ extension BlockCheckIn {
     /// The next block's length, when it differs: a one-week test has no deload, a block after one gets its own back.
     private static func weekEdits(_ weeks: Int, plan: ProgramSpec) -> [ChangeOp] {
         guard weeks != plan.weeks else { return [] }
-        let deload = weeks >= ProgramBook.checkInWeeks ? PlanDeload(weeks: [weeks]) : nil
+        let deload = weeks >= BlockReviewer.checkInWeeks ? PlanDeload(weeks: [weeks]) : nil
         return [.setWeeks(weeks), .setDeload(deload)]
     }
 

@@ -99,7 +99,7 @@ extension ProgramBookTests {
         #expect(next.startedOn == LocalDate.string(for: Self.day(2)))
     }
 
-    @Test("the block review fits its budget, and Home's next refresh reuses it")
+    @Test("the block review fits its budget")
     func reviewBudget() throws {
         let lifts = [
             ["barbell-bench-press", "incline-dumbbell-bench-press", "barbell-row", "dumbbell-lateral-raise"],
@@ -127,19 +127,16 @@ extension ProgramBookTests {
             _ = log.finish(workout, at: date)
         }
         let calendar = Calendar.current
-        _ = book.checkIn(for: program, at: Self.day(2), calendar: calendar)
+        let reviewer = BlockReviewer(context: container.mainContext)
+        _ = reviewer.checkIn(for: program, at: Self.day(2), calendar: calendar)
         let clock = ContinuousClock()
         let times = (0..<5).map { _ in
-            clock.measure { _ = book.checkIn(for: program, at: Self.day(2), calendar: calendar) }
+            clock.measure { _ = reviewer.checkIn(for: program, at: Self.day(2), calendar: calendar) }
         }
         let fastest = try #require(times.min())
         let limit = try Self.budget("block_check_in")
         #expect(fastest < .milliseconds(limit), "block_check_in took \(fastest), budget \(limit) ms")
 
-        let defaults = try freshDefaults()
-        _ = book.blockCheckIn(at: Self.day(2), defaults: defaults)
-        let cached = clock.measure { _ = book.blockCheckIn(at: Self.day(2), defaults: defaults) }
-        #expect(cached < fastest, "a cached refresh took \(cached), the review \(fastest)")
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.

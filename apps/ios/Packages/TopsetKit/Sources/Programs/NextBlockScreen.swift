@@ -11,59 +11,42 @@ import SwiftUI
 /// one ends. Loads keep moving on their own every session, so nothing here
 /// is about weights.
 public struct NextBlockScreen: View {
+    let checkIn: BlockCheckIn
     let onClose: () -> Void
 
     @Environment(\.modelContext) private var context
-    @State private var checkIn: BlockCheckIn?
-    @State private var off: Set<String> = []
-    /// "Monday, Dec 21", formatted once on load.
-    @State private var startsText = ""
+    @State private var off: Set<String>
+    /// "Monday, Dec 21", formatted once.
+    private let startsText: String
 
-    public init(onClose: @escaping () -> Void) {
+    /// Home worked the check-in out off the main actor; every change starts on
+    /// except a swap with no lift picked.
+    public init(checkIn: BlockCheckIn, onClose: @escaping () -> Void) {
+        self.checkIn = checkIn
         self.onClose = onClose
+        _off = State(initialValue: Set(checkIn.changes.filter { !$0.isReady }.map(\.id)))
+        startsText = checkIn.startsOn.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
     }
 
     public var body: some View {
         NavigationStack {
-            Group {
-                if let checkIn {
-                    NextBlockForm(checkIn: checkIn, off: $off)
-                } else {
-                    Color.clear
+            NextBlockForm(checkIn: checkIn, off: $off)
+                .background(Palette.bg)
+                .navigationTitle("Next block")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { onClose() }
+                    }
                 }
-            }
-            .background(Palette.bg)
-            .navigationTitle("Next block")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { onClose() }
-                }
-            }
-            .safeAreaBar(edge: .bottom) {
-                if let checkIn {
-                    PrimaryButton(
-                        String(localized: "Start block \(checkIn.next)"),
-                        detail: startsText
-                    ) { start(checkIn) }
+                .safeAreaBar(edge: .bottom) {
+                    PrimaryButton(String(localized: "Start block \(checkIn.next)"), detail: startsText) {
+                        start(checkIn)
+                    }
                     .padding(.horizontal, Space.s4)
                     .padding(.bottom, Space.s2)
                 }
-            }
         }
-        .task { load() }
-    }
-
-    /// The check-in for today, every change on except a swap with no lift picked.
-    /// Closes when there is nothing to check in on: the block ended or was answered.
-    private func load() {
-        guard let found = ProgramBook(context: context).blockCheckIn() else {
-            onClose()
-            return
-        }
-        checkIn = found
-        startsText = found.startsOn.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
-        off = Set(found.changes.filter { !$0.isReady }.map(\.id))
     }
 
     private func start(_ checkIn: BlockCheckIn) {

@@ -32,7 +32,7 @@ public enum HomeRoute: Equatable, Sendable {
     /// The finished program again, from next Monday.
     case startAgain
     /// The block check-in: what the next block changes, a switch per change.
-    case nextBlock
+    case nextBlock(BlockCheckIn)
     /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
     case newProgram(NewProgram)
 
@@ -99,7 +99,7 @@ public struct HomeScreen: View {
     @State var checkIn: BlockCheckIn?
     @State var checkInDetail = ""
     /// Set when a check-in is answered, so the card leaves.
-    @AppStorage(ProgramBook.answeredAtKey) var checkInAnsweredAt = 0.0
+    @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase

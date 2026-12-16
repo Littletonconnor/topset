@@ -145,7 +145,7 @@ struct AppTabs: View {
         case .startAgain:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
-        case .nextBlock: sheet = .nextBlock
+        case .nextBlock(let checkIn): sheet = .nextBlock(checkIn)
         case .newProgram(let start):
             selection = .programs
             switch start {

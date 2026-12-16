@@ -32,7 +32,7 @@ extension AppTabs {
         case .importFile(let url): ImportHistoryFlow(file: url)
         case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
-        case .nextBlock: NextBlockScreen { self.sheet = nil }
+        case .nextBlock(let checkIn): NextBlockScreen(checkIn: checkIn) { self.sheet = nil }
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .exercise(let id): exerciseSheet(id, day: nil)
@@ -120,7 +120,7 @@ enum AppSheet: Identifiable, Hashable {
     /// Body weight, measurements and photos.
     case body
     /// The block check-in, from Home in a block's last week.
-    case nextBlock
+    case nextBlock(BlockCheckIn)
 
     var id: Self { self }
 }
