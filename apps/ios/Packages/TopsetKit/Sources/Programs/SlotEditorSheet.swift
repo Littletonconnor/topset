@@ -39,6 +39,7 @@ struct SlotEditorSheet: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 prescriptionSection
+                if takesBackOffs { backOffSection }
                 effortSection
             }
             .navigationTitle("Sets and reps")
