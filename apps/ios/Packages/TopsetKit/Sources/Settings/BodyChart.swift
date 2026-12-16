@@ -61,9 +61,15 @@ struct BodyChart: View {
                 .accessibilityLabel(Text(verbatim: summary(points)))
                 .accessibilityChartDescriptor(
                     ChartAudio(
-                        title: BodyText.title(kind), measure: BodyText.title(kind), unit: BodyText.symbol(kind),
-                        points: points.map { ChartAudio.Point(date: $0.date, value: $0.average) }))
+                        title: BodyText.title(kind), measure: BodyText.title(kind),
+                        points: points.map { ChartAudio.Point(date: $0.date, value: $0.average) }
+                    ) { [words = spokenWords(points)] value in words[value] ?? decimalText(value) })
         }
+    }
+
+    /// Each 7-day average in the words the screen uses, for VoiceOver's Audio Graph.
+    private func spokenWords(_ points: [Point]) -> [Double: String] {
+        Dictionary(points.map { ($0.average, BodyText.spoken(kind, shown: $0.average)) }) { first, _ in first }
     }
 
     private func chart(_ points: [Point], picked: Point?) -> some View {

@@ -30,4 +30,12 @@ struct ChartAudioTests {
         #expect(chart.title == "Estimated max")
         #expect(chart.series.first?.dataPoints.count == 2)
     }
+
+    @Test("a caller's words read each value, as the screen shows it")
+    func callerWords() {
+        let audio = ChartAudio(
+            title: "Body weight", measure: "Weight", points: [.init(date: .now, value: 97.5)]
+        ) { _ in "97.5 kg" }
+        #expect(audio.spoken(97.5) == "97.5 kg")
+    }
 }

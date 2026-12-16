@@ -21,19 +21,30 @@ public struct ChartAudio: AXChartDescriptorRepresentable {
     let points: [Point]
     /// True for a line, false for bars.
     let continuous: Bool
-    /// Read after each value, such as "lb" or "sets"; empty for none.
-    let unit: String
+    /// How VoiceOver reads a value: the same words the screen shows for it.
+    let spoken: @Sendable (Double) -> String
 
+    /// A chart of counts, read with one decimal at most and `unit` after.
     /// - Parameters:
-    ///   - title: What the chart shows, such as "Estimated max".
-    ///   - measure: The y axis's name, such as "Weight".
-    ///   - unit: Read after each value, such as "lb".
+    ///   - title: What the chart shows, such as "Hard sets".
+    ///   - measure: The y axis's name, such as "Sets".
+    ///   - unit: Read after each value, such as "sets".
     public init(title: String, measure: String, unit: String, points: [Point], continuous: Bool = true) {
+        self.init(title: title, measure: measure, points: points, continuous: continuous) {
+            Self.spoken($0, unit: unit)
+        }
+    }
+
+    /// A chart whose values the caller words, such as loads through the load formatter.
+    public init(
+        title: String, measure: String, points: [Point], continuous: Bool = true,
+        spoken: @escaping @Sendable (Double) -> String
+    ) {
         self.title = title
         self.measure = measure
-        self.unit = unit
         self.points = points
         self.continuous = continuous
+        self.spoken = spoken
     }
 
     public func makeChartDescriptor() -> AXChartDescriptor {
@@ -44,12 +55,8 @@ public struct ChartAudio: AXChartDescriptorRepresentable {
         ) { time in
             Date(timeIntervalSinceReferenceDate: time).formatted(date: .abbreviated, time: .omitted)
         }
-        let unit = unit
         let yAxis = AXNumericDataAxisDescriptor(
-            title: measure, range: Self.span(values), gridlinePositions: []
-        ) { value in
-            Self.spoken(value, unit: unit)
-        }
+            title: measure, range: Self.span(values), gridlinePositions: [], valueDescriptionProvider: spoken)
         let series = AXDataSeriesDescriptor(
             name: title, isContinuous: continuous,
             dataPoints: points.map { AXDataPoint(x: $0.date.timeIntervalSinceReferenceDate, y: $0.value) })
@@ -57,7 +64,7 @@ public struct ChartAudio: AXChartDescriptorRepresentable {
             title: title, summary: nil, xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: [series])
     }
 
-    /// "185 lb", "12.5 sets": one decimal at most.
+    /// "12.5 sets": one decimal at most.
     static func spoken(_ value: Double, unit: String) -> String {
         let number = value.formatted(.number.precision(.fractionLength(0...1)))
         return unit.isEmpty ? number : "\(number) \(unit)"

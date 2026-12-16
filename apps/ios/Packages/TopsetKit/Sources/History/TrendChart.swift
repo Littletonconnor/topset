@@ -3,6 +3,7 @@ import DesignSystem
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// One line through a lift's sessions, the way Health draws a trend: green,
 /// with a soft fill under it, the latest session as a dot. Time off of three
@@ -103,8 +104,21 @@ struct TrendChart: View {
         .cue(.selection, trigger: selected?.id)
         .accessibilityChartDescriptor(
             ChartAudio(
-                title: audio.title, measure: audio.measure, unit: audio.unit,
-                points: points.map { ChartAudio.Point(date: $0.date, value: $0.value) }))
+                title: audio.title, measure: audio.measure,
+                points: points.map { ChartAudio.Point(date: $0.date, value: $0.value) }
+            ) { [words = spokenWords] value in words[value] ?? decimalText(value) })
+    }
+
+    /// Each point's value in the axis's own words and unit, so VoiceOver reads
+    /// it as the screen shows it.
+    private var spokenWords: [Double: String] {
+        let unit = audio.unit
+        return Dictionary(
+            points.map { point in
+                let text = axis(point.value)
+                return (point.value, unit.isEmpty ? text : "\(text) \(unit)")
+            }
+        ) { first, _ in first }
     }
 
     /// Which unbroken run each point is in: a gap starts a new one.
