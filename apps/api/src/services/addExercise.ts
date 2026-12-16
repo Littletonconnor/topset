@@ -57,12 +57,11 @@ function drawingNamed(icon: CatalogRow["icon"]): string {
   return searchCatalog({}).find((row) => row.icon === icon)?.name ?? icon;
 }
 
-/** The same lift under the same name: in the catalog (use its id), or already the lifter's own (nothing to add). */
-async function alreadyThere(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure | null> {
-  const catalogMatch = inCatalog(input);
-  if (catalogMatch !== null) {
-    return catalogMatch;
-  }
+/**
+ * Already the lifter's own exercise under the same name: nothing to add. Runs inside the guarded write, so a
+ * retry with the same idempotency key gets the first result, not this.
+ */
+async function alreadyOwn(deps: Deps, caller: Caller, input: Input): Promise<Output | null> {
   const wanted = namesOf(input);
   const own = (await listCustomExercises(deps, caller)).find((row) => shares(wanted, namesOf(row)));
   if (own !== undefined) {
@@ -83,9 +82,9 @@ export async function addExercise(deps: Deps, caller: Caller, input: Input): Pro
   if (lint !== null) {
     return lint;
   }
-  const duplicate = await alreadyThere(deps, caller, input);
-  if (duplicate !== null) {
-    return duplicate;
+  const catalogMatch = inCatalog(input);
+  if (catalogMatch !== null) {
+    return catalogMatch;
   }
   const source = drawingSource(input);
   if (source === undefined) {
@@ -95,6 +94,10 @@ export async function addExercise(deps: Deps, caller: Caller, input: Input): Pro
   return guardedWrite(deps, caller, {
     ...request,
     run: async ({ tx, now }): Promise<Output | Failure> => {
+      const own = await alreadyOwn(deps, caller, input);
+      if (own !== null) {
+        return own;
+      }
       const id = newId("cx", CustomExerciseID);
       await tx.insert(customExercises).values({
         id,

@@ -87,6 +87,8 @@ describe("AI exercises", () => {
     const anas = await listCustomExercises(database.deps, ana);
     expect(anas.find((row) => row.id === added.exercise.id)?.name).toBe("Kroc landmine row");
     expect((await listCustomExercises(database.deps, ben)).map((row) => row.id)).not.toContain(added.exercise.id);
+    const retried = await addExercise(database.deps, anaAi, input);
+    expect("change_id" in retried && retried.change_id).toBe(added.change_id);
     const again = await addExercise(database.deps, anaAi, {
       ...input,
       name: "kroc landmine row",
