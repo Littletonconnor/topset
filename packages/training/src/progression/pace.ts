@@ -7,6 +7,8 @@
 // the same hundredth.
 import type { Experience } from "../calibration/priors.ts";
 import { daysBetween } from "../weeks.ts";
+import { bestE1rm } from "./stall.ts";
+import type { NextTargetInput } from "./types.ts";
 
 /** Pace reads at most this many recent sessions. */
 export const PACE_SESSIONS = 10;
@@ -114,4 +116,18 @@ export function pace(input: PaceInput): Pace {
   const weight = run.length / (run.length + PACE_PRIOR_SESSIONS);
   const pct = round(weight * own + (1 - weight) * prior, 2);
   return { pct_per_week: pct, lb_per_week: inLb(pct), sessions: run.length, source: "log" };
+}
+
+/** A slot's pace from its own history for `pace_pct_per_week`: null while it rests on the prior. Deload weeks are left out. */
+export function historyPace(
+  input: Pick<NextTargetInput, "history" | "prescription" | "exercise">,
+  experience: Experience,
+  mechanic: PaceInput["mechanic"],
+): number | null {
+  const points = input.history.flatMap((exposure) => {
+    const best = exposure.deload === true ? null : bestE1rm(input, exposure);
+    return best === null ? [] : [{ local_date: exposure.local_date, e1rm_lb: best }];
+  });
+  const found = pace({ points, experience, mechanic });
+  return found.source === "log" ? found.pct_per_week : null;
 }

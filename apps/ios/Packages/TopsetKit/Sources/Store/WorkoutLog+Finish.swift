@@ -109,7 +109,7 @@ extension WorkoutLog {
         let earlier = sessions.map(\.exposure)
         let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
         let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier)
-        let input = NextTargetInput(
+        var input = NextTargetInput(
             rule: loading.rule,
             prescription: PrescriptionInput(
                 sets: exercise.plannedSets,
@@ -127,6 +127,8 @@ extension WorkoutLog {
             linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
             distanceUnit: catalog?.distanceUnit
         )
+        input.pacePctPerWeek = input.historyPace(
+            experience: loading.experienceLevel, mechanic: catalog?.mechanic ?? .compound)
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
         stats.stalledAt = stallCount(input) > 0 ? workout.startedAt : nil
@@ -188,6 +190,9 @@ struct LoadingSettings {
         self.nearFailure = nearFailure
         experience = athlete?.experience.rawValue
     }
+
+    /// The lifter's experience for pace priors; intermediate when unset.
+    var experienceLevel: Experience { experience.flatMap(Experience.init(rawValue:)) ?? .intermediate }
 
     /// Whether this lifter's lift progresses linearly.
     func linear(_ loadingType: LoadingType, compound: Bool) -> Bool {

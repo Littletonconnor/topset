@@ -2,6 +2,7 @@
 // load, warm-ups, working sets that move while the lift finds its weight, a
 // lighter-day offer on a known lift, then the next target from the history.
 import { nextSetLoad } from "../src/progression/inSession.ts";
+import { historyPace } from "../src/progression/pace.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import { offDayOffer } from "../src/progression/sessionStart.ts";
 import type { NextTargetResult, ProgressionRule } from "../src/progression/types.ts";
@@ -120,14 +121,18 @@ function next(
 ): NextTargetResult {
   const { slot, exercise } = context;
   const { planned, start } = loads;
-  return nextTarget({
-    rule: RULES[context.persona.rule],
+  const base = {
     prescription: {
       ...slot.prescription,
-      target: planned === null ? { kind: "rpe" } : { kind: "load", load_lb: start },
+      target: planned === null ? ({ kind: "rpe" } as const) : ({ kind: "load", load_lb: start } as const),
     },
     exercise,
     history: memory.history,
+  };
+  return nextTarget({
+    ...base,
+    pace_pct_per_week: historyPace(base, context.persona.experience, exercise.mechanic),
+    rule: RULES[context.persona.rule],
     current_load_lb: planned === null ? null : start,
     gym: context.gym,
     steps: context.steps,

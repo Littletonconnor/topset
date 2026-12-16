@@ -102,3 +102,15 @@ public struct Pace: Codable, Hashable, Sendable {
         return (value * factor).rounded() / factor
     }
 }
+
+extension NextTargetInput {
+    /// This slot's pace from its own history, for `pacePctPerWeek`: nil while it
+    /// rests on the prior. Deload weeks are left out.
+    public func historyPace(experience: Experience, mechanic: Mechanic) -> Double? {
+        let points = history.filter { !$0.deload }.compactMap { exposure in
+            DoubleProgression.bestE1rm(self, exposure).map { PacePoint(localDate: exposure.localDate, e1rmLb: $0) }
+        }
+        let found = Pace.of(points, experience: experience, mechanic: mechanic)
+        return found.source == .log ? found.pctPerWeek : nil
+    }
+}
