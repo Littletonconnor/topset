@@ -49,46 +49,4 @@ extension InfoCopy {
             ]
         )
     }
-
-    /// The planned light week in a program.
-    static var deload: InfoCopy {
-        InfoCopy(
-            title: String(localized: "Deload"),
-            answer: String(
-                localized:
-                    "A deload is a planned easy week: one set fewer on each lift and 10% less weight. You come back fresh and push again."
-            ),
-            sections: [
-                InfoSection(
-                    String(localized: "When"),
-                    String(
-                        localized:
-                            "Every 5 to 6 hard weeks. Topset offers one sooner when two or more lifts stall in the same week."
-                    )
-                ),
-                InfoSection(
-                    String(localized: "How it should feel"),
-                    String(
-                        localized:
-                            "Easy. Leave four or more reps in the tank on every set and skip the records."
-                    )
-                ),
-                InfoSection(
-                    String(localized: "Why"),
-                    String(
-                        localized:
-                            "Fatigue builds quicker than you feel it. A light week clears it and keeps the strength you built."
-                    )
-                ),
-            ],
-            sources: [
-                InfoSource(
-                    "Bell et al.", "2023 · Sports Medicine – Open · deload consensus",
-                    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/"),
-                InfoSource(
-                    "Coleman et al.", "2024 · PeerJ · a deload week in trained lifters",
-                    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/"),
-            ]
-        )
-    }
 }

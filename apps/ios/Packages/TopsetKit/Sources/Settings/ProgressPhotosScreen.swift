@@ -21,13 +21,13 @@ struct ProgressPhotosScreen: View {
             VStack(alignment: .leading, spacing: Space.s4) {
                 Label(
                     "Only on this iPhone. Photos never sync, never leave in an export, and no AI sees them.",
-                    glyph: "lock"
+                    systemImage: "lock"
                 )
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
                 if photos.isEmpty {
                     ContentUnavailableView(
-                        "Add your first photo", glyph: "photo",
+                        "Add your first photo", systemImage: "photo",
                         description: Text("Same spot, same light, every few weeks shows the change best."))
                 }
                 ForEach(Self.months(photos), id: \.month) { group in
@@ -46,7 +46,7 @@ struct ProgressPhotosScreen: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 PhotosPicker(selection: $picked, matching: .images) {
-                    Label("Add photos", glyph: "plus")
+                    Label("Add photos", systemImage: "plus")
                 }
             }
         }
@@ -93,7 +93,7 @@ struct ProgressPhotosScreen: View {
             .clipped()
             .contextMenu {
                 ShareLink(item: photo.url)
-                Button("Delete", glyph: "trash", role: .destructive) { delete(photo) }
+                Button("Delete", systemImage: "trash", role: .destructive) { delete(photo) }
             }
             .accessibilityLabel(Text(verbatim: "Progress photo, \(photo.localDate)"))
     }

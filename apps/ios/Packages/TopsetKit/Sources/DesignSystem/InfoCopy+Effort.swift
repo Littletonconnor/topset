@@ -82,43 +82,4 @@ extension InfoCopy {
             ]
         )
     }
-
-    /// Estimated one-rep max, the number every lift's trend is drawn in.
-    static var e1rm: InfoCopy {
-        InfoCopy(
-            title: String(localized: "Estimated one-rep max"),
-            answer: String(
-                localized:
-                    "The most you could lift for one rep, worked out from a set of several. It puts a set of 8 and a set of 5 on one scale."
-            ),
-            sections: [
-                InfoSection(
-                    String(localized: "How it's worked out"),
-                    String(
-                        localized:
-                            "Weight × (1 + (reps + reps left) ÷ 30), from your best set of the lift. A set with no RPE counts as taken to failure."
-                    )
-                ),
-                InfoSection(
-                    String(localized: "What doesn't count"),
-                    String(
-                        localized:
-                            "Warm-ups, and sets more than 12 reps from failure. High-rep sets give a looser number, so read the trend, not one session."
-                    )
-                ),
-                InfoSection(
-                    String(localized: "Why track it"),
-                    String(
-                        localized:
-                            "It rises when you get stronger at any rep count. A heavier weight alone misses the week you added two reps."
-                    )
-                ),
-            ],
-            sources: [
-                InfoSource(
-                    "Reynolds, Gordon & Robergs", "2006 · Journal of Strength and Conditioning Research",
-                    "https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf")
-            ]
-        )
-    }
 }

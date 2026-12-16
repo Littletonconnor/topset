@@ -46,7 +46,7 @@ struct EditProgramForm: View {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
                 DeloadPicker(plan: $draft.plan)
             } header: {
-                InfoHeader("Length and deload", topic: .deload)
+                SectionLabel("Length and deload")
             }
             Section {
                 SchedulePicker(draft: draft)
@@ -86,14 +86,14 @@ struct EditProgramForm: View {
             ForEach(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
                 NavigationLink(value: EditProgramScreen.Step.day(day.dayKey)) { DayRow(day: day, place: index + 1) }
                     .contextMenu {
-                        Button("Delete day", glyph: "trash", role: .destructive) {
+                        Button("Delete day", systemImage: "trash", role: .destructive) {
                             Motion.animate(.layout) { draft.removeDay(day.dayKey) }
                         }
                         .disabled(draft.plan.days.count == 1)
                     }
             }
             if draft.plan.days.count < 7 {
-                Button("Add a day", glyph: "plus") { Motion.animate(.layout) { draft.addDay() } }
+                Button("Add a day", systemImage: "plus") { Motion.animate(.layout) { draft.addDay() } }
                     .foregroundStyle(Palette.accentText)
             }
         } header: {

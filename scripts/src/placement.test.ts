@@ -57,3 +57,13 @@ describe("checkPlacement", () => {
     expect(messages(["apps/ios/Shared/Thing.swift", "apps/ios/Packages/TopsetKit/Thing.swift"])).toHaveLength(2);
   });
 });
+
+describe("custom symbols", () => {
+  test("rejects a custom symbol, because interface icons are SF Symbols", () => {
+    expect(
+      messages(["apps/ios/Packages/TopsetKit/Sources/DesignSystem/Icons.xcassets/trash.symbolset/trash.svg"]),
+    ).toEqual([
+      "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Icons.xcassets/trash.symbolset/trash.svg: Interface icons are SF Symbols, so a custom symbol has no home. Exercise drawings are image sets. (RFC 0002)",
+    ]);
+  });
+});

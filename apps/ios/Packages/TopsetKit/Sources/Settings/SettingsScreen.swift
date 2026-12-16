@@ -109,7 +109,7 @@ public struct SettingsScreen: View {
                 symbol: "speaker.wave.2")
             row(
                 .appearance, "Appearance",
-                detail: (athlete.preferences?.appearance ?? .dark).title,
+                detail: (athlete.preferences?.appearance ?? .system).title,
                 symbol: "circle.lefthalf.filled")
         }
         Section(label: "Data") {

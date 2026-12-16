@@ -21,7 +21,7 @@ public struct ReviewNotice: View {
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-            Image(glyph: symbol)
+            Image(systemName: symbol)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(color)
                 .accessibilityHidden(true)
@@ -51,9 +51,9 @@ public struct ReviewNotice: View {
 
     private var color: Color {
         switch tone {
-        case .warning: Palette.caution
+        case .warning: Palette.attention
         case .error: Palette.alert
-        case .clear: Palette.ready
+        case .clear: Palette.statusUp
         }
     }
 

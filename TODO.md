@@ -930,6 +930,29 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 
 ## Done
 
+### Quiet and native design
+
+[RFC 0026](rfc/0026-quiet-and-native-design.md), accepted 16 Dec from the
+Apple design critique.
+
+- [x] 🤖 Quiet type: bold titles, semibold sentence-case labels, heavy only
+      in the `xl` and `hero` number styles; SwiftLint `quiet_type` and
+      `sentence_case`.
+- [x] 🤖 SF Symbols for every interface icon; the custom symbol set is gone;
+      SwiftLint `sf_symbols`, and `check:repo` refuses a `.symbolset`.
+- [x] 🤖 One surface per group: `StatFigure` replaces `StatTile`, no tinted
+      tile on `EmptyCard`; `cards_from_design_system` covers every surface.
+- [x] 🤖 One palette (part 4): system grouped backgrounds, one raised
+      surface in both themes, one set of status colours, lines without
+      gradients, one blue tint.
+- [x] 🤖 Appearance follows the phone's light or dark setting by default
+      (part 4); dark stays one tap away in Appearance.
+- [x] 🤖 Native sizes and shapes (part 5): glass only on floating controls,
+      nothing under 11 pt, 50 pt buttons off the live
+      workout, concentric corners and fewer radius tokens.
+- [x] 🤖 ⓘ buttons on three topics only (part 6): RPE, calibration and
+      volume; the other labels say enough alone.
+
 ### Welcome back on sign-in
 
 You › Account › Sign out keeps everything in the account and clears the

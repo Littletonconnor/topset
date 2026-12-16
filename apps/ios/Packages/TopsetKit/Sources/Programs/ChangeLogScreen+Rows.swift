@@ -10,16 +10,16 @@ extension ChangeLogScreen {
     @ViewBuilder var empty: some View {
         if let onStart {
             EmptyCard(
-                glyph: "clock.arrow.circlepath", title: "Start a program",
+                systemImage: "clock.arrow.circlepath", title: "Start a program",
                 message: "Every program change lands here with who made it. Undo any of them."
             ) {
-                CardButton("Build it for me", glyph: "wand.and.stars") { onStart(.forMe) }
-                CardButton("Build it yourself", .gray, glyph: "square.and.pencil") { onStart(.build) }
-                CardButton("Ask your AI", .gray, glyph: "sparkles") { onStart(.ask) }
+                CardButton("Build it for me", systemImage: "wand.and.stars") { onStart(.forMe) }
+                CardButton("Build it yourself", .gray, systemImage: "square.and.pencil") { onStart(.build) }
+                CardButton("Ask your AI", .gray, systemImage: "sparkles") { onStart(.ask) }
             }
         } else {
             ContentUnavailableView(
-                "No versions yet", glyph: "clock.arrow.circlepath",
+                "No versions yet", systemImage: "clock.arrow.circlepath",
                 description: Text("Every program change lands here with who made it. Undo any of them."))
         }
     }

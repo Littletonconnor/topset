@@ -15,7 +15,7 @@ public struct InfoButton: View {
         Button {
             showing = true
         } label: {
-            Image(glyph: "info.circle")
+            Image(systemName: "info.circle")
                 .font(.body)
                 .foregroundStyle(Palette.ink2)
                 .frame(width: HitTarget.min, height: HitTarget.min, alignment: .trailing)

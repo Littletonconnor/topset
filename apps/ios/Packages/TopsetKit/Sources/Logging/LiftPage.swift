@@ -73,7 +73,7 @@ struct LiftPage: View {
     private func pinnedLine(_ pinned: Pinned) -> some View {
         Button(action: pinned.edit) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                Image(glyph: "pin").font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                Image(systemName: "pin").font(.topsetFootnote).foregroundStyle(Palette.ink3)
                 Text(verbatim: pinned.text).multilineTextAlignment(.leading).lineLimit(2)
             }
             .font(.topsetCallout)

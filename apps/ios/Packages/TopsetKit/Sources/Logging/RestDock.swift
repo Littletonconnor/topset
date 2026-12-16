@@ -141,7 +141,7 @@ extension RestDock {
             Button(action: logTitle == nil ? onDismiss : onLogNext) {
                 Group {
                     if let logTitle {
-                        Label(logTitle, glyph: "checkmark")
+                        Label(logTitle, systemImage: "checkmark")
                     } else {
                         Text("Close")
                     }
@@ -179,7 +179,7 @@ extension RestDock {
     private func next(label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: label)
-                .font(.topsetMicro).textCase(.uppercase).tracking(0.6)
+                .font(.topsetMicro)
                 .monospacedDigit()
                 .opacity(0.7)
             if let upNext {
@@ -208,7 +208,7 @@ struct RestPill: View {
             Label {
                 Text(verbatim: RestDock.clock(seconds)).monospacedDigit()
             } icon: {
-                Image(glyph: "timer")
+                Image(systemName: "timer")
             }
             .font(.system(.callout, weight: .semibold))
             .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)

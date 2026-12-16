@@ -48,10 +48,7 @@ struct StrengthLine: View {
             LineMark(x: .value("Session", point.offset), y: .value("Est. 1RM", point.element))
                 .interpolationMethod(.monotone)
                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [Palette.lineStart, Palette.lineMiddle, Palette.lineEnd], startPoint: .leading,
-                        endPoint: .trailing))
+                .foregroundStyle(Palette.accentText)
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)

@@ -59,7 +59,7 @@ struct ReviewChangesScreen: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm, action: onSave) {
-                    Image(glyph: "checkmark")
+                    Image(systemName: "checkmark")
                 }
                 .accessibilityLabel(Text(saveTitle))
             }

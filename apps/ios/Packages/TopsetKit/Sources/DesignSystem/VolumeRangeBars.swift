@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Weekly hard sets per muscle against the range most lifters grow on for
-/// that muscle. Each row says where it stands in words with a glyph: "In
+/// that muscle. Each row says where it stands in words with a symbol: "In
 /// range" in green, "2 to go" or "3 over" in orange, so colour only repeats
 /// what the words say. The track shades the muscle's band, draws the sets in
 /// blue, hatches the stretch still to go below the band, and fills what runs
@@ -78,7 +78,7 @@ public struct VolumeRangeBars: View {
         HStack(spacing: 3) {
             if row.before != row.after {
                 Text(verbatim: Self.decimalString(row.before)).foregroundStyle(Palette.ink2)
-                Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
+                Image(systemName: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink)
             }
             Text(verbatim: Self.decimalString(row.after)).foregroundStyle(Palette.ink)
         }
@@ -120,11 +120,11 @@ public struct VolumeRangeBars: View {
     }
 
     /// "✓ In range", "↑ 2 to go", "↓ 3 over": the row's state in words, a
-    /// glyph beside them, green only when in range and orange otherwise.
+    /// symbol beside them, green only when in range and orange otherwise.
     private func status(_ row: Row) -> some View {
         let state = Standing(row)
         return HStack(spacing: 3) {
-            Image(glyph: state.glyph).font(.caption2.weight(.bold))
+            Image(systemName: state.systemImage).font(.caption2.weight(.bold))
             Text(verbatim: state.words)
         }
         .font(.topsetFootnote.weight(.semibold))
@@ -165,7 +165,7 @@ public struct VolumeRangeBars: View {
 struct Standing: Equatable {
     let inRange: Bool
     let words: String
-    let glyph: String
+    let systemImage: String
 
     init(_ row: VolumeRangeBars.Row) {
         self.init(sets: row.after, range: row.range)
@@ -175,15 +175,15 @@ struct Standing: Equatable {
         if sets < range.lowerBound {
             inRange = false
             words = String(localized: "\(VolumeRangeBars.decimalString(range.lowerBound - sets)) to go")
-            glyph = "arrow.up"
+            systemImage = "arrow.up"
         } else if sets > range.upperBound {
             inRange = false
             words = String(localized: "\(VolumeRangeBars.decimalString(sets - range.upperBound)) over")
-            glyph = "arrow.down"
+            systemImage = "arrow.down"
         } else {
             inRange = true
             words = String(localized: "In range")
-            glyph = "checkmark"
+            systemImage = "checkmark"
         }
     }
 }

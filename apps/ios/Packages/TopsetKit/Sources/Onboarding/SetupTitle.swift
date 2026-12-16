@@ -13,7 +13,7 @@ struct SetupTitle: View {
         } header: {
             VStack(alignment: .leading, spacing: Space.s2) {
                 title
-                    .font(.system(.largeTitle, weight: .heavy))
+                    .font(.topsetLargeTitle)
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 subtitle

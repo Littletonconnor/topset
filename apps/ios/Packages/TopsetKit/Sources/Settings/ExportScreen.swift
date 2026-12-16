@@ -94,7 +94,7 @@ struct ExportScreen: View {
                         SettingsLabel(option.title, detail: option.detail, symbol: option.symbol)
                         Spacer(minLength: Space.s2)
                         if format == option {
-                            Image(glyph: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
                         }
                     }
                 }
@@ -169,7 +169,7 @@ extension ExportScreen {
                     .foregroundStyle(open ? Palette.accentText : Palette.ink)
                     .padding(.horizontal, Space.s3)
                     .padding(.vertical, 6)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
+                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
             }
             .foregroundStyle(Palette.ink)
         }

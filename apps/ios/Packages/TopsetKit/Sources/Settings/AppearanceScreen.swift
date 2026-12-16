@@ -12,7 +12,7 @@ struct AppearanceScreen: View {
         Form {
             Section {
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach([Preferences.Appearance.dark, .light, .system], id: \.self) { appearance in
+                    ForEach([Preferences.Appearance.system, .light, .dark], id: \.self) { appearance in
                         AppearanceChoice(appearance: appearance, isSelected: preferences.appearance == appearance) {
                             preferences.appearance = appearance
                             Profile(context: context).save()

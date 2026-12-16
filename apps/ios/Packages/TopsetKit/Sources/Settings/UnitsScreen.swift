@@ -77,12 +77,12 @@ struct UnitsScreen: View {
                 }
                 .contextMenu {
                     if !gym.isDefault {
-                        Button("Make default", glyph: "star") {
+                        Button("Make default", systemImage: "star") {
                             Profile(context: context).makeDefault(gym, for: athlete)
                         }
                     }
                     if gyms.count > 1 {
-                        Button("Remove", glyph: "trash", role: .destructive) {
+                        Button("Remove", systemImage: "trash", role: .destructive) {
                             Profile(context: context).remove(gym, from: athlete)
                         }
                     }

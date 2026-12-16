@@ -49,7 +49,7 @@ struct ImportStepScreen: View {
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 } icon: {
-                    Image(glyph: "square.and.arrow.up").foregroundStyle(Palette.accentText)
+                    Image(systemName: "square.and.arrow.up").foregroundStyle(Palette.accentText)
                 }
                 .padding(.vertical, 2)
             }

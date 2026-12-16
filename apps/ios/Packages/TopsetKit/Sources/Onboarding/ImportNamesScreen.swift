@@ -84,7 +84,7 @@ struct ImportNamesScreen: View {
                 if let chosen {
                     ExerciseIcon(chosen.id, size: 36)
                 } else {
-                    Image(glyph: "plus").frame(width: 36, height: 36).foregroundStyle(Palette.ink2)
+                    Image(systemName: "plus").frame(width: 36, height: 36).foregroundStyle(Palette.ink2)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: chosen?.name ?? String(localized: "Your own exercise"))

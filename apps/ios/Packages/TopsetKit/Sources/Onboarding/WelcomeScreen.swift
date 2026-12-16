@@ -41,7 +41,7 @@ struct WelcomeScreen: View {
             Text("Log the set.").foregroundStyle(Palette.ink)
             Text("Your AI does the rest.").foregroundStyle(Palette.ink2)
         }
-        .font(.system(.largeTitle, weight: .heavy))
+        .font(.topsetLargeTitle)
         .tracking(-0.8)
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.8)
@@ -53,7 +53,7 @@ struct WelcomeScreen: View {
     private var buttons: some View {
         VStack(spacing: 10) {
             if let problem {
-                Label(problem.title, glyph: problem.symbol)
+                Label(problem.title, systemImage: problem.symbol)
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity)
@@ -67,7 +67,7 @@ struct WelcomeScreen: View {
                     .opacity(signingIn ? 0 : 1)
                 if signingIn { signingInLabel }
             }
-            .frame(height: HitTarget.gym)
+            .frame(height: HitTarget.button)
             .clipShape(.rect(cornerRadius: 18))
             SecondaryButton("Continue with email", systemImage: "envelope", action: onEmail)
                 .opacity(signingIn ? 0.4 : 1)

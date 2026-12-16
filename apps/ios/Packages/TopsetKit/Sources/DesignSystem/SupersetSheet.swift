@@ -116,13 +116,13 @@ public struct SupersetSheet<AllExercises: View>: View {
                 Button {
                     Motion.animate(.layout) { lifts.append(lift) }
                 } label: {
-                    Label(lift.name, glyph: "plus")
+                    Label(lift.name, systemImage: "plus")
                 }
             }
             Button {
                 pickingFromAll = true
             } label: {
-                Label("From all exercises", glyph: "magnifyingglass")
+                Label("From all exercises", systemImage: "magnifyingglass")
             }
         } header: {
             Text("Add a lift")

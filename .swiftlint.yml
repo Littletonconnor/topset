@@ -104,15 +104,46 @@ custom_rules:
     severity: error
   more_menu:
     name: "More menu outside MoreMenu"
-    regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(glyph|systemName): \"ellipsis(\\.circle)?\""
-    message: "Use MoreMenu for a screen's or row's hidden actions: one ⋯ glyph, never the word More."
+    regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(systemImage|systemName): \"ellipsis(\\.circle)?\""
+    message: "Use MoreMenu for a screen's or row's hidden actions: one ⋯ symbol, never the word More."
     severity: error
   cards_from_design_system:
     name: "Cards from DesignSystem"
-    regex: "\\.background\\(\\s*Palette\\.surface1\\s*,\\s*in:\\s*(\\.rect|RoundedRectangle)\\(cornerRadius:\\s*Radius\\.(lg|xl)"
+    regex: "\\.background\\(\\s*Palette\\.surface[123]\\s*,\\s*in:\\s*(\\.rect|RoundedRectangle)\\(cornerRadius:\\s*Radius\\.(lg|xl)"
     included:
       - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals)/"
-    message: "Draw a card with Card, Card(.hero), EmptyCard, ProposalCard or Notice, or .cardSurface() for rows that pad themselves: one radius and fill app-wide."
+    message: "One surface per group: draw it with Card, Card(.hero), EmptyCard, ProposalCard or Notice, or .cardSurface() for rows that pad themselves. A number or label inside a card gets no tile of its own."
+    severity: error
+  quiet_type:
+    name: "Heavy is for the one big number"
+    regex: "[Ww]eight\\s*[:(][^\\n]*\\.(heavy|black)\\b"
+    # Screens only. DesignSystem's number styles hold the heavy weight, and the Live
+    # Activity's countdown is the one big number of that surface.
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature)/"
+    message: "Titles are bold, labels semibold or regular. Heavy is kept for the one big number a screen is about: use .numberStyle(.xl) or .numberStyle(.hero)."
+    severity: error
+  sentence_case:
+    name: "Sentence case, never all capitals"
+    regex: "\\.textCase\\(\\s*\\.uppercase|Text\\([^\\n]*\\.uppercased\\(\\)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature|Widgets|DesignSystem)/"
+    message: "Write labels in sentence case like every other word in the app. Capitals add a loud voice to every label; hierarchy comes from size and weight."
+    severity: error
+  sf_symbols:
+    name: "Interface icons are SF Symbols"
+    regex: "\\bglyph:|Image\\(\\s*\"[^\"\\n]+\"\\s*,\\s*bundle:"
+    # Screens and widgets. DesignSystem draws the exercise pictures, which are not interface icons.
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature|Widgets)/"
+    message: "Name an SF Symbol with systemImage: or Image(systemName:), so icons match the text beside them and the system's own controls. Only exercise drawings are Topset's own images."
+    severity: error
+  min_text_size:
+    name: "Nothing under 11 points"
+    regex: "\\.system\\(size:\\s*([0-9]|10)(\\.[0-9]+)?\\s*[,)]"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "Text and symbols are 11 points or larger, Apple's iOS minimum. Use a text style such as .caption2, which also scales with the reader's text size."
     severity: error
   unchecked_sendable:
     name: "@unchecked Sendable"

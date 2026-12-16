@@ -155,13 +155,13 @@ public struct HomeScreen: View {
     @ViewBuilder
     private var headerButtons: some View {
         if editing {
-            Button("Add widgets", glyph: "plus") { sheet = .gallery }
+            Button("Add widgets", systemImage: "plus") { sheet = .gallery }
             Button("Done") { editing = false }.buttonStyle(.glassProminent)
         } else {
             MoreMenu {
-                Button("Edit Home", glyph: "square.grid.2x2") { editing = true }
-                Button("Add widgets", glyph: "plus") { sheet = .gallery }
-                Button("Your AI on Home", glyph: "sparkles") { sheet = .aiSettings }
+                Button("Edit Home", systemImage: "square.grid.2x2") { editing = true }
+                Button("Add widgets", systemImage: "plus") { sheet = .gallery }
+                Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
             }
         }
     }
@@ -170,9 +170,9 @@ public struct HomeScreen: View {
     private func restoringLine(_ count: Int) -> some View {
         Group {
             if count == 0 {
-                Label("Restoring your workouts", glyph: "arrow.down")
+                Label("Restoring your workouts", systemImage: "arrow.down")
             } else {
-                Label("Restoring your workouts · \(count) so far", glyph: "arrow.down")
+                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
             }
         }
         .font(.topsetFootnote)
@@ -184,7 +184,7 @@ public struct HomeScreen: View {
     /// The one quiet line while offline: Home reads the phone's own data, so
     /// nothing else changes and nothing spins.
     private var offlineLine: some View {
-        Label("Offline · everything saves on your phone", glyph: "wifi.slash")
+        Label("Offline · everything saves on your phone", systemImage: "wifi.slash")
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
             .frame(maxWidth: .infinity, alignment: .leading)

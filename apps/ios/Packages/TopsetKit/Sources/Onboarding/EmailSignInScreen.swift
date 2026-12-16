@@ -50,7 +50,7 @@ struct EmailSignInScreen: View {
 
     private var field: some View {
         HStack(spacing: Space.s3) {
-            Image(glyph: "envelope")
+            Image(systemName: "envelope")
                 .foregroundStyle(Palette.ink3)
                 .accessibilityHidden(true)
             TextField("you@example.com", text: $email)
@@ -66,14 +66,14 @@ struct EmailSignInScreen: View {
                 .onChange(of: email) { problem = nil }
                 .accessibilityLabel("Email")
             if !email.isEmpty {
-                Button("Clear", glyph: "xmark.circle.fill") { email = "" }
+                Button("Clear", systemImage: "xmark.circle.fill") { email = "" }
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Palette.ink3)
                     .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
             }
         }
         .padding(.leading, Space.s4)
-        .frame(minHeight: HitTarget.gym)
+        .frame(minHeight: HitTarget.button)
         .cardSurface()
         .overlay {
             RoundedRectangle(cornerRadius: Radius.xl)

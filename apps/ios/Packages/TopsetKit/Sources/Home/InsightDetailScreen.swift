@@ -17,7 +17,7 @@ struct InsightDetailScreen: View {
             if let record = insight.record {
                 List {
                     Section {
-                        Label(record.kind.title, glyph: record.kind.systemImage).font(.topsetLabel)
+                        Label(record.kind.title, systemImage: record.kind.systemImage).font(.topsetLabel)
                             .foregroundStyle(record.kind.tint)
                         Text(InsightHeadline.text(record.headline, figures: record.figures)).font(.topsetTitle3)
                         if let why = record.body { Text(why).font(.topsetBody).foregroundStyle(Palette.ink2) }
@@ -53,7 +53,7 @@ struct InsightDetailScreen: View {
                 }
             }
             if handlers.canAsk(insight) {
-                Button("Ask \(record.author)", glyph: "sparkles") { handlers.ask(insight) }
+                Button("Ask \(record.author)", systemImage: "sparkles") { handlers.ask(insight) }
             }
             Button(insight.pinned ? "Unpin from Home" : "Pin to Home") { handlers.pin(insight, !insight.pinned) }
             Button("Show less like this") {

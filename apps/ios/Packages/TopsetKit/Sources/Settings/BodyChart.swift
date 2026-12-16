@@ -113,7 +113,7 @@ struct BodyChart: View {
         }
         .padding(.horizontal, Space.s2)
         .padding(.vertical, Space.s1)
-        .background(Palette.surface2, in: .rect(cornerRadius: Radius.xs))
+        .background(Palette.surface2, in: .rect(cornerRadius: Radius.sm))
     }
 
     private func summary(_ points: [Point]) -> String {

@@ -63,7 +63,7 @@ private struct StackEdge: View {
         UnevenRoundedRectangle(
             bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous
         )
-        .fill(Palette.widgetSurface)
+        .fill(Palette.surface1)
         .opacity(depth == 1 ? 0.7 : 0.4)
         .frame(height: 32)
         .padding(.horizontal, CGFloat(depth) * Space.s3)
@@ -90,7 +90,7 @@ private struct SwipeToClear<Card: View, Options: View>: View {
                 MoreMenu(placement: .swipeAction, width: Self.buttonWidth) { options() }
                 Button(action: clear) {
                     VStack(spacing: Space.s1) {
-                        Image(glyph: "xmark")
+                        Image(systemName: "xmark")
                             .font(.body.weight(.semibold))
                             .frame(width: 36, height: 36)
                             .background(Palette.fillControl, in: .circle)
@@ -149,11 +149,11 @@ struct InsightMenu: View {
     let handlers: InsightHandlers
 
     var body: some View {
-        Button("Not now", glyph: "clock") { handlers.notNow(insight) }
-        Button(insight.pinned ? "Unpin" : "Pin to Home", glyph: insight.pinned ? "pin.slash" : "pin") {
+        Button("Not now", systemImage: "clock") { handlers.notNow(insight) }
+        Button(insight.pinned ? "Unpin" : "Pin to Home", systemImage: insight.pinned ? "pin.slash" : "pin") {
             handlers.pin(insight, !insight.pinned)
         }
-        Button("Show less like this", glyph: "hand.thumbsdown") { handlers.showLess(insight) }
-        Button("Dismiss", glyph: "xmark.circle", role: .destructive) { handlers.dismiss(insight) }
+        Button("Show less like this", systemImage: "hand.thumbsdown") { handlers.showLess(insight) }
+        Button("Dismiss", systemImage: "xmark.circle", role: .destructive) { handlers.dismiss(insight) }
     }
 }

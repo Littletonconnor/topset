@@ -38,7 +38,7 @@ extension LiveWorkoutScreen {
     func lighterDayNotice(for exercise: WorkoutExercise) -> some View {
         if let day = lighterDay, day.exercise.id == exercise.id, day.isOpen {
             Notice(
-                .attention, glyph: "scalemass",
+                .attention, systemImage: "scalemass",
                 title: Text(verbatim: Self.firstSentence(of: day.because).trimmingCharacters(in: ["."])),
                 detail: Text("A lighter day: \(loadLabel(day.loadLb))")
             ) {

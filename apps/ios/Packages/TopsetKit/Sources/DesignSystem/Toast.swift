@@ -6,12 +6,12 @@ import SwiftUI
 /// or in an action sheet. Put it on a screen with `.toast($message)`.
 public struct ToastMessage: Equatable, Identifiable {
     public enum Kind: Sendable {
-        /// After a change you made: no glyph, Undo.
+        /// After a change you made: no symbol, Undo.
         case undo
         /// Right after an undo: Redo.
         case redo
         /// Topset's rules changed something you didn't touch: the Stack
-        /// glyph, a why line and Undo.
+        /// symbol, a why line and Undo.
         case topset
     }
 

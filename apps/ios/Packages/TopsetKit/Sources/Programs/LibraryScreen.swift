@@ -61,15 +61,15 @@ struct LibraryScreen: View {
         .listRowBackground(Palette.surface1)
         .contextMenu {
             if program.status != .active {
-                Button("Run it again", glyph: "play") { onRunAgain(program) }
+                Button("Run it again", systemImage: "play") { onRunAgain(program) }
             }
-            Button("Copy into a new program", glyph: "doc.on.doc") { onCopy(program) }
-            Button("Rename", glyph: "pencil") {
+            Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
+            Button("Rename", systemImage: "pencil") {
                 newName = program.name
                 renaming = program
             }
             Divider()
-            Button("Delete", glyph: "trash", role: .destructive) { deleting = program }
+            Button("Delete", systemImage: "trash", role: .destructive) { deleting = program }
         }
         // On the row that was pressed, so iOS points the dialog at it.
         .confirmationDialog(

@@ -38,7 +38,7 @@ struct DayChangesCard: View {
             if let author = line.author {
                 AIMark(client: author.lowercased(), size: 32)
             } else {
-                Image(glyph: "calendar.badge.clock")
+                Image(systemName: "calendar.badge.clock")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Palette.accentText)
                     .frame(width: 32, height: 32)
