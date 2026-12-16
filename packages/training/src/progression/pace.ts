@@ -55,7 +55,7 @@ function round(x: number, places: number): number {
 }
 
 function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = values.toSorted((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   const hi = sorted[mid] ?? 0;
   return sorted.length % 2 === 1 ? hi : ((sorted[mid - 1] ?? 0) + hi) / 2;
@@ -65,7 +65,7 @@ function median(values: readonly number[]): number {
 export function paceRun(points: readonly PacePoint[]): readonly PacePoint[] {
   const run: PacePoint[] = [];
   for (const point of points) {
-    const newer = run[run.length - 1];
+    const newer = run.at(-1);
     if (newer !== undefined && daysBetween(point.local_date, newer.local_date) > PACE_BREAK_DAYS) {
       break;
     }
@@ -83,30 +83,34 @@ export function priorPace(experience: Experience, mechanic: PaceInput["mechanic"
   return mechanic === "isolation" ? pct / 2 : pct;
 }
 
+/** Pounds a week between every pair of sessions in a run, newest first. */
+function slopes(run: readonly PacePoint[]): number[] {
+  const oldest = run.at(-1)?.local_date ?? "";
+  const day = run.map((p) => daysBetween(oldest, p.local_date));
+  const e1rm = run.map((p) => p.e1rm_lb);
+  const out: number[] = [];
+  for (let i = 0; i < run.length; i += 1) {
+    for (let j = i + 1; j < run.length; j += 1) {
+      const days = (day[i] ?? 0) - (day[j] ?? 0);
+      if (days > 0) {
+        out.push((((e1rm[i] ?? 0) - (e1rm[j] ?? 0)) * 7) / days);
+      }
+    }
+  }
+  return out;
+}
+
 /** The pace of one lift from its recent sessions. */
 export function pace(input: PaceInput): Pace {
   const run = paceRun(input.points);
   const prior = priorPace(input.experience, input.mechanic);
   const latest = run[0]?.e1rm_lb ?? null;
   const inLb = (pct: number): number | null => (latest === null ? null : round((pct / 100) * latest, 1));
-  if (run.length < PACE_MIN_SESSIONS) {
+  const between = run.length < PACE_MIN_SESSIONS ? [] : slopes(run);
+  if (between.length === 0) {
     return { pct_per_week: prior, lb_per_week: inLb(prior), sessions: run.length, source: "prior" };
   }
-  const oldest = run[run.length - 1]?.local_date ?? "";
-  const day = run.map((p) => daysBetween(oldest, p.local_date));
-  const slopes: number[] = [];
-  for (let i = 0; i < run.length; i += 1) {
-    for (let j = i + 1; j < run.length; j += 1) {
-      const days = (day[i] ?? 0) - (day[j] ?? 0);
-      if (days > 0) {
-        slopes.push((((run[i]?.e1rm_lb ?? 0) - (run[j]?.e1rm_lb ?? 0)) * 7) / days);
-      }
-    }
-  }
-  if (slopes.length === 0) {
-    return { pct_per_week: prior, lb_per_week: inLb(prior), sessions: run.length, source: "prior" };
-  }
-  const own = (median(slopes) / median(run.map((p) => p.e1rm_lb))) * 100;
+  const own = (median(between) / median(run.map((p) => p.e1rm_lb))) * 100;
   const weight = run.length / (run.length + PACE_PRIOR_SESSIONS);
   const pct = round(weight * own + (1 - weight) * prior, 2);
   return { pct_per_week: pct, lb_per_week: inLb(pct), sessions: run.length, source: "log" };
