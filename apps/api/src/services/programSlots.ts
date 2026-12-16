@@ -7,6 +7,8 @@ import type { BlockInput } from "@topset/training/periods.ts";
 import type { Range } from "@topset/schema/primitives.ts";
 import type { DistanceUnit } from "@topset/schema/vocab.ts";
 import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
+import type { Athlete } from "@topset/schema/athlete.ts";
+import { linearFor } from "@topset/training/progression/double.ts";
 import { nextTarget } from "@topset/training/progression/nextTarget.ts";
 import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
@@ -28,6 +30,8 @@ export interface SlotContext {
   readonly nextWeek: number | null;
   /** Each lift's calibration state, which sets how far a load may move. */
   readonly calibrations: ReadonlyMap<string, { readonly state: CalibrationState }>;
+  /** The lifter's experience: a new lifter's barbell compounds progress linearly. */
+  readonly experience: Athlete["experience"];
 }
 
 /** "3 × 6–8 @ 7–8 · 2:30". */
@@ -144,6 +148,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     steps: context.setup.settings.steps_lb,
     deload_next: deloadNext(context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
+    linear: linearFor(context.experience, exercise),
   });
 }
 

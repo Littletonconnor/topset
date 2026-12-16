@@ -41,10 +41,12 @@ final class PlanDraft {
         refresh()
     }
 
-    /// An empty plan for the builder: four days, double progression, a deload in week 6.
+    /// An empty plan for the builder: four days, double progression, a deload
+    /// in week 6. A new lifter gets no planned deload: they deload when lifts stall.
     static func blank(goal: Goal, experience: Experience, startingLoad: @escaping (String) -> Double?) -> PlanDraft {
+        let deload = experience == .new ? nil : PlanDeload(weeks: [6])
         let plan = ProgramSpec(
-            name: "", goal: goal.rawValue, weeks: 8, deload: PlanDeload(weeks: [6]), progression: .double(), days: [])
+            name: "", goal: goal.rawValue, weeks: 8, deload: deload, progression: .double(), days: [])
         let draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
         draft.setWeekdays([.mon, .wed, .thu, .sat])
         return draft

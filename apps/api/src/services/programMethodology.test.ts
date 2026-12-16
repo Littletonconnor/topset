@@ -155,4 +155,9 @@ describe("prescription and block warnings", () => {
     expect(codes(spec(days, { weeks: 8 }), days)).toEqual(["no_deload"]);
     expect(codes(spec(days, { weeks: 8, deload: { weeks: [5], sets_delta: -1, load_pct: -10 } }), days)).toEqual([]);
   });
+
+  test("a new lifter's long block needs no planned deload: they deload when lifts stall", () => {
+    const days = [upper, lower, upper, lower];
+    expect(methodologyWarnings(spec(days, { weeks: 8 }), days, "new").map((f) => f.code)).toEqual([]);
+  });
 });

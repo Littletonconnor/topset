@@ -30,7 +30,8 @@ struct SlotRow: View {
     private var detail: String {
         var parts = [PlanText.setsAndReps(prescription)]
         if let load = PlanText.load(prescription) { parts.append("start \(load)") }
-        let rest = prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID)
+        let rest =
+            prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID, reps: prescription.reps?.max)
         parts.append("rest \(PlanText.rest(rest))")
         return parts.joined(separator: " · ")
     }
