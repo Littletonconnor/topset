@@ -65,6 +65,7 @@ extension LiveWorkoutScreen {
             warmsUp: Self.warmsUp(item),
             warmUps: entry.sets.count(where: { $0.type == .warmup }),
             hasWhy: why != nil,
+            hasCues: !cues(of: item).isEmpty,
             actions: menuActions(item, why: why ?? [])
         )
         exerciseRow(entry, menu: menu)
@@ -83,6 +84,11 @@ extension LiveWorkoutScreen {
                 }
             )
         }
+    }
+
+    /// The lift's form cues from the catalog, empty for most lifts.
+    func cues(of exercise: WorkoutExercise) -> [String] {
+        Catalog.exercise(exercise.exerciseID)?.formCues ?? []
     }
 
     /// Whether the lift takes a weight, so warm-ups make sense.
@@ -185,6 +191,7 @@ extension LiveWorkoutScreen {
     func menuActions(_ exercise: WorkoutExercise, why: [String]) -> ExerciseMenu.Actions {
         ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
+            howTo: { sheet = .howTo(exercise, cues(of: exercise)) },
             why: { sheet = .why(exercise, why) },
             warmUp: { sheet = .warmUp(exercise) },
             swap: { sheet = .swap(exercise) },
