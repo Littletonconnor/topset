@@ -125,8 +125,10 @@ extension LiveWorkoutScreen {
     /// VoiceOver says rest is over and names the next set, since the chime
     /// and the tap don't say what comes next.
     func announceRestOver() {
-        let next = WorkoutProgress(workout).current.map { ". Next: \(upNextLine($0))" } ?? ""
-        AccessibilityNotification.Announcement(String(localized: "Rest over") + next).post()
+        let line =
+            WorkoutProgress(workout).current.map { String(localized: "Rest over. Next: \(upNextLine($0))") }
+            ?? String(localized: "Rest over")
+        AccessibilityNotification.Announcement(line).post()
     }
 
     @ViewBuilder

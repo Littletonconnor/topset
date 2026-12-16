@@ -11,8 +11,8 @@ import SwiftUI
 struct TrendChart: View {
     /// The Audio Graph's words: the chart's name, the y axis's, and the unit.
     struct Audio {
-        var title = "Each session"
-        var measure = "Value"
+        var title = String(localized: "Each session")
+        var measure = String(localized: "Value")
         var unit = ""
     }
 
@@ -186,7 +186,8 @@ struct WeekBars: View {
         .accessibilityValue(Text(verbatim: "Average \(WeekSets.setsText(average)) a week"))
         .accessibilityChartDescriptor(
             ChartAudio(
-                title: "Hard sets each week", measure: "Hard sets", unit: "sets",
+                title: String(localized: "Hard sets each week"), measure: String(localized: "Hard sets"),
+                unit: String(localized: "sets"),
                 points: weeks.map { ChartAudio.Point(date: $0.start, value: $0.sets) }, continuous: false))
     }
 }

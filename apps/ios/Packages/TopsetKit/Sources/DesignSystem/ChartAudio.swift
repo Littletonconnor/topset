@@ -40,7 +40,7 @@ public struct ChartAudio: AXChartDescriptorRepresentable {
         let times = points.map(\.date.timeIntervalSinceReferenceDate)
         let values = points.map(\.value)
         let xAxis = AXNumericDataAxisDescriptor(
-            title: "Date", range: Self.span(times), gridlinePositions: []
+            title: String(localized: "Date"), range: Self.span(times), gridlinePositions: []
         ) { time in
             Date(timeIntervalSinceReferenceDate: time).formatted(date: .abbreviated, time: .omitted)
         }

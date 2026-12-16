@@ -81,7 +81,8 @@ public struct ReportsScreen: View {
         .accessibilityLabel("Working sets per week for the last \(shown.count) weeks")
         .accessibilityChartDescriptor(
             ChartAudio(
-                title: "Working sets per week", measure: "Working sets", unit: "sets",
+                title: String(localized: "Working sets per week"), measure: String(localized: "Working sets"),
+                unit: String(localized: "sets"),
                 points: shown.map { ChartAudio.Point(date: $0.start, value: Double($0.workingSets)) },
                 continuous: false))
     }
