@@ -40,22 +40,29 @@ extension WorkoutLog {
         return calibration(
             of: exercise.exerciseID, before: started,
             asOf: exercise.workout?.localDate ?? LocalDate.string(for: started),
-            nearFailure: nearFailure, own: own)
+            known: KnownHistory(nearFailure: nearFailure, own: own))
     }
 
     /// The same, for a lift outside a workout (its page in History): from
     /// every session before `date`.
     public func calibration(of exerciseID: String, before date: Date = .now) -> Calibration? {
-        calibration(of: exerciseID, before: date, asOf: LocalDate.string(for: date), nearFailure: nil, own: nil)
+        calibration(of: exerciseID, before: date, asOf: LocalDate.string(for: date), known: KnownHistory())
     }
 
-    private func calibration(
-        of exerciseID: String, before started: Date, asOf: String, nearFailure: Int?, own: [Exposure]?
-    ) -> Calibration? {
+    /// What a caller has already read, so calibration doesn't read it again.
+    private struct KnownHistory {
+        var nearFailure: Int?
+        /// The lift's own sessions before this workout, newest first.
+        var own: [Exposure]?
+    }
+
+    private func calibration(of exerciseID: String, before started: Date, asOf: String, known: KnownHistory)
+        -> Calibration?
+    {
         guard Catalog.exercise(exerciseID) != nil else { return nil }
         var histories: [String: [Exposure]] = [:]
         for id in Self.calibrationChain(exerciseID) {
-            if id == exerciseID, let own {
+            if id == exerciseID, let own = known.own {
                 histories[id] = Array(own.prefix(ExerciseStatsQuery.recentSessions))
                 continue
             }
@@ -65,7 +72,7 @@ extension WorkoutLog {
         let lifter = CalibrationLifter(
             experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
             bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
-            nearFailureSessions: nearFailure ?? nearFailureSessions())
+            nearFailureSessions: known.nearFailure ?? nearFailureSessions())
         return Calibrate.many(
             [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,
             exercise: Self.calibrationInput

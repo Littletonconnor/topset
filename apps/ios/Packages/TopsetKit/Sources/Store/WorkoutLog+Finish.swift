@@ -102,10 +102,11 @@ extension WorkoutLog {
                 context.insert(created)
                 return created
             }()
-        let earlier = (earlier
+        let sessions =
+            earlier
             ?? ExerciseStatsQuery.exposures(
-                of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory))
-            .map(\.exposure)
+                of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
+        let earlier = sessions.map(\.exposure)
         let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
         let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier)
         let input = NextTargetInput(
