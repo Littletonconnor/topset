@@ -172,7 +172,7 @@ MacroFactor).
    findings stack, every early and sparse state, widgets on Home.
    - Usable Home within 600 ms of a cold launch; first frame within 400 ms.
    - Covers: Home as a training journal, Home Apple critique fixes.
-5. **History and progress are App Store feature-ready.** Lifts first (B), one
+5. **History and progress are App Store feature-ready.** Lifts pages (B), one
    Health-style chart, records per lift, recap.
    - Touch and hold any chart point reads out like Health and Stocks.
    - Needs Connor: OK the History canvas once B is drawn in full.
