@@ -136,7 +136,7 @@ public struct SettingsScreen: View {
         switch page {
         case .profile: ProfileScreen(athlete: athlete)
         case .units: UnitsScreen(athlete: athlete)
-        case .training: TrainingScreen(preferences: preferences(of: athlete))
+        case .training: TrainingScreen(athlete: athlete, preferences: preferences(of: athlete))
         case .connections:
             ConnectionsScreen { onRoute(.connect($0)) }
         case .connection(let id):
@@ -180,6 +180,7 @@ extension SettingsScreen {
     private func accountScreen(_ athlete: Athlete) -> some View {
         AccountScreen(
             athlete: athlete, syncStatus: syncStatus,
+            onSignIn: { onRoute(.signIn) },
             onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
             onSignOut: {
                 path = []

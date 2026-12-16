@@ -75,6 +75,7 @@ extension SyncEngine {
             id: header.id.rawValue, name: header.name, goal: Goal(rawValue: header.goal) ?? .general,
             origin: Self.authorName(header.createdBy, fallback: header.origin == .ai ? "AI" : Actor.you.name),
             startedOn: header.startedOn ?? LocalDate.string(for: header.createdAt), at: header.createdAt)
+        program.resumes = header.resumes ?? []
         switch header.status {
         case .active: program.status = canBeActive ? Program.Status.active : Program.Status.inactive
         case .inactive: program.status = .inactive

@@ -23,9 +23,15 @@ public enum SetupStep: String, Codable, CaseIterable, Sendable {
 
     /// The step after this one for a lifter: a new lifter skips the gym and
     /// how weights go up, which start on sensible defaults and stay in You.
-    public func next(for experience: Experience) -> SetupStep? {
+    /// Without an account there is nothing for an AI to reach, so Connect
+    /// your AI waits until the lifter signs in.
+    public func next(for experience: Experience, hasAccount: Bool = true) -> SetupStep? {
         var step = next
-        while let skipped = step, experience == .new, Self.skippedWhenNew.contains(skipped) { step = skipped.next }
+        while let skipped = step,
+            (experience == .new && Self.skippedWhenNew.contains(skipped)) || (!hasAccount && skipped == .connectAI)
+        {
+            step = skipped.next
+        }
         return step
     }
 

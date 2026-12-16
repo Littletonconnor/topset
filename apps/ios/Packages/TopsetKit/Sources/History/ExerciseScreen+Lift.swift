@@ -63,7 +63,11 @@ extension ExerciseScreen {
                     points: steps.map {
                         TrendChart.Point(id: $0.id, date: $0.date, value: WeightUnit.current.fromPounds($0.trendLb))
                     },
-                    gaps: figures.gaps, axis: { decimalText($0.rounded()) }, selected: $selected)
+                    gaps: figures.gaps, axis: { decimalText($0.rounded()) },
+                    audio: .init(
+                        title: String(localized: "Estimated max"), measure: String(localized: "Weight"),
+                        unit: WeightUnit.current.symbol),
+                    selected: $selected)
             }
         }
     }

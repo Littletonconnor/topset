@@ -22,14 +22,35 @@ Topset runs these rules on the phone, with or without an AI. Program from the sa
 | Per session | At most 10 sets per muscle | Moderate–weak |
 | Sessions per muscle per week | max(2, ceil(weekly sets ÷ 10)) | Moderate–weak |
 
-validate_program warns when a program breaks these, counting each muscle on its own (biceps and triceps apart; upper chest is chest). Set ramp: true on a program and write week 1: Topset then raises RPE through each run of weeks between deloads and adds the earned sets itself, and get_program shows the coming week as it will run.
+## Weekly sets per group: every program lands inside these
+
+validate_program's stats.hard_sets_by_group counts each group's week this way, and the lifter's review screen draws it as a bar against the band. Week 1 of a new program puts every group inside its band. propose_program refuses a program with a group under its band, unless the lifter asked for less there and you name the group in keep_under_range. A new lifter may start each group 2 sets lower (8 where the band starts at 10), and a program of 2 weeks or less, such as a trip, only has to keep muscle: 4 sets a group.
+
+| Group | Weekly hard sets | Why |
+| --- | --- | --- |
+| Chest, back, quads, hamstrings | 10–20 | Big muscles start a block at 10; growth flattens past 20 |
+| Shoulders | 16–52 | Side delts 8–20 and rear delts 8–20 need direct raises and rear-delt work; front delts 0–12 come from pressing |
+| Arms | 16–36 | Biceps 8–18 plus triceps 8–18; a pull or press set counts 0.5 toward them |
+| Calves | 8–16 | Direct work needed |
+| Glutes, core | 0–20 | Squats, hinges and presses train them; direct work is optional |
+
+Shoulders and arms are sums: hit them with 2 sets of lateral raises and 2 of rear-delt work on each upper day, and a curl and a triceps extension on at least 2 days, not more pressing. A strength block may sit under a band for the muscles its main lifts don't train.
+
+The evidence:
+- Growth rises with weekly sets along a square root, from about 4 a week (the least that grows muscle) with returns still detectable near 30, so a set at 5 buys about twice a set at 25. Counting a helper set as half fit best. Pelland et al. 2026, Sports Medicine, 67 studies, 2,058 people (PubMed 41343037). Strong for the curve, moderate for the counting.
+- Pooled trained-lifter trials found no quad or biceps benefit past 20 sets and recommend 12–20 at about twice a week. Baz-Valle et al. 2022 (PMC8884877). Moderate.
+- Past about 11 helper-counted sets for one muscle in one session, another set adds little. Remmert et al., preprint (sportRxiv 537). Weak.
+- Frequency barely matters for growth once sets are equal; it spreads them. Pelland 2026; Schoenfeld 2019. Strong.
+- Start a block near the least that grows muscle and add sets as the lifter recovers. RP volume landmarks, a coaching heuristic. Weak.
+- About 4–6 sets a muscle a week, on 2 days or more, keeps muscle through a short break or a deload. Weak.
 
 ## Reps and effort
 
-- Rep ranges: barbell compounds 6–10, other compounds 8–12, isolation 10–15; lateral raises, rear delts and calves 12–20. Weak for the bands, strong for 5–30.
+- Rep ranges: barbell compounds 6–10, other compounds 8–12, isolation 10–15; lateral raises, rear delts and calves 12–20. Weak for the bands, strong for 5–30: growth is alike from about 30% to 85% of a max when sets end near failure (Schoenfeld 2017, PubMed 28834797; Lopez 2021, PubMed 33433148).
+- Stopping 1–2 reps short grows muscle as well as failure at less fatigue (Refalo 2024, PubMed 38393985; Robinson 2024). Moderate.
 - Rest: the app rests compound sets by the lifter's setting (2:30 unless changed) and at least 3 minutes when the rep target tops out at 6 or fewer; accessories rest 90 s by default.
 - RPE climbs about one point over a block: 7 to 8 on barbell compounds, 7 to 9 on other compounds, 8 to 9 on isolation. RPE 10 only on the last set of isolation and machine work late in a block. Weak.
-- Exercise order: the lifter's priority muscle first, otherwise compounds before isolation. Prefer exercises that load the muscle long (seated over lying leg curl, overhead over pushdown triceps work). Keep exercises fixed within a block; rotate 1–2 accessories per muscle between blocks. Moderate.
+- Exercise order: the lifter's priority muscle first, otherwise compounds before isolation. Prefer exercises that load the muscle long: seated leg curls grew the hamstrings 14% against 9% for lying (Maeo 2021, PMC7969179), and overhead extensions grew the triceps about 1.4 times pushdowns (Maeo 2022). Keep exercises fixed within a block; rotate 1–2 accessories per muscle between blocks. Moderate.
 
 ## A lift Topset doesn't know yet
 

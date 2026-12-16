@@ -7,6 +7,7 @@ extension AppTabs {
         switch route {
         case .connectAI: sheet = .connectAI
         case .connect(let client): sheet = .connectApp(client)
+        case .signIn: sheet = .signIn
         case .importHistory: sheet = .importHistory
         case .changeLog: sheet = .changeLog
         case .deleteAccount, .deleteAllData, .signOut: onLeave(route)

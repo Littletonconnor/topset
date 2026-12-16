@@ -38,6 +38,8 @@ public struct WorkoutResult: Hashable, Sendable {
         public var measure: MeasureRange?
         /// The numbers the lift logs, so its sets read as they did in the workout.
         public var columns: SetColumns?
+        /// Last time's working sets of this lift, before today's.
+        public var lastTime: [SetInput]
         public var id: String { exerciseID }
 
         public init(
@@ -51,7 +53,8 @@ public struct WorkoutResult: Hashable, Sendable {
             addedLoad: Bool = false,
             calibration: CalibrationState = .calibrated,
             measure: MeasureRange? = nil,
-            columns: SetColumns? = nil
+            columns: SetColumns? = nil,
+            lastTime: [SetInput] = []
         ) {
             self.exerciseID = exerciseID
             self.name = name
@@ -64,6 +67,14 @@ public struct WorkoutResult: Hashable, Sendable {
             self.calibration = calibration
             self.measure = measure
             self.columns = columns
+            self.lastTime = lastTime
+        }
+
+        /// Today's top set against last time's, when it beat it.
+        public var versusLastTime: VersusLastTime? {
+            guard measure == nil else { return nil }
+            let assisted = columns?.columns.contains(.load(.assist)) ?? false
+            return VersusLastTime.gain(name: name, today: sets, last: lastTime, assisted: assisted)
         }
 
         /// True when the weight goes up or down, which the summary shows in accent.
@@ -76,6 +87,8 @@ public struct WorkoutResult: Hashable, Sendable {
     public var figures: WorkoutFigures
     public var bests: [Best]
     public var nextTimes: [NextTime]
+    /// The workout's biggest gain on last time, the Workout complete screen's first line.
+    public var lead: VersusLastTime? { VersusLastTime.lead(nextTimes.compactMap(\.versusLastTime)) }
     /// A lighter week to offer, when this workout found a second lift stalled this week.
     public var earlyDeload: EarlyDeload?
 

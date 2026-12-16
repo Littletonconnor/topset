@@ -96,4 +96,14 @@ struct ProgramCalendarDoneTests {
         #expect(later.map { calendar.isDate($0.date, inSameDayAs: date(21)) } == true)
         #expect(ProgramCalendar.position(of: loose[1], in: loose) == 2)
     }
+
+    @Test("a week picked up again after a stop starts over: days done before the stop don't count")
+    func resumedWeekStartsOver() throws {
+        // Weeks run from Monday 30 November; stopped Wednesday 2 December, picked week 1 up again Thursday 17.
+        let resume = ProgramResume(stoppedOn: "2026-12-02", resumedOn: "2026-12-17", week: 1)
+        let program = try #require(
+            ProgramCalendar(startedOn: "2026-11-30", weeks: 8, resumes: [resume], calendar: calendar))
+        let log = ProgramLog(programID: "prg", logged: [logged("a", on: 1), logged("c", on: 18)])
+        #expect(Set(program.done(week: 1, days: days, log: log).keys) == ["c"])
+    }
 }

@@ -20,7 +20,12 @@ export function blockOf(found: ActiveProgram | null): BlockInput | null {
   if (found === null || start === null) {
     return null;
   }
-  return { start, weeks: found.version.weeks, deload_weeks: found.version.deload?.weeks ?? [] };
+  return {
+    start,
+    weeks: found.version.weeks,
+    deload_weeks: found.version.deload?.weeks ?? [],
+    resumes: found.program.resumes,
+  };
 }
 
 /** The span a period names today, or a not_found failure for a block period with no started program. */

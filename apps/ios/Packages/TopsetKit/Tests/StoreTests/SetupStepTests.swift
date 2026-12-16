@@ -27,4 +27,10 @@ struct SetupStepTests {
         #expect(steps == [.week, .health, .notifications, .connectAI, .importHistory, .firstProgram])
         #expect(SetupStep.week.next(for: .intermediate) == .gym)
     }
+
+    @Test("without an account, Connect your AI waits until the lifter signs in")
+    func withoutAccount() {
+        #expect(SetupStep.notifications.next(for: .intermediate, hasAccount: false) == .importHistory)
+        #expect(SetupStep.notifications.next(for: .intermediate) == .connectAI)
+    }
 }

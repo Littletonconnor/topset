@@ -82,12 +82,11 @@ public enum AskTopic: Hashable, Identifiable {
     }
 
     /// The words typed into the chat.
-    /// - Parameter goal: "strength", for a new program.
-    func prompt(goal: String) -> String {
+    /// - Parameter ask: the lifter's goal, week and session length, for a new program.
+    func prompt(_ ask: ProgramAsk) -> String {
         switch self {
         case .newProgram:
-            return "Using my Topset history, build me an 8-week program for \(goal), 4 days a week, "
-                + "about an hour each. Keep the lifts I'm progressing on."
+            return ask.prompt
         case .session(let date):
             return """
                 Suggest a session for me today, \(Self.when(date)), from my Topset history. Read get_athlete for \

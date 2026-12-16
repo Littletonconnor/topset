@@ -229,7 +229,7 @@
                   "prescriptions": [
                     {
                       "exercise_id": "barbell-bench-press",
-                      "sets": 3,
+                      "sets": 4,
                       "reps": {
                         "min": 6,
                         "max": 10
@@ -277,6 +277,17 @@
                       "reps": {
                         "min": 8,
                         "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "face-pull",
+                      "sets": 3,
+                      "reps": {
+                        "min": 12,
+                        "max": 20
                       },
                       "target": {
                         "kind": "rpe"
@@ -331,6 +342,17 @@
                       "target": {
                         "kind": "rpe"
                       }
+                    },
+                    {
+                      "exercise_id": "seated-calf-raise",
+                      "sets": 4,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
                     }
                   ]
                 },
@@ -340,10 +362,21 @@
                   "prescriptions": [
                     {
                       "exercise_id": "dumbbell-bench-press",
-                      "sets": 3,
+                      "sets": 4,
                       "reps": {
                         "min": 8,
                         "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "cable-fly",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
                       },
                       "target": {
                         "kind": "rpe"
@@ -438,6 +471,17 @@
                       "reps": {
                         "min": 8,
                         "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "standing-calf-raise",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
                       },
                       "target": {
                         "kind": "rpe"
@@ -464,7 +508,7 @@
                   "prescriptions": [
                     {
                       "exercise_id": "barbell-bench-press",
-                      "sets": 3,
+                      "sets": 4,
                       "reps": {
                         "min": 6,
                         "max": 10
@@ -512,6 +556,17 @@
                       "reps": {
                         "min": 8,
                         "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "face-pull",
+                      "sets": 3,
+                      "reps": {
+                        "min": 12,
+                        "max": 20
                       },
                       "target": {
                         "kind": "rpe"
@@ -566,6 +621,17 @@
                       "target": {
                         "kind": "rpe"
                       }
+                    },
+                    {
+                      "exercise_id": "seated-calf-raise",
+                      "sets": 4,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
                     }
                   ]
                 },
@@ -575,10 +641,21 @@
                   "prescriptions": [
                     {
                       "exercise_id": "dumbbell-bench-press",
-                      "sets": 3,
+                      "sets": 4,
                       "reps": {
                         "min": 8,
                         "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "cable-fly",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
                       },
                       "target": {
                         "kind": "rpe"
@@ -673,6 +750,17 @@
                       "reps": {
                         "min": 8,
                         "max": 12
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "standing-calf-raise",
+                      "sets": 3,
+                      "reps": {
+                        "min": 10,
+                        "max": 15
                       },
                       "target": {
                         "kind": "rpe"
@@ -847,6 +935,17 @@
                       "target": {
                         "kind": "rpe"
                       }
+                    },
+                    {
+                      "exercise_id": "dumbbell-calf-raise",
+                      "sets": 2,
+                      "reps": {
+                        "min": 12,
+                        "max": 20
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
                     }
                   ]
                 },
@@ -882,6 +981,17 @@
                       "reps": {
                         "min": 12,
                         "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-calf-raise",
+                      "sets": 2,
+                      "reps": {
+                        "min": 12,
+                        "max": 20
                       },
                       "target": {
                         "kind": "rpe"
@@ -988,6 +1098,17 @@
                       "target": {
                         "kind": "rpe"
                       }
+                    },
+                    {
+                      "exercise_id": "dumbbell-calf-raise",
+                      "sets": 2,
+                      "reps": {
+                        "min": 12,
+                        "max": 20
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
                     }
                   ]
                 },
@@ -1023,6 +1144,17 @@
                       "reps": {
                         "min": 12,
                         "max": 15
+                      },
+                      "target": {
+                        "kind": "rpe"
+                      }
+                    },
+                    {
+                      "exercise_id": "dumbbell-calf-raise",
+                      "sets": 2,
+                      "reps": {
+                        "min": 12,
+                        "max": 20
                       },
                       "target": {
                         "kind": "rpe"

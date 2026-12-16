@@ -40,7 +40,7 @@ public enum ProgramBuilder {
     }
 
     /// Weeks of building before the deload week.
-    static let buildWeeks = 5
+    public static let buildWeeks = 5
     /// At most this many working sets of one exercise.
     static let maxSets = 5
     static let minSets = 2

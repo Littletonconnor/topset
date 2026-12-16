@@ -21,4 +21,10 @@ struct BodyTextTests {
         #expect(abs(inches - 33.5) < 0.01)
         #expect(BodyText.typed(.waistIn, "", unit: .pounds) == nil)
     }
+
+    @Test("a value already in the lifter's unit reads as the screen writes it")
+    func spoken() {
+        #expect(BodyText.spoken(.bodyweightLb, shown: 82.66, unit: .kilograms) == "82.7 kg")
+        #expect(BodyText.spoken(.bodyFatPct, shown: 16, unit: .pounds) == "16%")
+    }
 }

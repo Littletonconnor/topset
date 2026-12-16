@@ -36,7 +36,7 @@ struct NewProgramSheet: View {
                 switch start {
                 case .ask:
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
-                case .forMe:
+                case .forMe, .fromHistory:
                     builtForYou
                 case .build:
                     if let draft {
@@ -76,7 +76,11 @@ struct NewProgramSheet: View {
     @ViewBuilder private var builtForYou: some View {
         if let draft {
             BuildReviewScreen(
-                draft: draft, label: String(localized: "Built for you · Review"), choosesSchedule: true, onSave: save
+                draft: draft,
+                label: start == .fromHistory
+                    ? String(localized: "From your last 4 weeks · Review")
+                    : String(localized: "Built for you · Review"),
+                choosesSchedule: true, onSave: save
             )
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -103,6 +107,8 @@ struct NewProgramSheet: View {
                 plan: plan, original: nil, experience: athlete?.experience ?? .intermediate,
                 startingLoad: startingLoad)
             Diagnostics.note("program built for lifter", area: "programs", ["days": .int(plan.days.count)])
+        case .fromHistory:
+            Task { await beginFromHistory() }
         case .copy:
             if let source { copy(source) }
         case .build:
@@ -115,6 +121,20 @@ struct NewProgramSheet: View {
             if let preferences = athlete?.preferences { blank.plan.progression = preferences.planProgression }
             draft = blank
         }
+    }
+
+    /// From your last 4 weeks: built off the main actor, then shown for review.
+    private func beginFromHistory() async {
+        let athlete = athletes.first
+        let experience = athlete?.experience ?? .intermediate
+        let rest = (athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90)
+        guard
+            let plan = await ProgramFromHistory.plan(
+                in: context.container, goal: athlete?.goal ?? .general, experience: experience, rest: rest),
+            draft == nil
+        else { return }
+        draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
+        Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
     }
 
     private func copy(_ program: Program) {

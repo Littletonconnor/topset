@@ -10,15 +10,22 @@ public struct WorkoutFlow: View {
     private let workout: Workout
     private let athlete: Athlete?
     private let links: WorkoutLinks
+    private let permissions: SystemPermissions
     private let onClose: () -> Void
     @State private var result: WorkoutResult?
 
-    /// - Parameter links: how Ask your AI, a lift's plan from now on and your
-    ///   AI's change to today are drawn; `AppFeature` passes them in.
-    public init(workout: Workout, athlete: Athlete?, links: WorkoutLinks = .none, onClose: @escaping () -> Void) {
+    /// - Parameters:
+    ///   - links: how Ask your AI, a lift's plan from now on and your AI's
+    ///     change to today are drawn; `AppFeature` passes them in.
+    ///   - permissions: the system prompts, for the weekly summary offer.
+    public init(
+        workout: Workout, athlete: Athlete?, links: WorkoutLinks = .none, permissions: SystemPermissions = .none,
+        onClose: @escaping () -> Void
+    ) {
         self.workout = workout
         self.athlete = athlete
         self.links = links
+        self.permissions = permissions
         self.onClose = onClose
     }
 
@@ -29,7 +36,7 @@ public struct WorkoutFlow: View {
     private var content: some View {
         NavigationStack {
             if let result {
-                WorkoutSummaryScreen(result: result, workout: workout, onDone: onClose)
+                WorkoutSummaryScreen(result: result, workout: workout, permissions: permissions, onDone: onClose)
             } else {
                 LiveWorkoutScreen(
                     workout: workout,

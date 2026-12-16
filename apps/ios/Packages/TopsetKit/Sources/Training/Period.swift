@@ -30,24 +30,73 @@ public struct CompareSpan: Codable, Hashable, Sendable {
     public var vs: Versus
 }
 
-/// A program run: its first day (any weekday), its length in weeks and its deload weeks.
+/// One time a stopped program picked up again: the last day it ran, the day
+/// it resumed and the program week it resumed at.
+public struct BlockResume: Codable, Hashable, Sendable {
+    public var stoppedOn: String
+    public var resumedOn: String
+    public var week: Int
+
+    public init(stoppedOn: String, resumedOn: String, week: Int) {
+        self.stoppedOn = stoppedOn
+        self.resumedOn = resumedOn
+        self.week = week
+    }
+}
+
+/// A program run: its first day (any weekday), its length in weeks and its
+/// deload weeks, and each time it picked up again after a stop. A resumed
+/// program runs in pieces: week 3 again from the day it resumed, and the days
+/// it was stopped belong to no week. Ported from packages/training/src/blockRuns.ts.
 public struct BlockInput: Codable, Hashable, Sendable {
     public var start: String
     public var weeks: Int
     public var deloadWeeks: [Int]
+    public var resumes: [BlockResume]?
 
-    public var end: String { LocalDay.adding(7 * weeks - 1, to: start) }
-
-    /// Week 1, 2 … of the block a date falls in, or nil outside it.
-    public func week(of localDate: String) -> Int? {
-        let days = LocalDay.daysBetween(start, localDate)
-        let week = Int((Double(days) / 7).rounded(.down)) + 1
-        return days < 0 || week > weeks ? nil : week
+    /// One stretch of weeks: week `week` starts on `from`, through `until`.
+    struct Run {
+        let from: String
+        let week: Int
+        let until: String?
     }
 
-    /// The first day of a date's program week.
+    var runs: [Run] {
+        var runs: [Run] = []
+        var from = start
+        var week = 1
+        for resume in (resumes ?? []).sorted(by: { $0.resumedOn < $1.resumedOn }) {
+            runs.append(Run(from: from, week: week, until: resume.stoppedOn))
+            from = resume.resumedOn
+            week = resume.week
+        }
+        runs.append(Run(from: from, week: week, until: nil))
+        return runs
+    }
+
+    /// The run a date falls in: nil before the first day, or between a stop and the next resume.
+    func run(of localDate: String) -> Run? {
+        guard let run = runs.last(where: { localDate >= $0.from }) else { return nil }
+        if let until = run.until, localDate > until { return nil }
+        return run
+    }
+
+    public var end: String {
+        let last = runs.last ?? Run(from: start, week: 1, until: nil)
+        return LocalDay.adding(7 * (weeks - last.week + 1) - 1, to: last.from)
+    }
+
+    /// Week 1, 2 … of the block a date falls in, or nil outside it or while it was stopped.
+    public func week(of localDate: String) -> Int? {
+        guard let run = run(of: localDate) else { return nil }
+        let days = LocalDay.daysBetween(run.from, localDate)
+        let week = Int((Double(days) / 7).rounded(.down)) + run.week
+        return week > weeks ? nil : week
+    }
+
+    /// The first day of a date's program week; outside a run, weeks keep the first day's weekday.
     public func weekStart(_ localDate: String) -> String {
-        LocalDay.weekStart(localDate, from: start)
+        LocalDay.weekStart(localDate, from: run(of: localDate)?.from ?? start)
     }
 
     /// A calendar week's Monday, or the block's first day when the block

@@ -10,6 +10,10 @@ struct PlanTextTests {
         #expect(PlanText.line(PlanFixtures.slot("a.1", "x", load: 185)) == "3 × 6–8 · 185 lb")
         let timed = Prescription(slotKey: "a.2", exerciseID: "plank", sets: 3, reps: nil, target: .time(seconds: 45))
         #expect(PlanText.line(timed) == "3 × 45 s")
+        var backOffs = PlanFixtures.slot("a.3", "x", load: 185)
+        backOffs.scheme = .topBackoff
+        backOffs.backoffPct = 10
+        #expect(PlanText.line(backOffs) == "3 × 6–8 · 185 lb · back-offs 10% lighter")
         #expect(PlanText.rest(150) == "2:30")
         #expect(PlanText.rest(60) == "1:00")
         #expect(PlanText.rpe(WireRange(min: 7, max: 8)) == "@ 7–8")

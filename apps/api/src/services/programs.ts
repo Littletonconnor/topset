@@ -25,6 +25,7 @@ export function toProgram(row: ProgramRow): Program {
     current_version_id: row.currentVersionId,
     started_on: row.startedOn,
     ended_on: row.endedOn,
+    resumes: row.resumes,
     origin: row.origin,
   };
 }

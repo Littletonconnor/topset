@@ -6,34 +6,31 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Home's grid: building the data, growing an untouched Home, and the
+/// Home's sections: building the data, growing an untouched Home, and the
 /// lifter's edits. Every edit writes to the phone at once through `HomeBoard`.
 extension HomeScreen {
     var board: HomeBoard { HomeBoard(context: context) }
 
     @ViewBuilder
-    var grid: some View {
-        if items.isEmpty, !upcoming.isEmpty {
-            Text("Home fills in as you train").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                .padding(.horizontal, Space.s1)
-                .padding(.bottom, -Space.s2)
-        }
-        HomeGrid(
-            items: items, upcoming: upcoming, data: data,
-            content: HomeGridContent(
-                stacked: stacked, pinned: pinned,
-                hasAI: !connections.isEmpty, handlers: handlers),
-            editing: editing, actions: actions)
+    var sections: some View {
+        HighlightsSection(
+            highlights: highlights, findings: stacked, hasAI: !connections.isEmpty, handlers: handlers,
+            onRoute: onRoute)
+        PinnedSection(
+            items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
     }
 
-    var actions: HomeGridActions {
-        HomeGridActions(
+    var actions: PinnedActions {
+        PinnedActions(
             route: onRoute,
             setGoal: { sheet = .goal },
-            resize: { id, size in edit(items.map { $0.id == id ? $0.resized(to: size) : $0 }) },
             remove: { id in edit(items.filter { $0.id != id }) },
-            shift: { id, step in edit(HomeGridRows.shift(id, by: step, in: items)) },
-            edit: { editing = true })
+            shift: { id, step in
+                edit(
+                    HomeItemRecord.shift(
+                        id, by: step, in: items, shown: PinnedSection.shown(items, pinned: pinned)))
+            },
+            edit: { sheet = .editPinned })
     }
 
     func edit(_ next: [HomeItemRecord]) {
@@ -44,17 +41,26 @@ extension HomeScreen {
     /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
     func rebuild() async {
         data = await HomeData.load(from: context.container, now: now)
-        let week = WeekDays(containing: now).interval
+        week = WeekPlan(data: data)
+        highlights = HomeHighlight.from(data)
+        let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
             let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now
             return ProgramBook(context: context).datedChanges(in: program, from: now, to: nextWeek)
         }
         let snapshot = HomeSnapshot(
-            program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, recent: recent,
+            program: activeProgram, thisWeek: recent.filter { interval.contains($0.startedAt) }, recent: recent,
             now: now, changes: changes ?? [])
         today = snapshot.today
         todayNote = snapshot.todayNote
         deload = WorkoutLog(context: context).earlyDeload(at: now)
+        // From the stats Home already holds, so the lineup costs no fetch.
+        let lineup = Set(today.lineupIDs)
+        loads = Dictionary(
+            stats.compactMap { stat in
+                lineup.contains(stat.exerciseID) ? stat.nextLoadLb.map { (stat.exerciseID, $0) } : nil
+            },
+            uniquingKeysWith: { first, _ in first })
         built = true
         grow()
     }
@@ -77,14 +83,10 @@ extension HomeScreen {
         pinned = Dictionary(shown.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
     }
 
-    /// Until the lifter edits Home: the stage's starting widgets at once, then
-    /// every eligible widget while Home is still sparse, then one a day.
-    /// Outlines of what is still to come fill an early Home's empty places.
+    /// Until the lifter edits Pinned: the stage's starting charts at once,
+    /// then every eligible chart while Home is still sparse, then one a day.
     func grow() {
-        guard layouts.first?.editedAt == nil else {
-            upcoming = []
-            return
-        }
+        guard layouts.first?.editedAt == nil else { return }
         let experience = athletes.first?.experience ?? .intermediate
         let stage = HomeStarter.stage(experience: experience, workouts: data.workouts)
         var facts = data.facts
@@ -96,23 +98,22 @@ extension HomeScreen {
             if next.contains(where: { !Self.isAIStack($0) }) { autoAddedOn = today }
         }
         while let item = HomeStarter.next(after: next, stage: stage, facts: facts) {
-            let sparse = Self.units(next) < Self.fullUnits
+            // Only what Pinned draws counts: the week has its own card, the AI stack sits in Highlights.
+            let sparse = Self.units(next.filter(\.isPinned)) < Self.fullUnits
             guard Self.isAIStack(item) || sparse || autoAddedOn != today else { break }
             if Self.isAIStack(item) { next.insert(item, at: 0) } else { next.append(item) }
             if !Self.isAIStack(item) { autoAddedOn = today }
             if !sparse, !Self.isAIStack(item) { break }
         }
-        let room = min(2, max(0, Self.fullUnits - Self.units(next)))
-        upcoming = HomeStarter.upcoming(after: next, facts: facts, limit: room)
         guard next != items else { return }
         board.save(items: next, byLifter: false)
         items = next
     }
 
-    /// Two rows of the grid: four small widgets, or two medium ones.
+    /// Enough pinned for a full page: four small charts, or two medium ones.
     static let fullUnits = 4
 
-    /// How much of the grid items fill: a small widget is one, medium two, large four.
+    /// How much of Home items fill: a small chart is one, medium two, large four.
     static func units(_ items: [HomeItemRecord]) -> Int {
         items.reduce(0) { total, item in
             switch item.size {
@@ -131,14 +132,14 @@ extension HomeScreen {
 
 /// The sheets Home opens itself.
 enum HomeSheet: Identifiable {
-    case gallery
+    case editPinned
     case goal
     case aiSettings
     case insight(HomeInsight)
 
     var id: String {
         switch self {
-        case .gallery: "gallery"
+        case .editPinned: "edit-pinned"
         case .goal: "goal"
         case .aiSettings: "ai"
         case .insight(let insight): insight.id
