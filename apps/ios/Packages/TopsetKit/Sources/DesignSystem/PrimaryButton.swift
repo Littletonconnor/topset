@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The one blue action on a screen (Start workout, Log set, Accept): solid
-/// blue, full width and `HitTarget.primary` tall, so it reads at full
+/// The one blue action on a screen (Start workout, Log set, Accept): a solid
+/// blue capsule, full width, `HitTarget.button` tall (`HitTarget.primary` in
+/// the live workout), so it reads at full
 /// strength over anything scrolling behind it. (A blue-tinted glass button
 /// washes out over content.) Use it once per screen, in the bottom third.
 public struct PrimaryButton: View {
@@ -12,6 +13,7 @@ public struct PrimaryButton: View {
     private var isWorking = false
     private var leading: AnyView?
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.gymSized) private var gymSized
 
     public init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
         self.title = Text(title)
@@ -50,7 +52,7 @@ public struct PrimaryButton: View {
             .lineLimit(2)
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
+            .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.primary : HitTarget.button)
         }
         .buttonStyle(SolidAccentStyle())
         .allowsHitTesting(!isWorking)
@@ -77,6 +79,7 @@ public struct PrimaryButton: View {
 /// device, such as Send to my computer: the share sheet, in the same solid
 /// blue as `PrimaryButton`.
 public struct PrimaryShareLink: View {
+    @Environment(\.gymSized) private var gymSized
     private let title: LocalizedStringKey
     private let item: String
 
@@ -93,7 +96,7 @@ public struct PrimaryShareLink: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
+                .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.primary : HitTarget.button)
         }
         .buttonStyle(SolidAccentStyle())
     }
@@ -108,18 +111,19 @@ private struct SolidAccentStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(isEnabled ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.xl))
+            .background(isEnabled ? Palette.accent : Palette.surface1, in: .capsule)
             .shadow(color: .black.opacity(isEnabled ? 0.18 : 0), radius: 12, y: 4)
             .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .motion(.tap, value: configuration.isPressed)
-            .contentShape(.rect(cornerRadius: Radius.xl))
+            .contentShape(.capsule)
     }
 }
 
 /// A plain action beside the primary one, such as "Add a note": a solid
 /// control fill, never blue.
 public struct SecondaryButton: View {
+    @Environment(\.gymSized) private var gymSized
     private let title: LocalizedStringKey
     private let systemImage: String?
     private let action: () -> Void
@@ -139,9 +143,9 @@ public struct SecondaryButton: View {
             .font(.topsetHeadline)
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, Space.s4)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.gym)
-            .background(Palette.fillControl, in: .rect(cornerRadius: Radius.lg))
-            .contentShape(.rect(cornerRadius: Radius.lg))
+            .frame(maxWidth: .infinity, minHeight: gymSized ? HitTarget.gym : HitTarget.button)
+            .background(Palette.fillControl, in: .capsule)
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
     }

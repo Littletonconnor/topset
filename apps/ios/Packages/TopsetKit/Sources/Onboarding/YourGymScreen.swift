@@ -58,7 +58,7 @@ struct YourGymScreen: View {
                     "Heaviest dumbbell", value: $form.dumbbellMaxLb, unit: WeightUnit.current.symbol,
                     scale: WeightUnit.current.fromPounds(1), in: 10...250)
             } header: {
-                InfoHeader("Weights", topic: .plates)
+                SectionLabel("Weights")
             }
         }
         .onChange(of: form.place) { _, place in form.apply(place) }

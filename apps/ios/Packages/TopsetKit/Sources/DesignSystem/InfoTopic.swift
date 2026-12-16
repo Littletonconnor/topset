@@ -1,7 +1,9 @@
 import Foundation
 
 /// A topic an info sheet explains: written once, opened from every screen
-/// that shows it, so two screens never explain it two ways. Each one leads
+/// that shows it, so two screens never explain it two ways. Only the three
+/// ideas a new lifter cannot guess from a label have one; every other header
+/// says enough in its own words. Each one leads
 /// with the answer, keeps every section to two sentences, and stays under
 /// 120 words before its sources. The words live in `InfoCopy`.
 public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
@@ -11,18 +13,6 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
     case rpe
     /// Double progression and the other rules that move weights.
     case progression
-    /// The planned light week in a program.
-    case deload
-    /// Estimated one-rep max, the number every lift's trend is drawn in.
-    case e1rm
-    /// Plates owned in pairs, and how suggested weights round to them.
-    case plates
-    /// What a connected AI reads, drafts and never touches.
-    case aiAccess
-    /// Program versions, who made each, and undo.
-    case versions
-    /// The morning check-in an AI runs for Home.
-    case checkIns
 
     public var id: String { rawValue }
 
@@ -32,12 +22,6 @@ public enum InfoTopic: String, CaseIterable, Identifiable, Sendable {
         case .weeklySets: .weeklySets
         case .rpe: .rpe
         case .progression: .progression
-        case .deload: .deload
-        case .e1rm: .e1rm
-        case .plates: .plates
-        case .aiAccess: .aiAccess
-        case .versions: .versions
-        case .checkIns: .checkIns
         }
     }
 

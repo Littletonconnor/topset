@@ -82,7 +82,7 @@ struct GymScreen: View {
             }
             .padding(.vertical, Space.s1)
         } header: {
-            InfoHeader("Barbell", topic: .plates)
+            SectionLabel("Barbell")
         }
     }
 

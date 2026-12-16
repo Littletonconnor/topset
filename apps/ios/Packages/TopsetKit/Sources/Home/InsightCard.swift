@@ -42,7 +42,7 @@ struct InsightCard: View {
         }
         .padding([.top, .horizontal], Space.s4)
         .frame(maxWidth: .infinity, minHeight: size.height(scaled: textScale), alignment: .topLeading)
-        .background(Palette.widgetSurface, in: .rect(cornerRadius: Radius.xl, style: .continuous))
+        .cardSurface()
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onOpen)
     }

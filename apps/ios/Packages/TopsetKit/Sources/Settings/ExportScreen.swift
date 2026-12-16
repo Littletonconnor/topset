@@ -169,7 +169,7 @@ extension ExportScreen {
                     .foregroundStyle(open ? Palette.accentText : Palette.ink)
                     .padding(.horizontal, Space.s3)
                     .padding(.vertical, 6)
-                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.xs))
+                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
             }
             .foregroundStyle(Palette.ink)
         }

@@ -96,12 +96,12 @@ public struct ExerciseChangeRow: View {
         let symbol: String
         let fill: Color
         switch kind {
-        case .added: (symbol, fill) = ("plus", Palette.ready)
+        case .added: (symbol, fill) = ("plus", Palette.statusUp)
         case .removed: (symbol, fill) = ("minus", Palette.alert)
         case .changed: (symbol, fill) = ("arrow.left.arrow.right", Palette.ink)
         }
         return Image(systemName: symbol)
-            .font(.system(size: 10, weight: .bold))
+            .font(.system(size: 11, weight: .bold))
             .foregroundStyle(kind == .changed ? Palette.bg : .white)
             .frame(width: 22, height: 22)
             .background(fill, in: .circle)

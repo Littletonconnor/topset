@@ -46,7 +46,7 @@ struct EditProgramForm: View {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: max(1, currentWeek)...26)
                 DeloadPicker(plan: $draft.plan)
             } header: {
-                InfoHeader("Length and deload", topic: .deload)
+                SectionLabel("Length and deload")
             }
             Section {
                 SchedulePicker(draft: draft)

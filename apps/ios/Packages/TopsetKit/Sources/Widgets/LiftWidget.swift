@@ -43,7 +43,8 @@ struct LiftView: View {
         case .accessoryCircular:
             VStack(spacing: 0) {
                 Text(verbatim: figure).font(.system(.title3, design: .rounded, weight: .bold))
-                Text(verbatim: lift?.shortName ?? "e1RM").font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                Text(verbatim: lift?.shortName ?? "e1RM").font(.caption2.weight(.semibold)).lineLimit(1)
+                    .minimumScaleFactor(0.9)
             }
             .widgetAccentable()
         case .accessoryRectangular:

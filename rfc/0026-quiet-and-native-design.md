@@ -30,7 +30,7 @@ Cards suit collections of different kinds of item. For similar items they take m
 2. No text in the app is set in capitals by code. SwiftLint's `sentence_case` rule fails on `.textCase(.uppercase)` and on `Text` built from `.uppercased()`.
 3. Every interface icon is an SF Symbol. SwiftLint's `sf_symbols` rule fails on a `glyph:` argument or a bundle image in a screen or widget, and `pnpm check:repo` fails on any `.symbolset` file in the repository.
 4. A card or list row is the only surface around a group. SwiftLint's `cards_from_design_system` rule fails on a hand-drawn surface of any surface colour in a feature target.
-5. A new install shows the phone's own appearance, and no text in the app is set below 11 points, checked by the screen sweep at the largest text size.
+5. A new install shows the phone's own appearance, checked by the `Preferences` default test, and no fixed font size in the app is below 11 points, checked by SwiftLint's `min_text_size` rule.
 6. At most three topics carry an info button, checked by the `InfoTopic` list.
 
 ## Proposal
@@ -55,14 +55,14 @@ The exercise drawings are not interface icons. They show the movement and the mu
 
 ### 4. One palette that follows the phone
 
-Colour says what can be tapped (blue), what is a record (gold) and the state of a status (green, orange). Backgrounds and grouped surfaces follow the system's grouped background colours, with one raised surface above the background in both themes, never a darker one. One set of status colours serves the app; lines are drawn in one colour, without gradients. Blue is the system tint, so buttons, switches and links match the rest of iOS. The app follows the phone's light or dark setting until the lifter picks one in Appearance, so light mode is designed as carefully as dark.
+Colour says what can be tapped (blue), what is a record (gold) and the state of a status (green, orange). Backgrounds and grouped surfaces follow the system's grouped background colours, with one raised surface above the background in both themes, never a darker one. One set of status colours serves the app; lines are drawn in one colour, without gradients. Blue is the app's one tint, so buttons, switches and links share it; it stays a touch deeper than the system blue, because the system blue under white text falls short of the 4.5:1 contrast that body text needs. The app follows the phone's light or dark setting until the lifter picks one in Appearance, so light mode is designed as carefully as dark.
 
 ### 5. Native sizes and shapes
 
-- Text never goes below 11 points, Apple's iOS minimum [[1]](#sources), and every screen is checked at the largest accessibility text size.
-- The 56 and 64 point tap targets belong to the live workout, its dock and the Live Activity. Every other list row uses the standard 44 points.
+- Text never goes below 11 points, Apple's iOS minimum [[1]](#sources), and every screen is checked at the largest accessibility text size. SwiftLint's `min_text_size` rule fails on a fixed size under 11.
+- The 56 and 64 point tap targets belong to the live workout, its dock and the Live Activity: the live workout sets a `gymSized` environment value (a value SwiftUI passes down the view tree, like React context) at its root, and buttons read it. Everywhere else a full-width button is 50 points tall, as iOS's own are, and list rows use the standard 44.
 - Glass is for controls that float over content: the tab bar, toolbars, docks and toasts. Content and sheets are solid.
-- Nested shapes follow their container's corner, so the number of radius tokens goes down, not up.
+- Buttons are capsules, as iOS 26 draws them. Cards, sheets and keys use four radii (12, 16, 24 and the dock's 38) that grow with their size, so nested shapes stay concentric.
 
 ### 6. Few explanations, clear labels
 

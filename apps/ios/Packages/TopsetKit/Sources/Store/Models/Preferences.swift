@@ -83,7 +83,7 @@ extension Preferences {
     }
 
     public var appearance: Appearance {
-        get { Appearance(rawValue: appearanceRaw) ?? .dark }
+        get { Appearance(rawValue: appearanceRaw) ?? .system }
         set { appearanceRaw = newValue.rawValue }
     }
 

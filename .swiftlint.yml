@@ -138,6 +138,13 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature|Widgets)/"
     message: "Name an SF Symbol with systemImage: or Image(systemName:), so icons match the text beside them and the system's own controls. Only exercise drawings are Topset's own images."
     severity: error
+  min_text_size:
+    name: "Nothing under 11 points"
+    regex: "\\.system\\(size:\\s*([0-9]|10)(\\.[0-9]+)?\\s*[,)]"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "Text and symbols are 11 points or larger, Apple's iOS minimum. Use a text style such as .caption2, which also scales with the reader's text size."
+    severity: error
   unchecked_sendable:
     name: "@unchecked Sendable"
     regex: "@unchecked\\s+Sendable"

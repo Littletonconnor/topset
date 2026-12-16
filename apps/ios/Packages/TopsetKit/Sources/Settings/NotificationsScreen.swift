@@ -25,7 +25,7 @@ struct NotificationsScreen: View {
                         Label {
                             Text("Notifications are off").font(.topsetHeadline).foregroundStyle(Palette.ink)
                         } icon: {
-                            Image(systemName: "bell").foregroundStyle(Palette.caution)
+                            Image(systemName: "bell").foregroundStyle(Palette.attention)
                         }
                         Text("Turn them on in iOS to get these.")
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)

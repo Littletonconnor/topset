@@ -38,7 +38,7 @@ struct RejectSheet: View {
                 Button(role: .destructive) {
                     onReject(reason)
                 } label: {
-                    Text("Reject").font(.topsetHeadline).frame(maxWidth: .infinity, minHeight: HitTarget.gym)
+                    Text("Reject").font(.topsetHeadline).frame(maxWidth: .infinity, minHeight: HitTarget.button)
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.alert)

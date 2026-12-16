@@ -49,11 +49,7 @@ struct WidgetTile<Content: View>: View {
     }
 
     private var background: AnyShapeStyle {
-        event
-            ? AnyShapeStyle(
-                LinearGradient(
-                    colors: [Palette.recordFillTop, Palette.recordFillBottom], startPoint: .top, endPoint: .bottom))
-            : AnyShapeStyle(Palette.widgetSurface)
+        event ? AnyShapeStyle(Palette.recordFill) : AnyShapeStyle(Palette.surface1)
     }
 }
 
