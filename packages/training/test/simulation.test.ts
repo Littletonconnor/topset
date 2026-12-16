@@ -28,6 +28,7 @@ const BUDGET: Readonly<Record<string, number>> = {
   "year end": 0.45,
   "flip-flop": 0.45,
   "never calibrates": 0.1,
+  "long stall": 1.6,
 };
 
 function found(check: string) {
