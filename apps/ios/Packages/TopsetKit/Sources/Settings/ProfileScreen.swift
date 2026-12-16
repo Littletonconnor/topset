@@ -137,7 +137,7 @@ struct ProfileScreen: View {
             } label: {
                 HStack(spacing: Space.s3) {
                     RowIcon("plus")
-                    Text("Add a limit or injury").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                    Text("Add a limit or injury").fontWeight(.semibold).foregroundStyle(.tint)
                 }
             }
         } header: {

@@ -41,11 +41,15 @@ struct AppTabs: View {
     @State private var programStart: ProgramStart?
     /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.
     @State var connectAfterWorkout = false
+    /// The Today card the open sheet or workout zoomed out of; fixed until it closes.
+    @State var zoomSource: String?
+    @Namespace private var zoom
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     var body: some View {
         TabView(selection: $selection) {
             Tab(value: AppTab.home) {
-                HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: open)
+                HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: { openFromHome($0) })
             } label: {
                 AppTab.home.label(selection: selection)
             }
@@ -68,11 +72,13 @@ struct AppTabs: View {
         // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.
         .tabBarMinimizeBehavior(.onScrollDown)
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
-        .sheet(item: $sheet) { content(for: $0) }
-        .fullScreenCover(item: $workout, onDismiss: openConnectAfterWorkout) { workout in
+        .sheet(item: $sheet, onDismiss: { zoomSource = nil }) { content(for: $0).zoomFrom(zoomSource) }
+        .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks) { close() }
+                .zoomFrom(zoomSource)
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
+        .environment(\.zoomNamespace, zoom)
         .onAppear {
             PerfProbe.mark("home_ready")
             // A workout left running when the app was closed opens again.
@@ -172,21 +178,6 @@ struct AppTabs: View {
         case .home:
             break
         }
-    }
-
-    private func reopen() {
-        workout = minimized
-        minimized = nil
-    }
-
-    /// Closes the workout to the bar above the tabs; it keeps running.
-    func minimizeWorkout() { close() }
-
-    private func close() {
-        minimized = WorkoutLog(context: context).activeWorkout()
-        workout = nil
-        sync.schedule()
-        afterWorkout()
     }
 }
 

@@ -94,7 +94,7 @@ struct UnitsScreen: View {
             } label: {
                 HStack(spacing: Space.s3) {
                     RowIcon("plus")
-                    Text("Add a gym").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                    Text("Add a gym").fontWeight(.semibold).foregroundStyle(.tint)
                 }
             }
         } header: {

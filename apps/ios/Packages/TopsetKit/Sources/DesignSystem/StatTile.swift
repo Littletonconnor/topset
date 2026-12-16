@@ -40,7 +40,7 @@ public struct StatTile: View {
             if let delta {
                 Text(delta)
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(Palette.accentText)
+                    .foregroundStyle(Palette.ink2)
             }
             if let detail {
                 Text(verbatim: detail)

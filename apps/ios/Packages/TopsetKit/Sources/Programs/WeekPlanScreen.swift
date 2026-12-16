@@ -77,7 +77,7 @@ struct DayRow: View {
             Text(verbatim: day.weekday?.short.uppercased() ?? place.map { "\($0)" } ?? "ANY")
                 .font(.topsetLabel)
                 .tracking(0.96)
-                .foregroundStyle(Palette.accentText)
+                .foregroundStyle(Palette.ink2)
                 .frame(width: 36, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)

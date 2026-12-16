@@ -172,7 +172,9 @@ public struct HomeScreen: View {
     private var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, onRoute: onRoute)
+            hasAI: !connections.isEmpty, onRoute: onRoute
+        )
+        .zoomSource(HomeRoute.startWorkout.zoomID)
     }
 
     var activeProgram: Store.Program? { programs.first { $0.status == .active } }
@@ -207,4 +209,18 @@ public struct HomeScreen: View {
 #Preview {
     HomeScreen { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
+}
+
+extension HomeRoute {
+    /// The card on Today this route zooms out of: Start zooms from Today's
+    /// card into the live workout, a lift's widget into its history, the
+    /// Bodyweight widget into Body. The rest switch tabs or slide.
+    public var zoomID: String? {
+        switch self {
+        case .startWorkout, .startDay: "home-today"
+        case .exercise(let id): "home-exercise-\(id)"
+        case .body: "home-body"
+        default: nil
+        }
+    }
 }

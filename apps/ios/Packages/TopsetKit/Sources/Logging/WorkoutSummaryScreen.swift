@@ -21,7 +21,7 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                tiles
+                figures
                 if let deload {
                     DeloadOfferCard(
                         headline: deload.headline, detail: deload.detail,
@@ -70,12 +70,23 @@ struct WorkoutSummaryScreen: View {
         .padding(.top, Space.s4)
     }
 
-    private var tiles: some View {
-        HStack(spacing: Space.s2) {
-            StatTile("Time", value: FigureText.duration(result.figures.durationSeconds))
-            StatTile("Sets", value: result.figures.workingSets.formatted())
-            StatTile("Lifts", value: result.nextTimes.count.formatted())
+    /// Time, Sets and Lifts as big numbers on the page, as Fitness's summary
+    /// reads: no tiles, so the lifts below are the screen's one card.
+    private var figures: some View {
+        HStack(alignment: .top, spacing: Space.s4) {
+            figure("Time", FigureText.duration(result.figures.durationSeconds))
+            figure("Sets", result.figures.workingSets.formatted())
+            figure("Lifts", result.nextTimes.count.formatted())
         }
+    }
+
+    private func figure(_ label: LocalizedStringKey, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
+            Text(verbatim: value).numberStyle(.md).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var lifts: some View {
@@ -174,24 +185,4 @@ private struct NextTimeBox: View {
     }
 
     private var rising: Bool { next.decision == .addLoad }
-}
-
-/// A small rounded tag beside a lift's name: "★ Record" in gold, a lift
-/// still finding its weight in grey. Markers, so never blue: blue taps.
-struct SummaryTag: View {
-    let text: String
-    var glyph: String?
-    var record = false
-
-    var body: some View {
-        HStack(spacing: Space.s1) {
-            if let glyph { Image(glyph: glyph).font(.topsetMicro) }
-            Text(verbatim: text).font(.topsetLabel)
-        }
-        .foregroundStyle(record ? Palette.record : Palette.ink2)
-        .padding(.horizontal, Space.s2)
-        .frame(minHeight: 22)
-        .background(record ? Palette.record.opacity(0.16) : Palette.fillControl, in: .capsule)
-        .fixedSize()
-    }
 }

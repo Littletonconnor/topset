@@ -26,7 +26,7 @@ struct ImportHistoryScreen: View {
                 Button(action: onImport) {
                     HStack(spacing: Space.s3) {
                         RowIcon("square.and.arrow.down")
-                        Text("Import a file").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                        Text("Import a file").fontWeight(.semibold).foregroundStyle(.tint)
                     }
                 }
             } footer: {
