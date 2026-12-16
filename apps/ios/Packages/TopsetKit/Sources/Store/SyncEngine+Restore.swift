@@ -41,6 +41,12 @@ extension SyncEngine {
         return RestoredPage(restored: restored, touched: touched, earlier: page.earlier)
     }
 
+    /// Each lift's best over its whole history, read here so the main actor
+    /// only writes the results.
+    public func bests(for exerciseIDs: Set<String>) -> [String: ExerciseBest] {
+        ExerciseBests.find(for: exerciseIDs, in: modelContext)
+    }
+
     /// Reads programs and the lifter's own exercises on the next pass, however
     /// recently they were read: a new sign-in needs them now.
     public func forgetLibraryPull() {

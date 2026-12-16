@@ -41,9 +41,14 @@ public enum ExerciseStatsQuery {
         return descriptor
     }
 
+    /// Sessions calibration reads by default.
+    static let recentSessions = 6
+
     /// Logged working sets of an exercise in earlier finished workouts, newest
     /// first: the history the progression rule judges.
-    static func exposures(of exerciseID: String, before date: Date, in context: ModelContext, limit: Int = 6)
+    static func exposures(
+        of exerciseID: String, before date: Date, in context: ModelContext, limit: Int = recentSessions
+    )
         -> [WorkoutExercise]
     {
         // Filtered, sorted and cut in the store, so years of history read

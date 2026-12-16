@@ -15,13 +15,17 @@ actor ImportWriter {
         let batch = ImportBatch(
             source: file.source, fileName: fileName, summary: file.keeping(plan.fresh).summary(), at: date)
         modelContext.insert(batch)
-        let written = HistoryImporter.write(plan, into: batch, in: modelContext)
+        var written = HistoryImporter.write(plan, into: batch, in: modelContext)
         do {
             try modelContext.save()
         } catch {
             Self.log.error("Could not save an import: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "import.save")
         }
+        // Each lift's whole history is read here, off the main thread; the main actor only writes the results.
+        // The import's new exercises are registered first, so their bests are found too.
+        Catalog.register(written.made)
+        written.bests = ExerciseBests.find(for: written.touched, in: modelContext)
         return written
     }
 }
