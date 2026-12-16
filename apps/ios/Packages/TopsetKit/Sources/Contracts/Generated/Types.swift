@@ -14531,6 +14531,10 @@ extension Components {
             package var schedule: Components.Schemas.ProgramSpec.SchedulePayload
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/progression`.
             package var progression: Components.Schemas.ProgressionRule
+            /// Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/focus`.
+            package var focus: [Components.Schemas.Muscle]
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/days`.
             package var days: [Components.Schemas.ProgramDaySpec]
             /// Creates a new `ProgramSpec`.
@@ -14544,6 +14548,7 @@ extension Components {
             ///   - ramp: Ramp the block: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
             ///   - schedule: set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
             ///   - progression:
+            ///   - focus: Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
             ///   - days:
             package init(
                 name: Swift.String,
@@ -14554,6 +14559,7 @@ extension Components {
                 ramp: Swift.Bool,
                 schedule: Components.Schemas.ProgramSpec.SchedulePayload,
                 progression: Components.Schemas.ProgressionRule,
+                focus: [Components.Schemas.Muscle],
                 days: [Components.Schemas.ProgramDaySpec]
             ) {
                 self.name = name
@@ -14564,6 +14570,7 @@ extension Components {
                 self.ramp = ramp
                 self.schedule = schedule
                 self.progression = progression
+                self.focus = focus
                 self.days = days
             }
             package enum CodingKeys: String, CodingKey {
@@ -14575,6 +14582,7 @@ extension Components {
                 case ramp
                 case schedule
                 case progression
+                case focus
                 case days
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -14611,6 +14619,10 @@ extension Components {
                     Components.Schemas.ProgressionRule.self,
                     forKey: .progression
                 )
+                self.focus = try container.decode(
+                    [Components.Schemas.Muscle].self,
+                    forKey: .focus
+                )
                 self.days = try container.decode(
                     [Components.Schemas.ProgramDaySpec].self,
                     forKey: .days
@@ -14624,6 +14636,7 @@ extension Components {
                     "ramp",
                     "schedule",
                     "progression",
+                    "focus",
                     "days"
                 ])
             }

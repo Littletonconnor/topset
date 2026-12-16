@@ -120,7 +120,7 @@ extension ProgramDay: Codable {
 
 extension ProgramSpec: Codable {
     enum CodingKeys: String, CodingKey {
-        case name, goal, weeks, deload, ramp, schedule, progression, days
+        case name, goal, weeks, deload, ramp, schedule, progression, focus, days
         case startOn = "start_on"
     }
 
@@ -134,6 +134,7 @@ extension ProgramSpec: Codable {
         ramp = try container.decodeIfPresent(Bool.self, forKey: .ramp) ?? false
         schedule = try container.decodeIfPresent(PlanSchedule.self, forKey: .schedule) ?? .setDays
         progression = try container.decodeIfPresent(PlanProgression.self, forKey: .progression) ?? .double()
+        focus = try container.decodeIfPresent([String].self, forKey: .focus) ?? []
         days = try container.decode([ProgramDay].self, forKey: .days)
     }
 
@@ -148,6 +149,8 @@ extension ProgramSpec: Codable {
         try container.encode(ramp, forKey: .ramp)
         try container.encode(schedule, forKey: .schedule)
         try container.encode(progression, forKey: .progression)
+        // Optional with a default: left out when the block brings up no muscle.
+        if !focus.isEmpty { try container.encode(focus, forKey: .focus) }
         try container.encode(days, forKey: .days)
     }
 }

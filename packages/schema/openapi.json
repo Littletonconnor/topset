@@ -4404,6 +4404,15 @@
             },
             "$ref": "#/components/schemas/ProgressionRule"
           },
+          "focus": {
+            "default": [],
+            "description": "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
           "days": {
             "minItems": 1,
             "maxItems": 7,
@@ -4420,6 +4429,7 @@
           "ramp",
           "schedule",
           "progression",
+          "focus",
           "days"
         ],
         "additionalProperties": false

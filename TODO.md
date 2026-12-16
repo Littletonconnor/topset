@@ -216,8 +216,10 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       muscle goals.
 - [ ] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
       constraints and history; first load through `LIFT_RATIOS`.
-- [ ] 🤖 Fit check (days, time, kit, constraints, volume, history) on every
+- [x] 🤖 Fit check (days, time, kit, constraints, volume, history) on every
       program draft, in `validate_program` and the app's program review.
+- [ ] 🤖 Fit check names stalled lifts kept without a change, once stall
+      responses by cause land (it counts lifts that start new today).
 - [ ] 🤖 Structured reasons: up to 3 inputs per target, in Why this weight
       and `get_exercise_progress`.
 - [ ] 🤖 App: block check-in (Home card at a block's last week, Next block

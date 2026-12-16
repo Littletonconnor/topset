@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Actor, rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionID, VersionID } from "./ids.ts";
 import { DayKey, Goal, Lb, LocalDate, Range, Reason, SlotKey, Weekday } from "./primitives.ts";
+import { ProgramFocus } from "./programFocus.ts";
 import { ProgramResumes } from "./programResume.ts";
 import { Target } from "./target.ts";
 
@@ -119,6 +120,7 @@ export const ProgramSpec = z.object({
     "set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.",
   ),
   progression: ProgressionRule.default({ kind: "double", miss_limit: 2, miss_action: "hold" }),
+  focus: ProgramFocus,
   days: z.array(ProgramDaySpec).min(1).max(7),
 });
 

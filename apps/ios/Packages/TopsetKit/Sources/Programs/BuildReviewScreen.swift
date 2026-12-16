@@ -17,6 +17,7 @@ struct BuildReviewScreen: View {
     let onSave: (Date) -> Void
 
     @Query(ProgramQuery.all()) private var programs: [Program]
+    @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var startOn: Date
     /// The connected AIs the footer names, worked out when they change.
@@ -34,6 +35,7 @@ struct BuildReviewScreen: View {
         let plan = draft.plan
         List {
             overviewSection
+            fitSection(plan)
             if choosesSchedule {
                 Section {
                     SchedulePicker(draft: draft).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
@@ -102,6 +104,20 @@ struct BuildReviewScreen: View {
             }
             .padding(.bottom, Space.s3)
             .listRowInsets(EdgeInsets())
+        }
+    }
+
+    /// The fit check heads the review, as on every program review.
+    private func fitSection(_ plan: ProgramSpec) -> some View {
+        let fit = ProgramFit.check(plan, in: context)
+        return Section {
+            ForEach(Array(fit.cardRows.enumerated()), id: \.offset) { _, row in
+                FitCheckRow(row).listRowBackground(Palette.surface1)
+            }
+        } header: {
+            SectionLabel(verbatim: "Fit check · \(fit.headline)")
+        } footer: {
+            if !fit.fits { Text("You can still start it as is.") }
         }
     }
 

@@ -20,6 +20,8 @@ struct ReviewChangesScreen: View {
     }
 
     let review: PlanReview
+    /// The plan as it will be saved, for the fit check.
+    let plan: ProgramSpec
     let mode: Mode
     let programName: String
     /// "from this week", or "from week 3, Monday, Dec 14".
@@ -28,12 +30,14 @@ struct ReviewChangesScreen: View {
     let onDiscard: () -> Void
 
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
+    @Environment(\.modelContext) private var context
     @State private var confirming = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
+                FitCheckCard(rows: ProgramFit.check(plan, in: context).cardRows, asIs: asIs)
                 if let summary {
                     ReviewSummary(summary)
                 } else {
@@ -63,6 +67,13 @@ struct ReviewChangesScreen: View {
                 }
                 .accessibilityLabel(Text(saveTitle))
             }
+        }
+    }
+
+    private var asIs: LocalizedStringKey {
+        switch mode {
+        case .saveVersion: "You can still save it as is."
+        case .acceptEdited: "You can still accept it as is."
         }
     }
 

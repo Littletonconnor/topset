@@ -68,6 +68,12 @@ public struct ProposalReviewScreen: View {
                                 "Your program changed after \(proposal.authorName) wrote it, so it no longer fits. Ask for a fresh one, or reject it."
                         ))
                 }
+                if let after = preview.after, !draft.isStale {
+                    FitCheckCard(
+                        rows: ProgramFit.check(after, in: context).cardRows,
+                        asIs: preview.before == nil ? "You can still start it as is." : "You can still accept it as is."
+                    )
+                }
                 if let summary = draft.summary { ReviewSummary(summary) }
                 details(of: draft, record: record, proposal: proposal, keyed: preview.after)
                     .opacity(draft.isStale ? 0.45 : 1)
