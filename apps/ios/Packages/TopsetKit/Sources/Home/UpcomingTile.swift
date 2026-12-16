@@ -54,7 +54,7 @@ struct UpcomingTile: View {
     private var shows: String {
         switch type {
         case .week, .calendar: String(localized: "Your week")
-        case .strength: String(localized: "Est. 1RM")
+        case .strength: String(localized: "Est. max")
         case .records: String(localized: "Your bests")
         case .program: String(localized: "Your block")
         default: String(localized: "Sets per muscle")

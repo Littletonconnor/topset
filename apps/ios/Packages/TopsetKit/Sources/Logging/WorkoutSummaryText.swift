@@ -35,9 +35,9 @@ enum WorkoutSummaryText {
         count == 1 ? "1 lift goes" : "\(count) lifts go"
     }
 
-    /// "Strongest yet. Est. 1RM 247 lb, up 7 lb."
+    /// "Strongest yet. Est. max 247 lb, up 7 lb."
     static func best(_ best: WorkoutResult.Best) -> String {
-        let max = "Strongest yet. Est. 1RM \(loadLabel(best.best.e1rmLb, whole: true))"
+        let max = "Strongest yet. Est. max \(loadLabel(best.best.e1rmLb, whole: true))"
         guard let previous = best.previousLb else { return "\(max)." }
         let gain = best.best.e1rmLb - previous
         guard loadText(gain, whole: true) != "0" else { return "\(max)." }

@@ -2865,7 +2865,7 @@
         "load_lb": 175,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "No e1RM gain in 6 sessions. Dropping to 175 to build back.",
+        "because": "No new best in 6 sessions. Dropping to 175 to build back.",
         "rule_applied": "double"
       }
     },
@@ -3065,7 +3065,7 @@
         "load_lb": 165,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "No e1RM gain in 6 sessions. Dropping to 165 to build back.",
+        "because": "No new best in 6 sessions. Dropping to 165 to build back.",
         "rule_applied": "double"
       }
     },
@@ -3334,7 +3334,7 @@
         "load_lb": 185,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "No e1RM gain in 9 sessions. Same 185; try a swap next block.",
+        "because": "No new best in 9 sessions. Same 185; try a swap next block.",
         "rule_applied": "double"
       }
     },
@@ -3603,7 +3603,7 @@
         "load_lb": 165,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "No e1RM gain in 9 sessions. Dropping to 165 to build back.",
+        "because": "No new best in 9 sessions. Dropping to 165 to build back.",
         "rule_applied": "double"
       }
     },

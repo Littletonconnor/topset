@@ -82,4 +82,16 @@ public final class Program {
     public var calendar: ProgramCalendar? {
         ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1)
     }
+
+    /// The dates, of those given, the program has a workout on: its weekdays,
+    /// within its weeks. None for a program on any days.
+    public func plannedDates(_ dates: [Date]) -> Set<Date> {
+        guard let plan = current?.plan, let schedule = calendar else { return [] }
+        return Set(
+            dates.filter { date in
+                let week = schedule.week(of: date)
+                return week >= 1 && week <= schedule.weeks
+                    && plan.days.contains { $0.weekday == schedule.weekday(of: date) }
+            })
+    }
 }

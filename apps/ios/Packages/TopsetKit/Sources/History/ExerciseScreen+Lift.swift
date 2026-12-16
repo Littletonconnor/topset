@@ -30,13 +30,13 @@ extension ExerciseScreen {
     private func strength(_ history: ExerciseHistory) -> some View {
         switch lift.strength {
         case .line:
-            sectionTitle("Strength", trailing: String(localized: "Est. 1RM"))
+            sectionTitle("Strength", trailing: String(localized: "Est. max"))
             strengthChart(history)
         case .range(let about, let low, let high):
-            sectionTitle("Strength", trailing: String(localized: "Est. 1RM"))
+            sectionTitle("Strength", trailing: String(localized: "Est. max"))
             StrengthCard(aboutLb: about, detail: LiftPageFigures.rangeText(lowLb: low, highLb: high))
         case .about(let about):
-            sectionTitle("Strength", trailing: String(localized: "Est. 1RM"))
+            sectionTitle("Strength", trailing: String(localized: "Est. max"))
             StrengthCard(aboutLb: about, detail: fromText(history))
         case .noEstimate:
             EmptyView()
@@ -69,8 +69,8 @@ extension ExerciseScreen {
     }
 
     private var strengthLabel: String {
-        if let selected { return "Est. 1RM · \(selected.date.formatted(.dateTime.month(.abbreviated).day()))" }
-        return "Est. 1RM · \(period.words)"
+        if let selected { return "Est. max · \(selected.date.formatted(.dateTime.month(.abbreviated).day()))" }
+        return "Est. max · \(period.words)"
     }
 
     private func strengthValue(_ steps: [ExerciseHistory.Step]) -> String {

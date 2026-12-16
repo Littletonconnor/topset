@@ -2,6 +2,7 @@
 // week3 seed on Tuesday 15 Dec 2026. Each answer must match its output
 // schema, carry the same JSON as text, and say what the seed says.
 import { readFileSync } from "node:fs";
+import * as body from "@topset/schema/mcp/readBody.ts";
 import * as plan from "@topset/schema/mcp/readPlan.ts";
 import { GetTrainingSummaryOutput } from "@topset/schema/mcp/readSummary.ts";
 import * as training from "@topset/schema/mcp/readTraining.ts";
@@ -154,8 +155,8 @@ describe("the other reads", () => {
   });
 
   it("get_readiness: today's band with the reasons", async () => {
-    const out = await read("get_readiness", plan.GetReadinessOutput);
-    expect(out.headline).toMatch(/^Yellow today \(\d+\): HRV \d+% under baseline/);
+    const out = await read("get_readiness", body.GetReadinessOutput);
+    expect(out.headline).toMatch(/^Yellow today: HRV \d+% under baseline/);
   });
 
   it("get_program: where the lifter is and what each slot asks next", async () => {

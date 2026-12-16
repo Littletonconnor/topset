@@ -1,10 +1,12 @@
 import DesignSystem
 import SwiftUI
 
-/// One lift of the day: its drawing and name (gold PR when it set its best
-/// estimate that day), the lifts it was supersetted with, then its sets as one
-/// line per weight with RPE under it, a line per workout led by its start
-/// time. On the right, what moved since the lift last ran.
+/// One lift of the day: its drawing and name, the lifts it was supersetted
+/// with, then its sets as one line per weight with RPE under it, a line per
+/// workout led by its start time. On the right, what moved since the lift
+/// last ran, a gold PR under it when the day set its best estimate, and the
+/// chevron to its page. A lift's first session is its best by default, so it
+/// reads First with no PR.
 struct LiftRow: View {
     let lift: DaySummary.Lift
     let isBest: Bool
@@ -15,10 +17,8 @@ struct LiftRow: View {
         HStack(alignment: .top, spacing: Space.s3) {
             ExerciseIcon(lift.id, size: 44)
             VStack(alignment: .leading, spacing: Space.s1) {
-                HStack(spacing: Space.s2) {
-                    Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    if isBest { Badge(verbatim: "PR", tone: .record) }
-                }
+                Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let supersetText = lift.supersetText {
                     Text(verbatim: supersetText)
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -36,9 +36,18 @@ struct LiftRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let change { ChangeLabel(change: change).padding(.top, 2) }
+            VStack(alignment: .trailing, spacing: Space.s1) {
+                if let change { ChangeLabel(change: change) }
+                // Shown from `isBest` at once; only a loaded First takes it away.
+                if (change ?? .same).marksRecord(isBest) { Badge(verbatim: "PR", tone: .record) }
+            }
+            .padding(.top, 2)
+            .motion(.fade, value: change)
+            Chevron().padding(.top, 4)
         }
-        .padding(Space.s4)
+        .padding(.leading, Space.s4)
+        .padding(.trailing, Space.s3)
+        .padding(.vertical, Space.s4)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows this lift's history")
