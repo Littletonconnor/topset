@@ -80,6 +80,11 @@ export interface NextTargetInput {
   readonly calibration_state?: "finding" | "settling" | "calibrated";
   /** Whole reps the lifter's ratings run easy (+) or hard (−), from `appliedOffset`; ratings are read through it. Default 0. */
   readonly rating_offset?: number;
+  /**
+   * This lift's pace in percent of e1RM a week, from its own log (`pace` with source "log"); null while it rests on
+   * the prior. A lift climbing fast enough to cover two load steps between sessions takes both.
+   */
+  readonly pace_pct_per_week?: number | null;
 }
 
 export type Decision =

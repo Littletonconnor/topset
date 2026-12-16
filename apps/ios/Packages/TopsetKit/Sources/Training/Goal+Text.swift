@@ -11,9 +11,9 @@ extension Goal {
 
     public var detail: String {
         switch self {
-        case .strength: "Move more weight on the big lifts"
-        case .muscle: "Build size with more volume"
-        case .general: "Stay strong and healthy"
+        case .strength: "Lift heavier on the big compound lifts"
+        case .muscle: "Build muscle with more hard sets"
+        case .general: "Build strength and muscle for health"
         }
     }
 }

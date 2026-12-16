@@ -70,13 +70,16 @@ struct BlockSection: View {
     /// What the choices add up to: the sets each muscle starts at, and the deload.
     static func footer(_ block: BlockChoices, experience: Experience) -> String {
         let start = ProgramAsk(experience: experience, block: block).startingSets
-        let deload = String(localized: "Week \(block.weeks) is a deload.")
+        let deload = String(localized: "Week \(block.weeks) is a deload to clear fatigue.")
         guard let names = block.focusText else {
-            return String(localized: "Each muscle starts at \(start) sets a week and builds from there. ") + deload
+            return String(
+                localized: "Each muscle starts at \(start) hard sets a week and adds sets as its lifts progress. ")
+                + deload
         }
         let focused = start + BlockChoices.focusSets
         // A target, not a promise: a muscle trained in one or two slots can land under it.
-        let focus = String(localized: "\(names): first in their sessions, aiming for \(focused) sets a week. ")
+        let focus = String(
+            localized: "\(names): trained first in their sessions, aiming for \(focused) hard sets a week. ")
         return focus + String(localized: "The rest start at \(start). ") + deload
     }
 }

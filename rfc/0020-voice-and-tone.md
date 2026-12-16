@@ -59,7 +59,7 @@ The parts are ordered by how often the mistake occurs and how much attention it 
 
 ### 3. One voice, tone by moment
 
-The voice is a knowledgeable training partner: calm, plain and exact. It never changes. The tone follows the moment:
+The voice is a knowledgeable training partner: calm, plain and exact. It never changes. Where copy explains training (programs, blocks, progression, effort, volume), it reads as an expert strength coach would write it: precise terms with a plain gloss on first use, the reason behind each rule in a clause, and figures that match the training math exactly. The tone follows the moment:
 
 - **Mid-workout:** terse. Numbers first, fragments allowed in labels: "315 × 5 @ 8", "Rest, 90 s".
 - **Setup and empty states:** welcoming and concrete about the next step.

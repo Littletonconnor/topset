@@ -1,0 +1,268 @@
+{
+  "about": "A lift's pace in percent of e1RM a week: the median of the slopes between every pair of sessions since the last break of more than 14 days (at most 10 sessions), over the median e1RM, blended with a prior (compound: new 1.5, intermediate 0.5, advanced 0.25; isolation half) weighted as 4 sessions. Under 3 sessions it is the prior. Rounded half away from zero to the hundredth; pounds a week at the latest e1RM to the tenth. Points are most recent first. Expected values come from an independent Python mirror.",
+  "pace": [
+    {
+      "name": "no sessions: the prior, no pounds",
+      "input": {
+        "points": [],
+        "experience": "intermediate",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": 0.5,
+        "lb_per_week": null,
+        "sessions": 0,
+        "source": "prior"
+      }
+    },
+    {
+      "name": "two sessions: still the prior",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-11-09",
+            "e1rm_lb": 305
+          },
+          {
+            "local_date": "2026-11-02",
+            "e1rm_lb": 300
+          }
+        ],
+        "experience": "intermediate",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": 0.5,
+        "lb_per_week": 1.5,
+        "sessions": 2,
+        "source": "prior"
+      }
+    },
+    {
+      "name": "new lifter's isolation lift: half the compound prior",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-11-09",
+            "e1rm_lb": 62
+          },
+          {
+            "local_date": "2026-11-02",
+            "e1rm_lb": 60
+          }
+        ],
+        "experience": "new",
+        "mechanic": "isolation"
+      },
+      "expected": {
+        "pct_per_week": 0.75,
+        "lb_per_week": 0.5,
+        "sessions": 2,
+        "source": "prior"
+      }
+    },
+    {
+      "name": "steady 2 lb a week over 4 weeks, blended half and half with the prior",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-11-23",
+            "e1rm_lb": 206
+          },
+          {
+            "local_date": "2026-11-16",
+            "e1rm_lb": 204
+          },
+          {
+            "local_date": "2026-11-09",
+            "e1rm_lb": 202
+          },
+          {
+            "local_date": "2026-11-02",
+            "e1rm_lb": 200
+          }
+        ],
+        "experience": "intermediate",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": 0.74,
+        "lb_per_week": 1.5,
+        "sessions": 4,
+        "source": "log"
+      }
+    },
+    {
+      "name": "one lucky session doesn't move the median",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-11-30",
+            "e1rm_lb": 208
+          },
+          {
+            "local_date": "2026-11-23",
+            "e1rm_lb": 206
+          },
+          {
+            "local_date": "2026-11-16",
+            "e1rm_lb": 230
+          },
+          {
+            "local_date": "2026-11-09",
+            "e1rm_lb": 202
+          },
+          {
+            "local_date": "2026-11-02",
+            "e1rm_lb": 200
+          }
+        ],
+        "experience": "intermediate",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": 0.76,
+        "lb_per_week": 1.6,
+        "sessions": 5,
+        "source": "log"
+      }
+    },
+    {
+      "name": "a fast new lifter every 3 days: only the last 10 sessions count",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-11-03",
+            "e1rm_lb": 190
+          },
+          {
+            "local_date": "2026-10-31",
+            "e1rm_lb": 185
+          },
+          {
+            "local_date": "2026-10-28",
+            "e1rm_lb": 180
+          },
+          {
+            "local_date": "2026-10-25",
+            "e1rm_lb": 175
+          },
+          {
+            "local_date": "2026-10-22",
+            "e1rm_lb": 170
+          },
+          {
+            "local_date": "2026-10-19",
+            "e1rm_lb": 165
+          },
+          {
+            "local_date": "2026-10-16",
+            "e1rm_lb": 160
+          },
+          {
+            "local_date": "2026-10-13",
+            "e1rm_lb": 155
+          },
+          {
+            "local_date": "2026-10-10",
+            "e1rm_lb": 150
+          },
+          {
+            "local_date": "2026-10-07",
+            "e1rm_lb": 145
+          },
+          {
+            "local_date": "2026-10-04",
+            "e1rm_lb": 140
+          },
+          {
+            "local_date": "2026-10-01",
+            "e1rm_lb": 135
+          }
+        ],
+        "experience": "new",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": 5.4,
+        "lb_per_week": 10.3,
+        "sessions": 10,
+        "source": "log"
+      }
+    },
+    {
+      "name": "only sessions since a 3-week break count",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-11-15",
+            "e1rm_lb": 290
+          },
+          {
+            "local_date": "2026-11-08",
+            "e1rm_lb": 280
+          },
+          {
+            "local_date": "2026-11-01",
+            "e1rm_lb": 270
+          },
+          {
+            "local_date": "2026-10-08",
+            "e1rm_lb": 310
+          },
+          {
+            "local_date": "2026-10-01",
+            "e1rm_lb": 300
+          }
+        ],
+        "experience": "advanced",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": 1.67,
+        "lb_per_week": 4.8,
+        "sessions": 3,
+        "source": "log"
+      }
+    },
+    {
+      "name": "a sliding lift reads negative",
+      "input": {
+        "points": [
+          {
+            "local_date": "2026-12-07",
+            "e1rm_lb": 238
+          },
+          {
+            "local_date": "2026-11-30",
+            "e1rm_lb": 240
+          },
+          {
+            "local_date": "2026-11-23",
+            "e1rm_lb": 243
+          },
+          {
+            "local_date": "2026-11-16",
+            "e1rm_lb": 245
+          },
+          {
+            "local_date": "2026-11-09",
+            "e1rm_lb": 248
+          },
+          {
+            "local_date": "2026-11-02",
+            "e1rm_lb": 250
+          }
+        ],
+        "experience": "intermediate",
+        "mechanic": "compound"
+      },
+      "expected": {
+        "pct_per_week": -0.41,
+        "lb_per_week": -1.0,
+        "sessions": 6,
+        "source": "log"
+      }
+    }
+  ]
+}

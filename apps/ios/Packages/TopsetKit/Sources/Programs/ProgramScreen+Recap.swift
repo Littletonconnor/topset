@@ -79,7 +79,7 @@ extension ProgramScreen {
                     }
                 }
                 if isActive {
-                    Text("This week is lighter on purpose, so next week's loads land.")
+                    Text("Deload week: fewer sets and lighter loads clear fatigue, so the next block starts fresh.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)
                 }
