@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What the workout showed, right after Finish: time, sets and lifts, one
-/// line that closes the session, then every lift once: what was done, any
+/// What the workout showed, right after Finish: the best moment first (the
+/// biggest gain on last time), then time, sets and lifts, one line that
+/// closes the session, then every lift once: what was done, any
 /// new best, and next time's weight with the reason. Facts, never praise.
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
@@ -21,6 +22,13 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
+                if let lead = result.lead {
+                    Text(verbatim: lead.text)
+                        .font(.topsetHeadline)
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, Space.s1)
+                        .padding(.top, -Space.s2)
+                }
                 tiles
                 if let deload {
                     DeloadOfferCard(
