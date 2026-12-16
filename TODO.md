@@ -216,7 +216,8 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       covered or live in the block check-in.
 - [x] 🤖 Simulation check on stall length ("long stall": over 9 workouts
       at one load with no rep gain and no change from Topset), budgeted at
-      today's rate (about 0.9 a lifter over 100 lifters, 4 seeds).
+      today's rate (0.9 a lifter over 100 lifters; up to 1.35 on 20-lifter
+      seeds, so the budget is 1.6).
 - [ ] 🤖 Bring "long stall" to 0. Today's causes: lateral raises and curls
       whose next dumbbell is a big step (building reps never earns it), the
       AI rule waiting on a weekly update, assisted lifts held until RPE 8, and
