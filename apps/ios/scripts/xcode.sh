@@ -332,7 +332,7 @@ case "${1:-}" in
       setup-week setup-gym setup-progression setup-health setup-notifications
       setup-connect_ai setup-import setup-first_program
       home programs programs-program review programs-build programs-ask reports
-      changelog history history-day exercise
+      changelog history history-lifts history-day exercise
       you settings-profile settings-units settings-training settings-connections
       settings-health settings-notifications settings-appearance settings-data
       settings-account settings-feedback settings-about
