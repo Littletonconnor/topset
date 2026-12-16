@@ -123,24 +123,3 @@ struct MuscleWeek: Hashable, Identifiable {
     /// "Shoulders".
     var name: String { group.rawValue.capitalized }
 }
-
-/// Your best reps at each weight you've used, heaviest first, and when.
-struct WeightRow: Hashable, Identifiable {
-    let loadLb: Double
-    let reps: Int
-    let date: Date
-    var id: Double { loadLb }
-
-    static func rows(_ sessions: [ExerciseHistory.Session], limit: Int = 4) -> [WeightRow] {
-        var best: [Double: WeightRow] = [:]
-        for session in sessions.reversed() {
-            for set in session.sets where set.type != .warmup {
-                guard let load = set.loadLb, load > 0, let reps = set.reps, reps > 0 else { continue }
-                if reps > (best[load]?.reps ?? 0) {
-                    best[load] = WeightRow(loadLb: load, reps: reps, date: session.date)
-                }
-            }
-        }
-        return Array(best.values.sorted { $0.loadLb > $1.loadLb }.prefix(limit))
-    }
-}
