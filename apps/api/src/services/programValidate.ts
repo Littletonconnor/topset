@@ -26,7 +26,7 @@ export interface ValidatedProgram {
 }
 
 interface ValidationInputs {
-  readonly athlete: Pick<Athlete, "schedule" | "constraints">;
+  readonly athlete: Pick<Athlete, "schedule" | "constraints" | "experience">;
   readonly setup: Pick<Setup, "gym" | "settings" | "defaulted">;
   readonly today: string;
 }
@@ -68,7 +68,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
   const warnings = [
     ...statsWarnings(stats, inputs.athlete.schedule.session_minutes),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
-    ...methodologyWarnings(spec, normalized.days),
+    ...methodologyWarnings(spec, normalized.days, inputs.athlete.experience),
   ];
   const valid = errors.length === 0;
   const output: Output = {

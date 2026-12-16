@@ -31,6 +31,18 @@ extension TopsetAPITests {
         #expect(body.contains(#""schedule":{"days":["mon","thu"],"session_minutes":60}"#))
     }
 
+    @Test("POST /v1/me/apple-revoke sends Apple's code")
+    func revokeApple() async throws {
+        let transport = StubTransport(status: 204)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        try await api.revokeAppleSignIn(authorizationCode: "c0de")
+        let request = try #require(transport.sent.withLock { $0.first })
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path() == "/v1/me/apple-revoke")
+        let body = try #require(request.httpBody.map { String(decoding: $0, as: UTF8.self) })
+        #expect(body == #"{"authorization_code":"c0de"}"#)
+    }
+
     @Test("no profile on the server is a new lifter; one that doesn't read is an error, not a new lifter")
     func readProfile() async throws {
         let base = try #require(Self.base)

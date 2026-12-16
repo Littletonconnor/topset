@@ -42,6 +42,24 @@ struct RestPolicyTests {
         #expect(RestPolicy.seconds(after: try firstSet(of: "barbell-bench-press"), athlete: athlete) == 0)
     }
 
+    @Test("heavy compound sets (6 reps or fewer) rest at least 3 minutes; lighter ones by the setting")
+    func heavySets() throws {
+        let athlete = Athlete(
+            displayName: "", email: nil, appleUserID: nil, signIn: .email, goal: .strength, experience: .new)
+        athlete.preferences = Preferences()
+        let heavy = try firstSet(of: "back-squat")
+        heavy.exercise?.repsMin = 3
+        heavy.exercise?.repsMax = 5
+        #expect(RestPolicy.seconds(after: heavy, athlete: athlete) == 180)
+        let light = try firstSet(of: "barbell-bench-press")
+        light.exercise?.repsMin = 8
+        light.exercise?.repsMax = 10
+        #expect(RestPolicy.seconds(after: light, athlete: athlete) == 150)
+        #expect(Catalog.defaultRest("back-squat", reps: 5) == 180)
+        #expect(Catalog.defaultRest("back-squat", reps: 10) == 150)
+        #expect(Catalog.defaultRest("dumbbell-lateral-raise", reps: 5) == 90)
+    }
+
     @Test("RPE is asked on working sets, on drop sets only when asked every set, and never when off")
     func rpePrompt() throws {
         let athlete = Athlete(

@@ -51,6 +51,7 @@ export const NAMED_SCHEMAS = {
   Settings: athlete.Settings,
   Gym: athlete.Gym,
   AthleteProfile: athlete.AthleteProfile,
+  AppleRevoke: athlete.AppleRevoke,
   SettingsSpec: athlete.SettingsSpec,
   GymSpec: athlete.GymSpec,
   ProgressionDouble: program.ProgressionDouble,

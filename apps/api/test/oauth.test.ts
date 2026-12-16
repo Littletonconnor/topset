@@ -51,6 +51,13 @@ describe("how an AI app finds where to sign in", () => {
     expect(page).toContain(ISSUER);
   });
 
+  it("leaves Apple Health unticked and names the AI as a separate company", async () => {
+    const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
+    expect(page).toContain('value="health:read">');
+    expect(page).toContain('value="program:propose" checked>');
+    expect(page).toContain("is a separate company");
+  });
+
   it("has a tile for each recognised AI app, shown only when the app is verified", async () => {
     const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
     const tiles = /const M=(\{.*?\});/.exec(page)?.[1] ?? "{}";

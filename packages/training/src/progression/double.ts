@@ -1,9 +1,10 @@
 import { lighterLoad, snapLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { onHeavy, onInRange, onTop } from "./effort.ts";
-import { judgedSets, liftedLoad, outcome, result } from "./judged.ts";
+import { judgedSets, liftedLoad, outcome, result, rpeForTarget } from "./judged.ts";
 import { onStall } from "./stall.ts";
-import type { Judged } from "./judged.ts";
+import type { Judged, Outcome } from "./judged.ts";
+import type { ExerciseInput } from "../types.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { clip, loadText, repList } from "./voice.ts";
 
@@ -72,6 +73,23 @@ function dropAfterMisses(judged: Judged, action: "drop_5" | "drop_10", streak: n
   return result(judged, { load_lb: dropped, decision: "drop", because });
 }
 
+/** Whether a lift progresses linearly: a new lifter's barbell compound adds load every session it can. */
+export function linearFor(
+  experience: "new" | "intermediate" | "advanced" | null | undefined,
+  exercise: Pick<ExerciseInput, "loading_type"> & { readonly mechanic?: "compound" | "isolation" },
+): boolean {
+  return experience === "new" && exercise.loading_type === "barbell" && exercise.mechanic === "compound";
+}
+
+/** Linear progression reads every set at the bottom of the range or better, at or under the RPE target, as the top. */
+function linearOutcome(judgedOutcome: Outcome, input: NextTargetInput, sets: Judged["sets"]): Outcome {
+  if (input.linear !== true || judgedOutcome !== "in_range") {
+    return judgedOutcome;
+  }
+  const top = input.prescription.rpe?.max;
+  return top === undefined || sets.every((s) => (rpeForTarget(s, input) ?? 0) <= top) ? "top" : judgedOutcome;
+}
+
 /** Double progression for one slot, given that history[0] is a judged, non-deload exposure. */
 export function doubleProgression(input: NextTargetInput, last: Exposure): NextTargetResult {
   const assisted = input.exercise.tracking === "assisted_reps";
@@ -83,7 +101,7 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
     assisted,
     hit: repList(sets.map((s) => s.reps ?? 0)),
   };
-  const judgedOutcome = outcome(sets, input);
+  const judgedOutcome = linearOutcome(outcome(sets, input), input, sets);
   const stalled = judgedOutcome === "top" || judgedOutcome === "short" ? null : onStall(judged);
   if (stalled !== null) {
     return stalled;

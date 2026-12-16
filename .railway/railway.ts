@@ -49,6 +49,10 @@ export default defineRailway((_ctx, project) => {
       DATABASE_URL: preserve(),
       // The topset-api Sentry project's DSN. Set by hand in Railway; without it nothing is sent.
       SENTRY_DSN: preserve(),
+      // The Sign in with Apple key, for Delete account to end Apple's grant. Set by hand in Railway.
+      APPLE_TEAM_ID: preserve(),
+      APPLE_KEY_ID: preserve(),
+      APPLE_SIGN_IN_KEY: preserve(),
     },
   });
 
