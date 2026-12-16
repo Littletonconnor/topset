@@ -5,9 +5,9 @@ import Training
 /// 8", with each set's RPE on a second line, "RPE 8, 8, 9". Warm-ups are
 /// left out. Holds, carries and cardio read in their own figures, "0:55,
 /// 1:05". Plain values, so it is tested without a screen.
-struct SetLine: Hashable, Sendable {
+nonisolated struct SetLine: Hashable, Sendable {
     /// Sets in a row at one weight.
-    struct Group: Hashable, Sendable {
+    nonisolated struct Group: Hashable, Sendable {
         /// "100", "BW", or nil for a hold, carry or piece of cardio.
         let load: String?
         /// Whether the load takes the unit after it: not for "BW".

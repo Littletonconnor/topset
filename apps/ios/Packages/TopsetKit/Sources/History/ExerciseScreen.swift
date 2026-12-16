@@ -125,6 +125,7 @@ public struct ExerciseScreen: View {
             nextTime = (target, stats.because)
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
+        let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
         let asked = period
         var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
         // The period may have changed while this loaded; build that window instead.
@@ -133,7 +134,7 @@ public struct ExerciseScreen: View {
         figures = fresh
         rows = SessionRows.rows(loaded, exerciseID: exerciseID)
         records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
-        lift = LiftPageFigures(loaded, exerciseID: exerciseID, calibration: calibration)
+        lift = page
         weekSets = WeekSets(loaded.sessions, since: period.start())
         if let day, let step = figures.steps.first(where: { LocalDate.string(for: $0.date) == day }),
             figures.steps.count >= LiftPageFigures.lineFrom

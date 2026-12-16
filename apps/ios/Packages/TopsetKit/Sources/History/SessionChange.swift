@@ -5,7 +5,7 @@ import Training
 /// What moved in a lift since the session before: "+5 lb", "+1 rep",
 /// "Same", "−5 lb", or "First". Only a gain is green; a lighter day reads
 /// in grey, never red.
-enum SessionChange: Hashable, Sendable {
+nonisolated enum SessionChange: Hashable, Sendable {
     case up(String)
     case same
     case down(String)
@@ -29,7 +29,7 @@ enum SessionChange: Hashable, Sendable {
     }
 
     /// How a hold, carry or piece of cardio is compared: its own best.
-    struct Measure: Hashable, Sendable {
+    nonisolated struct Measure: Hashable, Sendable {
         let best: MeasureBest
         let tracking: Tracking
         let scale: DistanceUnit

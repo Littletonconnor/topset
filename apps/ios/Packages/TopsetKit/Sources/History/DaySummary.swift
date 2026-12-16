@@ -99,7 +99,7 @@ struct DaySummary {
     /// The columns of a hold, carry, piece of cardio or assisted lift, whose
     /// sets read "0:45", "70 × 40 yd", "500 m in 1:58" or "−40 × 8"; nil
     /// for a lift in weight and reps.
-    static func measuredColumns(_ exerciseID: String, sets: [SetInput]) -> SetColumns? {
+    nonisolated static func measuredColumns(_ exerciseID: String, sets: [SetInput]) -> SetColumns? {
         guard let exercise = Catalog.exercise(exerciseID),
             exercise.tracking.isMeasured || exercise.tracking == .assistedReps
         else { return nil }
@@ -117,7 +117,7 @@ struct DaySummary {
     }
 
     /// The heaviest working set with a load, and the most reps at that load.
-    static func top(_ sets: [SetInput]) -> SetInput? {
+    nonisolated static func top(_ sets: [SetInput]) -> SetInput? {
         sets.filter { $0.type != .warmup && ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
             lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
         }

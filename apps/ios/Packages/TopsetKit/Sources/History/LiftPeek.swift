@@ -58,8 +58,9 @@ public struct LiftPeek: View {
         }
         .task(id: exerciseID) {
             let history = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
-            let earlier = ExerciseHistory(sessions: history.sessions.filter { $0.date < before })
-            lift = LiftPageFigures(earlier, exerciseID: exerciseID, calibration: nil)
+            let page = await LiftPageFigures.make(history, exerciseID: exerciseID, calibration: nil, before: before)
+            guard !Task.isCancelled else { return }
+            lift = page
         }
     }
 

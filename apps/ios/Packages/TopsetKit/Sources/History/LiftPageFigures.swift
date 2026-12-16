@@ -7,9 +7,9 @@ import Training
 /// strength as a range until there are sessions enough for a line. Plain
 /// values, so every state from one session to years is tested without a
 /// screen.
-struct LiftPageFigures: Hashable {
+nonisolated struct LiftPageFigures: Hashable, Sendable {
     /// The latest session: its sets one line per weight, and what moved since the one before.
-    struct LastTime: Hashable {
+    nonisolated struct LastTime: Hashable, Sendable {
         let date: Date
         let line: SetLine
         /// Nil for the first session, which has nothing to compare.
@@ -18,7 +18,7 @@ struct LiftPageFigures: Hashable {
     }
 
     /// The heaviest weight done for exactly `reps`.
-    struct RepRecord: Hashable, Identifiable {
+    nonisolated struct RepRecord: Hashable, Identifiable, Sendable {
         let reps: Int
         let loadLb: Double
         let date: Date
@@ -28,7 +28,7 @@ struct LiftPageFigures: Hashable {
     }
 
     /// Strength, in the one form the sessions can honestly back.
-    enum Strength: Hashable {
+    nonisolated enum Strength: Hashable, Sendable {
         /// Too few sessions for a line, or Topset still learning the lift:
         /// the estimate and the range it is likely in.
         case range(aboutLb: Double, lowLb: Double, highLb: Double)
@@ -73,7 +73,7 @@ struct LiftPageFigures: Hashable {
     }
 
     /// Topset's estimate of a lift it is still learning, and its spread: 0.06 is ±6%.
-    struct Settling: Hashable {
+    nonisolated struct Settling: Hashable, Sendable {
         let e1rmLb: Double
         let spread: Double
     }
@@ -101,5 +101,17 @@ struct LiftPageFigures: Hashable {
         guard let best = records.first(where: { $0.reps == reps }), loadLb > best.loadLb else { return nil }
         return
             "\(reps) reps at \(loadText(loadLb)) would be a record. Your best for \(reps) is \(loadText(best.loadLb))."
+    }
+}
+
+nonisolated extension LiftPageFigures {
+    /// Builds the figures off the main actor, from the sessions before
+    /// `before` when given (a peek mid-workout leaves today out).
+    @concurrent
+    static func make(
+        _ history: ExerciseHistory, exerciseID: String, calibration: Calibration?, before: Date? = nil
+    ) async -> LiftPageFigures {
+        let earlier = before.map { date in ExerciseHistory(sessions: history.sessions.filter { $0.date < date }) }
+        return LiftPageFigures(earlier ?? history, exerciseID: exerciseID, calibration: calibration)
     }
 }
