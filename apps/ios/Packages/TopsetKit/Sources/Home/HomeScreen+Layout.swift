@@ -39,18 +39,24 @@ extension HomeScreen {
         data = await HomeData.load(from: context.container, now: now)
         week = WeekPlan(data: data)
         highlights = HomeHighlight.from(data)
-        let week = WeekDays(containing: now).interval
+        let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
             let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now
             return ProgramBook(context: context).datedChanges(in: program, from: now, to: nextWeek)
         }
         let snapshot = HomeSnapshot(
-            program: activeProgram, thisWeek: recent.filter { week.contains($0.startedAt) }, recent: recent,
+            program: activeProgram, thisWeek: recent.filter { interval.contains($0.startedAt) }, recent: recent,
             now: now, changes: changes ?? [])
         today = snapshot.today
         todayNote = snapshot.todayNote
         deload = WorkoutLog(context: context).earlyDeload(at: now)
-        loads = ExerciseStatsQuery.nextLoads(for: Set(today.lineupIDs), in: context)
+        // From the stats Home already holds, so the lineup costs no fetch.
+        let lineup = Set(today.lineupIDs)
+        loads = Dictionary(
+            stats.compactMap { stat in
+                lineup.contains(stat.exerciseID) ? stat.nextLoadLb.map { (stat.exerciseID, $0) } : nil
+            },
+            uniquingKeysWith: { first, _ in first })
         built = true
         grow()
     }

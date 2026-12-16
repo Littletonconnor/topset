@@ -61,7 +61,7 @@ public struct HomeScreen: View {
     @Environment(\.openURL) var openURL
     @Query private var running: [Workout]
     @Query var recent: [Workout]
-    @Query private var stats: [ExerciseStats]
+    @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query private var health: [BodyMetric]
