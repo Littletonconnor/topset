@@ -105,11 +105,13 @@ Responses inside a block change only the load and reps of that lift; responses a
 
 ### 6. Volume that adapts per muscle (moderate in direction [[2]](#sources)[[9]](#sources), weak in numbers)
 
-At the end of each block, each muscle group gets one of three answers from its lifts' pace and the lifter's ratings:
+At the end of each block, each muscle group gets one of three answers from its lifts' pace and the lifter's ratings. Each lift's pace here is its own over the block's sessions (part 2's median of slopes, before the prior is blended in), as a share of its prior. A muscle is **flat** when the median share of the lifts whose primary group it is falls under a quarter (under 0.125% a week for an intermediate's compounds), and **climbing** otherwise, so a slow but real climb counts as climbing for every lifter:
 
-- **Its lifts climbed** at or above the lifter's own median pace: keep its sets. More sets would cost time without a clear return [[9]](#sources).
-- **Its lifts were flat and not tired** (no rising ratings at the same loads): add 2 sets a week, up to the top of its band, 20 a week and 10 a session (RFC 0023 part 6).
-- **Its lifts were flat and tired** (ratings rose, or e1RM fell): remove 2 sets, never below the bottom of its band.
+- **Climbing**: keep its sets. More sets would cost time without a clear return [[9]](#sources).
+- **Flat and not tired** (no rating 1 or more higher at the same load and reps across the block): add 2 sets a week, up to the top of its band, 20 a week and 10 a session (RFC 0023 part 6).
+- **Flat and tired** (a rating rose at the same load and reps, or e1RM fell over the block): remove 2 sets, never below the bottom of its band.
+
+A muscle with fewer than 3 sessions on its lifts in the block keeps its sets. Simulation check: across the simulated lifters, no muscle leaves its band, and a muscle that stays flat and not tired reaches the top of its band within 5 blocks.
 
 The muscle response part of the lifter model records what each change did, so a muscle that grew after more sets gets the next increase sooner, and one that did not gets it later. Priority muscles from the block form start 4 sets higher, as they do today.
 

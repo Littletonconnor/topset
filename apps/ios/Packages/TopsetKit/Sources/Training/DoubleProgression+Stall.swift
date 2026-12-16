@@ -12,7 +12,8 @@ extension DoubleProgression {
     /// Each run of 3 sessions is measured against the best of this many sessions before it.
     static let stallLookback = 6
 
-    private static func bestE1rm(_ input: NextTargetInput, _ exposure: Exposure) -> Double? {
+    /// The best e1RM of an exposure's judged working sets, or nil when none estimates.
+    static func bestE1rm(_ input: NextTargetInput, _ exposure: Exposure) -> Double? {
         judgedSets(exposure, scheme: input.prescription.scheme).compactMap { set in
             try? E1RM.estimate(set, tracking: input.tracking, loadingType: input.loadingType).get().e1rmLb
         }.max()

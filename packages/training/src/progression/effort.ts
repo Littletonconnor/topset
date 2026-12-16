@@ -5,6 +5,7 @@
 import { lighterLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { displayUnit } from "../units.ts";
+import { daysBetween } from "../weeks.ts";
 import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
 import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
@@ -98,7 +99,24 @@ function twoSteps(judged: Judged, up: number): NextTargetResult | null {
   return adding(judged, twice, ` at RPE ${(judged.input.prescription.rpe?.max ?? 0) - room}`);
 }
 
-/** Top reps: one step, two with trusted room to spare, reps first when the step is big. */
+/** Two steps when the lift's own pace since the last session covers both, within the session cap. */
+function paceSteps(judged: Judged, up: number): NextTargetResult | null {
+  const { input, load, assisted } = judged;
+  const pct = input.pace_pct_per_week ?? null;
+  const [latest, before] = input.history;
+  if (assisted || pct === null || pct <= 0 || latest === undefined || before === undefined) {
+    return null;
+  }
+  const twice = nextLoadUp(up, input, assisted);
+  const gained = ((load * pct) / 100) * (daysBetween(before.local_date, latest.local_date) / 7);
+  if (twice === null || twice - load > gained || twice > load * (1 + cap(judged))) {
+    return null;
+  }
+  const because = clip(`Hit ${judged.hit}. Climbing fast, so adding ${loadText(twice - load)} ${displayUnit()}.`);
+  return result(judged, { load_lb: twice, decision: "add_load", because });
+}
+
+/** Top reps: one step, two with trusted room to spare or a fast pace, reps first when the step is big. */
 export function onTop(judged: Judged): NextTargetResult {
   const { input, load, assisted, hit } = judged;
   if (input.exercise.tracking === "reps" && load === 0) {
@@ -109,7 +127,7 @@ export function onTop(judged: Judged): NextTargetResult {
     const because = clip(`Hit ${hit}. ${loadText(load)} is the heaviest here, so hold.`);
     return result(judged, { load_lb: load, decision: "hold", because });
   }
-  return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? adding(judged, up, "");
+  return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? paceSteps(judged, up) ?? adding(judged, up, "");
 }
 
 /** Take 4% per point of effort over target off, rounded down; null when that rounds to no change or a big kit step. */

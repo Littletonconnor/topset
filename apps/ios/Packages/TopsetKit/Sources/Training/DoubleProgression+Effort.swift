@@ -80,7 +80,20 @@ extension DoubleProgression {
         return adding(judged, twice, felt: " at RPE \(decimalText(felt))")
     }
 
-    /// Top reps: one step, two with trusted room to spare, reps first when the step is big.
+    /// Two steps when the lift's own pace since the last session covers both, within the session cap.
+    private static func paceSteps(_ judged: Judged, _ up: Double) -> NextTargetResult? {
+        let input = judged.input
+        let load = judged.load
+        guard !input.isAssisted, let pct = input.pacePctPerWeek, pct > 0, input.history.count >= 2,
+            let twice = nextLoadUp(up, input)
+        else { return nil }
+        let days = LocalDay.daysBetween(input.history[1].localDate, input.history[0].localDate)
+        let gained = load * pct / 100 * (Double(days) / 7)
+        guard twice - load <= gained, twice <= load * (1 + cap(judged)) else { return nil }
+        return judged.result(twice, .addLoad, "Hit \(judged.hit). Climbing fast, so adding \(loadLabel(twice - load)).")
+    }
+
+    /// Top reps: one step, two with trusted room to spare or a fast pace, reps first when the step is big.
     static func onTop(_ judged: Judged) -> NextTargetResult {
         let load = judged.load
         // A bodyweight lift logged as reps alone earns more reps, never a load
@@ -93,7 +106,8 @@ extension DoubleProgression {
         guard let up = nextLoadUp(load, judged.input) else {
             return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
         }
-        return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? adding(judged, up, felt: "")
+        return waitForBigStep(judged, up) ?? twoSteps(judged, up) ?? paceSteps(judged, up)
+            ?? adding(judged, up, felt: "")
     }
 
     private static func hardest(_ judged: Judged) -> Double {
