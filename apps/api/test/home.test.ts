@@ -15,7 +15,7 @@ describe("publishing", () => {
   it("resolves figures, picks the kind and writes the action's label", async () => {
     const posted = okOf(await (await as()).call("publish_insight", trend()), InsightWriteOutput);
     expect(posted.kind).toBe("your_numbers");
-    expect(posted.figures[0]?.label).toMatch(/^Est. 1RM · /);
+    expect(posted.figures[0]?.label).toMatch(/^Est. max · /);
     const listed = InsightList.parse(await (await fetch(url("/v1/insights"), { headers: lifter() })).json());
     expect(listed.insights.map((item) => item.id)).toContain(posted.insight_id);
     expect(listed.insights[0]?.action?.label).toMatch(/^Open /);

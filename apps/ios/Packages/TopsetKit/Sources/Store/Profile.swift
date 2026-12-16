@@ -76,7 +76,7 @@ public struct Profile {
     /// Moves onboarding past a step, whether it was answered or skipped.
     /// After the last step, setup is finished and the tabs open.
     public func finish(_ step: SetupStep, for athlete: Athlete) {
-        athlete.setupStep = step.next
+        athlete.setupStep = step.next(for: athlete.experience)
         save()
     }
 
