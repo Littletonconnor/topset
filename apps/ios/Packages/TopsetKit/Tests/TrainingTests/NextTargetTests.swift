@@ -88,10 +88,13 @@ extension NextTargetTests {
         let calibrationState: CalibrationState?
         /// Absent in most cases: false.
         let linear: Bool
+        /// Absent in most cases: 0.
+        let ratingOffset: Double
+        let pacePctPerWeek: Double?
 
         private enum CodingKeys: String, CodingKey {
             case rule, prescription, exercise, history, currentLoadLb, e1rmLb, gym, steps, deloadNext, aiQuietDays
-            case aiName, calibrationState, linear
+            case aiName, calibrationState, linear, ratingOffset, pacePctPerWeek
         }
 
         init(from decoder: any Decoder) throws {
@@ -109,6 +112,8 @@ extension NextTargetTests {
             aiName = try json.decodeIfPresent(String.self, forKey: .aiName)
             calibrationState = try json.decodeIfPresent(CalibrationState.self, forKey: .calibrationState)
             linear = try json.decodeIfPresent(Bool.self, forKey: .linear) ?? false
+            ratingOffset = try json.decodeIfPresent(Double.self, forKey: .ratingOffset) ?? 0
+            pacePctPerWeek = try json.decodeIfPresent(Double.self, forKey: .pacePctPerWeek)
         }
     }
 
@@ -164,7 +169,9 @@ extension NextTargetTests.Input {
             aiName: aiName,
             calibrationState: calibrationState ?? .calibrated,
             linear: linear,
-            distanceUnit: exercise.distanceUnit
+            distanceUnit: exercise.distanceUnit,
+            ratingOffset: ratingOffset,
+            pacePctPerWeek: pacePctPerWeek
         )
     }
 }

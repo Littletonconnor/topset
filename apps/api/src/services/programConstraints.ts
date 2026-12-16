@@ -4,7 +4,7 @@
 // the AI to weigh; it never refuses a program on its own.
 import type { Constraint } from "@topset/schema/athlete.ts";
 import type { ProgramDay } from "@topset/schema/program.ts";
-import { limitRule } from "@topset/training/limitRules.ts";
+import { constraintArea } from "@topset/training/constraintAreas.ts";
 import { exerciseById } from "./catalog.ts";
 
 export interface ConstraintCheck {
@@ -14,7 +14,7 @@ export interface ConstraintCheck {
 }
 
 function checkOne(constraint: Constraint, days: readonly ProgramDay[]): ConstraintCheck {
-  const rule = limitRule(constraint);
+  const rule = constraintArea(constraint);
   if (rule === undefined) {
     return {
       constraint: constraint.area,

@@ -13,9 +13,9 @@ extension PlanProgression.Kind {
 
     public var detail: String {
         switch self {
-        case .double: "Hit the top of the rep range on every set, and next time adds weight. Otherwise, add reps."
-        case .fixed: "Weights stay put until you change them."
-        case .ai: "Your AI proposes new weights each week as drafts. Without one, double progression carries on."
+        case .double: "Add reps at the same load until every set reaches the top of the range, then add load."
+        case .fixed: "Loads stay where you set them until you change them."
+        case .ai: "Your AI proposes new loads each week as drafts. When it goes quiet, double progression takes over."
         }
     }
 }

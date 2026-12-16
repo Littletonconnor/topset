@@ -1,5 +1,5 @@
 {
-  "about": "Moves within one session while a lift finds its weight. Warm-ups are never rated; the first working set is the first signal. set_to_set: a working set 2+ points off target (each rep short of the range, or past its top, is a point) moves the next set 4% a point, at most +10% and -15%; a first set 3+ reps short, or at RPE 10 short of the range, drops 15%; two changes at most. RPE 6 means 4 or more reps left, so at the top of the range it counts a point further under. Target in set_to_set cases: 6-8 reps @ RPE 7-8. On an assisted lift the load is the help, so lighter is more help (rounded up) and heavier is less (rounded down). A drop that rounds to a big kit step down (10 to 5 lb dumbbells) holds.",
+  "about": "Moves within one session while a lift finds its weight. Warm-ups are never rated; the first working set is the first signal. set_to_set: a working set 2+ points off target (each rep short of the range, or past its top, is a point) moves the next set 4% a point, at most +10% and -15%; a first set 3+ reps short, or at RPE 10 short of the range, drops 15%; two changes at most. RPE 6 means 4 or more reps left, so at the top of the range it counts a point further under. Target in set_to_set cases: 6-8 reps @ RPE 7-8. On an assisted lift the load is the help, so lighter is more help (rounded up) and heavier is less (rounded down). A drop that rounds to a big kit step down (10 to 5 lb dumbbells) holds. rating_offset (whole reps, default 0): the rating is read as RPE minus the offset, held at 6 and 10; 6 and below and 10 never move.",
   "set_to_set": [
     {
       "name": "on target holds",
@@ -662,6 +662,68 @@
       "expected": {
         "load_lb": 10,
         "because": null
+      }
+    },
+    {
+      "name": "a 9 from a lifter whose ratings run a rep hard reads as 10: two points over",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 9
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false,
+        "rating_offset": -1
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 120,
+        "because": "That was RPE 9. Next set 120."
+      }
+    },
+    {
+      "name": "a 7 from a lifter whose ratings run a rep easy reads as 6 at the top: two points under",
+      "input": {
+        "load_lb": 135,
+        "set": {
+          "reps": 8,
+          "rpe": 7
+        },
+        "target": {
+          "reps": {
+            "min": 6,
+            "max": 8
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          }
+        },
+        "first": false,
+        "adjustments": 0,
+        "settled": false,
+        "rating_offset": 1
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 145,
+        "because": "That was RPE 7. Next set 145."
       }
     }
   ]

@@ -1,4 +1,4 @@
-// Ported from packages/training/src/limitRules.ts.
+// Ported from packages/training/src/constraintAreas.ts.
 
 /// A lifter's limits ("Left shoulder", "no overhead pressing") are their own
 /// words, so a limit is matched by its body area to the movement patterns

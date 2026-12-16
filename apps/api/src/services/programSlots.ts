@@ -11,9 +11,11 @@ import { distanceText, distanceValue, timeText } from "@topset/training/measures
 import type { Athlete } from "@topset/schema/athlete.ts";
 import { linearFor } from "@topset/training/progression/double.ts";
 import { nextTarget } from "@topset/training/progression/nextTarget.ts";
+import { historyPace } from "@topset/training/progression/pace.ts";
 import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
 import { exerciseById } from "./catalog.ts";
+import { offsetFor } from "./slotOffset.ts";
 import type { CatalogRow } from "./catalog.ts";
 import { formatLb } from "@topset/training/display.ts";
 import { clock, range } from "./display.ts";
@@ -153,8 +155,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
   if (exercise === undefined) {
     return null;
   }
-  return nextTarget({
-    rule: slot.progression ?? context.version.progression,
+  const base = {
     prescription: {
       sets: slot.sets,
       reps: slot.reps,
@@ -165,6 +166,11 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     },
     exercise,
     history: slotHistory(slot, context),
+  };
+  return nextTarget({
+    ...base,
+    rule: slot.progression ?? context.version.progression,
+    pace_pct_per_week: historyPace(base, context.experience, exercise.mechanic),
     current_load_lb: null,
     e1rm_lb: context.lifts.get(slot.exercise_id)?.at(-1)?.e1rm_lb ?? null,
     gym: context.setup.gym,
@@ -172,6 +178,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     deload_next: deloadNext(context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
     linear: linearFor(context.experience, exercise),
+    rating_offset: offsetFor(context),
   });
 }
 

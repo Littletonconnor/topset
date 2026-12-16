@@ -12,7 +12,8 @@ extension DoubleProgression {
     /// Each run of 3 sessions is measured against the best of this many sessions before it.
     static let stallLookback = 6
 
-    private static func bestE1rm(_ input: NextTargetInput, _ exposure: Exposure) -> Double? {
+    /// The best e1RM of an exposure's judged working sets, or nil when none estimates.
+    static func bestE1rm(_ input: NextTargetInput, _ exposure: Exposure) -> Double? {
         judgedSets(exposure, scheme: input.prescription.scheme).compactMap { set in
             try? E1RM.estimate(set, tracking: input.tracking, loadingType: input.loadingType).get().e1rmLb
         }.max()
@@ -60,6 +61,19 @@ extension DoubleProgression {
             }
     }
 
+    /// The stalled run's first sets were all the same load and reps, and the
+    /// newest was rated 1 or more harder: fatigue, not a plateau.
+    private static func gotHarder(_ judged: Judged) -> Bool {
+        let input = judged.input
+        let firsts = input.history.filter { !$0.deload }.prefix(stallSessions).map {
+            judgedSets($0, scheme: input.prescription.scheme).first
+        }
+        guard firsts.count == stallSessions, let newest = firsts.first ?? nil, let oldest = firsts.last ?? nil
+        else { return false }
+        let same = firsts.allSatisfy { $0?.loadLb == newest.loadLb && $0?.reps == newest.reps }
+        return same && (ratedRpe(newest) ?? 0) >= (ratedRpe(oldest) ?? 99) + 1
+    }
+
     /// The second stall drops the load; from the third it holds and a swap is
     /// offered, or drops again on a miss. Nil otherwise.
     static func onStall(_ judged: Judged) -> NextTargetResult? {
@@ -75,14 +89,19 @@ extension DoubleProgression {
             return judged.result(
                 load, .hold, "No new best in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
         }
-        guard stalls >= 2, heldForStall(judged) else { return nil }
+        // A run that got harder at the same weight drops on the first stall: more of the same only adds fatigue.
+        let tired = stalls >= 1 && gotHarder(judged)
+        guard stalls >= 2 || tired, heldForStall(judged) else { return nil }
         let short = minimum - fewest
         let pct = short >= 2 ? 0.1 : 0.05
         guard let dropped = Loads.lighter(load, by: pct, loadingType: input.loadingType, gym: input.gym) else {
             return nil
         }
-        return judged.result(
-            dropped, .drop, "No new best in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back.")
+        let because =
+            tired
+            ? "\(loadText(load)) × \(judged.sets.first?.reps ?? 0) got harder 3 sessions running. Dropping to \(loadText(dropped)) to recover."
+            : "No new best in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back."
+        return judged.result(dropped, .drop, because)
     }
 }
 

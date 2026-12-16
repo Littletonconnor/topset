@@ -1,10 +1,12 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
-/// Swap an exercise: lifts that work the same muscle first, then the whole
-/// catalog by search. Logged sets stay with the old lift. A lift from the
+/// Swap an exercise: lifts that keep the stimulus first (same muscle and
+/// movement, done before, in this gym, clear of the lifter's limits), then
+/// the whole catalog by search. Logged sets stay with the old lift. A lift from the
 /// running program can swap for today only or from now on.
 struct SwapSheet: View {
     let exercise: WorkoutExercise
@@ -13,6 +15,7 @@ struct SwapSheet: View {
     let onPick: (CatalogExercise, _ fromNowOn: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @State private var fromNowOn = false
     @State private var query = ""
     /// Worked out once when the sheet opens and once per change to the
@@ -42,7 +45,7 @@ struct SwapSheet: View {
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
             .searchable(text: $query, prompt: "Search exercises")
-            .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID) }
+            .onAppear { alternatives = Catalog.alternatives(to: exercise.exerciseID, fit: .lifter(in: context)) }
             .onChange(of: query) { _, text in
                 results = Self.results(text, excluding: exercise.exerciseID)
             }

@@ -146,6 +146,10 @@ struct LiveWorkoutScreen: View {
                 }
             }
             .onChange(of: Set(workout.exercises.map(\.exerciseID)), initial: true) { loadCalibration() }
+            .task(id: workout.id) {
+                await log.learnRatingOffset(for: workout)
+                loadCalibration()
+            }
             .onChange(of: open) { putKeypadAway() }
             .onChange(of: workout.restEndsAt, initial: true) { _, ends in
                 RestNotification.follow(

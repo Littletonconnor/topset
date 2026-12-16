@@ -32,7 +32,7 @@ enum PlanWeek {
             let fewer = sets == 0 ? nil : sets == 1 ? "One set fewer" : "\(sets) sets fewer"
             let lighter = deload.loadPct == 0 ? nil : "\(-deload.loadPct)% lighter"
             let parts = [fewer, lighter].compactMap { $0 }
-            return parts.isEmpty ? "A lighter week." : parts.joined(separator: " and ") + " this week."
+            return parts.isEmpty ? "Deload week." : parts.joined(separator: " and ") + " this week."
         }
         guard let next = plan.deload?.weeks.sorted().first(where: { $0 > week }) else { return nil }
         return "Week \(next) is the next deload."

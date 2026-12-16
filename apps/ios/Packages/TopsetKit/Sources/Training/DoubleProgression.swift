@@ -32,9 +32,12 @@ enum DoubleProgression {
 
     /// A set's RPE net of reps past the top of the range: each extra rep is a
     /// rep the target didn't ask for, so 12 reps at RPE 10 against 8–10 @ 8
-    /// reads as RPE 8. Nil when the set has no rating that counts.
+    /// reads as RPE 8. The rating is read through the lifter's rating offset
+    /// first. Nil when the set has no rating that counts.
     static func rpeForTarget(_ set: SetInput, _ input: NextTargetInput) -> Double? {
-        guard let rated = ratedRpe(set), let top = input.prescription.reps?.max else { return ratedRpe(set) }
+        guard let logged = ratedRpe(set) else { return nil }
+        let rated = RatingOffset.corrected(logged, applied: input.ratingOffset)
+        guard let top = input.prescription.reps?.max else { return rated }
         return rated - max(0, Double(set.reps ?? 0) - top)
     }
 

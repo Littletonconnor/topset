@@ -10,21 +10,29 @@ extension LiveWorkoutScreen {
     /// come, and a toast says where to and why, with Undo. On a lift Topset
     /// knows, a heavy first working set offers a lighter day instead: a
     /// choice, so it waits on the lift's page rather than in a toast.
+    /// Today's reading follows either way: a top set sets its back-offs,
+    /// and two light first lifts start the later lifts of the same muscles
+    /// lighter, each in a toast with Undo.
     func adjustLoads(after set: WorkoutSet) {
         guard let id = set.exercise?.exerciseID else { return }
-        guard calibrating[id] != nil else {
-            if let day = log.lighterDay(after: set) { Motion.animate(.layout) { lighterDay = day } }
-            return
+        var change: LoadChange?
+        if calibrating[id] != nil {
+            change = log.adjustLoads(after: set)
+        } else if let day = log.lighterDay(after: set) {
+            Motion.animate(.layout) { lighterDay = day }
         }
-        guard let change = log.adjustLoads(after: set) else { return }
-        toast = Self.toast(for: change) { [context] in WorkoutLog(context: context).undo(change) }
+        let today = log.todayLoads(after: set)
+        guard let shown = change ?? today else { return }
+        toast = Self.toast(for: shown) { [context] in WorkoutLog(context: context).undo(shown) }
     }
 
-    /// "Working sets now 185 lb" over the first sentence of why.
+    /// "Working sets now 185 lb", or "3 lifts start lighter", over the first sentence of why.
     static func toast(for change: LoadChange, undo: @escaping () -> Void) -> ToastMessage {
-        .topset(
-            String(localized: "Working sets now \(loadLabel(change.loadLb))"),
-            because: firstSentence(of: change.because), undo: undo)
+        let title =
+            change.lifts > 1
+            ? String(localized: "\(change.lifts) lifts start lighter")
+            : String(localized: "Working sets now \(loadLabel(change.loadLb))")
+        return .topset(title, because: firstSentence(of: change.because), undo: undo)
     }
 
     /// "Last warm-up had 3 left. Starting at 205." → "Last warm-up had 3 left."

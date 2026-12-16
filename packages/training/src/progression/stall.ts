@@ -3,7 +3,8 @@
 // recent sessions count, so one good day months ago, or the strength an
 // injury took, never keeps a lift that is climbing again marked as stalled.
 // The first stall builds reps at the same load (double progression already
-// does), the second takes 5% off (10% when 2 or more reps short of the
+// does), unless the run got harder at the same load and reps: then it drops
+// at once, since that is fatigue, not a plateau. The second takes 5% off (10% when 2 or more reps short of the
 // range), and from the third the load holds and a swap next block is offered,
 // unless the lifter now misses the bottom of the range there: then it drops
 // again, once every three sessions, so a lifter who lost strength (an
@@ -12,7 +13,7 @@ import { setE1rm } from "../e1rm.ts";
 import { lighterLoad } from "../loads.ts";
 import { daysBetween } from "../weeks.ts";
 import { DEFAULT_GYM } from "../types.ts";
-import { judgedSets, liftedLoad } from "./judged.ts";
+import { judgedSets, liftedLoad, ratedRpe } from "./judged.ts";
 import type { Judged } from "./judged.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -21,7 +22,8 @@ export const STALL_SESSIONS = 3;
 /** Each run of 3 sessions is measured against the best of this many sessions before it. */
 export const STALL_LOOKBACK = 6;
 
-function bestE1rm(input: NextTargetInput, exposure: Exposure): number | null {
+/** The best e1RM of an exposure's judged working sets, or null when none estimates. */
+export function bestE1rm(input: Pick<NextTargetInput, "prescription" | "exercise">, exposure: Exposure): number | null {
   let best: number | null = null;
   for (const set of judgedSets(exposure, input.prescription.scheme ?? "straight")) {
     const e1rm = setE1rm(set, input.exercise).e1rm_lb;
@@ -76,6 +78,23 @@ function heldForStall(judged: Judged): boolean {
   );
 }
 
+/** The stalled run's first sets were all the same load and reps, and the newest was rated 1 or more harder: fatigue, not a plateau. */
+function gotHarder(judged: Judged): boolean {
+  const scheme = judged.input.prescription.scheme ?? "straight";
+  const firsts = judged.input.history
+    .filter((e) => e.deload !== true)
+    .slice(0, STALL_SESSIONS)
+    .map((e) => judgedSets(e, scheme)[0]);
+  const newest = firsts[0];
+  const oldest = firsts.at(-1);
+  if (firsts.length < STALL_SESSIONS || newest === undefined || oldest === undefined) {
+    return false;
+  }
+  const same = firsts.every((s) => s !== undefined && s.load_lb === newest.load_lb && s.reps === newest.reps);
+  const rose = (ratedRpe(newest) ?? 0) >= (ratedRpe(oldest) ?? 99) + 1;
+  return same && rose;
+}
+
 /** 5% lighter, 10% when 2 or more reps short of the range; null when that rounds to no change or a big kit step. */
 function stallDrop(judged: Judged): number | null {
   const { input, load } = judged;
@@ -100,10 +119,21 @@ export function onStall(judged: Judged): NextTargetResult | null {
     const because = clip(`No new best in ${sessions} sessions. Same ${loadText(load)}; try a swap next block.`);
     return { ...base, load_lb: load, decision: "hold", because };
   }
-  const dropped = stalls >= 2 && heldForStall(judged) ? stallDrop(judged) : null;
+  const drop = stallDropFor(judged, stalls);
+  return drop === null ? null : { ...base, load_lb: drop.load, decision: "drop", because: drop.because };
+}
+
+/** A drop and its reason: on the second stall, or the first when the run got harder at the same weight. */
+function stallDropFor(judged: Judged, stalls: number): { load: number; because: string } | null {
+  // A run that got harder at the same weight drops on the first stall: more of the same only adds fatigue.
+  const tired = stalls >= 1 && gotHarder(judged);
+  const dropped = (stalls >= 2 || tired) && heldForStall(judged) ? stallDrop(judged) : null;
   if (dropped === null) {
     return null;
   }
-  const because = clip(`No new best in ${sessions} sessions. Dropping to ${loadText(dropped)} to build back.`);
-  return { ...base, load_lb: dropped, decision: "drop", because };
+  const reps = judged.sets[0]?.reps ?? 0;
+  const because = tired
+    ? `${loadText(judged.load)} × ${reps} got harder 3 sessions running. Dropping to ${loadText(dropped)} to recover.`
+    : `No new best in ${stalls * STALL_SESSIONS} sessions. Dropping to ${loadText(dropped)} to build back.`;
+  return { load: dropped, because: clip(because) };
 }

@@ -1,6 +1,7 @@
 // What double progression reads from a session: the sets it judges, the load
 // lifted, how the sets compare with the prescription, and the next load up.
 import { snapLoad, stepFor } from "../loads.ts";
+import { correctedRpe } from "../ratingOffset.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { SetInput } from "../types.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
@@ -32,10 +33,12 @@ export function ratedRpe(set: SetInput): number | null {
 /**
  * A set's RPE net of reps past the top of the range: each extra rep is a rep
  * the target didn't ask for, so 12 reps at RPE 10 against 8–10 @ 8 reads as
- * RPE 8, the effort the target asks for. Null when the set has no rating that counts.
+ * RPE 8, the effort the target asks for. The rating is read through the
+ * lifter's rating offset first. Null when the set has no rating that counts.
  */
 export function rpeForTarget(set: SetInput, input: NextTargetInput): number | null {
-  const rated = ratedRpe(set);
+  const logged = ratedRpe(set);
+  const rated = logged === null ? null : correctedRpe(logged, input.rating_offset ?? 0);
   const top = input.prescription.reps?.max ?? null;
   return rated === null || top === null ? rated : rated - Math.max(0, (set.reps ?? 0) - top);
 }

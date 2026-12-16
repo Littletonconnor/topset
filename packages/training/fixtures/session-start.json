@@ -213,6 +213,42 @@
         "loading_type": "dumbbell"
       },
       "expected": null
+    },
+    {
+      "name": "a 9 from a lifter whose ratings run a rep hard reads as 10: offer 5% off",
+      "lift": {
+        "planned_lb": 225,
+        "e1rm_lb": 280,
+        "rating_offset": -1
+      },
+      "first_set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 9
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 210,
+        "because": "First set felt heavier than usual. A lighter day: 210."
+      }
+    },
+    {
+      "name": "the same 9 with no offset: no offer",
+      "lift": {
+        "planned_lb": 225,
+        "e1rm_lb": 280
+      },
+      "first_set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 9
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
     }
   ]
 }

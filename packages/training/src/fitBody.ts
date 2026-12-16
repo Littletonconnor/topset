@@ -2,7 +2,7 @@
 // muscles to bring up and lifts that start new.
 import { formatSets } from "./display.ts";
 import type { FitInput, FitRow } from "./fitTypes.ts";
-import { limitRule } from "./limitRules.ts";
+import { constraintArea } from "./constraintAreas.ts";
 import { MUSCLE_GROUPS, muscleCredits } from "./muscles.ts";
 import type { Muscle, MuscleGroup } from "./muscles.ts";
 import { formatRange, GROUP_TARGETS } from "./periodVolume.ts";
@@ -45,7 +45,7 @@ const setsWord = (count: number): string => `${formatSets(count)} ${count === 1 
 export function limitRows(input: FitInput): FitRow[] {
   return input.lifter.constraints.map((limit): FitRow => {
     const title = capitalize(limit.area);
-    const rule = limitRule(limit);
+    const rule = constraintArea(limit);
     if (rule === undefined) {
       return { check: "limit", title, detail: limit.note, status: "note", fix: null };
     }

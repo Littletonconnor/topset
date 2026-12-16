@@ -43,6 +43,9 @@ public final class WorkoutExercise {
     /// The rest after each round of the superset, in seconds; nil uses the
     /// last lift's usual rest. The same on every lift of the superset.
     public var supersetRestSeconds: Int?
+    /// A top set and back-offs: how much lighter the back-offs are, in
+    /// percent. Today's top set sets them once it is logged. Nil otherwise.
+    public var backoffPct: Int?
     /// On a bodyweight lift: `.added` after Add weight, `.repsOnly` after
     /// Bodyweight only, nil to decide from the lift and its sets (see `loadMode`).
     public var chosenLoadMode: LoadMode?

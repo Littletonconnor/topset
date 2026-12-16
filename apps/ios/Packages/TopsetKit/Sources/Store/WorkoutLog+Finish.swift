@@ -24,7 +24,8 @@ extension WorkoutLog {
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
         let athlete = Profile(context: context).current()
-        let loading = LoadingSettings(athlete: athlete, nearFailure: nearFailureSessions())
+        let loading = LoadingSettings(
+            athlete: athlete, nearFailure: nearFailureSessions(), offset: ratingOffset(before: workout.startedAt))
         for exercise in done {
             let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
@@ -94,39 +95,35 @@ extension WorkoutLog {
         let catalog = Catalog.exercise(exercise.exerciseID)
         let traits =
             catalog?.traits ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
-        let stats =
-            ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)
-            ?? {
-                let created = ExerciseStats(
-                    exerciseID: exercise.exerciseID, name: exercise.name, performedAt: workout.startedAt)
-                context.insert(created)
-                return created
-            }()
+        let stats = statsRow(for: exercise, in: workout)
         let sessions =
             earlier
             ?? ExerciseStatsQuery.exposures(
                 of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
         let earlier = sessions.map(\.exposure)
         let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
-        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier)
-        let input = NextTargetInput(
-            rule: loading.rule,
-            prescription: PrescriptionInput(
-                sets: exercise.plannedSets,
-                reps: exercise.repRange,
-                rpe: exercise.rpeRange,
-                target: exercise.target
-            ),
-            loadingType: traits.loadingType,
-            tracking: traits.tracking,
-            history: history,
-            currentLoadLb: exercise.targetLoadLb,
-            gym: loading.gym,
-            steps: loading.steps,
-            calibrationState: calibration,
-            linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
-            distanceUnit: catalog?.distanceUnit
-        )
+        let calibration = calibrationState(
+            of: exercise, nearFailure: loading.nearFailure, own: earlier, offset: loading.offset)
+        let input = loading.paced(
+            NextTargetInput(
+                rule: loading.rule,
+                prescription: PrescriptionInput(
+                    sets: exercise.plannedSets,
+                    reps: exercise.repRange,
+                    rpe: exercise.rpeRange,
+                    target: exercise.target
+                ),
+                loadingType: traits.loadingType,
+                tracking: traits.tracking,
+                history: history,
+                currentLoadLb: exercise.targetLoadLb,
+                gym: loading.gym,
+                steps: loading.steps,
+                calibrationState: calibration,
+                linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
+                distanceUnit: catalog?.distanceUnit,
+                ratingOffset: loading.offset?.applied ?? 0
+            ), mechanic: catalog?.mechanic)
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
         stats.stalledAt = stallCount(input) > 0 ? workout.startedAt : nil
@@ -144,12 +141,21 @@ extension WorkoutLog {
             decision: target.decision,
             sets: logged.filter { $0.type != .warmup },
             addedLoad: exercise.loadMode == .added,
-            calibration: calibration,
+            calibration: input.calibrationState,
             measure: MeasureRange(target),
             columns: exercise.columns,
             lastTime: lastTime
         )
         return (best, previousBestLb, next)
+    }
+
+    /// The lift's stats row, made on its first workout.
+    private func statsRow(for exercise: WorkoutExercise, in workout: Workout) -> ExerciseStats {
+        if let stats = ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context) { return stats }
+        let created = ExerciseStats(
+            exerciseID: exercise.exerciseID, name: exercise.name, performedAt: workout.startedAt)
+        context.insert(created)
+        return created
     }
 
     /// Makes today's working sets the lift's last time; returns the ones they replace.
@@ -180,13 +186,24 @@ struct LoadingSettings {
     var nearFailure: Int
     /// The lifter's experience, which puts a new lifter's barbell compounds on linear progression.
     var experience: String?
+    /// The lifter's rating offset before this workout, read once for every lift.
+    var offset: RatingOffset?
 
-    init(athlete: Athlete?, nearFailure: Int) {
+    init(athlete: Athlete?, nearFailure: Int, offset: RatingOffset? = nil) {
         rule = athlete?.preferences?.progressionRule ?? .double()
         gym = athlete?.defaultGym?.input ?? .standard
         steps = athlete?.preferences?.steps ?? .standard
         self.nearFailure = nearFailure
         experience = athlete?.experience.rawValue
+        self.offset = offset
+    }
+
+    /// The input with its lift's own pace, read against the lifter's experience (intermediate when unset).
+    func paced(_ input: NextTargetInput, mechanic: Mechanic?) -> NextTargetInput {
+        var paced = input
+        let level = experience.flatMap(Experience.init(rawValue:)) ?? .intermediate
+        paced.pacePctPerWeek = input.historyPace(experience: level, mechanic: mechanic ?? .compound)
+        return paced
     }
 
     /// Whether this lifter's lift progresses linearly.

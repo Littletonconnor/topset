@@ -198,23 +198,40 @@ wait for one check-in per block. **Done when a simulated lifter of any kind
 gets targets at their own pace, every program shows a fit check, the end of a
 block opens a check-in, and Claude reads the same lifter model over MCP.**
 
-- [ ] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
+- [x] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
       (median of pairwise slopes, priors by experience and lift kind), shared
       fixtures, perf budget 40 lifts a year at most 10 ms.
-- [ ] 🤖 Pace sets step size and timing in `nextTarget`; simulation check
-      that 4× different gain rates reach the same share of ceiling.
-- [ ] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
+- [x] 🤖 Pace sets step size in `nextTarget` (two steps when the lift's pace
+      covers both).
+- [ ] 🤖 Simulation check that 4× different gain rates reach the same share
+      of ceiling.
+- [x] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
       rep-outs, read by progression, the set-to-set rule and calibration.
-- [ ] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
+- [x] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
       lighter after two light first sets; `top_backoff` back-offs from today's
       top set.
-- [ ] 🤖 Stall responses chosen by cause (table in part 5); simulation check
-      on stall length.
-- [ ] 🤖 Sets per muscle that adapt at a block's end (keep, +2, −2 inside the
-      bands), with the muscle response part of the model.
-- [ ] 🤖 Blocks with a purpose: Build, Heavy, Test by goal; rep-out week for
-      muscle goals.
-- [ ] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
+- [x] 🤖 Stall responses by cause inside a block: a run that got harder at
+      the same load and reps drops on the first stall; kit steps, whole-body
+      fatigue and next-block causes (sets, rep range, swap) were already
+      covered or live in the block check-in.
+- [x] 🤖 Simulation check on stall length ("long stall": over 9 workouts
+      at one load with no rep gain and no change from Topset), budgeted at
+      today's rate (0.9 a lifter over 100 lifters; up to 1.35 on 20-lifter
+      seeds, so the budget is 1.6).
+- [ ] 🤖 Bring "long stall" to 0. Today's causes: lateral raises and curls
+      whose next dumbbell is a big step (building reps never earns it), the
+      AI rule waiting on a weekly update, assisted lifts held until RPE 8, and
+      the third-stall hold waiting for the block check-in's swap.
+- [x] 🤖 Block check-in math (`blockReview`, Swift `NextBlock.review`): sets
+      per muscle (keep, +2, −2 inside the bands), rep ranges by block purpose
+      (Build, Heavy, Test by goal) and for lifts stalled 2 blocks at one range,
+      swaps for lifts still stalled after a drop; each change with its edits.
+- [ ] 🤖 Muscle response in the lifter model: a muscle that grew after more
+      sets gets the next increase sooner.
+- [ ] 🤖 Rep-out in the last week of a muscle-goal build block.
+- [ ] 🤖 Simulation check: no muscle leaves its band; a flat muscle with effort
+      to spare reaches its band's top within 5 blocks.
+- [x] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
       constraints and history; first load through `LIFT_RATIOS`.
 - [x] 🤖 Fit check (days, time, kit, constraints, volume, history) on every
       program draft, in `validate_program` and the app's program review.

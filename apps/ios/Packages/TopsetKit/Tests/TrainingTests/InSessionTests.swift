@@ -37,6 +37,7 @@ struct InSessionTests {
         let first: Bool
         let adjustments: Int
         let settled: Bool
+        let ratingOffset: Double?
     }
 
     struct SetCase: Decodable, Sendable, CustomTestStringConvertible {
@@ -62,7 +63,8 @@ struct InSessionTests {
         let load = InSession.nextSetLoad(
             after: input.set, target: (input.target.reps, input.target.rpe),
             progress: InSession.Progress(
-                loadLb: input.loadLb, first: input.first, adjustments: input.adjustments, settled: input.settled),
+                loadLb: input.loadLb, first: input.first, adjustments: input.adjustments, settled: input.settled,
+                ratingOffset: input.ratingOffset ?? 0),
             kit: testCase.kit.kit)
         #expect(load == testCase.expected)
     }

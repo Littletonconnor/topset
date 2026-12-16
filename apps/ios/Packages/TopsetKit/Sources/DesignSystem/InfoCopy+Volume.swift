@@ -8,28 +8,28 @@ extension InfoCopy {
             title: String(localized: "Sets per muscle"),
             answer: String(
                 localized:
-                    "Give most muscle groups 6 to 16 hard sets a week, arms and shoulders more. Inside the shaded band is enough to grow."
+                    "Most muscles grow best on 10 to 20 hard sets a week. Inside the shaded band, more sets still add growth, with smaller returns."
             ),
             sections: [
                 InfoSection(
                     String(localized: "What counts"),
                     String(
                         localized:
-                            "Working sets at RPE 7 or harder count, unrated ones too; warm-ups don't. A muscle that only helps, like triceps on bench, gets half a set."
+                            "A hard set is a working set at RPE 7 or higher; unrated working sets count, warm-ups don't. A helper muscle, like triceps on bench, gets half a set."
                     )
                 ),
                 InfoSection(
                     String(localized: "Why the bands differ"),
                     String(
                         localized:
-                            "Arms are biceps and triceps together, 16 to 28; shoulders are three delts, 18 to 36. Squats and deadlifts already train hamstrings, glutes and calves, so 6 to 12 of their own is plenty."
+                            "Arms are biceps plus triceps, 16 to 36; shoulders are three delts, 16 to 52. Squats, hinges and presses train glutes and core, so their own sets are optional."
                     )
                 ),
                 InfoSection(
                     String(localized: "Under or over"),
                     String(
                         localized:
-                            "Under it, add a set or two; for strength, the low end is enough. Over is fine for a few weeks if you recover well."
+                            "Under the band, add 2 sets a week; for strength, the low end is enough. Past the top of the band, fatigue climbs faster than growth."
                     )
                 ),
             ],
@@ -44,8 +44,8 @@ extension InfoCopy {
                     "Baz-Valle et al.", "2022 · Journal of Human Kinetics",
                     "https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877"),
                 InfoSource(
-                    "Pelland et al.", "2024 · SportRxiv preprint · 67 studies",
-                    "https://sportrxiv.org/index.php/server/preprint/view/460"),
+                    "Pelland et al.", "2026 · Sports Medicine · 67 studies",
+                    "https://pubmed.ncbi.nlm.nih.gov/41343037/"),
             ]
         )
     }
