@@ -13,5 +13,26 @@ extension Profile {
             self.appleUserID = appleUserID
             self.athleteID = athleteID
         }
+
+        /// No account yet: training stays on this iPhone.
+        public static let none = Account(email: nil, appleUserID: nil)
+
+        /// Apple when there is an Apple id, email when there is an address, else this iPhone only.
+        public var signIn: Athlete.SignIn {
+            if appleUserID != nil { return .apple }
+            return email == nil && athleteID == nil ? .device : .email
+        }
+    }
+
+    /// A lifter who started without an account signed in: the athlete keeps its
+    /// id and everything logged, and takes the account's sign-in. Sync sends it
+    /// all under the account, so nothing on this iPhone is lost.
+    public func signedIn(_ athlete: Athlete, account: Account) {
+        guard !athlete.hasAccount else { return }
+        athlete.email = account.email
+        athlete.appleUserID = account.appleUserID
+        athlete.signInRaw = account.signIn == .device ? Athlete.SignIn.email.rawValue : account.signIn.rawValue
+        save()
+        Diagnostics.note("signed in after starting without an account", area: "auth")
     }
 }
