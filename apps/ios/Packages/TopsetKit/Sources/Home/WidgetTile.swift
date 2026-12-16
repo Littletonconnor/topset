@@ -26,7 +26,7 @@ struct WidgetTile<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
-                Image(glyph: systemImage).font(.caption.weight(.bold))
+                Image(systemName: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1).layoutPriority(1)
                 if corner != nil || opens { Spacer(minLength: Space.s1) }
                 if let corner {
@@ -34,7 +34,7 @@ struct WidgetTile<Content: View>: View {
                         .layoutPriority(-1)
                 }
                 if opens {
-                    Image(glyph: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink3)
+                    Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink3)
                         .accessibilityHidden(true)
                 }
             }
@@ -77,7 +77,7 @@ enum WidgetSizeClass {
     }
 }
 
-/// What a widget's number means, always as a glyph and words, never colour alone.
+/// What a widget's number means, always as a symbol and words, never colour alone.
 /// Green is up or on track, orange needs attention, grey is neutral. Never red.
 struct Verdict: Equatable {
     enum Tone {
@@ -99,13 +99,13 @@ struct VerdictText: View {
     var onEvent = false
 
     var body: some View {
-        Label(verdict.words, glyph: glyph)
+        Label(verdict.words, systemImage: systemImage)
             .font(.topsetFootnote.weight(.semibold))
             .lineLimit(1)
             .foregroundStyle(onEvent ? Palette.onRecord : colour)
     }
 
-    private var glyph: String {
+    private var systemImage: String {
         switch verdict.tone {
         case .up: "arrow.up.right"
         case .attention: "exclamationmark.circle.fill"

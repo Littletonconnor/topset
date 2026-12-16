@@ -87,7 +87,7 @@ struct WarmUpSheet: View {
             }
             Spacer(minLength: 0)
             if set.isLogged {
-                Image(glyph: "checkmark").font(.footnote.weight(.heavy)).foregroundStyle(Palette.accentText)
+                Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.accentText)
                     .accessibilityLabel("Logged")
             }
         }

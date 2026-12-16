@@ -52,7 +52,7 @@ struct AppearanceChoice: View {
         ZStack {
             if isSelected {
                 Circle().fill(Palette.accent)
-                Image(glyph: "checkmark").font(.caption2.weight(.heavy)).foregroundStyle(Palette.onAccent)
+                Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(Palette.onAccent)
             } else {
                 Circle().strokeBorder(Palette.ink3, lineWidth: 1.5)
             }

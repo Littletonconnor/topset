@@ -23,14 +23,14 @@ public enum ComponentGallery {
             Entry(id: "proposal-cards", view: AnyView(proposalCards)),
             Entry(id: "notices", view: AnyView(notices)),
             Entry(id: "markers", view: AnyView(markers)),
-            Entry(id: "stat-tiles", view: AnyView(statTiles)),
+            Entry(id: "stat-figures", view: AnyView(statFigures)),
             Entry(id: "toggle-strip", view: AnyView(toggleStrip)),
             Entry(id: "badges", view: AnyView(badges)),
             Entry(id: "section-labels", view: AnyView(sectionLabels)),
             Entry(id: "choice-rows", view: AnyView(choiceRows)),
             Entry(id: "change-rows", view: AnyView(changeRows)),
             Entry(id: "pill-buttons", view: AnyView(pillButtons)),
-            Entry(id: "glyphs", view: AnyView(glyphs)),
+            Entry(id: "symbols", view: AnyView(symbols)),
             Entry(id: "exercise-drawings", view: AnyView(exerciseDrawings)),
         ]
     }
@@ -49,11 +49,13 @@ public enum ComponentGallery {
         }
     }
 
-    @MainActor private static var statTiles: some View {
-        HStack(spacing: Space.s3) {
-            StatTile("Time", value: "58", unit: "min", delta: "+4 min vs last")
-            StatTile("Sets", value: "18", delta: "−2 vs last")
-            StatTile("Best", value: "225", unit: nil, detail: "Thu 10 Dec")
+    @MainActor private static var statFigures: some View {
+        Card {
+            HStack(alignment: .top, spacing: Space.s4) {
+                StatFigure("Time", value: "58", unit: "min", delta: "+4 min vs last")
+                StatFigure("Sets", value: "18", delta: "−2 vs last")
+                StatFigure("Best", value: "225", unit: nil, detail: "Thu 10 Dec")
+            }
         }
     }
 
@@ -92,11 +94,11 @@ public enum ComponentGallery {
         }
     }
 
-    @MainActor private static var glyphs: some View {
+    @MainActor private static var symbols: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(spacing: Space.s4) {
-                ForEach(["house.fill", "list.bullet.rectangle", "calendar", "person"], id: \.self) {
-                    Image(glyph: $0).font(.title2).foregroundStyle(Palette.ink)
+                ForEach(["house", "list.bullet.rectangle", "calendar", "person"], id: \.self) {
+                    Image(systemName: $0).font(.title2).foregroundStyle(Palette.ink)
                 }
             }
             HStack(spacing: Space.s3) {

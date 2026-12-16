@@ -87,13 +87,12 @@ struct BuildReviewScreen: View {
     private var overviewSection: some View {
         let plan = draft.plan
         return Section {
-            HStack(spacing: Space.s2) {
-                StatTile("Weeks", value: "\(plan.weeks)")
-                StatTile("Sets a week", value: "\(plan.days.reduce(0) { $0 + PlanText.sets(in: $1) })")
-                StatTile("Per workout", value: "~\(averageMinutes)", unit: "min")
+            HStack(alignment: .top, spacing: Space.s4) {
+                StatFigure("Weeks", value: "\(plan.weeks)")
+                StatFigure("Sets a week", value: "\(plan.days.reduce(0) { $0 + PlanText.sets(in: $1) })")
+                StatFigure("Per workout", value: "~\(averageMinutes)", unit: "min")
             }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+            .padding(.vertical, Space.s1)
         } header: {
             VStack(alignment: .leading, spacing: Space.s1) {
                 SectionLabel(verbatim: label)

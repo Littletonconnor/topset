@@ -111,8 +111,9 @@ public enum HitTarget {
     public static let primary: CGFloat = 64
 }
 
-/// Numbers are the identity: heavy, tightly tracked and tabular, so weights and timers do not
-/// jitter as digits change.
+/// Numbers are the identity: tightly tracked and tabular, so weights and timers do not jitter as
+/// digits change. Heavy is kept for the one big number a screen is about (the value being typed,
+/// the Live Activity countdown); every other number is bold or semibold.
 public enum NumberStyle: CaseIterable, Sendable {
     /// Live Activity rest countdown.
     case hero
@@ -140,9 +141,9 @@ public enum NumberStyle: CaseIterable, Sendable {
         switch self {
         case .hero: .heavy
         case .xl: .heavy
-        case .lg: .heavy
+        case .lg: .bold
         case .md: .bold
-        case .sm: .bold
+        case .sm: .semibold
         }
     }
 }

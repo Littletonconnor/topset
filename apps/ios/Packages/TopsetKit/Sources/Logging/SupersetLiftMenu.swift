@@ -28,30 +28,30 @@ struct SupersetLiftMenu: View {
 
     var body: some View {
         Section {
-            Button("History", glyph: "clock.arrow.circlepath", action: actions.history)
-            Button("Swap exercise", glyph: "arrow.left.arrow.right", action: actions.swap)
+            Button("History", systemImage: "clock.arrow.circlepath", action: actions.history)
+            Button("Swap exercise", systemImage: "arrow.left.arrow.right", action: actions.swap)
                 .disabled(!canSwap)
-            Button(hasNote ? "Edit note" : "Add note", glyph: "note.text", action: actions.note)
+            Button(hasNote ? "Edit note" : "Add note", systemImage: "note.text", action: actions.note)
             LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
         }
         Section {
             if count == 2 {
-                Button(index == 0 ? "Do it second" : "Do it first", glyph: "arrow.up.arrow.down") {
+                Button(index == 0 ? "Do it second" : "Do it first", systemImage: "arrow.up.arrow.down") {
                     actions.moveInside(index == 0 ? 1 : -1)
                 }
             } else {
-                Button("Earlier in the round", glyph: "arrow.up") { actions.moveInside(-1) }
+                Button("Earlier in the round", systemImage: "arrow.up") { actions.moveInside(-1) }
                     .disabled(index == 0)
-                Button("Later in the round", glyph: "arrow.down") { actions.moveInside(1) }
+                Button("Later in the round", systemImage: "arrow.down") { actions.moveInside(1) }
                     .disabled(index == count - 1)
             }
             Button(action: actions.takeOut) {
-                Label("Take out of superset", glyph: "minus.circle")
+                Label("Take out of superset", systemImage: "minus.circle")
                 Text("Stays in the workout on its own")
             }
         }
         Section {
-            Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
+            Button("Remove from workout", systemImage: "trash", role: .destructive, action: actions.remove)
         }
     }
 }

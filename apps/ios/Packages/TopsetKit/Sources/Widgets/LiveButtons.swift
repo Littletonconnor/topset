@@ -31,7 +31,7 @@ struct LiveButtons: View {
 
     private var logButton: some View {
         Button(intent: LogNextSetIntent()) {
-            Label(state.logTitle, glyph: "checkmark").frame(maxWidth: .infinity, minHeight: HitTarget.min)
+            Label(state.logTitle, systemImage: "checkmark").frame(maxWidth: .infinity, minHeight: HitTarget.min)
         }
         .tint(Palette.accent)
         .foregroundStyle(Palette.onAccent)
@@ -39,7 +39,7 @@ struct LiveButtons: View {
 
     private func link(_ title: String, systemImage: String) -> some View {
         Link(destination: DeepLink.workout.url ?? URL(filePath: "/")) {
-            Label(title, glyph: systemImage)
+            Label(title, systemImage: systemImage)
                 .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                 .foregroundStyle(Palette.onAccent)
                 .background(Palette.accent, in: .capsule)

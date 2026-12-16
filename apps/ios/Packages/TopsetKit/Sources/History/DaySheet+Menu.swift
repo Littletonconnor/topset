@@ -61,18 +61,18 @@ extension DaySheet {
     }
 
     private func againButton(_ workout: Workout) -> some View {
-        Button("Do this again", glyph: "play") { again(workout) }
+        Button("Do this again", systemImage: "play") { again(workout) }
     }
 
     private func noteButton(_ workout: Workout) -> some View {
-        Button(workout.note == nil ? "Add a note" : "Edit note", glyph: "square.and.pencil") {
+        Button(workout.note == nil ? "Add a note" : "Edit note", systemImage: "square.and.pencil") {
             note = workout.note ?? ""
             noting = workout
         }
     }
 
     private func deleteButton(_ workout: Workout, from source: String?) -> some View {
-        Button("Delete workout", glyph: "trash", role: .destructive) {
+        Button("Delete workout", systemImage: "trash", role: .destructive) {
             deletingFrom = source
             deleting = workout
         }

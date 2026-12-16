@@ -108,7 +108,7 @@ struct DaySlotSheet: View {
                     }
                 }
             } icon: {
-                Image(glyph: systemImage)
+                Image(systemName: systemImage)
             }
         }
     }

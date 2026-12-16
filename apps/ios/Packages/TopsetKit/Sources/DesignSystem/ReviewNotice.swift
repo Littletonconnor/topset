@@ -21,7 +21,7 @@ public struct ReviewNotice: View {
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-            Image(glyph: symbol)
+            Image(systemName: symbol)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(color)
                 .accessibilityHidden(true)

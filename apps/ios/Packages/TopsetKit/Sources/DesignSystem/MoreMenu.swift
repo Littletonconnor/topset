@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The one ⋯ button for the actions a screen, card or row keeps out of
-/// sight: edit, add a note, swap, delete. Always the `ellipsis` glyph, never
+/// sight: edit, add a note, swap, delete. Always the `ellipsis` symbol, never
 /// a word, so it reads the same on every screen and matches iOS.
 ///
 /// - `.toolbar`: in a navigation bar or sheet header, beside the close
@@ -19,9 +19,9 @@ public struct MoreMenu<Content: View>: View {
         case swipeAction
     }
 
-    /// The only place the app names the ⋯ glyph; SwiftLint's `more_menu`
+    /// The only place the app names the ⋯ symbol; SwiftLint's `more_menu`
     /// rule keeps it that way.
-    private static var glyph: String { "ellipsis" }
+    private static var systemImage: String { "ellipsis" }
 
     private let label: Text
     private let placement: Placement
@@ -45,14 +45,14 @@ public struct MoreMenu<Content: View>: View {
         switch placement {
         case .toolbar:
             // The system symbol, and no title at all: a bar button whose label
-            // carries a title can show the word instead of the glyph.
+            // carries a title can show the word instead of the symbol.
             Menu(content: content) {
-                Image(systemName: Self.glyph)
+                Image(systemName: Self.systemImage)
             }
             .accessibilityLabel(label)
         case .inline:
             Menu(content: content) {
-                Image(glyph: Self.glyph)
+                Image(systemName: Self.systemImage)
                     .font(.callout.weight(.bold))
                     .foregroundStyle(Palette.ink2)
                     .frame(width: 32, height: 32)
@@ -64,7 +64,7 @@ public struct MoreMenu<Content: View>: View {
         case .swipeAction:
             Menu(content: content) {
                 VStack(spacing: Space.s1) {
-                    Image(glyph: Self.glyph)
+                    Image(systemName: Self.systemImage)
                         .font(.body.weight(.semibold))
                         .frame(width: 36, height: 36)
                         .background(Palette.fillControl, in: .circle)

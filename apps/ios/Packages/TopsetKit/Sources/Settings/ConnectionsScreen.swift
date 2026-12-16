@@ -59,8 +59,8 @@ struct ConnectionsScreen: View {
         Section {
         } header: {
             VStack(spacing: Space.s3) {
-                Image(glyph: "sparkles")
-                    .font(.topsetGlyphEmpty)
+                Image(systemName: "sparkles")
+                    .font(.topsetSymbolEmpty)
                     .foregroundStyle(Palette.ink3)
                     .frame(width: 64, height: 64)
                     .accessibilityHidden(true)
@@ -100,7 +100,7 @@ struct ConnectionsScreen: View {
                     .foregroundStyle(Palette.ink)
                     .textSelection(.enabled)
                 Spacer()
-                Button(copied > 0 ? "Copied" : "Copy", glyph: "doc.on.doc") {
+                Button(copied > 0 ? "Copied" : "Copy", systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = AIClient.serverURL
                     copied += 1
                 }

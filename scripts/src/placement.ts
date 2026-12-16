@@ -124,6 +124,9 @@ function homeFor(file: string, all: ReadonlySet<string>): string | null {
   if (TOOL_FILES.has(file)) {
     return null;
   }
+  if (file.includes(".symbolset/")) {
+    return "Interface icons are SF Symbols, so a custom symbol has no home. Exercise drawings are image sets.";
+  }
   const top = topLevel(file) ?? catchAllName(file);
   if (top !== null) {
     return top;

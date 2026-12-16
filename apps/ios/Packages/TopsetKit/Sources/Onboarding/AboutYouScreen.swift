@@ -73,7 +73,7 @@ struct AboutYouScreen: View {
                 }
                 Spacer()
                 if form.goal == goal {
-                    Image(glyph: "checkmark")
+                    Image(systemName: "checkmark")
                         .fontWeight(.bold)
                         .foregroundStyle(Palette.accentText)
                 }

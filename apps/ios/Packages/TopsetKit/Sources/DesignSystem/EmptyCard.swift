@@ -1,23 +1,23 @@
 import SwiftUI
 
-/// A section with nothing in it yet, on a screen that has other things: a
-/// 44 pt icon tile, a title that says what to do ("Plan your training"),
+/// A section with nothing in it yet, on a screen that has other things: an
+/// SF Symbol in secondary ink with no tile behind it, a title that says what to do ("Plan your training"),
 /// one sentence, and at most two `CardButton`s. Build it yourself comes
 /// first and blue, because Topset works without AI; the AI button names the
 /// connected app ("Ask Claude"). No caption under the buttons.
 ///
 /// A whole screen with nothing on it uses `ContentUnavailableView` instead.
 public struct EmptyCard<Actions: View>: View {
-    private let glyph: String
+    private let systemImage: String
     private let title: Text
     private let message: Text
     private let actions: Actions
 
     public init(
-        glyph: String, title: LocalizedStringKey, message: LocalizedStringKey,
+        systemImage: String, title: LocalizedStringKey, message: LocalizedStringKey,
         @ViewBuilder actions: () -> Actions
     ) {
-        self.glyph = glyph
+        self.systemImage = systemImage
         self.title = Text(title)
         self.message = Text(message)
         self.actions = actions()
@@ -26,11 +26,9 @@ public struct EmptyCard<Actions: View>: View {
     public var body: some View {
         Card(.hero) {
             VStack(alignment: .leading, spacing: 0) {
-                Image(glyph: glyph)
-                    .font(.topsetGlyphCard)
-                    .foregroundStyle(Palette.accentText)
-                    .frame(width: 44, height: 44)
-                    .background(Palette.accentText.opacity(0.16), in: .rect(cornerRadius: Radius.sm))
+                Image(systemName: systemImage)
+                    .font(.topsetSymbolCard)
+                    .foregroundStyle(Palette.ink2)
                     .accessibilityHidden(true)
                 title
                     .font(.topsetTitle3)
@@ -51,10 +49,10 @@ public struct EmptyCard<Actions: View>: View {
 
 #Preview {
     EmptyCard(
-        glyph: "list.bullet", title: "Plan your training",
+        systemImage: "list.bullet", title: "Plan your training",
         message: "A program sets each week’s workouts and adds weight when your reps say you’re ready."
     ) {
-        CardButton("Build it yourself", glyph: "pencil") {}
+        CardButton("Build it yourself", systemImage: "pencil") {}
         CardButton("Ask Claude", .gray) {}.leading(AIMark(client: "claude", size: 24))
     }
     .padding()

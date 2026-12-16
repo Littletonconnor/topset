@@ -27,20 +27,20 @@ struct SetMenu: View {
         let isFirst = sets.first?.id == set.id
         let isLast = sets.last?.id == set.id
         Section {
-            Button("Change weight and reps", glyph: "slider.horizontal.3", action: actions.edit)
+            Button("Change weight and reps", systemImage: "slider.horizontal.3", action: actions.edit)
             if isWarmup {
-                Button("Make it a working set", glyph: "flame", action: actions.switchType)
+                Button("Make it a working set", systemImage: "flame", action: actions.switchType)
             } else {
-                Button("Make it a warm-up", glyph: "thermometer.low", action: actions.switchType)
+                Button("Make it a warm-up", systemImage: "thermometer.low", action: actions.switchType)
             }
             if set.isLogged {
-                Button("Mark as not done", glyph: "arrow.uturn.backward", action: actions.markNotDone)
+                Button("Mark as not done", systemImage: "arrow.uturn.backward", action: actions.markNotDone)
             }
         }
         Section {
-            Button("Move up", glyph: "arrow.up") { actions.move(-1) }.disabled(isFirst)
-            Button("Move down", glyph: "arrow.down") { actions.move(1) }.disabled(isLast)
+            Button("Move up", systemImage: "arrow.up") { actions.move(-1) }.disabled(isFirst)
+            Button("Move down", systemImage: "arrow.down") { actions.move(1) }.disabled(isLast)
         }
-        Button("Delete set", glyph: "trash", role: .destructive, action: actions.delete)
+        Button("Delete set", systemImage: "trash", role: .destructive, action: actions.delete)
     }
 }

@@ -85,7 +85,7 @@ struct GalleryRow: View {
                     Text(question).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer()
-                Image(glyph: added ? "checkmark.circle.fill" : "plus.circle")
+                Image(systemName: added ? "checkmark.circle.fill" : "plus.circle")
                     .font(.title3)
                     .foregroundStyle(Palette.accentText)
                     .contentTransition(.symbolEffect(.replace))

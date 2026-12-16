@@ -37,6 +37,8 @@ public struct ExerciseIcon: View {
 /// Which drawing each catalog exercise uses, from the design system's export.
 enum ExerciseIconMap {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "design-system")
+    /// The bundle that holds `ExerciseIcons.xcassets` and the map.
+    static let bundle = Bundle.module
     private static let drawings: [String: String] = load()
     /// The lifter's own exercises, registered at launch and as they are made.
     static var registered: [String: String] = [:]

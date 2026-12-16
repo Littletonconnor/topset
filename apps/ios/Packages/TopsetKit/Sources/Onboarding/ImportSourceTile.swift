@@ -15,7 +15,7 @@ struct ImportSourceTile: View {
 
     var body: some View {
         Text(verbatim: letters)
-            .font(.topsetFootnote.weight(.heavy))
+            .font(.topsetFootnote.weight(.bold))
             .foregroundStyle(Palette.ink)
             .minimumScaleFactor(0.6)
             .frame(width: size, height: size)

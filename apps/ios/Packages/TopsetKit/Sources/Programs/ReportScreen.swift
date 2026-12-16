@@ -31,12 +31,11 @@ public struct ReportScreen: View {
             }
             if let figures {
                 Section {
-                    HStack(spacing: Space.s2) {
-                        StatTile("Sessions", value: "\(figures.sessions)", delta: figures.sessionsDelta)
-                        StatTile("Sets", value: "\(figures.sets)")
+                    HStack(alignment: .top, spacing: Space.s4) {
+                        StatFigure("Sessions", value: "\(figures.sessions)", delta: figures.sessionsDelta)
+                        StatFigure("Sets", value: "\(figures.sets)")
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .padding(.vertical, Space.s1)
                 }
             }
             if !report.lifts.isEmpty {

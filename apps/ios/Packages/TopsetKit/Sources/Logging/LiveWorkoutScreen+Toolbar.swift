@@ -14,7 +14,7 @@ extension LiveWorkoutScreen {
         ToolbarItem(placement: .topBarLeading) {
             // The system's collapse sign, as Music and Maps use for a sheet that shrinks.
             Button(action: onMinimize) {
-                Image(glyph: "chevron.down")
+                Image(systemName: "chevron.down")
             }
             .accessibilityLabel("Minimize")
         }
@@ -31,7 +31,7 @@ extension LiveWorkoutScreen {
         }
         if let plan {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Ask your AI", glyph: "sparkles") { sheet = .link(.ask(plan)) }
+                Button("Ask your AI", systemImage: "sparkles") { sheet = .link(.ask(plan)) }
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }

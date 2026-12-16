@@ -41,7 +41,7 @@ public struct ChoiceRow: View {
                 }
                 Spacer(minLength: 0)
                 if isSelected {
-                    Image(glyph: "checkmark")
+                    Image(systemName: "checkmark")
                         .fontWeight(.bold)
                         .foregroundStyle(Palette.accentText)
                 }

@@ -30,7 +30,7 @@ struct SoundsScreen: View {
                         HStack {
                             Text(chime.title).foregroundStyle(Palette.ink)
                             Spacer()
-                            Image(glyph: "play.circle.fill").font(.title2).foregroundStyle(Palette.accentText)
+                            Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(Palette.accentText)
                         }
                     }
                     .accessibilityLabel(Text("Play \(chime.title)"))

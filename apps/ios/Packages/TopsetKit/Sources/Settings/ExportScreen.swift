@@ -94,7 +94,7 @@ struct ExportScreen: View {
                         SettingsLabel(option.title, detail: option.detail, symbol: option.symbol)
                         Spacer(minLength: Space.s2)
                         if format == option {
-                            Image(glyph: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
                         }
                     }
                 }

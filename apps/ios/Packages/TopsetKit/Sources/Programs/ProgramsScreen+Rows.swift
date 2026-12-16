@@ -48,13 +48,13 @@ extension ProgramsScreen {
     @ViewBuilder var newProgramMenu: some View {
         if current != nil {
             Menu {
-                Button("Build it yourself", glyph: "square.and.pencil") { newProgram = .build }
+                Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
                 if !programs.isEmpty {
-                    Button("Copy a program", glyph: "doc.on.doc") { newProgram = .copy }
+                    Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
                 }
-                Button("Ask your AI", glyph: "sparkles") { newProgram = .ask }
+                Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
             } label: {
-                Label("New program", glyph: "plus").labelStyle(.iconOnly)
+                Label("New program", systemImage: "plus").labelStyle(.iconOnly)
             }
         }
     }
@@ -84,16 +84,16 @@ struct EmptyProgramCard: View {
 
     var body: some View {
         EmptyCard(
-            glyph: "list.bullet.rectangle", title: "Plan your training",
+            systemImage: "list.bullet.rectangle", title: "Plan your training",
             message: "A program sets each week’s workouts and adds weight when your reps say you’re ready."
         ) {
-            CardButton("Build it for me", glyph: "wand.and.stars") { onStart(.forMe) }
-            CardButton("Build it yourself", .gray, glyph: "square.and.pencil") { onStart(.build) }
+            CardButton("Build it for me", systemImage: "wand.and.stars") { onStart(.forMe) }
+            CardButton("Build it yourself", .gray, systemImage: "square.and.pencil") { onStart(.build) }
             if let ai {
                 CardButton(verbatim: String(localized: "Ask \(ai.name)"), .gray) { onStart(.ask) }
                     .leading(AIMark(client: ai.rawValue, size: 24))
             } else {
-                CardButton("Ask your AI", .gray, glyph: "sparkles") { onStart(.ask) }
+                CardButton("Ask your AI", .gray, systemImage: "sparkles") { onStart(.ask) }
             }
         }
     }

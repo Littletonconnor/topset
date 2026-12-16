@@ -101,7 +101,7 @@ struct ConnectStepsScreen: View {
             Label {
                 Text(verbatim: "Waiting for \(client.name)")
             } icon: {
-                Image(glyph: "dot.radiowaves.left.and.right")
+                Image(systemName: "dot.radiowaves.left.and.right")
                     .foregroundStyle(Palette.accentText)
                     .symbolEffect(.variableColor.iterative, options: .repeating)
             }

@@ -31,7 +31,7 @@ struct BodyScreen: View {
         .navigationTitle("Body")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Log body", glyph: "plus") { logging = .bodyweightLb }
+                Button("Log body", systemImage: "plus") { logging = .bodyweightLb }
             }
         }
         .sheet(item: $logging) { kind in
@@ -64,7 +64,7 @@ struct BodyScreen: View {
     private var firstWeighIn: some View {
         Section {
             EmptyCard(
-                glyph: "scalemass", title: "Log your first weigh-in",
+                systemImage: "scalemass", title: "Log your first weigh-in",
                 message:
                     "Weigh in a few mornings a week. Topset charts the weekly average, so one high day doesn't move your trend."
             ) {
@@ -117,7 +117,7 @@ struct BodyScreen: View {
             }
         }
         .contextMenu {
-            Button("Log \(BodyText.title(kind).lowercased())", glyph: "plus") { logging = kind }
+            Button("Log \(BodyText.title(kind).lowercased())", systemImage: "plus") { logging = kind }
         }
     }
 
