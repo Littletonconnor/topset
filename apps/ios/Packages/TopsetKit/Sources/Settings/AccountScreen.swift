@@ -69,19 +69,21 @@ struct AccountScreen: View {
 /// Your photo: picked from the library, shown in a circle, removable.
 extension AccountScreen {
     private var photoSection: some View {
-        Section {
+        // Read here, on the main actor: the picker's label closure is Sendable.
+        let hasPhoto = photo.jpeg != nil
+        return Section {
             // The same circle as beside your edits in Programs, larger.
             ReviewAvatar(.you, size: 96)
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             PhotosPicker(selection: $picked, matching: .images) {
-                if photo.jpeg == nil {
+                if !hasPhoto {
                     Label("Choose photo", glyph: "photo")
                 } else {
                     Label("Change photo", glyph: "photo")
                 }
             }
-            if photo.jpeg != nil {
+            if hasPhoto {
                 Button("Remove photo", glyph: "trash", role: .destructive) {
                     Motion.animate(.layout) { photo.remove() }
                 }
