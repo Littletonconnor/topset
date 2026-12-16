@@ -1,8 +1,10 @@
 import APIClient
 import Contracts
 import Foundation
+import SwiftData
 import Synchronization
 import Testing
+import Training
 
 @testable import Store
 

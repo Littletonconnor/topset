@@ -76,8 +76,10 @@ struct SyncEngineRestoreTests {
         #expect(workout.status == .completed)
         #expect(workout.localDate == record.localDate)
         let sets = workout.orderedExercises.flatMap(\.orderedSets)
-        #expect(sets.count == record.exercises.flatMap(\.sets).count)
-        #expect(sets.allSatisfy(\.isLogged))
+        let sent = record.exercises.flatMap(\.sets).count
+        let allLogged = sets.allSatisfy(\.isLogged)
+        #expect(sets.count == sent)
+        #expect(allLogged)
         #expect(workout.orderedExercises.first?.exerciseID == "barbell-bench-press")
         #expect(try container.mainContext.fetch(FetchDescriptor<OutboxEntry>()).isEmpty)
     }
