@@ -2147,6 +2147,59 @@
             ],
             "additionalProperties": false
           },
+          "rpe_check": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "checked": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "beaten": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "display": {
+                          "type": "string"
+                        },
+                        "by_reps": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "display",
+                        "by_reps"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "checked",
+                  "beaten",
+                  "display"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "calibration": {
             "anyOf": [
               {
@@ -2302,6 +2355,7 @@
           "prs",
           "rpe_at_load",
           "flags",
+          "rpe_check",
           "calibration",
           "measure"
         ],
@@ -2310,12 +2364,12 @@
     },
     {
       "name": "get_readiness",
-      "title": "Readiness",
-      "description": "Today's readiness band and score with each input (HRV, resting heart rate, sleep) against the lifter's 30-day baseline, plus recent days. Needs health:read.",
+      "title": "Sleep and recovery",
+      "description": "Today's HRV, resting heart rate and sleep, each against the lifter's 30-day baseline, with which way they lean, plus recent days. Quote the inputs: Topset never shows lifters a readiness score. Needs health:read.",
       "scope": "health:read",
       "audience": "lifter",
       "annotations": {
-        "title": "Readiness",
+        "title": "Sleep and recovery",
         "readOnlyHint": true,
         "idempotentHint": true,
         "openWorldHint": false
@@ -2379,19 +2433,8 @@
                       "yellow",
                       "red",
                       "none"
-                    ]
-                  },
-                  "score": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+                    ],
+                    "description": "Which way today's inputs lean against baseline. Quote the inputs, never the band alone."
                   },
                   "inputs": {
                     "type": "array",
@@ -2462,7 +2505,6 @@
                 "required": [
                   "date",
                   "band",
-                  "score",
                   "inputs",
                   "source"
                 ],
@@ -2490,24 +2532,11 @@
                     "red",
                     "none"
                   ]
-                },
-                "score": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
                 }
               },
               "required": [
                 "date",
-                "band",
-                "score"
+                "band"
               ],
               "additionalProperties": false
             }
@@ -3000,12 +3029,55 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "today": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "done",
+                          "planned",
+                          "rest"
+                        ]
+                      },
+                      "day_key": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z0-9-]{1,24}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "display": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "status",
+                      "day_key",
+                      "display"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "away": {
+                    "type": "string"
                   }
                 },
                 "required": [
                   "week",
                   "of",
-                  "next_session"
+                  "next_session",
+                  "today",
+                  "away"
                 ],
                 "additionalProperties": false
               },
@@ -4295,6 +4367,7 @@
                     "set.deleted",
                     "note.added",
                     "report.saved",
+                    "exercise.added",
                     "settings.changed",
                     "change.reverted"
                   ]
@@ -9515,6 +9588,363 @@
           "figures",
           "note_id",
           "home_updated"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_exercise",
+      "title": "Add an exercise",
+      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. Search with search_exercises first: 677 lifts are already there under many names. It shows in the app's exercise list on the next sync.",
+      "scope": "program:propose",
+      "audience": "lifter",
+      "annotations": {
+        "title": "Add an exercise",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The name the lifter uses, such as \"Meadows row\"."
+          },
+          "aliases": {
+            "default": [],
+            "description": "Other names it goes by.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "movement_pattern": {
+            "type": "string",
+            "enum": [
+              "ankle_dorsiflexion",
+              "calf_raise",
+              "cardio",
+              "carry",
+              "chest_fly",
+              "core_anti_extension",
+              "core_anti_rotation",
+              "core_flexion",
+              "core_lateral",
+              "core_rotation",
+              "decline_push",
+              "dip",
+              "elbow_extension",
+              "elbow_flexion",
+              "front_raise",
+              "grip",
+              "hinge",
+              "hip_abduction",
+              "hip_adduction",
+              "hip_extension",
+              "horizontal_pull",
+              "horizontal_push",
+              "incline_push",
+              "jump",
+              "knee_extension",
+              "knee_flexion",
+              "lateral_raise",
+              "lunge",
+              "neck",
+              "olympic",
+              "pullover",
+              "rear_delt_fly",
+              "shoulder_rotation",
+              "shrug",
+              "squat",
+              "throw",
+              "upright_row",
+              "vertical_pull",
+              "vertical_push",
+              "wrist"
+            ],
+            "description": "How it moves, from the catalog's vocabulary: progression and the drawing follow it."
+          },
+          "primary_muscles": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "abductors",
+                "abs",
+                "adductors",
+                "biceps",
+                "brachialis",
+                "calves",
+                "cardio",
+                "chest",
+                "forearms",
+                "front_delts",
+                "glutes",
+                "hamstrings",
+                "hip_flexors",
+                "lats",
+                "lower_back",
+                "neck",
+                "obliques",
+                "quads",
+                "rear_delts",
+                "side_delts",
+                "tibialis",
+                "traps",
+                "triceps",
+                "upper_back",
+                "upper_chest"
+              ]
+            },
+            "description": "Each counts 1 hard set toward its muscle."
+          },
+          "secondary_muscles": {
+            "default": [],
+            "description": "Each counts half a set.",
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "abductors",
+                "abs",
+                "adductors",
+                "biceps",
+                "brachialis",
+                "calves",
+                "cardio",
+                "chest",
+                "forearms",
+                "front_delts",
+                "glutes",
+                "hamstrings",
+                "hip_flexors",
+                "lats",
+                "lower_back",
+                "neck",
+                "obliques",
+                "quads",
+                "rear_delts",
+                "side_delts",
+                "tibialis",
+                "traps",
+                "triceps",
+                "upper_back",
+                "upper_chest"
+              ]
+            }
+          },
+          "equipment": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ab_wheel",
+                "atlas_stone",
+                "axle_bar",
+                "band",
+                "barbell",
+                "battle_rope",
+                "bench",
+                "bodyweight",
+                "box",
+                "cable",
+                "cambered_bar",
+                "cardio_machine",
+                "climbing_rope",
+                "decline_bench",
+                "dip_bars",
+                "dip_belt",
+                "dumbbell",
+                "ez_bar",
+                "farmers_handles",
+                "ghd",
+                "incline_bench",
+                "kettlebell",
+                "landmine",
+                "log_bar",
+                "machine",
+                "medicine_ball",
+                "neck_harness",
+                "plate",
+                "plate_loaded_machine",
+                "preacher_bench",
+                "pullup_bar",
+                "rings",
+                "roman_chair",
+                "rope_attachment",
+                "safety_squat_bar",
+                "sandbag",
+                "sled",
+                "smith_machine",
+                "squat_rack",
+                "stability_ball",
+                "suspension_trainer",
+                "swiss_bar",
+                "tire",
+                "trap_bar",
+                "yoke"
+              ]
+            },
+            "description": "The main implement first."
+          },
+          "loading_type": {
+            "type": "string",
+            "enum": [
+              "barbell",
+              "dumbbell",
+              "machine",
+              "cable",
+              "bodyweight",
+              "time"
+            ],
+            "description": "What the load is: sets the weight steps the app rounds to."
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "description": "compound: more than one joint moves."
+          },
+          "laterality": {
+            "type": "string",
+            "enum": [
+              "bilateral",
+              "unilateral"
+            ],
+            "description": "unilateral: reps are logged per side."
+          },
+          "tracking": {
+            "default": "weight_reps",
+            "description": "What each set records; weight and reps unless it is timed, carried or done for distance.",
+            "type": "string",
+            "enum": [
+              "weight_reps",
+              "reps",
+              "assisted_reps",
+              "time",
+              "weight_time",
+              "weight_distance",
+              "distance_time"
+            ]
+          },
+          "like_exercise_id": {
+            "description": "A catalog lift it resembles, from search_exercises: the new one borrows its drawing. Left out, Topset picks one by pattern and equipment.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 140,
+            "description": "Why, in one plain sentence to the lifter, 8–140 characters. They read it on the card and in the change log."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Any string unique to this write, such as \"swap-row-2026-12-15\". Sending the same key again returns the first result and writes nothing, so a retry never doubles it."
+          }
+        },
+        "required": [
+          "name",
+          "movement_pattern",
+          "primary_muscles",
+          "equipment",
+          "loading_type",
+          "mechanic",
+          "laterality",
+          "reason",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "logged",
+              "saved",
+              "shown",
+              "withdrawn",
+              "reverted",
+              "resolved"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "app_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exercise": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^cx_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "drawing_from": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "drawing_from"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "change_id",
+          "app_link",
+          "message",
+          "warnings",
+          "exercise"
         ],
         "additionalProperties": false
       }

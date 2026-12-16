@@ -4,8 +4,6 @@ import { z } from "zod";
 import { Constraint } from "../athlete.ts";
 import { ProposalStatus, Scope } from "../audit.ts";
 import { ExerciseID, ProgramID, ProposalID } from "../ids.ts";
-import { ReadinessBand } from "../log.ts";
-import { MetricType } from "../body.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
 import { Prescription, Schedule } from "../program.ts";
 import { Equipment, MovementPattern, Muscle, Tracking } from "../vocab.ts";
@@ -48,35 +46,6 @@ export const GetAthleteOutput = z.object({
     auto_accept: z.enum(["off", "session_adjustments"]),
     scopes: z.array(Scope),
   }),
-});
-
-export const GetReadinessInput = z.strictObject({
-  days: z.number().int().min(1).max(30).default(7).describe("How many days of history, today included."),
-});
-
-export const GetReadinessOutput = z.object({
-  ...readEnvelope,
-  today: z
-    .object({
-      date: LocalDate,
-      band: ReadinessBand,
-      score: z.number().int().nullable(),
-      inputs: z.array(
-        z.object({
-          metric: MetricType,
-          value: z.number(),
-          baseline: z.number(),
-          delta_pct: z.number(),
-          effect: z.enum(["up", "neutral", "down"]),
-          display: z.string(),
-        }),
-      ),
-      /** "Apple Health". */
-      source: z.string().nullable(),
-    })
-    .nullable(),
-  days: z.array(z.object({ date: LocalDate, band: ReadinessBand, score: z.number().int().nullable() })),
-  baseline_days: z.number().int().min(0).max(30),
 });
 
 export const GetProgramInput = z.strictObject({
@@ -136,6 +105,19 @@ export const GetProgramOutput = z.object({
       week: z.number().int(),
       of: z.number().int(),
       next_session: z.object({ date: LocalDate, day_key: DayKey, name: z.string() }).nullable(),
+      /**
+       * Today in the lifter's time zone: done (a finished workout synced),
+       * planned (a program day not logged yet) or rest. A workout still in
+       * progress syncs when it finishes, so it reads as planned.
+       */
+      today: z.object({
+        date: LocalDate,
+        status: z.enum(["done", "planned", "rest"]),
+        day_key: DayKey.nullable(),
+        display: z.string(),
+      }),
+      /** What a break does to this program: weeks keep counting, targets hold, long breaks come back lighter. */
+      away: z.string(),
     })
     .nullable(),
   adherence: z.object({ block: z.string(), sessions: z.string() }),
