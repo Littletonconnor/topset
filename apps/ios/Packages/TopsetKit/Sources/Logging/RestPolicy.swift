@@ -44,18 +44,12 @@ enum RestPolicy {
         usual(after: lift, athlete?.preferences)
     }
 
-    /// Heavy compound sets (a rep target of 6 or fewer) rest at least this long.
-    static let heavySeconds = 180
-
+    /// By mechanic and rep target, from the lifter's settings: heavy compound
+    /// sets rest at least as long as `Catalog.defaultRest` says.
     private static func usual(after lift: WorkoutExercise?, _ preferences: Preferences?) -> Int {
-        let mechanic = lift.flatMap { Catalog.exercise($0.exerciseID)?.mechanic }
-        switch mechanic {
-        case .isolation: return preferences?.restAccessorySeconds ?? 90
-        case .compound, nil:
-            let usual = preferences?.restCompoundSeconds ?? 150
-            let heavy = (lift?.repRange?.max).map { $0 <= 6 } ?? false
-            return heavy ? max(usual, heavySeconds) : usual
-        }
+        Catalog.defaultRest(
+            lift?.exerciseID ?? "", reps: lift?.repRange?.max,
+            compound: preferences?.restCompoundSeconds ?? 150, isolation: preferences?.restAccessorySeconds ?? 90)
     }
 
     /// The seconds-left marks to wait for, in order: 3, 2 and 1 for a light
