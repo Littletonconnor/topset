@@ -26,8 +26,16 @@ const BIAS: Readonly<Record<Experience, { readonly reps: number; readonly sd: nu
   advanced: { reps: 0, sd: 0.7 },
 };
 
-/** The lifter's lean toward calling sets harder than they were, in reps, and its doubt. */
+/**
+ * The lifter's lean toward calling sets harder than they were, in reps, and
+ * its doubt: their learned rating offset once later sets have taught it,
+ * else a lean by experience that shrinks with practice near failure.
+ */
 export function rirBias(lifter: CalibrationLifter): { readonly reps: number; readonly sd: number } {
+  const taught = lifter.rating_offset;
+  if (taught !== null && taught !== undefined && taught.sessions > 0) {
+    return { reps: taught.reps, sd: taught.spread };
+  }
   const learned = 1 - Math.min(lifter.near_failure_sessions, 6) / 12;
   const base = BIAS[lifter.experience];
   return { reps: base.reps * learned, sd: base.sd * learned };

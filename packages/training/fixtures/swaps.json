@@ -1,0 +1,514 @@
+{
+  "about": "Swaps that keep the stimulus. A candidate trains the same main muscle group (the group of its first primary muscle), is tracked the same way (weight and reps, reps and assisted reps swap for each other), needs only equipment the gym has (bodyweight always; equipment null means any gym) and avoids the patterns the constraints name. Score: same first primary muscle 8, same movement pattern 4, logged before 2, long-length lift 1, same loading type 1; ties keep catalog order. e1rm: the first e1RM through LIFT_RATIOS (to from from: x ratio; from from to: / ratio; siblings: x ratio_to / ratio_from; female ratio when sex is not male), whole pounds; null when unrelated. constraints: the patterns the areas named in a constraint's area and note point away from, sorted.",
+  "catalog": [
+    {
+      "id": "lying-leg-curl",
+      "movement_pattern": "knee_flexion",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "seated-leg-curl",
+      "movement_pattern": "knee_flexion",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "nordic-hamstring-curl",
+      "movement_pattern": "knee_flexion",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "tracking": "reps"
+    },
+    {
+      "id": "romanian-deadlift",
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "good-morning",
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "lower_back"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "back-squat",
+      "movement_pattern": "squat",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "equipment": [
+        "barbell",
+        "squat_rack"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "triceps-rope-pushdown",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "equipment": [
+        "cable",
+        "rope_attachment"
+      ],
+      "loading_type": "cable",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "overhead-cable-triceps-extension",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "equipment": [
+        "cable",
+        "rope_attachment"
+      ],
+      "loading_type": "cable",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "overhead-dumbbell-triceps-extension",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "diamond-push-up",
+      "movement_pattern": "horizontal_push",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "tracking": "reps"
+    },
+    {
+      "id": "jm-press",
+      "movement_pattern": "elbow_extension",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "barbell-bench-press",
+      "movement_pattern": "horizontal_push",
+      "primary_muscles": [
+        "chest"
+      ],
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "movement_pattern": "horizontal_push",
+      "primary_muscles": [
+        "chest"
+      ],
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "incline-barbell-bench-press",
+      "movement_pattern": "incline_push",
+      "primary_muscles": [
+        "upper_chest"
+      ],
+      "equipment": [
+        "barbell",
+        "incline_bench"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "overhead-press",
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "seated-dumbbell-shoulder-press",
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "movement_pattern": "lateral_raise",
+      "primary_muscles": [
+        "side_delts"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "loading_type": "cable",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "movement_pattern": "lateral_raise",
+      "primary_muscles": [
+        "side_delts"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps"
+    },
+    {
+      "id": "push-up",
+      "movement_pattern": "horizontal_push",
+      "primary_muscles": [
+        "chest"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "tracking": "reps"
+    }
+  ],
+  "cases": [
+    {
+      "name": "lying leg curl: the seated curl first, then other hamstring lifts",
+      "input": {
+        "exercise_id": "lying-leg-curl",
+        "equipment": null,
+        "avoid_patterns": [],
+        "logged": []
+      },
+      "expected": [
+        {
+          "id": "seated-leg-curl",
+          "score": 14,
+          "because": "Same muscle and movement, loads the muscle long."
+        },
+        {
+          "id": "nordic-hamstring-curl",
+          "score": 12,
+          "because": "Same muscle and movement."
+        },
+        {
+          "id": "romanian-deadlift",
+          "score": 9,
+          "because": "Same main muscle, loads the muscle long."
+        },
+        {
+          "id": "dumbbell-romanian-deadlift",
+          "score": 9,
+          "because": "Same main muscle, loads the muscle long."
+        },
+        {
+          "id": "good-morning",
+          "score": 8,
+          "because": "Same main muscle."
+        }
+      ]
+    },
+    {
+      "name": "a lift the lifter has done moves up past ones they have not",
+      "input": {
+        "exercise_id": "lying-leg-curl",
+        "equipment": null,
+        "avoid_patterns": [],
+        "logged": [
+          "good-morning"
+        ]
+      },
+      "expected": [
+        {
+          "id": "seated-leg-curl",
+          "score": 14,
+          "because": "Same muscle and movement, loads the muscle long."
+        },
+        {
+          "id": "nordic-hamstring-curl",
+          "score": 12,
+          "because": "Same muscle and movement."
+        },
+        {
+          "id": "good-morning",
+          "score": 10,
+          "because": "Same main muscle, done before."
+        },
+        {
+          "id": "romanian-deadlift",
+          "score": 9,
+          "because": "Same main muscle, loads the muscle long."
+        },
+        {
+          "id": "dumbbell-romanian-deadlift",
+          "score": 9,
+          "because": "Same main muscle, loads the muscle long."
+        }
+      ]
+    },
+    {
+      "name": "a home gym with dumbbells and a bench only",
+      "input": {
+        "exercise_id": "triceps-rope-pushdown",
+        "equipment": [
+          "dumbbell",
+          "bench"
+        ],
+        "avoid_patterns": [],
+        "logged": []
+      },
+      "expected": [
+        {
+          "id": "overhead-dumbbell-triceps-extension",
+          "score": 13,
+          "because": "Same muscle and movement, loads the muscle long."
+        },
+        {
+          "id": "diamond-push-up",
+          "score": 8,
+          "because": "Same main muscle."
+        }
+      ]
+    },
+    {
+      "name": "an elbow constraint leaves out elbow extensions and dips",
+      "input": {
+        "exercise_id": "barbell-bench-press",
+        "equipment": [
+          "barbell",
+          "dumbbell",
+          "bench",
+          "cable",
+          "machine",
+          "rope_attachment",
+          "squat_rack",
+          "pullup_bar",
+          "plate_loaded_machine"
+        ],
+        "avoid_patterns": [
+          "dip",
+          "elbow_extension"
+        ],
+        "logged": [
+          "dumbbell-bench-press"
+        ]
+      },
+      "expected": [
+        {
+          "id": "dumbbell-bench-press",
+          "score": 14,
+          "because": "Same muscle and movement, done before."
+        },
+        {
+          "id": "push-up",
+          "score": 12,
+          "because": "Same muscle and movement."
+        }
+      ]
+    },
+    {
+      "name": "a shoulder constraint leaves out overhead pressing",
+      "input": {
+        "exercise_id": "cable-lateral-raise",
+        "equipment": [
+          "barbell",
+          "dumbbell",
+          "bench",
+          "cable",
+          "machine",
+          "rope_attachment",
+          "squat_rack",
+          "pullup_bar",
+          "plate_loaded_machine"
+        ],
+        "avoid_patterns": [
+          "dip",
+          "olympic",
+          "upright_row",
+          "vertical_push"
+        ],
+        "logged": [],
+        "limit": 3
+      },
+      "expected": [
+        {
+          "id": "dumbbell-lateral-raise",
+          "score": 12,
+          "because": "Same muscle and movement."
+        }
+      ]
+    }
+  ],
+  "e1rm": [
+    {
+      "name": "one from the other: bench from squat",
+      "from": {
+        "id": "back-squat",
+        "e1rm_lb": 315
+      },
+      "to": "barbell-bench-press",
+      "sex": "male",
+      "expected": 236
+    },
+    {
+      "name": "the other way: squat from bench",
+      "from": {
+        "id": "barbell-bench-press",
+        "e1rm_lb": 225
+      },
+      "to": "back-squat",
+      "sex": "female",
+      "expected": 375
+    },
+    {
+      "name": "siblings: dumbbell bench from incline bench",
+      "from": {
+        "id": "incline-barbell-bench-press",
+        "e1rm_lb": 200
+      },
+      "to": "dumbbell-bench-press",
+      "sex": null,
+      "expected": 89
+    },
+    {
+      "name": "not related: null",
+      "from": {
+        "id": "lying-leg-curl",
+        "e1rm_lb": 120
+      },
+      "to": "seated-leg-curl",
+      "sex": null,
+      "expected": null
+    }
+  ],
+  "constraints": [
+    {
+      "name": "a shoulder note",
+      "constraints": [
+        {
+          "area": "Left shoulder",
+          "note": "No overhead pressing"
+        }
+      ],
+      "expected": [
+        "dip",
+        "olympic",
+        "upright_row",
+        "vertical_push"
+      ]
+    },
+    {
+      "name": "lower back and knee",
+      "constraints": [
+        {
+          "area": "Lower back",
+          "note": "Go light"
+        },
+        {
+          "area": "knee",
+          "note": "Old ACL"
+        }
+      ],
+      "expected": [
+        "hinge",
+        "knee_extension",
+        "lunge",
+        "olympic",
+        "squat"
+      ]
+    },
+    {
+      "name": "nothing it knows",
+      "constraints": [
+        {
+          "area": "Ankle",
+          "note": "Rolled it"
+        }
+      ],
+      "expected": []
+    }
+  ]
+}

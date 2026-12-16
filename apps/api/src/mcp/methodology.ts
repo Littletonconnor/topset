@@ -68,6 +68,7 @@ While a lift is finding its weight, the app starts it light. Warm-ups are never 
 - Effort counts: Topset reads the median RPE of the last 2–3 sessions at the same load. With 2 or more points left in reserve it moves two steps; 2 or more points over target, it drops 4% per point, up to 20%. Calibrated lifts move at most 5% a session, others 10%.
 - Ratings are trusted after 4 sessions with a set at RPE 9 or 10. Before that, load moves on reps alone: top reps earn the step even at up to 2 points over target, and no rating earns two steps or a drop.
 - Sets over 15 reps are judged by reps, not RPE.
+- Rating offset: Topset learns how many reps the lifter's ratings run easy or hard from what they lifted next (a later set that beat a rating, or a set to failure that fell short of it), within ±2 reps. Once it is a rep or more and sure, every rating is read that many reps easier or harder. Logged ratings never change.
 - New lifters (experience new) progress linearly on barbell compounds: every set at the bottom of the range or better, at or under the RPE target, adds the step, even one over 10% of the load. Everything else stays on double progression. Linear progression ends by itself at the first miss, where double progression takes over.
 
 ## Stalls, deloads and time off
@@ -76,7 +77,8 @@ While a lift is finding its weight, the app starts it light. Warm-ups are never 
 - Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload). New lifters deload only then: plan their blocks with no deload weeks.
 - Time off: strength holds for about 4 weeks. After that the first load drops 1% a week away (2% from age 65), up to 20%.
 - A break doesn't pause the program. Its weeks keep counting from the start date, missed days stay missed, and each slot's target holds where it was. So after two weeks away the lifter returns two weeks further into the block, at the same targets; past 4 weeks the first loads come back lighter, as above. To pick a block up where it stopped, propose a new program with start_on today.
-- Off day: a first working set 2 or more RPE heavier than expected offers 5% off the rest of that lift's sets. A slept-badly or sick day changes that dated session only, never the program.
+- Off day: a first working set 2 or more RPE heavier than expected offers 5% off the rest of that lift's sets. When the first two lifts of a session both read 5% or more under their estimates, the lifts still to come for the same muscles start 5% lighter. A top set with back-offs sets them from what it showed that day. A slept-badly or sick day changes that dated session only, never the program.
+- Swaps: the app ranks lifts for the same main muscle, same movement first, then ones the lifter has done, long-length ones, the gym's kit and the lifter's constraints. A related lift (dumbbell bench for incline bench) starts from the old lift's strength.
 - Set days or any days: a program on any days has no weekdays. Its days come up in order, the week is done once each day is logged, and nothing counts as missed until the week ends. Rest days are whichever days the lifter doesn't train, so space hard days by order, not by date.
 
 ## Warm-ups

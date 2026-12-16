@@ -45,21 +45,6 @@ public struct CalibrationExercise: Codable, Hashable, Sendable {
     }
 }
 
-public struct CalibrationLifter: Codable, Hashable, Sendable {
-    public var experience: Experience
-    public var sex: String?
-    public var bodyweightLb: Double?
-    /// Sessions, on any lift, with a set at RPE 9 or 10: practice at rating effort.
-    public var nearFailureSessions: Int
-
-    public init(experience: Experience, sex: String?, bodyweightLb: Double?, nearFailureSessions: Int) {
-        self.experience = experience
-        self.sex = sex
-        self.bodyweightLb = bodyweightLb
-        self.nearFailureSessions = nearFailureSessions
-    }
-}
-
 /// Who is lifting and on what day: what every calibration reads besides the lift's own sessions.
 public struct CalibrationContext: Hashable, Sendable {
     public var lifter: CalibrationLifter
@@ -90,8 +75,11 @@ public enum Calibrate {
         var variance: Double
     }
 
-    /// The lifter's lean toward calling sets harder than they were, in reps, and its doubt.
+    /// The lifter's lean toward calling sets harder than they were, in reps,
+    /// and its doubt: their learned rating offset once later sets have
+    /// taught it, else a lean by experience that shrinks with practice.
     public static func rirBias(_ lifter: CalibrationLifter) -> (reps: Double, sd: Double) {
+        if let taught = lifter.ratingOffset, taught.sessions > 0 { return (taught.reps, taught.spread) }
         let learned = 1 - Double(min(lifter.nearFailureSessions, 6)) / 12
         let base: (Double, Double) =
             switch lifter.experience {

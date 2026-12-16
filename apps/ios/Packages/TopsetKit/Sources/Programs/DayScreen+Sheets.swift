@@ -20,7 +20,8 @@ extension DayScreen {
             .sheet(item: $swapping) { request in
                 ExerciseChooser(
                     mode: .swap(replacing: request.prescription),
-                    suggestions: Catalog.alternatives(to: request.prescription.exerciseID)
+                    suggestions: Catalog.alternatives(
+                        to: request.prescription.exerciseID, fit: .lifter(in: context))
                 ) { picked in
                     if let exercise = picked.first { swap(request, to: exercise) }
                 }

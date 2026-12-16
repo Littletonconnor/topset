@@ -1,0 +1,553 @@
+{
+  "about": "The lifter's rating offset, in reps: positive when sets had more reps left than rated (ratings run easy), negative when fewer. Learned from sets rated 8 or 9 of at most 12 reps in the 8 weeks to as_of: a later set within 28 days at the same or a heavier load that beat what the rating said was possible (reps + 10 - RPE) shows at least that many; a later set at RPE 10 at the same load shows exactly how many. One reading per lift and session (the mean, clamped to 3 reps). The prior is calibration's lean (new 1, intermediate 0.5, advanced 0 reps, times 1 - min(days with an RPE 9+ set, 6)/12) with a spread of at least 1 rep; each reading moves it by the weighted update mu += K(z - mu), K = var/(var + 1), oldest first, bounded to 2 reps either way. reps and spread are rounded half away from zero to 2 places. applied: whole reps (rounded half away from zero) once |reps| >= 1 and spread < 0.5, else 0. corrected: RPE minus applied, held at 6 and 10; RPE 6 and below and RPE 10 never move.",
+  "offset": [
+    {
+      "name": "no evidence: a new lifter starts at a rep easy, too unsure to apply",
+      "input": {
+        "experience": "new",
+        "as_of": "2026-12-16",
+        "lifts": [
+          [
+            {
+              "local_date": "2026-12-10",
+              "sets": [
+                {
+                  "load_lb": 135,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 135,
+                  "reps": 8,
+                  "rpe": 8
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "offset": {
+          "reps": 1,
+          "spread": 2,
+          "sessions": 0
+        },
+        "applied": 0
+      }
+    },
+    {
+      "name": "no evidence: an advanced lifter starts at none",
+      "input": {
+        "experience": "advanced",
+        "as_of": "2026-12-16",
+        "lifts": []
+      },
+      "expected": {
+        "offset": {
+          "reps": 0,
+          "spread": 1,
+          "sessions": 0
+        },
+        "applied": 0
+      }
+    },
+    {
+      "name": "a later rep-out keeps beating the 8s by two reps: ratings run easy, applied as 2",
+      "input": {
+        "experience": "intermediate",
+        "as_of": "2026-12-16",
+        "lifts": [
+          [
+            {
+              "local_date": "2026-11-04",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-11",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-18",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-25",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            },
+            {
+              "local_date": "2026-12-02",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            },
+            {
+              "local_date": "2026-12-09",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                },
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "offset": {
+          "reps": 1.71,
+          "spread": 0.41,
+          "sessions": 5
+        },
+        "applied": 2
+      }
+    },
+    {
+      "name": "two lifts beaten once each: not yet sure enough to apply",
+      "input": {
+        "experience": "intermediate",
+        "as_of": "2026-12-16",
+        "lifts": [
+          [
+            {
+              "local_date": "2026-11-04",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-11",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 11,
+                  "rpe": 9
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "local_date": "2026-11-05",
+              "sets": [
+                {
+                  "load_lb": 225,
+                  "reps": 5,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-12",
+              "sets": [
+                {
+                  "load_lb": 225,
+                  "reps": 8,
+                  "rpe": 9
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "offset": {
+          "reps": 0.81,
+          "spread": 0.58,
+          "sessions": 2
+        },
+        "applied": 0
+      }
+    },
+    {
+      "name": "sets to failure fall two reps short of the ratings: ratings run hard, applied as -2",
+      "input": {
+        "experience": "intermediate",
+        "as_of": "2026-12-16",
+        "lifts": [
+          [
+            {
+              "local_date": "2026-11-04",
+              "sets": [
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-11",
+              "sets": [
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 10
+                },
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-18",
+              "sets": [
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 10
+                },
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-25",
+              "sets": [
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 10
+                },
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-12-02",
+              "sets": [
+                {
+                  "load_lb": 135,
+                  "reps": 10,
+                  "rpe": 10
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "offset": {
+          "reps": -1.53,
+          "spread": 0.45,
+          "sessions": 4
+        },
+        "applied": -2
+      }
+    },
+    {
+      "name": "warm-ups, long sets and evidence older than 8 weeks say nothing",
+      "input": {
+        "experience": "advanced",
+        "as_of": "2026-12-16",
+        "lifts": [
+          [
+            {
+              "local_date": "2026-09-01",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-09-08",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-01",
+              "sets": [
+                {
+                  "load_lb": 95,
+                  "reps": 5,
+                  "rpe": 8,
+                  "type": "warmup"
+                },
+                {
+                  "load_lb": 100,
+                  "reps": 15,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-08",
+              "sets": [
+                {
+                  "load_lb": 100,
+                  "reps": 20,
+                  "rpe": 9
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "offset": {
+          "reps": 0,
+          "spread": 1,
+          "sessions": 0
+        },
+        "applied": 0
+      }
+    },
+    {
+      "name": "a beat more than 4 weeks later is new strength, not the rating",
+      "input": {
+        "experience": "advanced",
+        "as_of": "2026-12-16",
+        "lifts": [
+          [
+            {
+              "local_date": "2026-10-20",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 8,
+                  "rpe": 8
+                }
+              ]
+            },
+            {
+              "local_date": "2026-11-25",
+              "sets": [
+                {
+                  "load_lb": 185,
+                  "reps": 12,
+                  "rpe": 9
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "offset": {
+          "reps": 0,
+          "spread": 1,
+          "sessions": 0
+        },
+        "applied": 0
+      }
+    }
+  ],
+  "applied": [
+    {
+      "offset": {
+        "reps": 1.4,
+        "spread": 0.4,
+        "sessions": 4
+      },
+      "expected": 1
+    },
+    {
+      "offset": {
+        "reps": 0.9,
+        "spread": 0.3,
+        "sessions": 4
+      },
+      "expected": 0
+    },
+    {
+      "offset": {
+        "reps": 1.6,
+        "spread": 0.3,
+        "sessions": 4
+      },
+      "expected": 2
+    },
+    {
+      "offset": {
+        "reps": -1.5,
+        "spread": 0.4,
+        "sessions": 4
+      },
+      "expected": -2
+    },
+    {
+      "offset": {
+        "reps": -1.4,
+        "spread": 0.45,
+        "sessions": 4
+      },
+      "expected": -1
+    },
+    {
+      "offset": {
+        "reps": 2,
+        "spread": 0.6,
+        "sessions": 4
+      },
+      "expected": 0
+    },
+    {
+      "offset": {
+        "reps": 2,
+        "spread": 0.5,
+        "sessions": 4
+      },
+      "expected": 0
+    }
+  ],
+  "corrected": [
+    {
+      "rpe": 8,
+      "applied": 1,
+      "expected": 7
+    },
+    {
+      "rpe": 9,
+      "applied": 1,
+      "expected": 8
+    },
+    {
+      "rpe": 7,
+      "applied": 1,
+      "expected": 6
+    },
+    {
+      "rpe": 6,
+      "applied": 1,
+      "expected": 6
+    },
+    {
+      "rpe": 10,
+      "applied": 1,
+      "expected": 10
+    },
+    {
+      "rpe": 8,
+      "applied": -1,
+      "expected": 9
+    },
+    {
+      "rpe": 9,
+      "applied": -2,
+      "expected": 10
+    },
+    {
+      "rpe": 7,
+      "applied": 2,
+      "expected": 6
+    },
+    {
+      "rpe": 8,
+      "applied": 0,
+      "expected": 8
+    },
+    {
+      "rpe": 9,
+      "applied": -1,
+      "expected": 10
+    }
+  ]
+}
