@@ -75,6 +75,15 @@ public struct Pace: Codable, Hashable, Sendable {
         return Pace(pctPerWeek: pct, lbPerWeek: inLb(pct), sessions: run.count, source: .log)
     }
 
+    /// The lift's own pace before the prior is blended in, percent a week to
+    /// the hundredth; nil under 3 sessions.
+    public static func own(_ points: [PacePoint]) -> Double? {
+        let run = run(points)
+        let slopes = slopes(run)
+        guard run.count >= minSessions, !slopes.isEmpty else { return nil }
+        return rounded(median(slopes) / median(run.map(\.e1rmLb)) * 100, 2)
+    }
+
     static func slopes(_ run: [PacePoint]) -> [Double] {
         guard let oldest = run.last?.localDate else { return [] }
         let day = run.map { LocalDay.daysBetween(oldest, $0.localDate) }

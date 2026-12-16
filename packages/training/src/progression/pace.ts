@@ -102,6 +102,13 @@ function slopes(run: readonly PacePoint[]): number[] {
   return out;
 }
 
+/** The lift's own pace before the prior is blended in, percent a week to the hundredth; null under 3 sessions. */
+export function ownPace(points: readonly PacePoint[]): number | null {
+  const run = paceRun(points);
+  const between = run.length < PACE_MIN_SESSIONS ? [] : slopes(run);
+  return between.length === 0 ? null : round((median(between) / median(run.map((p) => p.e1rm_lb))) * 100, 2);
+}
+
 /** The pace of one lift from its recent sessions. */
 export function pace(input: PaceInput): Pace {
   const run = paceRun(input.points);

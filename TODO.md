@@ -212,10 +212,15 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       top set.
 - [ ] 🤖 Stall responses chosen by cause (table in part 5); simulation check
       on stall length.
-- [ ] 🤖 Sets per muscle that adapt at a block's end (keep, +2, −2 inside the
-      bands), with the muscle response part of the model.
-- [ ] 🤖 Blocks with a purpose: Build, Heavy, Test by goal; rep-out week for
-      muscle goals.
+- [x] 🤖 Block check-in math (`blockReview`, Swift `NextBlock.review`): sets
+      per muscle (keep, +2, −2 inside the bands), rep ranges by block purpose
+      (Build, Heavy, Test by goal) and for lifts stalled 2 blocks at one range,
+      swaps for lifts still stalled after a drop; each change with its edits.
+- [ ] 🤖 Muscle response in the lifter model: a muscle that grew after more
+      sets gets the next increase sooner.
+- [ ] 🤖 Rep-out in the last week of a muscle-goal build block.
+- [ ] 🤖 Simulation check: no muscle leaves its band; a flat muscle with effort
+      to spare reaches its band's top within 5 blocks.
 - [ ] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
       constraints and history; first load through `LIFT_RATIOS`.
 - [ ] 🤖 Fit check (days, time, kit, constraints, volume, history) on every
