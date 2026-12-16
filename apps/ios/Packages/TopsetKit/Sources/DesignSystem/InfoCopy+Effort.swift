@@ -64,7 +64,7 @@ extension InfoCopy {
                     String(localized: "When it stalls"),
                     String(
                         localized:
-                            "A stall is three sessions without a new estimated max (e1RM); the first builds reps at the same load. The second drops 5 to 10% to build back, the third proposes a swap next block."
+                            "A stall is three sessions without a new estimated max (e1RM); the first builds reps, or drops 5 to 10% if the same load got harder. The second drops too, the third proposes a swap next block."
                     )
                 ),
                 InfoSection(
