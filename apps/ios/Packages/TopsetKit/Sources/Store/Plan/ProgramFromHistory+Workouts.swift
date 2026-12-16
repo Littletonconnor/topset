@@ -9,8 +9,6 @@ extension ProgramFromHistory {
     public static func sessions(in context: ModelContext, limit: Int = 40) -> [Session] {
         var descriptor = WorkoutQuery.completed()
         descriptor.fetchLimit = limit
-        // Each workout's lifts in the same read, not one fault per workout.
-        descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = (try? context.fetch(descriptor)) ?? []
         return workouts.map { workout in
             let lifts = workout.orderedExercises.compactMap { exercise -> Lift? in
@@ -21,9 +19,9 @@ extension ProgramFromHistory {
         }
     }
 
-    /// The program the lifter's newest workouts make, read and built on a
-    /// context of its own, off the main actor, so the sheet that shows it
-    /// never fetches on a tap.
+    /// The program the lifter's newest workouts make, or nil with too few,
+    /// read and built on a context of its own, off the main actor, so no tap
+    /// ever waits on it.
     public static func plan(
         in container: ModelContainer, goal: Goal, experience: Experience,
         rest: (compound: Int, isolation: Int) = (150, 90)
@@ -31,12 +29,6 @@ extension ProgramFromHistory {
         await Task.detached(priority: .userInitiated) {
             build(sessions(in: ModelContext(container)), goal: goal, experience: experience, rest: rest)
         }.value
-    }
-
-    /// True when History makes a program by the same rules the sheet uses,
-    /// so the button never opens an empty review.
-    public static func isPossible(in container: ModelContainer) async -> Bool {
-        await plan(in: container, goal: .general, experience: .intermediate) != nil
     }
 
     static func weekday(of date: Date, calendar: Calendar = .current) -> Weekday {

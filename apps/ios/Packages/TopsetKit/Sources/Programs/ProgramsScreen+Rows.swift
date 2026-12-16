@@ -3,10 +3,22 @@ import DesignSystem
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// The Programs tab's records: All programs above Reports and the change log.
 /// No counts beside the rows; the line under All programs says what's running.
 extension ProgramsScreen {
+    /// Makes the program the last 4 weeks make, off the main actor, by the
+    /// lifter's goal, experience and rest, ready before From your last 4
+    /// weeks can be tapped.
+    func makeHistoryPlan() async {
+        let athlete = Profile(context: context).current()
+        let rest = (athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90)
+        historyPlan = await ProgramFromHistory.plan(
+            in: context.container, goal: athlete?.goal ?? .general,
+            experience: athlete?.experience ?? .intermediate, rest: rest)
+    }
+
     var records: some View {
         Section {
             if !programs.isEmpty {
