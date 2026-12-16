@@ -1,5 +1,6 @@
 import APIClient
 import Foundation
+import os
 
 /// Connections watching.
 extension SyncService {

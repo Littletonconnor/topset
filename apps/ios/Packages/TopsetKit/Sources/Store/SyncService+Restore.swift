@@ -2,6 +2,7 @@ import APIClient
 import Contracts
 import Foundation
 import SwiftData
+import os
 
 /// Welcome back: signing in to an account that has training brings it all
 /// back. The profile, settings and gyms come during sign-in, so setup is
