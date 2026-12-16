@@ -45,6 +45,15 @@ struct VersusLastTimeTests {
         #expect(gain?.gain == .moreReps(1))
     }
 
+    @Test("the set to beat is last time's top working set; bodyweight lifts beat reps")
+    func toBeat() {
+        let unit = WeightUnit.pounds
+        #expect(
+            VersusLastTime.toBeat([set(225, 8), set(235, 6), set(300, 3, warmUp: true)], unit: unit) == "Beat 235 × 6")
+        #expect(VersusLastTime.toBeat([set(nil, 9)], unit: unit) == "Beat 9 reps")
+        #expect(VersusLastTime.toBeat([], unit: unit) == nil)
+    }
+
     @Test("the lead is the biggest gain for its size")
     func lead() {
         let reps = VersusLastTime.gain(name: "Squat", today: [set(225, 6)], last: [set(225, 5)])
