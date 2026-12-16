@@ -3,7 +3,7 @@
 // limits, gym and progression rule; and deleting their data or account.
 // Thin: parse, call a service.
 import { Hono } from "hono";
-import { AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
+import { AppleRevoke, AthleteProfile, GymSpec, SettingsSpec } from "@topset/schema/athlete.ts";
 import { ConnectionPreferences } from "@topset/schema/connectionPreferences.ts";
 import { ConnectionID, GymID } from "@topset/schema/ids.ts";
 import { getAthlete, saveAthlete } from "../services/athletes.ts";
@@ -16,8 +16,8 @@ import { lifterOnly } from "./lifterOnly.ts";
 
 const body = async (c: { req: { json: () => Promise<unknown> } }): Promise<unknown> => c.req.json().catch(() => null);
 
-export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeSignIn" | "signIn">) {
-  const { deps, logger, removeSignIn, signIn } = options;
+export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeSignIn" | "revokeApple" | "signIn">) {
+  const { deps, logger, removeSignIn, revokeApple, signIn } = options;
   return new Hono<HttpEnv>()
     .get("/", async (c) => {
       const athlete = await getAthlete(deps, c.get("caller"));
@@ -45,6 +45,26 @@ export function meRoutes(options: Pick<HttpOptions, "deps" | "logger" | "removeS
       if (signIn.mode === "supabase" && removeSignIn === undefined) {
         // The rows are gone, but without SUPABASE_SECRET_KEY the Supabase user stays.
         logger.log("warn", "sign-in kept", { route: "/v1/me", reason: "no_secret_key" });
+      }
+      return c.body(null, 204);
+    })
+    .post("/apple-revoke", lifterOnly, async (c) => {
+      const request = AppleRevoke.safeParse(await body(c));
+      if (!request.success) {
+        return c.json({ error: "invalid_input", message: "Send authorization_code from Sign in with Apple." }, 400);
+      }
+      if (revokeApple === undefined) {
+        logger.log("warn", "apple grant kept", { route: "/v1/me/apple-revoke", reason: "no_apple_key" });
+        return c.body(null, 204);
+      }
+      try {
+        await revokeApple(request.data.authorization_code);
+      } catch (error) {
+        logger.log("error", "apple grant not revoked", { route: "/v1/me/apple-revoke", err: error });
+        return c.json(
+          { error: "apple_refused", message: "Apple didn't end the sign-in. Delete the account anyway." },
+          502,
+        );
       }
       return c.body(null, 204);
     })

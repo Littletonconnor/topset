@@ -136,7 +136,8 @@ export async function programView(
     nearFailure: nearFailureSessions(loaded.all),
     asOf: context.today,
   });
-  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations };
+  const experience = context.athlete.experience;
+  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations, experience };
   const ramped = rampedWeek({ version: found.version, block, sessions, week: nextWeek ?? week });
   const shown = { ...slots, detail: input.detail, names, ramped };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];

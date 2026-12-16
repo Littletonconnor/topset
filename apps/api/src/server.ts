@@ -6,6 +6,8 @@ import type { OAuthOptions } from "./http/context.ts";
 import type { Logger } from "./log.ts";
 import { mcpHandler } from "./mcp/server.ts";
 import type { SignIn } from "./services/auth.ts";
+import { appleRevoker } from "./services/appleSignIn.ts";
+import type { AppleRevoker } from "./services/appleSignIn.ts";
 import type { SignInRemover } from "./services/deleteAccount.ts";
 import { publishedKeys, supabaseConsentApi, supabaseSignInRemover } from "./services/supabaseAuth.ts";
 import { supabaseVerifier } from "./services/supabaseTokens.ts";
@@ -20,7 +22,20 @@ type ServerEnv = Pick<
   | "SUPABASE_SECRET_KEY"
   | "PUBLIC_URL"
   | "DEVELOPER_ATHLETE_IDS"
+  | "APPLE_TEAM_ID"
+  | "APPLE_KEY_ID"
+  | "APPLE_SIGN_IN_KEY"
+  | "APPLE_CLIENT_ID"
 >;
+
+/** Ends Apple's grant on Delete account, when the server holds a Sign in with Apple key. */
+function appleOf(env: ServerEnv, now: () => Date): AppleRevoker | undefined {
+  const { APPLE_TEAM_ID: teamId, APPLE_KEY_ID: keyId, APPLE_SIGN_IN_KEY: privateKey } = env;
+  if (teamId === undefined || keyId === undefined || privateKey === undefined) {
+    return undefined;
+  }
+  return appleRevoker({ teamId, keyId, privateKey, clientId: env.APPLE_CLIENT_ID }, now);
+}
 
 /** Supabase sign-in and the OAuth pieces AI apps use, or dev sign-in. The env parser has checked the values. */
 function signInOf(env: ServerEnv): { signIn: SignIn; oauth?: OAuthOptions; removeSignIn?: SignInRemover } {
@@ -56,6 +71,7 @@ export function createServer(env: ServerEnv, logger: Logger) {
   const app = createHttpApp({
     deps,
     ...signInOf(env),
+    revokeApple: appleOf(env, deps.now),
     logger,
     mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev", developers: env.DEVELOPER_ATHLETE_IDS, logger }),
   });

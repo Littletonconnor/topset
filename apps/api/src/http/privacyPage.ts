@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import type { HttpEnv } from "./context.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "13 December 2026";
+const UPDATED = "16 December 2026";
 
 const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62)}
 @media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--ink:#000;--ink2:rgba(60,60,67,.78)}}
@@ -39,7 +39,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <p>Each handles your data only to provide its part of Topset.</p>
 
 <h2>Your AI</h2>
-<p>Topset doesn't run an AI of its own. If you connect an AI app such as Claude or ChatGPT, it can read your training and, with your permission, the other things you chose when you connected it. That app's own privacy policy then covers what it does with your data. You can disconnect it any time in Topset › You › AI connections.</p>
+<p>Topset doesn't run an AI of its own. If you connect an AI app such as Claude or ChatGPT, Topset sends that app your training: workouts, programs, lifts, goals, body weight and settings. The connect page names the app and asks before anything more is shared. Apple Health readings (sleep, resting heart rate and HRV) are sent only if you tick that box, which starts unticked. That app is a separate company, and its own privacy policy covers what it does with your data. Topset never shares Health data for advertising. You can change what an AI may see, or disconnect it, any time in Topset › You › AI connections.</p>
 
 <h2>Your choices</h2>
 <ul>

@@ -1169,6 +1169,72 @@
         ]
       }
     },
+    "/v1/me/apple-revoke": {
+      "post": {
+        "operationId": "revokeAppleSignIn",
+        "summary": "Ends Topset's Sign in with Apple grant, sent just before deleteMe by a lifter who signed in with Apple. A refusal never blocks deleting the account.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleRevoke"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Revoked, or the server has no Apple key to revoke with."
+          },
+          "400": {
+            "description": "Not an AppleRevoke.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Apple refused the code. Delete the account anyway.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/me/data": {
       "delete": {
         "operationId": "deleteMyData",
@@ -3531,6 +3597,20 @@
           "constraints",
           "birth_year",
           "sex"
+        ],
+        "additionalProperties": false
+      },
+      "AppleRevoke": {
+        "type": "object",
+        "properties": {
+          "authorization_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "authorization_code"
         ],
         "additionalProperties": false
       },

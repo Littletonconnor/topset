@@ -20,6 +20,13 @@ struct PlanDraftTests {
         #expect(!draft.isComplete)
     }
 
+    @Test("a new lifter's plan has no planned deload week; an intermediate's has week 6")
+    func deloadByExperience() {
+        let new = PlanDraft.blank(goal: .muscle, experience: .new, startingLoad: { _ in nil })
+        #expect(new.plan.deload == nil)
+        #expect(blank().plan.deload?.weeks == [6])
+    }
+
     @Test("fewer weekdays drop empty days first and keep exercises")
     func weekdays() throws {
         let draft = blank()

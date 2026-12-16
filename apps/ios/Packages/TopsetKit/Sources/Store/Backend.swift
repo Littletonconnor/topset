@@ -16,6 +16,12 @@ public struct Backend: Sendable {
         self.publishableKey = publishableKey
     }
 
+    /// The privacy policy, served by the API.
+    public var privacy: URL { api.appending(path: "privacy") }
+
+    /// The terms of use, served by the API.
+    public var terms: URL { api.appending(path: "terms") }
+
     /// Topset in production: mcp.gettopset.app and its Supabase project.
     public static let production = Backend(
         api: "https://mcp.gettopset.app",
