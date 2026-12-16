@@ -2,6 +2,7 @@ import Contracts
 import Foundation
 import SwiftData
 import Testing
+import Training
 
 @testable import Store
 
@@ -28,10 +29,13 @@ struct ProfileAccountTests {
 
     @Test("signing in to an account that has a profile takes the account's, not this phone's")
     func accountWins() throws {
-        let server = Profile(context: try TopsetStore.makeContainer(inMemory: true).mainContext)
+        // Keep both containers alive: a context whose container is gone crashes the test.
+        let serverContainer = try TopsetStore.makeContainer(inMemory: true)
+        let server = Profile(context: serverContainer.mainContext)
         let record = AthleteProfileRecord(
             athlete: server.create(name: "Connor", account: .none, goal: .muscle, experience: .advanced))
-        let context = try TopsetStore.makeContainer(inMemory: true).mainContext
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let context = container.mainContext
         let profile = Profile(context: context)
         let athlete = profile.create(name: "Sam", account: .none, goal: .strength, experience: .new)
         let phoneID = athlete.id

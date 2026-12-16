@@ -1,4 +1,5 @@
 import DesignSystem
+import Store
 import SwiftUI
 
 /// This week at the top of Home: how many days the lifter lifted, against the

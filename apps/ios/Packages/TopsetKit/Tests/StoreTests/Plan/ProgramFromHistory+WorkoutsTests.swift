@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @MainActor
 @Suite("Program from history: workouts")

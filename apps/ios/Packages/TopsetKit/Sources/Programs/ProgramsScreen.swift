@@ -27,9 +27,10 @@ public struct ProgramsScreen: View {
     @State private var connectAfterClose = false
     /// Which AIs Ask your AI names, worked out when the connections change.
     @State var askChoice = AskAIChoice(connections: [], remembered: nil)
-    /// History has enough workouts to make a program from, counted as the tab opens.
-    @State private var hasHistory = false
-    @Environment(\.modelContext) private var context
+    /// The program the last 4 weeks make, built off the main actor as the tab
+    /// opens, so From your last 4 weeks shows only when there is one and opens at once.
+    @State var historyPlan: ProgramSpec?
+    @Environment(\.modelContext) var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
     ///   owns it so onboarding's last step can open the builder or Ask your AI.
@@ -56,7 +57,7 @@ public struct ProgramsScreen: View {
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
                 .toolbar { newProgramMenu }
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
-                    NewProgramSheet(start: start) {
+                    NewProgramSheet(start: start, historyPlan: historyPlan) {
                         connectAfterClose = true
                         newProgram = nil
                     }
@@ -65,7 +66,7 @@ public struct ProgramsScreen: View {
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
-        .task { hasHistory = await ProgramFromHistory.isPossible(in: context.container) }
+        .task { await makeHistoryPlan() }
         .onChange(of: nextKey, initial: true) { cardNext = nextForCard() }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
@@ -131,9 +132,11 @@ public struct ProgramsScreen: View {
                     .listRowBackground(Color.clear)
                 }
             } else {
-                Section { EmptyProgramCard(ai: askChoice.selected, fromHistory: hasHistory) { newProgram = $0 } }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                Section {
+                    EmptyProgramCard(ai: askChoice.selected, fromHistory: historyPlan != nil) { newProgram = $0 }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
             if !waiting.isEmpty {
                 Section(label: "Waiting for you") {
