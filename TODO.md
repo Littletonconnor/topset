@@ -210,8 +210,12 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
 - [ ] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
       lighter after two light first sets; `top_backoff` back-offs from today's
       top set.
-- [ ] 🤖 Stall responses chosen by cause (table in part 5); simulation check
-      on stall length.
+- [x] 🤖 Stall responses by cause inside a block: a run that got harder at
+      the same load and reps drops on the first stall; kit steps, whole-body
+      fatigue and next-block causes (sets, rep range, swap) were already
+      covered or live in the block check-in.
+- [ ] 🤖 Simulation check on stall length: the median stall ends within 3
+      sessions, none lasts more than 9 without a change.
 - [x] 🤖 Block check-in math (`blockReview`, Swift `NextBlock.review`): sets
       per muscle (keep, +2, −2 inside the bands), rep ranges by block purpose
       (Build, Heavy, Test by goal) and for lifts stalled 2 blocks at one range,
