@@ -6,7 +6,7 @@ import Training
 
 /// What sits under each tab of a lift's page.
 extension ExerciseScreen {
-    /// Est. 1RM: the chart card, the next milestone (or Next time after one
+    /// Est. max: the chart card, the next milestone (or Next time after one
     /// session or a break), records and sessions.
     @ViewBuilder
     func e1rmPage(_ history: ExerciseHistory) -> some View {
@@ -38,11 +38,11 @@ extension ExerciseScreen {
     }
 
     private var e1rmLabel: String {
-        if let selected { return "Est. 1RM · \(selected.date.formatted(.dateTime.month(.abbreviated).day()))" }
+        if let selected { return "Est. max · \(selected.date.formatted(.dateTime.month(.abbreviated).day()))" }
         if figures.steps.count == 1, let only = figures.steps.first {
-            return "Est. 1RM · \(only.date.formatted(.dateTime.month(.abbreviated).day()))"
+            return "Est. max · \(only.date.formatted(.dateTime.month(.abbreviated).day()))"
         }
-        return "Est. 1RM · \(period.words)"
+        return "Est. max · \(period.words)"
     }
 
     private func e1rmValue(_ steps: [ExerciseHistory.Step]) -> String {

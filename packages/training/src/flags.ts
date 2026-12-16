@@ -1,5 +1,7 @@
-// Weekly flags on a lift: stall and RPE drift, both judged on the last three
-// calendar weeks up to a date, so a check-in and the app agree.
+// Weekly flags on a lift: a stall, judged on the last three calendar weeks
+// up to a date, and RPE drift, judged on the lift's last three sessions in
+// the last eight weeks, so a missed week can't hide it. A check-in and the
+// app agree on both.
 import type { Exposure } from "./exposures.ts";
 import { addDays, weekStart } from "./weeks.ts";
 
@@ -9,6 +11,10 @@ export const FLAG_WEEKS = 3;
 export const FLAG_MIN_EXPOSURES = 3;
 /** RPE drift: the same load and reps rated at least this much harder. */
 export const DRIFT_RPE = 1;
+/** RPE drift reads the lift's last this many sessions… */
+export const DRIFT_SESSIONS = 3;
+/** …from at most this many calendar weeks back, the current one included. */
+export const DRIFT_WEEKS = 8;
 
 export interface LiftFlags {
   readonly stall: boolean;
@@ -19,6 +25,12 @@ export interface LiftFlags {
 export function flagWindow(exposures: readonly Exposure[], asOf: string): Exposure[] {
   const from = addDays(weekStart(asOf), -7 * (FLAG_WEEKS - 1));
   return exposures.filter((e) => e.local_date >= from && e.local_date <= asOf);
+}
+
+/** The lift's last sessions for drift: up to DRIFT_SESSIONS, within DRIFT_WEEKS, ending on `asOf`. */
+export function driftWindow(exposures: readonly Exposure[], asOf: string): Exposure[] {
+  const from = addDays(weekStart(asOf), -7 * (DRIFT_WEEKS - 1));
+  return exposures.filter((e) => e.local_date >= from && e.local_date <= asOf).slice(-DRIFT_SESSIONS);
 }
 
 /** Stall: at least 3 sessions with an e1RM in the window and no e1RM PR among them. */
@@ -75,6 +87,5 @@ export function hasRpeDrift(window: readonly Exposure[]): boolean {
 }
 
 export function liftFlags(exposures: readonly Exposure[], asOf: string): LiftFlags {
-  const window = flagWindow(exposures, asOf);
-  return { stall: isStalled(window), rpe_drift: hasRpeDrift(window) };
+  return { stall: isStalled(flagWindow(exposures, asOf)), rpe_drift: hasRpeDrift(driftWindow(exposures, asOf)) };
 }

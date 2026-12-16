@@ -34,7 +34,7 @@ const Point = z.object({ date: LocalDate, value: z.number() });
 /** One resolved, frozen figure, drawn by the template. */
 export const InsightFigure = z.object({
   metric: FigureMetric,
-  /** "Est. 1RM · Squat", "Hard sets · Back". */
+  /** "Est. max · Squat", "Hard sets · Back". */
   label: z.string().min(1).max(60),
   period: z.object({ label: z.string(), from: LocalDate, to: LocalDate }),
   value: z.number().nullable(),

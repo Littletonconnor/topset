@@ -17,7 +17,7 @@ struct LiftHistorySheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var sessions: [PastSession]?
-    /// Est. 1RM per session over six months, oldest first.
+    /// Est. max per session over six months, oldest first.
     @State private var points: [ExerciseHistory.Point] = []
     @State private var detent = PresentationDetent.medium
     @State private var showsAll = false
@@ -91,7 +91,7 @@ struct LiftHistorySheet: View {
     /// "EST. 1RM · 6 MONTHS", the latest estimate, how far it moved, and the line.
     private func chartCard(_ last: ExerciseHistory.Point) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            SectionLabel("Est. 1RM · 6 months")
+            SectionLabel("Est. max · 6 months")
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Text(verbatim: loadText(last.value, whole: true))
                     .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
@@ -115,7 +115,7 @@ struct LiftHistorySheet: View {
             if points.count >= 3 {
                 Chart(points) { point in
                     LineMark(
-                        x: .value("Date", point.date), y: .value("Est. 1RM", WeightUnit.current.fromPounds(point.value))
+                        x: .value("Date", point.date), y: .value("Est. max", WeightUnit.current.fromPounds(point.value))
                     )
                     .foregroundStyle(Palette.statusUp)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))

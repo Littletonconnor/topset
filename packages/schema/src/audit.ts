@@ -166,6 +166,7 @@ export const ChangeAction = z.enum([
   "set.deleted",
   "note.added",
   "report.saved",
+  "exercise.added",
   "settings.changed",
   "change.reverted",
 ]);
