@@ -139,6 +139,11 @@
     "stall": false,
     "rpe_drift": false
   },
+  "rpe_check": {
+    "checked": 4,
+    "beaten": [],
+    "display": "No later set has beaten any of the 4 sets rated 8 or harder in the last 8 weeks, so none ran hard. Only a set to failure shows whether one ran easy."
+  },
   "calibration": {
     "state": "settling",
     "source": "history",

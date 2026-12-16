@@ -165,7 +165,7 @@ public struct OnboardingFlow: View {
     private func advance(past step: SetupStep) {
         guard let athlete = athletes.first else { return }
         Profile(context: context).finish(step, for: athlete)
-        if let next = step.next { path.append(.setup(next)) }
+        if let next = step.next(for: athlete.experience) { path.append(.setup(next)) }
     }
 }
 

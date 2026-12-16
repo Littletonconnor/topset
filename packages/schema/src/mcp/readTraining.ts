@@ -115,6 +115,20 @@ export const GetExerciseProgressOutput = z.object({
   ),
   flags: z.object({ stall: z.boolean(), rpe_drift: z.boolean() }),
   /**
+   * "Is my RPE accurate?", from what the lifter did next: each set rated 8
+   * or harder in the last 8 weeks says how many reps were possible (reps +
+   * reps left). beaten lists the ones a later set at the same or a heavier
+   * load went past, so those ratings ran hard. It can't show a rating ran
+   * easy: that needs a set to failure. null with fewer than 3 such sets.
+   */
+  rpe_check: z
+    .object({
+      checked: z.number().int(),
+      beaten: z.array(z.object({ date: LocalDate, display: z.string(), by_reps: z.number().int().min(1) })).max(10),
+      display: z.string(),
+    })
+    .nullable(),
+  /**
    * How sure Topset is of this lift's strength, rebuilt from the logged sets.
    * finding: 20% or more either way, so propose reps and RPE, not a load.
    * null for lifts not logged with a load.

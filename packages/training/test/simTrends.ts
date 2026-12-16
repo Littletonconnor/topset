@@ -122,7 +122,7 @@ function stallSinceBreak(logs: readonly LiftLog[]): Found[] {
   for (const [i, log] of logs.entries()) {
     const prev = logs[i - 1];
     since = prev !== undefined && daysBetween(prev.date, log.date) >= BREAK_DAYS ? 1 : since + 1;
-    const counted = Number(/No e1RM gain in (\d+) sessions/.exec(log.result.because)?.[1] ?? 0);
+    const counted = Number(/No new best in (\d+) sessions/.exec(log.result.because)?.[1] ?? 0);
     if (counted > since) {
       return [
         { date: log.date, check: "stall count", detail: `${log.result.because} (${since} since the last break)` },

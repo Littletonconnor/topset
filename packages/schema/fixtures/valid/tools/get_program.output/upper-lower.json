@@ -24,7 +24,14 @@
       "date": "2026-12-15",
       "day_key": "lower-a",
       "name": "Lower A"
-    }
+    },
+    "today": {
+      "date": "2026-12-15",
+      "status": "planned",
+      "day_key": "lower-a",
+      "display": "Lower A is today and not logged yet. A workout in progress shows once it's finished."
+    },
+    "away": "A break doesn't pause the program: its weeks keep counting from the start date, missed days stay missed, and each slot's target holds."
   },
   "adherence": {
     "block": "54 of 54 sets (100%)",

@@ -41,10 +41,10 @@ struct WorkoutSummaryTextTests {
         let best = WorkoutResult.Best(
             exerciseID: "barbell-bench-press", name: "Barbell Bench Press",
             best: PersonalBest(e1rmLb: 247.4, fromSet: "195 × 8 @ 8"), previousLb: 240)
-        #expect(WorkoutSummaryText.best(best) == "Strongest yet. Est. 1RM 247 lb, up 7 lb.")
+        #expect(WorkoutSummaryText.best(best) == "Strongest yet. Est. max 247 lb, up 7 lb.")
         var flat = best
         flat.previousLb = 247.2
-        #expect(WorkoutSummaryText.best(flat) == "Strongest yet. Est. 1RM 247 lb.")
+        #expect(WorkoutSummaryText.best(flat) == "Strongest yet. Est. max 247 lb.")
     }
 
     @Test("the target is the weight with its rep range, or reps alone without a weight")
