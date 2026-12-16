@@ -108,19 +108,7 @@ struct NewProgramSheet: View {
                 startingLoad: startingLoad)
             Diagnostics.note("program built for lifter", area: "programs", ["days": .int(plan.days.count)])
         case .fromHistory:
-            let athlete = athletes.first
-            let rest = (
-                athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90
-            )
-            guard
-                let plan = ProgramFromHistory.build(
-                    ProgramFromHistory.sessions(in: context), goal: athlete?.goal ?? .general,
-                    experience: athlete?.experience ?? .intermediate, rest: rest)
-            else { return }
-            draft = PlanDraft(
-                plan: plan, original: nil, experience: athlete?.experience ?? .intermediate,
-                startingLoad: startingLoad)
-            Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
+            Task { await beginFromHistory() }
         case .copy:
             if let source { copy(source) }
         case .build:
@@ -133,6 +121,20 @@ struct NewProgramSheet: View {
             if let preferences = athlete?.preferences { blank.plan.progression = preferences.planProgression }
             draft = blank
         }
+    }
+
+    /// From your last 4 weeks: built off the main actor, then shown for review.
+    private func beginFromHistory() async {
+        let athlete = athletes.first
+        let experience = athlete?.experience ?? .intermediate
+        let rest = (athlete?.preferences?.restCompoundSeconds ?? 150, athlete?.preferences?.restAccessorySeconds ?? 90)
+        guard
+            let plan = await ProgramFromHistory.plan(
+                in: context.container, goal: athlete?.goal ?? .general, experience: experience, rest: rest),
+            draft == nil
+        else { return }
+        draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
+        Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
     }
 
     private func copy(_ program: Program) {
