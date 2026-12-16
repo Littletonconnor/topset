@@ -24,7 +24,6 @@ import type { BoundTool, CallContext } from "./calls.ts";
 import { TOOL_HANDLERS } from "./handlers.ts";
 import { SERVER_INSTRUCTIONS } from "./instructions.ts";
 import { registerPrompts } from "./prompts.ts";
-import { registerReportApp, toolMeta } from "./reportApp.ts";
 import { registerResources } from "./resources.ts";
 
 export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
@@ -45,7 +44,6 @@ const DEFINITIONS = ListToolsResultSchema.parse({
       annotations,
       inputSchema,
       outputSchema,
-      _meta: toolMeta(name),
     })),
 }).tools;
 
@@ -69,7 +67,6 @@ function unknownTool(name: string): CallToolResult {
 function buildServer(context: CallContext): McpServer {
   const capabilities = { tools: { listChanged: false }, resources: {}, prompts: {}, completions: {} };
   const mcp = new McpServer(SERVER_INFO, { capabilities, instructions: SERVER_INSTRUCTIONS });
-  registerReportApp(mcp);
   registerResources(mcp, context);
   registerPrompts(mcp, context.caller);
   const { server } = mcp;

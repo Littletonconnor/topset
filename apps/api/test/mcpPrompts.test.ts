@@ -2,7 +2,6 @@
 // nine prompts, lift completion for "Why am I stuck on…", and the five
 // resources. Prompts and resources follow the connection's scopes like tools.
 import catalogFile from "@topset/catalog/exercises.json" with { type: "json" };
-import { REPORT_URI } from "@topset/report-app/resource.ts";
 import type { Scope } from "@topset/schema/audit.ts";
 import { PROMPTS } from "@topset/schema/mcp/prompts.ts";
 import { GetAthleteOutput } from "@topset/schema/mcp/readPlan.ts";
@@ -59,12 +58,9 @@ describe("connecting", () => {
     expect(Object.keys(capabilities)).toEqual(expect.arrayContaining(["tools", "resources", "prompts", "completions"]));
   });
 
-  it("names the report app on save_report's tool definition", async () => {
+  it("names no in-chat app on any tool: results are text and structured data", async () => {
     const tools = await (await as()).listTools();
-    expect(tools.find((tool) => tool.name === "save_report")).toMatchObject({
-      _meta: { ui: { resourceUri: REPORT_URI } },
-    });
-    expect(tools.find((tool) => tool.name === "get_athlete")).not.toHaveProperty("_meta");
+    expect(tools.filter((tool) => "_meta" in tool).map((tool) => tool.name)).toEqual([]);
   });
 });
 
@@ -153,19 +149,16 @@ describe("scope prompts", () => {
 });
 
 describe("resources", () => {
-  it("lists the six and the report app, and hides the profile without training:read", async () => {
+  it("lists the six, and hides the profile without training:read", async () => {
     const all = Resources.parse(await (await as()).rpc("resources/list")).resources.map((r) => r.uri);
-    expect(all).toEqual(
-      expect.arrayContaining([
-        "topset://glossary",
-        "topset://schema/program",
-        "topset://exercises",
-        "topset://athlete",
-        "topset://insight-templates",
-        "topset://methodology",
-        REPORT_URI,
-      ]),
-    );
+    expect(all.toSorted()).toEqual([
+      "topset://athlete",
+      "topset://exercises",
+      "topset://glossary",
+      "topset://insight-templates",
+      "topset://methodology",
+      "topset://schema/program",
+    ]);
     const notesOnly = Resources.parse(await (await as(["notes:write"])).rpc("resources/list")).resources;
     expect(notesOnly.map((r) => r.uri)).not.toContain("topset://athlete");
   });

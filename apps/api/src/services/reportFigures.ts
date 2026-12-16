@@ -1,8 +1,8 @@
-// A report's figures in the shape the report app draws (its src/figures.ts):
+// A report's figures in the shape of reportFigureShape.ts:
 // Topset's numbers for the period, worked out here and frozen on the report.
 // The AI picks which lifts appear and in what order; it never sends a number.
-import { ReportFigures } from "@topset/report-app/figures.ts";
-import type { Lift, ProposalCard, Recovery, Week } from "@topset/report-app/figures.ts";
+import { ReportFigures } from "./reportFigureShape.ts";
+import type { Lift, ProposalCard, Recovery, Week } from "./reportFigureShape.ts";
 import type { LiftFigures } from "@topset/training/liftSummary.ts";
 import { SPARKLINE_WEEKS } from "@topset/training/liftSummary.ts";
 import { blockWeek } from "@topset/training/periods.ts";
@@ -119,7 +119,7 @@ export interface FiguresRequest {
   readonly recoveryHidden: string | null;
 }
 
-/** The figures save_report freezes and the report app draws, checked against the app's own schema. */
+/** The figures save_report freezes, checked against their shape. */
 export function reportFigures(loaded: LoadedSummary, request: FiguresRequest): ReportFigures {
   const { summary, active, block } = loaded;
   const weeks = seriesWeeks(summary.period, request.kind);
