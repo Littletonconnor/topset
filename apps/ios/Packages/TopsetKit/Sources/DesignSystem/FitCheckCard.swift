@@ -5,7 +5,8 @@ import SwiftUI
 /// lifts. A row to fix names its one fix under it; the footer counts them and
 /// says the program can still start as is.
 public struct FitCheckCard: View {
-    public enum Status: Sendable {
+    /// As the fit check names it: "ok", "fix" or "note".
+    public enum Status: String, Sendable {
         case ok
         case fix
         case note
@@ -17,6 +18,11 @@ public struct FitCheckCard: View {
         let fix: String?
         let status: Status
         public var id: String { title }
+
+        /// - Parameter status: the fit check's status; an unknown one reads as a note.
+        public init(_ title: String, detail: String, status: String, fix: String? = nil) {
+            self.init(title, detail: detail, status: Status(rawValue: status) ?? .note, fix: fix)
+        }
 
         public init(_ title: String, detail: String, status: Status, fix: String? = nil) {
             self.title = title

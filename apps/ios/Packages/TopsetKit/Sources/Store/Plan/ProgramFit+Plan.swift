@@ -64,4 +64,12 @@ extension ProgramFit {
         let gym = athlete?.defaultGym
         return Context(lifter: lifter, gymName: gym?.name, equipment: gym?.equipment ?? [], logged: logged)
     }
+
+    /// The fit check for `plan`, from the lifter and gym on this phone. Call it
+    /// when the plan changes and keep the result; it reads the store.
+    @MainActor
+    public static func check(_ plan: ProgramSpec, in modelContext: ModelContext) -> ProgramFit {
+        let athlete = Profile(context: modelContext).current()
+        return ProgramFit(plan: plan, context: context(for: plan, athlete: athlete, in: modelContext))
+    }
 }

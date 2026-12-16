@@ -20,6 +20,8 @@ struct BuildReviewScreen: View {
     @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var startOn: Date
+    /// The plan's fit check, worked out when the plan changes.
+    @State private var fit: ProgramFit?
     /// The connected AIs the footer names, worked out when they change.
     @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
 
@@ -35,7 +37,7 @@ struct BuildReviewScreen: View {
         let plan = draft.plan
         List {
             overviewSection
-            fitSection(plan)
+            if let fit { fitSection(fit) }
             if choosesSchedule {
                 Section {
                     SchedulePicker(draft: draft).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
@@ -74,6 +76,7 @@ struct BuildReviewScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .scrollEdgeEffectStyle(.hard, for: .bottom)
+        .onChange(of: draft.plan, initial: true) { fit = ProgramFit.check(draft.plan, in: context) }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
         }
@@ -108,9 +111,8 @@ struct BuildReviewScreen: View {
     }
 
     /// The fit check heads the review, as on every program review.
-    private func fitSection(_ plan: ProgramSpec) -> some View {
-        let fit = ProgramFit.check(plan, in: context)
-        return Section {
+    private func fitSection(_ fit: ProgramFit) -> some View {
+        Section {
             ForEach(Array(fit.cardRows.enumerated()), id: \.offset) { _, row in
                 FitCheckRow(row).listRowBackground(Palette.surface1)
             }

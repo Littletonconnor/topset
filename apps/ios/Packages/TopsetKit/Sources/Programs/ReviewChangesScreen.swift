@@ -32,12 +32,14 @@ struct ReviewChangesScreen: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @Environment(\.modelContext) private var context
     @State private var confirming = false
+    /// The plan's fit check, worked out when the plan changes.
+    @State private var fit: ProgramFit?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                FitCheckCard(rows: ProgramFit.check(plan, in: context).cardRows, asIs: asIs)
+                if let fit { FitCheckCard(rows: fit.cardRows, asIs: asIs) }
                 if let summary {
                     ReviewSummary(summary)
                 } else {
@@ -56,6 +58,7 @@ struct ReviewChangesScreen: View {
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
+        .onChange(of: plan, initial: true) { fit = ProgramFit.check(plan, in: context) }
         .navigationTitle("Review changes")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleDisplayMode(.inline)
