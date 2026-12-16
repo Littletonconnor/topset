@@ -2,6 +2,15 @@ import Foundation
 import SwiftData
 import Training
 
+/// The last offset learned, by database and cut-off. A workout's offset reads
+/// only sets from before it started, so logging, rating and adding lifts to
+/// it never changes the answer: the scan runs once a workout, not once a set.
+/// A set edited in an earlier workout counts from the next workout on.
+@MainActor
+enum RatingOffsetMemo {
+    static var last: (context: ModelContext, before: Date, offset: RatingOffset)?
+}
+
 extension WorkoutLog {
     /// Sets read to learn the rating offset: 8 weeks of a lifter who logs a
     /// lot is a few hundred.
@@ -10,8 +19,15 @@ extension WorkoutLog {
     /// How far the lifter's ratings run from the truth, learned from every
     /// lift's logged sets in the 8 weeks before `date`: a later set that
     /// beat what a rating said was possible, or a set to failure that fell
-    /// short of it. Read once when a set or a workout needs it.
+    /// short of it. Scanned once a workout, then remembered.
     public func ratingOffset(before date: Date = .now) -> RatingOffset {
+        if let last = RatingOffsetMemo.last, last.context === context, last.before == date { return last.offset }
+        let offset = learnOffset(before: date)
+        RatingOffsetMemo.last = (context, date, offset)
+        return offset
+    }
+
+    private func learnOffset(before date: Date) -> RatingOffset {
         let from = Calendar.current.date(byAdding: .day, value: -RatingOffset.windowDays, to: date) ?? date
         var descriptor = FetchDescriptor<WorkoutSet>(
             predicate: #Predicate { set in

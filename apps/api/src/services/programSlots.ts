@@ -149,6 +149,7 @@ function deloadNext(context: SlotContext) {
   return { sets_delta: deload.sets_delta, load_pct: deload.load_pct };
 }
 
+/** What the slot's progression rule gives next, or null for an exercise outside the catalog. */
 export function slotTarget(slot: Prescription, context: SlotContext): NextTargetResult | null {
   const exercise = exerciseById(slot.exercise_id);
   if (exercise === undefined) {

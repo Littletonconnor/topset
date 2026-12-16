@@ -48,4 +48,31 @@ struct WorkoutLogRatingOffsetTests {
         #expect(offset.reps > 1)
         #expect(offset.applied >= 1)
     }
+
+    @Test("a busy lifter's 8 weeks learn in one quick scan, and each set after reads it remembered")
+    func fast() throws {
+        let lifts = try ["barbell-bench-press", "back-squat", "deadlift", "barbell-row", "overhead-press", "pull-up"]
+            .map { try #require(Catalog.exercise($0)) }
+        for daysAgo in stride(from: 56, to: 0, by: -2) {
+            let date = Date.now.addingTimeInterval(-Double(daysAgo) * 86_400)
+            let workout = log.start(at: date)
+            for lift in lifts {
+                let entry = log.add(lift, to: workout, for: nil)
+                for set in entry.orderedSets {
+                    log.update(set, loadLb: 135, reps: 8)
+                    log.log(set, via: .row, restSeconds: 0, at: date)
+                    log.rate(set, rpe: 8)
+                }
+            }
+            _ = log.finish(workout, at: date)
+        }
+        let start = Date.now
+        let clock = ContinuousClock()
+        // A new cut-off each run, so every run scans. Read when the first working set is logged (50 ms); the
+        // fastest run, since the shared runner pausing the test or running other tests beside it only adds to one.
+        let scans = (0..<5).map { run in clock.measure { _ = log.ratingOffset(before: start + Double(run)) } }
+        #expect(try #require(scans.min()) < .milliseconds(40))
+        let remembered = clock.measure { _ = log.ratingOffset(before: start + 4) }
+        #expect(remembered < .milliseconds(1))
+    }
 }

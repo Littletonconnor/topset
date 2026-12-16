@@ -19,5 +19,3 @@ export function offsetFor(context: SlotContext): number {
   offsets.set(context.lifts, applied);
   return applied;
 }
-
-/** What the slot's progression rule gives next, or null for an exercise outside the catalog. */
