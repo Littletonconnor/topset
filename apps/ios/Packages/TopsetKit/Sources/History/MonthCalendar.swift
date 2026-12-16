@@ -4,7 +4,9 @@ import SwiftUI
 /// The month grid: trained days on a blue disc, a dot under the number when
 /// there were two workouts or more, today ringed, a day taken off (a rest
 /// day, or a session moved away) in a dashed ring, days still to come dimmed.
-/// Trained days are buttons that open the day. Chevrons move a month at a time.
+/// Trained days are buttons that open the day, zooming out of the disc.
+/// Chevrons, or a swipe across the card, move a month at a time, as in
+/// Calendar; away from this month, Today comes back to it.
 struct MonthCalendar: View {
     let grid: MonthGrid
     /// Workouts finished on each day, by its `localDate` key.
@@ -37,9 +39,15 @@ struct MonthCalendar: View {
                     .accessibilityAddTraits(.isHeader)
                 if !typeSize.isAccessibilitySize { Spacer() }
                 HStack(spacing: 0) {
+                    if monthsAway > 0 {
+                        Button("Today") { onMove(monthsAway) }
+                            .font(.topsetBody)
+                            .frame(minHeight: HitTarget.min)
+                            .padding(.horizontal, Space.s2)
+                    }
                     Button(action: { onMove(-1) }, label: { arrow("Previous month", systemImage: "chevron.left") })
                     Button(action: { onMove(1) }, label: { arrow("Next month", systemImage: "chevron.right") })
-                        .disabled(grid.interval.end > .now)
+                        .disabled(monthsAway == 0)
                 }
             }
             .labelStyle(.iconOnly)
@@ -62,7 +70,32 @@ struct MonthCalendar: View {
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s4)
         .cardSurface()
+        .contentShape(.rect)
+        // Alongside the scroll, so a vertical drag still scrolls the page.
+        .simultaneousGesture(swipe)
         .cue(.selection, trigger: grid.interval)
+    }
+
+    /// Months between this one and the month shown; 0 on this month.
+    private var monthsAway: Int {
+        let calendar = Calendar.current
+        let shown = calendar.dateComponents([.year, .month], from: grid.interval.start)
+        let now = calendar.dateComponents([.year, .month], from: .now)
+        return max(0, ((now.year ?? 0) - (shown.year ?? 0)) * 12 + (now.month ?? 0) - (shown.month ?? 0))
+    }
+
+    /// A mostly sideways swipe: right to the month before, left to the next.
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onEnded { drag in
+                let across = drag.translation.width
+                guard abs(across) > 60, abs(across) > abs(drag.translation.height) * 1.5 else { return }
+                if across > 0 {
+                    onMove(-1)
+                } else if monthsAway > 0 {
+                    onMove(1)
+                }
+            }
     }
 
     @ViewBuilder
@@ -77,6 +110,7 @@ struct MonthCalendar: View {
                     disc(number, date: date, count: count)
                 }
                 .buttonStyle(.plain)
+                .zoomSource(cell.key.map(MonthView.Day.zoomID))
                 .accessibilityLabel(label)
                 .accessibilityValue(count > 1 ? Text("\(count) workouts") : Text("Trained"))
             } else {
@@ -94,7 +128,7 @@ struct MonthCalendar: View {
     private func disc(_ number: Int, date: Date, count: Int, rested: Bool = false) -> some View {
         let didTrain = count > 0
         return Text(number.formatted())
-            .font(.system(.callout, design: .rounded, weight: didTrain ? .bold : .semibold))
+            .font(.system(.callout, design: .rounded, weight: didTrain ? .semibold : .regular))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)

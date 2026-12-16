@@ -20,15 +20,22 @@ struct CountsCard: View {
             typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         layout {
             cell(counts.week, "This week")
-            Divider().overlay(Palette.separator)
+            rule
             cell(counts.month, "This month")
-            Divider().overlay(Palette.separator)
+            rule
             cell(counts.year, "This year")
         }
         .fixedSize(horizontal: false, vertical: true)
         .cardSurface()
         .onChange(of: workouts.map(\.id), initial: true) { recount() }
         .onAppear { recount() }
+    }
+
+    /// A hairline between two counts, inset from the card's edges so the
+    /// three read as one card, never three tiles.
+    private var rule: some View {
+        Divider().overlay(Palette.separator)
+            .padding(typeSize.isAccessibilitySize ? .horizontal : .vertical, Space.s4)
     }
 
     /// Counts from this moment, so a screen left open past midnight or into

@@ -17,6 +17,14 @@ struct SessionChangeTests {
         #expect(SessionChange.between([set(nil, 12)], [set(nil, 10)]) == .up("+2 reps"))
     }
 
+    @Test("a best shows PR only against a session before")
+    func record() {
+        #expect(SessionChange.up("+5 lb").marksRecord(true))
+        #expect(SessionChange.same.marksRecord(true))
+        #expect(!SessionChange.first.marksRecord(true))
+        #expect(!SessionChange.up("+5 lb").marksRecord(false))
+    }
+
     @Test("only a gain is green")
     func green() {
         #expect(SessionChange.up("+5 lb").isUp)

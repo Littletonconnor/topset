@@ -14,6 +14,8 @@ public struct HistoryScreen: View {
 
     @State private var mode: Mode = .calendar
     @State private var month = Date.now
+    /// The edge the next month pushes in from: trailing going forward.
+    @State private var edge: Edge = .trailing
     @State private var search = ""
     /// The latest finished workout, to tell a new lifter from a month off.
     @Query private var latest: [Workout]
@@ -45,8 +47,13 @@ public struct HistoryScreen: View {
                             SectionLabel("Days trained")
                             CountsCard()
                         }
-                        MonthView(month: month, isNew: latest.isEmpty, onMove: move, onAgain: onAgain)
-                            .id(calendar.dateInterval(of: .month, for: month)?.start)
+                        // One month at a time; the old one leaves as the new one pushes in.
+                        ZStack(alignment: .top) {
+                            MonthView(month: month, isNew: latest.isEmpty, onMove: move, onAgain: onAgain)
+                                .id(calendar.dateInterval(of: .month, for: month)?.start)
+                                .motionTransition(.push(edge))
+                        }
+                        .clipped()
                     case .lifts:
                         LiftsList(search: search)
                     }
@@ -63,8 +70,20 @@ public struct HistoryScreen: View {
         }
     }
 
+    /// Moves by whole months, never past this one.
     private func move(_ months: Int) {
-        month = calendar.date(byAdding: .month, value: months, to: month) ?? month
+        guard months != 0, let next = calendar.date(byAdding: .month, value: months, to: month),
+            calendar.compare(next, to: .now, toGranularity: .month) != .orderedDescending
+        else { return }
+        let from: Edge = months > 0 ? .trailing : .leading
+        guard from != edge else {
+            Motion.animate(.layout) { month = next }
+            return
+        }
+        // The month on screen leaves by the transition it last drew with, so
+        // a change of direction reaches it one frame before the move.
+        edge = from
+        Task { @MainActor in Motion.animate(.layout) { month = next } }
     }
 }
 

@@ -12,6 +12,9 @@ struct MonthView: View {
         let key: String
         let date: Date
         var id: String { key }
+
+        /// The zoom between a day's disc and its sheet.
+        static func zoomID(_ key: String) -> String { "history-day-\(key)" }
     }
 
     let grid: MonthGrid
@@ -24,6 +27,7 @@ struct MonthView: View {
     /// Every program, for the days their weeks changed this month.
     @Query private var programs: [Store.Program]
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var day: Day?
     /// The workout Do this again picked, started once the day sheet has closed.
     @State private var again: Workout?
@@ -50,6 +54,7 @@ struct MonthView: View {
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
             DaySheet(key: day.key, date: day.date) { again = $0 }
+                .zoomFrom(reduceMotion ? nil : Day.zoomID(day.key))
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
