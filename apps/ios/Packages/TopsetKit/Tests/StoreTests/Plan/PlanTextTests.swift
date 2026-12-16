@@ -38,7 +38,7 @@ struct PlanTextTests {
 
     @Test("deload weeks read as a list")
     func deload() {
-        #expect(PlanText.deload(nil) == "None")
+        #expect(PlanText.deload(nil) == "When lifts stall")
         #expect(PlanText.deload(PlanDeload(weeks: [6])) == "Week 6")
         #expect(PlanText.deload(PlanDeload(weeks: [8, 4])) == "Weeks 4 and 8")
     }

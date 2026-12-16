@@ -6078,6 +6078,258 @@
         "because": "Hit 8, 8, 8. Aim for 10 on every set.",
         "rule_applied": "double"
       }
+    },
+    {
+      "name": "linear: every set at the bottom of the range, at target RPE → add the step",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 135
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 7
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 135,
+        "linear": true
+      },
+      "expected": {
+        "load_lb": 140,
+        "decision": "add_load",
+        "sets_delta": 0,
+        "because": "Hit 6, 6, 6. Adding 5 lb.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "linear: at the bottom of the range but over the RPE target → more reps first",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 135
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 9
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 9
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 135,
+        "linear": true
+      },
+      "expected": {
+        "load_lb": 135,
+        "decision": "add_reps",
+        "sets_delta": 0,
+        "because": "Hit 6, 6, 6. Aim for 10 on every set.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "linear: an empty bar takes a step over 10% at once",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 45
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 45,
+                "reps": 6,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 45,
+                "reps": 6,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 45,
+                "reps": 6,
+                "rpe": 7
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 45,
+        "linear": true
+      },
+      "expected": {
+        "load_lb": 50,
+        "decision": "add_load",
+        "sets_delta": 0,
+        "because": "Hit 6, 6, 6. Adding 5 lb.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "not linear: the same sets build reps",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "load",
+            "load_lb": 135
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "barbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 7
+              },
+              {
+                "type": "working",
+                "load_lb": 135,
+                "reps": 6,
+                "rpe": 7
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 135,
+        "linear": false
+      },
+      "expected": {
+        "load_lb": 135,
+        "decision": "add_reps",
+        "sets_delta": 0,
+        "because": "Hit 6, 6, 6. Aim for 10 on every set.",
+        "rule_applied": "double"
+      }
     }
   ]
 }
