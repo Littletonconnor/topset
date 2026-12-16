@@ -17,7 +17,6 @@ extension SettingsRecord {
                 barbell: preferences.stepBarbellLb, dumbbell: preferences.stepDumbbellLb,
                 machine: preferences.stepMachineLb, cable: preferences.stepCableLb),
             suggestWarmups: preferences.suggestWarmups,
-            showLastTime: preferences.showLastTime,
             keepAwake: preferences.keepAwake,
             appearance: preferences.appearance.rawValue,
             haptics: preferences.haptics.rawValue,

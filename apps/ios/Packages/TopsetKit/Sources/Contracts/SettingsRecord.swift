@@ -78,7 +78,6 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
     public var progressionKind: String
     public var steps: Steps
     public var suggestWarmups: Bool
-    public var showLastTime: Bool
     public var keepAwake: Bool
     public var appearance: String
     public var haptics: String
@@ -91,7 +90,7 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
 
     public init(
         id: SettingsID, restCompoundS: Int, restAccessoryS: Int, restAutostart: Bool, rpePrompt: String,
-        progressionKind: String, steps: Steps, suggestWarmups: Bool, showLastTime: Bool, keepAwake: Bool,
+        progressionKind: String, steps: Steps, suggestWarmups: Bool, keepAwake: Bool,
         appearance: String, haptics: String, sounds: Bool = true, notify: Notify, liveActivity: Bool,
         units: String = "lb"
     ) {
@@ -103,7 +102,6 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         self.progressionKind = progressionKind
         self.steps = steps
         self.suggestWarmups = suggestWarmups
-        self.showLastTime = showLastTime
         self.keepAwake = keepAwake
         self.appearance = appearance
         self.haptics = haptics
@@ -122,7 +120,6 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         case progression = "default_progression"
         case steps = "steps_lb"
         case suggestWarmups = "suggest_warmups"
-        case showLastTime = "show_last_time"
         case keepAwake = "keep_awake"
         case liveActivity = "live_activity"
     }
@@ -137,7 +134,6 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         progressionKind = try container.decode(Progression.self, forKey: .progression).kind
         steps = try container.decode(Steps.self, forKey: .steps)
         suggestWarmups = try container.decode(Bool.self, forKey: .suggestWarmups)
-        showLastTime = try container.decode(Bool.self, forKey: .showLastTime)
         keepAwake = try container.decode(Bool.self, forKey: .keepAwake)
         appearance = try container.decode(String.self, forKey: .appearance)
         haptics = try container.decode(String.self, forKey: .haptics)
@@ -157,7 +153,6 @@ public struct SettingsRecord: Codable, Hashable, Sendable {
         try container.encode(Progression(kind: progressionKind), forKey: .progression)
         try container.encode(steps, forKey: .steps)
         try container.encode(suggestWarmups, forKey: .suggestWarmups)
-        try container.encode(showLastTime, forKey: .showLastTime)
         try container.encode(keepAwake, forKey: .keepAwake)
         try container.encode(appearance, forKey: .appearance)
         try container.encode(haptics, forKey: .haptics)

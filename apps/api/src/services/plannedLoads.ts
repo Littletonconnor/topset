@@ -8,7 +8,8 @@ import { historyOf } from "./history.ts";
 import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import { blockOf } from "./periods.ts";
 import { rampedSlot, rampedWeek } from "./programRamp.ts";
-import { slotTarget } from "./programSlots.ts";
+import { lighterDays, slotTarget } from "./programSlots.ts";
+import { loadDayAdjustments } from "./dayAdjustments.ts";
 import { programSessions } from "./programView.ts";
 import type { ActiveProgram } from "./programs.ts";
 import type { Setup } from "./setup.ts";
@@ -27,7 +28,10 @@ export interface PlannedDay {
 export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay): Promise<Map<string, number>> {
   const { found, day } = plan;
   const block = blockOf(found);
-  const loaded = await programSessions(deps, caller, { found, today: plan.today });
+  const [loaded, adjustments] = await Promise.all([
+    programSessions(deps, caller, { found, today: plan.today }),
+    loadDayAdjustments(deps, caller, found.program.id),
+  ]);
   const week = blockWeek(block, plan.date);
   const calibrations = liftCalibrations(
     day.prescriptions.map((slot) => slot.exercise_id),
@@ -42,6 +46,7 @@ export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay)
     nextWeek: week,
     calibrations,
     experience: plan.athlete.experience,
+    lighterDays: lighterDays(adjustments),
   };
   const ramped = rampedWeek({ version: found.version, block, sessions: loaded.program, week });
   const loads = new Map<string, number>();

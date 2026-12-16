@@ -85,9 +85,7 @@ extension LiveWorkoutScreen {
                 entry: entry,
                 calibration: calibrating[item.exerciseID], menu: menu, removeDialog: removeDialog(for: [item]),
                 actions: cardActions(addSet: { log.addSet(to: item) }),
-                pinned: athlete?.pinnedNote(for: item.exerciseID).map { text in
-                    LiftPage.Pinned(text: text) { sheet = .pinnedNote(item) }
-                }
+                pinned: pinnedLine(for: item)
             )
         }
     }
@@ -123,6 +121,7 @@ extension LiveWorkoutScreen {
             lifts: lifts,
             menu: menu,
             liftMenu: { liftMenu($0, in: entries) },
+            pinned: { pinnedLine(for: $0) },
             dialogs: .init(
                 superset: RemoveSupersetDialog(
                     isPresented: Binding(

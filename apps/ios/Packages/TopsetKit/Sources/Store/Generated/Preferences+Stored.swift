@@ -27,8 +27,6 @@ public final class Preferences {
     public var stepCableLb: Double = 5
     /// `suggest_warmups`
     public var suggestWarmups: Bool = true
-    /// `show_last_time`
-    public var showLastTime: Bool = true
     /// `keep_awake`
     public var keepAwake: Bool = true
     /// `appearance`

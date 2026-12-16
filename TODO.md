@@ -42,6 +42,15 @@ named, or tell any thread.
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
 
+### Try on your phone
+
+On the next TestFlight build.
+
+- [ ] 🙋 **Kilograms**: switch to Kilograms in You › Units and equipment and
+      log a set; loads, plates and widgets should read in kilograms.
+- [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
+      show in the Health app.
+
 ### Other decisions
 
 - [ ] 🙋 **Add the Sign in with Apple key to Railway** (since 16 Dec; thread
@@ -54,7 +63,7 @@ named, or tell any thread.
       for a world-class app"). See Outcomes below. Recommended **1 · The
       live workout is App Store feature-ready**, then 2 and 3.
 - [ ] 🙋 **Pay for the faster Mac runner?** (`macos-26-xlarge`, $0.102 a
-      minute; the free runner takes about 12 minutes). See Fast builds.
+      minute; the free runner took 9 to 20 minutes on 16 Dec). See Fast builds.
 - [ ] 🙋 **Names for the three AI edit scopes** (Quick edits from a day). The
       app and MCP already use "Adjust today", "Change this exercise" and
       "Change my program"; say yes to keep them.
@@ -235,67 +244,6 @@ Claude reads the same rules over MCP.**
 - [ ] 🙋 Log a lift you have never done and check the first working set
       landed near its target.
 
-## Simulated lifters
-
-Simulated lifters train a year against the progression math
-(`packages/training/test/simulation.test.ts`; verify runs 20, CI 20 on a
-seed from each commit), and two of them log that year through the server
-(`apps/api/test/simulatedYear.test.ts`).
-**Done when a 100-lifter report has no finding a coach would call wrong.**
-
-- [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
-      assisted lifts losing help after a failed set or a layoff, RPE 6 at the
-      top of the range (4+ left) too small to move a set, a third stall
-      holding a load the lifter misses, AI lifts not ramping while they find
-      their weight.
-- [x] 🤖 The app runs a program's planned deload weeks: lighter loads and
-      fewer sets that week, with a "Deload week" reason, and those sessions
-      (and whole days made lighter for the week) marked so progression skips
-      them.
-- [x] 🤖 Lifts trained above 12 reps and lifters who only rate RPE 6 find
-      their weight: calibration reads sets up to 20 reps and RPE 6 as noisier
-      readings ([RFC 0025](rfc/0025-training-rules-from-simulated-lifters.md)).
-- [x] 🤖 A drop that rounds to a big kit step (10 to 5 lb dumbbells) holds,
-      so dumbbell lifts build reps instead of cycling between two weights.
-- [x] 🤖 Stalls count against the 6 sessions before each run and restart
-      after a break of more than 2 weeks, so an old best or an injury no
-      longer reads "No e1RM gain in 30 sessions".
-- [x] 🤖 A weak lifter's deadlift asks for the load that fits, down to the
-      empty bar, and the lift's Why this weight says to set the bar on blocks or stacked
-      plates under plate height (Connor picked, 15 Dec).
-- [ ] 🤖 The server marks an early deload's sessions as deloads too (today
-      only the planned deload weeks; the phone marks both).
-- [x] 🤖 The phone judged stalls from a lift's last 6 sessions, too few for
-      the second stall's drop; it now reads 15 when a workout finishes.
-- [x] 🤖 Two simulated lifters (pounds and kilograms, each with a break)
-      sync their year to the server, and an AI reads it back every four
-      weeks and saves a check-in: every read in its contract and unit, no
-      broken numbers, reads inside 300 ms, and the server's calibration
-      agrees with the phone's. A sim run had left display strings in pounds
-      for a kilogram lifter; it now puts the unit back.
-
-## Pounds or kilograms
-
-Lifters pick their unit in You › Units and equipment; every load reads, types
-and rounds in it ([RFC 0022](rfc/0022-weight-units.md)). **Done when switching
-to Kilograms shows a 20 kg bar, kilogram plate math and kilogram loads on
-every screen, widget and export, and Claude quotes your loads in kilograms.**
-
-- [x] 🤖 `units` setting, synced, with the region's unit for a new lifter.
-- [x] 🤖 Native Units menu; footers under Units and Gyms removed.
-- [x] 🤖 One load formatter and typed-load reader on the phone; every screen,
-      widget, Live Activity and the CSV export use it.
-- [x] 🤖 Plate math, rounding, milestones and starting weights on the
-      lifter's unit's grid; switching moves gyms and steps to that unit.
-- [x] 🤖 Lint: Swift strings name no weight unit outside the formatter.
-- [x] 🤖 Lint: TypeScript display strings name no weight unit outside the
-      formatter, after a load or in a sentence.
-- [x] 🤖 Perf test: 10,000 loads format in under 10 ms.
-- [x] 🤖 Server display strings, report figures and insight checks in the
-      lifter's unit; `get_athlete` returns `units`; AI-written loads round to
-      the lifter's default gym; instructions and glossary updated.
-- [ ] 🙋 Switch to Kilograms on your phone and log a set.
-
 ## Import from other apps
 
 Bring history in from MacroFactor, Strong, Hevy and Fitbod with no questions
@@ -378,9 +326,9 @@ with the rest of the program unchanged.**
       exercise id, and which tool fits. The lifter adds their own words
       ("zero sleep, keep it light") and sends; the prompt never sends by
       itself.
-- [ ] 🤖 Links that pre-fill a prompt, checked 12 Dec 2026 (none is a
-      documented API; keep each behind one function so a change is one
-      edit, and re-test before shipping):
+- [x] 🤖 Links that pre-fill a prompt, checked 12 Dec 2026 (none is a
+      documented API; every link comes from `AIClient.askURL`, so a change
+      is one edit; re-test before shipping):
   - ChatGPT: `https://chatgpt.com/?q=<prompt>` fills the composer when
     signed in (signed out on the web it sent at once) and opened the
     iPhone app.
@@ -505,7 +453,11 @@ when only a feature target changed, and Linux CI in under 2.**
       from scratch (2 to 4 minutes).
 - [x] 🤖 Turn code coverage off for the tests: the package's own scheme
       instrumented every module, and nothing read the result.
-- [ ] 🤖 Record the iOS check's time on main with the three changes above.
+- [x] 🤖 Record the iOS check's time on main with the three changes above.
+      The last 10 green runs on main (16 Dec) took 8m45s to 20m07s for
+      `build-and-test`, about 14.5 minutes in the middle: the busy night of
+      merges queued them beside each other, so the next step is still the
+      type-checking hot spots or the faster runner.
 - [x] 🤖 Dropped the compilation cache. Over 38 runs on 12 Dec, unpacking
       its 300 to 400 MB took 4 seconds to 3 minutes, runs that restored it
       compiled the tests no faster (3.5 to 6 minutes either way), and each
@@ -755,41 +707,6 @@ the phone in his bag, and it lands on the phone and in Apple Health.**
 - [ ] 🤖 A complication that opens today's workout.
 - [ ] 🙋 Log a workout from the Watch and check it on the phone.
 
-### Notes that stick to an exercise
-
-Machine settings and cues you want every time ("Seat 4, pin 6"). Hevy has
-it on its roadmap. **Done when a note set on a lift shows the next time that
-lift comes up, in any program.**
-
-- [x] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
-      under its name in the workout and on its Exercise screen, separate
-      from a single workout's note.
-- [x] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
-      sees the setup notes.
-- [x] 🤖 On the canvas Workout page.
-- [x] 🙋 Pick an option on the canvas (NT.C: one Note sheet with a Show
-      every time switch).
-- [ ] 🤖 The superset card shows each lift's pinned note under its name.
-
-### Body weight and measurements
-
-Strong, Hevy and MacroFactor track body weight, measurements and progress
-photos. Topset reads body weight from Apple Health only. **Done when Connor
-logs his weight and waist in Topset, sees their trend, and they appear in
-Apple Health.**
-
-- [x] 🤖 Design the screens on the canvas (where they live, the chart,
-      entry). Connor picked Body on You, under the profile (14 Dec).
-- [x] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
-      others), written to Apple Health and read from it, in pounds and
-      inches. Weight, waist and body fat go to Health; the others have no
-      Health type and stay in Topset.
-- [x] 🤖 Progress photos kept on the phone only, never synced or read by an
-      AI.
-- [x] 🤖 An MCP read of body weight and measurements over time (`get_body`).
-- [ ] 🙋 On your phone: log your weight and waist in You › Body, then check
-      they show in the Health app.
-
 ### How to do each exercise
 
 Every big app explains each lift, mostly with videos. Topset uses words and
@@ -846,12 +763,15 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
 ### Drop the "show last time" setting
 
 The live workout no longer shows "Last time" on the set card, and its Settings
-toggle is gone, but the setting is still stored and synced.
+toggle is gone. Since 16 Dec the phone neither stores nor sends the setting;
+the server still keeps `show_last_time` (default true) because app builds
+from before then require it when they read settings.
 
-- [ ] 🤖 Remove `show_last_time` from the settings contract: the Zod schema
-      and `pnpm gen`, a migration (`pnpm new:migration`), the API settings
-      service, seeds, and the phone's `Preferences`. Until then an AI that
-      sets it sees it saved with no effect.
+- [x] 🤖 The phone and its `Preferences` drop it, and the contract gives it
+      a default so a phone that leaves it out is accepted.
+- [ ] 🤖 Once no tester runs a build from before 16 Dec: remove it from the
+      Zod schema and `pnpm gen`, drop the column with a migration, and take
+      it out of the API settings service, seeds and fixtures.
 
 ### Mutation testing
 
@@ -864,10 +784,6 @@ toggle is gone, but the setting is still stored and synced.
 - [ ] 🤖 Add `type-coverage` (RFC 0003, part 6) once it runs on TypeScript 7,
       which has no JavaScript compiler API yet. Until then the type-aware
       `no-unsafe-*` rules hold `any` at zero.
-
-### More AI clients
-
-- [ ] 🤖 Gemini and Grok Build (formerly Cursor) setup steps, served from the API.
 
 ### Opening to other people
 
@@ -887,6 +803,105 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Body weight and measurements
+
+Strong, Hevy and MacroFactor track body weight, measurements and progress
+photos. Topset reads body weight from Apple Health only. **Done when Connor
+logs his weight and waist in Topset, sees their trend, and they appear in
+Apple Health.**
+
+- [x] 🤖 Design the screens on the canvas (where they live, the chart,
+      entry). Connor picked Body on You, under the profile (14 Dec).
+- [x] 🤖 Log body weight and measurements (waist, chest, arms, thighs and
+      others), written to Apple Health and read from it, in pounds and
+      inches. Weight, waist and body fat go to Health; the others have no
+      Health type and stay in Topset.
+- [x] 🤖 Progress photos kept on the phone only, never synced or read by an
+      AI.
+- [x] 🤖 An MCP read of body weight and measurements over time (`get_body`).
+
+### Simulated lifters
+
+Simulated lifters train a year against the progression math
+(`packages/training/test/simulation.test.ts`; verify runs 20, CI 20 on a
+seed from each commit), and two of them log that year through the server
+(`apps/api/test/simulatedYear.test.ts`).
+**Done when a 100-lifter report has no finding a coach would call wrong.**
+
+- [x] 🤖 Simulator, checks, nightly workflow; fixed what the first runs found:
+      assisted lifts losing help after a failed set or a layoff, RPE 6 at the
+      top of the range (4+ left) too small to move a set, a third stall
+      holding a load the lifter misses, AI lifts not ramping while they find
+      their weight.
+- [x] 🤖 The app runs a program's planned deload weeks: lighter loads and
+      fewer sets that week, with a "Deload week" reason, and those sessions
+      (and whole days made lighter for the week) marked so progression skips
+      them.
+- [x] 🤖 Lifts trained above 12 reps and lifters who only rate RPE 6 find
+      their weight: calibration reads sets up to 20 reps and RPE 6 as noisier
+      readings ([RFC 0025](rfc/0025-training-rules-from-simulated-lifters.md)).
+- [x] 🤖 A drop that rounds to a big kit step (10 to 5 lb dumbbells) holds,
+      so dumbbell lifts build reps instead of cycling between two weights.
+- [x] 🤖 Stalls count against the 6 sessions before each run and restart
+      after a break of more than 2 weeks, so an old best or an injury no
+      longer reads "No e1RM gain in 30 sessions".
+- [x] 🤖 A weak lifter's deadlift asks for the load that fits, down to the
+      empty bar, and the lift's Why this weight says to set the bar on blocks or stacked
+      plates under plate height (Connor picked, 15 Dec).
+- [x] 🤖 The server marks an early deload's sessions as deloads too, and
+      any day made lighter as a whole, as the phone does, so `get_program`'s
+      next targets skip them.
+- [x] 🤖 The phone judged stalls from a lift's last 6 sessions, too few for
+      the second stall's drop; it now reads 15 when a workout finishes.
+- [x] 🤖 Two simulated lifters (pounds and kilograms, each with a break)
+      sync their year to the server, and an AI reads it back every four
+      weeks and saves a check-in: every read in its contract and unit, no
+      broken numbers, reads inside 300 ms, and the server's calibration
+      agrees with the phone's. A sim run had left display strings in pounds
+      for a kilogram lifter; it now puts the unit back.
+
+### Pounds or kilograms
+
+Lifters pick their unit in You › Units and equipment; every load reads, types
+and rounds in it ([RFC 0022](rfc/0022-weight-units.md)). **Done when switching
+to Kilograms shows a 20 kg bar, kilogram plate math and kilogram loads on
+every screen, widget and export, and Claude quotes your loads in kilograms.**
+
+- [x] 🤖 `units` setting, synced, with the region's unit for a new lifter.
+- [x] 🤖 Native Units menu; footers under Units and Gyms removed.
+- [x] 🤖 One load formatter and typed-load reader on the phone; every screen,
+      widget, Live Activity and the CSV export use it.
+- [x] 🤖 Plate math, rounding, milestones and starting weights on the
+      lifter's unit's grid; switching moves gyms and steps to that unit.
+- [x] 🤖 Lint: Swift strings name no weight unit outside the formatter.
+- [x] 🤖 Lint: TypeScript display strings name no weight unit outside the
+      formatter, after a load or in a sentence.
+- [x] 🤖 Perf test: 10,000 loads format in under 10 ms.
+- [x] 🤖 Server display strings, report figures and insight checks in the
+      lifter's unit; `get_athlete` returns `units`; AI-written loads round to
+      the lifter's default gym; instructions and glossary updated.
+
+### Notes that stick to an exercise
+
+Machine settings and cues you want every time ("Seat 4, pin 6"). Hevy has
+it on its roadmap. **Done when a note set on a lift shows the next time that
+lift comes up, in any program.**
+
+- [x] 🤖 A pinned note per exercise, set from the lift's ⋯ menu, shown
+      under its name in the workout and on its Exercise screen, separate
+      from a single workout's note.
+- [x] 🤖 Synced, and read by `get_athlete` or `search_exercises` so an AI
+      sees the setup notes.
+- [x] 🤖 On the canvas Workout page.
+- [x] 🙋 Pick an option on the canvas (NT.C: one Note sheet with a Show
+      every time switch).
+- [x] 🤖 The superset card shows each lift's pinned note under its name.
+
+### More AI clients
+
+- [x] 🤖 Gemini and Grok Build (formerly Cursor) setup steps. They ship in
+      the app beside Claude's and ChatGPT's (`AIClient`), not from the API.
 
 ### Coaching evals, round 2
 

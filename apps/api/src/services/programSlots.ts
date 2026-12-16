@@ -1,5 +1,6 @@
 // One line per program slot: its prescription in house notation, and the next
 // target the program's progression rule gives from what was lifted there.
+import type { AdjustOp } from "@topset/schema/changes.ts";
 import type { Prescription, ProgramVersion } from "@topset/schema/program.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
 import { blockWeek } from "@topset/training/periods.ts";
@@ -32,6 +33,27 @@ export interface SlotContext {
   readonly calibrations: ReadonlyMap<string, { readonly state: CalibrationState }>;
   /** The lifter's experience: a new lifter's barbell compounds progress linearly. */
   readonly experience: Athlete["experience"];
+  /** The week and day keys a whole day was made lighter: an early deload or an off day. */
+  readonly lighterDays: ReadonlySet<string>;
+}
+
+/** "3 upper-a": one week's day of the program. */
+function dayOfWeek(week: number, dayKey: string): string {
+  return `${String(week)} ${dayKey}`;
+}
+
+/**
+ * The days a dated change made lighter as a whole: every lift scaled down,
+ * as an early deload or an off day does. Progression skips their sessions
+ * like a planned deload week's, as the phone does.
+ */
+export function lighterDays(
+  adjustments: readonly { readonly week: number; readonly dayKey: string; readonly changes: readonly AdjustOp[] }[],
+): Set<string> {
+  const lighter = adjustments.filter((adjustment) =>
+    adjustment.changes.some((op) => op.op === "scale_load" && op.slot_key === undefined && op.pct < 0),
+  );
+  return new Set(lighter.map((adjustment) => dayOfWeek(adjustment.week, adjustment.dayKey)));
 }
 
 /** "3 × 6–8 @ 7–8 · 2:30". */
@@ -99,7 +121,7 @@ function targetLine(result: NextTargetResult, scale: DistanceUnit): string {
   return result.reps === null ? load : `${load} × ${range(result.reps)}`;
 }
 
-/** This slot's past sessions, most recent first, deload weeks marked. */
+/** This slot's past sessions, most recent first, deload weeks and lighter days marked. */
 function slotHistory(slot: Prescription, context: SlotContext): MathExposure[] {
   const deloadWeeks = context.version.deload?.weeks ?? [];
   return context.sessions
@@ -109,9 +131,10 @@ function slotHistory(slot: Prescription, context: SlotContext): MathExposure[] {
         return [];
       }
       const week = blockWeek(context.block, session.local_date);
-      return [
-        { local_date: session.local_date, sets: entry.sets, deload: week !== null && deloadWeeks.includes(week) },
-      ];
+      const lighter =
+        week !== null && session.day_key !== null && context.lighterDays.has(dayOfWeek(week, session.day_key));
+      const deload = week !== null && (deloadWeeks.includes(week) || lighter);
+      return [{ local_date: session.local_date, sets: entry.sets, deload }];
     })
     .toReversed();
 }

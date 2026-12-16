@@ -12,6 +12,8 @@ struct SupersetCard: View {
     let lifts: [WorkoutExercise]
     let menu: SupersetMenu
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
+    /// Each lift's note for every workout, shown under its name.
+    let pinned: (WorkoutExercise) -> LiftPage.Pinned?
     let dialogs: Dialogs
     let actions: LiftPage.Actions
 
@@ -78,14 +80,18 @@ struct SupersetCard: View {
         .contextMenu { menu }
     }
 
-    /// One lift: its letter over the Set column, its ⋯ over the check.
+    /// One lift: its letter over the Set column, its ⋯ over the check, and
+    /// its pinned note under its name.
     private func liftLine(_ lift: WorkoutExercise) -> some View {
         let liftMenu = liftMenu(lift)
         return HStack(spacing: Space.s1) {
             StepNumber(letter: lift.supersetPlace ?? "")
             ExerciseIcon(lift.exerciseID, size: 32)
-            Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                .padding(.leading, Space.s1)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                if let note = pinned(lift) { LiftPage.pinnedLine(note) }
+            }
+            .padding(.leading, Space.s1)
             Spacer(minLength: 0)
             MoreMenu("More for \(lift.name)", placement: .inline, width: HitTarget.min) { liftMenu }
                 .modifier(dialogs.lift(lift))
