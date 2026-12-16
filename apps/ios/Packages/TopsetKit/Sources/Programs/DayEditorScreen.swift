@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
@@ -16,6 +17,7 @@ struct DayEditorScreen: View {
     /// The running program, when this day can also change for this week only.
     var thisWeek: Program?
 
+    @Environment(\.modelContext) private var context
     @State private var editing: Prescription?
     @State private var options: Prescription?
     @State private var swapping: SwapRequest?
@@ -85,7 +87,8 @@ struct DayEditorScreen: View {
         .sheet(item: $swapping) { request in
             ExerciseChooser(
                 mode: .swap(replacing: request.prescription),
-                suggestions: Catalog.alternatives(to: request.prescription.exerciseID)
+                suggestions: Catalog.alternatives(
+                    to: request.prescription.exerciseID, fit: .lifter(in: context))
             ) { picked in
                 if let exercise = picked.first { swap(request, to: exercise) }
             }

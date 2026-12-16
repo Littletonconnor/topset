@@ -22,7 +22,8 @@ extension WorkoutLog {
 
     /// Swaps an exercise for another lift, today only. Sets already logged
     /// stay under the old lift, so the record shows what was really done;
-    /// the sets left move to the new one, pre-filled from its own history.
+    /// the sets left move to the new one, pre-filled from its own history,
+    /// or, new to the lifter, from the old lift's strength when the two are related.
     /// Returns the new exercise, or nil when there is nothing left to move:
     /// a finished lift is done, and Add exercise is the way to do another.
     @discardableResult
@@ -36,6 +37,8 @@ extension WorkoutLog {
         let added = add(replacement, to: workout, for: athlete)
         trim(added, to: keeps ? left : max(left, 1))
         added.slotKey = exercise.slotKey
+        added.backoffPct = exercise.backoffPct
+        startNear(added, from: exercise)
         exercise.slotKey = nil
         // The new lift takes the old one's place in its superset.
         added.superset = exercise.superset

@@ -6,11 +6,12 @@ extension WorkoutLog {
     /// Where Topset stands on this lift. A lift the catalog doesn't know
     /// can't be calibrated, so it counts as known and follows the plain
     /// rules: no in-session load moves, no larger first steps.
-    /// Pass `own` when the lift's recent sessions are already read, so they aren't read twice.
-    public func calibrationState(of exercise: WorkoutExercise, nearFailure: Int? = nil, own: [Exposure]? = nil)
-        -> CalibrationState
-    {
-        calibration(of: exercise, nearFailure: nearFailure, own: own)?.state ?? .calibrated
+    /// Pass `own` when the lift's recent sessions are already read, and
+    /// `offset` when the rating offset is, so they aren't read twice.
+    public func calibrationState(
+        of exercise: WorkoutExercise, nearFailure: Int? = nil, own: [Exposure]? = nil, offset: RatingOffset? = nil
+    ) -> CalibrationState {
+        calibration(of: exercise, nearFailure: nearFailure, own: own, offset: offset)?.state ?? .calibrated
     }
 
     /// The lifts in this workout Topset isn't sure of yet, by exercise id,
@@ -19,9 +20,10 @@ extension WorkoutLog {
     /// call it when the workout opens or its lifts change, never on a tap.
     public func calibratingLifts(in workout: Workout) -> [String: CalibrationState] {
         let nearFailure = nearFailureSessions()
+        let offset = knownOffset(before: workout.startedAt)
         var states: [String: CalibrationState] = [:]
         for exercise in workout.exercises where states[exercise.exerciseID] == nil {
-            let state = calibrationState(of: exercise, nearFailure: nearFailure)
+            let state = calibrationState(of: exercise, nearFailure: nearFailure, offset: offset)
             if state != .calibrated { states[exercise.exerciseID] = state }
         }
         return states
@@ -32,15 +34,15 @@ extension WorkoutLog {
     /// the server: a related lift the lifter has logged (bench from squat),
     /// then bodyweight, sex and experience from the profile, then the
     /// floor. Nil for an exercise the catalog doesn't know. Pass
-    /// `nearFailure` when asking for several lifts, so it's read once.
-    public func calibration(of exercise: WorkoutExercise, nearFailure: Int? = nil, own: [Exposure]? = nil)
-        -> Calibration?
-    {
+    /// `nearFailure` and `offset` when asking for several lifts, so each is read once.
+    public func calibration(
+        of exercise: WorkoutExercise, nearFailure: Int? = nil, own: [Exposure]? = nil, offset: RatingOffset? = nil
+    ) -> Calibration? {
         let started = exercise.workout?.startedAt ?? .now
         return calibration(
             of: exercise.exerciseID, before: started,
             asOf: exercise.workout?.localDate ?? LocalDate.string(for: started),
-            known: KnownHistory(nearFailure: nearFailure, own: own))
+            known: KnownHistory(nearFailure: nearFailure, own: own, offset: offset))
     }
 
     /// The same, for a lift outside a workout (its page in History): from
@@ -54,6 +56,8 @@ extension WorkoutLog {
         var nearFailure: Int?
         /// The lift's own sessions before this workout, newest first.
         var own: [Exposure]?
+        /// The lifter's rating offset before this workout.
+        var offset: RatingOffset?
     }
 
     private func calibration(of exerciseID: String, before started: Date, asOf: String, known: KnownHistory)
@@ -72,7 +76,8 @@ extension WorkoutLog {
         let lifter = CalibrationLifter(
             experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
             bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
-            nearFailureSessions: known.nearFailure ?? nearFailureSessions())
+            nearFailureSessions: known.nearFailure ?? nearFailureSessions(),
+            ratingOffset: known.offset ?? knownOffset(before: started))
         return Calibrate.many(
             [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,
             exercise: Self.calibrationInput

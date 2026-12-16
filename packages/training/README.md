@@ -30,6 +30,8 @@ Server does math, agents do judgment: an AI never computes these numbers, it quo
 | `src/warmups.ts`      | Warm-up sets before a lift's first working set                                                |
 | `src/calibration/`    | How sure Topset is of each lift's strength, and the load a lift with little history starts at |
 | `src/blockRamp.ts`    | A ramping block: each week's RPE range, and the sets a muscle earns by meeting its targets    |
+| `src/ratingOffset.ts` | How many reps a lifter's ratings run easy or hard, learned from what they lifted next         |
+| `src/swaps.ts`        | Lifts to swap in, ranked to keep the stimulus, and a swapped-in lift's first e1RM             |
 
 ## The formulas, in plain words
 
@@ -103,6 +105,12 @@ Every result has a `because` line in the house voice, 80 characters max: "Hit 8,
 **Session start** (`src/progression/sessionStart.ts`): after more than 4 weeks away the first load drops 1% a week beyond the fourth (2% from age 65), at most 20%. A first working set 2 or more RPE points harder than the lift's e1RM predicts offers a lighter day, 5% off the sets still to come; the lifter decides. RPE 6 means 4 or more reps left, which is open-ended, so it never offers one. Warm-ups are never rated.
 
 **Within a session** (`src/progression/inSession.ts`), while a lift finds its weight: warm-ups are never rated, so the first working set is the first signal. After a working set, two or more points off target (each rep short of the range, or past its top, counts as a point) moves the next set 4% a point, at most 10% up and 15% down; a first set 3 or more reps short, or at RPE 10 short of the range, drops the full 15%. One point off holds, and two changes is the most.
+
+**Rating offset** (`src/ratingOffset.ts`): one number per lifter, in reps, for how far their ratings run from the truth. A set rated 8 or 9 says how many reps were possible (reps + 10 − RPE). A later set within 4 weeks at the same or a heavier load that beat it says the rating ran easy by at least that many; a later set at RPE 10 at the same load says exactly how many, either way. It starts at calibration's lean by experience and moves with each session's evidence, bounded to ±2 reps. Once it is a rep or more with a spread under half a rep, every rating is read that many reps easier or harder (RPE 6 and 10 never move): in progression, the set-to-set rule, the lighter-day offer, today's reading and calibration. Logged ratings never change.
+
+**Today's reading** (`src/progression/todayReading.ts`): the first working set of each lift, read as an e1RM through the rating offset, against the lift's estimate. When the first two lifts both read 5% or more under, the lifts still to come that train the same muscle groups start 5% lighter. A good day adds nothing beyond the set-to-set rule. A top set with back-offs sets them from what it showed: on target it counts as is, off target its e1RM is turned back into the load that would have been.
+
+**Swaps** (`src/swaps.ts`): lifts for the same main muscle group, tracked the same way, that the gym can load and the lifter's constraints allow (`src/constraintAreas.ts`), ranked by the same main muscle, the same movement, done before, long-length, then the same kind of load. A swapped-in lift related to the old one in the calibration ratios starts from the old lift's e1RM.
 
 **A ramping block** (`src/blockRamp.ts`): effort climbs over each run of training weeks between deloads, by round(points × week index ÷ (run length − 1)). Barbell compounds and isolation climb 1 point and other compounds 2. The top stops at 9, or at 10 on isolation and machines. A muscle gains one set a week for each earlier week of the run in which every slot training it met its target, meaning every working set reached the bottom of the reps at or under the top RPE. The set goes to that muscle's slot with the fewest sets added so far, and only while no muscle passes the weekly cap of 20 (a set where the muscle helps counts 0.5) and the slot stays at 10 sets or fewer.
 

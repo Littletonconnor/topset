@@ -24,7 +24,8 @@ extension WorkoutLog {
     /// The offer after a rated first working set, or nil when it felt as
     /// expected, the lift is still finding its weight (its sets already move
     /// the load), or no working set is left at the load it lifted. Warm-ups
-    /// are never rated, so they never offer.
+    /// are never rated, so they never offer. The rating is read through the
+    /// lifter's rating offset.
     public func lighterDay(after set: WorkoutSet) -> LighterDay? {
         guard set.type == .working, set.isLogged, let rpe = set.rpe, let planned = set.loadLb,
             let reps = set.reps, let exercise = set.exercise, let catalog = Catalog.exercise(exercise.exerciseID)
@@ -33,13 +34,15 @@ extension WorkoutLog {
         let earlier = sets.prefix { $0.id != set.id }
         guard !earlier.contains(where: { $0.type != .warmup && $0.isLogged }),
             sets.contains(where: { $0.type != .warmup && !$0.isLogged && $0.loadLb == planned }),
-            let calibration = calibration(of: exercise), calibration.state != .finding
+            let workout = exercise.workout, case let offset = tapOffset(for: workout),
+            let calibration = calibration(of: exercise, offset: offset), calibration.state != .finding
         else { return nil }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         guard
             let offer = SessionStart.offDayOffer(
                 plannedLb: planned, e1rmLb: calibration.e1rmLb,
-                firstSet: InSession.Rated(loadLb: planned, reps: reps, rpe: rpe),
+                firstSet: InSession.Rated(
+                    loadLb: planned, reps: reps, rpe: RatingOffset.corrected(rpe, applied: offset.applied)),
                 kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps)),
             let because = offer.because
         else { return nil }

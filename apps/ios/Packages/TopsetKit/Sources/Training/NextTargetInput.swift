@@ -137,6 +137,9 @@ public struct NextTargetInput: Hashable, Sendable {
     public var linear: Bool
     /// Catalog `distance_unit`, for the words of a distance target.
     public var distanceUnit: DistanceUnit?
+    /// Whole reps the lifter's ratings run easy (+) or hard (−), from
+    /// `RatingOffset.applied`; ratings are read through it.
+    public var ratingOffset: Double
     /// This lift's pace in percent of e1RM a week from its own log (`Pace`
     /// with source `.log`); nil while it rests on the prior. A lift climbing
     /// fast enough to cover two load steps between sessions takes both.
@@ -158,6 +161,7 @@ public struct NextTargetInput: Hashable, Sendable {
         calibrationState: CalibrationState = .calibrated,
         linear: Bool = false,
         distanceUnit: DistanceUnit? = nil,
+        ratingOffset: Double = 0,
         pacePctPerWeek: Double? = nil
     ) {
         self.rule = rule
@@ -175,6 +179,7 @@ public struct NextTargetInput: Hashable, Sendable {
         self.calibrationState = calibrationState
         self.linear = linear
         self.distanceUnit = distanceUnit
+        self.ratingOffset = ratingOffset
         self.pacePctPerWeek = pacePctPerWeek
     }
 

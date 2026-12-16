@@ -2,6 +2,7 @@
 // off its target moves the next one. Warm-ups are never rated, so the first
 // working set is the first signal.
 import { lighterLoad, snapLoad } from "../loads.ts";
+import { correctedRpe } from "../ratingOffset.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { GymInput, LoadingType, Range } from "../types.ts";
 import { clip, loadText } from "./voice.ts";
@@ -59,6 +60,8 @@ export interface SetToSetInput {
   /** Changes already made to this exercise today; a set that landed within a point ends them. */
   readonly adjustments: number;
   readonly settled: boolean;
+  /** Whole reps the lifter's ratings run easy (+) or hard (−), from `appliedOffset`. Default 0. */
+  readonly rating_offset?: number;
 }
 
 function points(input: SetToSetInput): {
@@ -68,11 +71,12 @@ function points(input: SetToSetInput): {
   readonly extra: number;
 } {
   const { set, target } = input;
+  const rpe = set.rpe === null ? null : correctedRpe(set.rpe, input.rating_offset ?? 0);
   const short = Math.max(0, target.reps.min - set.reps);
   const extra = Math.max(0, set.reps - target.reps.max);
-  const over = set.rpe === null ? 0 : Math.max(0, set.rpe - target.rpe.max);
-  const open = set.rpe !== null && set.rpe <= OPEN_ENDED_RPE && set.reps >= target.reps.max ? 1 : 0;
-  const under = set.rpe === null || short > 0 ? 0 : Math.max(0, target.rpe.min - set.rpe + open);
+  const over = rpe === null ? 0 : Math.max(0, rpe - target.rpe.max);
+  const open = rpe !== null && rpe <= OPEN_ENDED_RPE && set.reps >= target.reps.max ? 1 : 0;
+  const under = rpe === null || short > 0 ? 0 : Math.max(0, target.rpe.min - rpe + open);
   // Reps past the top offset effort over target, and effort over target offsets them: 13 reps at RPE 10
   // against 8–10 @ 8 is one point light, not two points heavy.
   return { down: Math.max(0, over + short - extra), up: Math.max(0, under + extra - over), short, extra };
@@ -110,7 +114,8 @@ function changeFor(input: SetToSetInput): number {
  * first set 3 or more reps short, or at RPE 10 short of the range, drops the
  * full 15%. One point off is noise and holds, and so does a drop that rounds
  * to a big kit step (10 to 5 lb dumbbells). RPE 6 at the top of the range
- * is open-ended (4 or more left), so it counts a point further under. Two changes at most. On an
+ * is open-ended (4 or more left), so it counts a point further under. Ratings
+ * are read through the lifter's rating offset. Two changes at most. On an
  * assisted lift the help moves the other way: lighter is more help.
  */
 export function nextSetLoad(input: SetToSetInput, kit: Kit): InSessionLoad {

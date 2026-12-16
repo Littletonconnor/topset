@@ -2,6 +2,7 @@
 // away, and an offer of a lighter day when the first working set felt much
 // harder than the lift's e1RM predicts.
 import { lighterLoad, snapLoad } from "../loads.ts";
+import { correctedRpe } from "../ratingOffset.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { daysBetween } from "../weeks.ts";
 import type { InSessionLoad, Kit } from "./inSession.ts";
@@ -62,14 +63,17 @@ export function expectedRpe(e1rmLb: number, set: { readonly load_lb: number; rea
  * offers a lighter day: 5% off the planned load for the sets still to come.
  * An offer the lifter can take, never a change; null when the set felt as
  * expected. Warm-ups are never rated, so they never offer. Never on an
- * assisted lift, whose e1RM is not about the help it gets.
+ * assisted lift, whose e1RM is not about the help it gets. The rating is
+ * read through the lift's `rating_offset` (whole reps, default 0).
  */
 export function offDayOffer(
-  lift: { readonly planned_lb: number; readonly e1rm_lb: number },
-  firstSet: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null },
+  lift: { readonly planned_lb: number; readonly e1rm_lb: number; readonly rating_offset?: number },
+  logged: { readonly load_lb: number; readonly reps: number; readonly rpe: number | null },
   kit: Kit,
 ): InSessionLoad | null {
   const planned = lift.planned_lb;
+  const offset = lift.rating_offset ?? 0;
+  const firstSet = { ...logged, rpe: logged.rpe === null ? null : correctedRpe(logged.rpe, offset) };
   // 6 and below mean 4 or more reps left: open-ended, so never a sign of a heavy day.
   if (kit.assisted === true || firstSet.rpe === null || firstSet.rpe <= OPEN_ENDED_RPE || firstSet.load_lb <= 0) {
     return null;

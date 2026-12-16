@@ -68,12 +68,15 @@ public enum InSession {
         public var adjustments: Int
         /// A set landed within a point of target, which ends the changes.
         public var settled: Bool
+        /// Whole reps the lifter's ratings run easy (+) or hard (−), from `RatingOffset.applied`.
+        public var ratingOffset: Double
 
-        public init(loadLb: Double, first: Bool, adjustments: Int, settled: Bool) {
+        public init(loadLb: Double, first: Bool, adjustments: Int, settled: Bool, ratingOffset: Double = 0) {
             self.loadLb = loadLb
             self.first = first
             self.adjustments = adjustments
             self.settled = settled
+            self.ratingOffset = ratingOffset
         }
     }
 
@@ -87,7 +90,8 @@ public enum InSession {
     /// 15% down; a first set 3 or more reps short, or at RPE 10 short of the
     /// range, drops the full 15%. One point off is noise and holds. Two
     /// changes at most. RPE 6 at the top of the range is open-ended (4 or more
-    /// left), so it counts a point further under. On an assisted lift the load is the help, so it moves
+    /// left), so it counts a point further under. Ratings are read through the
+    /// lifter's rating offset. On an assisted lift the load is the help, so it moves
     /// the other way: lighter is more help.
     public static func nextSetLoad(
         after set: Logged,
@@ -101,7 +105,9 @@ public enum InSession {
         guard !progress.settled, progress.adjustments < maxAdjustments else { return hold }
         let short = max(0, Int(target.reps.min) - set.reps)
         let extra = max(0, set.reps - Int(target.reps.max))
-        let change = changeFor(set, target: target, first: progress.first)
+        let read = Logged(
+            reps: set.reps, rpe: set.rpe.map { RatingOffset.corrected($0, applied: progress.ratingOffset) })
+        let change = changeFor(read, target: target, first: progress.first)
         let load = change == 0 ? loadLb : moved(loadLb, change: change, kit: kit)
         let wrongWay = assisted ? (change > 0) == (load > loadLb) : change > 0 && load < loadLb
         guard load != loadLb, !wrongWay else { return hold }
