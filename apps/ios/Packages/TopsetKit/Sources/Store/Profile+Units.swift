@@ -28,3 +28,28 @@ extension Profile {
         Diagnostics.note("units changed", area: "settings", ["units": .name(unit.rawValue)])
     }
 }
+
+extension Profile {
+    /// True while the lifter's weight steps are the ones their gym gives
+    /// (or the usual ones), so a change of gym carries them along.
+    public func stepsFollowGym(_ athlete: Athlete, gym: GymInput? = nil) -> Bool {
+        let preferences = preferences(of: athlete)
+        let unit = preferences.units
+        let gym = gym ?? athlete.defaultGym?.input ?? unit.standardGym
+        return preferences.steps == unit.steps(for: gym) || preferences.steps == unit.standardSteps
+    }
+
+    /// Sets the weight steps to what the default gym gives, as You › Training
+    /// does with Set my own off, and as a gym change does while they follow it.
+    public func useGymSteps(for athlete: Athlete) {
+        let preferences = preferences(of: athlete)
+        let unit = preferences.units
+        let steps = unit.steps(for: athlete.defaultGym?.input ?? unit.standardGym)
+        guard preferences.steps != steps else { return }
+        preferences.stepBarbellLb = steps.barbell
+        preferences.stepDumbbellLb = steps.dumbbell
+        preferences.stepMachineLb = steps.machine
+        preferences.stepCableLb = steps.cable
+        save()
+    }
+}

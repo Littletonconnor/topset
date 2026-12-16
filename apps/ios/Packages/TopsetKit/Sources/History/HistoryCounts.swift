@@ -3,7 +3,8 @@ import Store
 
 /// Days trained this week, this month and this year: the blue days on the
 /// calendar, so two workouts on one day count once. Always counted from
-/// today so paging the calendar leaves them alone.
+/// today so paging the calendar leaves them alone. The month's count reads
+/// "2 this week" from it.
 struct HistoryCounts: Equatable {
     var week = 0
     var month = 0

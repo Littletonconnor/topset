@@ -2,10 +2,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// First run: Welcome, sign-in (Apple, or email and a 6-digit code), the two
-/// required questions, then the skippable setup steps: your week, your gym,
-/// how weights go up, the Health and notification primers, Connect your AI
-/// and the first program. Every answer saves as Continue is tapped, and the
+/// First run: Welcome, sign-in (Apple, or email and a 6-digit code, or none
+/// yet), the two required questions, then the skippable setup steps: your
+/// week, your gym, how weights go up, the Health and notification primers,
+/// Connect your AI (once there is an account) and the first program. Every answer saves as Continue is tapped, and the
 /// athlete keeps the step to reopen on, so quitting mid-way resumes there.
 /// Finishing the last step ends onboarding; `AppFeature` watches for it.
 public struct OnboardingFlow: View {
@@ -73,7 +73,8 @@ public struct OnboardingFlow: View {
             WelcomeScreen(
                 signIn: signIn,
                 onSignedIn: { signedIn($0) },
-                onEmail: { path.append(.email) }
+                onEmail: { path.append(.email) },
+                onWithout: { path.append(.aboutYou(SignInIdentity(name: "", email: nil))) }
             )
         }
     }
@@ -165,7 +166,9 @@ public struct OnboardingFlow: View {
     private func advance(past step: SetupStep) {
         guard let athlete = athletes.first else { return }
         Profile(context: context).finish(step, for: athlete)
-        if let next = step.next { path.append(.setup(next)) }
+        if let next = step.next(for: athlete.experience, hasAccount: athlete.hasAccount) {
+            path.append(.setup(next))
+        }
     }
 }
 

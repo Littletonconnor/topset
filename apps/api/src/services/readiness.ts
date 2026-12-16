@@ -1,7 +1,7 @@
 // get_readiness, and the readiness days other reads count: readiness-v1 from
 // packages/training over the athlete's HRV, resting heart rate and sleep.
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
-import type { GetReadinessOutput } from "@topset/schema/mcp/readPlan.ts";
+import type { GetReadinessOutput } from "@topset/schema/mcp/readBody.ts";
 import { BASELINE_WINDOW_DAYS, readiness } from "@topset/training/readiness.ts";
 import type { MetricInput, ReadinessInputResult, ReadinessResult } from "@topset/training/readiness.ts";
 import { addDays } from "@topset/training/weeks.ts";
@@ -73,15 +73,13 @@ function headlineFor(today: ReadinessResult, logged: boolean): string {
     return "No readiness today: no HRV, resting HR or sleep has synced yet.";
   }
   if (today.score === null) {
-    return `No readiness score yet: it needs 14 days of history and has ${today.baseline_days}.`;
+    return `No baseline yet: it needs 14 days of history and has ${today.baseline_days}.`;
   }
   const band = today.band.charAt(0).toUpperCase() + today.band.slice(1);
   const downs = today.inputs.filter((input) => input.effect === "down");
   const ups = today.inputs.filter((input) => input.effect === "up");
   const reasons = (downs.length > 0 ? downs : ups).map(reason);
-  return reasons.length === 0
-    ? `${band} today (${today.score}): everything near baseline.`
-    : `${band} today (${today.score}): ${reasons.join(", ")}.`;
+  return reasons.length === 0 ? `${band} today: everything near baseline.` : `${band} today: ${reasons.join(", ")}.`;
 }
 
 export async function readinessReport(
@@ -98,14 +96,13 @@ export async function readinessReport(
   }
   const logged = today.inputs.length > 0 || today.baseline_days > 0;
   const caveats =
-    today.score === null && logged ? [`Readiness starts after 14 days of data; ${today.baseline_days} so far.`] : [];
+    today.score === null && logged ? [`Baselines start after 14 days of data; ${today.baseline_days} so far.`] : [];
   return {
     ...envelope(context, { headline: headlineFor(today, logged), caveats }),
     today: logged
       ? {
           date: today.local_date,
           band: today.band,
-          score: today.score,
           inputs: today.inputs.map((item) => ({ ...item, display: inputDisplay(item) })),
           source: null,
         }
@@ -113,7 +110,7 @@ export async function readinessReport(
     days: results
       .slice(0, -1)
       .toReversed()
-      .map((day) => ({ date: day.local_date, band: day.band, score: day.score })),
+      .map((day) => ({ date: day.local_date, band: day.band })),
     baseline_days: today.baseline_days,
   };
 }

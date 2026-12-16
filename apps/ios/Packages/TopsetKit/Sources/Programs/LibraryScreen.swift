@@ -5,10 +5,11 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// All programs: the one running or starting, then finished ones with their
-/// dates and how many workouts you did. Press and hold a program to run it
-/// again, copy, rename or delete it; swipe a finished one to delete it, with
-/// Undo until the toast goes.
+/// All programs: the one running or starting, then stopped ones that can pick
+/// up where they left off, then finished ones with their dates and how many
+/// workouts you did. Press and hold a program to stop it, pick it up again,
+/// run it again, copy, rename or delete it; swipe one that isn't running to
+/// delete it, with Undo until the toast goes.
 struct LibraryScreen: View {
     let onCopy: (Program) -> Void
     let onRunAgain: (Program) -> Void
@@ -17,6 +18,8 @@ struct LibraryScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Environment(\.modelContext) private var context
     @State private var runs: [String: ProgramRun] = [:]
+    /// The week each stopped program picks up at.
+    @State private var resumeAt: [String: Int] = [:]
     @State private var renaming: Program?
     @State private var newName = ""
     @State private var deleting: Program?
@@ -32,14 +35,25 @@ struct LibraryScreen: View {
                     row(current)
                 }
             }
-            let finished = programs.filter { $0.status != .active && $0.id != pending?.id }
+            let others = programs.filter { $0.status != .active && $0.id != pending?.id }
+            let stopped = others.filter { resumeAt[$0.id] != nil }
+            let finished = others.filter { resumeAt[$0.id] == nil }
+            if !stopped.isEmpty {
+                Section {
+                    ForEach(stopped) { row($0) }
+                } header: {
+                    SectionLabel("Stopped")
+                } footer: {
+                    if finished.isEmpty { footer }
+                }
+            }
             if !finished.isEmpty {
                 Section {
                     ForEach(finished) { row($0) }
                 } header: {
                     SectionLabel("Finished")
                 } footer: {
-                    Text("Touch and hold a program to run it again, copy or rename it. Swipe to delete.")
+                    footer
                 }
             }
         }
@@ -50,7 +64,7 @@ struct LibraryScreen: View {
         .toast($toast) { commitDelete() }
         .onDisappear { commitDelete() }
         .onAppear(perform: count)
-        .onChange(of: programs.count) { count() }
+        .onChange(of: programs.map(\.status)) { count() }
         .alert("Rename program", isPresented: renameShown) {
             TextField("Name", text: $newName)
             Button("Cancel", role: .cancel) {}
@@ -71,7 +85,14 @@ struct LibraryScreen: View {
             }
         }
         .contextMenu {
-            if program.status != .active {
+            if program.status == .active {
+                if program.calendar?.hasStarted() == true {
+                    Button("Stop program", systemImage: "stop.circle") { ProgramBook(context: context).stop(program) }
+                }
+            } else if let week = resumeAt[program.id] {
+                Button("Pick up at week \(week)", systemImage: "play") { ProgramBook(context: context).resume(program) }
+                Button("Start over from week 1", systemImage: "arrow.counterclockwise") { onRunAgain(program) }
+            } else {
                 Button("Run it again", systemImage: "play") { onRunAgain(program) }
             }
             Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
@@ -105,11 +126,21 @@ struct LibraryScreen: View {
         ProgramBook(context: context).delete(program)
     }
 
-    /// One count per program when the list opens, never per render.
+    private var footer: some View {
+        Text("Touch and hold a program to pick it up, run it again, copy or rename it. Swipe to delete.")
+    }
+
+    /// One count per program when the list opens or one stops or starts, never per render.
     private func count() {
+        let book = ProgramBook(context: context)
         var counted: [String: ProgramRun] = [:]
-        for program in programs { counted[program.id] = ProgramRun.of(program, in: context) }
+        var weeks: [String: Int] = [:]
+        for program in programs {
+            counted[program.id] = ProgramRun.of(program, in: context)
+            weeks[program.id] = book.resumeWeek(of: program)
+        }
         runs = counted
+        resumeAt = weeks
     }
 
     private var renameShown: Binding<Bool> {

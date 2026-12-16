@@ -8,8 +8,9 @@
 // plans it on its new date.
 import type { ProgramVersion, Schedule } from "@topset/schema/program.ts";
 import type { PlannedSessionInput } from "@topset/training/adherence.ts";
-import { addDays, weekStartFrom } from "@topset/training/weeks.ts";
-import { blockWeek } from "@topset/training/periods.ts";
+import { blockRuns, weekFirstDay } from "@topset/training/blockRuns.ts";
+import { addDays } from "@topset/training/weeks.ts";
+import { blockWeek, blockWeekStart } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
 import { opsFor } from "./dayAdjustments.ts";
 import type { DayAdjustment } from "./dayAdjustments.ts";
@@ -46,7 +47,7 @@ function scheduled(scope: PlanScope, span: { from: string; to: string }): Planne
     }
     const weekday = WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7];
     const deloadDelta = version.deload?.weeks.includes(week) === true ? version.deload.sets_delta : 0;
-    const weekStart = weekStartFrom(date, block.start);
+    const weekStart = blockWeekStart(block, date);
     const anyDays = version.schedule === "any_days";
     for (const day of version.days) {
       const dated = anyDays
@@ -83,8 +84,8 @@ export function plannedDays(scope: PlanScope, span: { from: string; to: string }
     return scheduled(scope, span);
   }
   // A moved session stays in its week, so the weeks around the span hold every session that can land in it.
-  const first = scope.block.start;
-  const wide = { from: weekStartFrom(span.from, first), to: addDays(weekStartFrom(span.to, first), 6) };
+  const { block } = scope;
+  const wide = { from: blockWeekStart(block, span.from), to: addDays(blockWeekStart(block, span.to), 6) };
   return scheduled(scope, wide)
     .flatMap((day) => {
       const date = datedOn(day, adjustments);
@@ -100,7 +101,7 @@ export function plannedInputs(days: readonly PlannedDay[]): PlannedSessionInput[
 
 /** The date a program plans one week's day on, before dated changes. */
 export function plannedOn(scope: PlanScope, week: number, dayKey: string): string | null {
-  const from = addDays(scope.block.start, (week - 1) * 7);
+  const from = weekFirstDay(blockRuns(scope.block.start, scope.block.resumes), week);
   const found = scheduled(scope, { from, to: addDays(from, 6) }).find((day) => day.dayKey === dayKey);
   return found?.date ?? null;
 }
@@ -114,7 +115,7 @@ type Logged = readonly { readonly local_date: string; readonly day_key: string |
  */
 function nextInOrder(scope: PlanScope, sessions: Logged, today: string): PlannedDay | null {
   const start = scope.block.start;
-  const first = today < start ? start : weekStartFrom(today, start);
+  const first = today < start ? start : blockWeekStart(scope.block, today);
   for (const weekStart of [first, addDays(first, 7)]) {
     const weekEnd = addDays(weekStart, 6);
     const done = new Set(
@@ -134,11 +135,11 @@ function nextInOrder(scope: PlanScope, sessions: Logged, today: string): Planned
  * week, early or late, the way adherence pairs them.
  */
 export function nextUndone(scope: PlanScope, sessions: Logged, today: string): PlannedDay | null {
-  const start = scope.block.start;
   if (scope.version.schedule === "any_days") {
     return nextInOrder(scope, sessions, today);
   }
-  const inWeek = (date: string, dayKey: string | null): string => `${weekStartFrom(date, start)}/${dayKey ?? ""}`;
+  const inWeek = (date: string, dayKey: string | null): string =>
+    `${blockWeekStart(scope.block, date)}/${dayKey ?? ""}`;
   const done = new Set(sessions.map((session) => inWeek(session.local_date, session.day_key)));
   const next = plannedDays(scope, { from: today, to: addDays(today, 13) }).find(
     (day) => !done.has(inWeek(day.date, day.dayKey)),

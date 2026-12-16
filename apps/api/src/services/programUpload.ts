@@ -87,6 +87,7 @@ async function writeProgramRow(write: Write, upload: ProgramUpload, current: Sto
     currentVersionId: current,
     startedOn: upload.started_on,
     endedOn: upload.ended_on,
+    resumes: upload.resumes,
     origin: upload.origin,
   };
   if (upload.status === "active") {

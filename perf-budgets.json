@@ -62,6 +62,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+RampTests.swift"
     },
     {
+      "id": "program_from_history",
+      "path": "From your last 4 weeks: the newest 40 workouts read and turned into a program, as its review opens",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten reads and builds of 40 logged workouts of six lifts on a context of their own, after one untimed run",
+      "reason": "It runs off the main actor while the review sheet opens, so no tap waits on it; 50 ms is the log-set budget, so the review appears with the sheet.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ProgramFromHistory+WorkoutsTests.swift"
+    },
+    {
       "id": "cold_launch",
       "path": "Cold launch to first frame",
       "limit": 400,

@@ -1,5 +1,5 @@
 {
- "about": "Stall and RPE drift, judged on the 3 calendar weeks that end on as_of (this week and the 2 before). Stall: 3+ sessions with an e1RM and no e1RM PR among them. RPE drift: one load × reps in 3+ sessions, its easiest rating each session never easier than the last, ending 1+ RPE above where it started. Worked by hand.",
+ "about": "Stall judged on the 3 calendar weeks that end on as_of (this week and the 2 before): 3+ sessions with an e1RM and no e1RM PR among them. RPE drift judged on the lift's last 3 sessions within the 8 calendar weeks that end on as_of: one load × reps in 3+ sessions, its easiest rating each session never easier than the last, ending 1+ RPE above where it started. Worked by hand.",
  "exercise": {
   "id": "barbell-bench-press",
   "primary_muscles": [
@@ -607,6 +607,164 @@
     }
    ],
    "why": "Only two sessions rate 185 × 8, so no drift. The unrated one still has an e1RM (234, assumed to failure), so 253, 234, 247 stalls",
+   "expected": {
+    "stall": true,
+    "rpe_drift": false
+   }
+  },
+  {
+   "name": "drift: a missed fortnight doesn't hide it",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-02",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-05",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 9
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "7, 8, 9 over the last three sessions, two weeks apart from the last: drift. Only one session falls in the 3-week stall window, so no stall",
+   "expected": {
+    "stall": false,
+    "rpe_drift": true
+   }
+  },
+  {
+   "name": "drift reads only the last three sessions",
+   "as_of": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-16",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-17",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-19",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "local_date": "2026-11-26",
+     "status": "completed",
+     "exercises": [
+      {
+       "exercise_id": "barbell-bench-press",
+       "sets": [
+        {
+         "type": "working",
+         "load_lb": 185,
+         "reps": 8,
+         "rpe": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "why": "The last three are 8, 8, 8: no drift, though 7 then 9 came earlier. 5 sessions with no e1RM PR after the first: stall",
    "expected": {
     "stall": true,
     "rpe_drift": false

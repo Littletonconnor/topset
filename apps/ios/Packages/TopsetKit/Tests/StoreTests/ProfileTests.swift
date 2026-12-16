@@ -30,9 +30,9 @@ struct ProfileTests {
         #expect(athlete.setupStep == .week)
     }
 
-    @Test("finishing each step moves setup on, and the last one ends it")
+    @Test("finishing each step moves setup on, a new lifter past the gym and progression, and the last one ends it")
     func steps() {
-        for step in SetupStep.allCases {
+        for step in SetupStep.allCases where ![.gym, .progression].contains(step) {
             #expect(athlete.setupStep == step)
             profile.finish(step, for: athlete)
         }

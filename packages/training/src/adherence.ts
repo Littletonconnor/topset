@@ -4,6 +4,8 @@
 // when week_from is given, else calendar weeks.
 import { didWork } from "./sets.ts";
 import type { SessionInput, SetInput } from "./types.ts";
+import { blockWeekStart } from "./periods.ts";
+import type { BlockInput } from "./periods.ts";
 import { weekStart, weekStartFrom } from "./weeks.ts";
 
 /** One planned workout, from the program version in force that week. */
@@ -56,6 +58,8 @@ export interface AdherenceInput {
   readonly as_of: string;
   /** The program's first day, so its weeks pair planned and logged days; left out, weeks start Monday. */
   readonly week_from?: string | null;
+  /** The program run, whose weeks pair planned and logged days, a resumed one included; wins over week_from. */
+  readonly block?: BlockInput | null;
 }
 
 const inSpan = (date: string, from: string, to: string): boolean => date >= from && date <= to;
@@ -66,9 +70,15 @@ const byDate = <T extends { readonly local_date: string }>(a: T, b: T): number =
 function match(
   planned: readonly PlannedSessionInput[],
   sessions: readonly SessionInput[],
-  weekFrom: string | null,
+  weeks: { readonly weekFrom: string | null; readonly block: BlockInput | null },
 ): Map<PlannedSessionInput, SessionInput> {
-  const weekOf = (date: string): string => (weekFrom === null ? weekStart(date) : weekStartFrom(date, weekFrom));
+  const { weekFrom, block } = weeks;
+  const weekOf = (date: string): string => {
+    if (block !== null) {
+      return blockWeekStart(block, date);
+    }
+    return weekFrom === null ? weekStart(date) : weekStartFrom(date, weekFrom);
+  };
   const matched = new Map<PlannedSessionInput, SessionInput>();
   for (const session of sessions) {
     const week = weekOf(session.local_date);
@@ -94,7 +104,8 @@ function unplanned(logged: readonly SessionInput[]): Adherence {
  * sessions that fulfilled a planned one, so an extra ad-hoc workout can't
  * hide a missed day.
  */
-export function adherence({ planned, sessions, from, to, as_of, week_from = null }: AdherenceInput): Adherence {
+export function adherence(input: AdherenceInput): Adherence {
+  const { planned, sessions, from, to, as_of, week_from = null, block = null } = input;
   const plan = planned.filter((p) => inSpan(p.local_date, from, to)).toSorted(byDate);
   const logged = sessions.filter((s) => isCompleted(s) && inSpan(s.local_date, from, to)).toSorted(byDate);
   if (plan.length === 0) {
@@ -103,7 +114,7 @@ export function adherence({ planned, sessions, from, to, as_of, week_from = null
   const matched = match(
     plan,
     logged.filter((s) => (s.day_key ?? null) !== null),
-    week_from,
+    { weekFrom: week_from, block },
   );
   const due = plan.filter((p) => matched.has(p) || p.local_date < as_of);
   let setsPlanned = 0;

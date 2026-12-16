@@ -40,7 +40,7 @@ public struct Profile {
             displayName: String(name.trimmingCharacters(in: .whitespaces).prefix(40)),
             email: account.email,
             appleUserID: account.appleUserID,
-            signIn: account.appleUserID == nil ? .email : .apple,
+            signIn: account.signIn,
             goal: goal,
             experience: experience
         )
@@ -76,7 +76,7 @@ public struct Profile {
     /// Moves onboarding past a step, whether it was answered or skipped.
     /// After the last step, setup is finished and the tabs open.
     public func finish(_ step: SetupStep, for athlete: Athlete) {
-        athlete.setupStep = step.next
+        athlete.setupStep = step.next(for: athlete.experience, hasAccount: athlete.hasAccount)
         save()
     }
 

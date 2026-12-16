@@ -52,6 +52,12 @@ public enum BodyText {
         decimalText((shown(kind, value, unit: unit) * 10).rounded() / 10)
     }
 
+    /// The same words for a value already in the lifter's unit, as the body chart plots it.
+    public static func spoken(_ kind: MetricKind, shown value: Double, unit: WeightUnit = .current) -> String {
+        let number = decimalText((value * 10).rounded() / 10)
+        return kind == .bodyFatPct ? "\(number)%" : "\(number) \(symbol(kind, unit: unit))"
+    }
+
     /// "182.4 lb", "82.7 kg", "33.5 in", "85.1 cm", "16%".
     public static func text(_ kind: MetricKind, _ value: Double, unit: WeightUnit = .current) -> String {
         let number = number(kind, value, unit: unit)

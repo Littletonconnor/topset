@@ -29,7 +29,7 @@ struct LibraryRow: View {
     }
 
     /// "Week 3 of 8", "Starts Dec 14", "Sep 1 – Oct 26 · 30 of 32 workouts" or
-    /// "May 4 – Jun 28 · replaced in week 5".
+    /// "May 4 – Jun 28 · stopped in week 5".
     static func detail(_ program: Program, run: ProgramRun?) -> String {
         guard let calendar = program.calendar else {
             let weeks = program.current?.plan.weeks ?? 1
@@ -45,7 +45,7 @@ struct LibraryRow: View {
         let span = DateRangeText.days(from: calendar.firstDay, to: end)
         guard let run else { return span }
         if program.status == .inactive, run.weeksRun < calendar.weeks {
-            return "\(span) · replaced in week \(run.weeksRun)"
+            return "\(span) · stopped in week \(run.weeksRun)"
         }
         return "\(span) · \(run.done) of \(run.planned) workouts"
     }

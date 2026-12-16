@@ -21,7 +21,7 @@ extension ProgramBook {
             prescriptions: slots.map(Self.rampPrescription), at: at, exercise: { exercises[$0] },
             logged: { _, _ in nil })
         // The calendar comes from the plan already decoded here: `program.calendar` decodes it again.
-        let calendar = ProgramCalendar(startedOn: program.startedOn, weeks: plan.weeks)
+        let calendar = ProgramCalendar(startedOn: program.startedOn, weeks: plan.weeks, resumes: program.resumes)
         let weekPlan = BlockRamp.plan(input, met: metInRun(program, calendar: calendar, at: at))
         var day = day
         day.prescriptions = day.prescriptions.map { written in
@@ -43,9 +43,7 @@ extension ProgramBook {
         let first = at.week - run.index
         // Where each week of the run starts, and where the last one ends: a workout's week is the bounds it falls
         // between, found once here rather than by calendar arithmetic for every workout.
-        let bounds = (0...run.index).compactMap {
-            calendar.calendar.date(byAdding: .day, value: (first - 1 + $0) * 7, to: calendar.start)
-        }
+        let bounds = (0...run.index).map { calendar.firstDate(week: first + $0) }
         guard bounds.count == run.index + 1, let from = bounds.first, let until = bounds.last else { return [] }
         let status = Workout.Status.completed.rawValue
         let id: String? = program.id

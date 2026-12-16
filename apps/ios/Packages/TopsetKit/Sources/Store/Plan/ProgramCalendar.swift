@@ -4,29 +4,73 @@ import Foundation
 /// Where today falls in a program: whole weeks from the day it starts, so a
 /// missed session never slides the plan. A program can start on any day, and
 /// its weeks run 7 days from it: a Sunday start runs Sunday to Saturday.
+///
+/// A program stopped and picked up again runs in pieces: weeks 1 to 3 from its
+/// first day, then week 3 again from the day it resumed, its weeks now running
+/// from that weekday. The days it was stopped belong to no week.
 public struct ProgramCalendar: Sendable {
-    /// The first day of week 1, the day the program starts.
+    /// One stretch of weeks: week `week` starts on `from`, and it ran through `until`.
+    public struct Run: Sendable, Equatable {
+        public let from: Date
+        public let week: Int
+        /// The last day it ran, or nil for the run going on now.
+        public let until: Date?
+    }
+
+    /// Where week 1 would have started had the run going on now run from it:
+    /// the first day itself for a program that never stopped.
     public let start: Date
-    /// The day the program starts; the same day as `start`.
-    public var firstDay: Date { start }
+    /// The day the program first started.
+    public var firstDay: Date { runs.first?.from ?? start }
     public let weeks: Int
+    /// Oldest first; one for a program that never stopped.
+    public let runs: [Run]
     let calendar: Calendar
 
     /// - Parameter startedOn: "2026-12-16", the program's first day.
-    public init?(startedOn: String, weeks: Int, calendar: Calendar = .current) {
-        let parts = startedOn.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3,
-            let firstDay = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
-        else { return nil }
-        start = calendar.startOfDay(for: firstDay)
+    /// - Parameter resumes: each time it picked up again after a stop.
+    public init?(startedOn: String, weeks: Int, resumes: [ProgramResume] = [], calendar: Calendar = .current) {
+        guard let firstDay = Self.day(startedOn, calendar: calendar) else { return nil }
+        var runs: [Run] = []
+        var from = firstDay
+        var week = 1
+        for resume in resumes.sorted(by: { $0.resumedOn < $1.resumedOn }) {
+            guard let stopped = Self.day(resume.stoppedOn, calendar: calendar),
+                let resumed = Self.day(resume.resumedOn, calendar: calendar)
+            else { continue }
+            runs.append(Run(from: from, week: week, until: stopped))
+            from = resumed
+            week = max(1, resume.week)
+        }
+        runs.append(Run(from: from, week: week, until: nil))
+        self.runs = runs
+        start = calendar.date(byAdding: .day, value: -7 * (week - 1), to: from) ?? from
         self.weeks = weeks
         self.calendar = calendar
     }
 
+    private static func day(_ localDate: String, calendar: Calendar) -> Date? {
+        let parts = localDate.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+            let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return nil }
+        return calendar.startOfDay(for: date)
+    }
+
     /// 1-based. Below 1 before the program starts, above `weeks` after it ends.
+    /// A day of an earlier run counts in that run's weeks.
     public func week(of date: Date) -> Int {
-        let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
-        return Int((Double(days) / 7).rounded(.down)) + 1
+        let day = calendar.startOfDay(for: date)
+        let run = runs.count == 1 || day < firstDay ? runs[0] : runs.last(where: { $0.from <= day }) ?? runs[0]
+        let days = calendar.dateComponents([.day], from: run.from, to: day).day ?? 0
+        return Int((Double(days) / 7).rounded(.down)) + run.week
+    }
+
+    /// True for a day after a stop and before the program picked up again.
+    public func isStopped(on date: Date) -> Bool {
+        let day = calendar.startOfDay(for: date)
+        guard let run = runs.last(where: { $0.from <= day }), let until = run.until else { return false }
+        return day > until
     }
 
     /// False before the first day: the program is planned but not running yet.
@@ -34,9 +78,9 @@ public struct ProgramCalendar: Sendable {
         calendar.startOfDay(for: now) >= firstDay
     }
 
-    /// True for a date from the first day to the end of the last week.
+    /// True for a date from the first day to the end of the last week, outside a stop.
     public func isInProgram(_ date: Date) -> Bool {
-        calendar.startOfDay(for: date) >= start && week(of: date) <= weeks
+        calendar.startOfDay(for: date) >= firstDay && !isStopped(on: date) && week(of: date) <= weeks
     }
 
     /// The week to show: today's, held inside the program.
@@ -48,25 +92,30 @@ public struct ProgramCalendar: Sendable {
     /// fetch workouts for, so a screen never loads all history.
     public var interval: DateInterval {
         let end = calendar.date(byAdding: .day, value: weeks * 7, to: start) ?? start
-        return DateInterval(start: start, end: max(start, end))
+        return DateInterval(start: firstDay, end: max(firstDay, end))
     }
 
     /// The date a weekday falls on in a program week.
     public func date(week: Int, weekday: Weekday) -> Date {
-        calendar.date(byAdding: .day, value: (week - 1) * 7 + offset(of: weekday), to: start) ?? start
+        let first = firstDate(week: week)
+        let offset = (weekday.number - self.weekday(of: first).number + 7) % 7
+        return calendar.date(byAdding: .day, value: offset, to: first) ?? first
     }
 
-    /// The first day of a program week.
+    /// The first day of a program week, in the latest run that holds it.
     public func firstDate(week: Int) -> Date {
-        calendar.date(byAdding: .day, value: (week - 1) * 7, to: start) ?? start
+        let run = runs.last(where: { $0.week <= week }) ?? runs[0]
+        return calendar.date(byAdding: .day, value: (week - run.week) * 7, to: run.from) ?? run.from
     }
 
     /// The last day of a program week.
     public func lastDate(week: Int) -> Date {
-        calendar.date(byAdding: .day, value: (week - 1) * 7 + 6, to: start) ?? start
+        let first = firstDate(week: week)
+        return calendar.date(byAdding: .day, value: 6, to: first) ?? first
     }
 
-    /// Days from the start of a program week to a weekday: 0 for the weekday the program started on.
+    /// Days from the start of a program week to a weekday: 0 for the weekday the
+    /// program started on, or picked up again on.
     public func offset(of weekday: Weekday) -> Int {
         (weekday.number - self.weekday(of: start).number + 7) % 7
     }

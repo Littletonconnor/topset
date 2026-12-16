@@ -19,7 +19,7 @@ struct ImportStartingRow: View {
             ExerciseIcon(number.exerciseID, size: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: number.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: showsSet ? setText : "e1RM")
+                Text(verbatim: showsSet ? setText : "Est. max")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer()

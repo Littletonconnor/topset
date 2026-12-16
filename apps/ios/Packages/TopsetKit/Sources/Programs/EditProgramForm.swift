@@ -105,13 +105,13 @@ struct EditProgramForm: View {
 
     private func endSection(_ program: Program) -> some View {
         Section {
-            Button("End this program", role: .destructive) { confirmingEnd = true }
+            Button("Stop this program", role: .destructive) { confirmingEnd = true }
                 .confirmationDialog(
-                    "End \(program.name)?", isPresented: $confirmingEnd, titleVisibility: .visible
+                    "Stop \(program.name)?", isPresented: $confirmingEnd, titleVisibility: .visible
                 ) {
-                    Button("End program", role: .destructive) { onEnd(program) }
+                    Button("Stop program", role: .destructive) { onEnd(program) }
                 } message: {
-                    Text("It moves to All programs, with its history. You can undo this from the change log.")
+                    Text("It moves to All programs and keeps your place, so you can pick it up again later.")
                 }
         }
     }

@@ -38,6 +38,20 @@ public enum Prefill {
         }
     }
 
+    /// A top set and its back-offs: every row after the first drops to the
+    /// top set's load less `pct` percent, through `snap` to a load the gym
+    /// can make. Rows with no load stay as they are.
+    public static func backOffs(_ rows: [Row], pct: Int, snap: (Double) -> Double) -> [Row] {
+        guard let top = rows.first?.loadLb else { return rows }
+        let lighter = snap(top * Double(100 - pct) / 100)
+        return rows.enumerated().map { index, row in
+            guard index > 0, row.loadLb != nil else { return row }
+            var backOff = row
+            backOff.loadLb = lighter
+            return backOff
+        }
+    }
+
     /// Working sets for a hold, carry or piece of cardio: each starts at the
     /// bottom of the time and distance to aim for, at the target load.
     public static func measuredSets(sets: Int, loadLb: Double?, measure: MeasureRange) -> [Row] {

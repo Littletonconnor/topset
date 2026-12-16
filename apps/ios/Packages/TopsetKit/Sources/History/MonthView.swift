@@ -3,7 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One month of History: the calendar, and the day sheet a trained day opens.
+/// One month of History: the calendar with its count, and the day sheet a
+/// trained day opens.
 /// Its query is fixed to the month, so moving months makes a new view with a
 /// new query.
 struct MonthView: View {
@@ -12,6 +13,9 @@ struct MonthView: View {
         let key: String
         let date: Date
         var id: String { key }
+
+        /// The zoom between a day's disc and its sheet.
+        static func zoomID(_ key: String) -> String { "history-day-\(key)" }
     }
 
     let grid: MonthGrid
@@ -21,9 +25,12 @@ struct MonthView: View {
     let onAgain: (Workout) -> Void
 
     @Query private var workouts: [Workout]
+    /// This week's workouts, for "2 this week" on this month.
+    @Query private var thisWeek: [Workout]
     /// Every program, for the days their weeks changed this month.
     @Query private var programs: [Store.Program]
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var day: Day?
     /// The workout Do this again picked, started once the day sheet has closed.
     @State private var again: Workout?
@@ -31,6 +38,10 @@ struct MonthView: View {
     @State private var trained: [String: Int] = [:]
     /// Rest, moved and lighter days this month, rebuilt when a program's changes do.
     @State private var offDays = OffDays(in: DateInterval())
+    /// Days the running program plans from today to the month's end.
+    @State private var planned: Set<String> = []
+    /// "9 days this month · 2 this week", counted when the workouts change.
+    @State private var summary: MonthSummary?
 
     init(month: Date, isNew: Bool, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
         grid = MonthGrid(month: month)
@@ -38,11 +49,16 @@ struct MonthView: View {
         self.onMove = onMove
         self.onAgain = onAgain
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
+        let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
+        _thisWeek = Query(WorkoutQuery.completed(in: week))
     }
 
     var body: some View {
         VStack(spacing: Space.s4) {
-            MonthCalendar(grid: grid, trained: trained, rested: offDays.restKeys, onMove: onMove) { cell in
+            MonthCalendar(
+                grid: grid, trained: trained, rested: offDays.restKeys, planned: planned, summary: summary,
+                onMove: onMove
+            ) { cell in
                 if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
             footer
@@ -50,17 +66,50 @@ struct MonthView: View {
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
             DaySheet(key: day.key, date: day.date) { again = $0 }
+                .zoomFrom(reduceMotion ? nil : Day.zoomID(day.key))
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
+            recount()
         }
+        .onChange(of: thisWeek.map(\.id)) { recount() }
         .onChange(of: overridesKey, initial: true) { findOffDays() }
+        .onChange(of: programsKey, initial: true) { findPlanned() }
         .onAppear(perform: openTour)
     }
 
     /// Changes whenever a program's dated changes do.
     private var overridesKey: [String] {
         programs.flatMap { program in program.overrides.filter(\.isActive).map(\.id) }.sorted()
+    }
+
+    /// Changes when a program starts, stops or gets a new version.
+    private var programsKey: [String] {
+        programs.map { "\($0.id):\($0.status.rawValue):\($0.current?.number ?? 0)" }.sorted()
+    }
+
+    /// Counts the month's days and this week's, so drawing only reads.
+    /// Nil while the month has no workouts.
+    private func recount() {
+        guard !trained.isEmpty else {
+            summary = nil
+            return
+        }
+        let isThisMonth = grid.interval.contains(.now)
+        let week = HistoryCounts(thisWeek.map(\.startedAt), now: .now).week
+        summary = MonthSummary(days: trained.count, week: isThisMonth ? week : nil, month: grid.interval.start)
+    }
+
+    /// The running program's days from today to the month's end; none for a
+    /// month gone by, which shows only what was lifted.
+    private func findPlanned() {
+        let today = Calendar.iso.startOfDay(for: .now)
+        guard let program = ProgramBook(context: context).activeProgram(), grid.interval.end > today else {
+            planned = []
+            return
+        }
+        let days = grid.cells.compactMap(\.date).filter { $0 >= today }
+        planned = Set(program.plannedDates(days).map { LocalDate.string(for: $0) })
     }
 
     private func findOffDays() {

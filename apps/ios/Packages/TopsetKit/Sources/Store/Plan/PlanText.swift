@@ -61,7 +61,14 @@ public enum PlanText {
 
     /// "3 × 6–8 · 185 lb".
     public static func line(_ prescription: Prescription) -> String {
-        [setsAndReps(prescription), load(prescription)].compactMap { $0 }.joined(separator: " · ")
+        [setsAndReps(prescription), load(prescription), backOffs(prescription)].compactMap { $0 }
+            .joined(separator: " · ")
+    }
+
+    /// "back-offs 10% lighter", for a top set with back-offs.
+    static func backOffs(_ prescription: Prescription) -> String? {
+        guard prescription.scheme == .topBackoff, let pct = prescription.backoffPct else { return nil }
+        return String(localized: "back-offs \(pct)% lighter")
     }
 
     /// "@ 8" or "@ 7–8".

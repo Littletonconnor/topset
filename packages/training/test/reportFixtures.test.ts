@@ -100,6 +100,7 @@ describe("periods.json", () => {
     periods: P[];
     compares: C[];
     sunday_start: { today: string; block: BlockInput; periods: P[]; compares: C[] };
+    resumed: { today: string; block: BlockInput; periods: P[]; compares: C[] };
   };
   test.each(doc.periods)("$period", (c) => {
     const block = c.no_block === true ? null : doc.block;
@@ -117,6 +118,15 @@ describe("periods.json", () => {
   });
   test.each(sunday.compares)("Sunday start: $span.label against $compare_to", (c) => {
     expect(compareSpan(c.span, c.compare_to, sunday.block)).toEqual(c.expected);
+  });
+  const resumed = doc.resumed;
+  test.each(resumed.periods)("Resumed: $period", (c) => {
+    expect(
+      resolvePeriod({ period: c.period, today: resumed.today, block: resumed.block, previous_block: null }),
+    ).toEqual(c.expected);
+  });
+  test.each(resumed.compares)("Resumed: $span.label against $compare_to", (c) => {
+    expect(compareSpan(c.span, c.compare_to, resumed.block)).toEqual(c.expected);
   });
 });
 

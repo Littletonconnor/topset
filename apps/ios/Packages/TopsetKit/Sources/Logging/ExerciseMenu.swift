@@ -5,8 +5,9 @@ import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
 /// and its long press, kept short and flat, with no menu inside it: History,
-/// Note and Swap in a row on top; Why this weight, when Topset has a reason
-/// for today's load, Warm-up, and Add weight or Bodyweight only on a
+/// Note and Swap in a row on top; How to do it, when the catalog has form
+/// cues for the lift; Why this weight, when Topset has a reason for today's
+/// load, Warm-up, and Add weight or Bodyweight only on a
 /// bodyweight lift; Superset with… and Change from now on; then Skip the rest
 /// and Remove. Add set isn't here: the page has its own, under the sets.
 /// Lifts reorder by dragging their tiles in the strip. Ask your AI isn't
@@ -14,6 +15,8 @@ import Training
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
+        /// Opens the lift's form cues.
+        let howTo: () -> Void
         /// Opens why today's load is what it is.
         let why: () -> Void
         let warmUp: () -> Void
@@ -45,6 +48,8 @@ struct ExerciseMenu: View {
     var warmUps = 0
     /// Whether Topset can say why today's load is what it is.
     var hasWhy = false
+    /// Whether the catalog has form cues for the lift.
+    var hasCues = false
     let actions: Actions
 
     var body: some View {
@@ -56,6 +61,9 @@ struct ExerciseMenu: View {
         }
         .controlGroupStyle(.compactMenu)
         Section {
+            if hasCues {
+                Button("How to do it", systemImage: "list.bullet", action: actions.howTo)
+            }
             if hasWhy {
                 Button("Why this weight", systemImage: "info.circle", action: actions.why)
             }
@@ -109,10 +117,12 @@ extension ExerciseMenu {
     }
 }
 
-/// Why today's load is what it is, from the lift's ⋯ menu: whether Topset is
-/// still finding its weight, then the target's reason ("Hit 8, 8, 8. Adding
-/// 5 lb."). Explains only, so it has a close button and no Done.
-struct WhyWeightSheet: View {
+/// A few lines that explain, from the lift's ⋯ menu. Why this weight: whether
+/// Topset is still finding its weight, then the target's reason ("Hit 8, 8,
+/// 8. Adding 5 lb."). How to do it: the lift's form cues. Explains only, so
+/// it has a close button and no Done.
+struct ExplainSheet: View {
+    let title: LocalizedStringKey
     let lines: [String]
     @Environment(\.dismiss) private var dismiss
 
@@ -127,7 +137,7 @@ struct WhyWeightSheet: View {
             .padding(.horizontal, Space.s5)
             .padding(.top, Space.s2)
             .background(Palette.bg)
-            .navigationTitle(Text("Why this weight"))
+            .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

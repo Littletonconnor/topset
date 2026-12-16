@@ -12,6 +12,9 @@ struct GymScreen: View {
     let athlete: Athlete
 
     @Environment(\.modelContext) private var context
+    /// The weight steps followed the default gym as the screen opened, so
+    /// changing its plates or dumbbells moves them too.
+    @State private var stepsFollow = false
 
     private var unit: WeightUnit { WeightUnit.current }
 
@@ -55,6 +58,7 @@ struct GymScreen: View {
             if gym.name.isEmpty { gym.name = GymType.home.title }
             Profile(context: context).save()
         }
+        .onAppear { stepsFollow = Profile(context: context).stepsFollowGym(athlete) }
         .onChange(of: gym.barLb) { save() }
         .onChange(of: gym.platesLb) { save() }
         .onChange(of: gym.dumbbellMinLb) { save() }
@@ -94,9 +98,12 @@ struct GymScreen: View {
                 Label("This is the default gym", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(Palette.ink2)
             } else {
-                Button("Make this the default gym") { Profile(context: context).makeDefault(gym, for: athlete) }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.accentText)
+                Button("Make this the default gym") {
+                    Profile(context: context).makeDefault(gym, for: athlete)
+                    save()
+                }
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.accentText)
             }
         }
     }
@@ -112,7 +119,9 @@ struct GymScreen: View {
     }
 
     private func save() {
-        Profile(context: context).save()
+        let profile = Profile(context: context)
+        if stepsFollow, gym.isDefault { profile.useGymSteps(for: athlete) }
+        profile.save()
     }
 
     /// "Commercial · up to 100 lb dumbbells".

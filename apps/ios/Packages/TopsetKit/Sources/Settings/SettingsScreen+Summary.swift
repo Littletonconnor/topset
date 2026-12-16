@@ -104,6 +104,7 @@ extension SettingsScreen {
         switch athlete.signIn {
         case .apple: String(localized: "Signed in with Apple")
         case .email: athlete.email ?? String(localized: "Signed in with email")
+        case .device: String(localized: "Only on this iPhone")
         }
     }
 }

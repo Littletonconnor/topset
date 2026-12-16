@@ -87,7 +87,7 @@ struct SyncEngineProgramMergeTests {
     func unsentChangeStays() async throws {
         let program = book.start(ProgramBookTests.plan, startOn: ProgramBookTests.thisMonday)
         try markAllSent()
-        book.end(program)
+        book.stop(program)
         try container.mainContext.delete(model: OutboxEntry.self)
         try container.mainContext.save()
 
