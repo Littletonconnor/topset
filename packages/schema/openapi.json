@@ -3324,6 +3324,10 @@
           "suggest_warmups": {
             "type": "boolean"
           },
+          "show_last_time": {
+            "default": true,
+            "type": "boolean"
+          },
           "keep_awake": {
             "type": "boolean"
           },
@@ -3374,6 +3378,7 @@
           "default_progression",
           "steps_lb",
           "suggest_warmups",
+          "show_last_time",
           "keep_awake",
           "appearance",
           "haptics",
@@ -3657,6 +3662,10 @@
           "suggest_warmups": {
             "type": "boolean"
           },
+          "show_last_time": {
+            "default": true,
+            "type": "boolean"
+          },
           "keep_awake": {
             "type": "boolean"
           },
@@ -3700,6 +3709,7 @@
           "default_progression",
           "steps_lb",
           "suggest_warmups",
+          "show_last_time",
           "keep_awake",
           "appearance",
           "haptics",

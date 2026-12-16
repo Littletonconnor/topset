@@ -60,6 +60,8 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
     schema: "SettingsSpec",
     className: "Preferences",
     doc: "How the app behaves: rest, RPE, progression, appearance and notifications. One per athlete.",
+    // Does nothing; the server keeps it only for app builds from before 16 Dec.
+    skip: ["show_last_time"],
     fields: {
       rest_compound_s: { name: "restCompoundSeconds", default: "150" },
       rest_accessory_s: { name: "restAccessorySeconds", default: "90" },

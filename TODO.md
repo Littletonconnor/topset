@@ -760,6 +760,19 @@ iOS 26.5 SDK. Apple usually requires the new SDK around April.
       together. GitHub's Xcode 27 runner image has been available since
       October 2026.
 
+### Drop the "show last time" setting
+
+The live workout no longer shows "Last time" on the set card, and its Settings
+toggle is gone. Since 16 Dec the phone neither stores nor sends the setting;
+the server still keeps `show_last_time` (default true) because app builds
+from before then require it when they read settings.
+
+- [x] 🤖 The phone and its `Preferences` drop it, and the contract gives it
+      a default so a phone that leaves it out is accepted.
+- [ ] 🤖 Once no tester runs a build from before 16 Dec: remove it from the
+      Zod schema and `pnpm gen`, drop the column with a migration, and take
+      it out of the API settings service, seeds and fixtures.
+
 ### Mutation testing
 
 - [ ] 🤖 RFC naming the mutation-testing tool for `packages/training`
@@ -884,16 +897,6 @@ lift comes up, in any program.**
 - [x] 🙋 Pick an option on the canvas (NT.C: one Note sheet with a Show
       every time switch).
 - [x] 🤖 The superset card shows each lift's pinned note under its name.
-
-### Drop the "show last time" setting
-
-The live workout no longer shows "Last time" on the set card, and its Settings
-toggle is gone, but the setting is still stored and synced.
-
-- [x] 🤖 Remove `show_last_time` from the settings contract: the Zod schema
-      and `pnpm gen`, a migration that drops the column, the API settings
-      service, seeds, and the phone's `Preferences`. A phone from before
-      sends it and the server ignores it.
 
 ### More AI clients
 

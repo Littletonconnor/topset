@@ -82,6 +82,8 @@ export const Settings = z.object({
   default_progression: ProgressionRule,
   steps_lb: StepsLb,
   suggest_warmups: z.boolean(),
+  /** Does nothing. Kept so app builds from before 16 Dec, which require it, still read settings; drop it once they are gone. */
+  show_last_time: z.boolean().default(true),
   keep_awake: z.boolean(),
   appearance: z.enum(["system", "light", "dark"]),
   /** Full plays every set; minimal keeps rest over, new bests, workout done and errors. */

@@ -12272,6 +12272,8 @@ extension Components {
             package var stepsLb: Components.Schemas.StepsLb
             /// - Remark: Generated from `#/components/schemas/Settings/suggest_warmups`.
             package var suggestWarmups: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Settings/show_last_time`.
+            package var showLastTime: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Settings/keep_awake`.
             package var keepAwake: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Settings/appearance`.
@@ -12316,6 +12318,7 @@ extension Components {
             ///   - defaultProgression:
             ///   - stepsLb:
             ///   - suggestWarmups:
+            ///   - showLastTime:
             ///   - keepAwake:
             ///   - appearance:
             ///   - haptics:
@@ -12339,6 +12342,7 @@ extension Components {
                 defaultProgression: Components.Schemas.ProgressionRule,
                 stepsLb: Components.Schemas.StepsLb,
                 suggestWarmups: Swift.Bool,
+                showLastTime: Swift.Bool,
                 keepAwake: Swift.Bool,
                 appearance: Components.Schemas.Settings.AppearancePayload,
                 haptics: Components.Schemas.Settings.HapticsPayload,
@@ -12362,6 +12366,7 @@ extension Components {
                 self.defaultProgression = defaultProgression
                 self.stepsLb = stepsLb
                 self.suggestWarmups = suggestWarmups
+                self.showLastTime = showLastTime
                 self.keepAwake = keepAwake
                 self.appearance = appearance
                 self.haptics = haptics
@@ -12386,6 +12391,7 @@ extension Components {
                 case defaultProgression = "default_progression"
                 case stepsLb = "steps_lb"
                 case suggestWarmups = "suggest_warmups"
+                case showLastTime = "show_last_time"
                 case keepAwake = "keep_awake"
                 case appearance
                 case haptics
@@ -12456,6 +12462,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .suggestWarmups
                 )
+                self.showLastTime = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .showLastTime
+                )
                 self.keepAwake = try container.decode(
                     Swift.Bool.self,
                     forKey: .keepAwake
@@ -12500,6 +12510,7 @@ extension Components {
                     "default_progression",
                     "steps_lb",
                     "suggest_warmups",
+                    "show_last_time",
                     "keep_awake",
                     "appearance",
                     "haptics",
@@ -13016,6 +13027,8 @@ extension Components {
             package var stepsLb: Components.Schemas.StepsLb
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/suggest_warmups`.
             package var suggestWarmups: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SettingsSpec/show_last_time`.
+            package var showLastTime: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/keep_awake`.
             package var keepAwake: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/appearance`.
@@ -13053,6 +13066,7 @@ extension Components {
             ///   - defaultProgression:
             ///   - stepsLb:
             ///   - suggestWarmups:
+            ///   - showLastTime:
             ///   - keepAwake:
             ///   - appearance:
             ///   - haptics:
@@ -13069,6 +13083,7 @@ extension Components {
                 defaultProgression: Components.Schemas.ProgressionRule,
                 stepsLb: Components.Schemas.StepsLb,
                 suggestWarmups: Swift.Bool,
+                showLastTime: Swift.Bool,
                 keepAwake: Swift.Bool,
                 appearance: Components.Schemas.SettingsSpec.AppearancePayload,
                 haptics: Components.Schemas.SettingsSpec.HapticsPayload,
@@ -13085,6 +13100,7 @@ extension Components {
                 self.defaultProgression = defaultProgression
                 self.stepsLb = stepsLb
                 self.suggestWarmups = suggestWarmups
+                self.showLastTime = showLastTime
                 self.keepAwake = keepAwake
                 self.appearance = appearance
                 self.haptics = haptics
@@ -13102,6 +13118,7 @@ extension Components {
                 case defaultProgression = "default_progression"
                 case stepsLb = "steps_lb"
                 case suggestWarmups = "suggest_warmups"
+                case showLastTime = "show_last_time"
                 case keepAwake = "keep_awake"
                 case appearance
                 case haptics
@@ -13144,6 +13161,10 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .suggestWarmups
                 )
+                self.showLastTime = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .showLastTime
+                )
                 self.keepAwake = try container.decode(
                     Swift.Bool.self,
                     forKey: .keepAwake
@@ -13181,6 +13202,7 @@ extension Components {
                     "default_progression",
                     "steps_lb",
                     "suggest_warmups",
+                    "show_last_time",
                     "keep_awake",
                     "appearance",
                     "haptics",

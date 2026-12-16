@@ -127,13 +127,6 @@
       "when": 1797396407505,
       "tag": "0017_program_resumes",
       "breakpoints": true
-    },
-    {
-      "idx": 18,
-      "version": "7",
-      "when": 1797403176806,
-      "tag": "0018_drop_show_last_time",
-      "breakpoints": true
     }
   ]
 }

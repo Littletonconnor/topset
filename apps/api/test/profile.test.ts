@@ -76,6 +76,7 @@ const settingsSpec: SettingsSpec = {
   default_progression: { kind: "fixed" },
   steps_lb: { barbell: 10, dumbbell: 5, machine: 5, cable: 5 },
   suggest_warmups: true,
+  show_last_time: true,
   keep_awake: false,
   appearance: "dark",
   units: "lb",
