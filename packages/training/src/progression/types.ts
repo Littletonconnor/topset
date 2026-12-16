@@ -78,6 +78,8 @@ export interface NextTargetInput {
   readonly linear?: boolean;
   /** How sure Topset is of this lift's strength; a lift still settling may rise 10% a session, not 5%. Default calibrated. */
   readonly calibration_state?: "finding" | "settling" | "calibrated";
+  /** Whole reps the lifter's ratings run easy (+) or hard (−), from `appliedOffset`; ratings are read through it. Default 0. */
+  readonly rating_offset?: number;
 }
 
 export type Decision =

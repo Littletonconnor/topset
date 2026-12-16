@@ -137,6 +137,9 @@ public struct NextTargetInput: Hashable, Sendable {
     public var linear: Bool
     /// Catalog `distance_unit`, for the words of a distance target.
     public var distanceUnit: DistanceUnit?
+    /// Whole reps the lifter's ratings run easy (+) or hard (−), from
+    /// `RatingOffset.applied`; ratings are read through it.
+    public var ratingOffset: Double
 
     public init(
         rule: ProgressionRule,
@@ -153,7 +156,8 @@ public struct NextTargetInput: Hashable, Sendable {
         aiName: String? = nil,
         calibrationState: CalibrationState = .calibrated,
         linear: Bool = false,
-        distanceUnit: DistanceUnit? = nil
+        distanceUnit: DistanceUnit? = nil,
+        ratingOffset: Double = 0
     ) {
         self.rule = rule
         self.prescription = prescription
@@ -170,6 +174,7 @@ public struct NextTargetInput: Hashable, Sendable {
         self.calibrationState = calibrationState
         self.linear = linear
         self.distanceUnit = distanceUnit
+        self.ratingOffset = ratingOffset
     }
 
     var isAssisted: Bool { tracking == .assistedReps }

@@ -203,9 +203,9 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       fixtures, perf budget 40 lifts a year at most 10 ms.
 - [ ] 🤖 Pace sets step size and timing in `nextTarget`; simulation check
       that 4× different gain rates reach the same share of ceiling.
-- [ ] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
+- [x] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
       rep-outs, read by progression, the set-to-set rule and calibration.
-- [ ] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
+- [x] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
       lighter after two light first sets; `top_backoff` back-offs from today's
       top set.
 - [ ] 🤖 Stall responses chosen by cause (table in part 5); simulation check
@@ -214,7 +214,7 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       bands), with the muscle response part of the model.
 - [ ] 🤖 Blocks with a purpose: Build, Heavy, Test by goal; rep-out week for
       muscle goals.
-- [ ] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
+- [x] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
       constraints and history; first load through `LIFT_RATIOS`.
 - [ ] 🤖 Fit check (days, time, kit, constraints, volume, history) on every
       program draft, in `validate_program` and the app's program review.

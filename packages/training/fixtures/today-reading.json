@@ -1,0 +1,503 @@
+{
+  "about": "Today's reading. lift: the first working set's e1RM (Epley with reps in reserve, the RPE read through the whole-rep rating offset) over the lift's estimate, minus 1, rounded half away from zero to 3 places; null when unrated, RPE 6 or lower, over 12 reps or no estimate. day: the first two lifts with a reading decide it: light when both are -0.05 or lower; reading is their mean (3 places); groups are their primary muscle groups, sorted. start: on a light day a later lift sharing a group starts 5% lighter, rounded down (a big kit step down holds; never assisted). back_off: a top set in its rep range and RPE target, unrated, or rated 6 or lower counts as is; otherwise its e1RM is turned back into the load for its reps clamped to the range at the top of the RPE target. Back-offs are that load less pct percent, rounded to the nearest load the gym makes. Default gym.",
+  "lift": [
+    {
+      "name": "on estimate",
+      "set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 8
+      },
+      "e1rm_lb": 278,
+      "expected": 0
+    },
+    {
+      "name": "8% under",
+      "set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 10
+      },
+      "e1rm_lb": 288,
+      "expected": -0.087
+    },
+    {
+      "name": "over",
+      "set": {
+        "load_lb": 225,
+        "reps": 8,
+        "rpe": 8
+      },
+      "e1rm_lb": 270,
+      "expected": 0.111
+    },
+    {
+      "name": "a 9 from a lifter whose ratings run a rep easy reads as an 8",
+      "set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 9
+      },
+      "e1rm_lb": 278,
+      "offset": 1,
+      "expected": 0
+    },
+    {
+      "name": "unrated says nothing",
+      "set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": null
+      },
+      "e1rm_lb": 278,
+      "expected": null
+    },
+    {
+      "name": "RPE 6 says nothing",
+      "set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 6
+      },
+      "e1rm_lb": 278,
+      "expected": null
+    },
+    {
+      "name": "over 12 reps says nothing",
+      "set": {
+        "load_lb": 60,
+        "reps": 15,
+        "rpe": 8
+      },
+      "e1rm_lb": 100,
+      "expected": null
+    },
+    {
+      "name": "no estimate says nothing",
+      "set": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 8
+      },
+      "e1rm_lb": null,
+      "expected": null
+    }
+  ],
+  "day": [
+    {
+      "name": "first two both 5% or more under: light",
+      "lifts": [
+        {
+          "groups": [
+            "quads",
+            "glutes"
+          ],
+          "reading": -0.07
+        },
+        {
+          "groups": [
+            "hamstrings",
+            "glutes"
+          ],
+          "reading": -0.05
+        },
+        {
+          "groups": [
+            "chest"
+          ],
+          "reading": 0.02
+        }
+      ],
+      "expected": {
+        "light": true,
+        "reading": -0.06,
+        "groups": [
+          "glutes",
+          "hamstrings",
+          "quads"
+        ]
+      }
+    },
+    {
+      "name": "one light, one on estimate: not light",
+      "lifts": [
+        {
+          "groups": [
+            "quads"
+          ],
+          "reading": -0.09
+        },
+        {
+          "groups": [
+            "chest"
+          ],
+          "reading": -0.01
+        }
+      ],
+      "expected": {
+        "light": false,
+        "reading": -0.05,
+        "groups": [
+          "chest",
+          "quads"
+        ]
+      }
+    },
+    {
+      "name": "lifts that can't read are skipped",
+      "lifts": [
+        {
+          "groups": [
+            "back"
+          ],
+          "reading": null
+        },
+        {
+          "groups": [
+            "chest"
+          ],
+          "reading": -0.06
+        },
+        {
+          "groups": [
+            "shoulders"
+          ],
+          "reading": -0.08
+        }
+      ],
+      "expected": {
+        "light": true,
+        "reading": -0.07,
+        "groups": [
+          "chest",
+          "shoulders"
+        ]
+      }
+    },
+    {
+      "name": "one reading is not a day",
+      "lifts": [
+        {
+          "groups": [
+            "chest"
+          ],
+          "reading": -0.2
+        }
+      ],
+      "expected": {
+        "light": false,
+        "reading": null,
+        "groups": []
+      }
+    },
+    {
+      "name": "a good day adds nothing",
+      "lifts": [
+        {
+          "groups": [
+            "chest"
+          ],
+          "reading": 0.08
+        },
+        {
+          "groups": [
+            "back"
+          ],
+          "reading": 0.06
+        }
+      ],
+      "expected": {
+        "light": false,
+        "reading": 0.07,
+        "groups": [
+          "back",
+          "chest"
+        ]
+      }
+    }
+  ],
+  "start": [
+    {
+      "name": "a later lift of the same muscles starts 5% lighter",
+      "lift": {
+        "planned_lb": 185,
+        "groups": [
+          "quads"
+        ]
+      },
+      "day": {
+        "light": true,
+        "reading": -0.06,
+        "groups": [
+          "glutes",
+          "hamstrings",
+          "quads"
+        ]
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 175,
+        "because": "First lifts read 6% light today. Starting at 175."
+      }
+    },
+    {
+      "name": "a lift of other muscles starts as planned",
+      "lift": {
+        "planned_lb": 185,
+        "groups": [
+          "chest"
+        ]
+      },
+      "day": {
+        "light": true,
+        "reading": -0.06,
+        "groups": [
+          "glutes",
+          "hamstrings",
+          "quads"
+        ]
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 185,
+        "because": null
+      }
+    },
+    {
+      "name": "not a light day: as planned",
+      "lift": {
+        "planned_lb": 185,
+        "groups": [
+          "quads"
+        ]
+      },
+      "day": {
+        "light": false,
+        "reading": -0.02,
+        "groups": [
+          "quads"
+        ]
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 185,
+        "because": null
+      }
+    },
+    {
+      "name": "a big dumbbell step down holds",
+      "lift": {
+        "planned_lb": 10,
+        "groups": [
+          "quads"
+        ]
+      },
+      "day": {
+        "light": true,
+        "reading": -0.06,
+        "groups": [
+          "glutes",
+          "hamstrings",
+          "quads"
+        ]
+      },
+      "kit": {
+        "loading_type": "dumbbell"
+      },
+      "expected": {
+        "load_lb": 10,
+        "because": null
+      }
+    },
+    {
+      "name": "never on an assisted lift",
+      "lift": {
+        "planned_lb": 50,
+        "groups": [
+          "quads"
+        ]
+      },
+      "day": {
+        "light": true,
+        "reading": -0.06,
+        "groups": [
+          "glutes",
+          "hamstrings",
+          "quads"
+        ]
+      },
+      "kit": {
+        "loading_type": "machine",
+        "assisted": true
+      },
+      "expected": {
+        "load_lb": 50,
+        "because": null
+      }
+    }
+  ],
+  "back_off": [
+    {
+      "name": "top set on target: 10% under it",
+      "top": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 8
+      },
+      "plan": {
+        "reps": {
+          "min": 3,
+          "max": 5
+        },
+        "rpe": {
+          "min": 7,
+          "max": 8
+        },
+        "pct": 10
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": 200
+    },
+    {
+      "name": "top set typed lighter, on target: from what was lifted",
+      "top": {
+        "load_lb": 205,
+        "reps": 4,
+        "rpe": 8
+      },
+      "plan": {
+        "reps": {
+          "min": 3,
+          "max": 5
+        },
+        "rpe": {
+          "min": 7,
+          "max": 8
+        },
+        "pct": 10
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": 185
+    },
+    {
+      "name": "top set at RPE 10: from the load that would have been an 8",
+      "top": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 10
+      },
+      "plan": {
+        "reps": {
+          "min": 3,
+          "max": 5
+        },
+        "rpe": {
+          "min": 7,
+          "max": 8
+        },
+        "pct": 10
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": 190
+    },
+    {
+      "name": "top set easy, past the range: from the heavier load it says",
+      "top": {
+        "load_lb": 225,
+        "reps": 7,
+        "rpe": 7
+      },
+      "plan": {
+        "reps": {
+          "min": 3,
+          "max": 5
+        },
+        "rpe": {
+          "min": 7,
+          "max": 8
+        },
+        "pct": 10
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": 220
+    },
+    {
+      "name": "unrated top set counts as is",
+      "top": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": null
+      },
+      "plan": {
+        "reps": {
+          "min": 3,
+          "max": 5
+        },
+        "rpe": {
+          "min": 7,
+          "max": 8
+        },
+        "pct": 10
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": 200
+    },
+    {
+      "name": "a 9 from a lifter whose ratings run a rep easy is on target",
+      "top": {
+        "load_lb": 225,
+        "reps": 5,
+        "rpe": 9
+      },
+      "plan": {
+        "reps": {
+          "min": 3,
+          "max": 5
+        },
+        "rpe": {
+          "min": 7,
+          "max": 8
+        },
+        "pct": 10,
+        "rating_offset": 1
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": 200
+    }
+  ],
+  "back_off_words": [
+    {
+      "name": "back-offs move",
+      "current_lb": 205,
+      "next_lb": 195,
+      "expected": {
+        "load_lb": 195,
+        "because": "Back-offs from today's top set: 195."
+      }
+    },
+    {
+      "name": "back-offs stay",
+      "current_lb": 205,
+      "next_lb": 205,
+      "expected": null
+    }
+  ]
+}

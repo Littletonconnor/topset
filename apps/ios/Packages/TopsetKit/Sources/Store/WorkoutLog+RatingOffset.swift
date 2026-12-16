@@ -1,0 +1,44 @@
+import Foundation
+import SwiftData
+import Training
+
+extension WorkoutLog {
+    /// Sets read to learn the rating offset: 8 weeks of a lifter who logs a
+    /// lot is a few hundred.
+    static let ratingOffsetScan = 1500
+
+    /// How far the lifter's ratings run from the truth, learned from every
+    /// lift's logged sets in the 8 weeks before `date`: a later set that
+    /// beat what a rating said was possible, or a set to failure that fell
+    /// short of it. Read once when a set or a workout needs it.
+    public func ratingOffset(before date: Date = .now) -> RatingOffset {
+        let from = Calendar.current.date(byAdding: .day, value: -RatingOffset.windowDays, to: date) ?? date
+        var descriptor = FetchDescriptor<WorkoutSet>(
+            predicate: #Predicate { set in
+                set.completedAt != nil && set.rpe != nil && (set.completedAt ?? from) >= from
+                    && (set.completedAt ?? date) < date
+            },
+            sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
+        descriptor.fetchLimit = Self.ratingOffsetScan
+        let sets = (try? context.fetch(descriptor)) ?? []
+        var lifts: [String: [String: [RatingOffset.Set]]] = [:]
+        for set in sets {
+            guard let exercise = set.exercise, let workout = exercise.workout, workout.status != .discarded else {
+                continue
+            }
+            let row = RatingOffset.Set(loadLb: set.loadLb ?? 0, reps: set.reps, rpe: set.rpe, type: set.type.rawValue)
+            lifts[exercise.exerciseID, default: [:]][workout.localDate, default: []].append(row)
+        }
+        let sessions = lifts.values.map { days in
+            days.map { RatingOffset.Session(localDate: $0.key, sets: $0.value) }.sorted { $0.localDate < $1.localDate }
+        }
+        let experience = Profile(context: context).current()?.experience ?? .intermediate
+        return RatingOffset.learn(lifts: sessions, experience: experience, asOf: LocalDate.string(for: date))
+    }
+
+    /// The whole reps to read this workout's ratings by: the offset from
+    /// every set before it started.
+    public func appliedOffset(for workout: Workout?) -> Double {
+        ratingOffset(before: workout?.startedAt ?? .now).applied
+    }
+}

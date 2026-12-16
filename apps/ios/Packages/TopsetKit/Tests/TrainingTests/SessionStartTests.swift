@@ -45,6 +45,7 @@ struct SessionStartTests {
     struct Lift: Decodable, Sendable {
         let plannedLb: Double
         let e1rmLb: Double
+        let ratingOffset: Double?
     }
 
     struct OffDayCase: Decodable, Sendable, CustomTestStringConvertible {
@@ -79,10 +80,17 @@ struct SessionStartTests {
         #expect(load == testCase.expected)
     }
 
+    /// The first set with its rating read through the lift's rating offset, as the app passes it.
+    private func read(_ testCase: OffDayCase) -> InSession.Rated {
+        var set = testCase.firstSet
+        set.rpe = set.rpe.map { RatingOffset.corrected($0, applied: testCase.lift.ratingOffset ?? 0) }
+        return set
+    }
+
     @Test("off days match session-start.json", arguments: document?.offDay ?? [])
     func offDay(_ testCase: OffDayCase) {
         let offer = SessionStart.offDayOffer(
-            plannedLb: testCase.lift.plannedLb, e1rmLb: testCase.lift.e1rmLb, firstSet: testCase.firstSet,
+            plannedLb: testCase.lift.plannedLb, e1rmLb: testCase.lift.e1rmLb, firstSet: read(testCase),
             kit: testCase.kit.kit)
         #expect(offer == testCase.expected)
     }

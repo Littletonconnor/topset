@@ -14,6 +14,7 @@ import { nextTarget } from "@topset/training/progression/nextTarget.ts";
 import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
 import { exerciseById } from "./catalog.ts";
+import { offsetFor } from "./slotOffset.ts";
 import type { CatalogRow } from "./catalog.ts";
 import { formatLb } from "@topset/training/display.ts";
 import { clock, range } from "./display.ts";
@@ -147,7 +148,6 @@ function deloadNext(context: SlotContext) {
   return { sets_delta: deload.sets_delta, load_pct: deload.load_pct };
 }
 
-/** What the slot's progression rule gives next, or null for an exercise outside the catalog. */
 export function slotTarget(slot: Prescription, context: SlotContext): NextTargetResult | null {
   const exercise = exerciseById(slot.exercise_id);
   if (exercise === undefined) {
@@ -172,6 +172,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     deload_next: deloadNext(context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
     linear: linearFor(context.experience, exercise),
+    rating_offset: offsetFor(context),
   });
 }
 

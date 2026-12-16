@@ -6,7 +6,8 @@ extension WorkoutLog {
     /// While a lift finds its weight, a working set 2 or more points off
     /// target moves the working sets still to come. Warm-ups are never rated,
     /// so they move nothing. Only sets still at the load being changed move,
-    /// so a weight the lifter typed stays. Nil when nothing moved.
+    /// so a weight the lifter typed stays. Ratings are read through the
+    /// lifter's rating offset. Nil when nothing moved.
     @discardableResult
     public func adjustLoads(after set: WorkoutSet) -> LoadChange? {
         guard set.isLogged, set.type != .warmup, let exercise = set.exercise, let workout = exercise.workout,
@@ -20,7 +21,8 @@ extension WorkoutLog {
         let from = lifted
         let load = InSession.nextSetLoad(
             after: InSession.Logged(reps: reps, rpe: set.rpe), target: target,
-            progress: Self.progress(before: set, in: sets, target: target),
+            progress: Self.progress(
+                before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout)),
             kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps))
         guard let because = load.because else { return nil }
         let moving = coming.filter { $0.loadLb == from }
@@ -49,7 +51,7 @@ extension WorkoutLog {
     /// Today's working sets before `set`: whether it's the first, how many
     /// times the load already changed, and whether one landed on target.
     static func progress(
-        before set: WorkoutSet, in sets: [WorkoutSet], target: (reps: Bounds, rpe: Bounds)
+        before set: WorkoutSet, in sets: [WorkoutSet], target: (reps: Bounds, rpe: Bounds), ratingOffset: Double = 0
     ) -> InSession.Progress {
         let working = sets.filter { $0.type != .warmup && $0.isLogged }
         let earlier = Array(working.prefix { $0.id != set.id })
@@ -57,7 +59,8 @@ extension WorkoutLog {
         let adjustments = zip(loads, loads.dropFirst()).count { $0 != $1 }
         let settled = earlier.contains { onTarget($0, target: target) }
         return InSession.Progress(
-            loadLb: set.loadLb ?? 0, first: earlier.isEmpty, adjustments: adjustments, settled: settled)
+            loadLb: set.loadLb ?? 0, first: earlier.isEmpty, adjustments: adjustments, settled: settled,
+            ratingOffset: ratingOffset)
     }
 
     /// Within a point of target: in the rep range give or take one, rated

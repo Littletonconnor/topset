@@ -24,7 +24,8 @@ extension WorkoutLog {
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
         let athlete = Profile(context: context).current()
-        let loading = LoadingSettings(athlete: athlete, nearFailure: nearFailureSessions())
+        let loading = LoadingSettings(
+            athlete: athlete, nearFailure: nearFailureSessions(), offset: ratingOffset(before: workout.startedAt))
         for exercise in done {
             let outcome = progress(exercise, in: workout, loading: loading)
             if let best = outcome.best {
@@ -108,15 +109,12 @@ extension WorkoutLog {
                 of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
         let earlier = sessions.map(\.exposure)
         let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
-        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier)
+        let calibration = calibrationState(
+            of: exercise, nearFailure: loading.nearFailure, own: earlier, offset: loading.offset)
         let input = NextTargetInput(
             rule: loading.rule,
             prescription: PrescriptionInput(
-                sets: exercise.plannedSets,
-                reps: exercise.repRange,
-                rpe: exercise.rpeRange,
-                target: exercise.target
-            ),
+                sets: exercise.plannedSets, reps: exercise.repRange, rpe: exercise.rpeRange, target: exercise.target),
             loadingType: traits.loadingType,
             tracking: traits.tracking,
             history: history,
@@ -125,7 +123,8 @@ extension WorkoutLog {
             steps: loading.steps,
             calibrationState: calibration,
             linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
-            distanceUnit: catalog?.distanceUnit
+            distanceUnit: catalog?.distanceUnit,
+            ratingOffset: loading.offset?.applied ?? 0
         )
         let target = nextTarget(input)
         stats.apply(target, sets: exercise.plannedSets)
@@ -180,13 +179,16 @@ struct LoadingSettings {
     var nearFailure: Int
     /// The lifter's experience, which puts a new lifter's barbell compounds on linear progression.
     var experience: String?
+    /// The lifter's rating offset before this workout, read once for every lift.
+    var offset: RatingOffset?
 
-    init(athlete: Athlete?, nearFailure: Int) {
+    init(athlete: Athlete?, nearFailure: Int, offset: RatingOffset? = nil) {
         rule = athlete?.preferences?.progressionRule ?? .double()
         gym = athlete?.defaultGym?.input ?? .standard
         steps = athlete?.preferences?.steps ?? .standard
         self.nearFailure = nearFailure
         experience = athlete?.experience.rawValue
+        self.offset = offset
     }
 
     /// Whether this lifter's lift progresses linearly.
