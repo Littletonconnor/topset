@@ -34,7 +34,7 @@ extension Font {
     /// Phone app's keys: the pad keeps the keyboard's height.
     public static let topsetKey = Font.system(size: 26)
     /// The letters under a keypad digit (ABC, DEF).
-    public static let topsetKeyLetters = Font.system(size: 9.5, weight: .bold)
+    public static let topsetKeyLetters = Font.system(size: 11, weight: .semibold)
     /// The five big RPE keys, 6 to 10.
     public static let topsetRPEKey = Font.system(size: 36)
 }

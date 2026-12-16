@@ -8,12 +8,12 @@ import SwiftUI
 public enum Palette {
     /// Screen background.
     public static let bg = dynamic(dark: (0x000000, 1), light: (0xF2F2F7, 1))
-    /// Cards, grouped lists and stat tiles on `bg`.
-    public static let surface1 = dynamic(dark: (0x141414, 1), light: (0xFFFFFF, 1))
-    /// The current set row and sheets.
-    public static let surface2 = dynamic(dark: (0x1C1C1E, 1), light: (0xE9E9EE, 1))
-    /// Avatars and solid chips on `surface1`.
-    public static let surface3 = dynamic(dark: (0x2C2C2E, 1), light: (0xD8D8DE, 1))
+    /// Cards and grouped lists on `bg`: the one raised surface, the system grouped colour.
+    public static let surface1 = dynamic(dark: (0x1C1C1E, 1), light: (0xFFFFFF, 1))
+    /// The keypad, sheets and avatars: raised above `bg`, never darker than it.
+    public static let surface2 = dynamic(dark: (0x2C2C2E, 1), light: (0xFFFFFF, 1))
+    /// Solid chips and empty marks on `surface1`.
+    public static let surface3 = dynamic(dark: (0x3A3A3C, 1), light: (0xE5E5EA, 1))
     /// Secondary buttons, steppers, RPE pills and icon buttons.
     public static let fillControl = dynamic(dark: (0xFFFFFF, 0.1), light: (0x000000, 0.06))
     /// Pressed controls and the current set's check button.
@@ -34,14 +34,8 @@ public enum Palette {
     public static let accentText = dynamic(dark: (0x0A84FF, 1), light: (0x0066CC, 1))
     /// Inset outline on the current set row.
     public static let accentRing = dynamic(dark: (0x0A84FF, 0.35), light: (0x0066CC, 0.35))
-    /// Readiness and status only, always next to a word.
-    public static let ready = dynamic(dark: (0x34C759, 1), light: (0x248A3D, 1))
-    /// Readiness and status only, always next to a word.
-    public static let caution = dynamic(dark: (0xFFD60A, 1), light: (0xA05A00, 1))
-    /// Readiness and status only, always next to a word.
+    /// Errors and destructive states only, always next to a word.
     public static let alert = dynamic(dark: (0xFF453A, 1), light: (0xD70015, 1))
-    /// Home widgets and insight cards, a step above `surface1` so the grid reads as one layer.
-    public static let widgetSurface = dynamic(dark: (0x1F1F21, 1), light: (0xFFFFFF, 1))
     /// Empty part of a widget's bar, ring or calendar disc.
     public static let track = dynamic(dark: (0xFFFFFF, 0.12), light: (0x000000, 0.07))
     /// Sleep, drawn in a widget. Data colour: says what is plotted, never what it means.
@@ -50,25 +44,17 @@ public enum Palette {
     public static let dataHRV = dynamic(dark: (0xFF375F, 1), light: (0xFF2D55, 1))
     /// Bodyweight, drawn in a widget. Data colour.
     public static let dataBody = dynamic(dark: (0xBF5AF2, 1), light: (0xAF52DE, 1))
-    /// A widget verdict that is good news: up, on track, met. Always with a glyph and words.
+    /// A widget verdict that is good news: up, on track, met. Always with a symbol and words.
     public static let statusUp = dynamic(dark: (0x30D158, 1), light: (0x248A3D, 1))
     /// A widget verdict or AI finding that needs a look: short, behind, drifting. Always with a
-    /// glyph and words; Topset has no red verdicts.
+    /// symbol and words; Topset has no red verdicts.
     public static let attention = dynamic(dark: (0xFF9F0A, 1), light: (0xC45500, 1))
     /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
     public static let record = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
-    /// Top of the gold event background.
-    public static let recordFillTop = dynamic(dark: (0xFFE680, 1), light: (0xFFE680, 1))
-    /// Bottom of the gold event background.
-    public static let recordFillBottom = dynamic(dark: (0xFFA51F, 1), light: (0xFFA51F, 1))
+    /// The gold event background: one flat colour, no gradient.
+    public static let recordFill = dynamic(dark: (0xFFE680, 1), light: (0xFFE680, 1))
     /// Ink on the gold event background.
     public static let onRecord = dynamic(dark: (0x1F1400, 1), light: (0x1F1400, 1))
-    /// Strength line gradient, left (older): indigo.
-    public static let lineStart = dynamic(dark: (0x5E5CE6, 1), light: (0x5856D6, 1))
-    /// Strength line gradient, middle: blue.
-    public static let lineMiddle = dynamic(dark: (0x0A84FF, 1), light: (0x007AFF, 1))
-    /// Strength line gradient, right (now): sky. Also highlighted numbers in AI insights.
-    public static let lineEnd = dynamic(dark: (0x64D2FF, 1), light: (0x32ADE6, 1))
     /// Hairlines between list rows.
     public static let separator = dynamic(dark: (0xFFFFFF, 0.08), light: (0x3C3C43, 0.16))
 }
@@ -84,18 +70,14 @@ public enum Space {
     public static let s8: CGFloat = 32
 }
 
-/// Corner radii grow with the size of the thing they round, so nested shapes stay concentric with
-/// the phone's corner.
+/// Four corner radii that grow with the size of the thing they round, so nested shapes stay
+/// concentric with the phone's corner. Buttons are capsules, as iOS draws them.
 public enum Radius {
-    /// The 30 pt icon tile at the start of a settings row, as in iOS Settings.
-    public static let xs: CGFloat = 8
-    /// Icon tiles, small chips, week-strip days.
+    /// Keys, chips, small tiles and week-strip days.
     public static let sm: CGFloat = 12
     /// RPE pills, stat tiles.
     public static let md: CGFloat = 16
-    /// Cards, list groups, set rows.
-    public static let lg: CGFloat = 20
-    /// Primary buttons, hero cards.
+    /// Cards and list groups.
     public static let xl: CGFloat = 24
     /// The action dock and sheets.
     public static let dock: CGFloat = 38
@@ -105,9 +87,11 @@ public enum Radius {
 public enum HitTarget {
     /// Apple's minimum. Navigation and secondary screens only.
     public static let min: CGFloat = 44
-    /// Every control on the logging screen, the dock and the Live Activity.
+    /// A full-width button off the live workout, as tall as iOS's own.
+    public static let button: CGFloat = 50
+    /// Every control in the live workout, its dock and the Live Activity, and nowhere else.
     public static let gym: CGFloat = 56
-    /// The one primary action per screen: Log set, Start, Finish.
+    /// The live workout's one primary action: Log set, Finish.
     public static let primary: CGFloat = 64
 }
 

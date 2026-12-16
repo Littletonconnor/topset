@@ -127,7 +127,7 @@ struct AIOnHomeScreen: View {
                 }
             }
         } header: {
-            InfoHeader("What \(who) looks at", topic: .checkIns)
+            SectionLabel("What \(who) looks at")
         }
     }
 

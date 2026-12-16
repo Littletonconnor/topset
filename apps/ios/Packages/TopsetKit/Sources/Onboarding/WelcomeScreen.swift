@@ -67,7 +67,7 @@ struct WelcomeScreen: View {
                     .opacity(signingIn ? 0 : 1)
                 if signingIn { signingInLabel }
             }
-            .frame(height: HitTarget.gym)
+            .frame(height: HitTarget.button)
             .clipShape(.rect(cornerRadius: 18))
             SecondaryButton("Continue with email", systemImage: "envelope", action: onEmail)
                 .opacity(signingIn ? 0.4 : 1)

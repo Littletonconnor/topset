@@ -63,29 +63,6 @@ named, or tell any thread.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
-## Quiet and native design
-
-[RFC 0026](rfc/0026-quiet-and-native-design.md), accepted 16 Dec from the
-Apple design critique.
-
-- [x] 🤖 Quiet type: bold titles, semibold sentence-case labels, heavy only
-      in the `xl` and `hero` number styles; SwiftLint `quiet_type` and
-      `sentence_case`.
-- [x] 🤖 SF Symbols for every interface icon; the custom symbol set is gone;
-      SwiftLint `sf_symbols`, and `check:repo` refuses a `.symbolset`.
-- [x] 🤖 One surface per group: `StatFigure` replaces `StatTile`, no tinted
-      tile on `EmptyCard`; `cards_from_design_system` covers every surface.
-- [ ] 🤖 One palette (part 4): system grouped backgrounds, one raised
-      surface in both themes, one set of status colours, lines without
-      gradients, the system blue tint.
-- [ ] 🤖 Appearance follows the phone's light or dark setting by default
-      (part 4); dark stays one tap away in Appearance.
-- [ ] 🤖 Native sizes and shapes (part 5): glass only on floating controls,
-      nothing under 11 pt (keypad letters are 9.5), 44 pt rows off the live
-      workout, concentric corners and fewer radius tokens.
-- [ ] 🤖 ⓘ buttons on three topics only (part 6): RPE, calibration and
-      volume; the other labels say enough alone.
-
 ## Coaching evals, round 2
 
 The 50 asks live in `apps/api/test/coachingAsks.json` and replay in
@@ -952,6 +929,29 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Quiet and native design
+
+[RFC 0026](rfc/0026-quiet-and-native-design.md), accepted 16 Dec from the
+Apple design critique.
+
+- [x] 🤖 Quiet type: bold titles, semibold sentence-case labels, heavy only
+      in the `xl` and `hero` number styles; SwiftLint `quiet_type` and
+      `sentence_case`.
+- [x] 🤖 SF Symbols for every interface icon; the custom symbol set is gone;
+      SwiftLint `sf_symbols`, and `check:repo` refuses a `.symbolset`.
+- [x] 🤖 One surface per group: `StatFigure` replaces `StatTile`, no tinted
+      tile on `EmptyCard`; `cards_from_design_system` covers every surface.
+- [x] 🤖 One palette (part 4): system grouped backgrounds, one raised
+      surface in both themes, one set of status colours, lines without
+      gradients, one blue tint.
+- [x] 🤖 Appearance follows the phone's light or dark setting by default
+      (part 4); dark stays one tap away in Appearance.
+- [x] 🤖 Native sizes and shapes (part 5): glass only on floating controls,
+      nothing under 11 pt, 50 pt buttons off the live
+      workout, concentric corners and fewer radius tokens.
+- [x] 🤖 ⓘ buttons on three topics only (part 6): RPE, calibration and
+      volume; the other labels say enough alone.
 
 ### Welcome back on sign-in
 

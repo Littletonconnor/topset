@@ -44,7 +44,7 @@ public struct Badge: View {
         switch tone {
         case .plain: Palette.fillControl
         case .prominent: Palette.accent
-        case .record: Palette.recordFillTop
+        case .record: Palette.recordFill
         }
     }
 }

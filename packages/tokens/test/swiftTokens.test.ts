@@ -14,7 +14,7 @@ test("every colour carries its dark and light value with alpha", () => {
 test("sizes are CGFloat constants with their descriptions as doc comments", () => {
   const swift = swiftTokens(tokens);
   expect(swift).toContain(
-    "    /// The one primary action per screen: Log set, Start, Finish.\n    public static let primary: CGFloat = 64",
+    "    /// The live workout's one primary action: Log set, Finish.\n    public static let primary: CGFloat = 64",
   );
   expect(swift).toContain("public enum Space {\n    public static let s1: CGFloat = 4");
 });

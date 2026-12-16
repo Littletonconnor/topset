@@ -109,7 +109,7 @@ struct ConnectionScreen: View {
             SettingsLabel("Propose programs and changes", symbol: "square.and.pencil")
             SettingsLabel("Save notes and reports", symbol: "pencil")
         } header: {
-            InfoHeader("Can", topic: .aiAccess)
+            SectionLabel("Can")
         }
     }
 

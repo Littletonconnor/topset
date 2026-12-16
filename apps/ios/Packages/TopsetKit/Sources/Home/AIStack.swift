@@ -63,7 +63,7 @@ private struct StackEdge: View {
         UnevenRoundedRectangle(
             bottomLeadingRadius: Radius.xl, bottomTrailingRadius: Radius.xl, style: .continuous
         )
-        .fill(Palette.widgetSurface)
+        .fill(Palette.surface1)
         .opacity(depth == 1 ? 0.7 : 0.4)
         .frame(height: 32)
         .padding(.horizontal, CGFloat(depth) * Space.s3)

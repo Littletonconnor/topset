@@ -74,7 +74,7 @@ struct FeedbackScreen: View {
             VStack(spacing: Space.s2) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.largeTitle)
-                    .foregroundStyle(Palette.ready)
+                    .foregroundStyle(Palette.statusUp)
                     .accessibilityHidden(true)
                 Text("Thanks. It's sent.").font(.topsetTitle2).foregroundStyle(Palette.ink)
                 Text("If you're offline, it sends when you're back.")

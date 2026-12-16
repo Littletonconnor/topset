@@ -23,6 +23,10 @@ public struct WorkoutFlow: View {
     }
 
     public var body: some View {
+        content.gymSized()
+    }
+
+    private var content: some View {
         NavigationStack {
             if let result {
                 WorkoutSummaryScreen(result: result, workout: workout, onDone: onClose)

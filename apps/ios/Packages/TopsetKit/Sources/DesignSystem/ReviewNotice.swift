@@ -51,9 +51,9 @@ public struct ReviewNotice: View {
 
     private var color: Color {
         switch tone {
-        case .warning: Palette.caution
+        case .warning: Palette.attention
         case .error: Palette.alert
-        case .clear: Palette.ready
+        case .clear: Palette.statusUp
         }
     }
 

@@ -5,13 +5,13 @@ import Training
 
 @Suite("Preferences")
 struct PreferencesTests {
-    @Test("defaults: double progression, RPE on working sets, dark, reminders off")
+    @Test("defaults: double progression, RPE on working sets, follows the phone's appearance, reminders off")
     func defaults() {
         let preferences = Preferences()
         #expect(preferences.progressionRule == .double())
         #expect(preferences.planProgression == .double())
         #expect(preferences.rpePrompt == .working)
-        #expect(preferences.appearance == .dark)
+        #expect(preferences.appearance == .system)
         #expect(preferences.restAutostart)
         #expect(!preferences.notifyReminder && preferences.reminderMinutes == nil)
         #expect(!preferences.notifyWeeklySummary)

@@ -74,7 +74,7 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       suggest_warmups: { default: "true" },
       show_last_time: { default: "true" },
       keep_awake: { default: "true" },
-      appearance: { default: '"dark"' },
+      appearance: { default: '"system"' },
       haptics: { default: '"full"' },
       sounds: { default: "true" },
       "notify.rest_done": { default: "true" },

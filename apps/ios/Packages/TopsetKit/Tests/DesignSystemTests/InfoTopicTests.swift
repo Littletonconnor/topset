@@ -27,6 +27,11 @@ struct InfoTopicTests {
         }
     }
 
+    @Test("only the three ideas a label cannot carry get a sheet")
+    func few() {
+        #expect(InfoTopic.allCases.count <= 3)
+    }
+
     @Test("each topic is explained once")
     func unique() {
         let titles = InfoTopic.allCases.map(\.title)

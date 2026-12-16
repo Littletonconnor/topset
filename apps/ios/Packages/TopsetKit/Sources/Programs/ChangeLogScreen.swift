@@ -34,12 +34,8 @@ public struct ChangeLogScreen: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                HStack(alignment: .center, spacing: Space.s2) {
-                    Text("Every version of your programs, who made it, and why.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    Spacer(minLength: 0)
-                    InfoButton(.versions)
-                }
+                Text("Every version of your programs, who made it, and why.")
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 if let data {
                     if data.isEmpty { empty } else { sections(data) }
                 }

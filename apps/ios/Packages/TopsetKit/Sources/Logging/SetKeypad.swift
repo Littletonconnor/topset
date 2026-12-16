@@ -166,7 +166,7 @@ struct SetKeypad: View {
             }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, minHeight: Self.keyHeight, maxHeight: Self.keyHeight)
-            .background(plain ? Color.clear : Palette.surface1, in: .rect(cornerRadius: Radius.xs))
+            .background(plain ? Color.clear : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

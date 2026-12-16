@@ -83,7 +83,7 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   `.glassProminent`) before drawing custom ones, because they bring Dynamic
   Type, VoiceOver, dark mode and Liquid Glass for free.
 - Colours, spacing, radii and hit targets come from the generated tokens
-  (`Palette`, `Space`, `Radius`, `HitTarget`) only. Blue (`accent`) is a fill, always with
+  (`Palette`, `Space`, `Radius`, `HitTarget`) only; gym-sized targets come from `.gymSized()`, set once by the live workout. Blue (`accent`) is a fill, always with
   `onAccent` ink; blue as text or a line is `accentText`. One blue action per
   screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
 - Copy is part of the design (`rfc/0020-voice-and-tone.md`). Describe a

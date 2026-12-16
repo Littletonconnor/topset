@@ -73,7 +73,7 @@ struct EmailSignInScreen: View {
             }
         }
         .padding(.leading, Space.s4)
-        .frame(minHeight: HitTarget.gym)
+        .frame(minHeight: HitTarget.button)
         .cardSurface()
         .overlay {
             RoundedRectangle(cornerRadius: Radius.xl)
