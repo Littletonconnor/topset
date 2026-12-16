@@ -161,15 +161,16 @@ extension PlanReview {
             warnings.append(
                 Warning(
                     title: "\(row.name) goes to \(decimalText(row.after)) sets a week",
-                    detail: "Most lifters grow on \(band) for \(row.name.lowercased()). "
-                        + "Past that, extra sets cost recovery and add little."))
+                    detail: "Most lifters grow best on \(band) hard sets a week for \(row.name.lowercased()). "
+                        + "Past that, fatigue climbs faster than growth."))
         }
         for row in volume where row.after < row.range.lowerBound && row.before >= row.range.lowerBound {
             warnings.append(
                 Warning(
                     title: "\(row.name) drops to \(decimalText(row.after)) sets a week",
-                    detail: "Under \(decimalText(row.range.lowerBound)) a week holds \(row.name.lowercased()) "
-                        + "more than it builds it."))
+                    detail:
+                        "Under \(decimalText(row.range.lowerBound)) hard sets a week maintains \(row.name.lowercased()) "
+                        + "more than it grows it."))
         }
         return warnings
     }

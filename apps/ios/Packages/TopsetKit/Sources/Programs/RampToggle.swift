@@ -12,9 +12,11 @@ struct RampToggle: View {
         Toggle(isOn: $plan.ramp) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Build week to week")
-                Text("Effort climbs toward the deload, and a muscle gets a set more after you hit its targets.")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
+                Text(
+                    "Target RPE rises each week toward the deload, and a muscle gains a set once its lifts hit their targets."
+                )
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
             }
         }
     }
