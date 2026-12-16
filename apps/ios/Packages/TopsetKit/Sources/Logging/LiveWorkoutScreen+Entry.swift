@@ -117,6 +117,7 @@ extension LiveWorkoutScreen {
         gym = log.gym
         let ids = Set(workout.orderedExercises.map(\.exerciseID))
         priorBests = ExerciseStatsQuery.bestE1RMs(for: ids, in: context)
+        backFromBreak = ExerciseStatsQuery.backFromBreak(ids, on: workout.startedAt, in: context)
     }
 
     /// A weight typed on a set fills the same kind of sets after it that

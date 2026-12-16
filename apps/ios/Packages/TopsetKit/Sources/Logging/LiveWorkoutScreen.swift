@@ -68,6 +68,9 @@ struct LiveWorkoutScreen: View {
     /// The lifter's bar and plates, read with `calibrating`, so a floor pull
     /// under their plate height says to set the bar on blocks.
     @State var gym: GymInput = .standard
+    /// A lift here comes back after weeks away, read with `calibrating`: the
+    /// first lift's page says so once.
+    @State var backFromBreak = false
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
     /// The row the pager rests on, following `open`; see `pager`.
