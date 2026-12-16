@@ -84,9 +84,8 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   Type, VoiceOver, dark mode and Liquid Glass for free.
 - Colours, spacing, radii and hit targets come from the generated tokens
   (`Palette`, `Space`, `Radius`, `HitTarget`) only; gym-sized targets come from `.gymSized()`, set once by the live workout. Blue (`accent`) is a fill, always with
-  `onAccent` ink; blue as text or a line is `accentText`, only on what taps
-  (a Button label takes `.foregroundStyle(.tint)`). One blue action per
-  screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
+  `onAccent` ink; blue text is `accentText`, only on what taps (`.tint` in a Button label).
+  One blue action per screen, in the bottom third (`PrimaryButton` in a `.safeAreaBar`).
 - Copy is part of the design (`rfc/0020-voice-and-tone.md`). Describe a
   feature by what the lifter can do or gets ("Claude drafts a program from
   your training"), because a sentence about what Topset lacks answers a
