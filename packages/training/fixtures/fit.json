@@ -1,0 +1,741 @@
+{
+ "about": "Program fit check. A group is low under the fewest sets a new program gives it: its band's low end, 2 fewer for a new lifter, at most 4 in a block of 2 weeks or less; strength blocks are never low. Rows in order days, time, equipment, each limit, sets a week, each muscle to bring up, new lifts. Exercises are referenced by id from the exercises map; the runner fills in each one. Worked by hand.",
+ "exercises": {
+  "squat": {
+   "name": "Squat",
+   "movement_pattern": "squat",
+   "primary_muscles": [
+    "quads"
+   ],
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "missing_equipment": []
+  },
+  "bench": {
+   "name": "Bench press",
+   "movement_pattern": "horizontal_push",
+   "primary_muscles": [
+    "chest"
+   ],
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "missing_equipment": []
+  },
+  "deadlift": {
+   "name": "Deadlift",
+   "movement_pattern": "hinge",
+   "primary_muscles": [
+    "hamstrings"
+   ],
+   "secondary_muscles": [
+    "lower_back"
+   ],
+   "missing_equipment": []
+  },
+  "ohp": {
+   "name": "Overhead press",
+   "movement_pattern": "vertical_push",
+   "primary_muscles": [
+    "front_delts"
+   ],
+   "secondary_muscles": [
+    "triceps"
+   ],
+   "missing_equipment": []
+  },
+  "row": {
+   "name": "Barbell row",
+   "movement_pattern": "horizontal_pull",
+   "primary_muscles": [
+    "upper_back"
+   ],
+   "secondary_muscles": [
+    "biceps"
+   ],
+   "missing_equipment": []
+  },
+  "lateral": {
+   "name": "Lateral raise",
+   "movement_pattern": "isolation",
+   "primary_muscles": [
+    "side_delts"
+   ],
+   "secondary_muscles": [],
+   "missing_equipment": []
+  },
+  "cable-fly": {
+   "name": "Cable fly",
+   "movement_pattern": "isolation",
+   "primary_muscles": [
+    "chest"
+   ],
+   "secondary_muscles": [],
+   "missing_equipment": [
+    "cable"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "fits: three days on the lifter's days, in time, all in the gym",
+   "input": {
+    "weeks": 6,
+    "goal": "strength",
+    "schedule": "set_days",
+    "lifter": {
+     "weekdays": [
+      "mon",
+      "wed",
+      "fri"
+     ],
+     "session_minutes": 60,
+     "experience": "intermediate",
+     "constraints": []
+    },
+    "gym": {
+     "name": "Home gym"
+    },
+    "focus": [],
+    "new_lifts": 0,
+    "days": [
+     {
+      "name": "Squat",
+      "weekday": "mon",
+      "minutes": 50,
+      "exercises": [
+       {
+        "id": "squat",
+        "sets": 5
+       }
+      ]
+     },
+     {
+      "name": "Bench",
+      "weekday": "wed",
+      "minutes": 55,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 5
+       }
+      ]
+     },
+     {
+      "name": "Deadlift",
+      "weekday": "fri",
+      "minutes": 45,
+      "exercises": [
+       {
+        "id": "deadlift",
+        "sets": 4
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": true,
+    "to_fix": 0,
+    "headline": "Fits your week",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "3 a week: Mon, Wed, Fri",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 45–55 min a day. Yours are 60.",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "kit",
+      "title": "Equipment",
+      "detail": "All in Home gym",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Every muscle in its range",
+      "status": "ok",
+      "fix": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "off day, long day and a shoulder limit; a limit with no rule is a note",
+   "input": {
+    "weeks": 6,
+    "goal": "strength",
+    "schedule": "set_days",
+    "lifter": {
+     "weekdays": [
+      "mon",
+      "thu"
+     ],
+     "session_minutes": 60,
+     "experience": "intermediate",
+     "constraints": [
+      {
+       "area": "left shoulder",
+       "note": "No overhead pressing"
+      },
+      {
+       "area": "Asthma",
+       "note": "Keep rests long"
+      }
+     ]
+    },
+    "gym": null,
+    "focus": [],
+    "new_lifts": 2,
+    "days": [
+     {
+      "name": "Push",
+      "weekday": "mon",
+      "minutes": 72,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 5
+       },
+       {
+        "id": "ohp",
+        "sets": 4
+       },
+       {
+        "id": "lateral",
+        "sets": 3
+       }
+      ]
+     },
+     {
+      "name": "Pull",
+      "weekday": "tue",
+      "minutes": 50,
+      "exercises": [
+       {
+        "id": "row",
+        "sets": 5
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 3,
+    "headline": "3 things to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "Pull is on Tuesday, not one of your days.",
+      "status": "fix",
+      "fix": "Move Pull to Thursday"
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 72 min on Push. Yours are 60.",
+      "status": "fix",
+      "fix": "Drop 2 sets from Push"
+     },
+     {
+      "check": "limit",
+      "title": "Left shoulder",
+      "detail": "Overhead press on Push",
+      "status": "fix",
+      "fix": "Swap Overhead press"
+     },
+     {
+      "check": "limit",
+      "title": "Asthma",
+      "detail": "Keep rests long",
+      "status": "note",
+      "fix": null
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Every muscle in its range",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "new_lifts",
+      "title": "New lifts",
+      "detail": "2 start light while Topset finds the weight",
+      "status": "note",
+      "fix": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "any days, missing kit, muscles under their bands, two muscles to bring up",
+   "input": {
+    "weeks": 6,
+    "goal": "muscle",
+    "schedule": "any_days",
+    "lifter": {
+     "weekdays": [
+      "mon",
+      "wed",
+      "fri"
+     ],
+     "session_minutes": null,
+     "experience": "intermediate",
+     "constraints": []
+    },
+    "gym": {
+     "name": "Hotel gym"
+    },
+    "focus": [
+     "side_delts",
+     "biceps"
+    ],
+    "new_lifts": 0,
+    "days": [
+     {
+      "name": "A",
+      "weekday": null,
+      "minutes": 40,
+      "exercises": [
+       {
+        "id": "cable-fly",
+        "sets": 3
+       },
+       {
+        "id": "lateral",
+        "sets": 4
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "weekday": null,
+      "minutes": 40,
+      "exercises": [
+       {
+        "id": "squat",
+        "sets": 3
+       }
+      ]
+     },
+     {
+      "name": "C",
+      "weekday": null,
+      "minutes": 40,
+      "exercises": [
+       {
+        "id": "lateral",
+        "sets": 4
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 4,
+    "headline": "4 things to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "3 a week, any days",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 40 min a day",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "kit",
+      "title": "Equipment",
+      "detail": "Cable fly needs cable.",
+      "status": "fix",
+      "fix": "Swap Cable fly"
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Chest 3, under 10–20. 6 more outside theirs.",
+      "status": "fix",
+      "fix": "Add 7 sets of chest"
+     },
+     {
+      "check": "focus",
+      "title": "Side delts",
+      "detail": "8 sets a week. 12 or more brings it up.",
+      "status": "fix",
+      "fix": "Add 4 sets"
+     },
+     {
+      "check": "focus",
+      "title": "Biceps",
+      "detail": "No lift for it yet",
+      "status": "fix",
+      "fix": "Add a lift for it"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a muscle to bring up that comes late in its day",
+   "input": {
+    "weeks": 6,
+    "goal": "strength",
+    "schedule": "set_days",
+    "lifter": {
+     "weekdays": [],
+     "session_minutes": 90,
+     "experience": "new",
+     "constraints": []
+    },
+    "gym": null,
+    "focus": [
+     "side_delts"
+    ],
+    "new_lifts": 1,
+    "days": [
+     {
+      "name": "Upper",
+      "weekday": "mon",
+      "minutes": 60,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 4
+       },
+       {
+        "id": "row",
+        "sets": 4
+       },
+       {
+        "id": "lateral",
+        "sets": 10
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 1,
+    "headline": "1 thing to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "1 a week: Mon",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 60 min a day. Yours are 90.",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Every muscle in its range",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "focus",
+      "title": "Side delts",
+      "detail": "Comes late on every day it's trained",
+      "status": "fix",
+      "fix": "Move it first on Upper"
+     },
+     {
+      "check": "new_lifts",
+      "title": "New lifts",
+      "detail": "1 starts light while Topset finds the weight",
+      "status": "note",
+      "fix": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "two days on one weekday and a muscle over its band",
+   "input": {
+    "weeks": 6,
+    "goal": "strength",
+    "schedule": "set_days",
+    "lifter": {
+     "weekdays": [],
+     "session_minutes": null,
+     "experience": "intermediate",
+     "constraints": []
+    },
+    "gym": null,
+    "focus": [
+     "side_delts"
+    ],
+    "new_lifts": 0,
+    "days": [
+     {
+      "name": "Bench A",
+      "weekday": "mon",
+      "minutes": 60,
+      "exercises": [
+       {
+        "id": "lateral",
+        "sets": 6
+       },
+       {
+        "id": "bench",
+        "sets": 13
+       }
+      ]
+     },
+     {
+      "name": "Bench B",
+      "weekday": "mon",
+      "minutes": 60,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 12
+       },
+       {
+        "id": "lateral",
+        "sets": 6
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 2,
+    "headline": "2 things to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "Two days fall on Monday.",
+      "status": "fix",
+      "fix": "Move one to another day"
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 60 min a day",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Chest 25, over 10–20.",
+      "status": "fix",
+      "fix": "Drop 5 sets of chest"
+     },
+     {
+      "check": "focus",
+      "title": "Side delts",
+      "detail": "12 sets a week, early on Bench A",
+      "status": "ok",
+      "fix": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "a two-week block only needs 4 sets a muscle",
+   "input": {
+    "weeks": 2,
+    "goal": "muscle",
+    "schedule": "any_days",
+    "lifter": {
+     "weekdays": [
+      "mon",
+      "wed",
+      "fri"
+     ],
+     "session_minutes": null,
+     "experience": "intermediate",
+     "constraints": []
+    },
+    "gym": null,
+    "focus": [],
+    "new_lifts": 0,
+    "days": [
+     {
+      "name": "A",
+      "weekday": null,
+      "minutes": 40,
+      "exercises": [
+       {
+        "id": "cable-fly",
+        "sets": 3
+       },
+       {
+        "id": "lateral",
+        "sets": 4
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "weekday": null,
+      "minutes": 40,
+      "exercises": [
+       {
+        "id": "squat",
+        "sets": 3
+       }
+      ]
+     },
+     {
+      "name": "C",
+      "weekday": null,
+      "minutes": 40,
+      "exercises": [
+       {
+        "id": "lateral",
+        "sets": 4
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 1,
+    "headline": "1 thing to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "3 a week, any days",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 40 min a day",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Chest 3, under 10–20. 5 more outside theirs.",
+      "status": "fix",
+      "fix": "Add 1 set of chest"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a new lifter's muscles start 2 sets lower",
+   "input": {
+    "weeks": 6,
+    "goal": "muscle",
+    "schedule": "set_days",
+    "lifter": {
+     "weekdays": [],
+     "session_minutes": null,
+     "experience": "new",
+     "constraints": []
+    },
+    "gym": null,
+    "focus": [],
+    "new_lifts": 0,
+    "days": [
+     {
+      "name": "Full A",
+      "weekday": "mon",
+      "minutes": 60,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 4
+       },
+       {
+        "id": "squat",
+        "sets": 4
+       },
+       {
+        "id": "deadlift",
+        "sets": 4
+       }
+      ]
+     },
+     {
+      "name": "Full B",
+      "weekday": "wed",
+      "minutes": 60,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 4
+       },
+       {
+        "id": "squat",
+        "sets": 4
+       },
+       {
+        "id": "deadlift",
+        "sets": 4
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 1,
+    "headline": "1 thing to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "2 a week: Mon, Wed",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 60 min a day",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "volume",
+      "title": "Sets a week",
+      "detail": "Back 4, under 10–20. 3 more outside theirs.",
+      "status": "fix",
+      "fix": "Add 4 sets of back"
+     }
+    ]
+   }
+  }
+ ]
+}

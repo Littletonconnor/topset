@@ -11,6 +11,7 @@ import { plural } from "./display.ts";
 import { programErrors, scheduleWarnings } from "./programChecks.ts";
 import { constraintChecks } from "./programConstraints.ts";
 import { methodologyWarnings } from "./programMethodology.ts";
+import { countNewLifts, fitOf } from "./programFit.ts";
 import { normalizeProgram } from "./programNormalize.ts";
 import { groupsUnderRange, programStats, statsWarnings, underRangeErrors } from "./programStats.ts";
 import { readContext } from "./readContext.ts";
@@ -36,6 +37,8 @@ interface ValidationInputs {
    * running program, where the band is a warning.
    */
   readonly newProgram?: { readonly keepUnderRange: readonly MuscleGroup[] };
+  /** Lifts in the program the lifter has never logged, for the fit check; 0 when not counted. */
+  readonly newLifts?: number;
 }
 
 function noteFindings(spec: ProgramSpec) {
@@ -96,6 +99,15 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
     errors,
     warnings,
     stats,
+    fit: fitOf(
+      spec,
+      { days: normalized.days, stats },
+      {
+        athlete: inputs.athlete,
+        gym: equipment === null ? null : { name: gym.name, equipment },
+        newLifts: inputs.newLifts ?? 0,
+      },
+    ),
     constraint_checks: constraintChecks(inputs.athlete.constraints, normalized.days),
     normalized: { keys_assigned: normalized.keysAssigned, loads_snapped: normalized.loadsSnapped },
   };
@@ -108,11 +120,17 @@ export async function validateProgram(
   caller: Caller,
   input: { readonly program: ProgramSpec; readonly keep_under_range?: readonly MuscleGroup[] | undefined },
 ): Promise<ValidatedProgram> {
-  const [context, setup] = await Promise.all([readContext(deps, caller), getSetup(deps, caller)]);
+  const days = input.program.days.map((day) => ({ prescriptions: day.prescriptions }));
+  const [context, setup, newLifts] = await Promise.all([
+    readContext(deps, caller),
+    getSetup(deps, caller),
+    countNewLifts(deps, caller, days),
+  ]);
   return checkProgram(input.program, {
     athlete: context.athlete,
     setup,
     today: context.today,
+    newLifts,
     newProgram: { keepUnderRange: input.keep_under_range ?? [] },
   });
 }

@@ -20,6 +20,8 @@ public struct ProposalReviewScreen: View {
     @State var failure: String?
     @State var decided = 0
     @State var rejecting = false
+    /// The fit check of the plan the draft makes, worked out when that plan changes.
+    @State private var fitRows: [FitCheckCard.Row] = []
 
     public init(proposalID: String, onRoute: @escaping (ProposalsRoute) -> Void) {
         self.onRoute = onRoute
@@ -68,6 +70,12 @@ public struct ProposalReviewScreen: View {
                                 "Your program changed after \(proposal.authorName) wrote it, so it no longer fits. Ask for a fresh one, or reject it."
                         ))
                 }
+                if preview.after != nil, !draft.isStale, !fitRows.isEmpty {
+                    FitCheckCard(
+                        rows: fitRows,
+                        asIs: preview.before == nil ? "You can still start it as is." : "You can still accept it as is."
+                    )
+                }
                 if let summary = draft.summary { ReviewSummary(summary) }
                 details(of: draft, record: record, proposal: proposal, keyed: preview.after)
                     .opacity(draft.isStale ? 0.45 : 1)
@@ -82,6 +90,13 @@ public struct ProposalReviewScreen: View {
         // Hard edges: the close button and the dock sit on solid ground, so
         // rows never show through them while you scroll.
         .scrollEdgeEffectStyle(.hard, for: .all)
+        .onChange(of: preview.after, initial: true) { _, plan in
+            let fit = plan.map { ProgramFit.check($0, in: context) }
+            fitRows =
+                fit?.rows.map {
+                    FitCheckCard.Row($0.title, detail: $0.detail, status: $0.status.rawValue, fix: $0.fix)
+                } ?? []
+        }
         .safeAreaBar(edge: .bottom) {
             if proposal.isPending() {
                 actions(proposal, draft: draft)

@@ -85,6 +85,11 @@ struct ProgramBuilderTests {
                 .reduce(0, +)
         }
         #expect(raises(plan) > raises(plain))
+        #expect(plan.focus == ["side_delts"])
+        // What it builds passes its own fit check for the muscle.
+        let lifter = ProgramFit.Lifter(weekdays: days.map(\.rawValue), sessionMinutes: nil, experience: .intermediate)
+        let fit = ProgramFit(plan: plan, context: ProgramFit.Context(lifter: lifter, gymName: nil))
+        #expect(fit.rows.first { $0.check == .focus }?.status == .ok)
     }
 
     @Test("a short session cuts the other lifts' sets before a muscle being brought up")

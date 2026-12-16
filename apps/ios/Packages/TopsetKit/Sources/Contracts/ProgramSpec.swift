@@ -106,32 +106,6 @@ public enum LoadTarget: Hashable, Sendable {
     }
 }
 
-/// A lighter week: fewer sets and less load in the listed weeks.
-public struct PlanDeload: Codable, Hashable, Sendable {
-    public var weeks: [Int]
-    public var setsDelta: Int
-    public var loadPct: Int
-
-    public init(weeks: [Int], setsDelta: Int = -1, loadPct: Int = -10) {
-        self.weeks = weeks
-        self.setsDelta = setsDelta
-        self.loadPct = loadPct
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case weeks
-        case setsDelta = "sets_delta"
-        case loadPct = "load_pct"
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        weeks = try container.decode([Int].self, forKey: .weeks)
-        setsDelta = try container.decodeIfPresent(Int.self, forKey: .setsDelta) ?? -1
-        loadPct = try container.decodeIfPresent(Int.self, forKey: .loadPct) ?? -10
-    }
-}
-
 /// One exercise's plan inside a day: 3 × 6–8 @ 8 · 185 lb · 2:30.
 public struct Prescription: Hashable, Sendable, Identifiable {
     public enum Scheme: String, Codable, Hashable, Sendable {
@@ -240,6 +214,8 @@ public struct ProgramSpec: Hashable, Sendable {
     /// Set weekdays, or the days in order on any days. On any days no day has a weekday.
     public var schedule: PlanSchedule
     public var progression: PlanProgression
+    /// Up to two muscles this block brings up, as the catalog names them: "side_delts".
+    public var focus: [String]
     public var days: [ProgramDay]
 
     public init(
@@ -251,6 +227,7 @@ public struct ProgramSpec: Hashable, Sendable {
         ramp: Bool = false,
         schedule: PlanSchedule = .setDays,
         progression: PlanProgression = .double(),
+        focus: [String] = [],
         days: [ProgramDay]
     ) {
         self.name = name
@@ -261,6 +238,7 @@ public struct ProgramSpec: Hashable, Sendable {
         self.ramp = ramp
         self.schedule = schedule
         self.progression = progression
+        self.focus = focus
         self.days = days
     }
 }

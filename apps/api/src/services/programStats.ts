@@ -6,6 +6,7 @@ import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import type { Athlete } from "@topset/schema/athlete.ts";
 import { MUSCLE_GROUPS, muscleCredits } from "@topset/training/muscles.ts";
 import { bandStatus, formatRange, GROUP_TARGETS } from "@topset/training/periodVolume.ts";
+import { groupFloor } from "@topset/training/fitBody.ts";
 import { exerciseById } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
 
@@ -88,25 +89,13 @@ const VOLUME_WORDS: Record<
   high: { code: "volume_high", where: "over" },
 };
 
-/** Fewer sets a new lifter may start a group at: 8 where an intermediate starts at 10. */
-export const NEW_LIFTER_ALLOWANCE = 2;
-/** A program this short only keeps muscle, which takes about 4 sets a group a week. */
-export const STINT_WEEKS = 2;
-export const KEEP_SETS = 4;
-
 /** The fewest weekly sets a new program gives a group, by its band, the lifter and the program's length. */
 export function floorFor(
-  range: { readonly min: number },
+  range: { readonly min: number; readonly max: number },
   spec: Pick<ProgramSpec, "weeks">,
   experience: Athlete["experience"],
 ): number {
-  if (range.min === 0) {
-    return 0;
-  }
-  if (spec.weeks <= STINT_WEEKS) {
-    return Math.min(range.min, KEEP_SETS);
-  }
-  return experience === "new" ? range.min - NEW_LIFTER_ALLOWANCE : range.min;
+  return groupFloor(range, spec.weeks, experience);
 }
 
 export interface UnderRange {
