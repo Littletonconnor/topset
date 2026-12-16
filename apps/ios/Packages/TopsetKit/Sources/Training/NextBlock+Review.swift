@@ -75,7 +75,7 @@ extension NextBlock {
             kind: .swap(
                 slotKey: slot.slotKey, fromId: slot.exerciseId, toId: slot.swapTo?.exerciseId,
                 startLoadLb: slot.swapTo?.startLoadLb),
-            reason: "Still stalled after a lighter restart. A new lift for the same muscle.", edits: edits)
+            reason: "Still stalled after a reset: a new lift for the same muscle.", edits: edits)
     }
 
     private static func reps(_ slot: ReviewSlot, to: Bounds, rpe: Bounds?, reason: String) -> Change {
@@ -92,12 +92,12 @@ extension NextBlock {
         if goal != .muscle, slot.mechanic == .compound {
             let plan = next.plan
             guard slot.reps != plan.reps else { return nil }
-            let reason = clip("\(next.name) block: \(span(plan.reps)) reps at RPE \(span(plan.rpe)).")
+            let reason = clip("\(next.name) block: \(span(plan.reps)) reps at RPE \(span(plan.rpe)), \(next.why).")
             return reps(slot, to: plan.reps, rpe: plan.rpe, reason: reason)
         }
         guard let range = slot.reps, signals.stalls > 0, slot.blocksAtRange >= 2 else { return nil }
         let to = neighbour(range)
-        let reason = clip("No new best at \(span(range)) for 2 blocks. Trying \(span(to)).")
+        let reason = clip("No e1RM best at \(span(range)) in 2 blocks. \(span(to)) reps for a new stimulus.")
         return reps(slot, to: to, rpe: nil, reason: reason)
     }
 
@@ -113,10 +113,12 @@ extension NextBlock {
             purpose == .test ? [] : BlockVolume.changes(input.slots, signals: signals, weekly: input.weeklySets)
         let sets = volume.map { change in
             let name = names[change.group] ?? change.group.rawValue
+            let count = Int(abs(change.to - change.from))
+            let sets = count == 1 ? "set" : "sets"
             let reason =
-                change.answer == .add
-                ? "\(name) held steady, with effort to spare. 2 more sets a week."
-                : "\(name) got harder at the same weights. 2 fewer sets to recover."
+                change.to > change.from
+                ? "No progress on \(name.lowercased()) with reps to spare: \(count) more hard \(sets) a week."
+                : "\(name) got harder at the same loads, a sign of fatigue: \(count) fewer \(sets)."
             return Change(
                 id: "sets:\(change.group.rawValue)", kind: .sets(group: change.group, from: change.from, to: change.to),
                 reason: reason, edits: change.edits)

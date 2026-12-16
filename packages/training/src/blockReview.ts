@@ -6,7 +6,7 @@
 import type { Experience } from "./calibration/priors.ts";
 import { liftSignals } from "./blockLift.ts";
 import type { LiftSignals, ReviewSlot } from "./blockLift.ts";
-import { blockPurposeName, nextPurpose, PURPOSE_REPS, TEST_WEEKS } from "./blockPurpose.ts";
+import { blockPurposeName, nextPurpose, PURPOSE_REPS, PURPOSE_WHY, TEST_WEEKS } from "./blockPurpose.ts";
 import type { BlockPurpose, TrainingGoal } from "./blockPurpose.ts";
 import type { SlotEdit } from "./blockVolume.ts";
 import { volumeChanges } from "./blockVolume.ts";
@@ -88,10 +88,12 @@ const NAMES: Readonly<Record<MuscleGroup, string>> = {
 const span = (r: Range): string => (r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`);
 const same = (a: Range | null, b: Range | null): boolean => a?.min === b?.min && a?.max === b?.max;
 
-function setsReason(group: MuscleGroup, add: boolean): string {
-  return add
-    ? `${NAMES[group]} held steady, with effort to spare. 2 more sets a week.`
-    : `${NAMES[group]} got harder at the same weights. 2 fewer sets to recover.`;
+function setsReason(group: MuscleGroup, from: number, to: number): string {
+  const n = Math.abs(to - from);
+  const sets = n === 1 ? "set" : "sets";
+  return to > from
+    ? `No progress on ${NAMES[group].toLowerCase()} with reps to spare: ${n} more hard ${sets} a week.`
+    : `${NAMES[group]} got harder at the same loads, a sign of fatigue: ${n} fewer ${sets}.`;
 }
 
 /** The neighbouring rep range for a lift stalled at one range for 2 or more blocks: 10–15 from a range centred at 10 or under, else 6–10. */
@@ -111,7 +113,7 @@ function swapChange(slot: ReviewSlot): BlockChange {
     from_id: slot.exercise_id,
     to_id: to?.exercise_id ?? null,
     start_load_lb: to?.start_load_lb ?? null,
-    reason: "Still stalled after a lighter restart. A new lift for the same muscle.",
+    reason: "Still stalled after a reset: a new lift for the same muscle.",
     edits,
   };
 }
@@ -128,7 +130,9 @@ function purposeChange(slot: ReviewSlot, next: BlockPurpose): BlockChange[] {
   if (same(slot.reps, plan.reps)) {
     return [];
   }
-  const reason = clip(`${blockPurposeName(next)} block: ${span(plan.reps)} reps at RPE ${span(plan.rpe)}.`);
+  const reason = clip(
+    `${blockPurposeName(next)} block: ${span(plan.reps)} reps at RPE ${span(plan.rpe)}, ${PURPOSE_WHY[next]}.`,
+  );
   return [repsChange(slot, { reps: plan.reps, rpe: plan.rpe }, reason)];
 }
 
@@ -148,7 +152,13 @@ function slotChange(
     return [];
   }
   const to = neighbourRange(slot.reps);
-  return [repsChange(slot, { reps: to }, clip(`No new best at ${span(slot.reps)} for 2 blocks. Trying ${span(to)}.`))];
+  return [
+    repsChange(
+      slot,
+      { reps: to },
+      clip(`No e1RM best at ${span(slot.reps)} in 2 blocks. ${span(to)} reps for a new stimulus.`),
+    ),
+  ];
 }
 
 /** The next block and the changes proposed for it. */
@@ -163,7 +173,7 @@ export function blockReview(input: BlockReviewInput): NextBlock {
     group: v.group,
     from: v.from,
     to: v.to,
-    reason: setsReason(v.group, v.answer === "add"),
+    reason: setsReason(v.group, v.from, v.to),
     edits: v.edits,
   }));
   const slots = input.slots.flatMap((s) => {

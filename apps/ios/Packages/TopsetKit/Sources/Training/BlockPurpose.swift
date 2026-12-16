@@ -18,12 +18,21 @@ public enum BlockPurpose: String, Codable, Hashable, Sendable, CaseIterable {
         }
     }
 
-    /// "Build · More sets, same weights".
+    /// "Build · More sets, moderate reps".
     public var text: String {
         switch self {
-        case .build: "\(name) · More sets, same weights"
-        case .heavy: "\(name) · Fewer reps, heavier"
-        case .test: "\(name) · One top set on each main lift"
+        case .build: "\(name) · More sets, moderate reps"
+        case .heavy: "\(name) · Fewer reps, heavier loads"
+        case .test: "\(name) · A top set to RPE 9 on each main lift"
+        }
+    }
+
+    /// Why a main lift takes the block's reps, for the change's reason.
+    public var why: String {
+        switch self {
+        case .build: "to add muscle"
+        case .heavy: "to build top-end strength"
+        case .test: "to measure your strength"
         }
     }
 

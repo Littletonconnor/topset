@@ -30,12 +30,19 @@ export const PURPOSE_REPS: Readonly<Record<BlockPurpose, { readonly reps: Range;
 
 const NAME: Readonly<Record<BlockPurpose, string>> = { build: "Build", heavy: "Heavy", test: "Test" };
 const WHAT: Readonly<Record<BlockPurpose, string>> = {
-  build: "More sets, same weights",
-  heavy: "Fewer reps, heavier",
-  test: "One top set on each main lift",
+  build: "More sets, moderate reps",
+  heavy: "Fewer reps, heavier loads",
+  test: "A top set to RPE 9 on each main lift",
 };
 
-/** "Build · More sets, same weights". */
+/** Why a main lift takes the block's reps, for the change's reason. */
+export const PURPOSE_WHY: Readonly<Record<BlockPurpose, string>> = {
+  build: "to add muscle",
+  heavy: "to build top-end strength",
+  test: "to measure your strength",
+};
+
+/** "Build · More sets, moderate reps". */
 export function blockPurposeText(purpose: BlockPurpose): string {
   return `${NAME[purpose]} · ${WHAT[purpose]}`;
 }

@@ -31,7 +31,7 @@ struct NextBlockTests {
 
     @Test("purpose text names the block and what it is for")
     func purposeText() {
-        #expect(BlockPurpose.build.text == "Build · More sets, same weights")
+        #expect(BlockPurpose.build.text == "Build · More sets, moderate reps")
         #expect(BlockPurpose.heavy.next(for: .strength) == .test)
     }
 }

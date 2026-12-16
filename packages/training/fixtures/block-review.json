@@ -442,7 +442,7 @@
             "group": "quads",
             "from": 6,
             "to": 8,
-            "reason": "Quads held steady, with effort to spare. 2 more sets a week.",
+            "reason": "No progress on quads with reps to spare: 2 more hard sets a week.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -768,7 +768,7 @@
             "group": "back",
             "from": 14,
             "to": 12,
-            "reason": "Back got harder at the same weights. 2 fewer sets to recover.",
+            "reason": "Back got harder at the same loads, a sign of fatigue: 2 fewer sets.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1093,7 +1093,7 @@
             "group": "arms",
             "from": 16,
             "to": 18,
-            "reason": "Arms held steady, with effort to spare. 2 more sets a week.",
+            "reason": "No progress on arms with reps to spare: 2 more hard sets a week.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1116,7 +1116,7 @@
               "min": 3,
               "max": 6
             },
-            "reason": "Heavy block: 3–6 reps at RPE 8–9.",
+            "reason": "Heavy block: 3–6 reps at RPE 8–9, to build top-end strength.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1146,7 +1146,7 @@
               "min": 10,
               "max": 15
             },
-            "reason": "No new best at 8–12 for 2 blocks. Trying 10–15.",
+            "reason": "No e1RM best at 8–12 in 2 blocks. 10–15 reps for a new stimulus.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1336,7 +1336,7 @@
               "min": 1,
               "max": 5
             },
-            "reason": "Test block: 1–5 reps at RPE 9.",
+            "reason": "Test block: 1–5 reps at RPE 9, to measure your strength.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1666,7 +1666,7 @@
             "group": "quads",
             "from": 12,
             "to": 10,
-            "reason": "Quads got harder at the same weights. 2 fewer sets to recover.",
+            "reason": "Quads got harder at the same loads, a sign of fatigue: 2 fewer sets.",
             "edits": [
               {
                 "op": "update_prescription",
@@ -1684,7 +1684,7 @@
             "from_id": "leg-press",
             "to_id": "hack-squat",
             "start_load_lb": 270,
-            "reason": "Still stalled after a lighter restart. A new lift for the same muscle.",
+            "reason": "Still stalled after a reset: a new lift for the same muscle.",
             "edits": [
               {
                 "op": "swap_exercise",
@@ -2000,7 +2000,7 @@
             "from_id": "leg-press",
             "to_id": null,
             "start_load_lb": null,
-            "reason": "Still stalled after a lighter restart. A new lift for the same muscle.",
+            "reason": "Still stalled after a reset: a new lift for the same muscle.",
             "edits": []
           }
         ],
@@ -2267,7 +2267,7 @@
             "group": "quads",
             "from": 19,
             "to": 20,
-            "reason": "Quads held steady, with effort to spare. 2 more sets a week.",
+            "reason": "No progress on quads with reps to spare: 1 more hard set a week.",
             "edits": [
               {
                 "op": "update_prescription",
