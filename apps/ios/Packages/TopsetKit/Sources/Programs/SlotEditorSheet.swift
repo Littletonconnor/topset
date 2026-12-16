@@ -138,7 +138,7 @@ struct SlotEditorSheet: View {
 
     private var rest: Binding<Int> {
         Binding(
-            get: { draft.restSeconds ?? Catalog.defaultRest(draft.exerciseID) },
+            get: { draft.restSeconds ?? Catalog.defaultRest(draft.exerciseID, reps: draft.reps?.max) },
             set: { draft.restSeconds = $0 }
         )
     }

@@ -44,11 +44,17 @@ enum RestPolicy {
         usual(after: lift, athlete?.preferences)
     }
 
+    /// Heavy compound sets (a rep target of 6 or fewer) rest at least this long.
+    static let heavySeconds = 180
+
     private static func usual(after lift: WorkoutExercise?, _ preferences: Preferences?) -> Int {
         let mechanic = lift.flatMap { Catalog.exercise($0.exerciseID)?.mechanic }
         switch mechanic {
         case .isolation: return preferences?.restAccessorySeconds ?? 90
-        case .compound, nil: return preferences?.restCompoundSeconds ?? 150
+        case .compound, nil:
+            let usual = preferences?.restCompoundSeconds ?? 150
+            let heavy = (lift?.repRange?.max).map { $0 <= 6 } ?? false
+            return heavy ? max(usual, heavySeconds) : usual
         }
     }
 

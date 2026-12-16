@@ -72,13 +72,13 @@ function onTopRepsOnly(judged: Judged): NextTargetResult {
   return result(judged, { load_lb: judged.load, decision: "add_reps", because });
 }
 
-/** A step over 10% of the load waits until every set beats the top of the range by two reps. */
+/** A step over 10% of the load waits until every set beats the top of the range by two reps; linear progression takes it. */
 function waitForBigStep(judged: Judged, up: number): NextTargetResult | null {
   const { load, assisted, hit } = judged;
   const max = judged.input.prescription.reps?.max ?? 0;
   const fewest = Math.min(...judged.sets.map((s) => s.reps ?? 0));
   const aim = max + BIG_STEP_EXTRA_REPS;
-  if (assisted || load <= 0 || (up - load) / load <= BIG_STEP || fewest >= aim) {
+  if (judged.input.linear === true || assisted || load <= 0 || (up - load) / load <= BIG_STEP || fewest >= aim) {
     return null;
   }
   const because = clip(`Hit ${hit}. Aim for ${aim} before adding ${loadText(up - load)} ${displayUnit()}.`);

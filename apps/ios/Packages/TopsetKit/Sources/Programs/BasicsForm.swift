@@ -124,13 +124,13 @@ struct StepHeader: View {
     }
 }
 
-/// None, or one deload week inside the program.
+/// No planned week (deload when lifts stall), or one deload week inside the program.
 struct DeloadPicker: View {
     @Binding var plan: ProgramSpec
 
     var body: some View {
         Picker("Deload", selection: week) {
-            Text("None").tag(Int?.none)
+            Text("When lifts stall").tag(Int?.none)
             ForEach(1...max(1, plan.weeks), id: \.self) { week in
                 Text(verbatim: "Week \(week)").tag(Int?.some(week))
             }
