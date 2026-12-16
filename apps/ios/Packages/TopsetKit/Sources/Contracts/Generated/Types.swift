@@ -98,6 +98,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/reports`.
     /// - Remark: Generated from `#/paths//v1/reports/get(listReports)`.
     func listReports(_ input: Operations.ListReports.Input) async throws -> Operations.ListReports.Output
+    /// Ends Topset's Sign in with Apple grant, sent just before deleteMe by a lifter who signed in with Apple. A refusal never blocks deleting the account.
+    ///
+    /// - Remark: HTTP `POST /v1/me/apple-revoke`.
+    /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)`.
+    func revokeAppleSignIn(_ input: Operations.RevokeAppleSignIn.Input) async throws -> Operations.RevokeAppleSignIn.Output
     /// Deletes every workout, program, draft, note, report, metric and Home card. The account, settings, gyms and AI connections stay. Idempotent.
     ///
     /// - Remark: HTTP `DELETE /v1/me/data`.
@@ -420,6 +425,19 @@ extension APIProtocol {
         try await listReports(Operations.ListReports.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// Ends Topset's Sign in with Apple grant, sent just before deleteMe by a lifter who signed in with Apple. A refusal never blocks deleting the account.
+    ///
+    /// - Remark: HTTP `POST /v1/me/apple-revoke`.
+    /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)`.
+    package func revokeAppleSignIn(
+        headers: Operations.RevokeAppleSignIn.Input.Headers = .init(),
+        body: Operations.RevokeAppleSignIn.Input.Body
+    ) async throws -> Operations.RevokeAppleSignIn.Output {
+        try await revokeAppleSignIn(Operations.RevokeAppleSignIn.Input(
+            headers: headers,
+            body: body
         ))
     }
     /// Deletes every workout, program, draft, note, report, metric and Home card. The account, settings, gyms and AI connections stay. Idempotent.
@@ -5732,6 +5750,315 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Ends Topset's Sign in with Apple grant, sent just before deleteMe by a lifter who signed in with Apple. A refusal never blocks deleting the account.
+    ///
+    /// - Remark: HTTP `POST /v1/me/apple-revoke`.
+    /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)`.
+    package enum RevokeAppleSignIn {
+        package static let id: Swift.String = "revokeAppleSignIn"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevokeAppleSignIn.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevokeAppleSignIn.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.RevokeAppleSignIn.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.AppleRevoke)
+            }
+            package var body: Operations.RevokeAppleSignIn.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            package init(
+                headers: Operations.RevokeAppleSignIn.Input.Headers = .init(),
+                body: Operations.RevokeAppleSignIn.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Revoked, or the server has no Apple key to revoke with.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.RevokeAppleSignIn.Output.NoContent)
+            /// Revoked, or the server has no Apple key to revoke with.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.RevokeAppleSignIn.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RevokeAppleSignIn.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RevokeAppleSignIn.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not an AppleRevoke.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.RevokeAppleSignIn.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.RevokeAppleSignIn.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RevokeAppleSignIn.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RevokeAppleSignIn.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.RevokeAppleSignIn.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.RevokeAppleSignIn.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RevokeAppleSignIn.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RevokeAppleSignIn.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.RevokeAppleSignIn.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.RevokeAppleSignIn.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadGateway: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/502/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/apple-revoke/POST/responses/502/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.RevokeAppleSignIn.Output.BadGateway.Body
+                /// Creates a new `BadGateway`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.RevokeAppleSignIn.Output.BadGateway.Body) {
+                    self.body = body
+                }
+            }
+            /// Apple refused the code. Delete the account anyway.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/apple-revoke/post(revokeAppleSignIn)/responses/502`.
+            ///
+            /// HTTP response code: `502 badGateway`.
+            case badGateway(Operations.RevokeAppleSignIn.Output.BadGateway)
+            /// The associated value of the enum case if `self` is `.badGateway`.
+            ///
+            /// - Throws: An error if `self` is not `.badGateway`.
+            /// - SeeAlso: `.badGateway`.
+            package var badGateway: Operations.RevokeAppleSignIn.Output.BadGateway {
+                get throws {
+                    switch self {
+                    case let .badGateway(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badGateway",
                             response: self
                         )
                     }
@@ -12637,6 +12964,31 @@ extension Components {
                     "bodyweight_lb",
                     "birth_year",
                     "sex"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AppleRevoke`.
+        package struct AppleRevoke: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AppleRevoke/authorization_code`.
+            package var authorizationCode: Swift.String
+            /// Creates a new `AppleRevoke`.
+            ///
+            /// - Parameters:
+            ///   - authorizationCode:
+            package init(authorizationCode: Swift.String) {
+                self.authorizationCode = authorizationCode
+            }
+            package enum CodingKeys: String, CodingKey {
+                case authorizationCode = "authorization_code"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.authorizationCode = try container.decode(
+                    Swift.String.self,
+                    forKey: .authorizationCode
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "authorization_code"
                 ])
             }
         }

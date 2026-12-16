@@ -1,6 +1,7 @@
 // What every route can read: the services' dependencies, the logger, and,
 // behind the sign-in middleware, the caller.
 import type { Logger } from "../log.ts";
+import type { AppleRevoker } from "../services/appleSignIn.ts";
 import type { SignIn } from "../services/auth.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import type { ConsentApi } from "../services/consent.ts";
@@ -23,6 +24,8 @@ export interface HttpOptions {
   readonly logger: Logger;
   /** Removes a lifter's Supabase sign-in when they delete their account. Absent in dev mode, or without the secret key. */
   readonly removeSignIn?: SignInRemover;
+  /** Ends Apple's Sign in with Apple grant on Delete account. Absent without the server's Apple key. */
+  readonly revokeApple?: AppleRevoker | undefined;
   /** The MCP endpoint, called with the signed-in caller. Passed in, because http/ may not import mcp/. */
   readonly mcp: (request: Request, caller: Caller) => Promise<Response>;
 }
