@@ -64,6 +64,9 @@ struct ProgramScreen: View {
                 if !isActive {
                     finishedSection
                 }
+                if showsRecap {
+                    recapSection
+                }
                 if let plan, !startsLater {
                     WeekProgress(plan: plan, current: currentWeek, selected: $week)
                 }

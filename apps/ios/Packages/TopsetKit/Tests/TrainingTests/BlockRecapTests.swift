@@ -1,0 +1,31 @@
+import Testing
+
+@testable import Training
+
+@Suite("Block recap")
+struct BlockRecapTests {
+    private func set(_ load: Double?, _ reps: Int) -> SetInput {
+        SetInput(type: .working, loadLb: load, reps: reps, rpe: nil)
+    }
+
+    @Test("each lift's first best against its best since, only the lifts that went up")
+    func rows() {
+        let recap = BlockRecap([
+            .init(name: "Bench", sessions: [[set(185, 8)], [set(190, 8)], [set(200, 8)]]),
+            .init(name: "Row", sessions: [[set(165, 10)], [set(165, 9)]]),
+            .init(name: "Pull-Up", sessions: [[set(nil, 8)], [set(nil, 11)]]),
+            .init(name: "Curl", sessions: [[set(30, 12)]]),
+        ])
+        #expect(recap.compared == 3)
+        #expect(recap.rows.map(\.name) == ["Pull-Up", "Bench"])
+        #expect(recap.rows.last?.text == "185 × 8 → 200 × 8")
+        #expect(recap.rows.first?.text == "8 → 11 reps")
+        #expect(recap.headline == "2 of 3 lifts went up this block.")
+    }
+
+    @Test("nothing to compare says nothing")
+    func empty() {
+        #expect(BlockRecap([]).headline == nil)
+        #expect(BlockRecap([.init(name: "Squat", sessions: [[set(225, 5)]])]).rows.isEmpty)
+    }
+}
