@@ -75,8 +75,8 @@ struct BlockSection: View {
             return String(localized: "Each muscle starts at \(start) sets a week and builds from there. ") + deload
         }
         let focused = start + BlockChoices.focusSets
-        let line = String(
-            localized: "\(names): first in their sessions, \(focused) sets a week. The rest start at \(start). ")
-        return line + deload
+        // A target, not a promise: a muscle trained in one or two slots can land under it.
+        let focus = String(localized: "\(names): first in their sessions, aiming for \(focused) sets a week. ")
+        return focus + String(localized: "The rest start at \(start). ") + deload
     }
 }

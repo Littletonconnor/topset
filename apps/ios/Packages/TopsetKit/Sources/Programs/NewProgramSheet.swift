@@ -87,19 +87,25 @@ struct NewProgramSheet: View {
 
     private var experience: Experience { athletes.first?.experience ?? .intermediate }
 
-    /// Topset builds the block from Your block and opens it for review.
+    /// Topset builds the block from Your block, off the main actor, and opens it for review.
     private func buildForMe() {
         let athlete = athletes.first
         let choices = block ?? BlockChoices(athlete: athlete)
-        let familiar = Set(ExerciseStatsQuery.nextLoads(for: ProgramBuilder.candidateIDs, in: context).keys)
-        let input = ProgramBuilder.Input(athlete: athlete, block: choices, familiar: familiar)
-        guard let plan = ProgramBuilder.build(input) else { return }
-        draft = PlanDraft(
-            plan: plan, original: nil, experience: athlete?.experience ?? .intermediate, startingLoad: startingLoad)
-        Diagnostics.note(
-            "program built for lifter", area: "programs",
-            ["days": .int(plan.days.count), "focus": .int(choices.focus.count), "weeks": .int(plan.weeks)])
-        path = [.built]
+        let input = ProgramBuilder.Input(athlete: athlete, block: choices, familiar: [])
+        let experience = athlete?.experience ?? .intermediate
+        let container = context.container
+        Task {
+            guard
+                let plan = await ProgramBuilder.plan(
+                    in: container, input: input, keepLifts: choices.exercises == .keep),
+                path.isEmpty
+            else { return }
+            draft = PlanDraft(plan: plan, original: nil, experience: experience, startingLoad: startingLoad)
+            Diagnostics.note(
+                "program built for lifter", area: "programs",
+                ["days": .int(plan.days.count), "focus": .int(choices.focus.count), "weeks": .int(plan.weeks)])
+            path = [.built]
+        }
     }
 
     /// Build it for me: the program Topset made, to review, with Edit to change it first.
