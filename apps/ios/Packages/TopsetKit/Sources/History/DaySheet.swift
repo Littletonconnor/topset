@@ -75,7 +75,7 @@ struct DaySheet: View {
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
-            .safeAreaInset(edge: .bottom) { againButton }
+            .safeAreaBar(edge: .bottom) { againButton }
             .navigationTitle(title)
             .navigationSubtitle(summary.subtitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -116,8 +116,7 @@ struct DaySheet: View {
         if let last = workouts.max(by: { $0.startedAt < $1.startedAt }) {
             PrimaryButton(running ? "Resume workout" : "Do this again") { again(last) }
                 .padding(.horizontal, Space.s4)
-                .padding(.top, Space.s2)
-                .background(Palette.bg)
+                .padding(.bottom, Space.s2)
                 .onAppear { running = WorkoutLog(context: context).activeWorkout() != nil }
         }
     }

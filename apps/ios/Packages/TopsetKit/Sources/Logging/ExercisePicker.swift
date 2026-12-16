@@ -117,11 +117,11 @@ struct ExercisePicker: View {
         .listRowBackground(Palette.surface1)
     }
 
-    /// "Core · Bodyweight", led by the type in blue when it isn't weight and
+    /// "Core · Bodyweight", led by the type in bold when it isn't weight and
     /// reps: "Hold · Core · Bodyweight".
     static func detail(_ exercise: CatalogExercise) -> Text {
         guard let type = exercise.typeLabel else { return Text(exercise.detail) }
         let rest = exercise.detail.isEmpty ? "" : " · \(exercise.detail)"
-        return Text("\(Text(type).foregroundStyle(Palette.accentText).fontWeight(.semibold))\(rest)")
+        return Text("\(Text(type).foregroundStyle(Palette.ink).fontWeight(.semibold))\(rest)")
     }
 }

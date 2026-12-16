@@ -108,7 +108,7 @@ struct WeeksCard: View {
                 Divider().overlay(Palette.separator).padding(.leading, Space.s4)
                 Button(action: onMore) {
                     HStack {
-                        Text("All weeks").foregroundStyle(Palette.accentText)
+                        Text("All weeks").foregroundStyle(.tint)
                         Spacer(minLength: Space.s2)
                         Chevron()
                     }

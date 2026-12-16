@@ -195,34 +195,6 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Needs Connor: price, privacy policy, final name, and the submit button.
 
-## Apple critique fixes
-
-Picked by Connor on 15 Dec (all 15); he approved the canvas the same day.
-A new critique comes every Monday.
-
-- [x] Current set is the biggest thing in the live workout table (Workout page).
-- [x] Blue only on things you can tap: records gold with a star, gains green
-      with an arrow, top sets bold ink, eyebrows and badges grey.
-- [ ] Add a lint rule that keeps the tint off plain Text.
-- [x] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
-      with the workout accessory going inline.
-- [ ] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade.
-- [x] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
-- [x] One chart in Health's pattern: segmented range on top, header shows the
-      point you touch, gain in green.
-- [x] The tab is called Today.
-- [x] Home card corners say when, with a chevron on cards that open.
-- [x] Add exercise in the live workout: muscle chips, the same `FilterChips`
-      and `MuscleFilter` as the program editor's chooser (search at the
-      bottom with dictation is built).
-- [x] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
-- [ ] Swipe to delete in lists, alongside the long-press sheet.
-- [ ] Zoom transitions from a card to its screen.
-- [x] Body sits in the profile group on You, its icon the same colour as the
-      other rows.
-- [ ] One level of cards on the workout summary.
-- [x] Setup has no step bar; Not now sits under Continue.
-
 ## Smart progression, calibration and warm-ups
 
 Every workout pushes the lifter from the first session, with or without an AI
@@ -976,6 +948,37 @@ app's own folder (`Store/ProfilePhoto`), never synced or exported.
 - [x] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
       `.you` and `.aiEditedByYou`, and the You tab's Account row.
 - [x] 🤖 Draw the photo on the canvas You and Programs boards.
+
+### Apple critique fixes
+
+Picked by Connor on 15 Dec (all 15); he approved the canvas the same day.
+A new critique comes every Monday.
+
+- [x] Current set is the biggest thing in the live workout table (Workout page).
+- [x] Blue only on things you can tap: records gold with a star, gains green
+      with an arrow, top sets bold ink, eyebrows and badges grey.
+- [x] Add a lint rule that keeps the tint off plain Text (`tint_means_tap`).
+- [x] Tab bar shrinks on scroll (`tabBarMinimizeBehavior(.onScrollDown)`),
+      with the workout accessory going inline.
+- [x] Every bottom dock sits in `safeAreaBar`, with the scroll edge fade
+      (`dock_in_safe_area_bar`).
+- [x] The ⋯ menu on a lift has six rows, with History · Note · Swap on top.
+- [x] One chart in Health's pattern: segmented range on top, header shows the
+      point you touch, gain in green.
+- [x] The tab is called Today.
+- [x] Home card corners say when, with a chevron on cards that open.
+- [x] Add exercise in the live workout: muscle chips, the same `FilterChips`
+      and `MuscleFilter` as the program editor's chooser (search at the
+      bottom with dictation is built).
+- [x] Sheets close with ✕ and save with ✓ (`Button(role: .close/.confirm)`).
+- [x] Swipe to delete in lists, alongside the long-press sheet: Body entries
+      and finished programs, with Undo.
+- [x] Zoom transitions from a card to its screen: Today's card into the
+      live workout, a lift's and Bodyweight's widgets into their sheets.
+- [x] Body sits in the profile group on You, its icon the same colour as the
+      other rows.
+- [x] One level of cards on the workout summary.
+- [x] Setup has no step bar; Not now sits under Continue.
 
 ### Coaching evals
 
