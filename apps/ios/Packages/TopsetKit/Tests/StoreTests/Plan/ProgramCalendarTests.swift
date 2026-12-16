@@ -95,4 +95,26 @@ struct ProgramCalendarTests {
         #expect(ProgramCalendar.day(for: date(2026, 12, 2), in: days, calendar: program)?.name == "Push A")
         #expect(ProgramCalendar.day(for: date(2026, 12, 1), in: days, calendar: program)?.name == "Push A")
     }
+
+    @Test("a resumed program runs week 3 again from the day it picked up, and no week while stopped")
+    func resumed() throws {
+        // Started Monday 2 November, stopped Wednesday 18 November in week 3, picked up Thursday 10 December.
+        let resume = ProgramResume(stoppedOn: "2026-11-18", resumedOn: "2026-12-10", week: 3)
+        let program = try #require(
+            ProgramCalendar(startedOn: "2026-11-02", weeks: 8, resumes: [resume], calendar: calendar))
+        #expect(program.week(of: date(2026, 11, 10)) == 2)
+        #expect(program.week(of: date(2026, 11, 18)) == 3)
+        #expect(program.week(of: date(2026, 12, 10)) == 3)
+        #expect(program.week(of: date(2026, 12, 17)) == 4)
+        #expect(program.isStopped(on: date(2026, 11, 25)))
+        #expect(!program.isInProgram(date(2026, 11, 25)))
+        #expect(program.isInProgram(date(2026, 12, 16)))
+        #expect(program.firstDay == calendar.startOfDay(for: date(2026, 11, 2)))
+        #expect(program.firstDate(week: 2) == calendar.startOfDay(for: date(2026, 11, 9)))
+        #expect(program.firstDate(week: 3) == calendar.startOfDay(for: date(2026, 12, 10)))
+        #expect(calendar.isDate(program.date(week: 3, weekday: .mon), inSameDayAs: date(2026, 12, 14)))
+        #expect(calendar.isDate(program.date(week: 2, weekday: .wed), inSameDayAs: date(2026, 11, 11)))
+        #expect(program.offset(of: .thu) == 0)
+        #expect(program.interval.end == calendar.startOfDay(for: date(2027, 1, 21)))
+    }
 }

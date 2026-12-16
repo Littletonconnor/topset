@@ -32,9 +32,11 @@ struct PeriodTests {
         }
     }
 
-    @Test("a block that starts on a Sunday runs Sunday to Saturday")
-    func sundayStart() throws {
-        let doc = try rawFixture("periods")["sunday_start"]
+    @Test(
+        "a block that starts on a Sunday runs Sunday to Saturday; a resumed one runs from the day it resumed",
+        arguments: ["sunday_start", "resumed"])
+    func otherStarts(_ name: String) throws {
+        let doc = try rawFixture("periods")[name]
         let block: BlockInput = try doc["block"].decode()
         #expect(!doc["periods"].items.isEmpty)
         for testCase in doc["periods"].items {

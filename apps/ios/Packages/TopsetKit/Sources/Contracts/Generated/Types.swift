@@ -14302,6 +14302,59 @@ extension Components {
             package var startedOn: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Program/ended_on`.
             package var endedOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Program/ResumesPayload`.
+            package struct ResumesPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Program/ResumesPayload/stopped_on`.
+                package var stoppedOn: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Program/ResumesPayload/resumed_on`.
+                package var resumedOn: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Program/ResumesPayload/week`.
+                package var week: Swift.Int
+                /// Creates a new `ResumesPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - stoppedOn:
+                ///   - resumedOn:
+                ///   - week:
+                package init(
+                    stoppedOn: Swift.String,
+                    resumedOn: Swift.String,
+                    week: Swift.Int
+                ) {
+                    self.stoppedOn = stoppedOn
+                    self.resumedOn = resumedOn
+                    self.week = week
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case stoppedOn = "stopped_on"
+                    case resumedOn = "resumed_on"
+                    case week
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.stoppedOn = try container.decode(
+                        Swift.String.self,
+                        forKey: .stoppedOn
+                    )
+                    self.resumedOn = try container.decode(
+                        Swift.String.self,
+                        forKey: .resumedOn
+                    )
+                    self.week = try container.decode(
+                        Swift.Int.self,
+                        forKey: .week
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "stopped_on",
+                        "resumed_on",
+                        "week"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Program/resumes`.
+            package typealias ResumesPayload = [Components.Schemas.Program.ResumesPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/Program/resumes`.
+            package var resumes: Components.Schemas.Program.ResumesPayload
             /// - Remark: Generated from `#/components/schemas/Program/origin`.
             @frozen package enum OriginPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case built = "built"
@@ -14327,6 +14380,7 @@ extension Components {
             ///   - currentVersionId:
             ///   - startedOn:
             ///   - endedOn:
+            ///   - resumes:
             ///   - origin:
             package init(
                 id: Components.Schemas.ProgramID,
@@ -14343,6 +14397,7 @@ extension Components {
                 currentVersionId: Components.Schemas.VersionID,
                 startedOn: Swift.String? = nil,
                 endedOn: Swift.String? = nil,
+                resumes: Components.Schemas.Program.ResumesPayload,
                 origin: Components.Schemas.Program.OriginPayload
             ) {
                 self.id = id
@@ -14359,6 +14414,7 @@ extension Components {
                 self.currentVersionId = currentVersionId
                 self.startedOn = startedOn
                 self.endedOn = endedOn
+                self.resumes = resumes
                 self.origin = origin
             }
             package enum CodingKeys: String, CodingKey {
@@ -14376,6 +14432,7 @@ extension Components {
                 case currentVersionId = "current_version_id"
                 case startedOn = "started_on"
                 case endedOn = "ended_on"
+                case resumes
                 case origin
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -14436,6 +14493,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .endedOn
                 )
+                self.resumes = try container.decode(
+                    Components.Schemas.Program.ResumesPayload.self,
+                    forKey: .resumes
+                )
                 self.origin = try container.decode(
                     Components.Schemas.Program.OriginPayload.self,
                     forKey: .origin
@@ -14455,6 +14516,7 @@ extension Components {
                     "current_version_id",
                     "started_on",
                     "ended_on",
+                    "resumes",
                     "origin"
                 ])
             }
@@ -15484,6 +15546,59 @@ extension Components {
             package var startedOn: Swift.String
             /// - Remark: Generated from `#/components/schemas/ProgramUpload/ended_on`.
             package var endedOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/ResumesPayload`.
+            package struct ResumesPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/ProgramUpload/ResumesPayload/stopped_on`.
+                package var stoppedOn: Swift.String
+                /// - Remark: Generated from `#/components/schemas/ProgramUpload/ResumesPayload/resumed_on`.
+                package var resumedOn: Swift.String
+                /// - Remark: Generated from `#/components/schemas/ProgramUpload/ResumesPayload/week`.
+                package var week: Swift.Int
+                /// Creates a new `ResumesPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - stoppedOn:
+                ///   - resumedOn:
+                ///   - week:
+                package init(
+                    stoppedOn: Swift.String,
+                    resumedOn: Swift.String,
+                    week: Swift.Int
+                ) {
+                    self.stoppedOn = stoppedOn
+                    self.resumedOn = resumedOn
+                    self.week = week
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case stoppedOn = "stopped_on"
+                    case resumedOn = "resumed_on"
+                    case week
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.stoppedOn = try container.decode(
+                        Swift.String.self,
+                        forKey: .stoppedOn
+                    )
+                    self.resumedOn = try container.decode(
+                        Swift.String.self,
+                        forKey: .resumedOn
+                    )
+                    self.week = try container.decode(
+                        Swift.Int.self,
+                        forKey: .week
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "stopped_on",
+                        "resumed_on",
+                        "week"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/resumes`.
+            package typealias ResumesPayload = [Components.Schemas.ProgramUpload.ResumesPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/resumes`.
+            package var resumes: Components.Schemas.ProgramUpload.ResumesPayload
             /// - Remark: Generated from `#/components/schemas/ProgramUpload/origin`.
             @frozen package enum OriginPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case built = "built"
@@ -15507,6 +15622,7 @@ extension Components {
             ///   - status:
             ///   - startedOn:
             ///   - endedOn:
+            ///   - resumes:
             ///   - origin:
             ///   - versions:
             ///   - overrides:
@@ -15518,6 +15634,7 @@ extension Components {
                 status: Components.Schemas.ProgramUpload.StatusPayload,
                 startedOn: Swift.String,
                 endedOn: Swift.String? = nil,
+                resumes: Components.Schemas.ProgramUpload.ResumesPayload,
                 origin: Components.Schemas.ProgramUpload.OriginPayload,
                 versions: [Components.Schemas.ProgramVersionUpload],
                 overrides: [Components.Schemas.SessionOverrideUpload],
@@ -15529,6 +15646,7 @@ extension Components {
                 self.status = status
                 self.startedOn = startedOn
                 self.endedOn = endedOn
+                self.resumes = resumes
                 self.origin = origin
                 self.versions = versions
                 self.overrides = overrides
@@ -15541,6 +15659,7 @@ extension Components {
                 case status
                 case startedOn = "started_on"
                 case endedOn = "ended_on"
+                case resumes
                 case origin
                 case versions
                 case overrides
@@ -15572,6 +15691,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .endedOn
                 )
+                self.resumes = try container.decode(
+                    Components.Schemas.ProgramUpload.ResumesPayload.self,
+                    forKey: .resumes
+                )
                 self.origin = try container.decode(
                     Components.Schemas.ProgramUpload.OriginPayload.self,
                     forKey: .origin
@@ -15595,6 +15718,7 @@ extension Components {
                     "status",
                     "started_on",
                     "ended_on",
+                    "resumes",
                     "origin",
                     "versions",
                     "overrides",

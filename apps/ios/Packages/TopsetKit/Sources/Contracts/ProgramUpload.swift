@@ -21,6 +21,8 @@ public struct ProgramUpload: Hashable, Sendable, Identifiable {
     /// The first day of week 1, any weekday, "2026-12-13".
     public var startedOn: String
     public var endedOn: String?
+    /// Each time it picked up again after a stop, oldest first.
+    public var resumes: [ProgramResume]
     public var origin: Origin
     public var versions: [ProgramVersionRecord]
     public var overrides: [SessionOverrideRecord]
@@ -36,6 +38,7 @@ public struct ProgramUpload: Hashable, Sendable, Identifiable {
         status: Status,
         startedOn: String,
         endedOn: String?,
+        resumes: [ProgramResume] = [],
         origin: Origin,
         versions: [ProgramVersionRecord],
         overrides: [SessionOverrideRecord],
@@ -47,6 +50,7 @@ public struct ProgramUpload: Hashable, Sendable, Identifiable {
         self.status = status
         self.startedOn = startedOn
         self.endedOn = endedOn
+        self.resumes = resumes
         self.origin = origin
         self.versions = versions
         self.overrides = overrides
@@ -56,7 +60,7 @@ public struct ProgramUpload: Hashable, Sendable, Identifiable {
 
 extension ProgramUpload: Codable {
     enum CodingKeys: String, CodingKey {
-        case id, name, goal, status, origin, versions, overrides, changes
+        case id, name, goal, status, origin, versions, overrides, changes, resumes
         case startedOn = "started_on"
         case endedOn = "ended_on"
     }
@@ -69,6 +73,7 @@ extension ProgramUpload: Codable {
         status = try container.decode(Status.self, forKey: .status)
         startedOn = try container.decode(String.self, forKey: .startedOn)
         endedOn = try container.decodeIfPresent(String.self, forKey: .endedOn)
+        resumes = try container.decodeIfPresent([ProgramResume].self, forKey: .resumes) ?? []
         origin = try container.decode(Origin.self, forKey: .origin)
         versions = try container.decode([ProgramVersionRecord].self, forKey: .versions)
         overrides = try container.decode([SessionOverrideRecord].self, forKey: .overrides)
@@ -83,6 +88,7 @@ extension ProgramUpload: Codable {
         try container.encode(status, forKey: .status)
         try container.encode(startedOn, forKey: .startedOn)
         try container.encode(endedOn, forKey: .endedOn)
+        try container.encode(resumes, forKey: .resumes)
         try container.encode(origin, forKey: .origin)
         try container.encode(versions, forKey: .versions)
         try container.encode(overrides, forKey: .overrides)

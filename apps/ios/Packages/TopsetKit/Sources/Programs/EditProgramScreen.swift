@@ -75,7 +75,7 @@ struct EditProgramScreen: View {
                     draft: draft, subject: subject, currentWeek: currentWeek,
                     onReview: { path.append(.review) },
                     onEnd: { program in
-                        ProgramBook(context: context).end(program)
+                        ProgramBook(context: context).stop(program)
                         dismiss()
                     })
             } else {

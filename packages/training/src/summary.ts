@@ -119,7 +119,7 @@ export function trainingSummary(input: SummaryInput): TrainingSummary {
       from: period.from,
       to: period.to,
       as_of: today,
-      week_from: input.block?.start ?? null,
+      block: input.block ?? null,
     }),
     sessions: inPeriod.length,
     tonnage_lb: volume.tonnage_lb,

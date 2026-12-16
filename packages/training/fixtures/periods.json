@@ -1,5 +1,5 @@
 {
- "about": "resolvePeriod and compareSpan. Today is Wednesday 2 December 2026, week 3 of a block that started Monday 16 November. Weeks run Monday to Sunday. sunday_start repeats the checks for a block that starts on a Sunday: its weeks run Sunday to Saturday.",
+ "about": "resolvePeriod and compareSpan. Today is Wednesday 2 December 2026, week 3 of a block that started Monday 16 November. Weeks run Monday to Sunday. sunday_start repeats the checks for a block that starts on a Sunday: its weeks run Sunday to Saturday. resumed repeats them for a block that started Monday 2 November, stopped on Wednesday 18 November in week 3 and picked up week 3 again on Thursday 10 December: its weeks now run Thursday to Wednesday, and the weeks it was stopped belong to no program week.",
  "today": "2026-12-02",
  "block": {
   "start": "2026-11-16",
@@ -265,6 +265,79 @@
      "label": "Week 1",
      "from": "2026-12-13",
      "to": "2026-12-19",
+     "vs": "block start"
+    }
+   }
+  ]
+ },
+ "resumed": {
+  "today": "2026-12-16",
+  "block": {
+   "start": "2026-11-02",
+   "weeks": 8,
+   "deload_weeks": [
+    6
+   ],
+   "resumes": [
+    {
+     "stopped_on": "2026-11-18",
+     "resumed_on": "2026-12-10",
+     "week": 3
+    }
+   ]
+  },
+  "periods": [
+   {
+    "period": "this_week",
+    "expected": {
+     "label": "Week 3",
+     "from": "2026-12-10",
+     "to": "2026-12-16"
+    }
+   },
+   {
+    "period": "last_week",
+    "expected": {
+     "label": "Last week",
+     "from": "2026-12-03",
+     "to": "2026-12-09"
+    }
+   },
+   {
+    "period": "this_block",
+    "expected": {
+     "label": "This block",
+     "from": "2026-11-02",
+     "to": "2027-01-20"
+    }
+   }
+  ],
+  "compares": [
+   {
+    "span": {
+     "label": "Week 4",
+     "from": "2026-12-17",
+     "to": "2026-12-23"
+    },
+    "compare_to": "prior_period",
+    "expected": {
+     "label": "Week 3",
+     "from": "2026-12-10",
+     "to": "2026-12-16",
+     "vs": "prior week"
+    }
+   },
+   {
+    "span": {
+     "label": "Week 3",
+     "from": "2026-12-10",
+     "to": "2026-12-16"
+    },
+    "compare_to": "block_start",
+    "expected": {
+     "label": "Week 1",
+     "from": "2026-11-02",
+     "to": "2026-11-08",
      "vs": "block start"
     }
    }

@@ -2,6 +2,7 @@
 // done against planned, with deload weeks and missed sessions named.
 import { adherence } from "./adherence.ts";
 import type { PlannedSessionInput } from "./adherence.ts";
+import { blockRuns, weekFirstDay } from "./blockRuns.ts";
 import { blockEnd } from "./periods.ts";
 import type { BlockInput } from "./periods.ts";
 import type { SessionInput } from "./types.ts";
@@ -9,7 +10,7 @@ import { addDays } from "./weeks.ts";
 
 export interface BlockWeek {
   readonly week: number;
-  /** The week's first day: the program's start day plus whole weeks. */
+  /** The week's first day: the program's start day plus whole weeks, from the day it resumed for a resumed week. */
   readonly from: string;
   readonly sessions_done: number;
   readonly sessions_planned: number;
@@ -30,15 +31,15 @@ export interface BlockWeeksInput {
 
 /** One row per block week that has started by `as_of`, week 1 first. */
 export function blockWeeks({ block, planned, sessions, as_of }: BlockWeeksInput): BlockWeek[] {
-  const { start } = block;
+  const runs = blockRuns(block.start, block.resumes);
   const last = as_of < blockEnd(block) ? as_of : blockEnd(block);
   const rows: BlockWeek[] = [];
   for (let week = 1; week <= block.weeks; week += 1) {
-    const from = addDays(start, 7 * (week - 1));
+    const from = weekFirstDay(runs, week);
     if (from > last) {
       break;
     }
-    const a = adherence({ planned, sessions, from, to: addDays(from, 6), as_of, week_from: start });
+    const a = adherence({ planned, sessions, from, to: addDays(from, 6), as_of, block });
     rows.push({
       week,
       from,

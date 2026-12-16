@@ -153,13 +153,15 @@ public struct ProgramsScreen: View {
         let revs: Int
         let program: String?
         let startedOn: String?
+        let resumes: Int
         let version: Int
     }
 
     private var nextKey: NextKey {
         NextKey(
             workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
-            program: current?.id, startedOn: current?.startedOn, version: current?.current?.number ?? 0)
+            program: current?.id, startedOn: current?.startedOn,
+            resumes: current?.resumes.count ?? 0, version: current?.current?.number ?? 0)
     }
 
     private func nextForCard() -> ProgramCard.Next? {

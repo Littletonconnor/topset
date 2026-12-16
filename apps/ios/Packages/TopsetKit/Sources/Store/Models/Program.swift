@@ -25,6 +25,8 @@ public final class Program {
     /// The program's first day, "2026-12-16", any weekday: week 1 starts that day.
     public var startedOn: String
     public var endedAt: Date?
+    /// Each time it picked up again after a stop, as JSON. Read through `resumes`.
+    var resumesData: Data?
     public var createdAt: Date
     public var updatedAt: Date
     @Relationship(deleteRule: .cascade, inverse: \ProgramVersion.program)
@@ -78,8 +80,15 @@ public final class Program {
         }
     }
 
+    /// Each time it picked up again after a stop, oldest first: week 3 again
+    /// from the day it resumed. Empty for a program that ran straight through.
+    public var resumes: [ProgramResume] {
+        get { resumesData.flatMap { try? JSONDecoder().decode([ProgramResume].self, from: $0) } ?? [] }
+        set { resumesData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
     /// Weeks from the first day, or nil if the date can't be read.
     public var calendar: ProgramCalendar? {
-        ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1)
+        ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1, resumes: resumes)
     }
 }

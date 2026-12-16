@@ -4400,6 +4400,34 @@
             ],
             "format": "date"
           },
+          "resumes": {
+            "maxItems": 52,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stopped_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "resumed_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "week": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 26
+                }
+              },
+              "required": [
+                "stopped_on",
+                "resumed_on",
+                "week"
+              ],
+              "additionalProperties": false
+            }
+          },
           "origin": {
             "type": "string",
             "enum": [
@@ -4424,6 +4452,7 @@
           "current_version_id",
           "started_on",
           "ended_on",
+          "resumes",
           "origin"
         ],
         "additionalProperties": false
@@ -4925,6 +4954,35 @@
             ],
             "format": "date"
           },
+          "resumes": {
+            "default": [],
+            "maxItems": 52,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stopped_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "resumed_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "week": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 26
+                }
+              },
+              "required": [
+                "stopped_on",
+                "resumed_on",
+                "week"
+              ],
+              "additionalProperties": false
+            }
+          },
           "origin": {
             "type": "string",
             "enum": [
@@ -4962,6 +5020,7 @@
           "status",
           "started_on",
           "ended_on",
+          "resumes",
           "origin",
           "versions",
           "overrides",

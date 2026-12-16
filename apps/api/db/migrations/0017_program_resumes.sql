@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."programs" ADD COLUMN "resumes" jsonb DEFAULT '[]'::jsonb NOT NULL;
