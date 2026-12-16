@@ -66,7 +66,8 @@ extension DoubleProgression {
         let top = Int(judged.input.prescription.reps?.max ?? 0)
         let fewest = judged.sets.map { $0.reps ?? 0 }.min() ?? 0
         let aim = top + bigStepExtraReps
-        guard !judged.input.isAssisted, load > 0, (up - load) / load > bigStep, fewest < aim else { return nil }
+        guard !judged.input.linear, !judged.input.isAssisted, load > 0, (up - load) / load > bigStep, fewest < aim
+        else { return nil }
         return judged.result(load, .addReps, "Hit \(judged.hit). Aim for \(aim) before adding \(loadLabel(up - load)).")
     }
 

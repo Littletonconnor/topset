@@ -1,5 +1,11 @@
 // Double progression, ported from packages/training/src/progression/double.ts.
 
+/// Whether a lift progresses linearly: a new lifter's barbell compound adds
+/// load every session it can.
+public func linearFor(experience: String?, loadingType: LoadingType, compound: Bool) -> Bool {
+    experience == "new" && loadingType == .barbell && compound
+}
+
 enum DoubleProgression {
     /// The sets it judges: work sets, or just the top set for top + back-off.
     static func judgedSets(_ exposure: Exposure, scheme: Scheme) -> [SetInput] {
@@ -67,6 +73,14 @@ enum DoubleProgression {
         }
     }
 
+    /// Linear progression reads every set at the bottom of the range or
+    /// better, at or under the RPE target, as the top.
+    static func linearOutcome(_ judged: Outcome, _ input: NextTargetInput, _ sets: [SetInput]) -> Outcome {
+        guard input.linear, judged == .inRange else { return judged }
+        guard let top = input.prescription.rpe?.max else { return .top }
+        return sets.allSatisfy { (rpeForTarget($0, input) ?? 0) <= top } ? .top : judged
+    }
+
     /// Double progression for one slot, given that `last` is a judged, non-deload exposure.
     static func next(_ input: NextTargetInput, last: Exposure) -> NextTargetResult {
         let sets = judgedSets(last, scheme: input.prescription.scheme)
@@ -76,7 +90,7 @@ enum DoubleProgression {
             load: liftedLoad(sets, assisted: input.isAssisted),
             hit: repList(sets.map { $0.reps ?? 0 })
         )
-        let judgedOutcome = outcome(sets, input)
+        let judgedOutcome = linearOutcome(outcome(sets, input), input, sets)
         if judgedOutcome != .top, judgedOutcome != .short, let stalled = onStall(judged) { return stalled }
         switch judgedOutcome {
         case .top: return onTop(judged)
