@@ -14,12 +14,16 @@ public struct VersusLastTime: Equatable, Sendable {
     public var gain: Gain
 
     /// The gain of one lift, or nil when today's top set didn't beat last time's.
-    public static func gain(name: String, today: [SetInput], last: [SetInput]) -> VersusLastTime? {
+    /// On an assisted lift the weight is the machine's help, so more of it is
+    /// no gain: only more reps at the same help count.
+    public static func gain(
+        name: String, today: [SetInput], last: [SetInput], assisted: Bool = false
+    ) -> VersusLastTime? {
         guard let now = top(of: today), let before = top(of: last) else { return nil }
         let nowLoad = now.loadLb ?? 0
         let beforeLoad = before.loadLb ?? 0
         guard let nowReps = now.reps, let beforeReps = before.reps else { return nil }
-        if nowLoad > beforeLoad, strength(nowLoad, nowReps) >= strength(beforeLoad, beforeReps) {
+        if !assisted, nowLoad > beforeLoad, strength(nowLoad, nowReps) >= strength(beforeLoad, beforeReps) {
             return VersusLastTime(name: name, top: now, gain: .heavier(byLb: nowLoad - beforeLoad))
         }
         if nowLoad == beforeLoad, nowReps > beforeReps {

@@ -73,7 +73,8 @@ public struct WorkoutResult: Hashable, Sendable {
         /// Today's top set against last time's, when it beat it.
         public var versusLastTime: VersusLastTime? {
             guard measure == nil else { return nil }
-            return VersusLastTime.gain(name: name, today: sets, last: lastTime)
+            let assisted = columns?.columns.contains(.load(.assist)) ?? false
+            return VersusLastTime.gain(name: name, today: sets, last: lastTime, assisted: assisted)
         }
 
         /// True when the weight goes up or down, which the summary shows in accent.
