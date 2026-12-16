@@ -29,12 +29,12 @@ struct PlanVolumeTests {
 
     @Test("each group's band is the one the lifter's AI reads in the training summary")
     func ranges() {
-        #expect(PlanVolume.range(for: .chest) == 10...14)
-        #expect(PlanVolume.range(for: .hamstrings) == 6...12)
+        #expect(PlanVolume.range(for: .chest) == 10...20)
+        #expect(PlanVolume.range(for: .hamstrings) == 10...20)
         for group in MuscleGroup.allCases {
             let bounds = PeriodVolume.groupTargets[group]
             #expect(PlanVolume.range(for: group) == bounds.map { $0.min...$0.max })
         }
-        #expect(PlanVolume.span == "6 to 36")
+        #expect(PlanVolume.span == "0 to 52")
     }
 }
