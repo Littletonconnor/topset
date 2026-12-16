@@ -41,19 +41,22 @@ struct ProfileTests {
         #expect(athlete.setupStep == .week)
     }
 
-    @Test("starting without an account keeps training on this iPhone until sign-in, then keeps the athlete")
+    @Test("starting without an account keeps training on this iPhone; signing in takes the account's id")
     func withoutAccount() throws {
         let container = try TopsetStore.makeContainer(inMemory: true)
-        let profile = Profile(context: container.mainContext)
+        let context = container.mainContext
+        let profile = Profile(context: context)
         let athlete = profile.create(name: "Sam", account: .none, goal: .strength, experience: .new)
         #expect(athlete.signIn == .device)
         #expect(!athlete.hasAccount)
-        let id = athlete.id
-        profile.signedIn(athlete, account: .init(email: "sam@icloud.com", appleUserID: nil, athleteID: AthleteID()))
+        let account = AthleteID()
+        profile.signedIn(athlete, account: .init(email: "sam@icloud.com", appleUserID: nil, athleteID: account))
         #expect(athlete.signIn == .email)
         #expect(athlete.email == "sam@icloud.com")
-        #expect(athlete.id == id)
-        #expect(profile.current()?.id == id)
+        #expect(athlete.id == account.rawValue)
+        #expect(profile.current() === athlete)
+        let keys = try context.fetch(FetchDescriptor<OutboxEntry>()).map(\.key)
+        #expect(keys.filter { $0.hasPrefix("put_profile:") } == ["put_profile:\(account.rawValue)"])
     }
 
     @Test("training both places keeps a commercial default and adds a home gym")

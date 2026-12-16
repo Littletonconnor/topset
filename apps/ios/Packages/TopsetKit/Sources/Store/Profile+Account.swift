@@ -24,11 +24,17 @@ extension Profile {
         }
     }
 
-    /// A lifter who started without an account signed in: the athlete keeps its
-    /// id and everything logged, and takes the account's sign-in. Sync sends it
-    /// all under the account, so nothing on this iPhone is lost.
+    /// A lifter who started without an account signed in: the athlete takes the
+    /// account's id and sign-in and keeps everything logged. Sync sends it all
+    /// under the account, so nothing on this iPhone is lost. Only the profile is
+    /// queued under the athlete's id, so the old one's entry is dropped and a
+    /// new one queued.
     public func signedIn(_ athlete: Athlete, account: Account) {
         guard !athlete.hasAccount else { return }
+        if let id = account.athleteID, id.rawValue != athlete.id {
+            Outbox.cancel(.putProfile, recordID: athlete.id, in: context)
+            athlete.id = id.rawValue
+        }
         athlete.email = account.email
         athlete.appleUserID = account.appleUserID
         athlete.signInRaw = account.signIn == .device ? Athlete.SignIn.email.rawValue : account.signIn.rawValue
