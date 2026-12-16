@@ -19,21 +19,19 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// The tab's glyph: the outline, or the filled form while it is the
-    /// selected tab, as system tab bars do.
-    func symbol(selected: Bool) -> String {
-        let outline =
-            switch self {
-            case .home: "house"
-            case .programs: "list.bullet.rectangle"
-            case .history: "calendar"
-            case .you: "person"
-            }
-        return selected ? outline + ".fill" : outline
+    /// The tab's SF Symbol, in outline. The tab bar fills the selected tab's
+    /// symbol itself, as every system tab bar does.
+    var symbol: String {
+        switch self {
+        case .home: "house"
+        case .programs: "list.bullet.rectangle"
+        case .history: "calendar"
+        case .you: "person"
+        }
     }
 
-    /// The tab's title over Topset's glyph, filled while it is the selected tab.
-    func label(selection: AppTab) -> some View {
-        Label(title, glyph: symbol(selected: selection == self))
+    /// The tab's title over its symbol.
+    var label: some View {
+        Label(title, systemImage: symbol)
     }
 }

@@ -36,7 +36,7 @@ public struct FromNowOnSheet: View {
         } else {
             ContentUnavailableView(
                 "Not in your program",
-                glyph: "calendar.badge.exclamationmark",
+                systemImage: "calendar.badge.exclamationmark",
                 description: Text("This exercise isn't in the running program any more."))
         }
     }

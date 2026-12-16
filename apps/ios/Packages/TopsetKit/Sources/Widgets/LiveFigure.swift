@@ -123,7 +123,7 @@ struct CompactTrailing: View {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: 72)
         case .allLogged:
-            Image(glyph: "checkmark").font(.compactNumber).foregroundStyle(Palette.accentText)
+            Image(systemName: "checkmark").font(.compactNumber).foregroundStyle(Palette.accentText)
         case .empty:
             EmptyView()
         }

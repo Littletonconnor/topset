@@ -3,7 +3,10 @@ import SwiftUI
 /// A label, a big tabular number and an optional change, three across:
 /// Time, Sets, Workouts. Changes are facts ("+6% vs last"), never praise. A
 /// detail is a quiet line under the number, such as the date a rep max was set.
-public struct StatTile: View {
+///
+/// A figure has no surface of its own: it sits in whatever holds it, a list
+/// row or one `Card` around the whole row of figures, never a tile per number.
+public struct StatFigure: View {
     private let label: LocalizedStringKey
     private let value: String
     private let unit: String?
@@ -48,18 +51,18 @@ public struct StatTile: View {
                     .foregroundStyle(Palette.ink2)
             }
         }
-        .padding(Space.s3)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Palette.surface1, in: .rect(cornerRadius: Radius.md))
         .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
-    HStack(spacing: Space.s2) {
-        StatTile("Time", value: "58:12")
-        StatTile("Sets", value: "16", delta: "+2 vs last")
-        StatTile("Sets", value: "15")
+    Card {
+        HStack(alignment: .top, spacing: Space.s4) {
+            StatFigure("Time", value: "58:12")
+            StatFigure("Sets", value: "16", delta: "+2 vs last")
+            StatFigure("Sets", value: "15")
+        }
     }
     .padding()
     .background(Palette.bg)

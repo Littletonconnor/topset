@@ -76,7 +76,7 @@ struct SetKeypad: View {
                 taps += 1
                 actions.log()
             } label: {
-                Label(typing.set.isLogged ? LocalizedStringKey("Save") : "Log", glyph: "checkmark")
+                Label(typing.set.isLogged ? LocalizedStringKey("Save") : "Log", systemImage: "checkmark")
                     .labelStyle(.titleOnly)
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.onAccent)
@@ -98,7 +98,7 @@ struct SetKeypad: View {
         Button {
             actions.close()
         } label: {
-            Image(glyph: "keyboard.chevron.compact.down")
+            Image(systemName: "keyboard.chevron.compact.down")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .frame(width: 50, height: 50)
@@ -109,11 +109,11 @@ struct SetKeypad: View {
         .accessibilityLabel(Text("Hide keypad"))
     }
 
-    private func arrow(_ glyph: String, to field: SetEntry.Field?, label: LocalizedStringKey) -> some View {
+    private func arrow(_ systemImage: String, to field: SetEntry.Field?, label: LocalizedStringKey) -> some View {
         Button {
             if let field { actions.move(field) }
         } label: {
-            Image(glyph: glyph)
+            Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(field == nil ? Palette.ink3 : Palette.ink)
                 .frame(width: 50, height: 50)
@@ -143,7 +143,7 @@ struct SetKeypad: View {
                     Color.clear.frame(height: Self.keyHeight)
                 }
                 key(.digit(0)) { Text(verbatim: "0") }
-                key(.delete, plain: true) { Image(glyph: "delete.left").font(.title3) }
+                key(.delete, plain: true) { Image(systemName: "delete.left").font(.title3) }
                     .buttonRepeatBehavior(.enabled)
                     .accessibilityLabel("Delete")
             }
@@ -182,7 +182,7 @@ extension SetKeypad {
             }
             GridRow {
                 ForEach([9.0, 10], id: \.self) { rpeKey($0) }
-                key(.delete, plain: true) { Image(glyph: "delete.left").font(.title3) }
+                key(.delete, plain: true) { Image(systemName: "delete.left").font(.title3) }
                     .frame(height: Self.rpeKeyHeight)
                     .accessibilityLabel("Clear RPE")
             }

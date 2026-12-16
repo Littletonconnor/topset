@@ -78,13 +78,13 @@ extension AccountScreen {
                 .listRowBackground(Color.clear)
             PhotosPicker(selection: $picked, matching: .images) {
                 if !hasPhoto {
-                    Label("Choose photo", glyph: "photo")
+                    Label("Choose photo", systemImage: "photo")
                 } else {
-                    Label("Change photo", glyph: "photo")
+                    Label("Change photo", systemImage: "photo")
                 }
             }
             if hasPhoto {
-                Button("Remove photo", glyph: "trash", role: .destructive) {
+                Button("Remove photo", systemImage: "trash", role: .destructive) {
                     Motion.animate(.layout) { photo.remove() }
                 }
             }

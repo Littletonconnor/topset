@@ -86,12 +86,12 @@ struct ProgramScreen: View {
             }
             MoreMenu {
                 if isActive {
-                    Button("Ask your AI to change it", glyph: "sparkles") {
+                    Button("Ask your AI to change it", systemImage: "sparkles") {
                         asking = .program(programID: program.id)
                     }
                 }
-                Button("Copy into a new program", glyph: "doc.on.doc") { onCopy(program) }
-                Button("Delete program", glyph: "trash", role: .destructive) { confirmingDelete = true }
+                Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
+                Button("Delete program", systemImage: "trash", role: .destructive) { confirmingDelete = true }
             }
             // On the button that asked, so iOS points the dialog at More.
             .confirmationDialog(

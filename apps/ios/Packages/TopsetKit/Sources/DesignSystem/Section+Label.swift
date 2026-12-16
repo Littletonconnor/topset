@@ -1,8 +1,7 @@
 import SwiftUI
 
 extension Section where Parent == SectionLabel, Content: View, Footer == EmptyView {
-    /// A form section under Topset's small uppercase label, as on the canvas,
-    /// in place of the system's sentence-case header.
+    /// A form section under Topset's short sentence-case label, as on the canvas.
     public init(label: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.init(content: content, header: { SectionLabel(label) })
     }

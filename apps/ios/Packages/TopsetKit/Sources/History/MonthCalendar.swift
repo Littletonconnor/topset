@@ -19,8 +19,8 @@ struct MonthCalendar: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// A month arrow, a full touch target around the small chevron.
-    private func arrow(_ title: LocalizedStringKey, glyph: String) -> some View {
-        Label(title, glyph: glyph)
+    private func arrow(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
             .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
             .contentShape(.rect)
     }
@@ -37,8 +37,8 @@ struct MonthCalendar: View {
                     .accessibilityAddTraits(.isHeader)
                 if !typeSize.isAccessibilitySize { Spacer() }
                 HStack(spacing: 0) {
-                    Button(action: { onMove(-1) }, label: { arrow("Previous month", glyph: "chevron.left") })
-                    Button(action: { onMove(1) }, label: { arrow("Next month", glyph: "chevron.right") })
+                    Button(action: { onMove(-1) }, label: { arrow("Previous month", systemImage: "chevron.left") })
+                    Button(action: { onMove(1) }, label: { arrow("Next month", systemImage: "chevron.right") })
                         .disabled(grid.interval.end > .now)
                 }
             }

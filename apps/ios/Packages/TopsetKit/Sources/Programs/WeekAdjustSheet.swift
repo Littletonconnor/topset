@@ -46,7 +46,7 @@ struct WeekAdjustSheet: View {
                         onSave(changes)
                         dismiss()
                     } label: {
-                        Image(glyph: "checkmark")
+                        Image(systemName: "checkmark")
                     }
                     .accessibilityLabel(Text("Save"))
                     .disabled(changes.isEmpty)

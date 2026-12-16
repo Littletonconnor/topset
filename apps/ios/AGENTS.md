@@ -2,7 +2,7 @@
 
 The iPhone app: SwiftUI, SwiftData, iOS 26 and later, iPhone only. Light and
 dark mode, design direction A "Instrument" (black, one iOS blue accent, solid
-cards, glass only on floating controls). Layout and import rules come from
+cards, glass only on floating controls), quiet and native (RFC 0026). Layout and import rules come from
 `rfc/0002-architecture.md`; read it before adding a target.
 
 ## Done
@@ -12,13 +12,10 @@ generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
 on a Mac one build of the app and every TopsetKit test, then the tests on an
 iPhone simulator, with warnings as errors. Without Xcode that step prints a
 skip line, so a change to a UI target is proven only by the iOS workflow in
-macOS CI. That check takes no screenshots and uploads nothing to TestFlight, to stay fast.
-Running the iOS workflow by hand (Actions › iOS › Run workflow) uploads light
-and dark screenshots of every screen as an artifact;
-`Packages/TopsetKit/Sources/Store/ScreenTour.swift` names the screens and
-`scripts/xcode.sh screenshots` takes them. The `testflight` label on a pull
-request uploads its build to TestFlight (`.github/workflows/testflight.yml`);
-add it only when Connor asks for a build.
+macOS CI, which takes no screenshots. Run by hand (Actions › iOS › Run workflow),
+it uploads light and dark shots of every screen; `Packages/TopsetKit/Sources/Store/ScreenTour.swift`
+names them and `scripts/xcode.sh screenshots` takes them. The `testflight` label on a pull request uploads
+its build to TestFlight (`.github/workflows/testflight.yml`); add it only when Connor asks for a build.
 
 - `pnpm --filter @topset/ios test`: one build of the app and every test, then
   the tests. The Topset scheme lists each test target (`check:repo`).
@@ -104,7 +101,8 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   a hard-coded `lb` or `kg`.
 - Every card and button comes from DesignSystem, as the canvas's Design
   system page draws them: `Card` (`.hero` once, first), `EmptyCard`,
-  `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`. Dock:
+  `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`; what sits
+  inside one gets no tile of its own (`StatFigure`). Dock:
   `PrimaryButton`/`SecondaryButton`; card or sheet: `CardButton`; row: a pill.
   Markers never tap. SwiftLint fails on a hand-drawn card surface.
 - A screen's, card's or row's occasional actions go behind one ⋯ button,
@@ -112,6 +110,9 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   title), never a button that says "More" (RFC 0019, part 6). Rows and repeated
   cards offer the same menu on long press. SwiftLint fails on any other ⋯ or
   "More" button.
+- Type is quiet: titles bold, labels semibold or regular in sentence case, heavy only in the `xl` and
+  `hero` number styles. Icons are SF Symbols (`systemImage:`, `Image(systemName:)`); exercise drawings are
+  the only images of Topset's own. SwiftLint's `quiet_type`, `sentence_case` and `sf_symbols` fail otherwise.
 - Numbers use `.numberStyle(_:)` so digits are tabular and do not jitter.
 - Motion comes from the `Motion` tokens through `.motion(_:value:)`,
   `Motion.animate` or `.motionTransition`, which apply Reduce Motion

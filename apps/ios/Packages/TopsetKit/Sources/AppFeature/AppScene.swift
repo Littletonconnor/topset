@@ -57,7 +57,6 @@ public struct AppScene: Scene {
                 Diagnostics.report(error, area: "cue.notification-sound")
             }
         }
-        Self.styleNavigationBars()
         #if DEBUG
             // `pnpm ios:run --seed week3` launches with -TopsetSeed week3.
             if let seed = UserDefaults.standard.string(forKey: DemoSeed.key) {
@@ -76,14 +75,6 @@ public struct AppScene: Scene {
         let signIn = SupabaseSignIn(backend: backend, sync: sync)
         Task { await signIn.restore() }
         return signIn
-    }
-
-    /// Large titles in the heavy weight the rest of Topset's titles use,
-    /// still scaled with Dynamic Type. SwiftUI has no modifier for it.
-    private static func styleNavigationBars() {
-        let metrics = UIFontMetrics(forTextStyle: .largeTitle)
-        let large = UIFont.systemFont(ofSize: 34, weight: .heavy)
-        UINavigationBar.appearance().largeTitleTextAttributes = [.font: metrics.scaledFont(for: large)]
     }
 
     /// Makes the lifter's own exercises findable and drawn everywhere.

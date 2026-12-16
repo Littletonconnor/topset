@@ -38,7 +38,7 @@ struct TodayCard: View {
                     } label: {
                         HStack(spacing: 3) {
                             Text("See program")
-                            Image(glyph: "chevron.right").font(.caption.weight(.bold))
+                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
                         }
                         .frame(minHeight: HitTarget.min)
                         .contentShape(.rect)
@@ -67,7 +67,7 @@ struct TodayCard: View {
     @ViewBuilder
     private var noteLine: some View {
         if let note = shownNote {
-            Label(note, glyph: "calendar.badge.clock")
+            Label(note, systemImage: "calendar.badge.clock")
                 .font(.topsetFootnote.weight(.semibold))
                 .foregroundStyle(Palette.ink2)
                 .lineLimit(3).fixedSize(horizontal: false, vertical: true)
@@ -83,34 +83,36 @@ struct TodayCard: View {
     private var actions: some View {
         switch today {
         case .today(let day, _), .upNext(let day, _, _):
-            CardButton(verbatim: "Start \(day.name)", glyph: "play.fill") { onRoute(.startDay(day)) }
+            CardButton(verbatim: "Start \(day.name)", systemImage: "play.fill") { onRoute(.startDay(day)) }
         case .weekDone(_, let next):
-            CardButton("Train anyway", .tinted, glyph: "play.fill") {
+            CardButton("Train anyway", .tinted, systemImage: "play.fill") {
                 onRoute(next.map { .startDay($0.day) } ?? .startWorkout)
             }
         case .noProgram:
-            CardButton("Build a program", glyph: "list.bullet") { onRoute(.programs) }
+            CardButton("Build a program", systemImage: "list.bullet") { onRoute(.programs) }
             textButtons {
-                Button("Empty workout", glyph: "plus") { onRoute(.startWorkout) }
-                Button("Ask your AI", glyph: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
+                Button("Empty workout", systemImage: "plus") { onRoute(.startWorkout) }
+                Button("Ask your AI", systemImage: "sparkles") { onRoute(hasAI ? .programs : .connectAI) }
             }
         case .ended:
-            CardButton("Start again on Monday", glyph: "play.fill") { onRoute(.startAgain) }
+            CardButton("Start again on Monday", systemImage: "play.fill") { onRoute(.startAgain) }
             textButtons {
                 Button("Build one for me") { onRoute(.newProgram(.forMe)) }
                 Button("Edit it first") { onRoute(.newProgram(.copy)) }
                 Button("Write a new one") { onRoute(.newProgram(.build)) }
-                if hasAI { Button("Ask your AI", glyph: "sparkles") { onRoute(.newProgram(.ask)) } }
+                if hasAI { Button("Ask your AI", systemImage: "sparkles") { onRoute(.newProgram(.ask)) } }
             }
         case .startsLater(let day, _):
-            CardButton(verbatim: "Start \(day.name) now", .tinted, glyph: "play.fill") { onRoute(.startDay(day)) }
+            CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") { onRoute(.startDay(day)) }
         case .rest, .done:
-            CardButton("Train anyway", .tinted, glyph: "play.fill") { onRoute(.startWorkout) }
+            CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
         case .off(let day, let change, _):
             if case .moved = change.kind {
-                CardButton(verbatim: "Start \(day.name) now", .tinted, glyph: "play.fill") { onRoute(.startDay(day)) }
+                CardButton(verbatim: "Start \(day.name) now", .tinted, systemImage: "play.fill") {
+                    onRoute(.startDay(day))
+                }
             } else {
-                CardButton("Train anyway", .tinted, glyph: "play.fill") { onRoute(.startWorkout) }
+                CardButton("Train anyway", .tinted, systemImage: "play.fill") { onRoute(.startWorkout) }
             }
         }
     }

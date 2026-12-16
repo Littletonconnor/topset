@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The short uppercase label above a group: TODAY, EXERCISES, NEW BESTS.
+/// The short label above a group, in sentence case: Today, Exercises, New bests.
 public struct SectionLabel: View {
     private let title: Text
     private let accent: Bool
@@ -19,9 +19,7 @@ public struct SectionLabel: View {
 
     public var body: some View {
         title
-            .font(.topsetLabel)
-            .textCase(.uppercase)
-            .tracking(0.96)
+            .font(.topsetFootnote.weight(.semibold))
             .foregroundStyle(accent ? Palette.accentText : Palette.ink2)
             .accessibilityAddTraits(.isHeader)
     }

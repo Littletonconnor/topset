@@ -126,8 +126,8 @@ struct ProfileScreen: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    Button("Edit", glyph: "pencil") { editing = limit }
-                    Button("Remove", glyph: "trash", role: .destructive) {
+                    Button("Edit", systemImage: "pencil") { editing = limit }
+                    Button("Remove", systemImage: "trash", role: .destructive) {
                         Profile(context: context).remove(limit, from: athlete)
                     }
                 }

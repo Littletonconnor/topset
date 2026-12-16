@@ -27,7 +27,7 @@ struct LiftRow: View {
                     VStack(alignment: .leading, spacing: 2) {
                         if let start = line.startedAt {
                             Text("Started \(start.formatted(date: .omitted, time: .shortened))")
-                                .font(.topsetMicro).textCase(.uppercase).tracking(0.4)
+                                .font(.topsetMicro)
                                 .foregroundStyle(Palette.ink3)
                                 .padding(.top, Space.s1)
                         }

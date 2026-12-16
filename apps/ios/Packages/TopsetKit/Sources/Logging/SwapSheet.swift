@@ -50,7 +50,7 @@ struct SwapSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", glyph: "xmark") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)

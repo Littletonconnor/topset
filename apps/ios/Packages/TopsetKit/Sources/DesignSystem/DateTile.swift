@@ -25,12 +25,12 @@ public struct DateTile: View {
     public var body: some View {
         VStack(spacing: 0) {
             if let place {
-                Text("Day").font(.topsetMicro).textCase(.uppercase)
+                Text("Day").font(.topsetMicro)
                     .foregroundStyle(highlighted ? Palette.accentText : Palette.ink2)
                 Text(verbatim: "\(place)").numberStyle(.sm).foregroundStyle(Palette.ink)
             } else {
                 Text(date, format: .dateTime.weekday(.abbreviated))
-                    .font(.topsetMicro).textCase(.uppercase)
+                    .font(.topsetMicro)
                     .foregroundStyle(highlighted ? Palette.accentText : Palette.ink2)
                 Text(date, format: .dateTime.day()).numberStyle(.sm).foregroundStyle(Palette.ink)
             }

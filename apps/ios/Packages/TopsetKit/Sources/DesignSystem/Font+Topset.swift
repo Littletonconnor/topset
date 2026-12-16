@@ -4,31 +4,32 @@ import SwiftUI
 /// with the reader's text size setting.
 extension Font {
     /// Tab root titles come from `.navigationTitle` with the large display
-    /// mode; this is the same heavy large title for a screen without a
-    /// navigation bar, such as the workout summary.
-    public static let topsetLargeTitle = Font.system(.largeTitle, weight: .heavy)
-    public static let topsetTitle1 = Font.system(.title, weight: .heavy)
-    public static let topsetTitle2 = Font.system(.title2, weight: .heavy)
+    /// mode; this is the same system bold large title for a screen without a
+    /// navigation bar, such as the workout summary. Titles stay bold, never
+    /// heavy: heavy belongs to the one number a screen is about.
+    public static let topsetLargeTitle = Font.system(.largeTitle, weight: .bold)
+    public static let topsetTitle1 = Font.system(.title, weight: .bold)
+    public static let topsetTitle2 = Font.system(.title2, weight: .bold)
     /// A row title that leads its group, such as the name on the profile row.
-    public static let topsetTitle3 = Font.system(.title3, weight: .bold)
-    public static let topsetHeadline = Font.system(.headline, weight: .bold)
+    public static let topsetTitle3 = Font.system(.title3, weight: .semibold)
+    public static let topsetHeadline = Font.system(.headline)
     public static let topsetBody = Font.system(.body)
     public static let topsetCallout = Font.system(.callout, weight: .medium)
     public static let topsetFootnote = Font.system(.footnote)
-    /// Short uppercase labels such as SET, LB, REST. Pair with
-    /// `.textCase(.uppercase)` and `.tracking(0.96)` (0.08 em at 12 pt).
-    public static let topsetLabel = Font.system(.caption, weight: .bold)
+    /// Short labels such as Set, Rest, Next, in sentence case like every
+    /// other word in the app, never all capitals.
+    public static let topsetLabel = Font.system(.caption, weight: .semibold)
     /// The smallest label, such as the phase under a week number. Scales with Dynamic Type.
-    public static let topsetMicro = Font.system(.caption2, weight: .bold)
+    public static let topsetMicro = Font.system(.caption2, weight: .semibold)
     /// The "topset" wordmark beside the Stack mark. A fixed size: it is a
     /// logo, not text that reflows. Pair with `.tracking(-1.2)`.
     public static let topsetWordmark = Font.system(size: 24, weight: .heavy)
-    /// A drawn glyph in a list row (``RowIcon``, log links). Fixed: the row keeps its rhythm.
-    public static let topsetGlyphRow = Font.system(size: 19)
-    /// A drawn glyph that leads a card, such as the first-program choices.
-    public static let topsetGlyphCard = Font.system(size: 24)
-    /// The drawn glyph above an empty state's title.
-    public static let topsetGlyphEmpty = Font.system(size: 40)
+    /// An SF Symbol in a list row (``RowIcon``, log links). Fixed: the row keeps its rhythm.
+    public static let topsetSymbolRow = Font.system(size: 19)
+    /// An SF Symbol that leads a card, such as the first-program choices.
+    public static let topsetSymbolCard = Font.system(size: 24)
+    /// The SF Symbol above an empty state's title.
+    public static let topsetSymbolEmpty = Font.system(size: 40)
     /// A digit on the set keypad, as on Apple's number pad. Fixed, like the
     /// Phone app's keys: the pad keeps the keyboard's height.
     public static let topsetKey = Font.system(size: 26)

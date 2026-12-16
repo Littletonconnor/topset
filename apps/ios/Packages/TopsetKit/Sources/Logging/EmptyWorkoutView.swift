@@ -15,7 +15,7 @@ struct EmptyWorkoutView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Empty workout", glyph: "dumbbell")
+            Label("Empty workout", systemImage: "dumbbell")
         } description: {
             Text("Each exercise shows last time and fills in today’s numbers.")
         } actions: {

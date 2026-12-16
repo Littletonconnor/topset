@@ -79,7 +79,7 @@ struct EditProgramScreen: View {
                         dismiss()
                     })
             } else {
-                ContentUnavailableView("Nothing to edit", glyph: "list.bullet.rectangle")
+                ContentUnavailableView("Nothing to edit", systemImage: "list.bullet.rectangle")
             }
         }
     }

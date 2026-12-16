@@ -110,7 +110,7 @@ struct LogBodySheet: View {
                 }
             }
         } label: {
-            Label("Add a measurement", glyph: "plus")
+            Label("Add a measurement", systemImage: "plus")
                 .fontWeight(.semibold)
                 .foregroundStyle(Palette.accentText)
         }

@@ -25,25 +25,27 @@ public struct CardButton: View {
 
     private let title: Text
     private let weight: Weight
-    private let glyph: String?
+    private let systemImage: String?
     private let action: () -> Void
     private var leading: AnyView?
 
     public init(
-        _ title: LocalizedStringKey, _ weight: Weight = .filled, glyph: String? = nil, action: @escaping () -> Void
+        _ title: LocalizedStringKey, _ weight: Weight = .filled, systemImage: String? = nil,
+        action: @escaping () -> Void
     ) {
         self.title = Text(title)
         self.weight = weight
-        self.glyph = glyph
+        self.systemImage = systemImage
         self.action = action
     }
 
     /// A label made at run time, such as "Start \(day.name)".
-    public init(verbatim title: String, _ weight: Weight = .filled, glyph: String? = nil, action: @escaping () -> Void)
-    {
+    public init(
+        verbatim title: String, _ weight: Weight = .filled, systemImage: String? = nil, action: @escaping () -> Void
+    ) {
         self.title = Text(verbatim: title)
         self.weight = weight
-        self.glyph = glyph
+        self.systemImage = systemImage
         self.action = action
     }
 
@@ -52,8 +54,8 @@ public struct CardButton: View {
             HStack(spacing: Space.s2) {
                 if let leading {
                     leading
-                } else if let glyph {
-                    Image(glyph: glyph).fontWeight(.semibold).accessibilityHidden(true)
+                } else if let systemImage {
+                    Image(systemName: systemImage).fontWeight(.semibold).accessibilityHidden(true)
                 }
                 title
             }
@@ -112,7 +114,7 @@ struct CardButtonStyle: ButtonStyle {
 
 #Preview {
     VStack(spacing: Space.s3) {
-        CardButton("Start Squat day", glyph: "play.fill") {}
+        CardButton("Start Squat day", systemImage: "play.fill") {}
         CardButton("Train anyway", .tinted) {}
         CardButton("Ask Claude", .gray) {}.leading(AIMark(client: "claude", size: 24))
         HStack(spacing: Space.s3) {

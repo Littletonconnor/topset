@@ -105,7 +105,7 @@ struct ExerciseChooser: View {
                 ForEach(results) { row($0) }
             }
             Section {
-                Button("New exercise", glyph: "plus") { creating = true }
+                Button("New exercise", systemImage: "plus") { creating = true }
                     .listRowBackground(Palette.surface1)
             } footer: {
                 Text("Can't find it? Make your own.")
@@ -159,7 +159,7 @@ struct ExerciseChooser: View {
                 }
                 Spacer(minLength: 0)
                 if chosen {
-                    Image(glyph: "checkmark.circle.fill").foregroundStyle(Palette.accentText)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.accentText)
                 }
             }
         }

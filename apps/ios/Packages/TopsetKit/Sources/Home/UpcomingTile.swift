@@ -13,7 +13,7 @@ struct UpcomingTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             HStack(spacing: 5) {
-                Image(glyph: systemImage).font(.caption.weight(.bold))
+                Image(systemName: systemImage).font(.caption.weight(.bold))
                 Text(label).font(.topsetLabel).lineLimit(1)
             }
             .foregroundStyle(Palette.ink2)
@@ -91,7 +91,7 @@ struct UpcomingTile: View {
             .stroke(Palette.ink3, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [5, 6]))
             .frame(height: 38)
         case .records:
-            Image(glyph: "flag").font(.title.weight(.light)).foregroundStyle(Palette.ink3)
+            Image(systemName: "flag").font(.title.weight(.light)).foregroundStyle(Palette.ink3)
         default:
             HStack(spacing: 3) {
                 ForEach(0..<8, id: \.self) { _ in Capsule().fill(Palette.track).frame(height: 7) }

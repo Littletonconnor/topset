@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The icon at the start of a settings row: Topset's glyph in secondary
+/// The icon at the start of a settings row: its SF Symbol in secondary
 /// ink with no tile behind it, or in blue for the row that matters most.
 /// It keeps a 30 pt column so row titles line up down a list.
 public struct RowIcon: View {
@@ -17,8 +17,8 @@ public struct RowIcon: View {
     }
 
     public var body: some View {
-        Image(glyph: systemImage)
-            .font(.topsetGlyphRow)
+        Image(systemName: systemImage)
+            .font(.topsetSymbolRow)
             .foregroundStyle(tint ?? (prominent ? Palette.accentText : Palette.ink2))
             .frame(width: 30, height: 30)
             .accessibilityHidden(true)

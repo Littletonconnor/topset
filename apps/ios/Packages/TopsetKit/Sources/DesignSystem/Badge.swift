@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A small uppercase tag: "Week 4 of 8" on the control fill, "PR" on blue,
+/// A small tag in sentence case: "Week 4 of 8" on the control fill, "PR" on blue,
 /// or a record set in History, "PR" on gold.
 public struct Badge: View {
     public enum Tone: Sendable {
@@ -26,8 +26,6 @@ public struct Badge: View {
     public var body: some View {
         Text(verbatim: text)
             .font(.topsetLabel)
-            .textCase(.uppercase)
-            .tracking(0.4)
             .foregroundStyle(ink)
             .padding(.horizontal, 7)
             .frame(minHeight: 20)

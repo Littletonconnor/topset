@@ -37,10 +37,12 @@ extension ProgramScreen {
     var finishedSection: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
             if let run {
-                HStack(spacing: Space.s2) {
-                    StatTile("Workouts", value: "\(run.done)", unit: "of \(run.planned)")
-                    StatTile("Weeks", value: "\(run.weeksRun)")
-                    StatTile("Sets a week", value: "\(run.setsAWeek)")
+                Card {
+                    HStack(alignment: .top, spacing: Space.s4) {
+                        StatFigure("Workouts", value: "\(run.done)", unit: "of \(run.planned)")
+                        StatFigure("Weeks", value: "\(run.weeksRun)")
+                        StatFigure("Sets a week", value: "\(run.setsAWeek)")
+                    }
                 }
             }
             Button {

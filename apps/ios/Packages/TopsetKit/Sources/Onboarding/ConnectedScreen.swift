@@ -35,7 +35,7 @@ struct ConnectedScreen: View {
             Section {
                 EmptyView()
             } header: {
-                Image(glyph: "checkmark.circle.fill")
+                Image(systemName: "checkmark.circle.fill")
                     .font(.largeTitle)
                     .imageScale(.large)
                     .foregroundStyle(Palette.accentText)

@@ -15,7 +15,7 @@ public struct ReportLookupScreen: View {
         if let report = matches.first {
             ReportScreen(report: report)
         } else {
-            ContentUnavailableView("Report not found", glyph: "doc.text.magnifyingglass")
+            ContentUnavailableView("Report not found", systemImage: "doc.text.magnifyingglass")
                 .background(Palette.bg)
         }
     }

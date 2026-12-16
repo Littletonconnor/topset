@@ -56,7 +56,7 @@ struct SlotOptionsSheet: View {
                 NavigationLink {
                     moveList
                 } label: {
-                    Label("Move to another day", glyph: "arrow.right")
+                    Label("Move to another day", systemImage: "arrow.right")
                 }
             }
             option("Change order", "arrow.up.arrow.down", .reorder)
@@ -69,7 +69,7 @@ struct SlotOptionsSheet: View {
                 NavigationLink {
                     thisWeekList(week)
                 } label: {
-                    Label("This week only", glyph: "calendar")
+                    Label("This week only", systemImage: "calendar")
                 }
             }
             if canShowHistory {
@@ -102,7 +102,7 @@ struct SlotOptionsSheet: View {
             } else {
                 changeSection
                 Section {
-                    Button("Delete from program", glyph: "trash", role: .destructive) {
+                    Button("Delete from program", systemImage: "trash", role: .destructive) {
                         Motion.animate(.layout) { confirming = true }
                     }
                 }
@@ -152,7 +152,7 @@ struct SlotOptionsSheet: View {
                     }
                 }
             } icon: {
-                Image(glyph: systemImage)
+                Image(systemName: systemImage)
             }
         }
     }

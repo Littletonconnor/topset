@@ -29,7 +29,7 @@ struct VersionScreen: View {
             if let version {
                 if let review { content(version, review: review) }
             } else {
-                ContentUnavailableView("Version not found", glyph: "doc.questionmark")
+                ContentUnavailableView("Version not found", systemImage: "doc.questionmark")
             }
         }
         .navigationTitle(Text(verbatim: "Version \(number)"))
@@ -83,7 +83,7 @@ struct VersionScreen: View {
         .safeAreaBar(edge: .bottom) {
             if let action = action(version) {
                 VStack(spacing: Space.s2) {
-                    CardButton(action.title, .gray, glyph: "arrow.uturn.backward") { confirming = true }
+                    CardButton(action.title, .gray, systemImage: "arrow.uturn.backward") { confirming = true }
                     Text(verbatim: action.footer)
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2).multilineTextAlignment(.center)
                 }

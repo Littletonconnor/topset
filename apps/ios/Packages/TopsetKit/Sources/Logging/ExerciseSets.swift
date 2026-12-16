@@ -34,7 +34,7 @@ struct ExerciseSets: View {
         let best = newBest
         return VStack(alignment: .leading, spacing: Space.s1) {
             if let note = exercise.note {
-                Label(note, glyph: "note.text")
+                Label(note, systemImage: "note.text")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
                     .padding(.bottom, Space.s1)
@@ -62,7 +62,7 @@ struct ExerciseSets: View {
                     .padding(.horizontal, Space.s1)
             }
             Button(action: actions.addSet) {
-                Label("Add set", glyph: "plus")
+                Label("Add set", systemImage: "plus")
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)

@@ -77,8 +77,8 @@ private struct OptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(glyph: systemImage)
-                    .font(.topsetGlyphCard)
+                Image(systemName: systemImage)
+                    .font(.topsetSymbolCard)
                     .foregroundStyle(Palette.accentText)
                     .frame(width: 40, height: 40)
                     .accessibilityHidden(true)
@@ -92,7 +92,7 @@ private struct OptionRow: View {
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
-                Image(glyph: "chevron.forward")
+                Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Palette.ink3)
             }
