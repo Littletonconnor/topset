@@ -59,6 +59,11 @@ struct BodyChart: View {
                 .cue(.selection, trigger: picked?.id)
                 .accessibilityElement()
                 .accessibilityLabel(Text(verbatim: summary(points)))
+                .accessibilityChartDescriptor(
+                    ChartAudio(
+                        title: BodyText.title(kind), measure: BodyText.title(kind),
+                        points: points.map { ChartAudio.Point(date: $0.date, value: $0.average) }
+                    ) { [kind, unit = WeightUnit.current] value in BodyText.spoken(kind, shown: value, unit: unit) })
         }
     }
 

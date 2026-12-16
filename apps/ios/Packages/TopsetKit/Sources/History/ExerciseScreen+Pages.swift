@@ -21,7 +21,11 @@ extension ExerciseScreen {
                     points: steps.map {
                         TrendChart.Point(id: $0.id, date: $0.date, value: WeightUnit.current.fromPounds($0.e1rmLb))
                     },
-                    gaps: figures.gaps, axis: { decimalText($0.rounded()) }, selected: $selected)
+                    gaps: figures.gaps, axis: { decimalText($0.rounded()) },
+                    audio: .init(
+                        title: String(localized: "Estimated max"), measure: String(localized: "Weight"),
+                        unit: WeightUnit.current.symbol),
+                    selected: $selected)
             } else if steps.count == 2, let first = steps.first, let last = steps.last {
                 ThenNowBars(first: first, last: last, history: history)
             }
@@ -113,7 +117,11 @@ extension ExerciseScreen {
                                 id: session.id, date: session.date, value: WeightUnit.current.fromPounds($0))
                         }
                     },
-                    dots: true, axis: { decimalText($0) }, selected: $selected)
+                    dots: true, axis: { decimalText($0) },
+                    audio: .init(
+                        title: String(localized: "Top set"), measure: String(localized: "Weight"),
+                        unit: WeightUnit.current.symbol),
+                    selected: $selected)
             }
         }
         if let nextTime {
