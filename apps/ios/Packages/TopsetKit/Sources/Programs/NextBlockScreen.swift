@@ -69,7 +69,7 @@ public struct NextBlockScreen: View {
     }
 }
 
-/// The check-in's list: the block, Sets a week, Lifts, and what stays.
+/// The check-in's list: the block, Hard sets a week, Lifts, and what stays.
 struct NextBlockForm: View {
     let checkIn: BlockCheckIn
     @Binding var off: Set<String>
@@ -78,7 +78,7 @@ struct NextBlockForm: View {
         Form {
             Section {
                 if checkIn.changes.isEmpty {
-                    Text("Same days and lifts as block \(checkIn.block).")
+                    Text("Same days, lifts and sets as block \(checkIn.block).")
                         .listRowBackground(Palette.surface1)
                 }
             } header: {
@@ -95,7 +95,7 @@ struct NextBlockForm: View {
                 Section {
                     ForEach(sets) { row($0) }
                 } header: {
-                    SectionLabel("Sets a week")
+                    SectionLabel("Hard sets a week")
                 } footer: {
                     if let kept = checkIn.keptLine { Text(verbatim: kept) }
                 }
@@ -111,7 +111,7 @@ struct NextBlockForm: View {
             Section {
                 EmptyView()
             } footer: {
-                Text("Weights keep moving on their own every session.")
+                Text("Loads and reps still progress every session. These changes set the block's structure.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -134,9 +134,12 @@ struct NextBlockForm: View {
                         Text(verbatim: value).monospacedDigit().foregroundStyle(Palette.ink2)
                     }
                 }
-                Text(verbatim: change.isReady ? change.reason : String(localized: "Pick a lift to swap in."))
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
+                Text(
+                    verbatim: change.isReady
+                        ? change.reason : String(localized: "Pick a lift that trains the same muscle.")
+                )
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
             }
         }
         .disabled(!change.isReady)

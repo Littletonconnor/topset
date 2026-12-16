@@ -78,7 +78,7 @@ public struct BlockCheckIn: Hashable, Sendable {
     /// The next block's first day: the day after this one ends.
     public var startsOn: Date
     public var changes: [Change]
-    /// Muscle groups whose sets stay, because their lifts climbed.
+    /// Muscle groups whose sets stay as they are.
     public var kept: [String]
 
     public init(
@@ -102,36 +102,45 @@ public struct BlockCheckIn: Hashable, Sendable {
     /// "Your next block is ready".
     public var headline: String { String(localized: "Your next block is ready") }
 
-    /// "Block 2 ends Sunday. Topset suggests 3 changes from how it went."
+    /// "Block 2 ends Sunday. 3 changes for block 3, based on how each lift progressed."
     public func detail(now: Date = .now, calendar: Calendar = .current) -> String {
         let ends = Self.when(endsOn, now: now, calendar: calendar)
         let ready = changes.filter(\.isReady).count
         switch ready {
-        case 0: return String(localized: "Block \(block) ends \(ends). Block \(next) runs the same lifts from week 1.")
-        case 1: return String(localized: "Block \(block) ends \(ends). Topset suggests 1 change from how it went.")
+        case 0:
+            return String(
+                localized:
+                    "Block \(block) ends \(ends). Every muscle is progressing, so block \(next) keeps the same sets and lifts."
+            )
+        case 1:
+            return String(
+                localized: "Block \(block) ends \(ends). 1 change for block \(next), based on how each lift progressed."
+            )
         default:
-            return String(localized: "Block \(block) ends \(ends). Topset suggests \(ready) changes from how it went.")
+            return String(
+                localized:
+                    "Block \(block) ends \(ends). \(ready) changes for block \(next), based on how each lift progressed."
+            )
         }
     }
 
-    /// "Build · 5 weeks · last week lighter", "6 weeks".
+    /// "Build · 5 weeks · deload in week 5", "6 weeks".
     public var summary: String {
         var parts: [String] = []
         if let purpose { parts.append(purpose) }
         parts.append(weeks == 1 ? String(localized: "1 week") : String(localized: "\(weeks) weeks"))
-        if lighterLastWeek { parts.append(String(localized: "last week lighter")) }
+        if lighterLastWeek { parts.append(String(localized: "deload in week \(weeks)")) }
         return parts.joined(separator: " · ")
     }
 
-    /// "Back and quads climbed, so they stay the same."; nil with nothing kept.
+    /// "Back and quads keep their sets."; nil with nothing kept.
     public var keptLine: String? {
         guard let first = kept.first else { return nil }
         let rest = kept.dropFirst().map { $0.lowercased() }
         let names =
             rest.isEmpty ? first : ([first] + rest.dropLast()).joined(separator: ", ") + " and " + (rest.last ?? "")
         return kept.count == 1
-            ? String(localized: "\(names) climbed, so it stays the same.")
-            : String(localized: "\(names) climbed, so they stay the same.")
+            ? String(localized: "\(names) keeps its sets.") : String(localized: "\(names) keep their sets.")
     }
 
     /// The next block's plan: this one's, with every ready change not switched off applied,

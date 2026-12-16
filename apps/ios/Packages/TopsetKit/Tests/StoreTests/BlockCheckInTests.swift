@@ -61,13 +61,15 @@ struct BlockCheckInTests {
     @Test("the card counts only changes that are ready")
     func detail() {
         let now = ProgramBookTests.day(2)
-        #expect(Self.checkIn().detail(now: now).hasSuffix("Block 3 runs the same lifts from week 1."))
+        #expect(
+            Self.checkIn().detail(now: now).hasSuffix(
+                "Every muscle is progressing, so block 3 keeps the same sets and lifts."))
         #expect(
             Self.checkIn(changes: [Self.moreSets, Self.unpicked]).detail(now: now).hasSuffix(
-                "suggests 1 change from how it went."))
+                "1 change for block 3, based on how each lift progressed."))
         #expect(
             Self.checkIn(changes: [Self.moreSets, Self.newReps]).detail(now: now).hasSuffix(
-                "suggests 2 changes from how it went."))
+                "2 changes for block 3, based on how each lift progressed."))
     }
 
     @Test("rows read as the canvas draws them")
@@ -77,11 +79,11 @@ struct BlockCheckInTests {
         #expect(Self.newReps.value == "6–8 → 10–15 reps")
         #expect(Self.unpicked.value == nil)
         #expect(!Self.unpicked.isReady)
-        #expect(Self.checkIn().summary == "Build · 5 weeks · last week lighter")
+        #expect(Self.checkIn().summary == "Build · 5 weeks · deload in week 5")
         #expect(
             Self.checkIn(kept: ["Back", "Quads", "Arms"]).keptLine
-                == "Back, quads and arms climbed, so they stay the same.")
-        #expect(Self.checkIn(kept: ["Back"]).keptLine == "Back climbed, so it stays the same.")
+                == "Back, quads and arms keep their sets.")
+        #expect(Self.checkIn(kept: ["Back"]).keptLine == "Back keeps its sets.")
         #expect(Self.checkIn().keptLine == nil)
     }
 }
