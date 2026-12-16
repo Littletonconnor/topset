@@ -73,12 +73,13 @@ describe("saveMetrics", () => {
     expect(sources).toEqual([{ provider: "apple_health", lastSyncAt: database.deps.now() }]);
   });
 
-  it("feeds readiness: today's HRV moves today's score", async () => {
+  it("feeds readiness: today's HRV moves today's HRV input", async () => {
     await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(200)] });
     const high = await readinessReport(database.deps, caller, { days: 1 });
     await saveMetrics(database.deps, caller, { provider: "apple_health", metrics: [hrv(1)] });
     const low = await readinessReport(database.deps, caller, { days: 1 });
-    expect(low.today?.score ?? 100).toBeLessThan(high.today?.score ?? 0);
+    const delta = (report: typeof low) => report.today?.inputs.find((input) => input.metric === "hrv_ms")?.delta_pct;
+    expect(delta(low) ?? 100).toBeLessThan(delta(high) ?? 0);
   });
 });
 

@@ -16,6 +16,14 @@
         4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 3, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
         5, 4, 5, 4, 5, 4, 5, 3, 4, 5, 5, 4, 3
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "change": "RPE drift reads the lift's last 3 sessions; get_exercise_progress.rpe_check; get_program position.today and position.away; get_readiness drops the score",
+      "scores": [
+        4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
+        5, 4, 5, 4, 5, 4, 5, 4, 4, 5, 5, 4, 5
+      ]
     }
   ]
 }

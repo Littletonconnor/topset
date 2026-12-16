@@ -8,6 +8,8 @@ import { formatDay, formatLb, formatSet } from "@topset/training/display.ts";
 import { within } from "@topset/training/exposures.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
 import { liftFlags } from "@topset/training/flags.ts";
+import { rpeCheck } from "@topset/training/rpeCheck.ts";
+import type { RpeCheck } from "@topset/training/rpeCheck.ts";
 import { e1rmByWeek } from "@topset/training/liftSummary.ts";
 import { measureBestKind, measureBestText, measureBestTitle, measureBestValue } from "@topset/training/measureBest.ts";
 import { e1rmTrend } from "@topset/training/trend.ts";
@@ -120,6 +122,27 @@ function calibrationOf(exercise: CatalogRow, scope: CalibrationScope): Output["c
   };
 }
 
+/** The check in words: how many hard ratings a later set beat, and which. */
+function rpeCheckOf(check: RpeCheck | null) {
+  if (check === null) {
+    return null;
+  }
+  const { checked, beaten } = check;
+  const display =
+    beaten.length === 0
+      ? `No later set has beaten any of the ${checked} sets rated 8 or harder in the last 8 weeks, so none ran hard. Only a set to failure shows whether one ran easy.`
+      : `${beaten.length} of ${checked} sets rated 8 or harder were beaten later at the same or a heavier load, so those ratings ran hard: more reps were left than logged.`;
+  return {
+    checked,
+    beaten: beaten.slice(0, 10).map((row) => ({
+      date: row.date,
+      display: `${formatSet(row)} said ${row.reps + 10 - row.rpe} were possible; ${formatSet({ load_lb: row.beaten_load_lb, reps: row.beaten_reps, rpe: null })} on ${formatDay(row.beaten_on)}`,
+      by_reps: row.by,
+    })),
+    display,
+  };
+}
+
 export async function exerciseProgress(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
   const exercise = exerciseById(input.exercise_id);
   if (exercise === undefined) {
@@ -159,6 +182,7 @@ export async function exerciseProgress(deps: Deps, caller: Caller, input: Input)
     },
     rpe_at_load: rpeAtLoad(recent),
     flags: liftFlags(all, context.today),
+    rpe_check: rpeCheckOf(rpeCheck(all, context.today)),
     calibration: calibrationOf(exercise, {
       athlete: context.athlete,
       sessions: loaded,
