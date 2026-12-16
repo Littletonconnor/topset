@@ -16,11 +16,23 @@ struct PinnedSectionTests {
         #expect([stack, week, strength, records].filter(\.isPinned).map(\.id) == ["strength", "records"])
     }
 
-    @Test("moving a pinned chart swaps it with its pinned neighbour and leaves the rest in place")
+    @Test("moving a pinned chart swaps it with its shown neighbour and leaves the rest in place")
     func shift() {
         let items = [stack, strength, week, records]
-        #expect(HomeItemRecord.shift("records", by: -1, in: items).map(\.id) == ["ai", "records", "week", "strength"])
-        #expect(HomeItemRecord.shift("records", by: 1, in: items) == items)
+        let shown = items.filter(\.isPinned)
+        #expect(
+            HomeItemRecord.shift("records", by: -1, in: items, shown: shown).map(\.id)
+                == ["ai", "records", "week", "strength"])
+        #expect(HomeItemRecord.shift("records", by: 1, in: items, shown: shown) == items)
+    }
+
+    @Test("a hidden item between two shown ones is skipped, so the move is visible")
+    func shiftSkipsHidden() {
+        let cleared = HomeItemRecord.widget(id: "cleared", size: .small, widget: BuiltInWidget(type: .goal))
+        let items = [strength, cleared, records]
+        #expect(
+            HomeItemRecord.shift("records", by: -1, in: items, shown: [strength, records]).map(\.id)
+                == ["records", "cleared", "strength"])
     }
 
     @Test("Edit Pinned's new order keeps the other items where they were")

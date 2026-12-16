@@ -28,11 +28,13 @@ struct PinnedSection: View {
         }
     }
 
+    private var shown: [HomeItemRecord] { Self.shown(items, pinned: content.pinned) }
+
     /// Pinned items with something to draw: a finding the lifter cleared leaves its place.
-    private var shown: [HomeItemRecord] {
+    static func shown(_ items: [HomeItemRecord], pinned: [String: HomeInsight]) -> [HomeItemRecord] {
         items.filter { item in
             guard item.isPinned else { return false }
-            if case .insight(_, _, let id) = item { return content.pinned[id.rawValue] != nil }
+            if case .insight(_, _, let id) = item { return pinned[id.rawValue] != nil }
             return true
         }
     }
@@ -139,14 +141,17 @@ extension HomeItemRecord {
         return false
     }
 
-    /// Swaps the item with the pinned item `step` places away, leaving the rest where they are.
-    static func shift(_ id: String, by step: Int, in items: [HomeItemRecord]) -> [HomeItemRecord] {
-        let pinned = items.filter(\.isPinned)
-        guard let at = pinned.firstIndex(where: { $0.id == id }), pinned.indices.contains(at + step) else {
-            return items
-        }
-        var next = pinned
-        next.swapAt(at, at + step)
-        return EditPinnedSheet.merge(next, into: items)
+    /// Swaps the item with the one `step` places away among those Pinned shows,
+    /// leaving every other item where it is.
+    static func shift(_ id: String, by step: Int, in items: [HomeItemRecord], shown: [HomeItemRecord])
+        -> [HomeItemRecord]
+    {
+        guard let at = shown.firstIndex(where: { $0.id == id }), shown.indices.contains(at + step),
+            let from = items.firstIndex(where: { $0.id == id }),
+            let to = items.firstIndex(where: { $0.id == shown[at + step].id })
+        else { return items }
+        var next = items
+        next.swapAt(from, to)
+        return next
     }
 }

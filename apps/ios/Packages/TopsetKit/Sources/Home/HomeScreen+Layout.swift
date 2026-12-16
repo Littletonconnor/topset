@@ -25,7 +25,11 @@ extension HomeScreen {
             route: onRoute,
             setGoal: { sheet = .goal },
             remove: { id in edit(items.filter { $0.id != id }) },
-            shift: { id, step in edit(HomeItemRecord.shift(id, by: step, in: items)) },
+            shift: { id, step in
+                edit(
+                    HomeItemRecord.shift(
+                        id, by: step, in: items, shown: PinnedSection.shown(items, pinned: pinned)))
+            },
             edit: { sheet = .editPinned })
     }
 
@@ -94,7 +98,8 @@ extension HomeScreen {
             if next.contains(where: { !Self.isAIStack($0) }) { autoAddedOn = today }
         }
         while let item = HomeStarter.next(after: next, stage: stage, facts: facts) {
-            let sparse = Self.units(next) < Self.fullUnits
+            // Only what Pinned draws counts: the week has its own card, the AI stack sits in Highlights.
+            let sparse = Self.units(next.filter(\.isPinned)) < Self.fullUnits
             guard Self.isAIStack(item) || sparse || autoAddedOn != today else { break }
             if Self.isAIStack(item) { next.insert(item, at: 0) } else { next.append(item) }
             if !Self.isAIStack(item) { autoAddedOn = today }
