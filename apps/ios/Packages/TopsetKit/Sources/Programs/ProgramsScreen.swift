@@ -27,6 +27,8 @@ public struct ProgramsScreen: View {
     @State private var connectAfterClose = false
     /// Which AIs Ask your AI names, worked out when the connections change.
     @State var askChoice = AskAIChoice(connections: [], remembered: nil)
+    /// History has enough workouts to make a program from, counted as the tab opens.
+    @State private var hasHistory = false
     @Environment(\.modelContext) private var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
@@ -63,6 +65,7 @@ public struct ProgramsScreen: View {
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
+        .task { hasHistory = ProgramFromHistory.isPossible(in: context) }
         .onChange(of: nextKey, initial: true) { cardNext = nextForCard() }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)
@@ -128,7 +131,7 @@ public struct ProgramsScreen: View {
                     .listRowBackground(Color.clear)
                 }
             } else {
-                Section { EmptyProgramCard(ai: askChoice.selected) { newProgram = $0 } }
+                Section { EmptyProgramCard(ai: askChoice.selected, fromHistory: hasHistory) { newProgram = $0 } }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
