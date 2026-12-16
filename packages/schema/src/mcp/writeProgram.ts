@@ -33,6 +33,28 @@ const Finding = z.object({
   message: z.string(),
 });
 
+/** One row of the fit check, in the order the lifter's review shows them. */
+const FitRow = z.object({
+  check: z.enum(["days", "time", "kit", "limit", "volume", "focus", "new_lifts"]),
+  /** "Days", "Time", "Equipment", "Left shoulder", "Sets a week", "Side delts", "New lifts". */
+  title: z.string(),
+  /** "About 72 min on Pull. Yours are 60." */
+  detail: z.string(),
+  /** fix rows count toward "N things to fix"; note rows are for reading. */
+  status: z.enum(["ok", "fix", "note"]),
+  /** The one change that fixes it, such as "Drop 3 sets from Pull". */
+  fix: z.string().nullable(),
+});
+
+/** Does the program fit the lifter's week: the card that heads their review. Nothing here blocks proposing. */
+export const ProgramFit = z.object({
+  fits: z.boolean(),
+  to_fix: z.number().int(),
+  /** "Fits your week" or "2 things to fix". */
+  headline: z.string(),
+  rows: z.array(FitRow),
+});
+
 export const ValidateProgramOutput = z.object({
   /** Call until true, then propose. */
   valid: z.boolean(),
@@ -52,6 +74,8 @@ export const ValidateProgramOutput = z.object({
       }),
     ),
   }),
+  /** What the lifter's review shows first. Fix what you can before proposing; the lifter may start it as is. */
+  fit: ProgramFit,
   constraint_checks: z.array(
     z.object({ constraint: z.string(), status: z.enum(["ok", "conflict"]), note: z.string() }),
   ),

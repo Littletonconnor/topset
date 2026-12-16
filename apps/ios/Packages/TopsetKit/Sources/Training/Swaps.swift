@@ -138,28 +138,9 @@ public enum Swaps {
         return (e1rmLb * factor).rounded()
     }
 
-    /// A body area a lifter's constraint can name, and the patterns that load it.
-    public struct Area: Sendable {
-        public let words: [String]
-        public let patterns: [String]
-    }
-
-    public static let areas: [Area] = [
-        Area(words: ["shoulder", "delt", "rotator"], patterns: ["vertical_push", "upright_row", "dip", "olympic"]),
-        Area(words: ["knee", "patell", "acl", "menisc"], patterns: ["squat", "lunge", "knee_extension"]),
-        Area(words: ["low back", "lower back", "lumbar", "spine", "disc"], patterns: ["hinge", "olympic"]),
-        Area(words: ["elbow", "tricep"], patterns: ["elbow_extension", "dip"]),
-        Area(words: ["wrist", "forearm"], patterns: ["wrist", "grip"]),
-        Area(words: ["hip", "groin"], patterns: ["hip_adduction", "hip_abduction", "lunge"]),
-        Area(words: ["neck"], patterns: ["neck", "shrug"]),
-    ]
-
     /// Every movement pattern the lifter's constraints (area and note) point away from, sorted.
     public static func avoidedPatterns(_ constraints: [(area: String, note: String)]) -> [String] {
-        let patterns = constraints.flatMap { constraint -> [String] in
-            let text = "\(constraint.area) \(constraint.note)".lowercased()
-            return areas.first { area in area.words.contains { text.contains($0) } }?.patterns ?? []
-        }
+        let patterns = constraints.flatMap { LimitRules.rule(area: $0.area, note: $0.note)?.patterns ?? [] }
         return Array(Set(patterns)).sorted()
     }
 }

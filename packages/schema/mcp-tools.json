@@ -4869,6 +4869,42 @@
                   }
                 ]
               },
+              "focus": {
+                "default": [],
+                "description": "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "abductors",
+                    "abs",
+                    "adductors",
+                    "biceps",
+                    "brachialis",
+                    "calves",
+                    "cardio",
+                    "chest",
+                    "forearms",
+                    "front_delts",
+                    "glutes",
+                    "hamstrings",
+                    "hip_flexors",
+                    "lats",
+                    "lower_back",
+                    "neck",
+                    "obliques",
+                    "quads",
+                    "rear_delts",
+                    "side_delts",
+                    "tibialis",
+                    "traps",
+                    "triceps",
+                    "upper_back",
+                    "upper_chest"
+                  ]
+                }
+              },
               "days": {
                 "minItems": 1,
                 "maxItems": 7,
@@ -5515,6 +5551,77 @@
             ],
             "additionalProperties": false
           },
+          "fit": {
+            "type": "object",
+            "properties": {
+              "fits": {
+                "type": "boolean"
+              },
+              "to_fix": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "headline": {
+                "type": "string"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "check": {
+                      "type": "string",
+                      "enum": [
+                        "days",
+                        "time",
+                        "kit",
+                        "limit",
+                        "volume",
+                        "focus",
+                        "new_lifts"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "fix",
+                        "note"
+                      ]
+                    },
+                    "fix": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check",
+                    "title",
+                    "detail",
+                    "status",
+                    "fix"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "fits",
+              "to_fix",
+              "headline",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
           "constraint_checks": {
             "type": "array",
             "items": {
@@ -5595,6 +5702,7 @@
           "errors",
           "warnings",
           "stats",
+          "fit",
           "constraint_checks",
           "normalized"
         ],
@@ -5762,6 +5870,42 @@
                     ]
                   }
                 ]
+              },
+              "focus": {
+                "default": [],
+                "description": "Up to two muscles the lifter asked to bring up this block, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "abductors",
+                    "abs",
+                    "adductors",
+                    "biceps",
+                    "brachialis",
+                    "calves",
+                    "cardio",
+                    "chest",
+                    "forearms",
+                    "front_delts",
+                    "glutes",
+                    "hamstrings",
+                    "hip_flexors",
+                    "lats",
+                    "lower_back",
+                    "neck",
+                    "obliques",
+                    "quads",
+                    "rear_delts",
+                    "side_delts",
+                    "tibialis",
+                    "traps",
+                    "triceps",
+                    "upper_back",
+                    "upper_chest"
+                  ]
+                }
               },
               "days": {
                 "minItems": 1,

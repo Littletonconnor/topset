@@ -106,7 +106,7 @@ async function prepare(deps: Deps, caller: Caller, input: Input): Promise<Prepar
   // The changed program runs through validate_program's checks: errors refuse it, and the warnings the
   // change makes new or worse ride along. One the program already had is not this change's news.
   const checks = { athlete: context.athlete, setup, today: context.today };
-  const named = { name: found.program.name, goal: found.program.goal };
+  const named = { name: found.program.name, goal: found.program.goal, focus: [] };
   const checked = checkProgram({ ...named, ...applied.plan }, checks);
   if (!checked.output.valid) {
     return invalidProgram(checked.output.errors);

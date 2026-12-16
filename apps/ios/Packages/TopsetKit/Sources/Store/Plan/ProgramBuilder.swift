@@ -83,6 +83,7 @@ public enum ProgramBuilder {
         return ProgramSpec(
             name: splitName(weekdays.count), goal: input.goal.rawValue, weeks: weeks,
             deload: PlanDeload(weeks: [weeks]), ramp: true, progression: .double(),
+            focus: BlockChoices.Focus.allCases.filter(input.focus.contains).map(\.rawValue),
             days: PlanKeys.assigningKeys(days))
     }
 
@@ -122,14 +123,23 @@ public enum ProgramBuilder {
 
     /// Every piece of equipment the exercise needs is in the gym.
     static func canLoad(_ exercise: CatalogExercise, with equipment: Set<GymEquipment>) -> Bool {
-        exercise.equipment.allSatisfy { need in
-            switch need {
-            case "bodyweight", "box": true
-            case "incline_bench": equipment.contains(.bench)
-            case "rope_attachment": equipment.contains(.cable)
-            case "plate_loaded_machine": equipment.contains(.machine)
-            default: GymEquipment(rawValue: need).map(equipment.contains) ?? false
-            }
+        missingEquipment(exercise, with: equipment).isEmpty
+    }
+
+    /// What the exercise needs that the gym lacks, as the catalog names it: ["cable"].
+    static func missingEquipment(_ exercise: CatalogExercise, with equipment: Set<GymEquipment>) -> [String] {
+        exercise.equipment.filter { need in
+            !has(need, in: equipment)
+        }
+    }
+
+    private static func has(_ need: String, in equipment: Set<GymEquipment>) -> Bool {
+        switch need {
+        case "bodyweight", "box": true
+        case "incline_bench": equipment.contains(.bench)
+        case "rope_attachment": equipment.contains(.cable)
+        case "plate_loaded_machine": equipment.contains(.machine)
+        default: GymEquipment(rawValue: need).map(equipment.contains) ?? false
         }
     }
 
