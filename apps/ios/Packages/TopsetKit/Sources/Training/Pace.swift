@@ -79,10 +79,10 @@ public struct Pace: Codable, Hashable, Sendable {
         guard let oldest = run.last?.localDate else { return [] }
         let day = run.map { LocalDay.daysBetween(oldest, $0.localDate) }
         var slopes: [Double] = []
-        for i in run.indices {
-            for j in run.indices where j > i {
-                let days = day[i] - day[j]
-                if days > 0 { slopes.append((run[i].e1rmLb - run[j].e1rmLb) * 7 / Double(days)) }
+        for newer in run.indices {
+            for older in run.indices where older > newer {
+                let days = day[newer] - day[older]
+                if days > 0 { slopes.append((run[newer].e1rmLb - run[older].e1rmLb) * 7 / Double(days)) }
             }
         }
         return slopes
