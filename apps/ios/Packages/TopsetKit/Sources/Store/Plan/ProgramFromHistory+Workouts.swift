@@ -20,12 +20,11 @@ extension ProgramFromHistory {
         }
     }
 
-    /// True once History has enough workouts to make a program from.
+    /// True when History makes a program by the same rules the sheet uses,
+    /// so the button never opens an empty review.
     @MainActor
     public static func isPossible(in context: ModelContext) -> Bool {
-        var descriptor = WorkoutQuery.completed()
-        descriptor.fetchLimit = minSessions
-        return ((try? context.fetchCount(descriptor)) ?? 0) >= minSessions
+        build(sessions(in: context), goal: .general, experience: .intermediate) != nil
     }
 
     static func weekday(of date: Date, calendar: Calendar = .current) -> Weekday {

@@ -64,4 +64,10 @@ struct ProgramFromHistoryTests {
         #expect(plan.days.allSatisfy { $0.weekday == nil })
         #expect(plan.deload == nil)
     }
+
+    @Test("three workouts months apart make nothing, so the button stays hidden")
+    func spreadOut() {
+        let sessions = [0, 60, 120].map { session($0, .mon, [("back-squat", 3, 5)]) }
+        #expect(ProgramFromHistory.build(sessions, goal: .general, experience: .intermediate) == nil)
+    }
 }
