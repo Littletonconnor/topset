@@ -57,6 +57,12 @@ struct ExerciseHistoryProgressTests {
             [(id: "a", date: day(0), sets: [set(135, 5)]), (id: "b", date: day(7), sets: [set(185, 5)])],
             traits: traits)
         #expect(climb.lightIDs.isEmpty)
+        // A long climb, 100 to 200 lb, keeps its early sessions on the line.
+        let months = ExerciseHistory(
+            (0..<11).map { week in (id: "w\(week)", date: day(week * 7), sets: [set(100 + Double(week) * 10, 5)]) },
+            traits: traits)
+        #expect(months.lightIDs.isEmpty)
+        #expect(months.steps(since: day(0)).count == 11)
         #expect(ExerciseHistory([(id: "one", date: day(0), sets: [set(45, 5)])], traits: traits).lightIDs.isEmpty)
     }
 
