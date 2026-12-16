@@ -43,7 +43,7 @@ test("weight-unit-from-setting accepts the valid cases and reports the invalid o
       },
       {
         code: "export const line = (gym: string) => `Your ${gym} plates are kg plates`;",
-        filename: "packages/report-app/src/format.ts",
+        filename: "packages/training/src/format.ts",
         errors: [{ message: prose("kg") }],
       },
     ],

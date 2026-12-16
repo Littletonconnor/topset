@@ -66,6 +66,8 @@ public struct RootView: View {
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
         // Every haptic and sound reads You › Sounds and haptics from here.
         .environment(\.cueSettings, CueSettings(athletes.first?.preferences))
+        // Every avatar of the lifter's reads their photo from here.
+        .profilePhoto()
         .onAppear { PerfProbe.mark("first_frame") }
         // Every load on screen reads the lifter's unit from here.
         .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in
@@ -86,8 +88,8 @@ public struct RootView: View {
     }
 
     /// Closes the tabs without animation, then deletes everything, scheduled
-    /// reminders, rest alerts, the Live Activity, the widgets' data and
-    /// progress photos included; Welcome opens.
+    /// reminders, rest alerts, the Live Activity, the widgets' data,
+    /// progress photos and the profile photo included; Welcome opens.
     private func deleteAccount() {
         signIn.signOut()
         closeTabs { deleteThisPhonesCopy() }
@@ -108,6 +110,7 @@ public struct RootView: View {
     private func deleteThisPhonesCopy() {
         Profile(context: context).deleteEverything()
         ProgressPhotos().deleteAll()
+        ProfilePhoto.shared.remove()
     }
 
     /// Closes the tabs, deletes every workout, program and report on this

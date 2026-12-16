@@ -160,8 +160,7 @@ MacroFactor).
    - Covers: Welcome back on sign-in, setup Apple critique fixes.
 3. **Your AI connects in two minutes and gives good answers.** The other half
    of the thesis.
-   - Claude and ChatGPT both connect, sign in and call every tool; the
-     report draws inline in both.
+   - Claude and ChatGPT both connect, sign in and call every tool.
    - An evals suite of 25 lifter questions (progress, off days, a new block)
      runs against the seeded lifter, and every answer quotes Topset's numbers
      and follows the server instructions.
@@ -172,7 +171,7 @@ MacroFactor).
    findings stack, every early and sparse state, widgets on Home.
    - Usable Home within 600 ms of a cold launch; first frame within 400 ms.
    - Covers: Home as a training journal, Home Apple critique fixes.
-5. **History and progress are App Store feature-ready.** Lifts first (B), one
+5. **History and progress are App Store feature-ready.** Lifts pages (B), one
    Health-style chart, records per lift, recap.
    - Touch and hold any chart point reads out like Health and Stocks.
    - Needs Connor: OK the History canvas once B is drawn in full.
@@ -339,19 +338,15 @@ with its starting numbers.**
 ## Progress reports
 
 Your AI writes weekly check-ins and block reviews; Topset adds the figures
-and charts and draws them inside the chat. **Done when a check-in saved from
-Claude and one from ChatGPT both draw their charts in the chat and open in
-the app from their link.**
+and the app draws them. Nothing is drawn inside the chat: the AI's reply is
+its words, and the report lives in the app. **Done when a check-in saved from
+Claude and one from ChatGPT both open in the app from their link.**
 
 - [x] 🤖 `series` option on `get_training_summary`.
 - [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
-- [x] 🤖 The `ui://topset/report` MCP App template
-      ([RFC 0013](rfc/0013-report-mcp-app.md)).
-- [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
-      result, and build `figures` in the shape of
-      `packages/report-app/src/figures.ts`.
-- [x] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
-      resource (ChatGPT needs it to list the app) and send an https link
+- [x] 🤖 Build `figures` on the server in the shape of
+      `apps/api/src/services/reportFigureShape.ts`.
+- [x] 🤖 Once `mcp.gettopset.app` is live, send an https link
       that opens the app instead of `topset://`. Links are
       `https://mcp.gettopset.app/open/<proposals|reports>/<id>`; the API
       serves the `apple-app-site-association` file for them and a page with
@@ -362,8 +357,6 @@ the app from their link.**
       (developer.apple.com › Identifiers), if a TestFlight build says the
       profile lacks it. Links tapped inside a chat app's own browser still
       open the page; its "Open in Topset" button opens the app.
-- [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
-      in the same sitting as the sign-in test.
 
 ## Quick edits from a day
 
@@ -717,19 +710,6 @@ workout appears in Apple Health.** Readiness was dropped (12 Dec).
       for Apple's beta review (often about a day); later builds of the same
       version usually skip it.
 
-### Profile photo
-
-The lifter's own avatar is a generic `person.fill` symbol today, in
-`ReviewAvatar` (Change log and Review changes rows) and the You tab's Account
-row. Let the lifter use a photo instead.
-
-- [ ] 🤖 Pick a photo in Account with `PhotosPicker`, shown in a circle and
-      kept on the phone, with Remove photo beside it; the symbol stays until
-      one is set.
-- [ ] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
-      `.you` and `.aiEditedByYou`, and the You tab's Account row.
-- [ ] 🤖 Draw the photo on the canvas You and Programs boards.
-
 ## Notifications, the rest of the redesign
 
 The Lock Screen, widgets and notifications redesign (canvas, Widgets and
@@ -933,6 +913,20 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Profile photo
+
+The lifter's own photo, picked in You › Account, shows in every avatar of
+theirs: `ReviewAvatar` (Change log, version history and Review changes rows),
+the You tab's profile row and its Account row. One small square JPEG in the
+app's own folder (`Store/ProfilePhoto`), never synced or exported.
+
+- [x] 🤖 Pick a photo in Account with `PhotosPicker`, shown in a circle and
+      kept on the phone, with Remove photo beside it; the symbol stays until
+      one is set.
+- [x] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
+      `.you` and `.aiEditedByYou`, and the You tab's Account row.
+- [x] 🤖 Draw the photo on the canvas You and Programs boards.
 
 ### Apple critique fixes
 

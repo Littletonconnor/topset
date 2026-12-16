@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Who made a change and when, at the top of a review: the AI's mark, your
-/// person glyph, or both overlapping for an AI draft you edited.
+/// photo or person glyph, or both overlapping for an AI draft you edited.
 public struct ReviewAuthor: View {
     public enum Who: Hashable, Sendable {
         /// An AI, by the name its connection gives: "Claude".
@@ -51,17 +51,22 @@ public struct ReviewAvatar: View {
         Group {
             switch who {
             case .ai(let name): AIMark(client: name.lowercased(), size: base)
-            case .you: glyph("person.fill")
+            case .you: you
             case .undo: glyph("arrow.uturn.backward")
             case .aiEditedByYou(let name):
                 HStack(spacing: -size * 0.3) {
                     AIMark(client: name.lowercased(), size: base)
-                    glyph("person.fill")
+                    you
                         .overlay(Circle().stroke(Palette.bg, lineWidth: 2.5))
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// Your photo once you set one in You › Account, the person symbol until then.
+    private var you: some View {
+        ProfileAvatar(size: size) { glyph("person.fill") }
     }
 
     private func glyph(_ symbol: String) -> some View {
