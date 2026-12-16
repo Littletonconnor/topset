@@ -32,7 +32,7 @@ public enum PlanVolume {
         return bounds.min...bounds.max
     }
 
-    /// Every group's band at once, "6 to 36": the lowest floor to the highest ceiling.
+    /// Every group's band at once, "0 to 52": the lowest floor to the highest ceiling.
     public static var span: String {
         let bands = PeriodVolume.groupTargets.values
         let low = bands.map(\.min).min() ?? fallback.lowerBound
