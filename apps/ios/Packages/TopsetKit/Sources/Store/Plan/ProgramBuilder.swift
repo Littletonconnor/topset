@@ -20,6 +20,12 @@ public enum ProgramBuilder {
         public var equipment: Set<GymEquipment>
         /// Rest between sets, compound and isolation, from Settings.
         public var rest: (compound: Int, isolation: Int)
+        /// Muscles to bring up: first in their sessions, more sets a week.
+        public var focus: Set<BlockChoices.Focus> = []
+        /// Weeks in the block, the last one a deload.
+        public var weeks = BlockChoices.defaultWeeks
+        /// Exercises the lifter already logs, picked first where they fit a slot.
+        public var familiar: Set<String> = []
 
         public init(
             goal: Goal, experience: Experience, weekdays: [Weekday], sessionMinutes: Int?,
@@ -39,11 +45,14 @@ public enum ProgramBuilder {
         let roles: [Role]
     }
 
-    /// Weeks of building before the deload week.
-    public static let buildWeeks = 5
-    /// At most this many working sets of one exercise.
+    /// Weeks of building before the deload week, unless the lifter picks a length.
+    public static let buildWeeks = BlockChoices.defaultWeeks - 1
+    /// At most this many working sets of one exercise, one more for a muscle being brought up.
     static let maxSets = 5
     static let minSets = 2
+
+    /// Every exercise a slot can hold, to ask which ones the lifter already logs.
+    public static var candidateIDs: Set<String> { Set(Role.allCases.flatMap(\.candidates)) }
 
     /// The program, or nil when no training day was picked.
     public static func build(_ input: Input) -> ProgramSpec? {
@@ -51,31 +60,38 @@ public enum ProgramBuilder {
         guard !weekdays.isEmpty else { return nil }
         let split = templates(days: weekdays.count)
         var days: [ProgramDay] = []
-        let sets = setsPerSlot(split, experience: input.experience)
+        let sets = setsPerSlot(split, experience: input.experience, focus: input.focus)
         for (template, weekday) in zip(split, weekdays) {
             var slots: [(Role, CatalogExercise)] = []
             for role in template.roles {
-                guard let exercise = pick(role, equipment: input.equipment),
+                guard let exercise = pick(role, equipment: input.equipment, familiar: input.familiar),
                     !slots.contains(where: { $0.1.id == exercise.id })
                 else { continue }
                 slots.append((role, exercise))
             }
-            let prescriptions = slots.map { role, exercise in
+            // A muscle to bring up goes first in its sessions, so it is trained
+            // fresh and never the one a short session cuts.
+            let first = slots.filter { input.focus.contains(focus: $0.0) }
+            let rest = slots.filter { !input.focus.contains(focus: $0.0) }
+            let prescriptions = (first + rest).map { role, exercise in
                 prescription(exercise, role: role, sets: sets[role.muscle] ?? 3, input: input)
             }
             let day = ProgramDay(dayKey: "", name: template.name, weekday: weekday, prescriptions: prescriptions)
-            days.append(fit(day, minutes: input.sessionMinutes))
+            days.append(fit(day, minutes: input.sessionMinutes, keeping: first.count))
         }
+        let weeks = min(8, max(4, input.weeks))
         return ProgramSpec(
-            name: splitName(weekdays.count), goal: input.goal.rawValue, weeks: buildWeeks + 1,
-            deload: PlanDeload(weeks: [buildWeeks + 1]), ramp: true, progression: .double(),
+            name: splitName(weekdays.count), goal: input.goal.rawValue, weeks: weeks,
+            deload: PlanDeload(weeks: [weeks]), ramp: true, progression: .double(),
             days: PlanKeys.assigningKeys(days))
     }
 
     /// Weekly sets each muscle starts the block with: 8 for a new lifter,
     /// 10 intermediate, 12 advanced, 2 fewer for muscles the big lifts
     /// already work. Shared out across the slots that train it, 2–5 a slot.
-    static func setsPerSlot(_ split: [Template], experience: Experience) -> [String: Int] {
+    static func setsPerSlot(
+        _ split: [Template], experience: Experience, focus: Set<BlockChoices.Focus> = []
+    ) -> [String: Int] {
         let weekly: Int =
             switch experience {
             case .new: 8
@@ -90,16 +106,18 @@ public enum ProgramBuilder {
         }
         var sets: [String: Int] = [:]
         for (muscle, count) in slots {
-            let target = weekly - (small[muscle] == true ? 2 : 0)
+            let isFocus = focus.contains { $0.rawValue == muscle }
+            let target = weekly - (small[muscle] == true ? 2 : 0) + (isFocus ? BlockChoices.focusSets : 0)
             let per = Int((Double(target) / Double(count)).rounded(.up))
-            sets[muscle] = min(maxSets, max(minSets, per))
+            sets[muscle] = min(isFocus ? maxSets + 1 : maxSets, max(minSets, per))
         }
         return sets
     }
 
-    /// The first candidate the gym can load.
-    static func pick(_ role: Role, equipment: Set<GymEquipment>) -> CatalogExercise? {
-        role.candidates.lazy.compactMap { Catalog.exercise($0) }.first { canLoad($0, with: equipment) }
+    /// The first candidate the gym can load, one the lifter already logs before the rest.
+    static func pick(_ role: Role, equipment: Set<GymEquipment>, familiar: Set<String> = []) -> CatalogExercise? {
+        let loadable = role.candidates.compactMap { Catalog.exercise($0) }.filter { canLoad($0, with: equipment) }
+        return loadable.first { familiar.contains($0.id) } ?? loadable.first
     }
 
     /// Every piece of equipment the exercise needs is in the gym.
@@ -139,17 +157,26 @@ public enum ProgramBuilder {
     }
 
     /// Cuts a day to fit the session: isolation sets first, down to 2 each,
-    /// then isolation lifts from the end. Compound lifts stay.
-    static func fit(_ day: ProgramDay, minutes: Int?) -> ProgramDay {
+    /// then isolation lifts from the end, then compound sets. The first
+    /// `keeping` lifts train a muscle the lifter is bringing up: they keep
+    /// their sets until nothing else is left to cut, and are never removed.
+    static func fit(_ day: ProgramDay, minutes: Int?, keeping: Int = 0) -> ProgramDay {
         guard let minutes, minutes > 0 else { return day }
         var day = day
         func isolation(_ slot: Prescription) -> Bool { Catalog.exercise(slot.exerciseID)?.mechanic == .isolation }
+        // The last index among the slots after the first `keeping`, the muscles being brought up.
+        func last(_ test: (Prescription) -> Bool) -> Int? {
+            day.prescriptions.indices.last { $0 >= keeping && test(day.prescriptions[$0]) }
+        }
         while PlanText.minutes(day) > minutes {
-            if let index = day.prescriptions.lastIndex(where: { isolation($0) && $0.sets > minSets }) {
+            if let index = last({ isolation($0) && $0.sets > minSets }) {
                 day.prescriptions[index].sets -= 1
-            } else if let index = day.prescriptions.lastIndex(where: isolation) {
+            } else if let index = last(isolation) {
                 day.prescriptions.remove(at: index)
+            } else if let index = last({ $0.sets > minSets }) {
+                day.prescriptions[index].sets -= 1
             } else if let index = day.prescriptions.lastIndex(where: { $0.sets > minSets }) {
+                // Only when nothing else is left: a focus slot gives a set so the day still fits.
                 day.prescriptions[index].sets -= 1
             } else {
                 break
@@ -159,7 +186,25 @@ public enum ProgramBuilder {
     }
 }
 
+extension Set where Element == BlockChoices.Focus {
+    /// Whether a slot trains one of these muscles.
+    func contains(focus role: ProgramBuilder.Role) -> Bool { contains { $0.rawValue == role.muscle } }
+}
+
 extension ProgramBuilder.Input {
+    /// The lifter's profile, then this block's choices on top: goal, muscles
+    /// to bring up, days, session, length, and the lifts they already log
+    /// when they keep their main lifts.
+    public init(athlete: Athlete?, block: BlockChoices, familiar: Set<String>) {
+        self.init(athlete: athlete)
+        goal = block.goal
+        if !block.weekdays.isEmpty { weekdays = block.weekdays }
+        sessionMinutes = block.sessionMinutes
+        focus = Set(block.focus)
+        weeks = block.weeks
+        self.familiar = block.exercises == .keep ? familiar : []
+    }
+
     /// The lifter's own answers from setup and Settings: goal, experience,
     /// training days, session length, default gym and rest times. Four days
     /// and a full gym when setup left them out.
@@ -168,7 +213,7 @@ extension ProgramBuilder.Input {
         self.init(
             goal: athlete?.goal ?? .general,
             experience: athlete?.experience ?? .intermediate,
-            weekdays: days.isEmpty ? [.mon, .wed, .thu, .sat] : days,
+            weekdays: days.isEmpty ? BlockChoices.defaultWeekdays : days,
             sessionMinutes: athlete?.sessionMinutes,
             equipment: athlete?.defaultGym?.equipment ?? Set(GymEquipment.allCases),
             rest: (

@@ -29,7 +29,7 @@ extension AskAIScreen {
                 String(localized: "\(client.name) reads your workouts, bests and RPE from Topset."))
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
-            if choice.entries.count <= 1 { titleHeader(choice) }
+            if choice.entries.count <= 1, topic != .newProgram { titleHeader(choice) }
         }
     }
 
@@ -43,7 +43,7 @@ extension AskAIScreen {
                 String(localized: "It reads your past workouts, bests and RPE through Topset."))
             step(3, topic.arrives.title, topic.arrives.detail)
         } header: {
-            titleHeader(choice)
+            if topic != .newProgram { titleHeader(choice) }
         } footer: {
             // The button connects, so the prompt is copied from here for
             // later, or for an AI already connected somewhere else.
@@ -78,7 +78,9 @@ extension AskAIScreen {
 
     static func intro(_ choice: AskAIChoice, topic: AskTopic = .newProgram) -> String {
         guard let client = choice.selected else {
-            return String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
+            return topic == .newProgram
+                ? String(localized: "Pick what this block is for, then connect the AI you already use to build it.")
+                : String(localized: "Connect the AI you already use, and it drafts programs from your Topset history.")
         }
         let who = choice.entries.count == 1 ? client.name : String(localized: "your AI")
         if case .session = topic {
@@ -87,11 +89,9 @@ extension AskAIScreen {
         if topic != .newProgram {
             return String(localized: "Tell \(who) what's going on. The change comes back here for you to review.")
         }
-        if choice.entries.count == 1 {
-            return String(
-                localized: "\(client.name) drafts a program from your training. You review it here before it starts.")
-        }
-        return String(localized: "Your AI drafts a program from your training. You review it here before it starts.")
+        let builder = choice.entries.count == 1 ? client.name : String(localized: "Your AI")
+        return String(
+            localized: "Pick what this block is for. \(builder) builds it from your training, for you to review.")
     }
 
     static func firstStepTitle(_ client: AIClient) -> String {
@@ -109,7 +109,4 @@ extension AskAIScreen {
             String(localized: "Paste the prompt in \(client.name) on your computer. Add your own words, then send.")
         }
     }
-
-    /// What's typed into the chat for this topic.
-    var prompt: String { topic.prompt(ProgramAsk(athlete: athlete)) }
 }

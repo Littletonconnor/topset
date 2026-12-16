@@ -71,6 +71,56 @@ struct ProgramBuilderTests {
         #expect(new.values.allSatisfy { (2...5).contains($0) })
     }
 
+    @Test("a muscle to bring up goes first in its sessions with more sets a week")
+    func focus() throws {
+        let days: [Weekday] = [.mon, .tue, .thu, .fri]
+        let plain = try #require(ProgramBuilder.build(input(days: days)))
+        var brought = input(days: days)
+        brought.focus = [.sideDelts]
+        let plan = try #require(ProgramBuilder.build(brought))
+        let upper = try #require(plan.days.first { $0.name == "Upper A" })
+        #expect(upper.prescriptions.first?.exerciseID == "cable-lateral-raise")
+        let raises = { (spec: ProgramSpec) in
+            spec.days.flatMap(\.prescriptions).filter { $0.exerciseID == "cable-lateral-raise" }.map(\.sets)
+                .reduce(0, +)
+        }
+        #expect(raises(plan) > raises(plain))
+    }
+
+    @Test("a short session cuts the other lifts' sets before a muscle being brought up")
+    func focusKeepsSets() throws {
+        var brought = input(days: [.mon, .tue, .thu, .fri], minutes: 45)
+        brought.focus = [.sideDelts]
+        var roomy = brought
+        roomy.sessionMinutes = nil
+        let tight = try #require(ProgramBuilder.build(brought))
+        let open = try #require(ProgramBuilder.build(roomy))
+        let first = { (spec: ProgramSpec) in try #require(spec.days.first { $0.name == "Upper A" }?.prescriptions.first)
+        }
+        #expect(try first(tight).exerciseID == "cable-lateral-raise")
+        #expect(try first(tight).sets == first(open).sets)
+    }
+
+    @Test("the length picked sets the weeks and puts the deload last")
+    func length() throws {
+        var short = input(days: [.mon, .wed, .fri])
+        short.weeks = 4
+        let plan = try #require(ProgramBuilder.build(short))
+        #expect(plan.weeks == 4)
+        #expect(plan.deload?.weeks == [4])
+    }
+
+    @Test("keeping your main lifts picks the ones you already log where they fit")
+    func familiar() throws {
+        var kept = input(days: [.mon, .tue, .thu, .fri])
+        kept.familiar = ["hack-squat", "seated-dumbbell-shoulder-press"]
+        let plan = try #require(ProgramBuilder.build(kept))
+        let ids = plan.days.flatMap(\.prescriptions).map(\.exerciseID)
+        #expect(ids.contains("hack-squat"))
+        #expect(!ids.contains("back-squat"))
+        #expect(ids.contains("seated-dumbbell-shoulder-press"))
+    }
+
     @Test("every exercise named in the lists is in the catalog")
     func candidates() {
         for role in ProgramBuilder.Role.allCases {
