@@ -2,6 +2,8 @@
 // math. A block is a program run, and its weeks start on its first day, so a
 // program started on a Sunday runs Sunday to Saturday. Outside a block, weeks
 // are calendar weeks, Monday to Sunday.
+import { blockRuns, runOf, runWeek, runWeekStart } from "./blockRuns.ts";
+import type { BlockResume } from "./blockRuns.ts";
 import { formatDay } from "./display.ts";
 import { addDays, daysBetween, weekStart, weekStartFrom } from "./weeks.ts";
 
@@ -11,11 +13,15 @@ export interface Span {
   readonly to: string;
 }
 
-/** A program run: its first day (any weekday), its length in weeks and its deload weeks. */
+/**
+ * A program run: its first day (any weekday), its length in weeks and its
+ * deload weeks, and each time it picked up again after a stop.
+ */
 export interface BlockInput {
   readonly start: string;
   readonly weeks: number;
   readonly deload_weeks: readonly number[];
+  readonly resumes?: readonly BlockResume[];
 }
 
 export type PeriodName = "this_week" | "last_week" | "last_7_days" | "last_28_days" | "this_block" | "last_block";
@@ -28,25 +34,37 @@ export interface CompareSpan extends Span {
   readonly vs: CompareVs;
 }
 
+/** The last day of the block's last week, counted from the run going on now. */
 export function blockEnd(block: BlockInput): string {
-  return addDays(block.start, 7 * block.weeks - 1);
+  const runs = blockRuns(block.start, block.resumes);
+  const last = runs.at(-1) ?? { from: block.start, week: 1 };
+  return addDays(last.from, 7 * (block.weeks - last.week + 1) - 1);
 }
 
-/** Week 1, 2 … of the block a date falls in, or null outside it. */
+/** Week 1, 2 … of the block a date falls in, or null outside it or while it was stopped. */
 export function blockWeek(block: BlockInput | null, localDate: string): number | null {
   if (block === null) {
     return null;
   }
-  const days = daysBetween(block.start, localDate);
-  const week = Math.floor(days / 7) + 1;
-  return days < 0 || week > block.weeks ? null : week;
+  const run = runOf(blockRuns(block.start, block.resumes), localDate);
+  const week = run === null ? null : runWeek(run, localDate);
+  return week === null || week > block.weeks ? null : week;
+}
+
+/**
+ * The first day of the program week a date falls in; outside a run, weeks
+ * keep the first day's weekday, so the days around the block line up with it.
+ */
+export function blockWeekStart(block: BlockInput, localDate: string): string {
+  const run = runOf(blockRuns(block.start, block.resumes), localDate);
+  return run === null ? weekStartFrom(localDate, block.start) : runWeekStart(run, localDate);
 }
 
 /** The first day of a date's week: the program week's inside the block, else the calendar week's Monday. */
 export function weekOf(block: BlockInput | null, localDate: string): string {
   return blockWeek(block, localDate) === null || block === null
     ? weekStart(localDate)
-    : weekStartFrom(localDate, block.start);
+    : blockWeekStart(block, localDate);
 }
 
 /** "Week 2" inside a block, else the fallback ("Last week"). */

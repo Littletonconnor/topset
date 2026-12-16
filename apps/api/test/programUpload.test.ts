@@ -73,6 +73,14 @@ describe("PUT and GET /v1/programs", () => {
     expect(line).toMatchObject({ action: "program.created", undoable: true, actor: { kind: "user" } });
   });
 
+  it("keeps each time a stopped program picked up again, so a phone restoring reads the same weeks", async () => {
+    const upload = newProgramUpload(await seededDays(database.deps, lifter));
+    const resumes = [{ stopped_on: "2026-11-18", resumed_on: "2026-12-10", week: 3 }];
+    expect((await putProgram({ ...upload, started_on: "2026-11-02", resumes })).status).toBe(204);
+    const record = (await listed()).find((row) => row.program.id === upload.id);
+    expect(record?.program).toMatchObject({ started_on: "2026-11-02", resumes });
+  });
+
   it("adds an edit as the next version, and an undo marks the change it undid", async () => {
     const days = await seededDays(database.deps, lifter);
     const upload = newProgramUpload(days);
