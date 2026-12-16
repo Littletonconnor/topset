@@ -19,7 +19,7 @@ public struct InsightFigureRecord: Codable, Hashable, Sendable {
 
     /// "e1rm", "hard_sets", "sessions", "records", "sleep" or "hrv".
     public var metric: String
-    /// "Est. 1RM · Squat".
+    /// "Est. max · Squat".
     public var label: String
     public var period: Period
     public var value: Double?

@@ -10,22 +10,19 @@ import { num } from "./display.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
-import type { LoggedSession } from "./history.ts";
-import { blockWeek } from "@topset/training/periods.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
-import { nextUndone, plannedDays, plannedInputs } from "./plan.ts";
+import { plannedDays, plannedInputs } from "./plan.ts";
 import { adjustedDays } from "./programAdjustments.ts";
+import { positionOf } from "./programPosition.ts";
 import { programHeader } from "./programHeader.ts";
-import type { PlanScope } from "./plan.ts";
 import { programProposals } from "./programProposals.ts";
 import { prescriptionLine, slotNext } from "./programSlots.ts";
 import type { SlotContext } from "./programSlots.ts";
 import { getActiveProgram, getProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
-import type { ReadContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
 import { rampedSlot, rampedWeek } from "./programRamp.ts";
 import type { RampedSlot } from "@topset/training/rampPlan.ts";
@@ -33,12 +30,6 @@ import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
 import type { Setup } from "./setup.ts";
 
 type Output = z.input<typeof GetProgramOutput>;
-
-/** The next planned session not yet done, within two weeks. */
-function nextSession(scope: PlanScope, sessions: readonly LoggedSession[], today: string) {
-  const next = nextUndone(scope, sessions, today);
-  return next === null ? null : { date: next.date, day_key: next.dayKey, name: next.name, week: next.week };
-}
 
 function headlineOf(found: ActiveProgram, week: number | null): string {
   const { program, version } = found;
@@ -88,20 +79,6 @@ async function findProgram(deps: Deps, caller: Caller, id: ProgramID | undefined
         message: `No program with id ${id}.`,
         fix: "Leave out program_id for the active program.",
       });
-}
-
-function positionOf(scope: PlanScope | null, sessions: readonly LoggedSession[], context: ReadContext) {
-  if (scope === null) {
-    return { week: null, nextWeek: null, position: null };
-  }
-  const week = blockWeek(scope.block, context.today);
-  const next = nextSession(scope, sessions, context.today);
-  const nextSessionLine = next === null ? null : { date: next.date, day_key: next.day_key, name: next.name };
-  return {
-    week,
-    nextWeek: next?.week ?? null,
-    position: week === null ? null : { week, of: scope.version.weeks, next_session: nextSessionLine },
-  };
 }
 
 /** The program's own sessions: completed, since it started, on one of its days. */

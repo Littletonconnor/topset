@@ -1,3 +1,5 @@
+import Training
+
 /// The skippable onboarding steps after the two required questions, in order.
 /// The athlete keeps the one to reopen on, so quitting mid-way resumes there.
 public enum SetupStep: String, Codable, CaseIterable, Sendable {
@@ -18,4 +20,14 @@ public enum SetupStep: String, Codable, CaseIterable, Sendable {
         guard let index = all.firstIndex(of: self), index + 1 < all.count else { return nil }
         return all[index + 1]
     }
+
+    /// The step after this one for a lifter: a new lifter skips the gym and
+    /// how weights go up, which start on sensible defaults and stay in You.
+    public func next(for experience: Experience) -> SetupStep? {
+        var step = next
+        while let skipped = step, experience == .new, Self.skippedWhenNew.contains(skipped) { step = skipped.next }
+        return step
+    }
+
+    static let skippedWhenNew: Set<SetupStep> = [.gym, .progression]
 }

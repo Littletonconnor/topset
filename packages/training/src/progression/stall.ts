@@ -97,13 +97,13 @@ export function onStall(judged: Judged): NextTargetResult | null {
   // From the third stall the load holds, unless the lifter can no longer reach the range at it.
   const missed = Math.min(...judged.sets.map((s) => s.reps ?? 0)) < (input.prescription.reps?.min ?? 0);
   if (stalls >= STALL_SESSIONS && !missed) {
-    const because = clip(`No e1RM gain in ${sessions} sessions. Same ${loadText(load)}; try a swap next block.`);
+    const because = clip(`No new best in ${sessions} sessions. Same ${loadText(load)}; try a swap next block.`);
     return { ...base, load_lb: load, decision: "hold", because };
   }
   const dropped = stalls >= 2 && heldForStall(judged) ? stallDrop(judged) : null;
   if (dropped === null) {
     return null;
   }
-  const because = clip(`No e1RM gain in ${sessions} sessions. Dropping to ${loadText(dropped)} to build back.`);
+  const because = clip(`No new best in ${sessions} sessions. Dropping to ${loadText(dropped)} to build back.`);
   return { ...base, load_lb: dropped, decision: "drop", because };
 }

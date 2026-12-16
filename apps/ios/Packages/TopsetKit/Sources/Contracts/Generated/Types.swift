@@ -21164,6 +21164,7 @@ extension Components {
             case set_deleted = "set.deleted"
             case note_added = "note.added"
             case report_saved = "report.saved"
+            case exercise_added = "exercise.added"
             case settings_changed = "settings.changed"
             case change_reverted = "change.reverted"
         }

@@ -7547,6 +7547,7 @@
           "set.deleted",
           "note.added",
           "report.saved",
+          "exercise.added",
           "settings.changed",
           "change.reverted"
         ]

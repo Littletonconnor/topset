@@ -9,7 +9,8 @@ import Training
 /// pad away. Under it the digits, or on RPE five big keys, 6 to 10, at the
 /// same height so nothing jumps. Drawn by Topset rather than the system
 /// keyboard so it shows on the next frame and RPE swaps in without the
-/// keyboard dropping. The keyboard-down key, a swipe down anywhere on the
+/// keyboard dropping. On a barbell lift a line over the bar says what goes
+/// on each side of the bar for the weight being typed. The keyboard-down key, a swipe down anywhere on the
 /// pad, a tap on the page or a scroll put it away; what was typed stays.
 struct SetKeypad: View {
     struct Actions {
@@ -24,17 +25,22 @@ struct SetKeypad: View {
     let typing: SetTyping
     /// The set's label, "2" or "W", for VoiceOver's "Log set 2".
     let label: String
+    /// Barbell lifts only: the plates for the weight typed, "Each side of a
+    /// 45 lb bar: 45 + 25", or nil while it is blank, can't be made or another
+    /// number is being typed. The line keeps its place so the keys never jump.
+    let plates: Plates?
     let actions: Actions
 
     @State private var taps = 0
 
-    static let keyHeight: CGFloat = 47
+    static let keyHeight: CGFloat = 56
     static let gap: CGFloat = 7
     /// Two RPE rows fill the same height as four rows of digits.
     static let rpeKeyHeight: CGFloat = (keyHeight * 4 + gap * 3 - gap) / 2
 
     var body: some View {
         VStack(spacing: Space.s2 + 2) {
+            if let plates { plateLine(plates.line) }
             bar
             if typing.field == .rpe { rpeKeys } else { digits }
         }
@@ -195,12 +201,16 @@ extension SetKeypad {
             taps += 1
             actions.pick(value)
         } label: {
-            Text(verbatim: decimalText(value))
-                .font(.topsetRPEKey).monospacedDigit()
-                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: Self.rpeKeyHeight, maxHeight: Self.rpeKeyHeight)
-                .background(on ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
-                .contentShape(.rect)
+            VStack(spacing: 2) {
+                Text(verbatim: decimalText(value)).font(.topsetRPEKey).monospacedDigit()
+                // What the number means, so nobody has to know the RPE scale.
+                Text(verbatim: RPE.reserveLabel(value)).font(.topsetFootnote)
+                    .foregroundStyle(on ? Palette.onAccent : Palette.ink2)
+            }
+            .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+            .frame(maxWidth: .infinity, minHeight: Self.rpeKeyHeight, maxHeight: Self.rpeKeyHeight)
+            .background(on ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
