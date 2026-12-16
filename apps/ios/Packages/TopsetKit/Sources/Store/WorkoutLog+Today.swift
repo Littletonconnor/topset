@@ -15,7 +15,7 @@ extension WorkoutLog {
         guard set.isLogged, set.type != .warmup, let exercise = set.exercise, exercise.workout != nil,
             Self.isFirstWorkingSet(set, of: exercise)
         else { return nil }
-        let learned = ratingOffset(before: exercise.workout?.startedAt ?? .now)
+        let learned = tapOffset(for: exercise.workout)
         return backOffs(after: set, of: exercise, offset: learned.applied)
             ?? lighterStart(after: exercise, offset: learned)
     }

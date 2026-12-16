@@ -20,7 +20,7 @@ extension WorkoutLog {
     /// call it when the workout opens or its lifts change, never on a tap.
     public func calibratingLifts(in workout: Workout) -> [String: CalibrationState] {
         let nearFailure = nearFailureSessions()
-        let offset = ratingOffset(before: workout.startedAt)
+        let offset = knownOffset(before: workout.startedAt)
         var states: [String: CalibrationState] = [:]
         for exercise in workout.exercises where states[exercise.exerciseID] == nil {
             let state = calibrationState(of: exercise, nearFailure: nearFailure, offset: offset)
@@ -77,7 +77,7 @@ extension WorkoutLog {
             experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
             bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
             nearFailureSessions: known.nearFailure ?? nearFailureSessions(),
-            ratingOffset: known.offset ?? ratingOffset(before: started))
+            ratingOffset: known.offset ?? knownOffset(before: started))
         return Calibrate.many(
             [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,
             exercise: Self.calibrationInput

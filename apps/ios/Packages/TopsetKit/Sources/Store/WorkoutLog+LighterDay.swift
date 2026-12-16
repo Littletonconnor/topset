@@ -34,7 +34,7 @@ extension WorkoutLog {
         let earlier = sets.prefix { $0.id != set.id }
         guard !earlier.contains(where: { $0.type != .warmup && $0.isLogged }),
             sets.contains(where: { $0.type != .warmup && !$0.isLogged && $0.loadLb == planned }),
-            let workout = exercise.workout, case let offset = ratingOffset(before: workout.startedAt),
+            let workout = exercise.workout, case let offset = tapOffset(for: workout),
             let calibration = calibration(of: exercise, offset: offset), calibration.state != .finding
         else { return nil }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym

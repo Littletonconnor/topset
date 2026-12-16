@@ -4,31 +4,24 @@ import Training
 
 /// The last offset learned, by database and cut-off. A workout's offset reads
 /// only sets from before it started, so logging, rating and adding lifts to
-/// it never changes the answer: the scan runs once a workout, when it opens
-/// (`calibratingLifts(in:)`), and every set after reads it remembered.
-/// A set edited in an earlier workout counts from the next workout on.
+/// it never changes the answer: it is learned once a workout, off the main
+/// actor when the workout opens (`learnRatingOffset(for:)`), and every tap
+/// after reads it remembered. A set edited in an earlier workout counts from
+/// the next workout on.
 @MainActor
 enum RatingOffsetMemo {
     static var last: (context: ModelContext, before: Date, offset: RatingOffset)?
 }
 
-extension WorkoutLog {
+/// Reads 8 weeks of rated sets and learns the offset from them, on whichever
+/// context it is given, so it can run on a context of its own off the main
+/// actor.
+enum RatingOffsetScan {
     /// Sets read to learn the rating offset: 8 weeks of a lifter who logs a
     /// lot is a few hundred.
-    static let ratingOffsetScan = 1500
+    static let limit = 1500
 
-    /// How far the lifter's ratings run from the truth, learned from every
-    /// lift's logged sets in the 8 weeks before `date`: a later set that
-    /// beat what a rating said was possible, or a set to failure that fell
-    /// short of it. Scanned once a workout, then remembered.
-    public func ratingOffset(before date: Date = .now) -> RatingOffset {
-        if let last = RatingOffsetMemo.last, last.context === context, last.before == date { return last.offset }
-        let offset = learnOffset(before: date)
-        RatingOffsetMemo.last = (context, date, offset)
-        return offset
-    }
-
-    private func learnOffset(before date: Date) -> RatingOffset {
+    static func learn(in context: ModelContext, before date: Date, experience: Experience) -> RatingOffset {
         let from = Calendar.current.date(byAdding: .day, value: -RatingOffset.windowDays, to: date) ?? date
         var descriptor = FetchDescriptor<WorkoutSet>(
             predicate: #Predicate { set in
@@ -36,8 +29,7 @@ extension WorkoutLog {
                     && (set.completedAt ?? date) < date
             },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
-        descriptor.fetchLimit = Self.ratingOffsetScan
-        descriptor.propertiesToFetch = [\.loadLb, \.reps, \.rpe, \.typeRaw, \.completedAt]
+        descriptor.fetchLimit = limit
         descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
         let sets = (try? context.fetch(descriptor)) ?? []
         // One lift in one workout is one session: read its lift and day once,
@@ -58,13 +50,62 @@ extension WorkoutLog {
         let byLift = lifts.values.map { days in
             days.map { RatingOffset.Session(localDate: $0.key, sets: $0.value) }.sorted { $0.localDate < $1.localDate }
         }
-        let experience = Profile(context: context).current()?.experience ?? .intermediate
         return RatingOffset.learn(lifts: byLift, experience: experience, asOf: LocalDate.string(for: date))
+    }
+}
+
+extension RatingOffset {
+    /// Nothing learned yet: ratings read as logged.
+    static let unlearned = RatingOffset(reps: 0, spread: 1, sessions: 0)
+}
+
+extension WorkoutLog {
+    /// How far the lifter's ratings run from the truth, learned from every
+    /// lift's logged sets in the 8 weeks before `date`: a later set that
+    /// beat what a rating said was possible, or a set to failure that fell
+    /// short of it. Remembered once learned; learned here, on the main actor,
+    /// only when nothing is remembered for `date`.
+    public func ratingOffset(before date: Date = .now) -> RatingOffset {
+        if let known = knownOffset(before: date) { return known }
+        let offset = RatingOffsetScan.learn(in: context, before: date, experience: experience)
+        RatingOffsetMemo.last = (context, date, offset)
+        return offset
+    }
+
+    /// Learns the offset for `workout` on a context of its own, off the main
+    /// actor, so opening a workout never waits on 8 weeks of sets. Taps read
+    /// it from then on.
+    public func learnRatingOffset(for workout: Workout) async {
+        let date = workout.startedAt
+        guard knownOffset(before: date) == nil else { return }
+        save()
+        let container = context.container
+        let experience = experience
+        let offset = await Task.detached(priority: .userInitiated) {
+            RatingOffsetScan.learn(in: ModelContext(container), before: date, experience: experience)
+        }.value
+        RatingOffsetMemo.last = (context, date, offset)
+    }
+
+    /// The offset already learned for `date`, or nil. Never reads sets.
+    func knownOffset(before date: Date) -> RatingOffset? {
+        guard let last = RatingOffsetMemo.last, last.context === context, last.before == date else { return nil }
+        return last.offset
+    }
+
+    /// What a tap reads ratings through: the offset learned for the workout,
+    /// or none while it is still being learned.
+    func tapOffset(for workout: Workout?) -> RatingOffset {
+        knownOffset(before: workout?.startedAt ?? .now) ?? .unlearned
     }
 
     /// The whole reps to read this workout's ratings by: the offset from
     /// every set before it started.
     public func appliedOffset(for workout: Workout?) -> Double {
-        ratingOffset(before: workout?.startedAt ?? .now).applied
+        tapOffset(for: workout).applied
+    }
+
+    private var experience: Experience {
+        Profile(context: context).current()?.experience ?? .intermediate
     }
 }
