@@ -42,7 +42,7 @@ struct LiftsList: View {
                     typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1)) : AnyLayout(HStackLayout())
                 header {
-                    SectionLabel(verbatim: "Est. 1RM · \(Self.months) months")
+                    SectionLabel(verbatim: "Est. max · \(Self.months) months")
                     if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                     Menu {
                         Picker("Order", selection: $order) {
@@ -146,13 +146,13 @@ struct LiftTrendRow: View {
         .accessibilityHint("Shows this lift's history")
     }
 
-    /// "Est. 1RM 127 lb", "Longest hold 1:05", or "Best set 25 × 15".
+    /// "Est. max 127 lb", "Longest hold 1:05", or "Best set 25 × 15".
     static func value(_ stat: ExerciseStats, trend: LiftTrend?) -> String {
         if let trend, let latest = trend.latest {
             if let best = trend.best { return "\(best.title) \(best.text(latest, scale: trend.scale))" }
-            return "Est. 1RM \(loadLabel(latest, whole: true))"
+            return "Est. max \(loadLabel(latest, whole: true))"
         }
-        if let best = stat.bestE1RMLb { return "Est. 1RM \(loadLabel(best, whole: true))" }
+        if let best = stat.bestE1RMLb { return "Est. max \(loadLabel(best, whole: true))" }
         return stat.bestSetText.map { "Best set \($0)" } ?? ""
     }
 

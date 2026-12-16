@@ -31,10 +31,10 @@ struct LiftView: View {
     }
 
     private var figure: String { lift.map(WidgetText.figure) ?? "–" }
-    /// "e1RM · +12 lb", or "e1RM" with no change to show.
+    /// "Est. max · +12 lb", or "Est. max" with no change to show.
     private var estimate: String {
-        guard let change = lift.flatMap({ WidgetText.change($0) }) else { return "e1RM" }
-        return "e1RM · \(change)"
+        guard let change = lift.flatMap({ WidgetText.change($0) }) else { return "Est. max" }
+        return "Est. max · \(change)"
     }
     private var hasTrend: Bool { (lift?.history.count ?? 0) > 1 }
 
@@ -43,7 +43,7 @@ struct LiftView: View {
         case .accessoryCircular:
             VStack(spacing: 0) {
                 Text(verbatim: figure).font(.system(.title3, design: .rounded, weight: .bold))
-                Text(verbatim: lift?.shortName ?? "e1RM").font(.caption2.weight(.semibold)).lineLimit(1)
+                Text(verbatim: lift?.shortName ?? "Est. max").font(.caption2.weight(.semibold)).lineLimit(1)
                     .minimumScaleFactor(0.9)
             }
             .widgetAccentable()
@@ -111,7 +111,8 @@ struct LiftView: View {
     private var rectangular: some View {
         HStack(spacing: Space.s2) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: "\(lift?.shortName ?? "Lift") · e1RM").font(.caption2.weight(.bold)).widgetAccentable()
+                Text(verbatim: "\(lift?.shortName ?? "Lift") · Est. max").font(.caption2.weight(.bold))
+                    .widgetAccentable()
                 Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .bold))
                 Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few sessions").font(.caption)
             }

@@ -31,7 +31,7 @@
   "figures": [
     {
       "metric": "e1rm",
-      "label": "Est. 1RM · Squat",
+      "label": "Est. max · Squat",
       "period": {
         "label": "This block",
         "from": "2026-11-02",
