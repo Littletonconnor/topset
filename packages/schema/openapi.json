@@ -7604,10 +7604,18 @@
             "items": {
               "$ref": "#/components/schemas/Session"
             }
+          },
+          "earlier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
           }
         },
         "required": [
-          "sessions"
+          "sessions",
+          "earlier"
         ],
         "additionalProperties": false
       },

@@ -21116,15 +21116,23 @@ extension Components {
         package struct SessionList: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SessionList/sessions`.
             package var sessions: [Components.Schemas.Session]
+            /// - Remark: Generated from `#/components/schemas/SessionList/earlier`.
+            package var earlier: Swift.String?
             /// Creates a new `SessionList`.
             ///
             /// - Parameters:
             ///   - sessions:
-            package init(sessions: [Components.Schemas.Session]) {
+            ///   - earlier:
+            package init(
+                sessions: [Components.Schemas.Session],
+                earlier: Swift.String? = nil
+            ) {
                 self.sessions = sessions
+                self.earlier = earlier
             }
             package enum CodingKeys: String, CodingKey {
                 case sessions
+                case earlier
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -21132,8 +21140,13 @@ extension Components {
                     [Components.Schemas.Session].self,
                     forKey: .sessions
                 )
+                self.earlier = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .earlier
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "sessions"
+                    "sessions",
+                    "earlier"
                 ])
             }
         }
