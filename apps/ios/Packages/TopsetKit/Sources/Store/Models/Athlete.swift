@@ -11,6 +11,8 @@ extension Athlete {
     public enum SignIn: String, Codable, Sendable {
         case apple
         case email
+        /// Started without an account: training stays on this iPhone until they sign in.
+        case device
     }
 
     /// A new lifter at the first setup step, under the server's id for their
@@ -35,6 +37,9 @@ extension Athlete {
     }
 
     public var signIn: SignIn { SignIn(rawValue: signInRaw) ?? .email }
+
+    /// False until a lifter who started without an account signs in.
+    public var hasAccount: Bool { signIn != .device }
 
     public var goal: Goal {
         get { Goal(rawValue: goalRaw) ?? .general }

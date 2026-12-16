@@ -23,6 +23,8 @@ struct AppTabs: View {
     let sync: SyncService
     let health: HealthService
     let permissions: SystemPermissions
+    /// For a lifter without an account: sign in from You, or before connecting an AI.
+    let signIn: any SignInService
     /// Where onboarding's last step asked to go; opened once, then cleared.
     @Binding var handoff: OnboardingResult?
     /// Signs out, deletes the account or deletes all data: `RootView` closes the tabs first.

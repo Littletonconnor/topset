@@ -180,6 +180,7 @@ extension SettingsScreen {
     private func accountScreen(_ athlete: Athlete) -> some View {
         AccountScreen(
             athlete: athlete, syncStatus: syncStatus,
+            onSignIn: { onRoute(.signIn) },
             onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
             onSignOut: {
                 path = []

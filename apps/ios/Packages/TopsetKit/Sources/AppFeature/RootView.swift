@@ -51,6 +51,7 @@ public struct RootView: View {
                     sync: sync,
                     health: health,
                     permissions: permissions,
+                    signIn: signIn,
                     handoff: $handoff,
                     onLeave: { leave($0) }
                 )
@@ -83,7 +84,7 @@ public struct RootView: View {
         case .deleteAccount: deleteAccount()
         case .deleteAllData: deleteAllData()
         case .signOut: signOut()
-        case .connectAI, .connect, .importHistory, .changeLog: break
+        case .connectAI, .connect, .signIn, .importHistory, .changeLog: break
         }
     }
 
