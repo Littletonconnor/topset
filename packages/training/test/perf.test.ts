@@ -7,6 +7,7 @@ import type { CalibrationExercise } from "../src/calibration/types.ts";
 import { setE1rm } from "../src/e1rm.ts";
 import type { Exposure } from "../src/progression/types.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
+import { pace } from "../src/progression/pace.ts";
 import { readiness } from "../src/readiness.ts";
 import type { MetricInput } from "../src/readiness.ts";
 import { NameIndex } from "../src/exerciseNameIndex.ts";
@@ -185,5 +186,20 @@ describe("calibration budgets", () => {
     const run = () => calibrateMany(Object.keys(histories), { lifter, as_of: "2026-12-31", histories, exercise });
     run();
     expect(fastestMs(run, 50)).toBeLessThan(10);
+  });
+});
+
+describe("pace budgets", () => {
+  test("pace for 40 lifts from their last 10 sessions each ≤ 1 ms", () => {
+    const points = Array.from({ length: 10 }, (_, i) => ({
+      local_date: addDays("2026-12-31", -4 * i),
+      e1rm_lb: 300 - i,
+    }));
+    const run = () => {
+      for (let lift = 0; lift < 40; lift += 1) {
+        pace({ points, experience: "intermediate", mechanic: "compound" });
+      }
+    };
+    expect(fastestMs(run, 50)).toBeLessThan(1);
   });
 });

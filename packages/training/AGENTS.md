@@ -23,6 +23,6 @@ Pure training math for Topset. Read README.md for what each formula does and why
 ## Where things live
 
 - `src/` one file per measure; `src/progression/` for nextTarget; `src/summary.ts` composes the progress-report figures; `src/exerciseNameIndex.ts` matches other apps' exercise names to the catalog (server search and phone import).
-- `fixtures/` shared JSON cases (e1rm, hard-sets, volume, loads, progression, readiness, prs, trend, flags, adherence, periods, recovery, summary, exercise-names, warmups, calibration, in-session, session-start, block-ramp, body-trend).
+- `fixtures/` shared JSON cases (e1rm, hard-sets, volume, loads, progression, readiness, prs, trend, flags, adherence, periods, recovery, summary, exercise-names, warmups, calibration, in-session, session-start, block-ramp, body-trend, pace).
 - `test/` fixture runner, invariant tests, perf budgets. Tests read `../catalog/exercises.json`.
 - `test/sim*.ts` and `test/simulation.test.ts`: simulated lifters (personas, a body that gets stronger, life events) run through a year in the order the app runs the math, then checked. A finding names its check, lifter, lift and date; trace it with that lifter's seed. Some checks must never fail; the rest have a budget per lifter.
