@@ -28,5 +28,8 @@ struct BlockRecapTests {
     func empty() {
         #expect(BlockRecap([]).headline == nil)
         #expect(BlockRecap([.init(id: "squat", name: "Squat", sessions: [[set(225, 5)]])]).rows.isEmpty)
+        let flat = BlockRecap([.init(id: "squat", name: "Squat", sessions: [[set(225, 5)], [set(225, 5)]])])
+        #expect(flat.compared == 1)
+        #expect(flat.headline == nil)
     }
 }
