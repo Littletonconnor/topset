@@ -62,4 +62,18 @@ struct WeightUnitTests {
     func setting() {
         #expect(WeightUnitSetting().unit == .pounds)
     }
+
+    @Test("weight steps come from the gym: usual steps unless its kit needs bigger ones")
+    func stepsFromGym() {
+        let usual = WeightUnit.pounds.steps(for: .standard)
+        #expect(usual == WeightUnit.pounds.standardSteps)
+        var bigPlates = GymInput.standard
+        bigPlates.platesLb = [45, 25, 10, 5]
+        bigPlates.dumbbells.stepLb = 10
+        let steps = WeightUnit.pounds.steps(for: bigPlates)
+        #expect(steps.barbell == 10)
+        #expect(steps.dumbbell == 10)
+        #expect(steps.machine == 5)
+        #expect(WeightUnit.kilograms.steps(for: WeightUnit.kilograms.standardGym) == WeightUnit.kilograms.standardSteps)
+    }
 }

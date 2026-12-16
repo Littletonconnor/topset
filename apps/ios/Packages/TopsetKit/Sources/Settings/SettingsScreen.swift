@@ -136,7 +136,7 @@ public struct SettingsScreen: View {
         switch page {
         case .profile: ProfileScreen(athlete: athlete)
         case .units: UnitsScreen(athlete: athlete)
-        case .training: TrainingScreen(preferences: preferences(of: athlete))
+        case .training: TrainingScreen(athlete: athlete, preferences: preferences(of: athlete))
         case .connections:
             ConnectionsScreen { onRoute(.connect($0)) }
         case .connection(let id):
