@@ -27,10 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # The API's tests run against real Postgres 17, the same image as
-    # apps/api/compose.yaml (RFC 0012, part 4).
+    # apps/api/compose.yaml (RFC 0012, part 4), from Google's Docker Hub
+    # mirror: Docker Hub refuses GitHub's shared runners at busy times (429).
     services:
       postgres:
-        image: postgres:17-alpine
+        image: mirror.gcr.io/library/postgres:17-alpine
         env:
           POSTGRES_USER: topset
           POSTGRES_PASSWORD: topset
@@ -103,7 +104,12 @@ jobs:
           cache: pnpm
 
       # The swift image, pulled while the Postgres job starts, so its pull is off the critical path.
-      - run: docker pull "swift:$(tr -d '[:space:]' < .swift-version)"
+      # From Google's Docker Hub mirror (Docker Hub refuses shared runners at busy times), tagged
+      # with the plain name scripts/swift.ts runs.
+      - run: |
+          tag="swift:$(tr -d '[:space:]' < .swift-version)"
+          docker pull "mirror.gcr.io/library/$tag"
+          docker tag "mirror.gcr.io/library/$tag" "$tag"
 
       # The Swift API generator, built once per pin. gen:check runs it to
       # check the generated Swift API files against openapi.json.
