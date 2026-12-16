@@ -18,6 +18,8 @@ struct TodayCard: View {
     let hasAI: Bool
     /// Each lift's next load from the lifter's own sets, for the lineup.
     var loads: [String: Double] = [:]
+    /// The set to beat, under its lift in the lineup.
+    var beat: TodayLineup.Beat?
     let onRoute: (HomeRoute) -> Void
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -64,7 +66,7 @@ struct TodayCard: View {
                     .padding(.top, Space.s1)
             }
             if let lineupDay = today.lineupDay {
-                TodayLineup(day: lineupDay, loads: loads).padding(.top, Space.s4)
+                TodayLineup(day: lineupDay, loads: loads, beat: beat).padding(.top, Space.s4)
             }
             buttons.padding(.top, Space.s4)
         }
@@ -140,10 +142,17 @@ extension TodayCard {
 }
 
 /// A day's lifts on Today's card: each one's drawing, name, sets and reps,
-/// and the weight it starts at. Five at most; the rest are counted.
+/// and the weight it starts at. Five at most; the rest are counted. Under the
+/// first lift with a last time, the set to beat: what today is about.
 struct TodayLineup: View {
+    struct Beat: Equatable {
+        let exerciseID: String
+        let text: String
+    }
+
     let day: ProgramDay
     let loads: [String: Double]
+    var beat: Beat?
     @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
 
     static let shown = 5
@@ -157,6 +166,10 @@ struct TodayLineup: View {
                         Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
                             .foregroundStyle(Palette.ink).lineLimit(2)
                         Text(verbatim: sets(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        if let beat, beat.exerciseID == prescription.exerciseID {
+                            Text(verbatim: beat.text).font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(Palette.ink)
+                        }
                     }
                     Spacer(minLength: Space.s2)
                     if let start = PlanText.start(prescription, lastLb: loads[prescription.exerciseID]),
@@ -173,6 +186,19 @@ struct TodayLineup: View {
                     .foregroundStyle(Palette.ink2)
             }
         }
+    }
+
+    /// The set to beat, under the first shown lift whose last time has one.
+    /// Timed, distance and assisted lifts have none: more there isn't a beat.
+    static func beat(_ day: ProgramDay, lastSets: [String: [SetInput]]) -> Beat? {
+        for prescription in day.prescriptions.prefix(shown) {
+            let id = prescription.exerciseID
+            guard let tracking = Catalog.exercise(id)?.tracking, tracking == .weightReps || tracking == .reps,
+                let text = VersusLastTime.toBeat(lastSets[id] ?? [])
+            else { continue }
+            return Beat(exerciseID: id, text: text)
+        }
+        return nil
     }
 
     /// "3 × 6–8 @ 8".

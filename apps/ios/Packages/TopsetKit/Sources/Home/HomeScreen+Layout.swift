@@ -61,6 +61,10 @@ extension HomeScreen {
                 lineup.contains(stat.exerciseID) ? stat.nextLoadLb.map { (stat.exerciseID, $0) } : nil
             },
             uniquingKeysWith: { first, _ in first })
+        beat = today.lineupDay.flatMap { day in
+            let lastSets = stats.filter { lineup.contains($0.exerciseID) }.map { ($0.exerciseID, $0.lastSets) }
+            return TodayLineup.beat(day, lastSets: Dictionary(lastSets) { first, _ in first })
+        }
         built = true
         grow()
     }

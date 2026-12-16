@@ -89,6 +89,8 @@ public struct HomeScreen: View {
     @State var highlights: [HomeHighlight] = []
     /// Each of today's lifts' next load from the lifter's own sets, for Today's lineup.
     @State var loads: [String: Double] = [:]
+    /// The set to beat today, under its lift in Today's lineup.
+    @State var beat: TodayLineup.Beat?
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
     /// A finding the lifter just cleared, off Home until its Undo goes.
@@ -194,7 +196,7 @@ public struct HomeScreen: View {
     private var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, loads: loads, onRoute: onRoute
+            hasAI: !connections.isEmpty, loads: loads, beat: beat, onRoute: onRoute
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
