@@ -19,10 +19,10 @@ struct ExerciseBestsTests {
     }
 
     /// Finished squat workouts every other day, newest last, each 3 × 5 at `load(index)`.
-    private func seed(_ count: Int, load: (Int) -> Double) throws {
+    private func seed(_ indices: Range<Int>, load: (Int) -> Double) throws {
         let context = container.mainContext
         let squat = try #require(Catalog.exercise("back-squat"))
-        for index in 0..<count {
+        for index in indices {
             let date = start.addingTimeInterval(Double(index) * 2 * 86_400)
             let workout = Workout(name: "Lower", startedAt: date)
             workout.status = .completed
@@ -48,7 +48,7 @@ struct ExerciseBestsTests {
 
     @Test("the best is the heaviest session anywhere in the history, with its set and day")
     func findsBest() throws {
-        try seed(10) { $0 == 3 ? 275 : 225 }
+        try seed(0..<10) { $0 == 3 ? 275 : 225 }
         let bests = ExerciseBests.find(for: ["back-squat", "plank"], in: container.mainContext)
         let best = try #require(bests["back-squat"])
         #expect(best.setText.hasPrefix("275"))
@@ -56,23 +56,34 @@ struct ExerciseBestsTests {
         #expect(bests["plank"] == nil)
     }
 
-    @Test("rebuilding a lift with a year and more of history keeps its best and stays small")
+    @Test("rebuilding a lift keeps its best, and takes no longer with ten times the history")
     func rebuildIsSmall() throws {
-        try seed(200) { $0 == 40 ? 315 : 225 + Double($0 % 5) * 5 }
-        let bests = ExerciseBests.find(for: ["back-squat"], in: container.mainContext)
+        let load: (Int) -> Double = { $0 == 40 ? 315 : 225 + Double($0 % 5) * 5 }
         let log = WorkoutLog(context: container.mainContext)
+        try seed(0..<20, load: load)
+        let short = try fastestRebuild(log)
+        try seed(20..<200, load: load)
+        let long = try fastestRebuild(log)
+        let stats = try #require(ExerciseStatsQuery.stats(for: "back-squat", in: container.mainContext))
+        #expect(stats.bestSetText?.hasPrefix("315") == true)
+        // The main actor's share reads the latest few workouts only, so 200 cost what 20 do.
+        // The budget's reason is in perf-budgets.json.
+        let limit = try Self.budget("rebuild_stats")
+        #expect(long < .milliseconds(limit), "rebuild_stats took \(long), budget \(limit) ms")
+        #expect(long < short * 2 + .milliseconds(2), "200 workouts took \(long), 20 took \(short)")
+    }
+
+    /// The fastest of ten rebuilds after one untimed one: the shared runner pausing
+    /// the test or running other tests beside it only adds to a run.
+    private func fastestRebuild(_ log: WorkoutLog) throws -> Duration {
+        let bests = ExerciseBests.find(for: ["back-squat"], in: container.mainContext)
         log.rebuildStats(for: ["back-squat"], bests: bests)
         let stats = try #require(ExerciseStatsQuery.stats(for: "back-squat", in: container.mainContext))
         #expect(stats.bestE1RMLb == bests["back-squat"]?.e1rmLb)
-        #expect(stats.bestSetText?.hasPrefix("315") == true)
         try container.mainContext.save()
         let clock = ContinuousClock()
         let times = (0..<10).map { _ in clock.measure { log.rebuildStats(for: ["back-squat"], bests: bests) } }
-        // The budget's reason is in perf-budgets.json. The fastest run counts: the shared
-        // runner pausing the test or running other tests beside it only adds to a run.
-        let limit = try Self.budget("rebuild_stats")
-        let fastest = try #require(times.min())
-        #expect(fastest < .milliseconds(limit), "rebuild_stats took \(fastest), budget \(limit) ms")
+        return try #require(times.min())
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
