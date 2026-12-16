@@ -186,6 +186,46 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Needs Connor: price, privacy policy, final name, and the submit button.
 
+## Coaching that learns you
+
+Topset coaches each lifter as an individual: each lift at its own pace,
+ratings corrected, the first set setting the day, stall fixes by cause, sets
+per muscle that adapt, blocks with a purpose, swaps that keep the stimulus, a
+fit check on every program and a reason behind every number
+([RFC 0028](rfc/0028-coaching-that-learns-each-lifter.md)). Connor picked
+**B · Block check-in** (16 Dec): loads move on their own, program changes
+wait for one check-in per block. **Done when a simulated lifter of any kind
+gets targets at their own pace, every program shows a fit check, the end of a
+block opens a check-in, and Claude reads the same lifter model over MCP.**
+
+- [ ] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
+      (median of pairwise slopes, priors by experience and lift kind), shared
+      fixtures, perf budget 40 lifts a year at most 10 ms.
+- [ ] 🤖 Pace sets step size and timing in `nextTarget`; simulation check
+      that 4× different gain rates reach the same share of ceiling.
+- [ ] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
+      rep-outs, read by progression, the set-to-set rule and calibration.
+- [ ] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
+      lighter after two light first sets; `top_backoff` back-offs from today's
+      top set.
+- [ ] 🤖 Stall responses chosen by cause (table in part 5); simulation check
+      on stall length.
+- [ ] 🤖 Sets per muscle that adapt at a block's end (keep, +2, −2 inside the
+      bands), with the muscle response part of the model.
+- [ ] 🤖 Blocks with a purpose: Build, Heavy, Test by goal; rep-out week for
+      muscle goals.
+- [ ] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
+      constraints and history; first load through `LIFT_RATIOS`.
+- [ ] 🤖 Fit check (days, time, kit, constraints, volume, history) on every
+      program draft, in `validate_program` and the app's program review.
+- [ ] 🤖 Structured reasons: up to 3 inputs per target, in Why this weight
+      and `get_exercise_progress`.
+- [ ] 🤖 App: block check-in (Home card at a block's last week, Next block
+      screen with a switch per change, Start block), fit check card at the top
+      of program review, pace line in Next time. Canvas CO.B and CO.1.
+- [ ] 🤖 MCP: lifter model in reads, `topset://methodology` updated, AI may
+      propose its own check-in.
+
 ## Smart progression, calibration and warm-ups
 
 Every workout pushes the lifter from the first session, with or without an AI
