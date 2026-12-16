@@ -1,5 +1,6 @@
-// Weekly flags on a lift: stall and RPE drift, both judged on the last three
-// calendar weeks up to a date. Ported from packages/training/src/flags.ts.
+// Weekly flags on a lift: a stall, judged on the last three calendar weeks up
+// to a date, and RPE drift, judged on the lift's last three sessions in the
+// last eight weeks. Ported from packages/training/src/flags.ts.
 
 public struct LiftFlags: Codable, Hashable, Sendable {
     public var stall: Bool
@@ -11,16 +12,26 @@ public struct LiftFlags: Codable, Hashable, Sendable {
     public static let minExposures = 3
     /// RPE drift: the same load and reps rated at least this much harder.
     static let driftRPE = 1.0
+    /// RPE drift reads the lift's last this many sessions…
+    static let driftSessions = 3
+    /// …from at most this many calendar weeks back, the current one included.
+    static let driftWeeks = 8
 
     public init(_ exposures: [LiftExposure], asOf: String) {
-        let window = Self.window(exposures, asOf: asOf)
-        stall = Self.isStalled(window)
-        rpeDrift = Self.hasRPEDrift(window)
+        stall = Self.isStalled(Self.window(exposures, asOf: asOf))
+        rpeDrift = Self.hasRPEDrift(Self.driftWindow(exposures, asOf: asOf))
     }
 
     /// Exposures in the window that ends on `asOf`.
     static func window(_ exposures: [LiftExposure], asOf: String) -> [LiftExposure] {
         exposures.within(LocalDay.adding(-7 * (weeks - 1), to: LocalDay.weekStart(asOf)), asOf)
+    }
+
+    /// The lift's last sessions for drift: up to `driftSessions`, within `driftWeeks`.
+    static func driftWindow(_ exposures: [LiftExposure], asOf: String) -> [LiftExposure] {
+        Array(
+            exposures.within(LocalDay.adding(-7 * (driftWeeks - 1), to: LocalDay.weekStart(asOf)), asOf)
+                .suffix(driftSessions))
     }
 
     /// At least 3 sessions with an e1RM in the window and no e1RM PR among them.

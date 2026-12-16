@@ -63,22 +63,6 @@ named, or tell any thread.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
-## Coaching evals, round 2
-
-The 50 asks live in `apps/api/test/coachingAsks.json` and replay in
-`coachingAsks.test.ts`; scores per run are in `coachingScores.json` (4.3 → 4.5
-on 15 Dec). These are the asks still under 4.
-
-- [ ] 🤖 Ask 24 (3/5): a missed week hides RPE drift. The overhead press went
-      52.5 × 8 @ 7 → @ 9 over five sessions, but the flag window holds one,
-      so `rpe_drift` is false and the summary never names it. Count the last
-      three sessions of a lift, not three calendar weeks.
-- [ ] 🤖 Ask 45 (3/5): "Is my RPE accurate?" has no read. Add what each
-      rated set's reps say its RPE was, next to what was logged.
-- [ ] 🤖 Ask 50 (3/5): "Two weeks away, what happens?" Nothing says what a
-      break does to the program (weeks keep counting, targets hold). Say it
-      in get_program or the methodology resource.
-
 ## Outcomes
 
 Big goals Claude plans and runs end to end, ranked. Connor picks one; a
@@ -901,6 +885,22 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Coaching evals, round 2
+
+The 50 asks live in `apps/api/test/coachingAsks.json` and replay in
+`coachingAsks.test.ts`; scores per run are in `coachingScores.json` (4.3 → 4.5
+on 15 Dec, 4.58 on 16 Dec). These are the asks still under 4.
+
+- [x] 🤖 Ask 24 (3/5): a missed week hides RPE drift. The overhead press went
+      52.5 × 8 @ 7 → @ 9 over five sessions, but the flag window holds one,
+      so `rpe_drift` is false and the summary never names it. Count the last
+      three sessions of a lift, not three calendar weeks.
+- [x] 🤖 Ask 45 (3/5): "Is my RPE accurate?" has no read. Add what each
+      rated set's reps say its RPE was, next to what was logged.
+- [x] 🤖 Ask 50 (3/5): "Two weeks away, what happens?" Nothing says what a
+      break does to the program (weeks keep counting, targets hold). Say it
+      in get_program or the methodology resource.
 
 ### Quiet and native design
 

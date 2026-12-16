@@ -79,4 +79,14 @@ struct PrefillTests {
             Prefill.lastTimeText([SetInput(type: .working, loadLb: 185, reps: 8, rpe: nil)], columns: bench)
                 == "185 × 8")
     }
+
+    @Test("a top set's back-offs drop by the percent and snap; the top set stays")
+    func backOffs() {
+        let rows = Prefill.workingSets(sets: 3, reps: Bounds(min: 3, max: 5), loadLb: 300, last: [])
+        let snapped = Prefill.backOffs(rows, pct: 10) { ($0 / 5).rounded() * 5 }
+        #expect(snapped.map(\.loadLb) == [300, 270, 270])
+        #expect(snapped.map(\.reps) == [3, 3, 3])
+        let empty = Prefill.workingSets(sets: 2, reps: nil, loadLb: nil, last: [])
+        #expect(Prefill.backOffs(empty, pct: 10) { $0 } == empty)
+    }
 }
