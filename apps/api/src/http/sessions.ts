@@ -5,7 +5,7 @@ import { Session } from "@topset/schema/log.ts";
 import { DateWindow } from "@topset/schema/primitives.ts";
 import { deleteSession, saveSession } from "../services/logSession.ts";
 import { measuredSession } from "../services/setMeasures.ts";
-import { getSession, listSessions } from "../services/sessions.ts";
+import { earlierSessionDate, getSession, listSessions } from "../services/sessions.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 
@@ -17,7 +17,12 @@ export function sessionRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
       if (!window.success) {
         return c.json({ error: "invalid_input", message: "Give from and to as local dates." }, 400);
       }
-      return c.json({ sessions: await listSessions(deps, c.get("caller"), window.data) });
+      const caller = c.get("caller");
+      const [sessions, earlier] = await Promise.all([
+        listSessions(deps, caller, window.data),
+        earlierSessionDate(deps, caller, window.data.from),
+      ]);
+      return c.json({ sessions, earlier });
     })
     .get("/:id", async (c) => {
       const id = SessionID.safeParse(c.req.param("id"));

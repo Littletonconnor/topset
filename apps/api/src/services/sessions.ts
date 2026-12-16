@@ -1,6 +1,6 @@
 // Reading workouts: sessions in a window with their exercises and sets, in
 // three queries however many sessions there are (no row-by-row loading).
-import { and, asc, desc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, ne } from "drizzle-orm";
 import type { SessionID } from "@topset/schema/ids.ts";
 import type { LoggedSet, Session, SessionExercise } from "@topset/schema/log.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
@@ -138,6 +138,24 @@ export async function listSessions(deps: Deps, caller: Caller, window: DateWindo
     caller,
     rows.filter((row) => row.status !== "discarded"),
   );
+}
+
+/** The local date of the newest workout before `before`, or null when there is none. */
+export async function earlierSessionDate(deps: Deps, caller: Caller, before: string): Promise<string | null> {
+  const [row] = await deps.db
+    .select({ localDate: sessions.localDate })
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.athleteId, caller.athleteId),
+        lt(sessions.localDate, before),
+        isNull(sessions.deletedAt),
+        ne(sessions.status, "discarded"),
+      ),
+    )
+    .orderBy(desc(sessions.localDate))
+    .limit(1);
+  return row?.localDate ?? null;
 }
 
 export async function getSession(deps: Deps, caller: Caller, id: SessionID): Promise<Session | null> {

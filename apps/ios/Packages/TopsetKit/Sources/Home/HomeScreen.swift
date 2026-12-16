@@ -53,6 +53,8 @@ public enum HomeRoute: Equatable, Sendable {
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
+    /// Workouts back so far while a signed-in account's history restores; nil otherwise.
+    let restoredSoFar: Int?
 
     @Environment(\.modelContext) var context
     @Environment(\.openURL) var openURL
@@ -91,8 +93,12 @@ public struct HomeScreen: View {
     @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 
-    public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
+    public init(
+        now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil,
+        onRoute: @escaping (HomeRoute) -> Void
+    ) {
         self.now = now
+        self.restoredSoFar = restoredSoFar
         self.onRoute = onRoute
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
@@ -108,6 +114,7 @@ public struct HomeScreen: View {
                     // so Home leaves out Today's card rather than say the same thing twice.
                     if built, !editing, running.isEmpty { todayCard }
                     if connectivity.isOffline, !editing { offlineLine }
+                    if let restoredSoFar, !editing { restoringLine(restoredSoFar) }
                     if let deload, !editing {
                         DeloadOfferCard(
                             headline: deload.headline, detail: deload.detail,
@@ -157,6 +164,21 @@ public struct HomeScreen: View {
                 Button("Your AI on Home", glyph: "sparkles") { sheet = .aiSettings }
             }
         }
+    }
+
+    /// While a returning lifter's workouts come back from their account.
+    private func restoringLine(_ count: Int) -> some View {
+        Group {
+            if count == 0 {
+                Label("Restoring your workouts", glyph: "arrow.down")
+            } else {
+                Label("Restoring your workouts · \(count) so far", glyph: "arrow.down")
+            }
+        }
+        .font(.topsetFootnote)
+        .foregroundStyle(Palette.ink2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Space.s1)
     }
 
     /// The one quiet line while offline: Home reads the phone's own data, so

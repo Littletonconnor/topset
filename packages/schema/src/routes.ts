@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { Proposal, ProposalListQuery } from "./audit.ts";
 import { Session } from "./log.ts";
-import { DateWindow } from "./primitives.ts";
+import { DateWindow, LocalDate } from "./primitives.ts";
 import { HOME_ROUTES } from "./homeRoutes.ts";
 import { PROFILE_ROUTES } from "./profileRoutes.ts";
 import { signedOut } from "./route.ts";
@@ -14,7 +14,12 @@ import { SYNC_ROUTES } from "./syncRoutes.ts";
 
 /** Every non-2xx answer from a route: a stable code and, usually, a sentence for the lifter. */
 export const HttpError = z.object({ error: z.string(), message: z.string().optional() });
-export const SessionList = z.object({ sessions: z.array(Session) });
+/**
+ * One window of workouts. `earlier` is the date of the newest workout before
+ * the window, or null when there is none, so a phone restoring an account
+ * pages back through history without asking for empty windows.
+ */
+export const SessionList = z.object({ sessions: z.array(Session), earlier: LocalDate.nullable() });
 export const ProposalList = z.object({ proposals: z.array(Proposal) });
 
 /** Accepting or rejecting fails the way a tool call does, with a ToolError saying what to do next. */

@@ -45,7 +45,7 @@ struct AppTabs: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab(value: AppTab.home) {
-                HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: open)
+                HomeScreen(restoredSoFar: sync.restoredSoFar, onRoute: open)
             } label: {
                 AppTab.home.label(selection: selection)
             }

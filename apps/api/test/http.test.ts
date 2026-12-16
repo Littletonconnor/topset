@@ -1,7 +1,7 @@
 import { Athlete } from "@topset/schema/athlete.ts";
 import { Session } from "@topset/schema/log.ts";
+import { SessionList } from "@topset/schema/routes.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { z } from "zod";
 import { devToken } from "../src/services/auth.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
@@ -13,7 +13,7 @@ import type { Served } from "./serve.ts";
 let database: TestDatabase;
 let served: Served;
 const athlete = { id: seededAthleteId(1), name: "Sam" };
-const Listed = z.object({ sessions: z.array(Session) });
+const Listed = SessionList;
 const auth = { authorization: `Bearer ${devToken(athlete.id)}` };
 
 beforeAll(async () => {
@@ -166,5 +166,20 @@ describe("proposals and undo for the lifter", () => {
       headers: auth,
     });
     expect(response.status).toBe(404);
+  });
+});
+
+describe("restoring a phone", () => {
+  it("names the newest earlier workout's date, so a restoring phone can page back to the first", async () => {
+    const before = await fetch(`${served.url}/v1/sessions?from=2000-01-01&to=2026-12-13`, { headers: auth });
+    const older = Listed.parse(await before.json());
+    const newest = older.sessions
+      .map((session) => session.local_date)
+      .toSorted()
+      .at(-1);
+    expect(newest).toBeDefined();
+    const page = await fetch(`${served.url}/v1/sessions?from=2026-12-14&to=2026-12-20`, { headers: auth });
+    expect(Listed.parse(await page.json()).earlier).toBe(newest);
+    expect(older.earlier).toBeNull();
   });
 });

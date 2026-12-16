@@ -873,18 +873,6 @@ sessions, records and lifts that moved.**
 - [ ] 🤖 Build it from the phone's own data, opened from Home at the start
       of a month or year and from History any time.
 
-## Welcome back on sign-in
-
-You › Account › Sign out keeps everything in the account and clears the
-phone. Signing in again, or on a new iPhone, should bring it all back.
-**Done when signing out and back in shows the same History, programs,
-profile and settings, without setup again.**
-
-- [ ] 🤖 After sign-in, read the profile, settings and gyms; a lifter with a
-      profile on the server skips setup.
-- [ ] 🤖 Pull past workouts (`GET /v1/sessions`, paged) into the phone's
-      store, with a Restoring row on Home while it runs.
-
 ## Later
 
 ### Xcode 27
@@ -941,6 +929,16 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Welcome back on sign-in
+
+You › Account › Sign out keeps everything in the account and clears the
+phone. Signing in again, or on a new iPhone, brings it all back.
+
+- [x] 🤖 After sign-in, read the profile, settings and gyms; a lifter with a
+      profile on the server skips setup.
+- [x] 🤖 Pull past workouts (`GET /v1/sessions`, paged back by its `earlier`
+      date) into the phone's store, with a Restoring line on Home while it runs.
 
 ### Profile photo
 
