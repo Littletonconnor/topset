@@ -52,7 +52,7 @@ Every target carries an 80-character `because` (RFC 0023 goal 4). It names the r
 
 1. **Each lift moves at its own pace.** In the simulated year, lifters whose true gain rates differ by 4× reach the same share of their ceiling (within 10 points) by week 52. Measured by a new simulation check.
 2. **Ratings converge.** A simulated lifter who rates one rep easy or hard has their working sets land within ±1 RPE of target within 6 sessions of a lift being calibrated. Measured by the simulation.
-3. **Stalls end sooner.** The median stall in the simulated year ends (a new best) within 3 sessions of its first response, down from the current figure, which the change records first. Measured by the simulation.
+3. **Stalls end sooner.** The median stall in the simulated year ends (a new best) within 3 sessions of its first response, and no stall lasts more than 9 sessions without a change of load, rep range or exercise. Measured by the simulation.
 4. **Every program is checked before it starts.** 100% of programs proposed by the lifter, by Topset or by an AI carry a fit result, and every seeded misfit in a fixture set (days, minutes, equipment, constraint, volume) is flagged. Measured by fixtures in TypeScript and Swift.
 5. **Every number explains itself.** Every target has a reason with up to three named inputs, readable on the phone and over MCP. Measured by fixtures.
 6. **Nothing needs AI, and nothing slows down.** All rules run on the phone within the Instant budgets: the lifter model for 40 lifts over a year rebuilds in at most 10 ms, and logging a set stays at most 50 ms. Measured by the perf tests.
@@ -101,7 +101,7 @@ A stall is detected as RFC 0025 defines it. The response is the first cause that
 | Rep range worn out | Same rep range for 2 or more blocks                                              | Move to the neighbouring range next block (6–10 ↔ 10–15)    |
 | Stopped answering  | A drop has already been tried in this block                                      | Swap to a lift that keeps the stimulus next block (part 8)  |
 
-Responses inside a block change only the load and reps of that lift; responses at the next block change the program and are proposed (part 10).
+Responses inside a block change only the load and reps of that lift; responses at the next block change the program and are proposed in the block check-in (see How the lifter sees it).
 
 ### 6. Volume that adapts per muscle (moderate in direction [[2]](#sources)[[9]](#sources), weak in numbers)
 
@@ -200,7 +200,7 @@ Several sources were read as abstracts or preprints, as marked. No vendor publis
 
 ## Tradeoffs and risks
 
-- **More rules to keep in step.** Ten parts in two languages raise the cost of every change. Shared fixtures and the simulated lifters are the guard; a part that cannot be shown to help in the simulation is not built.
+- **More rules to keep in step.** The lifter model and its nine rules, in two languages, raise the cost of every change. Shared fixtures and the simulated lifters are the guard; a rule that cannot be shown to help in the simulation is not built.
 - **Noisy learning.** Pace and rating offset learned from noisy ratings could chase noise. Both shrink toward priors and move by weighted updates, and both are bounded.
 - **A check-in the lifter ignores.** If the block check-in goes unanswered, the next block starts as it was, with only load and rep changes applied; nothing waits on it.
 - **Revisit** if Topset's own logs show the pace-based step missing more sets than double progression did, or if most lifters turn off check-in changes.
