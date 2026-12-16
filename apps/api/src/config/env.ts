@@ -24,6 +24,23 @@ export const Env = z
      * account's data is still deleted, and the sign-in stays.
      */
     SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_").optional(),
+    /**
+     * The Sign in with Apple key (Apple Developer › Keys), used only by
+     * Delete account to end Apple's grant, as Apple requires. All four or
+     * none; unset, the account is still deleted and the grant stays.
+     */
+    APPLE_TEAM_ID: z
+      .string()
+      .regex(/^[A-Z0-9]{10}$/, "a 10-character Apple team id")
+      .optional(),
+    APPLE_KEY_ID: z
+      .string()
+      .regex(/^[A-Z0-9]{10}$/, "a 10-character key id")
+      .optional(),
+    /** The .p8 file's whole text, BEGIN and END lines included. */
+    APPLE_SIGN_IN_KEY: z.string().includes("BEGIN PRIVATE KEY").optional(),
+    /** The app's bundle id. */
+    APPLE_CLIENT_ID: z.string().default("app.topset.Topset"),
     /** Where this API is reached, https://mcp.gettopset.app. Names the MCP resource AI apps sign in for. */
     PUBLIC_URL: z.url().optional(),
     /**
@@ -62,6 +79,12 @@ export const Env = z
       message: "AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and PUBLIC_URL",
       path: ["AUTH_MODE"],
     },
+  )
+  .refine(
+    (env) =>
+      [env.APPLE_TEAM_ID, env.APPLE_KEY_ID, env.APPLE_SIGN_IN_KEY].every((value) => value === undefined) ||
+      [env.APPLE_TEAM_ID, env.APPLE_KEY_ID, env.APPLE_SIGN_IN_KEY].every((value) => value !== undefined),
+    { message: "APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_SIGN_IN_KEY go together", path: ["APPLE_SIGN_IN_KEY"] },
   );
 
 export type AuthMode = z.infer<typeof AuthMode>;

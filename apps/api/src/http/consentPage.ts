@@ -11,9 +11,9 @@ export interface ConsentPageConfig {
   readonly publishableKey: string;
 }
 
-/** Optional grants, in the order the page lists them. training:read is always granted. */
+/** Optional grants, in the order the page lists them. training:read is always granted. Health starts unticked. */
 const CHOICES = [
-  ["health:read", "Read sleep, resting heart rate and HRV", "From Apple Health, for readiness."],
+  ["health:read", "Read your Apple Health data", "Sleep, resting heart rate and HRV. Off unless you tick it."],
   ["program:propose", "Draft programs and changes", "You accept or reject every draft in the app."],
   ["log:write", "Log workouts you describe", "Each one shows who logged it, and you can undo it."],
   ["notes:write", "Save check-ins and notes", "Weekly check-ins and block reviews, kept in Topset."],
@@ -52,7 +52,7 @@ const AI_MARKS = Object.fromEntries(
 function choicesHtml(): string {
   return CHOICES.map(
     ([scope, title, detail]) =>
-      `<label class="row"><input type="checkbox" name="scope" value="${scope}" checked><span><b>${title}</b><small>${detail}</small></span></label>`,
+      `<label class="row"><input type="checkbox" name="scope" value="${scope}"${scope === "health:read" ? "" : " checked"}><span><b>${title}</b><small>${detail}</small></span></label>`,
   ).join("");
 }
 
@@ -61,8 +61,8 @@ const BODY = `<main>
 <form id="email-form"><input type="email" id="email" autocomplete="email" placeholder="you@example.com" required><button class="go">Email me a code</button></form>
 <form id="code-form" hidden><p id="sent"></p><input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button class="go">Sign in</button></form></section>
 <section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
-<div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
-<p>You can change this or disconnect any time in Topset under You › AI connections.</p>
+<div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts, body weight and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
+<p id="third"></p><p>You can change this or disconnect any time in Topset under You › AI connections.</p>
 <button class="go" id="allow">Connect</button><button class="quiet" id="deny">Don't connect</button></section>
 <section id="setup" hidden><h1>Set up Topset first</h1><p>Open Topset on your iPhone and sign in with the same email, then connect your AI again.</p></section>
 <p class="err" id="error" role="alert"></p></main>`;
@@ -88,6 +88,7 @@ async function load(){
   $("title").textContent="Connect "+d.client_name+" to Topset";
   const mark=$("ai-mark");if(mark&&d.client_verified&&Object.hasOwn(M,d.client_name)){mark.outerHTML=M[d.client_name];$("ai-dots").hidden=false;}
   $("who").textContent=d.client_name+" will see your training"+(d.email?" as "+d.email:"")+". Choose what else it may do.";
+  $("third").textContent=d.client_name+" is a separate company. What you allow here is sent to it, and its own privacy policy covers what it does with it.";
   if(!d.client_verified){$("unverified").hidden=false;$("unverified").textContent="Topset couldn't confirm which app this is: \u201C"+d.client_name+"\u201D is the name it gave itself. Connect only if you just started this from an app you trust.";}
   show("consent");
 }

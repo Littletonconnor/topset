@@ -18,6 +18,7 @@ describe("parseEnv", () => {
       DATABASE_POOL_MAX: 5,
       AUTH_MODE: "supabase",
       DEVELOPER_ATHLETE_IDS: [],
+      APPLE_CLIENT_ID: "app.topset.Topset",
       ...SUPABASE,
     });
   });
@@ -38,6 +39,18 @@ describe("parseEnv", () => {
 
   it("needs none of them for dev sign-in", () => {
     expect(parseEnv({ DATABASE_URL, AUTH_MODE: "dev" }).AUTH_MODE).toBe("dev");
+  });
+
+  it("takes the Apple key whole or not at all", () => {
+    const apple = {
+      APPLE_TEAM_ID: "TEAM123456",
+      APPLE_KEY_ID: "KEY1234567",
+      APPLE_SIGN_IN_KEY: "-----BEGIN PRIVATE KEY-----x",
+    };
+    expect(parseEnv({ DATABASE_URL, AUTH_MODE: "dev", ...apple }).APPLE_KEY_ID).toBe("KEY1234567");
+    expect(() => parseEnv({ DATABASE_URL, AUTH_MODE: "dev", ...apple, APPLE_KEY_ID: undefined })).toThrow(
+      /go together/,
+    );
   });
 
   it("names a missing database URL", () => {

@@ -52,6 +52,12 @@ named, or tell any thread.
 
 ### Other decisions
 
+- [ ] 🙋 **Add the Sign in with Apple key to Railway** (since 16 Dec; thread
+      "Critique the app through ten lenses"). Apple Developer › Keys › +,
+      tick Sign in with Apple for app.topset.Topset, download the .p8, then
+      in Railway set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_SIGN_IN_KEY`
+      (the file's whole text). Delete account then ends Apple's grant, which
+      App Review checks.
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The
       live workout is App Store feature-ready**, then 2 and 3.
