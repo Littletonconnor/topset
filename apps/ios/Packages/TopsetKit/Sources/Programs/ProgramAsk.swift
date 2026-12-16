@@ -10,34 +10,34 @@ import Training
 /// `PeriodVolume.groupTargets`, the same bands the review screen draws; the
 /// rules beside them are the server's `topset://methodology`.
 struct ProgramAsk: Hashable, Sendable {
-    var goal: Goal
     var experience: Experience
-    /// Empty when setup left the days out.
-    var weekdays: [Weekday]
-    /// Nil when setup left it out.
-    var sessionMinutes: Int?
     /// The lifter's own words: "bench 275 by summer".
     var goalNote: String?
+    /// This block's goal, muscles to bring up, week, session, length and lifts.
+    var block: BlockChoices
+
+    var goal: Goal { block.goal }
+
+    init(experience: Experience, goalNote: String? = nil, block: BlockChoices) {
+        self.experience = experience
+        self.goalNote = goalNote
+        self.block = block
+    }
 
     init(
         goal: Goal, experience: Experience, weekdays: [Weekday], sessionMinutes: Int? = nil, goalNote: String? = nil
     ) {
-        self.goal = goal
-        self.experience = experience
-        self.weekdays = weekdays.sorted()
-        self.sessionMinutes = sessionMinutes
-        self.goalNote = goalNote
-    }
-
-    init(athlete: Athlete?) {
         self.init(
-            goal: athlete?.goal ?? .general, experience: athlete?.experience ?? .intermediate,
-            weekdays: athlete?.trainingDays ?? [], sessionMinutes: athlete?.sessionMinutes,
-            goalNote: athlete?.goalNote)
+            experience: experience, goalNote: goalNote,
+            block: BlockChoices(goal: goal, weekdays: weekdays, sessionMinutes: sessionMinutes))
     }
 
-    /// Weeks that build before the deload week, as Build it for me plans.
-    static let buildWeeks = ProgramBuilder.buildWeeks
+    /// The profile, with this block's choices when the form has them.
+    init(athlete: Athlete?, block: BlockChoices? = nil) {
+        self.init(
+            experience: athlete?.experience ?? .intermediate, goalNote: athlete?.goalNote,
+            block: block ?? BlockChoices(athlete: athlete))
+    }
 
     /// Weekly sets a muscle starts the block at: 8 new or for general
     /// fitness, 10 intermediate, 12 advanced.
@@ -68,6 +68,7 @@ struct ProgramAsk: Hashable, Sendable {
 
     /// "4 days a week on Monday, Tuesday, Thursday and Friday".
     private var week: String {
+        let weekdays = block.weekdays
         guard !weekdays.isEmpty else { return "on the days a week my Topset profile sets" }
         let names = weekdays.map(\.name)
         let list =
@@ -76,7 +77,7 @@ struct ProgramAsk: Hashable, Sendable {
     }
 
     private var minutes: String {
-        sessionMinutes.map { ", \($0) minutes a session at most" } ?? ""
+        block.sessionMinutes.map { ", \($0) minutes a session at most" } ?? ""
     }
 
     private var said: String {
@@ -100,6 +101,20 @@ struct ProgramAsk: Hashable, Sendable {
         """
     }
 
+    /// "Bring up chest and side delts: …", or nothing.
+    private var focusLine: String {
+        guard let names = block.focusText else { return "" }
+        return "\n\nBring up \(names.lowercased()): put them first in their sessions and give them "
+            + "\(BlockChoices.focusSets) more sets a week than the rest, within 20."
+    }
+
+    private var liftsLine: String {
+        switch block.exercises {
+        case .keep: "keep the main lifts I've been progressing on"
+        case .fresh: "a fresh set of exercises, keeping only what my constraints need"
+        }
+    }
+
     private var strengthLine: String {
         goal == .strength
             ? "\nMain barbell lifts 4–6 reps, about 5 hard sets a week each; add a day before adding sets." : ""
@@ -108,8 +123,8 @@ struct ProgramAsk: Hashable, Sendable {
     /// The words typed into the chat for a new program.
     var prompt: String {
         """
-        Build me a new Topset program \(aim): \(week)\(minutes). \(Self.buildWeeks + 1) weeks, \
-        \(Self.buildWeeks) that build and then a deload week.\(said)
+        Build me a new Topset program \(aim): \(week)\(minutes). \(block.weeks) weeks, \
+        \(block.buildWeeks) that build and then a deload week.\(said)\(focusLine)
 
         Read get_athlete and respect every constraint and piece of equipment, then get_program and \
         get_training_summary for last_28_days so it starts from where I am, and topset://methodology.
@@ -121,7 +136,7 @@ struct ProgramAsk: Hashable, Sendable {
 
         Reps: barbell compounds 6–10, other compounds 8–12, isolation 10–15, raises and calves 12–20. \
         RPE 7 on compounds and 8 on isolation in week 1, with ramp on. Compounds first, lifts that load the \
-        muscle long, and keep the main lifts I've been progressing on.\(strengthLine)
+        muscle long, and \(liftsLine).\(strengthLine)
 
         Run validate_program until it's valid, then send it with propose_program. Explain it in a few lines \
         and tell me to review it in the Topset app.

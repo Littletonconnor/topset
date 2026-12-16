@@ -12,6 +12,8 @@ import Training
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
+        /// Build it for me, after Your block: the program Topset made.
+        case built
         case week
         case day(String)
         case review
@@ -29,6 +31,8 @@ struct NewProgramSheet: View {
     @State private var draft: PlanDraft?
     @State private var path: [Step] = []
     @State private var copiedFrom: CopySource?
+    /// Build it for me's Your block answers, filled in from the profile.
+    @State private var block: BlockChoices?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,7 +40,9 @@ struct NewProgramSheet: View {
                 switch start {
                 case .ask:
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
-                case .forMe, .fromHistory:
+                case .forMe:
+                    BlockFormScreen(block: blockChoices, experience: experience, onBuild: buildForMe)
+                case .fromHistory:
                     builtForYou
                 case .build:
                     if let draft {
@@ -58,6 +64,8 @@ struct NewProgramSheet: View {
             .navigationDestination(for: Step.self) { step in
                 if let draft {
                     switch step {
+                    case .built:
+                        builtForYou
                     case .week:
                         WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }) { path.append(.review) }
                     case .day(let key):
@@ -70,6 +78,28 @@ struct NewProgramSheet: View {
         }
         .onAppear(perform: begin)
         .interactiveDismissDisabled(start != .ask)
+    }
+
+    /// Your block's answers, filled in from the profile until the lifter changes one.
+    private var blockChoices: Binding<BlockChoices> {
+        Binding(get: { block ?? BlockChoices(athlete: athletes.first) }, set: { block = $0 })
+    }
+
+    private var experience: Experience { athletes.first?.experience ?? .intermediate }
+
+    /// Topset builds the block from Your block and opens it for review.
+    private func buildForMe() {
+        let athlete = athletes.first
+        let choices = block ?? BlockChoices(athlete: athlete)
+        let familiar = Set(ExerciseStatsQuery.nextLoads(for: ProgramBuilder.candidateIDs, in: context).keys)
+        let input = ProgramBuilder.Input(athlete: athlete, block: choices, familiar: familiar)
+        guard let plan = ProgramBuilder.build(input) else { return }
+        draft = PlanDraft(
+            plan: plan, original: nil, experience: athlete?.experience ?? .intermediate, startingLoad: startingLoad)
+        Diagnostics.note(
+            "program built for lifter", area: "programs",
+            ["days": .int(plan.days.count), "focus": .int(choices.focus.count), "weeks": .int(plan.weeks)])
+        path = [.built]
     }
 
     /// Build it for me: the program Topset made, to review, with Edit to change it first.
@@ -100,13 +130,7 @@ struct NewProgramSheet: View {
         guard draft == nil else { return }
         switch start {
         case .ask: return
-        case .forMe:
-            let athlete = athletes.first
-            guard let plan = ProgramBuilder.build(ProgramBuilder.Input(athlete: athlete)) else { return }
-            draft = PlanDraft(
-                plan: plan, original: nil, experience: athlete?.experience ?? .intermediate,
-                startingLoad: startingLoad)
-            Diagnostics.note("program built for lifter", area: "programs", ["days": .int(plan.days.count)])
+        case .forMe: return
         case .fromHistory:
             Task { await beginFromHistory() }
         case .copy:

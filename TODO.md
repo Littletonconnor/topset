@@ -30,13 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Pick how a new program's block is chosen** (since 16 Dec; thread
-      "Make Ask your AI build a targeted program").
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
-      boards AP.A to AP.C. Recommended **A · Your block**: goal, muscles to
-      bring up, days, session, length and exercises, filled in from your
-      profile, on Ask your AI and Build it for me alike. Also B · three
-      questions first, and C · Focus and Length only.
 - [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
       page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
       boards H.0 to H.C. H.0 checks today's Home against Apple's
