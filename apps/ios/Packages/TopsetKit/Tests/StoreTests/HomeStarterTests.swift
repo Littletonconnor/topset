@@ -51,19 +51,6 @@ struct HomeStarterTests {
         #expect(HomeStarter.tidy([calendar]) == [calendar])
     }
 
-    @Test("an early Home outlines what is still to come, never what it already shows")
-    func upcoming() {
-        let none = HomeStarter.upcoming(after: [], facts: .init(), limit: 2)
-        #expect(none == [.calendar, .strength])
-        var facts = HomeStarter.Facts()
-        facts.workouts = 2
-        facts.hasProgram = true
-        facts.mainLift = "back-squat"
-        let items = HomeStarter.firstItems(stage: .beginner, facts: facts)
-        #expect(HomeStarter.upcoming(after: items, facts: facts, limit: 1) == [.records])
-        #expect(HomeStarter.upcoming(after: items, facts: facts, limit: 0).isEmpty)
-    }
-
     @Test("an AI's first finding puts the AI stack on top before any widget")
     func aiStackFirst() throws {
         var facts = HomeStarter.Facts()

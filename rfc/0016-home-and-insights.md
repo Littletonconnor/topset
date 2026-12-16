@@ -1,6 +1,6 @@
 # RFC 0016: Home as a training journal
 
-Status: Accepted (12 Dec 2026). Amended (12 Dec 2026): insight kinds, one action per insight, lifter stages, the Calendar widget. Amended (13 Dec 2026): Home leaves out the Today card while a workout runs.
+Status: Accepted (12 Dec 2026). Amended (12 Dec 2026): insight kinds, one action per insight, lifter stages, the Calendar widget. Amended (13 Dec 2026): Home leaves out the Today card while a workout runs. Parts 1, 2 (the grid) and 7 replaced by [RFC 0027](0027-home-as-a-summary.md) (16 Dec 2026).
 
 ## Summary
 

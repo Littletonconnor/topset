@@ -43,13 +43,14 @@ public enum HomeRoute: Equatable, Sendable {
     }
 }
 
-/// Home, in three layers with three owners. Today's card (Topset) opens the
-/// page with the one blue button and scrolls away with everything else, so it
-/// never covers a widget; while a workout runs, the workout bar above the tabs
-/// takes its place. The lifter's widgets fill a
-/// two-column grid they arrange like the iPhone Home Screen. Their connected
-/// AI's findings land in one AI stack the lifter places. Home is complete
-/// with no AI, no Health and no history: each widget shows its own empty state.
+/// Home (the Today tab), as a summary like Apple's Health: this week's
+/// days at the top, lifted against planned; Today's card with the day's
+/// lifts and its one blue button; Highlights, which Topset writes from the
+/// log and a connected AI adds findings to; then Pinned, the charts the
+/// lifter chose, in a list they edit. While a workout runs, the workout bar
+/// above the tabs takes the place of Today's card. Home is complete with no
+/// AI, no Health and no history: Highlights takes no space with nothing to
+/// say, and each pinned chart shows its own empty state.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
@@ -73,7 +74,6 @@ public struct HomeScreen: View {
     @AppStorage("home.autoAddedOn") var autoAddedOn = ""
     @State var data = HomeData()
     @State var built = false
-    @State var editing = false
     @State var sheet: HomeSheet?
     /// Worked out when the data changes, never in `body`.
     @State var today = HomeToday.noProgram
@@ -83,8 +83,12 @@ public struct HomeScreen: View {
     @State var pinned: [String: HomeInsight] = [:]
     /// The layout's items, decoded once each time the layout is saved.
     @State var items: [HomeItemRecord] = []
-    /// Outlines of widgets still to come, while Home is early and untouched.
-    @State var upcoming: [WidgetType] = []
+    /// This week's days lifted against planned, for the week card.
+    @State var week = WeekPlan(data: HomeData())
+    /// What Topset noticed in the log, for Highlights.
+    @State var highlights: [HomeHighlight] = []
+    /// Each of today's lifts' next load from the lifter's own sets, for Today's lineup.
+    @State var loads: [String: Double] = [:]
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
     /// A finding the lifter just cleared, off Home until its Undo goes.
@@ -110,12 +114,12 @@ public struct HomeScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    // While a workout runs, the bar above the tabs is the way back to it,
-                    // so Home leaves out Today's card rather than say the same thing twice.
-                    if built, !editing, running.isEmpty { todayCard }
-                    if connectivity.isOffline, !editing { offlineLine }
-                    if let restoredSoFar, !editing { restoringLine(restoredSoFar) }
-                    if let deload, !editing {
+                    if built {
+                        WeekCalendarCard(week: week, range: data.weekRanges.first) { onRoute(.history) }
+                    }
+                    if connectivity.isOffline { offlineLine }
+                    if let restoredSoFar { restoringLine(restoredSoFar) }
+                    if let deload {
                         DeloadOfferCard(
                             headline: deload.headline, detail: deload.detail,
                             take: deload.week == nil ? nil : { answer(deload, take: true) },
@@ -124,7 +128,10 @@ public struct HomeScreen: View {
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
-                    if built { grid }
+                    // While a workout runs, the bar above the tabs is the way back to it,
+                    // so Home leaves out Today's card rather than say the same thing twice.
+                    if built, running.isEmpty { todayCard }
+                    if built { sections }
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.top, Space.s2)
@@ -152,17 +159,10 @@ public struct HomeScreen: View {
         }
     }
 
-    @ViewBuilder
     private var headerButtons: some View {
-        if editing {
-            Button("Add widgets", systemImage: "plus") { sheet = .gallery }
-            Button("Done") { editing = false }.buttonStyle(.glassProminent)
-        } else {
-            MoreMenu {
-                Button("Edit Home", systemImage: "square.grid.2x2") { editing = true }
-                Button("Add widgets", systemImage: "plus") { sheet = .gallery }
-                Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
-            }
+        MoreMenu {
+            Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
+            Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
         }
     }
 
@@ -194,7 +194,7 @@ public struct HomeScreen: View {
     private var todayCard: some View {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
-            hasAI: !connections.isEmpty, onRoute: onRoute
+            hasAI: !connections.isEmpty, loads: loads, onRoute: onRoute
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }

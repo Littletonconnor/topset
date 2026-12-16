@@ -4,8 +4,10 @@ import Store
 import SwiftUI
 import Training
 
-/// Today's card, first on Home. Topset owns it: the lifter never moves or
-/// removes it, and its one blue button is the first thing on the page. It
+/// Today's card, under the week on Home. Topset owns it: the lifter never
+/// moves or removes it, and its one blue button is the page's one action. A
+/// day still to do lists its lifts with each one's starting weight, so the
+/// lifter sees the workout before starting it. It
 /// scrolls with the widgets, so it never covers them. Home leaves it out while
 /// a workout runs: the workout bar above the tabs resumes it.
 struct TodayCard: View {
@@ -14,6 +16,8 @@ struct TodayCard: View {
     var note: String?
     let week: (now: Int, of: Int)?
     let hasAI: Bool
+    /// Each lift's next load from the lifter's own sets, for the lineup.
+    var loads: [String: Double] = [:]
     let onRoute: (HomeRoute) -> Void
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -58,6 +62,9 @@ struct TodayCard: View {
                 Text(detail).font(isSentence ? .topsetBody : .topsetCallout).foregroundStyle(Palette.ink2)
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Space.s1)
+            }
+            if let lineupDay = today.lineupDay {
+                TodayLineup(day: lineupDay, loads: loads).padding(.top, Space.s4)
             }
             buttons.padding(.top, Space.s4)
         }
@@ -129,5 +136,47 @@ extension TodayCard {
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             .padding(.top, Space.s1)
+    }
+}
+
+/// A day's lifts on Today's card: each one's drawing, name, sets and reps,
+/// and the weight it starts at. Five at most; the rest are counted.
+struct TodayLineup: View {
+    let day: ProgramDay
+    let loads: [String: Double]
+    @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
+
+    static let shown = 5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            ForEach(day.prescriptions.prefix(Self.shown)) { prescription in
+                HStack(spacing: Space.s3) {
+                    ExerciseIcon(prescription.exerciseID, size: min(drawing, 56))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
+                            .foregroundStyle(Palette.ink).lineLimit(2)
+                        Text(verbatim: sets(prescription)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                    Spacer(minLength: Space.s2)
+                    if let start = PlanText.start(prescription, lastLb: loads[prescription.exerciseID]),
+                        !start.hasPrefix("@")
+                    {
+                        Text(verbatim: start).font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if day.prescriptions.count > Self.shown {
+                let more = day.prescriptions.count - Self.shown
+                Text(verbatim: more == 1 ? "1 more lift" : "\(more) more lifts").font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+            }
+        }
+    }
+
+    /// "3 × 6–8 @ 8".
+    private func sets(_ prescription: Prescription) -> String {
+        [PlanText.setsAndReps(prescription), PlanText.rpe(prescription.rpe)].compactMap { $0 }.joined(separator: " ")
     }
 }

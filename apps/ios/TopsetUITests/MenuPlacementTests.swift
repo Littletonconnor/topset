@@ -30,7 +30,8 @@ final class MenuPlacementTests: XCTestCase {
     /// Home's ⋯ beside the title.
     @MainActor func testHomeMenu() {
         let app = Launch.app(Launch.Options(screen: "home"))
-        checkMenu(app, button: app.buttons["More"].firstMatch, item: app.buttons["Edit Home"].firstMatch, name: "home")
+        checkMenu(
+            app, button: app.buttons["More"].firstMatch, item: app.buttons["Edit Pinned"].firstMatch, name: "home")
     }
 
     /// The live workout's ⋯ beside the lift's name, and Remove's question.
