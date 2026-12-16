@@ -40,6 +40,8 @@ struct MonthView: View {
     @State private var offDays = OffDays(in: DateInterval())
     /// Days the running program plans from today to the month's end.
     @State private var planned: Set<String> = []
+    /// "9 days this month · 2 this week", counted when the workouts change.
+    @State private var summary: MonthSummary?
 
     init(month: Date, isNew: Bool, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
         grid = MonthGrid(month: month)
@@ -68,7 +70,9 @@ struct MonthView: View {
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
+            recount()
         }
+        .onChange(of: thisWeek.map(\.id)) { recount() }
         .onChange(of: overridesKey, initial: true) { findOffDays() }
         .onChange(of: programsKey, initial: true) { findPlanned() }
         .onAppear(perform: openTour)
@@ -84,12 +88,16 @@ struct MonthView: View {
         programs.map { "\($0.id):\($0.status.rawValue):\($0.current?.number ?? 0)" }.sorted()
     }
 
-    /// The count under the month's name: nil while the month has no workouts.
-    private var summary: MonthSummary? {
-        guard !trained.isEmpty else { return nil }
+    /// Counts the month's days and this week's, so drawing only reads.
+    /// Nil while the month has no workouts.
+    private func recount() {
+        guard !trained.isEmpty else {
+            summary = nil
+            return
+        }
         let isThisMonth = grid.interval.contains(.now)
         let week = HistoryCounts(thisWeek.map(\.startedAt), now: .now).week
-        return MonthSummary(days: trained.count, week: isThisMonth ? week : nil, month: grid.interval.start)
+        summary = MonthSummary(days: trained.count, week: isThisMonth ? week : nil, month: grid.interval.start)
     }
 
     /// The running program's days from today to the month's end; none for a
