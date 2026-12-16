@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 import Training
 

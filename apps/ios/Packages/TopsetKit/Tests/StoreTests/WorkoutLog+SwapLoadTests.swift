@@ -31,8 +31,8 @@ struct WorkoutLogSwapLoadTests {
             _ = log.finish(workout, at: date)
         }
         let today = log.add(incline, to: log.start(), for: nil)
-        let added = try #require(
-            log.swap(today, for: try #require(Catalog.exercise("dumbbell-bench-press")), athlete: nil))
+        let dumbbell = try #require(Catalog.exercise("dumbbell-bench-press"))
+        let added = try #require(log.swap(today, for: dumbbell, athlete: nil))
         let load = try #require(added.targetLoadLb)
         // Incline e1RM about 200; dumbbell bench is 0.38 / 0.85 of it, about 89 per hand at 1RM.
         #expect(load > 40 && load < 90)
