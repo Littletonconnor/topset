@@ -37,21 +37,29 @@ extension WorkoutLog {
             },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
         descriptor.fetchLimit = Self.ratingOffsetScan
+        descriptor.propertiesToFetch = [\.loadLb, \.reps, \.rpe, \.typeRaw, \.completedAt]
         descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
         let sets = (try? context.fetch(descriptor)) ?? []
-        var lifts: [String: [String: [RatingOffset.Set]]] = [:]
+        // One lift in one workout is one session: read its lift and day once,
+        // not once a set. A discarded workout is deleted with its sets.
+        var sessions: [ObjectIdentifier: (lift: String, day: String, sets: [RatingOffset.Set])] = [:]
         for set in sets {
-            guard let exercise = set.exercise, let workout = exercise.workout, workout.status != .discarded else {
-                continue
+            guard let exercise = set.exercise else { continue }
+            let key = ObjectIdentifier(exercise)
+            let row = RatingOffset.Set(loadLb: set.loadLb ?? 0, reps: set.reps, rpe: set.rpe, type: set.typeRaw)
+            if sessions[key] != nil {
+                sessions[key]?.sets.append(row)
+            } else if let day = exercise.workout?.localDate {
+                sessions[key] = (exercise.exerciseID, day, [row])
             }
-            let row = RatingOffset.Set(loadLb: set.loadLb ?? 0, reps: set.reps, rpe: set.rpe, type: set.type.rawValue)
-            lifts[exercise.exerciseID, default: [:]][workout.localDate, default: []].append(row)
         }
-        let sessions = lifts.values.map { days in
+        var lifts: [String: [String: [RatingOffset.Set]]] = [:]
+        for session in sessions.values { lifts[session.lift, default: [:]][session.day, default: []] += session.sets }
+        let byLift = lifts.values.map { days in
             days.map { RatingOffset.Session(localDate: $0.key, sets: $0.value) }.sorted { $0.localDate < $1.localDate }
         }
         let experience = Profile(context: context).current()?.experience ?? .intermediate
-        return RatingOffset.learn(lifts: sessions, experience: experience, asOf: LocalDate.string(for: date))
+        return RatingOffset.learn(lifts: byLift, experience: experience, asOf: LocalDate.string(for: date))
     }
 
     /// The whole reps to read this workout's ratings by: the offset from
