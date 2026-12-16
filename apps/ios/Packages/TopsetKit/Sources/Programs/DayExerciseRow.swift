@@ -32,7 +32,7 @@ struct DayExerciseRow: View {
                     }
                 }
                 if let change {
-                    Label(change, glyph: "calendar.badge.clock")
+                    Label(change, systemImage: "calendar.badge.clock")
                         .font(.topsetFootnote.weight(.medium))
                         .foregroundStyle(Palette.accentText)
                         .labelStyle(.titleAndIcon)
@@ -57,7 +57,7 @@ struct DayExerciseRow: View {
 
     private func chip(_ text: String, symbol: String? = nil) -> some View {
         HStack(spacing: 3) {
-            if let symbol { Image(glyph: symbol).imageScale(.small) }
+            if let symbol { Image(systemName: symbol).imageScale(.small) }
             Text(verbatim: text).monospacedDigit()
         }
         .font(.topsetFootnote.weight(.medium))

@@ -80,8 +80,9 @@ struct WeekRing: View {
             VStack(spacing: -2) {
                 Text(verbatim: "\(week.done)").font(.system(.title2, design: .rounded, weight: .bold))
                 if let target = week.target {
-                    Text(verbatim: "of \(target)").font(.system(size: 10, weight: .semibold)).foregroundStyle(
-                        .secondary)
+                    Text(verbatim: "of \(target)").font(.caption2.weight(.semibold)).minimumScaleFactor(0.9)
+                        .foregroundStyle(
+                            .secondary)
                 }
             }
         }

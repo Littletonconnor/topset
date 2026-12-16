@@ -31,7 +31,7 @@ struct ImportPickSheet: View {
                     Button {
                         pick(ImportAnswers.ownExercise)
                     } label: {
-                        Label("Keep as my own exercise", glyph: "plus")
+                        Label("Keep as my own exercise", systemImage: "plus")
                             .foregroundStyle(Palette.accentText)
                     }
                 }
@@ -70,7 +70,7 @@ struct ImportPickSheet: View {
                 }
                 Spacer()
                 if selected == exercise.id || (selected == nil && best) {
-                    Image(glyph: "checkmark").foregroundStyle(Palette.accentText)
+                    Image(systemName: "checkmark").foregroundStyle(Palette.accentText)
                 }
             }
         }

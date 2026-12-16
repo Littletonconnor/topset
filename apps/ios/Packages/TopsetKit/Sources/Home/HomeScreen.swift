@@ -53,6 +53,8 @@ public enum HomeRoute: Equatable, Sendable {
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
+    /// Workouts back so far while a signed-in account's history restores; nil otherwise.
+    let restoredSoFar: Int?
 
     @Environment(\.modelContext) var context
     @Environment(\.openURL) var openURL
@@ -91,8 +93,12 @@ public struct HomeScreen: View {
     @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 
-    public init(now: Date = .now, offersHealth _: Bool = false, onRoute: @escaping (HomeRoute) -> Void) {
+    public init(
+        now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil,
+        onRoute: @escaping (HomeRoute) -> Void
+    ) {
         self.now = now
+        self.restoredSoFar = restoredSoFar
         self.onRoute = onRoute
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
@@ -108,6 +114,7 @@ public struct HomeScreen: View {
                     // so Home leaves out Today's card rather than say the same thing twice.
                     if built, !editing, running.isEmpty { todayCard }
                     if connectivity.isOffline, !editing { offlineLine }
+                    if let restoredSoFar, !editing { restoringLine(restoredSoFar) }
                     if let deload, !editing {
                         DeloadOfferCard(
                             headline: deload.headline, detail: deload.detail,
@@ -148,21 +155,36 @@ public struct HomeScreen: View {
     @ViewBuilder
     private var headerButtons: some View {
         if editing {
-            Button("Add widgets", glyph: "plus") { sheet = .gallery }
+            Button("Add widgets", systemImage: "plus") { sheet = .gallery }
             Button("Done") { editing = false }.buttonStyle(.glassProminent)
         } else {
             MoreMenu {
-                Button("Edit Home", glyph: "square.grid.2x2") { editing = true }
-                Button("Add widgets", glyph: "plus") { sheet = .gallery }
-                Button("Your AI on Home", glyph: "sparkles") { sheet = .aiSettings }
+                Button("Edit Home", systemImage: "square.grid.2x2") { editing = true }
+                Button("Add widgets", systemImage: "plus") { sheet = .gallery }
+                Button("Your AI on Home", systemImage: "sparkles") { sheet = .aiSettings }
             }
         }
+    }
+
+    /// While a returning lifter's workouts come back from their account.
+    private func restoringLine(_ count: Int) -> some View {
+        Group {
+            if count == 0 {
+                Label("Restoring your workouts", systemImage: "arrow.down")
+            } else {
+                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
+            }
+        }
+        .font(.topsetFootnote)
+        .foregroundStyle(Palette.ink2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Space.s1)
     }
 
     /// The one quiet line while offline: Home reads the phone's own data, so
     /// nothing else changes and nothing spins.
     private var offlineLine: some View {
-        Label("Offline · everything saves on your phone", glyph: "wifi.slash")
+        Label("Offline · everything saves on your phone", systemImage: "wifi.slash")
             .font(.topsetFootnote)
             .foregroundStyle(Palette.ink2)
             .frame(maxWidth: .infinity, alignment: .leading)

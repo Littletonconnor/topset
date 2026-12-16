@@ -4,7 +4,7 @@ import SwiftUI
 extension ComponentGallery {
     @MainActor static var cardButtons: some View {
         VStack(spacing: Space.s2) {
-            CardButton("Start Squat day", glyph: "play.fill") {}
+            CardButton("Start Squat day", systemImage: "play.fill") {}
             CardButton("Train anyway", .tinted) {}
             HStack(spacing: Space.s2) {
                 CardButton("Accept") {}
@@ -15,10 +15,10 @@ extension ComponentGallery {
 
     @MainActor static var emptyCard: some View {
         EmptyCard(
-            glyph: "list.bullet", title: "Plan your training",
+            systemImage: "list.bullet", title: "Plan your training",
             message: "A program sets each week’s workouts and adds weight when your reps say you’re ready."
         ) {
-            CardButton("Build it yourself", glyph: "pencil") {}
+            CardButton("Build it yourself", systemImage: "pencil") {}
             CardButton("Ask Claude", .gray) {}.leading(AIMark(client: "claude", size: 24))
         }
     }

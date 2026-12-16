@@ -16,7 +16,7 @@ struct HoldCell: View {
             let text = count.map(String.init) ?? timeText(timer.held(at: date))
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: title)
-                    .font(.topsetMicro).textCase(.uppercase).tracking(0.6)
+                    .font(.topsetMicro)
                     .foregroundStyle(Palette.ink2)
                 Text(verbatim: text)
                     .numberStyle(.md)

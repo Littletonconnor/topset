@@ -23,6 +23,13 @@ public struct TopsetAPI: Sendable {
         self.transport = transport
     }
 
+    /// The workouts between two local dates ("2026-12-01"), both included,
+    /// and the date of the newest workout before them.
+    public func sessions(from: String, to: String) async throws -> SessionPage {
+        let query = [URLQueryItem(name: "from", value: from), URLQueryItem(name: "to", value: to)]
+        return try await fetch(.listSessions, query: query, as: SessionPage.self)
+    }
+
     /// Creates or replaces a whole session. Idempotent: the same body twice is
     /// the same as once, so the outbox can resend after a timeout.
     public func putSession(_ session: SessionRecord) async throws {

@@ -49,19 +49,19 @@ struct ExerciseMenu: View {
 
     var body: some View {
         ControlGroup {
-            Button("History", glyph: "clock.arrow.circlepath", action: actions.history)
-            Button(hasNote ? "Edit note" : "Note", glyph: "note.text", action: actions.note)
-            Button("Swap", glyph: "arrow.left.arrow.right", action: actions.swap)
+            Button("History", systemImage: "clock.arrow.circlepath", action: actions.history)
+            Button(hasNote ? "Edit note" : "Note", systemImage: "note.text", action: actions.note)
+            Button("Swap", systemImage: "arrow.left.arrow.right", action: actions.swap)
                 .disabled(!canSwap)
         }
         .controlGroupStyle(.compactMenu)
         Section {
             if hasWhy {
-                Button("Why this weight", glyph: "info.circle", action: actions.why)
+                Button("Why this weight", systemImage: "info.circle", action: actions.why)
             }
             if warmsUp {
                 Button(action: actions.warmUp) {
-                    Label("Warm-up", glyph: "flame")
+                    Label("Warm-up", systemImage: "flame")
                     if warmUps > 0 { Text(warmUps == 1 ? "1 set" : "\(warmUps) sets") }
                 }
             }
@@ -69,17 +69,17 @@ struct ExerciseMenu: View {
         }
         Section {
             if canSuperset {
-                Button("Superset with…", glyph: "link", action: actions.superset)
+                Button("Superset with…", systemImage: "link", action: actions.superset)
             }
             if inProgram {
-                Button("Change from now on", glyph: "square.and.pencil", action: actions.changeFromNowOn)
+                Button("Change from now on", systemImage: "square.and.pencil", action: actions.changeFromNowOn)
             }
         }
         Section {
             if canSkip {
-                Button("Skip the rest", glyph: "forward", action: actions.skip)
+                Button("Skip the rest", systemImage: "forward", action: actions.skip)
             }
-            Button("Remove from workout", glyph: "trash", role: .destructive, action: actions.remove)
+            Button("Remove from workout", systemImage: "trash", role: .destructive, action: actions.remove)
         }
     }
 }
@@ -152,14 +152,14 @@ struct LoadSwitch: View {
             Button {
                 onChange(true)
             } label: {
-                Label("Add weight", glyph: "plus.circle")
+                Label("Add weight", systemImage: "plus.circle")
                 Text("Log a belt or vest as added weight")
             }
         case .added:
             Button {
                 onChange(false)
             } label: {
-                Label("Bodyweight only", glyph: "figure")
+                Label("Bodyweight only", systemImage: "figure")
                 Text("Log reps alone")
             }
         case .weight, nil:

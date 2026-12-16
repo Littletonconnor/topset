@@ -58,7 +58,7 @@ struct LiftStrip: View {
 
     private var addTile: some View {
         Button(action: onAdd) {
-            Image(glyph: "plus")
+            Image(systemName: "plus")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink3)
                 .frame(width: Self.tile, height: Self.tile)

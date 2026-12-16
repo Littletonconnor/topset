@@ -32,7 +32,7 @@ struct LiftsList: View {
     var body: some View {
         if stats.isEmpty {
             ContentUnavailableView {
-                Label("Your lifts show here", glyph: "chart.line.uptrend.xyaxis")
+                Label("Your lifts show here", systemImage: "chart.line.uptrend.xyaxis")
             } description: {
                 Text("Each lift you log gets its own page: its est. 1RM, your records and every session.")
             }
@@ -42,10 +42,7 @@ struct LiftsList: View {
                     typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s1)) : AnyLayout(HStackLayout())
                 header {
-                    HStack(spacing: Space.s1) {
-                        SectionLabel(verbatim: "Est. 1RM · \(Self.months) months")
-                        InfoButton(.e1rm)
-                    }
+                    SectionLabel(verbatim: "Est. 1RM · \(Self.months) months")
                     if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                     Menu {
                         Picker("Order", selection: $order) {
@@ -54,7 +51,7 @@ struct LiftsList: View {
                     } label: {
                         HStack(spacing: 2) {
                             Text(verbatim: order.rawValue)
-                            Image(glyph: "chevron.down").font(.caption.weight(.semibold))
+                            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
                         }
                         .font(.topsetCallout).foregroundStyle(Palette.accentText)
                     }

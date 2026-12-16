@@ -17,7 +17,7 @@ public struct DoneCheck: View {
         ZStack {
             Circle().strokeBorder(Palette.surface3, lineWidth: 2).opacity(isDone ? 0 : 1)
             Circle().fill(Palette.accent).opacity(isDone ? 1 : 0)
-            Image(glyph: "checkmark")
+            Image(systemName: "checkmark")
                 .font(.system(size: size * 0.5, weight: .bold))
                 .foregroundStyle(Palette.onAccent)
                 .opacity(isDone ? 1 : 0)

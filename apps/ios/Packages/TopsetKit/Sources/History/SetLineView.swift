@@ -56,7 +56,7 @@ struct ChangeLabel: View {
     var body: some View {
         HStack(spacing: 2) {
             if change.isUp {
-                Image(glyph: "arrow.up").font(.caption2.weight(.bold))
+                Image(systemName: "arrow.up").font(.caption2.weight(.bold))
             }
             Text(verbatim: change.text.replacingOccurrences(of: "+", with: change.isUp ? "" : "+"))
         }

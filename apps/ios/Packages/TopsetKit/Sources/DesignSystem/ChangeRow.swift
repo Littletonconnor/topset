@@ -21,7 +21,7 @@ public struct ChangeRow: View {
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-            Image(glyph: symbol)
+            Image(systemName: symbol)
                 .font(.topsetFootnote.weight(.bold))
                 .foregroundStyle(style == .removed ? Palette.ink3 : Palette.accentText)
                 .frame(width: 20)

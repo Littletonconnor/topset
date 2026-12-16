@@ -74,9 +74,8 @@ struct DayRow: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: day.weekday?.short.uppercased() ?? place.map { "\($0)" } ?? "ANY")
+            Text(verbatim: day.weekday?.short ?? place.map { "\($0)" } ?? "Any")
                 .font(.topsetLabel)
-                .tracking(0.96)
                 .foregroundStyle(Palette.ink2)
                 .frame(width: 36, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {

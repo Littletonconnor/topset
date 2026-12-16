@@ -72,7 +72,7 @@ public struct OnboardingFlow: View {
         } else {
             WelcomeScreen(
                 signIn: signIn,
-                onSignedIn: { path.append(.aboutYou($0)) },
+                onSignedIn: { signedIn($0) },
                 onEmail: { path.append(.email) }
             )
         }
@@ -85,7 +85,7 @@ public struct OnboardingFlow: View {
             EmailSignInScreen(signIn: signIn) { path.append(.code(email: $0)) }
         case .code(let email):
             CodeScreen(email: email, signIn: signIn) {
-                path.append(.aboutYou(SignInIdentity(name: "", email: email)))
+                signedIn(SignInIdentity(name: "", email: email))
             }
         case .aboutYou(let identity):
             AboutYouScreen(name: identity.name) { form in aboutYouDone(identity, form) }
@@ -132,6 +132,13 @@ public struct OnboardingFlow: View {
                 Profile(context: context).finish(.firstProgram, for: athlete)
             }
         }
+    }
+
+    /// A returning lifter's profile came back with sign-in, so setup is done
+    /// and the tabs open in its place; a new lifter answers About you.
+    private func signedIn(_ identity: SignInIdentity) {
+        if let athlete = Profile(context: context).current(), athlete.setupStep == nil { return }
+        path.append(.aboutYou(identity))
     }
 
     private func aboutYouDone(_ identity: SignInIdentity, _ form: AboutYouForm) {

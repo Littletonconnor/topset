@@ -30,7 +30,7 @@ struct DayEditorScreen: View {
         if let day = draft.day(dayKey) {
             content(day)
         } else {
-            ContentUnavailableView("Day removed", glyph: "calendar.badge.minus")
+            ContentUnavailableView("Day removed", systemImage: "calendar.badge.minus")
         }
     }
 
@@ -127,7 +127,7 @@ struct DayEditorScreen: View {
             }
             .onMove { draft.move(in: dayKey, from: $0, to: $1) }
             if !reordering, day.prescriptions.count < 15 {
-                Button("Add exercise", glyph: "plus") { adding = true }
+                Button("Add exercise", systemImage: "plus") { adding = true }
                     .foregroundStyle(Palette.accentText)
                     .listRowBackground(Palette.surface1)
             }

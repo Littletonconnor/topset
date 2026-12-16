@@ -10,6 +10,16 @@ import Foundation
 /// same week, limits, gym and progression rule; it reads connections back,
 /// because only the server makes them.
 extension TopsetAPI {
+    /// The signed-in lifter's profile, or nil before any phone has sent one:
+    /// a new lifter, who goes through setup.
+    public func profile() async throws -> AthleteProfileRecord? {
+        let data = try await send(.getMe, alsoAccepting: [404])
+        // A 404 answers `{ "error": ... }`. Anything else must read as a
+        // profile, or setup would run again and replace the one on the server.
+        if (try? JSONDecoder().decode(NotFound.self, from: data)) != nil { return nil }
+        return try WireFormat.decoder().decode(AthleteProfileRecord.self, from: data)
+    }
+
     /// Creates or replaces the signed-in lifter's profile. Idempotent.
     public func putProfile(_ profile: AthleteProfileRecord) async throws {
         try await send(.putMe, body: profile)
@@ -73,6 +83,11 @@ extension TopsetAPI {
     public func deleteConnection(_ id: ConnectionID) async throws {
         try await send(.deleteConnection(id: id.rawValue), alsoAccepting: [404])
     }
+}
+
+/// GET /v1/me's answer when there is no lifter yet.
+private struct NotFound: Decodable {
+    let error: String
 }
 
 /// The AI's saved reports.

@@ -9,7 +9,7 @@ struct VolumeRangeBarsTests {
         let state = Standing(sets: 4, range: 6...12)
         #expect(!state.inRange)
         #expect(state.words == "2 to go")
-        #expect(state.glyph == "arrow.up")
+        #expect(state.systemImage == "arrow.up")
     }
 
     @Test("past the band says how many over")

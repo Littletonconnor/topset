@@ -27,7 +27,7 @@ struct LiftHistorySheet: View {
             Group {
                 if let sessions, sessions.isEmpty {
                     ContentUnavailableView {
-                        Label("No history yet", glyph: "clock.arrow.circlepath")
+                        Label("No history yet", systemImage: "clock.arrow.circlepath")
                     } description: {
                         Text("After today, every session of \(exercise.name) shows here.")
                     }
@@ -40,7 +40,7 @@ struct LiftHistorySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", glyph: "xmark") { dismiss() }
+                    Button("Close", systemImage: "xmark") { dismiss() }
                 }
             }
             .navigationDestination(isPresented: $showsAll) {
@@ -78,7 +78,7 @@ struct LiftHistorySheet: View {
                     detent = .large
                     showsAll = true
                 } label: {
-                    Label("See full history", glyph: "chart.line.uptrend.xyaxis")
+                    Label("See full history", systemImage: "chart.line.uptrend.xyaxis")
                         .foregroundStyle(Palette.accentText)
                 }
                 .listRowBackground(Palette.surface1)
@@ -101,7 +101,7 @@ struct LiftHistorySheet: View {
             if let first = points.first, points.count > 1 {
                 let change = WeightUnit.current.fromPounds(last.value - first.value).rounded()
                 HStack(spacing: Space.s1) {
-                    if change > 0 { Image(glyph: "arrow.up").font(.caption.weight(.bold)) }
+                    if change > 0 { Image(systemName: "arrow.up").font(.caption.weight(.bold)) }
                     Text(
                         verbatim: change == 0
                             ? "Level"

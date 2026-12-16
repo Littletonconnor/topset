@@ -63,7 +63,7 @@ extension SyncEngine {
     }
 
     /// The records with a change of this kind still waiting to be sent.
-    private func pendingRecordIDs(_ kind: OutboxEntry.Kind) -> Set<String> {
+    func pendingRecordIDs(_ kind: OutboxEntry.Kind) -> Set<String> {
         let raw = kind.rawValue
         let pending = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.kindRaw == raw })
         return Set(((try? modelContext.fetch(pending)) ?? []).map(\.recordID))

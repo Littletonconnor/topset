@@ -46,7 +46,7 @@ public struct ExerciseChangeRow: View {
                         .lineLimit(1)
                     if let tag {
                         Text(verbatim: tag)
-                            .font(.topsetMicro).textCase(.uppercase).tracking(0.4)
+                            .font(.topsetMicro)
                             .foregroundStyle(tagIsYours ? Palette.accentText : Palette.ink2)
                             .padding(.horizontal, 6).frame(minHeight: 18)
                             .background(Palette.fillControl, in: .rect(cornerRadius: 6))
@@ -56,7 +56,7 @@ public struct ExerciseChangeRow: View {
                     if let before {
                         Text(verbatim: before).strikethrough(color: Palette.ink3).foregroundStyle(Palette.ink2)
                             .accessibilityLabel(Text("Was \(before)"))
-                        Image(glyph: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
+                        Image(systemName: "arrow.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink3)
                             .accessibilityHidden(true)
                     }
                     Text(verbatim: after)
@@ -96,12 +96,12 @@ public struct ExerciseChangeRow: View {
         let symbol: String
         let fill: Color
         switch kind {
-        case .added: (symbol, fill) = ("plus", Palette.ready)
+        case .added: (symbol, fill) = ("plus", Palette.statusUp)
         case .removed: (symbol, fill) = ("minus", Palette.alert)
         case .changed: (symbol, fill) = ("arrow.left.arrow.right", Palette.ink)
         }
-        return Image(glyph: symbol)
-            .font(.system(size: 10, weight: .heavy))
+        return Image(systemName: symbol)
+            .font(.system(size: 11, weight: .bold))
             .foregroundStyle(kind == .changed ? Palette.bg : .white)
             .frame(width: 22, height: 22)
             .background(fill, in: .circle)

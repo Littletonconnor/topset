@@ -49,24 +49,24 @@ struct AppTabs: View {
     var body: some View {
         TabView(selection: $selection) {
             Tab(value: AppTab.home) {
-                HomeScreen(offersHealth: health.isAvailable && !health.hasAsked, onRoute: { openFromHome($0) })
+                HomeScreen(restoredSoFar: sync.restoredSoFar, onRoute: { openFromHome($0) })
             } label: {
-                AppTab.home.label(selection: selection)
+                AppTab.home.label
             }
             Tab(value: AppTab.programs) {
                 ProgramsScreen(newProgram: $programStart, onRoute: open)
             } label: {
-                AppTab.programs.label(selection: selection)
+                AppTab.programs.label
             }
             Tab(value: AppTab.history) {
                 HistoryScreen(onAgain: startAgain)
             } label: {
-                AppTab.history.label(selection: selection)
+                AppTab.history.label
             }
             Tab(value: AppTab.you) {
                 SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
             } label: {
-                AppTab.you.label(selection: selection)
+                AppTab.you.label
             }
         }
         // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.

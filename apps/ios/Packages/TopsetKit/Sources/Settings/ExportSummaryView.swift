@@ -29,10 +29,10 @@ struct ExportSummaryView: View {
             .padding(.vertical, Space.s2)
             .opacity(isStale ? 0.5 : 1)
         } else {
-            HStack(alignment: .top, spacing: Space.s2) {
-                StatTile("Workouts", value: summary?.workouts.formatted() ?? "–")
-                StatTile("Sets", value: summary?.sets.formatted() ?? "–")
-                StatTile("Dates", value: summary.map(Self.span) ?? "–")
+            HStack(alignment: .top, spacing: Space.s4) {
+                StatFigure("Workouts", value: summary?.workouts.formatted() ?? "–")
+                StatFigure("Sets", value: summary?.sets.formatted() ?? "–")
+                StatFigure("Dates", value: summary.map(Self.span) ?? "–")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, Space.s2)

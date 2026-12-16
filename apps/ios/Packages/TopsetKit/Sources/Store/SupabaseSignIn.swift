@@ -14,6 +14,7 @@ public final class SupabaseSignIn: SignInService {
     private let api: AuthAPI
     private let account: AccountSession
     private let sync: SyncService
+    private let transport: any HTTPTransport
     /// The last sign-out still being written, so a sign-in right after it
     /// lands after it rather than being wiped by it.
     private var signingOut: Task<Void, Never>?
@@ -29,6 +30,7 @@ public final class SupabaseSignIn: SignInService {
     ) {
         self.backend = backend
         self.sync = sync
+        self.transport = transport
         api = AuthAPI(issuer: backend.auth, publishableKey: backend.publishableKey, transport: transport)
         account = AccountSession(api: api, vault: vault)
     }
@@ -48,20 +50,24 @@ public final class SupabaseSignIn: SignInService {
     }
 
     public func verify(code: String, email: String) async throws(SignInError) {
+        let session: AuthSession
         do throws(AuthError) {
-            try await keep(api.verify(code: code, email: email))
+            session = try await api.verify(code: code, email: email)
         } catch {
             throw SignInError(error)
         }
+        try await keep(session, via: .email)
     }
 
     public func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {
         guard let identityToken, let token = String(data: identityToken, encoding: .utf8) else { throw .failed }
+        let session: AuthSession
         do throws(AuthError) {
-            try await keep(api.signInWithApple(identityToken: token, nonce: nonce))
+            session = try await api.signInWithApple(identityToken: token, nonce: nonce)
         } catch {
             throw SignInError(error)
         }
+        try await keep(session, via: .apple)
     }
 
     /// Forgets the session on this phone at once, then ends it on Supabase
@@ -86,12 +92,36 @@ public final class SupabaseSignIn: SignInService {
         }
     }
 
-    private func keep(_ session: AuthSession) async throws(AuthError) {
+    /// Keeps the session, then reads what the account already holds. A
+    /// returning lifter comes back with their profile, settings and gyms, so
+    /// setup is skipped; their workouts follow. When the account can't be
+    /// read, the session is dropped and sign-in fails, rather than setup
+    /// running again and replacing the profile on the server.
+    private func keep(_ session: AuthSession, via method: Athlete.SignIn) async throws(SignInError) {
         guard let id = AthleteID(accountID: session.userID) else { throw .failed }
         await signingOut?.value
         signingOut = nil
         await account.signedIn(session)
+        let restored: ReturningLifter?
+        do {
+            restored = try await Self.lookUp(
+                TopsetAPI(baseURL: backend.api, token: session.accessToken, transport: transport))
+        } catch {
+            _ = await account.signOut()
+            throw SignInError(lookingUp: error)
+        }
         connect(id)
+        guard let restored else { return }
+        sync.welcomeBack(
+            restored, account: Profile.Account(email: session.email, appleUserID: nil, athleteID: id), signIn: method)
+    }
+
+    /// The profile, settings and gyms on the server, or nil for a new lifter.
+    private nonisolated static func lookUp(_ api: TopsetAPI) async throws -> ReturningLifter? {
+        guard let profile = try await api.profile() else { return nil }
+        async let settings = api.settings()
+        async let gyms = api.gyms()
+        return try await ReturningLifter(profile: profile, settings: settings, gyms: gyms)
     }
 
     private func connect(_ id: AthleteID) {
@@ -101,6 +131,16 @@ public final class SupabaseSignIn: SignInService {
 }
 
 extension SignInError {
+    /// Reading the account after sign-in failed: offline, or anything else.
+    init(lookingUp error: any Error) {
+        switch error {
+        case APIError.unavailable, APIError.notHTTP: self = .offline
+        default:
+            Diagnostics.report(error, area: "auth.restore")
+            self = .failed
+        }
+    }
+
     /// What a sign-in screen says for each of Supabase's refusals.
     init(_ error: AuthError) {
         switch error {

@@ -49,7 +49,7 @@ struct ImportPreviewSections: View {
         Section {
             ForEach(preview.starting) { ImportStartingRow(number: $0, showsSet: true) }
         } header: {
-            InfoHeader("Your starting numbers", topic: .e1rm)
+            SectionLabel("Your starting numbers")
         } footer: {
             Text("Estimated one-rep max from your best recent set. \(preview.summary.sets) sets in all.")
         }
@@ -58,12 +58,12 @@ struct ImportPreviewSections: View {
     private var namesSection: some View {
         Section {
             LabeledContent("Exercises") {
-                Text("\(preview.matched) matched").foregroundStyle(Palette.ready)
+                Text("\(preview.matched) matched").foregroundStyle(Palette.statusUp)
             }
             if !preview.checks.isEmpty {
                 Button(action: onCheck) {
                     LabeledContent {
-                        Image(glyph: "chevron.right").foregroundStyle(Palette.ink3)
+                        Image(systemName: "chevron.right").foregroundStyle(Palette.ink3)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(preview.checks.count) names to check").foregroundStyle(Palette.ink)

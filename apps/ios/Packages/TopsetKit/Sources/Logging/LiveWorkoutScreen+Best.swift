@@ -44,8 +44,6 @@ struct NewBestBand: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             StackBars(size: 24, tint: Palette.record)
-                .padding(Space.s2)
-                .background(Palette.surface1, in: .rect(cornerRadius: Radius.sm))
             VStack(alignment: .leading, spacing: 2) {
                 Text("New best").font(.topsetHeadline).foregroundStyle(Palette.record)
                 Text(verbatim: RecordText.detail(best))

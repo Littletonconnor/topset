@@ -31,6 +31,30 @@ extension TopsetAPITests {
         #expect(body.contains(#""schedule":{"days":["mon","thu"],"session_minutes":60}"#))
     }
 
+    @Test("no profile on the server is a new lifter; one that doesn't read is an error, not a new lifter")
+    func readProfile() async throws {
+        let base = try #require(Self.base)
+        let missing = TopsetAPI(
+            baseURL: base, token: "x", transport: StubTransport(status: 404, body: #"{"error":"not_found"}"#))
+        #expect(try await missing.profile() == nil)
+        let body = String(decoding: try WireFormat.encoder().encode(Self.profile()), as: UTF8.self)
+        let found = TopsetAPI(baseURL: base, token: "x", transport: StubTransport(status: 200, body: body))
+        #expect(try await found.profile()?.displayName == "Connor")
+        let odd = TopsetAPI(baseURL: base, token: "x", transport: StubTransport(status: 200, body: #"{"id":1}"#))
+        await #expect(throws: (any Error).self) { try await odd.profile() }
+    }
+
+    @Test("asks for a window of workouts by local dates")
+    func sessionWindow() async throws {
+        let transport = StubTransport(status: 200, body: #"{"sessions":[],"earlier":"2026-08-30"}"#)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        let page = try await api.sessions(from: "2026-09-18", to: "2026-12-17")
+        #expect(page.earlier == "2026-08-30")
+        let url = try #require(transport.sent.withLock { $0.first?.url })
+        #expect(url.path() == "/v1/sessions")
+        #expect(url.query() == "from=2026-09-18&to=2026-12-17")
+    }
+
     @Test("no settings on the server yet reads as nil, not an error")
     func settingsMissing() async throws {
         let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: StubTransport(status: 404))

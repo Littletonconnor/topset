@@ -31,7 +31,7 @@ struct CopyBanner: View {
 
     var body: some View {
         Notice(
-            .info, glyph: "doc.on.doc", title: Text(verbatim: "Copied from \(source.name)"),
+            .info, systemImage: "doc.on.doc", title: Text(verbatim: "Copied from \(source.name)"),
             detail: Text(verbatim: source.detail))
     }
 }

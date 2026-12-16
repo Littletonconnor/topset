@@ -42,8 +42,9 @@ struct LiftView: View {
         switch family {
         case .accessoryCircular:
             VStack(spacing: 0) {
-                Text(verbatim: figure).font(.system(.title3, design: .rounded, weight: .heavy))
-                Text(verbatim: lift?.shortName ?? "e1RM").font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                Text(verbatim: figure).font(.system(.title3, design: .rounded, weight: .bold))
+                Text(verbatim: lift?.shortName ?? "e1RM").font(.caption2.weight(.semibold)).lineLimit(1)
+                    .minimumScaleFactor(0.9)
             }
             .widgetAccentable()
         case .accessoryRectangular:
@@ -111,7 +112,7 @@ struct LiftView: View {
         HStack(spacing: Space.s2) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "\(lift?.shortName ?? "Lift") · e1RM").font(.caption2.weight(.bold)).widgetAccentable()
-                Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .heavy))
+                Text(verbatim: figure).font(.system(.title2, design: .rounded, weight: .bold))
                 Text(verbatim: lift.flatMap { WidgetText.change($0) } ?? "Log a few sessions").font(.caption)
             }
             if hasTrend, let lift {

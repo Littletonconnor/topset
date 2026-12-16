@@ -114,9 +114,8 @@ anything else (RFC 0002).
 - Import from the file that defines a name; packages have no index files.
 - A language in the repo has its formatter and linter in `verify`, every
   rule an error. A new language brings both in the same change.
-- Write an RFC in `rfc/` before adding a dependency, a folder, a Swift target
-  or a step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says
-  how.
+- Write an RFC in `rfc/` before adding a dependency, a folder, a Swift target or a
+  step in `verify`, because those are hard to undo. `rfc/AGENTS.md` says how.
 
 ## Works without AI
 
@@ -126,9 +125,8 @@ back to rules, Topset computes every number, and AI only adds to what is
 already there. Design and test the no-AI state of every screen first; an AI
 section that has nothing to show takes no space.
 
-Topset has no AI costs of its own. It never runs or calls a model; the
-lifter's own AI reaches Topset over MCP. `pnpm check:repo` fails on a model
-SDK, a model provider's API or Apple's on-device model.
+Topset has no AI costs of its own. It never runs or calls a model; the lifter's own AI reaches
+Topset over MCP. `pnpm check:repo` fails on a model SDK, a provider's API or Apple's on-device model.
 
 ## Instant
 
@@ -141,6 +139,11 @@ reaches the network, and features show no spinners. Budgets:
 - Cold launch: first frame within 400 ms; usable Home within 600 ms.
 - Scrolling: hitch time at most 5 ms per second. No hangs of 250 ms or more.
 - Server: sync push p95 at most 150 ms, MCP reads 300 ms, MCP writes 500 ms.
+  The training math keeps its own in `packages/training/test/perf.test.ts`.
 
-The training math keeps its own speed budgets in
-`packages/training/test/perf.test.ts`.
+## Quiet and native
+
+The screen says one thing first and looks like part of the iPhone (RFC 0026).
+Titles bold, labels in sentence case, heavy only for the one big number; every
+icon an SF Symbol, with exercise drawings the only pictures of Topset's own; one
+card or list row around a group, never a tile inside it. SwiftLint fails on each.

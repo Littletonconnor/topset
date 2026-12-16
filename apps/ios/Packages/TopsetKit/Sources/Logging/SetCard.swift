@@ -103,7 +103,7 @@ struct SetCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: title)
-                    .font(.topsetMicro).textCase(.uppercase).tracking(0.6)
+                    .font(.topsetMicro)
                     .foregroundStyle(Palette.ink2)
                 HStack(spacing: 2) {
                     Text(verbatim: value)
@@ -143,7 +143,7 @@ struct SetCard: View {
                 if hold != nil {
                     RoundedRectangle(cornerRadius: 5).fill(Palette.onAccent).frame(width: 22, height: 22)
                 } else {
-                    Image(glyph: "checkmark").font(.title.weight(.bold))
+                    Image(systemName: "checkmark").font(.title.weight(.bold))
                 }
             }
             .foregroundStyle(ready ? Palette.onAccent : Palette.ink3)

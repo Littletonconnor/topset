@@ -42,14 +42,14 @@ struct InsightCard: View {
         }
         .padding([.top, .horizontal], Space.s4)
         .frame(maxWidth: .infinity, minHeight: size.height(scaled: textScale), alignment: .topLeading)
-        .background(Palette.widgetSurface, in: .rect(cornerRadius: Radius.xl, style: .continuous))
+        .cardSurface()
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onOpen)
     }
 
     private var header: some View {
         HStack(spacing: 6) {
-            Image(glyph: record.kind.systemImage)
+            Image(systemName: record.kind.systemImage)
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(Palette.onAccent)
                 .frame(width: 18, height: 18)
@@ -84,7 +84,7 @@ struct InsightCard: View {
                         if let aside = action.aside {
                             Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink3).lineLimit(1)
                         }
-                        Image(glyph: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink3)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink3)
                     }
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)
                     .contentShape(.rect)

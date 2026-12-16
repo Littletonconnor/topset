@@ -41,7 +41,9 @@ struct SetLine: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(accessibilityText))
             .accessibilityHint(Text("Edit set"))
-            if isBest { SummaryTag(text: "Record", glyph: "star", record: true).motionTransition(.pop(.trailing)) }
+            if isBest {
+                SummaryTag(text: "Record", systemImage: "star", record: true).motionTransition(.pop(.trailing))
+            }
             if asksRPE { askButton }
             check
         }
@@ -94,7 +96,7 @@ struct SetLine: View {
         } label: {
             Group {
                 if set.isLogged {
-                    Image(glyph: "checkmark").font(.body.weight(.bold)).foregroundStyle(Palette.accentText)
+                    Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(Palette.accentText)
                 } else {
                     Circle().strokeBorder(Palette.fillControlStrong, lineWidth: 1.5).frame(width: 22, height: 22)
                 }

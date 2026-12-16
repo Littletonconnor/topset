@@ -51,7 +51,7 @@ public struct ProfileAvatar<Placeholder: View>: View {
     HStack(spacing: Space.s4) {
         ProfileAvatar(size: 56) { Circle().fill(Palette.accent) }
         ProfileAvatar(size: 56) { Circle().fill(Palette.accent) }
-            .environment(\.profilePhoto, Image(glyph: "photo"))
+            .environment(\.profilePhoto, Image(systemName: "photo"))
     }
     .padding()
     .background(Palette.bg)

@@ -52,7 +52,7 @@ struct SlotEditorSheet: View {
                         onSave(draft)
                         dismiss()
                     } label: {
-                        Image(glyph: "checkmark")
+                        Image(systemName: "checkmark")
                     }
                     .accessibilityLabel(Text("Save"))
                     .disabled(draft == original)

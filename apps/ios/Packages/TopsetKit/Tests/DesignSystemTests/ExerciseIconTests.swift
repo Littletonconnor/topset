@@ -9,9 +9,10 @@ struct ExerciseIconTests {
     func everyDrawingLoads() {
         let dark = UITraitCollection(userInterfaceStyle: .dark)
         for name in ExerciseIconMap.allDrawings {
-            #expect(UIImage(named: "exercise-\(name)", in: Glyph.bundle, with: nil) != nil, "\(name) is missing")
             #expect(
-                UIImage(named: "exercise-\(name)", in: Glyph.bundle, compatibleWith: dark) != nil,
+                UIImage(named: "exercise-\(name)", in: ExerciseIconMap.bundle, with: nil) != nil, "\(name) is missing")
+            #expect(
+                UIImage(named: "exercise-\(name)", in: ExerciseIconMap.bundle, compatibleWith: dark) != nil,
                 "\(name) dark is missing")
         }
     }

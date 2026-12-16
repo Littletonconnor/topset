@@ -19,9 +19,9 @@ struct AboutScreen: View {
                 VStack(spacing: 10) {
                     StackMark(size: 48)
                         .frame(width: 84, height: 84)
-                        .background(Palette.bg, in: .rect(cornerRadius: Radius.lg, style: .continuous))
+                        .background(Palette.bg, in: .rect(cornerRadius: Radius.xl, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+                            RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
                                 .strokeBorder(Palette.fillControlStrong, lineWidth: 1)
                         }
                         .environment(\.colorScheme, .dark)

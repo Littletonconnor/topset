@@ -49,7 +49,7 @@ struct SupersetCard: View {
                 }
             }
             Button(action: actions.addSet) {
-                Label("Add round", glyph: "plus")
+                Label("Add round", systemImage: "plus")
                     .font(.topsetCallout.weight(.semibold))
                     .foregroundStyle(Palette.ink2)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.min)

@@ -58,7 +58,7 @@ struct ChartCard<ChartView: View>: View {
         switch detail {
         case .change(let text, let up, let since):
             HStack(spacing: Space.s1) {
-                if up { Image(glyph: "arrow.up").font(.caption.weight(.bold)) }
+                if up { Image(systemName: "arrow.up").font(.caption.weight(.bold)) }
                 Text(verbatim: text)
                 Text(verbatim: since).foregroundStyle(Palette.ink2).fontWeight(.medium)
             }

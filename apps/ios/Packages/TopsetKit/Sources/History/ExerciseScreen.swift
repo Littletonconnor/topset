@@ -71,7 +71,7 @@ public struct ExerciseScreen: View {
                 if let history {
                     if history.sessions.isEmpty {
                         ContentUnavailableView(
-                            "Your sessions show here", glyph: "chart.xyaxis.line",
+                            "Your sessions show here", systemImage: "chart.xyaxis.line",
                             description: Text("Log this lift once and its page starts with that session."))
                     } else {
                         if tabs.count > 1 {
@@ -160,7 +160,7 @@ public struct ExerciseScreen: View {
                 }
                 if let pinned {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                        Image(glyph: "pin").foregroundStyle(Palette.ink3)
+                        Image(systemName: "pin").foregroundStyle(Palette.ink3)
                         Text(verbatim: pinned)
                     }
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)

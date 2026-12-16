@@ -43,7 +43,7 @@ struct MeasurementScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Log \(BodyText.title(kind).lowercased())", glyph: "plus") { logging = true }
+                Button("Log \(BodyText.title(kind).lowercased())", systemImage: "plus") { logging = true }
             }
         }
         .toast($toast)
@@ -66,12 +66,12 @@ struct MeasurementScreen: View {
         }
         .swipeActions(edge: .trailing) {
             if day.isManual {
-                Button("Delete", glyph: "trash", role: .destructive) { deleteWithUndo(day) }
+                Button("Delete", systemImage: "trash", role: .destructive) { deleteWithUndo(day) }
             }
         }
         .contextMenu {
             if day.isManual {
-                Button("Delete", glyph: "trash", role: .destructive) { deleting = day }
+                Button("Delete", systemImage: "trash", role: .destructive) { deleting = day }
             }
         }
         // On the row that was pressed, so iOS draws the dialog from it.

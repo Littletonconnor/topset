@@ -845,18 +845,6 @@ sessions, records and lifts that moved.**
 - [ ] 🤖 Build it from the phone's own data, opened from Home at the start
       of a month or year and from History any time.
 
-## Welcome back on sign-in
-
-You › Account › Sign out keeps everything in the account and clears the
-phone. Signing in again, or on a new iPhone, should bring it all back.
-**Done when signing out and back in shows the same History, programs,
-profile and settings, without setup again.**
-
-- [ ] 🤖 After sign-in, read the profile, settings and gyms; a lifter with a
-      profile on the server skips setup.
-- [ ] 🤖 Pull past workouts (`GET /v1/sessions`, paged) into the phone's
-      store, with a Restoring row on Home while it runs.
-
 ## Later
 
 ### Xcode 27
@@ -913,6 +901,39 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Quiet and native design
+
+[RFC 0026](rfc/0026-quiet-and-native-design.md), accepted 16 Dec from the
+Apple design critique.
+
+- [x] 🤖 Quiet type: bold titles, semibold sentence-case labels, heavy only
+      in the `xl` and `hero` number styles; SwiftLint `quiet_type` and
+      `sentence_case`.
+- [x] 🤖 SF Symbols for every interface icon; the custom symbol set is gone;
+      SwiftLint `sf_symbols`, and `check:repo` refuses a `.symbolset`.
+- [x] 🤖 One surface per group: `StatFigure` replaces `StatTile`, no tinted
+      tile on `EmptyCard`; `cards_from_design_system` covers every surface.
+- [x] 🤖 One palette (part 4): system grouped backgrounds, one raised
+      surface in both themes, one set of status colours, lines without
+      gradients, one blue tint.
+- [x] 🤖 Appearance follows the phone's light or dark setting by default
+      (part 4); dark stays one tap away in Appearance.
+- [x] 🤖 Native sizes and shapes (part 5): glass only on floating controls,
+      nothing under 11 pt, 50 pt buttons off the live
+      workout, concentric corners and fewer radius tokens.
+- [x] 🤖 ⓘ buttons on three topics only (part 6): RPE, calibration and
+      volume; the other labels say enough alone.
+
+### Welcome back on sign-in
+
+You › Account › Sign out keeps everything in the account and clears the
+phone. Signing in again, or on a new iPhone, brings it all back.
+
+- [x] 🤖 After sign-in, read the profile, settings and gyms; a lifter with a
+      profile on the server skips setup.
+- [x] 🤖 Pull past workouts (`GET /v1/sessions`, paged back by its `earlier`
+      date) into the phone's store, with a Restoring line on Home while it runs.
 
 ### Profile photo
 

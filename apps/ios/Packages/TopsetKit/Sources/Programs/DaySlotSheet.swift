@@ -86,7 +86,7 @@ struct DaySlotSheet: View {
                     "Edit sets, reps and weight", detail: "Now \(PlanText.line(row.planned))",
                     "square.and.pencil", .editForProgram)
             } header: {
-                InfoHeader("From now on", topic: .versions)
+                SectionLabel("From now on")
             } footer: {
                 Text("Saved as a new version of the program, so you can undo it.")
             }
@@ -108,7 +108,7 @@ struct DaySlotSheet: View {
                     }
                 }
             } icon: {
-                Image(glyph: systemImage)
+                Image(systemName: systemImage)
             }
         }
     }

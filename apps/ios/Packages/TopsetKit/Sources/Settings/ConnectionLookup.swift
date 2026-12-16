@@ -19,7 +19,7 @@ struct ConnectionLookup: View {
         if let connection = matches.first {
             ConnectionScreen(connection: connection, onChangeLog: onChangeLog)
         } else {
-            ContentUnavailableView("Not connected", glyph: "sparkles")
+            ContentUnavailableView("Not connected", systemImage: "sparkles")
                 .background(Palette.bg)
         }
     }

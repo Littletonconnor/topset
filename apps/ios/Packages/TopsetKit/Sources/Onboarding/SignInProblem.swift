@@ -36,7 +36,7 @@ struct SignInProblem: View {
 
     var body: some View {
         Notice(
-            error == .offline ? .attention : .problem, glyph: error.symbol, title: Text(error.title),
+            error == .offline ? .attention : .problem, systemImage: error.symbol, title: Text(error.title),
             detail: Text(error.detail))
     }
 }

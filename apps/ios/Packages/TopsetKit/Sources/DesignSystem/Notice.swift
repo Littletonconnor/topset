@@ -1,31 +1,31 @@
 import SwiftUI
 
 /// A one-line status in place, above what it's about: offline, a sign-in
-/// problem, what a copied program started from. The tone shows in the glyph
+/// problem, what a copied program started from. The tone shows in the symbol
 /// only, never in a coloured card. A title, one line that says what happens
 /// next, and at most one pill to fix it (Resend, Turn on).
 public struct Notice<Action: View>: View {
     public enum Tone: Sendable {
-        /// Something to know: blue glyph.
+        /// Something to know: blue symbol.
         case info
-        /// Something to watch: orange glyph.
+        /// Something to watch: orange symbol.
         case attention
-        /// Something stopped: red glyph.
+        /// Something stopped: red symbol.
         case problem
     }
 
     private let tone: Tone
-    private let glyph: String?
+    private let systemImage: String?
     private let title: Text
     private let detail: Text?
     private let action: Action
 
     public init(
-        _ tone: Tone, glyph: String? = nil, title: Text, detail: Text? = nil,
+        _ tone: Tone, systemImage: String? = nil, title: Text, detail: Text? = nil,
         @ViewBuilder action: () -> Action
     ) {
         self.tone = tone
-        self.glyph = glyph
+        self.systemImage = systemImage
         self.title = title
         self.detail = detail
         self.action = action()
@@ -34,7 +34,7 @@ public struct Notice<Action: View>: View {
     public var body: some View {
         HStack(alignment: .center, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-                Image(glyph: glyph ?? defaultGlyph)
+                Image(systemName: systemImage ?? defaultSymbol)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(color)
                     .accessibilityHidden(true)
@@ -54,7 +54,7 @@ public struct Notice<Action: View>: View {
         .cardSurface()
     }
 
-    private var defaultGlyph: String {
+    private var defaultSymbol: String {
         switch tone {
         case .info: "info.circle"
         case .attention: "exclamationmark.circle.fill"
@@ -72,15 +72,15 @@ public struct Notice<Action: View>: View {
 }
 
 extension Notice where Action == EmptyView {
-    public init(_ tone: Tone, glyph: String? = nil, title: Text, detail: Text? = nil) {
-        self.init(tone, glyph: glyph, title: title, detail: detail) { EmptyView() }
+    public init(_ tone: Tone, systemImage: String? = nil, title: Text, detail: Text? = nil) {
+        self.init(tone, systemImage: systemImage, title: title, detail: detail) { EmptyView() }
     }
 }
 
 #Preview {
     VStack(spacing: Space.s3) {
         Notice(
-            .attention, glyph: "wifi.slash", title: Text(verbatim: "Offline"),
+            .attention, systemImage: "wifi.slash", title: Text(verbatim: "Offline"),
             detail: Text(verbatim: "Your sets save on this iPhone and sync when you’re back."))
         Notice(.problem, title: Text(verbatim: "That code has expired"), detail: Text(verbatim: "Send a new one.")) {
             Button("Resend") {}.buttonStyle(.pill)

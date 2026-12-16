@@ -38,18 +38,26 @@ public final class SyncService {
         case needsSignIn
     }
 
-    public private(set) var status: Status = .waitingForAccount
+    public internal(set) var status: Status = .waitingForAccount
     /// When the last pass left nothing waiting, for "Synced just now".
     public private(set) var syncedAt: Date?
     /// The worst reason a waiting change last failed, or nil when none has.
     public private(set) var trouble: OutboxEntry.Failure?
     /// True while a pass is sending or reading, for Sync now's label.
     public private(set) var isSyncing = false
+    /// Workouts back so far while an account's history restores; nil when none is restoring.
+    public internal(set) var restoredSoFar: Int?
     public var configuration: SyncConfiguration? {
-        didSet { schedule() }
+        didSet {
+            schedule()
+            restoreHistory()
+        }
     }
 
     let engine: SyncEngine
+    let container: ModelContainer
+    let defaults: UserDefaults
+    var restoring: Task<Void, Never>?
     private var pass: Task<Void, Never>?
     /// Counts passes, so a finished one clears `pass` only if no newer one replaced it.
     private var passes = 0
@@ -58,8 +66,11 @@ public final class SyncService {
     /// The pass now waiting was started straight after the last one, for `again`.
     private var chained = false
 
-    public init(container: ModelContainer, configuration: SyncConfiguration? = nil) {
+    public init(container: ModelContainer, configuration: SyncConfiguration? = nil, defaults: UserDefaults = .standard)
+    {
         engine = SyncEngine(modelContainer: container)
+        self.container = container
+        self.defaults = defaults
         self.configuration = configuration
     }
 
@@ -119,6 +130,7 @@ public final class SyncService {
     /// to be deleted, and the status forgets the account.
     public func stop() async {
         configuration = nil
+        await stopRestoring()
         await stopPass()
         status = .waitingForAccount
         syncedAt = nil
@@ -149,6 +161,7 @@ public final class SyncService {
     /// active, which ends it when the app goes to the background.
     public func keepFresh(every interval: Duration = .seconds(60)) async {
         schedule(after: .zero)
+        restoreHistory()
         while !Task.isCancelled {
             try? await Task.sleep(for: interval)
             // A pass already waiting or running reads the server too; don't cut it short.
@@ -192,29 +205,8 @@ public final class SyncService {
     }
 }
 
-/// Connections watching and deleting on the server.
+/// Deleting on the server.
 extension SyncService {
-    /// Reads the lifter's AI connections every few seconds for as long as the
-    /// calling task runs, so Connect your AI moves on soon after the lifter
-    /// approves the sign-in in their AI app. Run it from a screen's `.task`,
-    /// which ends it when the screen goes.
-    public func watchConnections(every interval: Duration = .seconds(3)) async {
-        while !Task.isCancelled {
-            if let configuration {
-                do {
-                    try await engine.pullConnections(using: try await configuration.api())
-                } catch AuthError.signedOut, APIError.unauthorized {
-                    status = .needsSignIn
-                    return
-                } catch {
-                    SyncEngine.log.error("Could not read connections: \(String(describing: error), privacy: .public)")
-                    Diagnostics.report(error, area: "sync.read-connections")
-                }
-            }
-            try? await Task.sleep(for: interval)
-        }
-    }
-
     /// Why deleting on the server didn't happen. Nothing on the phone changes.
     /// The delete calls return it rather than throw, so a screen shows it as is.
     public enum DeleteFailure: Error, Equatable, Sendable {

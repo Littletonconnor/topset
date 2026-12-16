@@ -23,7 +23,7 @@ struct RestTimerSheet: View {
         VStack(spacing: Space.s5) {
             HStack {
                 Text(exercise.map { "Rest · \($0)" } ?? String(localized: "Rest"))
-                    .font(.topsetLabel).textCase(.uppercase).tracking(0.8)
+                    .font(.topsetLabel)
                     .foregroundStyle(Palette.ink2)
                 Spacer()
             }
@@ -43,7 +43,7 @@ struct RestTimerSheet: View {
             if let upNext {
                 HStack(spacing: Space.s3) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Next").font(.topsetMicro).textCase(.uppercase).tracking(0.6)
+                        Text("Next").font(.topsetMicro)
                             .foregroundStyle(Palette.ink2)
                         Text(verbatim: upNext).font(.topsetCallout.weight(.semibold)).monospacedDigit()
                             .foregroundStyle(Palette.ink)

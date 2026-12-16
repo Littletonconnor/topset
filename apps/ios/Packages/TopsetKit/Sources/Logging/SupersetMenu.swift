@@ -23,21 +23,22 @@ struct SupersetMenu: View {
 
     var body: some View {
         Section {
-            Button("Edit superset", glyph: "slider.horizontal.3", action: actions.edit)
+            Button("Edit superset", systemImage: "slider.horizontal.3", action: actions.edit)
         }
         Section {
-            Button("Add round", glyph: "plus", action: actions.addRound)
-            Button("Remove last round", glyph: "minus", action: actions.removeRound)
+            Button("Add round", systemImage: "plus", action: actions.addRound)
+            Button("Remove last round", systemImage: "minus", action: actions.removeRound)
                 .disabled(!canRemoveRound)
-            Button("Move up", glyph: "arrow.up") { actions.move(-1) }.disabled(isFirst)
-            Button("Move down", glyph: "arrow.down") { actions.move(1) }.disabled(isLast)
+            Button("Move up", systemImage: "arrow.up") { actions.move(-1) }.disabled(isFirst)
+            Button("Move down", systemImage: "arrow.down") { actions.move(1) }.disabled(isLast)
         }
         Section {
             Button(action: actions.ungroup) {
-                Label("Ungroup", glyph: "square.split.1x2")
+                Label("Ungroup", systemImage: "square.split.1x2")
                 Text("Back to separate lifts; logged sets stay")
             }
-            Button(Self.removeTitle(actions.liftCount), glyph: "trash", role: .destructive, action: actions.remove)
+            Button(
+                Self.removeTitle(actions.liftCount), systemImage: "trash", role: .destructive, action: actions.remove)
         }
     }
 

@@ -32,7 +32,7 @@ public final class Preferences {
     /// `keep_awake`
     public var keepAwake: Bool = true
     /// `appearance`
-    var appearanceRaw: String = "dark"
+    var appearanceRaw: String = "system"
     /// `haptics`
     var hapticsRaw: String = "full"
     /// `sounds`

@@ -18,7 +18,7 @@ public struct ReportsScreen: View {
         List {
             if weeks.isEmpty && saved.isEmpty {
                 ContentUnavailableView(
-                    "No finished weeks yet", glyph: "chart.bar",
+                    "No finished weeks yet", systemImage: "chart.bar",
                     description: Text("Each week's numbers show here once it ends.")
                 )
                 .listRowBackground(Color.clear)

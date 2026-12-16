@@ -73,7 +73,7 @@ struct AIOnHomeScreen: View {
                         Text(verbatim: entry.client.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                         Spacer(minLength: 0)
                         if entry.client == choice.selected {
-                            Image(glyph: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
                         }
                     }
                     .contentShape(.rect)
@@ -92,7 +92,7 @@ struct AIOnHomeScreen: View {
             Button(action: copy) {
                 Label(
                     showsCopied ? String(localized: "Copied") : String(localized: "Copy the check-in instead"),
-                    glyph: showsCopied ? "checkmark" : "doc.on.doc")
+                    systemImage: showsCopied ? "checkmark" : "doc.on.doc")
             }
             .foregroundStyle(Palette.accentText)
             .contentTransition(.symbolEffect(.replace))
@@ -127,7 +127,7 @@ struct AIOnHomeScreen: View {
                 }
             }
         } header: {
-            InfoHeader("What \(who) looks at", topic: .checkIns)
+            SectionLabel("What \(who) looks at")
         }
     }
 

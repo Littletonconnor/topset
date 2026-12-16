@@ -148,7 +148,7 @@ struct WeekBars: View {
             ForEach(weeks) { week in
                 BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Hard sets", week.sets))
                     .foregroundStyle(Palette.statusUp.opacity(week.id == weeks.last?.id ? 1 : 0.55))
-                    .cornerRadius(Radius.xs / 2)
+                    .cornerRadius(Radius.sm / 3)
             }
             if average > 0 {
                 RuleMark(y: .value("Average", average))

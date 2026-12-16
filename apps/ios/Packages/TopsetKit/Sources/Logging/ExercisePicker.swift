@@ -49,7 +49,7 @@ struct ExercisePicker: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", glyph: "xmark") { dismiss() }
+                        Button("Cancel", systemImage: "xmark") { dismiss() }
                     }
                     // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
@@ -85,7 +85,7 @@ struct ExercisePicker: View {
                 ForEach(query.isEmpty ? muscle.catalog : results) { row($0) }
             }
             Section {
-                Button("New exercise", glyph: "plus") { creating = true }
+                Button("New exercise", systemImage: "plus") { creating = true }
                     .listRowBackground(Palette.surface1)
             } footer: {
                 Text("Can't find it? Make your own.")

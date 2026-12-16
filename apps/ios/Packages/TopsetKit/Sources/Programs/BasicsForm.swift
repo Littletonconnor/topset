@@ -32,7 +32,7 @@ struct BasicsForm: View {
                 NumberField("Length", count: $draft.plan.weeks, unit: "weeks", in: 1...26)
                 DeloadPicker(plan: $draft.plan)
             } header: {
-                InfoHeader("Length and deload", topic: .deload)
+                SectionLabel("Length and deload")
             }
             daysSection
             Section {
