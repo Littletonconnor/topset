@@ -18,13 +18,16 @@ extension WorkoutLog {
         let loading = LoadingSettings(athlete: Profile(context: context).current(), nearFailure: nearFailureSessions())
         for id in exerciseIDs {
             let existing = ExerciseStatsQuery.stats(for: id, in: context)
-            let latestOnly = ExerciseStatsQuery.exposures(of: id, before: .distantFuture, in: context, limit: 1)
-            guard let latest = latestOnly.first, let workout = latest.workout else {
+            // One read serves the latest session, the ones the rule judges and calibration's.
+            let recent = ExerciseStatsQuery.exposures(
+                of: id, before: .distantFuture, in: context, limit: Self.progressionHistory + 1)
+            guard let latest = recent.first, let workout = latest.workout else {
                 if let existing { context.delete(existing) }
                 continue
             }
+            let earlier = recent.filter { ($0.workout?.startedAt ?? .distantFuture) < workout.startedAt }
             existing?.reset()
-            _ = progress(latest, in: workout, loading: loading)
+            _ = progress(latest, in: workout, loading: loading, earlier: earlier)
             ExerciseStatsQuery.stats(for: id, in: context)?.keep(bests[id])
         }
     }
