@@ -8,6 +8,21 @@ extension SlotEditorSheet {
     /// Shares a back-off can drop by.
     static let backOffShares = [5, 10, 15, 20]
 
+    /// The shares on offer, with one an AI set that isn't among them.
+    static func backOffShares(including current: Int?) -> [Int] {
+        Set(backOffShares + [current].compactMap { $0 }).sorted()
+    }
+
+    /// A slot that can't take back-offs any more (one set, no reps) drops them,
+    /// so its line never names back-offs that won't happen.
+    static func clearingBackOffs(_ slot: Prescription, takes: Bool) -> Prescription {
+        guard !takes, slot.scheme == .topBackoff || slot.backoffPct != nil else { return slot }
+        var slot = slot
+        slot.scheme = .straight
+        slot.backoffPct = nil
+        return slot
+    }
+
     /// Lifts with weight and reps, two sets or more.
     var takesBackOffs: Bool { takesLoad && draft.reps != nil && draft.sets > 1 }
 
@@ -16,7 +31,7 @@ extension SlotEditorSheet {
             Toggle("Top set, then back-offs", isOn: backOffs).tint(Palette.accent)
             if backOffs.wrappedValue {
                 Picker("Back-offs", selection: backOffShare) {
-                    ForEach(Self.backOffShares, id: \.self) {
+                    ForEach(Self.backOffShares(including: draft.backoffPct), id: \.self) {
                         Text("\($0)% lighter").tag($0)
                     }
                 }

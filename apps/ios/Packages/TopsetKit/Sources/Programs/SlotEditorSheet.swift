@@ -60,6 +60,7 @@ struct SlotEditorSheet: View {
                 }
             }
             .cue(.selection, trigger: draft)
+            .onChange(of: takesBackOffs) { _, takes in draft = Self.clearingBackOffs(draft, takes: takes) }
         }
         .presentationDetents([.large])
     }
