@@ -68,12 +68,22 @@ struct ExerciseBestsTests {
         try container.mainContext.save()
         let clock = ContinuousClock()
         let times = (0..<10).map { _ in clock.measure { log.rebuildStats(for: ["back-squat"], bests: bests) } }
-        // One lift per main-actor slice, the same reads finishing a workout makes for that
-        // lift (its latest session, the 15 before it, its calibration). A restore runs no
-        // tap, so a slice may take two frames, far from a 250 ms hang. The fastest run
-        // counts: the shared runner pausing the test or running other tests beside it only
-        // adds to a run.
+        // The budget's reason is in perf-budgets.json. The fastest run counts: the shared
+        // runner pausing the test or running other tests beside it only adds to a run.
+        let limit = try Self.budget("rebuild_stats")
         let fastest = try #require(times.min())
-        #expect(fastest < .milliseconds(16), "rebuild_stats took \(fastest), budget 16 ms")
+        #expect(fastest < .milliseconds(limit), "rebuild_stats took \(fastest), budget \(limit) ms")
+    }
+
+    /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
+    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+        var root = URL(filePath: file)
+        // Tests/StoreTests/ExerciseBestsTests.swift is seven levels below the root.
+        for _ in 0..<7 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appending(path: "perf-budgets.json"))
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let budgets = object?["budgets"] as? [[String: Any]] ?? []
+        let limit = budgets.first { $0["id"] as? String == id }?["limit"] as? Int
+        return try #require(limit)
     }
 }
