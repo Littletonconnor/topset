@@ -34,7 +34,6 @@ export const settings = topset
       defaultProgression: jsonb("default_progression").$type<ProgressionRule>().notNull(),
       stepsLb: jsonb("steps_lb").$type<z.infer<typeof StepsLb>>().notNull(),
       suggestWarmups: boolean("suggest_warmups").notNull(),
-      showLastTime: boolean("show_last_time").notNull(),
       keepAwake: boolean("keep_awake").notNull(),
       appearance: text("appearance", { enum: ["system", "light", "dark"] }).notNull(),
       haptics: text("haptics", { enum: ["full", "minimal", "off"] }).notNull(),

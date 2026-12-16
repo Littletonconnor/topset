@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."settings" DROP COLUMN "show_last_time";

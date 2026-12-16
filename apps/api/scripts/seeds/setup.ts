@@ -33,7 +33,6 @@ async function insertSettings(deps: Deps, athlete: AthleteID, id: IdMaker): Prom
     defaultProgression: { kind: "double", miss_limit: 2, miss_action: "hold" },
     stepsLb: { barbell: 5, dumbbell: 5, machine: 5, cable: 5 },
     suggestWarmups: true,
-    showLastTime: true,
     keepAwake: true,
     appearance: "system",
     haptics: "full",

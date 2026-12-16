@@ -18,7 +18,7 @@ import { adjustedDays } from "./programAdjustments.ts";
 import { positionOf } from "./programPosition.ts";
 import { programHeader } from "./programHeader.ts";
 import { programProposals } from "./programProposals.ts";
-import { prescriptionLine, slotNext } from "./programSlots.ts";
+import { lighterDays, prescriptionLine, slotNext } from "./programSlots.ts";
 import type { SlotContext } from "./programSlots.ts";
 import { getActiveProgram, getProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
@@ -139,7 +139,7 @@ export async function programView(
   const experience = context.athlete.experience;
   const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations, experience };
   const ramped = rampedWeek({ version: found.version, block, sessions, week: nextWeek ?? week });
-  const shown = { ...slots, detail: input.detail, names, ramped };
+  const shown = { ...slots, lighterDays: lighterDays(adjustments), detail: input.detail, names, ramped };
   const caveats = [...setupCaveats(setup), ...outsideCatalog(exerciseIds, names)];
   return {
     ...envelope(context, { headline: headlineOf(found, week), caveats }),

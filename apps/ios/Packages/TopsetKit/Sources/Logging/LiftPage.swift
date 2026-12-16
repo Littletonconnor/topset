@@ -60,7 +60,7 @@ struct LiftPage: View {
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
-                if let pinned { pinnedLine(pinned) }
+                if let pinned { Self.pinnedLine(pinned) }
             }
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
@@ -69,8 +69,9 @@ struct LiftPage: View {
         .padding(.leading, Space.s1)
     }
 
-    /// "Hooks on 9. Close grip." in grey with a pin, under the name.
-    private func pinnedLine(_ pinned: Pinned) -> some View {
+    /// "Hooks on 9. Close grip." in grey with a pin, under the name. The
+    /// superset card draws it under each lift's name too.
+    static func pinnedLine(_ pinned: Pinned) -> some View {
         Button(action: pinned.edit) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Image(systemName: "pin").font(.topsetFootnote).foregroundStyle(Palette.ink3)

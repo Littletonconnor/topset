@@ -72,7 +72,6 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       "steps_lb.machine": { name: "stepMachineLb", default: "5" },
       "steps_lb.cable": { name: "stepCableLb", default: "5" },
       suggest_warmups: { default: "true" },
-      show_last_time: { default: "true" },
       keep_awake: { default: "true" },
       appearance: { default: '"system"' },
       haptics: { default: '"full"' },

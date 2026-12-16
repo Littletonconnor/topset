@@ -17,4 +17,11 @@ extension LiveWorkoutScreen {
             log.saveNote(text, everyTime: everyTime, on: exercise, editingPin: showsPin)
         }
     }
+
+    /// The lift's note for every workout, shown under its name; tap to edit.
+    func pinnedLine(for lift: WorkoutExercise) -> LiftPage.Pinned? {
+        athlete?.pinnedNote(for: lift.exerciseID).map { text in
+            LiftPage.Pinned(text: text) { sheet = .pinnedNote(lift) }
+        }
+    }
 }

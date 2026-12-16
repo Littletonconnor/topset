@@ -18,7 +18,6 @@
       "cable": 5
     },
     "suggest_warmups": true,
-    "show_last_time": true,
     "keep_awake": true,
     "appearance": "dark",
     "haptics": "full",

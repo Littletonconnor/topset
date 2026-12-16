@@ -82,7 +82,6 @@ export const Settings = z.object({
   default_progression: ProgressionRule,
   steps_lb: StepsLb,
   suggest_warmups: z.boolean(),
-  show_last_time: z.boolean(),
   keep_awake: z.boolean(),
   appearance: z.enum(["system", "light", "dark"]),
   /** Full plays every set; minimal keeps rest over, new bests, workout done and errors. */

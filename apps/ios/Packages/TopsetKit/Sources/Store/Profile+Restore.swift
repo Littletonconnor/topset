@@ -92,7 +92,6 @@ extension Preferences {
         stepMachineLb = record.steps.machine
         stepCableLb = record.steps.cable
         suggestWarmups = record.suggestWarmups
-        showLastTime = record.showLastTime
         keepAwake = record.keepAwake
         appearanceRaw = record.appearance
         hapticsRaw = record.haptics
