@@ -4,7 +4,8 @@ import Training
 
 /// The last offset learned, by database and cut-off. A workout's offset reads
 /// only sets from before it started, so logging, rating and adding lifts to
-/// it never changes the answer: the scan runs once a workout, not once a set.
+/// it never changes the answer: the scan runs once a workout, when it opens
+/// (`calibratingLifts(in:)`), and every set after reads it remembered.
 /// A set edited in an earlier workout counts from the next workout on.
 @MainActor
 enum RatingOffsetMemo {
@@ -36,6 +37,7 @@ extension WorkoutLog {
             },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
         descriptor.fetchLimit = Self.ratingOffsetScan
+        descriptor.relationshipKeyPathsForPrefetching = [\.exercise]
         let sets = (try? context.fetch(descriptor)) ?? []
         var lifts: [String: [String: [RatingOffset.Set]]] = [:]
         for set in sets {
