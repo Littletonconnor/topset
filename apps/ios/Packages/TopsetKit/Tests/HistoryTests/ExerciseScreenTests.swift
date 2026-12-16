@@ -12,25 +12,16 @@ struct ExerciseScreenTests {
 
     func single(_ load: Double) -> SetInput { SetInput(type: .working, loadLb: load, reps: 1, rpe: nil) }
 
-    @Test("the hero and the climb aim at the milestone above the best, not the latest")
-    func milestoneFromBest() {
-        let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
-        // Singles: e1RM equals the load. Best 320, latest 300.
-        let history = ExerciseHistory(
-            [
-                (id: "a", date: day(0), sets: [single(320)]),
-                (id: "b", date: day(7), sets: [single(300)]),
-            ], traits: traits)
-        let figures = ExerciseHistory.Figures(history, since: day(0))
-        #expect(ExerciseScreen.milestone(figures, loading: .barbell).loadLb == 405)
-    }
-
     @Test("the chart card says how far the estimate moved, in green only when it went up")
     func change() {
         let since = day(0).formatted(.dateTime.month(.abbreviated).day())
         #expect(ExerciseScreen.change(20, since: day(0)) == .change("20 lb", up: true, since: "since \(since)"))
         #expect(ExerciseScreen.change(-5, since: day(0)) == .change("5 lb lower", up: false, since: "since \(since)"))
         #expect(ExerciseScreen.change(0.2, since: day(0)) == .note("Level since \(since)"))
+        // 10 lb on a 300 lb estimate is a normal day's swing.
+        #expect(ExerciseScreen.change(10, since: day(0), of: 300) == .note("Level since \(since)"))
+        #expect(
+            ExerciseScreen.change(15, since: day(0), of: 300) == .change("15 lb", up: true, since: "since \(since)"))
     }
 
     @Test("back after three weeks off under the best, the card says the best still stands")

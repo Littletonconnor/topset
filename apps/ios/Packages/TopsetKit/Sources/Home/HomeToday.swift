@@ -125,3 +125,16 @@ enum HomeToday: Equatable {
         return .upNext(day: next, place: ProgramCalendar.position(of: next, in: days), of: days.count)
     }
 }
+
+extension HomeToday {
+    /// The day Today's card lists the lifts of: one still to start.
+    var lineupDay: ProgramDay? {
+        switch self {
+        case .today(let day, _), .upNext(let day, _, _), .startsLater(let day, _): day
+        default: nil
+        }
+    }
+
+    /// Its exercises, for their next loads.
+    var lineupIDs: [String] { lineupDay?.prescriptions.map(\.exerciseID) ?? [] }
+}

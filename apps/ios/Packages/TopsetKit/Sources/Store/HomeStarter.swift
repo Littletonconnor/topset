@@ -95,21 +95,6 @@ public enum HomeStarter {
         }
     }
 
-    /// The widgets an early Home outlines, at most `limit`: ones Topset will
-    /// add once the lifter logs more, in the order it adds them.
-    public static func upcoming(after items: [HomeItemRecord], facts: Facts, limit: Int) -> [WidgetType] {
-        let week: WidgetType = facts.hasProgram ? .week : .calendar
-        var present = Set(items.flatMap(widgetTypes))
-        var result: [WidgetType] = []
-        for type in [week, .strength, .records, .program, .volume] where result.count < limit {
-            let twinShown = twin(of: type).map { present.contains($0) } ?? false
-            guard !present.contains(type), !twinShown, !isEligible(type, facts) else { continue }
-            result.append(type)
-            present.insert(type)
-        }
-        return result
-    }
-
     /// The order Topset adds widgets in as they become eligible.
     static let growth: [WidgetType] = [.week, .calendar, .strength, .records, .program, .volume, .recovery]
 

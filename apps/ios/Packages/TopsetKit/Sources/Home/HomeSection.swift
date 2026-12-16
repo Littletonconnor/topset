@@ -8,11 +8,17 @@ struct HomeSection<Content: View>: View {
     let title: LocalizedStringKey
     /// A short note on the right, such as "Apple Health" or the week's dates.
     let note: Text?
+    /// A text button on the right in place of the note, such as Pinned's Edit.
+    let action: (title: LocalizedStringKey, run: () -> Void)?
     @ViewBuilder let content: Content
 
-    init(_ title: LocalizedStringKey, note: Text? = nil, @ViewBuilder content: () -> Content) {
+    init(
+        _ title: LocalizedStringKey, note: Text? = nil, action: (title: LocalizedStringKey, run: () -> Void)? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
         self.note = note
+        self.action = action
         self.content = content()
     }
 
@@ -21,7 +27,16 @@ struct HomeSection<Content: View>: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
-                note?.font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if let action {
+                    Button(action.title, action: action.run)
+                        .font(.topsetCallout.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: HitTarget.min)
+                        .padding(.vertical, -Space.s3)
+                } else {
+                    note?.font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
             }
             content
         }

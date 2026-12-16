@@ -32,6 +32,14 @@ public struct VersusLastTime: Equatable, Sendable {
         return nil
     }
 
+    /// The set to beat today, from last time's sets: their top working set,
+    /// "Beat 240 × 6", or "Beat 9 reps" on a bodyweight lift. Nil with none.
+    public static func toBeat(_ last: [SetInput], unit: WeightUnit = .current) -> String? {
+        guard let set = top(of: last), let reps = set.reps else { return nil }
+        guard let load = set.loadLb, load > 0 else { return reps == 1 ? "Beat 1 rep" : "Beat \(reps) reps" }
+        return "Beat \(loadText(load, unit: unit)) × \(reps)"
+    }
+
     /// The biggest gain across the workout's lifts: the most weight added
     /// for its size, a rep counting as about 3 % of the weight.
     public static func lead(_ gains: [VersusLastTime]) -> VersusLastTime? {
