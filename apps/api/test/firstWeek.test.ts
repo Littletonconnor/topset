@@ -29,8 +29,9 @@ let now = new Date("2026-12-15T20:00:00Z");
 
 const ai = () => mcpAs(deps, connection);
 
+/** Two full-body days for a new lifter, every group at its range or the 2 sets under it a new lifter may start at. */
 const FIRST_PROGRAM = {
-  name: "Full Body 3x",
+  name: "Full Body 2x",
   goal: "muscle",
   weeks: 6,
   start_on: "2026-12-15",
@@ -39,14 +40,28 @@ const FIRST_PROGRAM = {
       name: "Day A",
       weekday: "tue",
       prescriptions: [
-        { exercise_id: "back-squat", sets: 3, reps: { min: 8, max: 10 }, target: { kind: "rpe" } },
-        { exercise_id: "barbell-bench-press", sets: 3, reps: { min: 8, max: 10 }, target: { kind: "rpe" } },
+        { exercise_id: "back-squat", sets: 4, reps: { min: 8, max: 10 }, target: { kind: "rpe" } },
+        { exercise_id: "barbell-bench-press", sets: 4, reps: { min: 8, max: 10 }, target: { kind: "rpe" } },
+        { exercise_id: "lat-pulldown", sets: 4, reps: { min: 8, max: 12 }, target: { kind: "rpe" } },
+        { exercise_id: "seated-leg-curl", sets: 4, reps: { min: 10, max: 15 }, target: { kind: "rpe" } },
+        { exercise_id: "dumbbell-lateral-raise", sets: 4, reps: { min: 12, max: 20 }, target: { kind: "rpe" } },
+        { exercise_id: "face-pull", sets: 3, reps: { min: 12, max: 20 }, target: { kind: "rpe" } },
+        { exercise_id: "incline-dumbbell-curl", sets: 4, reps: { min: 10, max: 15 }, target: { kind: "rpe" } },
+        { exercise_id: "standing-calf-raise", sets: 3, reps: { min: 10, max: 15 }, target: { kind: "rpe" } },
       ],
     },
     {
       name: "Day B",
       weekday: "sat",
-      prescriptions: [{ exercise_id: "back-squat", sets: 3, reps: { min: 8, max: 10 }, target: { kind: "rpe" } }],
+      prescriptions: [
+        { exercise_id: "back-squat", sets: 4, reps: { min: 8, max: 10 }, target: { kind: "rpe" } },
+        { exercise_id: "dumbbell-bench-press", sets: 4, reps: { min: 8, max: 12 }, target: { kind: "rpe" } },
+        { exercise_id: "seated-cable-row", sets: 4, reps: { min: 8, max: 12 }, target: { kind: "rpe" } },
+        { exercise_id: "romanian-deadlift", sets: 3, reps: { min: 8, max: 12 }, target: { kind: "rpe" } },
+        { exercise_id: "cable-lateral-raise", sets: 4, reps: { min: 12, max: 20 }, target: { kind: "rpe" } },
+        { exercise_id: "triceps-rope-pushdown", sets: 4, reps: { min: 10, max: 15 }, target: { kind: "rpe" } },
+        { exercise_id: "standing-calf-raise", sets: 3, reps: { min: 10, max: 15 }, target: { kind: "rpe" } },
+      ],
     },
   ],
 };

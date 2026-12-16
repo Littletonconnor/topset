@@ -13,7 +13,8 @@ public enum BandStatus: String, Codable, Sendable {
     case highEdge = "high_edge"
     case high
 
-    /// Within this many sets of either end of a band is "on the edge".
+    /// Within this many sets of either end of a band is "on the edge". A
+    /// band that starts at 0 has no low edge: no sets is fine there.
     static let edgeSets = 1.0
 
     public init(hardSets: Double, range: Bounds) {
@@ -21,7 +22,7 @@ public enum BandStatus: String, Codable, Sendable {
             self = .low
         } else if hardSets > range.max {
             self = .high
-        } else if hardSets < range.min + Self.edgeSets {
+        } else if range.min > 0, hardSets < range.min + Self.edgeSets {
             self = .lowEdge
         } else if hardSets > range.max - Self.edgeSets {
             self = .highEdge
@@ -43,21 +44,22 @@ public struct VolumeRow: Codable, Hashable, Sendable {
 }
 
 public struct PeriodVolume: Hashable, Sendable {
-    /// Typical weekly hard sets for building muscle, per group. Not the
-    /// lifter's own: the summary's caveats say so. Arms and shoulders hold
-    /// muscles trained apart, so their bands add up their muscles': arms is
-    /// biceps 8–14 plus triceps 8–14; shoulders is front delts 4–10, side
-    /// delts 8–14 and rear delts 6–12 (`GROUP_TARGETS` in periodVolume.ts).
+    /// The weekly hard sets that build muscle, per group, with a helper set
+    /// counted half. Big muscles 10–20; arms is biceps 8–18 plus triceps
+    /// 8–18; shoulders is side delts 8–20, rear delts 8–20 and front delts
+    /// 0–12; calves 8–16; glutes and core need no direct work. The evidence is
+    /// beside `GROUP_TARGETS` in periodVolume.ts. Not the lifter's own: the
+    /// summary's caveats say so.
     public static let groupTargets: [MuscleGroup: Bounds] = [
-        .chest: Bounds(min: 10, max: 14),
-        .back: Bounds(min: 10, max: 16),
-        .shoulders: Bounds(min: 18, max: 36),
-        .quads: Bounds(min: 8, max: 14),
-        .hamstrings: Bounds(min: 6, max: 12),
-        .glutes: Bounds(min: 6, max: 12),
-        .arms: Bounds(min: 16, max: 28),
-        .calves: Bounds(min: 6, max: 12),
-        .core: Bounds(min: 6, max: 12),
+        .chest: Bounds(min: 10, max: 20),
+        .back: Bounds(min: 10, max: 20),
+        .shoulders: Bounds(min: 16, max: 52),
+        .quads: Bounds(min: 10, max: 20),
+        .hamstrings: Bounds(min: 10, max: 20),
+        .glutes: Bounds(min: 0, max: 20),
+        .arms: Bounds(min: 16, max: 36),
+        .calves: Bounds(min: 8, max: 16),
+        .core: Bounds(min: 0, max: 20),
     ]
 
     public var rows: [VolumeRow]

@@ -123,7 +123,12 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
     getSetup(deps, caller),
     getActiveProgram(deps, caller),
   ]);
-  const checked = checkProgram(input.program, { athlete: context.athlete, setup, today: context.today });
+  const checked = checkProgram(input.program, {
+    athlete: context.athlete,
+    setup,
+    today: context.today,
+    newProgram: { keepUnderRange: input.keep_under_range ?? [] },
+  });
   if (!checked.output.valid) {
     return invalidProgram(checked.output.errors);
   }
