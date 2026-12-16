@@ -1,4 +1,5 @@
 import Contracts
+import SwiftData
 
 extension Profile {
     /// How the lifter signed in: the email they typed, or their Apple account.
@@ -40,5 +41,22 @@ extension Profile {
         athlete.signInRaw = account.signIn == .device ? Athlete.SignIn.email.rawValue : account.signIn.rawValue
         save()
         Diagnostics.note("signed in after starting without an account", area: "auth")
+    }
+
+    /// The profile, settings and gyms made on this phone before sign-in, and
+    /// their unsent changes, so an account's own replace them and nothing here
+    /// is sent over them.
+    func forgetPhoneProfile(of athlete: Athlete) {
+        Outbox.cancel(.putProfile, recordID: athlete.id, in: context)
+        if let preferences = athlete.preferences {
+            Outbox.cancel(.putSettings, recordID: preferences.id, in: context)
+            athlete.preferences = nil
+            context.delete(preferences)
+        }
+        for gym in athlete.gyms {
+            Outbox.cancel(.putGym, recordID: gym.id, in: context)
+            context.delete(gym)
+        }
+        athlete.gyms = []
     }
 }
