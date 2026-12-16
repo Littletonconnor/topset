@@ -2,7 +2,7 @@
 // Topset's figures for that period frozen beside them, so the report reads
 // the same later. The AI sends words and lift ids, never chart numbers.
 import { and, eq, gte, isNull, lte } from "drizzle-orm";
-import type { ProposalCard } from "@topset/report-app/figures.ts";
+import type { ProposalCard } from "./reportFigureShape.ts";
 import { ReportID } from "@topset/schema/ids.ts";
 import type { ProposalID } from "@topset/schema/ids.ts";
 import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";

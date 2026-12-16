@@ -160,8 +160,7 @@ MacroFactor).
    - Covers: Welcome back on sign-in, setup Apple critique fixes.
 3. **Your AI connects in two minutes and gives good answers.** The other half
    of the thesis.
-   - Claude and ChatGPT both connect, sign in and call every tool; the
-     report draws inline in both.
+   - Claude and ChatGPT both connect, sign in and call every tool.
    - An evals suite of 25 lifter questions (progress, off days, a new block)
      runs against the seeded lifter, and every answer quotes Topset's numbers
      and follows the server instructions.
@@ -367,19 +366,15 @@ with its starting numbers.**
 ## Progress reports
 
 Your AI writes weekly check-ins and block reviews; Topset adds the figures
-and charts and draws them inside the chat. **Done when a check-in saved from
-Claude and one from ChatGPT both draw their charts in the chat and open in
-the app from their link.**
+and the app draws them. Nothing is drawn inside the chat: the AI's reply is
+its words, and the report lives in the app. **Done when a check-in saved from
+Claude and one from ChatGPT both open in the app from their link.**
 
 - [x] 🤖 `series` option on `get_training_summary`.
 - [x] 🤖 `save_report` and `list_reports`, and the `block_review` note kind.
-- [x] 🤖 The `ui://topset/report` MCP App template
-      ([RFC 0013](rfc/0013-report-mcp-app.md)).
-- [x] 🤖 Register `save_report` with `REPORT_TOOL_META` so chats draw its
-      result, and build `figures` in the shape of
-      `packages/report-app/src/figures.ts`.
-- [x] 🤖 Once `mcp.gettopset.app` is live, set `_meta.ui.domain` on the report
-      resource (ChatGPT needs it to list the app) and send an https link
+- [x] 🤖 Build `figures` on the server in the shape of
+      `apps/api/src/services/reportFigureShape.ts`.
+- [x] 🤖 Once `mcp.gettopset.app` is live, send an https link
       that opens the app instead of `topset://`. Links are
       `https://mcp.gettopset.app/open/<proposals|reports>/<id>`; the API
       serves the `apple-app-site-association` file for them and a page with
@@ -390,8 +385,6 @@ the app from their link.**
       (developer.apple.com › Identifiers), if a TestFlight build says the
       profile lacks it. Links tapped inside a chat app's own browser still
       open the page; its "Open in Topset" button opens the app.
-- [ ] 🙋 Check the report's MCP Apps charts draw inside Claude and ChatGPT,
-      in the same sitting as the sign-in test.
 
 ## Quick edits from a day
 

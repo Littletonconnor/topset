@@ -17,7 +17,6 @@ export default defineRailway((_ctx, project) => {
       watchPatterns: [
         "/apps/api/**",
         "/packages/catalog/**",
-        "/packages/report-app/**",
         "/packages/schema/**",
         "/packages/training/**",
         "/package.json",
