@@ -62,11 +62,13 @@ describe("AI writes", () => {
     const reports = await listReports(database.deps, benAi, ListReportsInput.parse({}));
     expect("reports" in reports && reports.reports).toEqual([]);
   });
+});
 
+describe("AI exercises", () => {
   it("add an exercise to the caller's own list only, with a catalog lift's drawing", async () => {
     const anaAi = await connectAi(database.deps, ana.athleteId);
     const input = AddExerciseInput.parse({
-      name: "Meadows row",
+      name: "Kroc landmine row",
       movement_pattern: "horizontal_pull",
       primary_muscles: ["lats"],
       secondary_muscles: ["biceps"],
@@ -83,7 +85,19 @@ describe("AI writes", () => {
     }
     expect(added.exercise.drawing_from).not.toBe("");
     const anas = await listCustomExercises(database.deps, ana);
-    expect(anas.find((row) => row.id === added.exercise.id)?.name).toBe("Meadows row");
+    expect(anas.find((row) => row.id === added.exercise.id)?.name).toBe("Kroc landmine row");
     expect((await listCustomExercises(database.deps, ben)).map((row) => row.id)).not.toContain(added.exercise.id);
+    const again = await addExercise(database.deps, anaAi, {
+      ...input,
+      name: "kroc landmine row",
+      idempotency_key: "iso-2",
+    });
+    expect("exercise" in again && again.exercise.id).toBe(added.exercise.id);
+    const inCatalog = await addExercise(database.deps, anaAi, {
+      ...input,
+      name: "Back Squat",
+      idempotency_key: "iso-3",
+    });
+    expect(inCatalog).toMatchObject({ error: { code: "invalid_input" } });
   });
 });

@@ -10,6 +10,8 @@ import type { Caller, Deps } from "./caller.ts";
 import { exerciseById, searchCatalog, unknownExercise } from "./catalog.ts";
 import type { CatalogRow } from "./catalog.ts";
 import { recordChange } from "./changes.ts";
+import { listCustomExercises } from "./customExercises.ts";
+import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { newId } from "./ids.ts";
 import { writeMeta } from "./rows.ts";
@@ -31,10 +33,59 @@ export function drawingSource(
   return pattern.find((row) => row.equipment[0] === main) ?? pattern[0];
 }
 
+/** Lower-cased names and aliases, for spotting the same lift under the same name. */
+function namesOf(row: { readonly name: string; readonly aliases: readonly string[] }): Set<string> {
+  return new Set([row.name, ...row.aliases].map((name) => name.trim().toLowerCase()));
+}
+
+const shares = (a: Set<string>, b: Set<string>) => [...a].some((name) => b.has(name));
+
+/** The lift already in the catalog under one of these names: the AI should use its id instead. */
+function inCatalog(input: Input): Failure | null {
+  const wanted = namesOf(input);
+  const found = searchCatalog({ query: input.name }).find((row) => shares(wanted, namesOf(row)));
+  return found === undefined
+    ? null
+    : failure("invalid_input", {
+        message: `The catalog already has ${found.name} as ${found.id}.`,
+        fix: `Use exercise id ${found.id} in the program instead of adding it.`,
+      });
+}
+
+/** A catalog lift that uses this drawing, for the reply's drawing_from. */
+function drawingNamed(icon: CatalogRow["icon"]): string {
+  return searchCatalog({}).find((row) => row.icon === icon)?.name ?? icon;
+}
+
+/** The same lift under the same name: in the catalog (use its id), or already the lifter's own (nothing to add). */
+async function alreadyThere(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure | null> {
+  const catalogMatch = inCatalog(input);
+  if (catalogMatch !== null) {
+    return catalogMatch;
+  }
+  const wanted = namesOf(input);
+  const own = (await listCustomExercises(deps, caller)).find((row) => shares(wanted, namesOf(row)));
+  if (own !== undefined) {
+    return {
+      status: "saved",
+      change_id: null,
+      app_link: null,
+      message: `Already in the lifter's own exercises as ${own.id}, so nothing was added. Use that id in programs.`,
+      warnings: [],
+      exercise: { id: own.id, name: own.name, drawing_from: drawingNamed(own.icon) },
+    };
+  }
+  return null;
+}
+
 export async function addExercise(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
   const lint = lintFields({ reason: input.reason, name: input.name });
   if (lint !== null) {
     return lint;
+  }
+  const duplicate = await alreadyThere(deps, caller, input);
+  if (duplicate !== null) {
+    return duplicate;
   }
   const source = drawingSource(input);
   if (source === undefined) {
