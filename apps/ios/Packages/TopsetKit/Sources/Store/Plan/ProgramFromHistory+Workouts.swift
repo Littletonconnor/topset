@@ -9,6 +9,8 @@ extension ProgramFromHistory {
     public static func sessions(in context: ModelContext, limit: Int = 40) -> [Session] {
         var descriptor = WorkoutQuery.completed()
         descriptor.fetchLimit = limit
+        // Each workout's lifts in the same read, not one fault per workout.
+        descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = (try? context.fetch(descriptor)) ?? []
         return workouts.map { workout in
             let lifts = workout.orderedExercises.compactMap { exercise -> Lift? in
