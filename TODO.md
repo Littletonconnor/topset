@@ -30,6 +30,14 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Pick how coaching changes reach you** (since 16 Dec; thread
+      "Design tailored progression for every lifter";
+      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
+      "Options to pick: coaching that learns you"). Recommended **B · Block
+      check-in**: weights move on their own, program changes wait for one
+      check-in per block, and every program gets a fit check. A applies
+      everything on its own; C adds a Coaching page under You. Picking one
+      also approves [RFC 0028](rfc/0028-coaching-that-learns-each-lifter.md).
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
