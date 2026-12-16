@@ -33,6 +33,7 @@ struct TrendChart: View {
     /// What VoiceOver's Audio Graph calls the chart and reads after each value.
     var audio = Audio()
     @Binding var selected: Point?
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var touched: Date?
 
     var body: some View {
@@ -106,11 +107,13 @@ struct TrendChart: View {
             ChartAudio(
                 title: audio.title, measure: audio.measure,
                 points: points.map { ChartAudio.Point(date: $0.date, value: $0.value) }
-            ) { [words = spokenWords] value in words[value] ?? decimalText(value) })
+            ) { [words = voiceOver ? spokenWords : [:], unit = audio.unit] value in
+                words[value] ?? ChartAudio.spoken(value, unit: unit)
+            })
     }
 
     /// Each point's value in the axis's own words and unit, so VoiceOver reads
-    /// it as the screen shows it.
+    /// it as the screen shows it. Built only while VoiceOver is on.
     private var spokenWords: [Double: String] {
         let unit = audio.unit
         return Dictionary(

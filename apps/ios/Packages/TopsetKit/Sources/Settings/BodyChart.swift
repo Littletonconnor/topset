@@ -63,13 +63,8 @@ struct BodyChart: View {
                     ChartAudio(
                         title: BodyText.title(kind), measure: BodyText.title(kind),
                         points: points.map { ChartAudio.Point(date: $0.date, value: $0.average) }
-                    ) { [words = spokenWords(points)] value in words[value] ?? decimalText(value) })
+                    ) { [kind, unit = WeightUnit.current] value in BodyText.spoken(kind, shown: value, unit: unit) })
         }
-    }
-
-    /// Each 7-day average in the words the screen uses, for VoiceOver's Audio Graph.
-    private func spokenWords(_ points: [Point]) -> [Double: String] {
-        Dictionary(points.map { ($0.average, BodyText.spoken(kind, shown: $0.average)) }) { first, _ in first }
     }
 
     private func chart(_ points: [Point], picked: Point?) -> some View {

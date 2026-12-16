@@ -65,7 +65,7 @@ public struct ChartAudio: AXChartDescriptorRepresentable {
     }
 
     /// "12.5 sets": one decimal at most.
-    static func spoken(_ value: Double, unit: String) -> String {
+    public static func spoken(_ value: Double, unit: String) -> String {
         let number = value.formatted(.number.precision(.fractionLength(0...1)))
         return unit.isEmpty ? number : "\(number) \(unit)"
     }
