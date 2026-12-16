@@ -74,7 +74,7 @@ struct AppTabs: View {
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
         .sheet(item: $sheet, onDismiss: { zoomSource = nil }) { content(for: $0).zoomFrom(zoomSource) }
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
-            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks) { close() }
+            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
                 .zoomFrom(zoomSource)
                 .onAppear { PerfProbe.mark("resume_workout") }
         }

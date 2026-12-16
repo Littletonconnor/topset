@@ -122,8 +122,11 @@ extension LiveWorkoutScreen {
     func loadCalibration() {
         calibrating = log.calibratingLifts(in: workout)
         gym = log.gym
-        let ids = Set(workout.orderedExercises.map(\.exerciseID))
+        let exercises = workout.orderedExercises
+        let ids = Set(exercises.map(\.exerciseID))
         priorBests = ExerciseStatsQuery.bestE1RMs(for: ids, in: context)
+        let back = ExerciseStatsQuery.backFromBreak(ids, on: workout.startedAt, in: context)
+        firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
     }
 
     /// A weight typed on a set fills the same kind of sets after it that
