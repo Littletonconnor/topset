@@ -38,7 +38,8 @@ struct LiftRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: Space.s1) {
                 if let change { ChangeLabel(change: change) }
-                if change?.marksRecord(isBest) == true { Badge(verbatim: "PR", tone: .record) }
+                // Shown from `isBest` at once; only a loaded First takes it away.
+                if (change ?? .same).marksRecord(isBest) { Badge(verbatim: "PR", tone: .record) }
             }
             .padding(.top, 2)
             .motion(.fade, value: change)
