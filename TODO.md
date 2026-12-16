@@ -30,6 +30,12 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
+      "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
+      You picked A · Summary with a week calendar on top; it is built per
+      [RFC 0027](rfc/0027-home-as-a-summary.md). On the next TestFlight
+      build, check the week card's lifted and planned days, Today's lifts,
+      Highlights and Edit Pinned, and say what feels off.
 - [ ] 🙋 **Pick how a new program's block is chosen** (since 16 Dec; thread
       "Make Ask your AI build a targeted program").
       [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
@@ -37,13 +43,6 @@ named, or tell any thread.
       bring up, days, session, length and exercises, filled in from your
       profile, on Ask your AI and Build it for me alike. Also B · three
       questions first, and C · Focus and Length only.
-- [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
-      page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
-      boards H.0 to H.C. H.0 checks today's Home against Apple's
-      guidelines. Recommended **A · Summary** (your workout with its lifts,
-      then Highlights Topset writes, then numbers you pin, like Apple
-      Health). Also B · one screen with Start in thumb reach, and C · tiles
-      the Fitness way. Mixing pieces is fine; say which.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a
@@ -558,13 +557,14 @@ when only a feature target changed, and Linux CI in under 2.**
 
 ## Home as a training journal
 
-Home becomes three layers: Today (Topset), your widgets (you) and AI insights
-(your AI), per [RFC 0016](rfc/0016-home-and-insights.md). **Done when you
-can add, resize, stack and remove widgets on Home, and an insight your AI
-publishes from Claude shows in the AI stack with numbers Topset checked.**
-
-On hold for Connor's pick of a new Home (Waiting on Connor): options A and B
-replace the resizable widget grid, so RFC 0016 gets an amendment once he picks.
+Home is a summary like Apple's Health: this week's days lifted against
+planned, Today with its lifts, Highlights Topset writes (your AI's findings
+stack above them) and charts you pin, per
+[RFC 0027](rfc/0027-home-as-a-summary.md), which replaced RFC 0016's widget
+grid; insights still follow [RFC 0016](rfc/0016-home-and-insights.md).
+**Done when you can pin, order and remove charts on Home, and an insight
+your AI publishes from Claude shows in Highlights with numbers Topset
+checked.**
 
 - [ ] 🙋 Schedule the daily `home_check` prompt in your AI's app once the
       tools ship (RFC 0016 part 6), or run it in a chat where it can't be
@@ -581,10 +581,13 @@ replace the resizable widget grid, so RFC 0016 gets an amendment once he picks.
 - [x] 🤖 iPhone: the AI stack with insight kinds and one action row,
       insight detail, pin, dismiss and "show less",
       and the "Your AI on Home" settings with the cadences.
-- [ ] 🤖 Budgets and tests: usable Home within 600 ms with 20 items, 8 ms
-      per frame while dragging or resizing, `publish_insight` within 500 ms,
-      as rows in `perf-budgets.json` with their tests.
-- [ ] 🤖 Canvas: replace the Home boards with the built design and remove the
+- [x] 🤖 iPhone: Home as a summary (RFC 0027): the week card on top,
+      Today's lifts, Highlights, Pinned and Edit Pinned in place of the grid,
+      gallery and edit mode.
+- [ ] 🤖 Budgets and tests: usable Home within 600 ms with 20 items,
+      `publish_insight` within 500 ms, as rows in `perf-budgets.json` with
+      their tests.
+- [x] 🤖 Canvas: replace the Home boards with the built design and remove the
       options section.
 
 ## Milestone 2: API and MCP server

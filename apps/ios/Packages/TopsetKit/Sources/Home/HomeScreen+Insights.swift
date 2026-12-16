@@ -61,7 +61,7 @@ extension HomeScreen {
         }
     }
 
-    /// Pinning moves the insight out of the stack into the lifter's widgets.
+    /// Pinning moves the finding out of Highlights into Pinned.
     private func pin(_ insight: HomeInsight, _ pinned: Bool) {
         board.setPinned(insight, pinned)
         guard let id = InsightID(rawValue: insight.id) else { return }
@@ -108,18 +108,8 @@ extension HomeScreen {
     @ViewBuilder
     func content(for sheet: HomeSheet) -> some View {
         switch sheet {
-        case .gallery:
-            WidgetGallery(
-                data: data, present: Set(items.flatMap(HomeStarter.widgetTypes)),
-                hasAIStack: items.contains(where: Self.isAIStack)
-            ) { item in
-                // This week and Calendar draw the same days, so adding one replaces the other.
-                let twin = HomeStarter.widgetTypes(item).first.flatMap(HomeStarter.twin)
-                let kept = items.filter { record in twin.map { HomeStarter.widgetTypes(record) != [$0] } ?? true }
-                edit(Self.isAIStack(item) ? [item] + kept : kept + [item])
-            } onRemove: { type in
-                edit(items.filter { HomeStarter.widgetTypes($0) != [type] })
-            }
+        case .editPinned:
+            EditPinnedSheet(data: data, items: items, insights: pinned) { next in edit(next) }
         case .goal:
             GoalSheet(lifts: data.lifts.values.sorted { $0.name < $1.name }) { target in
                 let goal = board.addGoal(target)

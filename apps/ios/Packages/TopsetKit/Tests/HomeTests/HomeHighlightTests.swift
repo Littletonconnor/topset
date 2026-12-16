@@ -1,0 +1,45 @@
+import Foundation
+import Testing
+
+@testable import Home
+
+@MainActor
+@Suite("Home highlights")
+struct HomeHighlightTests {
+    private let now = Date(timeIntervalSince1970: 1_797_400_000)
+
+    private func data(changeLb: Double?, recordAgo days: Double?) -> HomeData {
+        var data = HomeData()
+        data.now = now
+        data.mainLift = "back-squat"
+        data.lifts["back-squat"] = HomeData.Lift(
+            exerciseID: "back-squat", name: "Back squat", e1rmLb: 315, changeLb: changeLb, points: [300, 305, 315],
+            asOf: now)
+        data.latestRecord = days.map {
+            HomeData.Record(name: "Bench press", setText: "225 × 5", date: now.addingTimeInterval(-$0 * 86_400))
+        }
+        return data
+    }
+
+    @Test("a lift's est. max moving 2.5 lb or more is a highlight, with its line")
+    func strength() {
+        let found = HomeHighlight.from(data(changeLb: 10, recordAgo: nil))
+        #expect(found.count == 1)
+        #expect(found.first?.sentence.hasPrefix("Back squat est. max is up") == true)
+        #expect(found.first?.points == [300, 305, 315])
+        #expect(found.first?.route == .exercise(id: "back-squat"))
+        #expect(HomeHighlight.from(data(changeLb: -5, recordAgo: nil)).first?.sentence.contains("down") == true)
+    }
+
+    @Test("noise and old records make no highlight")
+    func quiet() {
+        #expect(HomeHighlight.from(data(changeLb: 1, recordAgo: 9)).isEmpty)
+        #expect(HomeHighlight.from(data(changeLb: nil, recordAgo: nil)).isEmpty)
+    }
+
+    @Test("a record this week is a highlight")
+    func record() {
+        let found = HomeHighlight.from(data(changeLb: nil, recordAgo: 2))
+        #expect(found.map(\.sentence) == ["New record on Bench press"])
+    }
+}
