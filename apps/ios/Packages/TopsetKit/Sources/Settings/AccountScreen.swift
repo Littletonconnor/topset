@@ -1,8 +1,9 @@
 import DesignSystem
+import PhotosUI
 import Store
 import SwiftUI
 
-/// You › Account: how you signed in, sync, signing out and deleting the
+/// You › Account: your photo, how you signed in, sync, signing out and deleting the
 /// account. Signing out syncs first and says what would be left behind. Deleting
 /// asks first, in the same place, and removes the account on the server too,
 /// as the App Store requires.
@@ -15,9 +16,13 @@ struct AccountScreen: View {
     let onSignOut: () -> Void
     /// Deletes the account on the server, then everything on this phone. Nil when done.
     let onDelete: () async -> SyncService.DeleteFailure?
+    /// Kept on this iPhone only; every avatar of yours reads it.
+    private let photo = ProfilePhoto.shared
+    @State private var picked: PhotosPickerItem?
 
     var body: some View {
         Form {
+            photoSection
             Section(label: "Sign-in") {
                 LabeledContent {
                     Text(athlete.signIn == .apple ? "Apple" : "Email")
@@ -58,5 +63,41 @@ struct AccountScreen: View {
         .background(Palette.bg)
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Your photo: picked from the library, shown in a circle, removable.
+extension AccountScreen {
+    private var photoSection: some View {
+        Section {
+            // The same circle as beside your edits in Programs, larger.
+            ReviewAvatar(.you, size: 96)
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            PhotosPicker(selection: $picked, matching: .images) {
+                if photo.jpeg == nil {
+                    Label("Choose photo", glyph: "photo")
+                } else {
+                    Label("Change photo", glyph: "photo")
+                }
+            }
+            if photo.jpeg != nil {
+                Button("Remove photo", glyph: "trash", role: .destructive) {
+                    Motion.animate(.layout) { photo.remove() }
+                }
+            }
+        } footer: {
+            Text("Shows beside your edits in Programs. Only on this iPhone.")
+        }
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            Task { await use(item) }
+        }
+    }
+
+    private func use(_ item: PhotosPickerItem) async {
+        defer { picked = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+        await photo.set(data)
     }
 }

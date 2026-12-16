@@ -745,19 +745,6 @@ workout appears in Apple Health.** Readiness was dropped (12 Dec).
       for Apple's beta review (often about a day); later builds of the same
       version usually skip it.
 
-### Profile photo
-
-The lifter's own avatar is a generic `person.fill` symbol today, in
-`ReviewAvatar` (Change log and Review changes rows) and the You tab's Account
-row. Let the lifter use a photo instead.
-
-- [ ] 🤖 Pick a photo in Account with `PhotosPicker`, shown in a circle and
-      kept on the phone, with Remove photo beside it; the symbol stays until
-      one is set.
-- [ ] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
-      `.you` and `.aiEditedByYou`, and the You tab's Account row.
-- [ ] 🤖 Draw the photo on the canvas You and Programs boards.
-
 ## Notifications, the rest of the redesign
 
 The Lock Screen, widgets and notifications redesign (canvas, Widgets and
@@ -961,6 +948,20 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Profile photo
+
+The lifter's own photo, picked in You › Account, shows in every avatar of
+theirs: `ReviewAvatar` (Change log, version history and Review changes rows),
+the You tab's profile row and its Account row. One small square JPEG in the
+app's own folder (`Store/ProfilePhoto`), never synced or exported.
+
+- [x] 🤖 Pick a photo in Account with `PhotosPicker`, shown in a circle and
+      kept on the phone, with Remove photo beside it; the symbol stays until
+      one is set.
+- [x] 🤖 Show the photo wherever the lifter's avatar appears: `ReviewAvatar`
+      `.you` and `.aiEditedByYou`, and the You tab's Account row.
+- [x] 🤖 Draw the photo on the canvas You and Programs boards.
 
 ### Coaching evals
 
