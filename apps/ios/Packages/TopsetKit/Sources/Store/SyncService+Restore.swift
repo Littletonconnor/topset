@@ -85,14 +85,15 @@ extension SyncService {
         }
     }
 
-    /// Works out each lift's next target and records again, one lift at a
-    /// time with a yield between, so the screen keeps drawing: the same way
-    /// an import from another app finishes (`HistoryImporter.importInBackground`).
-    /// The progression it runs is `WorkoutLog`'s, which lives on the main actor.
+    /// Works out each lift's next target and best again. The bests, which
+    /// read each lift's whole history, are found on the sync actor; the main
+    /// actor then runs the progression rule one lift at a time with a yield
+    /// between, reading only the latest workouts, so the screen keeps drawing.
     private func rebuildStats(for exercises: Set<String>) async {
+        let bests = await engine.bests(for: exercises)
         let log = WorkoutLog(context: container.mainContext)
         for id in exercises.sorted() {
-            log.rebuildStats(for: [id])
+            log.rebuildStats(for: [id], bests: bests)
             await Task.yield()
         }
         log.save()

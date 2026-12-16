@@ -6,8 +6,11 @@ extension WorkoutLog {
     /// Where Topset stands on this lift. A lift the catalog doesn't know
     /// can't be calibrated, so it counts as known and follows the plain
     /// rules: no in-session load moves, no larger first steps.
-    public func calibrationState(of exercise: WorkoutExercise, nearFailure: Int? = nil) -> CalibrationState {
-        calibration(of: exercise, nearFailure: nearFailure)?.state ?? .calibrated
+    /// Pass `own` when the lift's recent sessions are already read, so they aren't read twice.
+    public func calibrationState(of exercise: WorkoutExercise, nearFailure: Int? = nil, own: [Exposure]? = nil)
+        -> CalibrationState
+    {
+        calibration(of: exercise, nearFailure: nearFailure, own: own)?.state ?? .calibrated
     }
 
     /// The lifts in this workout Topset isn't sure of yet, by exercise id,
@@ -30,33 +33,46 @@ extension WorkoutLog {
     /// then bodyweight, sex and experience from the profile, then the
     /// floor. Nil for an exercise the catalog doesn't know. Pass
     /// `nearFailure` when asking for several lifts, so it's read once.
-    public func calibration(of exercise: WorkoutExercise, nearFailure: Int? = nil) -> Calibration? {
+    public func calibration(of exercise: WorkoutExercise, nearFailure: Int? = nil, own: [Exposure]? = nil)
+        -> Calibration?
+    {
         let started = exercise.workout?.startedAt ?? .now
         return calibration(
             of: exercise.exerciseID, before: started,
             asOf: exercise.workout?.localDate ?? LocalDate.string(for: started),
-            nearFailure: nearFailure)
+            known: KnownHistory(nearFailure: nearFailure, own: own))
     }
 
     /// The same, for a lift outside a workout (its page in History): from
     /// every session before `date`.
     public func calibration(of exerciseID: String, before date: Date = .now) -> Calibration? {
-        calibration(of: exerciseID, before: date, asOf: LocalDate.string(for: date), nearFailure: nil)
+        calibration(of: exerciseID, before: date, asOf: LocalDate.string(for: date), known: KnownHistory())
     }
 
-    private func calibration(of exerciseID: String, before started: Date, asOf: String, nearFailure: Int?)
+    /// What a caller has already read, so calibration doesn't read it again.
+    private struct KnownHistory {
+        var nearFailure: Int?
+        /// The lift's own sessions before this workout, newest first.
+        var own: [Exposure]?
+    }
+
+    private func calibration(of exerciseID: String, before started: Date, asOf: String, known: KnownHistory)
         -> Calibration?
     {
         guard Catalog.exercise(exerciseID) != nil else { return nil }
         var histories: [String: [Exposure]] = [:]
         for id in Self.calibrationChain(exerciseID) {
+            if id == exerciseID, let own = known.own {
+                histories[id] = Array(own.prefix(ExerciseStatsQuery.recentSessions))
+                continue
+            }
             histories[id] = ExerciseStatsQuery.exposures(of: id, before: started, in: context).map(\.exposure)
         }
         let athlete = Profile(context: context).current()
         let lifter = CalibrationLifter(
             experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
             bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
-            nearFailureSessions: nearFailure ?? nearFailureSessions())
+            nearFailureSessions: known.nearFailure ?? nearFailureSessions())
         return Calibrate.many(
             [exerciseID], context: CalibrationContext(lifter: lifter, asOf: asOf), histories: histories,
             exercise: Self.calibrationInput

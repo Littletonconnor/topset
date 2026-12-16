@@ -11,6 +11,8 @@ extension HistoryImporter {
         var batchID: String
         var touched: Set<String>
         var made: [CatalogExercise]
+        /// The touched lifts' bests, read by the model actor that wrote them; empty when written on the main actor.
+        var bests: [String: ExerciseBest] = [:]
     }
 
     /// Writes the plan's workouts into `batch`, which is already in
