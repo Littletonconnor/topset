@@ -8,6 +8,7 @@ import { daysBetween } from "../src/weeks.ts";
 import { groupBy } from "./simChecks.ts";
 import type { Finding } from "./simChecks.ts";
 import type { LiftLog } from "./simSession.ts";
+import { longStall } from "./simStall.ts";
 import type { Year } from "./simYear.ts";
 
 type Found = Omit<Finding, "lifter" | "lift">;
@@ -188,6 +189,7 @@ export function perLift(year: Year): Finding[] {
       ...(fixed ? [] : streak(logs, { test: tooLight, length: TOO_LIGHT_RUN, check: "too light" })),
       ...flips(logs),
       ...stallSinceBreak(logs),
+      ...(fixed ? [] : longStall(logs)),
       ...(year.persona.rule === "ai" ? [] : deloadReturn(logs)),
       ...firstGuess(logs),
       ...neverFinds(logs),

@@ -64,14 +64,14 @@ extension InfoCopy {
                     String(localized: "When it stalls"),
                     String(
                         localized:
-                            "A stall is three sessions without a new estimated max (e1RM); the first builds reps at the same load. The second takes 5 to 10% off to build back, the third holds and offers a swap next block."
+                            "A stall is three sessions without a new estimated max (e1RM); the first builds reps at the same load, or drops 5 to 10% if that load got harder. Otherwise the second drops it; the third holds and offers a swap."
                     )
                 ),
                 InfoSection(
                     String(localized: "The other rules"),
                     String(
                         localized:
-                            "Fixed keeps loads where you set them. Let my AI adjust has your AI propose loads as drafts, with double progression after 10 quiet days."
+                            "Fixed keeps loads where you set them. Let my AI adjust has your AI propose loads, with double progression after 10 quiet days."
                     )
                 ),
             ],
