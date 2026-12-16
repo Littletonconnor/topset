@@ -59,6 +59,10 @@ struct BodyChart: View {
                 .cue(.selection, trigger: picked?.id)
                 .accessibilityElement()
                 .accessibilityLabel(Text(verbatim: summary(points)))
+                .accessibilityChartDescriptor(
+                    ChartAudio(
+                        title: BodyText.title(kind), measure: BodyText.title(kind), unit: BodyText.symbol(kind),
+                        points: points.map { ChartAudio.Point(date: $0.date, value: $0.average) }))
         }
     }
 

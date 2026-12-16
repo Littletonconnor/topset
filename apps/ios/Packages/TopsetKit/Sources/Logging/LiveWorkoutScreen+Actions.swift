@@ -115,10 +115,18 @@ extension LiveWorkoutScreen {
         }
         resting = false
         restOverTick += 1
+        announceRestOver()
         let over = Date.now
         restOverAt = over
         try? await Task.sleep(for: .seconds(RestDock.overLimit))
         if !Task.isCancelled, restOverAt == over { restOverAt = nil }
+    }
+
+    /// VoiceOver says rest is over and names the next set, since the chime
+    /// and the tap don't say what comes next.
+    func announceRestOver() {
+        let next = WorkoutProgress(workout).current.map { ". Next: \(upNextLine($0))" } ?? ""
+        AccessibilityNotification.Announcement(String(localized: "Rest over") + next).post()
     }
 
     @ViewBuilder
