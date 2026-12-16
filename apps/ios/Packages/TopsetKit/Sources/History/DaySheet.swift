@@ -129,7 +129,7 @@ struct DaySheet: View {
     private var lifts: some View {
         VStack(spacing: 0) {
             ForEach(summary.lifts) { lift in
-                if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 74) }
+                if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 72) }
                 NavigationLink(value: ExerciseScreen.Route(lift.id, day: key)) {
                     LiftRow(lift: lift, isBest: bests.contains(lift.id), change: changes[lift.id])
                 }

@@ -38,6 +38,9 @@ public enum MotionTransition: Sendable {
     case slide(Edge)
     /// Grows from a corner as it fades: a small badge or button.
     case pop(UnitPoint)
+    /// Pushes in from an edge while the old view leaves the other way, as a
+    /// month does in Calendar.
+    case push(Edge)
 
     /// The transition, or a fade with Reduce Motion on.
     public func transition(reduced: Bool) -> AnyTransition {
@@ -46,6 +49,7 @@ public enum MotionTransition: Sendable {
         case .fade: return .opacity
         case .slide(let edge): return .move(edge: edge).combined(with: .opacity)
         case .pop(let anchor): return .scale(scale: 0.6, anchor: anchor).combined(with: .opacity)
+        case .push(let edge): return .push(from: edge)
         }
     }
 }
