@@ -10,6 +10,8 @@ import { BuildProgramArgs, EditArgs, PROMPTS, WhyStuckArgs } from "@topset/schem
 import type { PromptContract } from "@topset/schema/mcp/prompts.ts";
 import { hasScope } from "../services/caller.ts";
 import type { Caller } from "../services/caller.ts";
+import type { MuscleGroup } from "@topset/schema/vocab.ts";
+import { formatRange, GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import { exerciseById, searchCatalog } from "../services/catalog.ts";
 import { adjustToday, changeExercise, changeProgram } from "./editPrompts.ts";
 import { homeCheck } from "./homeCheck.ts";
@@ -21,17 +23,30 @@ function message(text: string, description: string): GetPromptResult {
   return { description, messages: [{ role: "user", content: { type: "text", text } }] };
 }
 
+const band = (group: MuscleGroup): string => formatRange(GROUP_TARGETS[group]);
+
+/** The weekly ranges a new program reaches, from the bands validate_program checks. */
+function weeklyRanges(): string {
+  return `- Chest, back, quads and hamstrings ${band("chest")} each.
+- Shoulders ${band("shoulders")}: side and rear delts 8 or more each, from raises and rear-delt work, not more pressing.
+- Arms ${band("arms")}: biceps and triceps 8 or more each.
+- Calves ${band("calves")}. Glutes and core need no direct work.`;
+}
+
 function buildProgram(focus: string | undefined): string {
   const aim = focus === undefined || focus.trim() === "" ? "" : ` for this: ${focus.trim()}`;
   return `Build me a training program${aim}.
 
-1. Read get_athlete and respect every constraint, injury and piece of equipment it lists. If my goal or schedule isn't clear from it, ask me before drafting.
-2. Read get_program and get_training_summary for last_28_days, so the plan starts from where I am.
+1. Read get_athlete and respect every constraint, injury and piece of equipment it lists. Fit my schedule's days and session_minutes, and my goal and experience. If my goal or schedule isn't clear from it, ask me before drafting.
+2. Read get_program and get_training_summary for last_28_days, so the plan starts from where I am, and topset://methodology for the rules.
 3. Pick exercises with search_exercises and use their ids.
-4. Draft the program, check it with validate_program, and fix what it flags.
-5. Send it with propose_program and a reason I'll read on my phone.
+4. Reach every weekly range, in hard sets with a helper set counting half:
+${weeklyRanges()}
+   Start each muscle near 8 sets if I'm new, 10 intermediate, 12 advanced; never over 20, at most 10 for one muscle in a session, each muscle on 2 days or more.
+5. Draft the program, check it with validate_program, and fix what it flags until it's valid.
+6. Send it with propose_program and a reason I'll read on my phone.
 
-Then explain it in a few lines: the split, how each main lift progresses, and where hard sets per muscle group sit against their targets. Tell me to review it in the Topset app; nothing changes until I accept it.`;
+Then explain it in a few lines: the split, how each main lift progresses, and where hard sets per muscle group sit against their ranges. Tell me to review it in the Topset app; nothing changes until I accept it.`;
 }
 
 function weeklyCheckIn(caller: Caller): string {

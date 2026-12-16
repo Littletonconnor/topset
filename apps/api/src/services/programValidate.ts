@@ -4,6 +4,7 @@
 import type { Athlete } from "@topset/schema/athlete.ts";
 import type { ValidateProgramOutput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
+import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { plural } from "./display.ts";
@@ -11,7 +12,7 @@ import { programErrors, scheduleWarnings } from "./programChecks.ts";
 import { constraintChecks } from "./programConstraints.ts";
 import { methodologyWarnings } from "./programMethodology.ts";
 import { normalizeProgram } from "./programNormalize.ts";
-import { programStats, statsWarnings } from "./programStats.ts";
+import { groupsUnderRange, programStats, statsWarnings, underRangeErrors } from "./programStats.ts";
 import { readContext } from "./readContext.ts";
 import { getSetup } from "./setup.ts";
 import type { Setup } from "./setup.ts";
@@ -26,9 +27,15 @@ export interface ValidatedProgram {
 }
 
 interface ValidationInputs {
-  readonly athlete: Pick<Athlete, "schedule" | "constraints">;
+  readonly athlete: Pick<Athlete, "schedule" | "constraints" | "experience">;
   readonly setup: Pick<Setup, "gym" | "settings" | "defaulted">;
   readonly today: string;
+  /**
+   * A whole new program, which must reach every group's weekly band except
+   * the ones the lifter asked to keep under it. Left out for a change to a
+   * running program, where the band is a warning.
+   */
+  readonly newProgram?: { readonly keepUnderRange: readonly MuscleGroup[] };
 }
 
 function noteFindings(spec: ProgramSpec) {
@@ -65,8 +72,20 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
     compound_s: settings.rest_compound_s,
     accessory_s: settings.rest_accessory_s,
   });
+  const under =
+    inputs.newProgram === undefined
+      ? []
+      : groupsUnderRange(spec, stats, {
+          experience: inputs.athlete.experience,
+          keepUnderRange: inputs.newProgram.keepUnderRange,
+        });
+  errors.push(...underRangeErrors(under));
   const warnings = [
-    ...statsWarnings(stats, inputs.athlete.schedule.session_minutes),
+    ...statsWarnings(
+      stats,
+      inputs.athlete.schedule.session_minutes,
+      under.map((row) => row.group),
+    ),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
     ...methodologyWarnings(spec, normalized.days),
   ];
@@ -83,7 +102,17 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
   return { output, days: normalized.days };
 }
 
-export async function validateProgram(deps: Deps, caller: Caller, spec: ProgramSpec): Promise<ValidatedProgram> {
+/** validate_program: the checks for a whole new program, groups the lifter asked to keep under their range aside. */
+export async function validateProgram(
+  deps: Deps,
+  caller: Caller,
+  input: { readonly program: ProgramSpec; readonly keep_under_range?: readonly MuscleGroup[] | undefined },
+): Promise<ValidatedProgram> {
   const [context, setup] = await Promise.all([readContext(deps, caller), getSetup(deps, caller)]);
-  return checkProgram(spec, { athlete: context.athlete, setup, today: context.today });
+  return checkProgram(input.program, {
+    athlete: context.athlete,
+    setup,
+    today: context.today,
+    newProgram: { keepUnderRange: input.keep_under_range ?? [] },
+  });
 }

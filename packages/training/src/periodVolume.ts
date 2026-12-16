@@ -10,23 +10,31 @@ import type { Catalog } from "./volume.ts";
 import { daysBetween } from "./weeks.ts";
 
 /**
- * Typical weekly hard sets for building muscle, per group. Not the lifter's
- * own: the summary's caveats say so. Muscles have no band of their own.
- * Arms and shoulders hold muscles trained apart, and a set counts once for
- * its group, so their bands add up their muscles': arms is biceps 8–14 plus
- * triceps 8–14; shoulders is front delts 4–10 (mostly from pressing) plus
- * side delts 8–14 plus rear delts 6–12.
+ * The weekly hard sets that build muscle, per group, counted the way Topset
+ * counts them: a set is 1 for its prime mover and 0.5 for a helper, which fit
+ * growth best across 67 studies (Pelland et al. 2026, Sports Medicine,
+ * PubMed 41343037). Not the lifter's own: the summary's caveats say so.
+ *
+ * Big muscles start a block at 10 and stop at 20: growth rises along a square
+ * root of weekly sets, so a set at 5 buys about twice a set at 25, and pooled
+ * trials found no quad or biceps benefit past 20 (Baz-Valle et al. 2022,
+ * PMC8884877). Arms and shoulders hold muscles trained apart, so their bands
+ * add up their muscles': arms is biceps 8–18 plus triceps 8–18; shoulders is
+ * side delts 8–20 plus rear delts 8–20 plus front delts 0–12, whose presses
+ * already train them. Calves 8–16. Glutes and core need no direct work, since
+ * squats, hinges and presses train them (RP's MEV 0), so they are never low,
+ * and stop at the 20 any muscle stops at.
  */
 export const GROUP_TARGETS: Readonly<Record<MuscleGroup, Range>> = {
-  chest: { min: 10, max: 14 },
-  back: { min: 10, max: 16 },
-  shoulders: { min: 18, max: 36 },
-  quads: { min: 8, max: 14 },
-  hamstrings: { min: 6, max: 12 },
-  glutes: { min: 6, max: 12 },
-  arms: { min: 16, max: 28 },
-  calves: { min: 6, max: 12 },
-  core: { min: 6, max: 12 },
+  chest: { min: 10, max: 20 },
+  back: { min: 10, max: 20 },
+  shoulders: { min: 16, max: 52 },
+  quads: { min: 10, max: 20 },
+  hamstrings: { min: 10, max: 20 },
+  glutes: { min: 0, max: 20 },
+  arms: { min: 16, max: 36 },
+  calves: { min: 8, max: 16 },
+  core: { min: 0, max: 20 },
 };
 
 /** Within this many sets of either end of a band is "on the edge". */
@@ -44,7 +52,8 @@ export function bandStatus(hardSets: number, range: Range): BandStatus {
   if (hardSets > range.max) {
     return "high";
   }
-  if (hardSets < range.min + BAND_EDGE_SETS) {
+  // A band from 0 has no low edge: no sets is fine there.
+  if (range.min > 0 && hardSets < range.min + BAND_EDGE_SETS) {
     return "low_edge";
   }
   if (hardSets > range.max - BAND_EDGE_SETS) {

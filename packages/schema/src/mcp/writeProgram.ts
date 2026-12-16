@@ -9,10 +9,20 @@ import { ProgramSpec } from "../program.ts";
 import { MuscleGroup } from "../vocab.ts";
 import { ProposalRef, writeInput, writeResult } from "./envelope.ts";
 
+/** Groups the lifter asked to keep under their weekly band; every other group must reach it. */
+export const KeepUnderRange = z
+  .array(MuscleGroup)
+  .max(9)
+  .optional()
+  .describe(
+    "Muscle groups the lifter asked to train less than their weekly band in topset://methodology, such as core for a lifter who skips direct core work. Left out, a new program with any group under its band is not valid. Never use it to skip work the lifter didn't ask to skip.",
+  );
+
 export const ValidateProgramInput = z.object({
   program: ProgramSpec.describe(
     "The whole program: name, goal, weeks, start_on, days with their prescriptions. topset://schema/program has every field; topset://methodology the rules to write it by.",
   ),
+  keep_under_range: KeepUnderRange,
 });
 
 const Finding = z.object({
@@ -62,6 +72,7 @@ export const ProposeProgramInput = z.object({
     .max(80)
     .optional()
     .describe("The review card's title. Left out, the program's name; the app shows weeks and days under it."),
+  keep_under_range: KeepUnderRange,
   ...writeInput,
   reason: Reason.describe(
     'The overview the lifter reads first: what this program is for and what to focus on, in one or two plain sentences to them. Words in full, no shorthand, nothing about tools or the app. E.g. "Eight weeks to build your squat and press. Stop each set with 2 to 3 reps left, and add weight once you reach the top of the range."',

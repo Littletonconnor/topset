@@ -1,8 +1,9 @@
 // What a week of a program adds up to: sessions, sets, minutes per day, and
 // hard sets per muscle group against the typical weekly band. validate_program
 // reports these, and so does the review card.
-import type { Prescription, ProgramDay } from "@topset/schema/program.ts";
+import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { MuscleGroup } from "@topset/schema/vocab.ts";
+import type { Athlete } from "@topset/schema/athlete.ts";
 import { MUSCLE_GROUPS, muscleCredits } from "@topset/training/muscles.ts";
 import { bandStatus, formatRange, GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import { exerciseById } from "./catalog.ts";
@@ -87,11 +88,77 @@ const VOLUME_WORDS: Record<
   high: { code: "volume_high", where: "over" },
 };
 
-/** Groups under or over their band, and days longer than the lifter's session. */
-export function statsWarnings(stats: ProgramStats, sessionMinutes: number): Finding[] {
+/** Fewer sets a new lifter may start a group at: 8 where an intermediate starts at 10. */
+export const NEW_LIFTER_ALLOWANCE = 2;
+/** A program this short only keeps muscle, which takes about 4 sets a group a week. */
+export const STINT_WEEKS = 2;
+export const KEEP_SETS = 4;
+
+/** The fewest weekly sets a new program gives a group, by its band, the lifter and the program's length. */
+export function floorFor(
+  range: { readonly min: number },
+  spec: Pick<ProgramSpec, "weeks">,
+  experience: Athlete["experience"],
+): number {
+  if (range.min === 0) {
+    return 0;
+  }
+  if (spec.weeks <= STINT_WEEKS) {
+    return Math.min(range.min, KEEP_SETS);
+  }
+  return experience === "new" ? range.min - NEW_LIFTER_ALLOWANCE : range.min;
+}
+
+export interface UnderRange {
+  readonly group: MuscleGroup;
+  readonly sets: number;
+  readonly floor: number;
+  readonly target: string;
+}
+
+/**
+ * A new program's groups under the fewest sets it should give them: the
+ * lifter's AI reaches every band unless the lifter asked for less there. A
+ * strength block is exempt, since its main lifts may leave muscles they don't
+ * train under.
+ */
+export function groupsUnderRange(
+  spec: Pick<ProgramSpec, "goal" | "weeks">,
+  stats: ProgramStats,
+  context: { readonly experience: Athlete["experience"]; readonly keepUnderRange: readonly MuscleGroup[] },
+): UnderRange[] {
+  if (spec.goal === "strength") {
+    return [];
+  }
+  return stats.hard_sets_by_group.flatMap((row): UnderRange[] => {
+    const floor = floorFor(GROUP_TARGETS[row.group], spec, context.experience);
+    return row.sets < floor && !context.keepUnderRange.includes(row.group)
+      ? [{ group: row.group, sets: row.sets, floor, target: row.target }]
+      : [];
+  });
+}
+
+/** The errors for groupsUnderRange, one a group. */
+export function underRangeErrors(under: readonly UnderRange[]): Finding[] {
+  return under.map((row) => ({
+    code: "volume_under_range",
+    path: "days",
+    message: `${capitalize(row.group)} gets ${row.sets} hard sets a week; a new program gives it ${row.floor} or more (its range is ${row.target}). Add sets for it as topset://methodology says, or name it in keep_under_range if the lifter asked for less.`,
+  }));
+}
+
+/**
+ * Groups under or over their band, and days longer than the lifter's session.
+ * @param errored groups already reported as errors, which get no warning too.
+ */
+export function statsWarnings(
+  stats: ProgramStats,
+  sessionMinutes: number,
+  errored: readonly MuscleGroup[] = [],
+): Finding[] {
   const volume = stats.hard_sets_by_group.flatMap((row): Finding[] => {
     const words = VOLUME_WORDS[row.status];
-    if (words === null) {
+    if (words === null || errored.includes(row.group)) {
       return [];
     }
     const message = `${capitalize(row.group)} ${row.sets} hard sets a week, ${words.where} ${row.target}.`;

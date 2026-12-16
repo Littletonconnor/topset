@@ -100,6 +100,15 @@ describe("prompts", () => {
     expect(text).toContain("validate_program");
   });
 
+  it("gives Build me a program every weekly range validate_program checks", async () => {
+    const text = await promptText(await as(), "build_program", {});
+    expect(text).toContain("Chest, back, quads and hamstrings 10\u201320 each.");
+    expect(text).toContain("Shoulders 16\u201352");
+    expect(text).toContain("Arms 16\u201336");
+    expect(text).toContain("Calves 8\u201316.");
+    expect(text).toContain("session_minutes");
+  });
+
   it("completes lift names as the lifter types", async () => {
     const result = await (
       await as()

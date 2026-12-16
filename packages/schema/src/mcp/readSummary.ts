@@ -50,7 +50,7 @@ export const LiftSummary = z.object({
 const VolumeRow = z.object({
   hard_sets: z.number(),
   prior: z.number().nullable(),
-  /** A typical range such as "10–14", not the lifter's own. */
+  /** The research range such as "10–20", not the lifter's own. */
   target: z.string().nullable(),
   /** Against the target: "low_edge" and "high_edge" are within one set of it. null for muscles. */
   status: z.enum(["low", "low_edge", "ok", "high_edge", "high"]).nullable(),

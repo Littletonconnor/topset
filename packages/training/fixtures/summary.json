@@ -319,49 +319,49 @@
       "key": "chest",
       "hard_sets": 3,
       "prior": null,
-      "target": "10–14",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "back",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "10–16",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "shoulders",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "18–36",
+      "target": "16–52",
       "status": "low"
      },
      {
       "key": "quads",
       "hard_sets": 3,
       "prior": null,
-      "target": "8–14",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "hamstrings",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "6–12",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "glutes",
       "hard_sets": 3,
       "prior": null,
-      "target": "6–12",
-      "status": "low"
+      "target": "0–20",
+      "status": "ok"
      },
      {
       "key": "arms",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "16–28",
+      "target": "16–36",
       "status": "low"
      }
     ],
@@ -506,49 +506,49 @@
       "key": "chest",
       "hard_sets": 3,
       "prior": 3,
-      "target": "10–14",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "back",
       "hard_sets": 1.5,
       "prior": 1.5,
-      "target": "10–16",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "shoulders",
       "hard_sets": 1.5,
       "prior": 1.5,
-      "target": "18–36",
+      "target": "16–52",
       "status": "low"
      },
      {
       "key": "quads",
       "hard_sets": 3,
       "prior": 3,
-      "target": "8–14",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "hamstrings",
       "hard_sets": 1.5,
       "prior": 1.5,
-      "target": "6–12",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "glutes",
       "hard_sets": 3,
       "prior": 3,
-      "target": "6–12",
-      "status": "low"
+      "target": "0–20",
+      "status": "ok"
      },
      {
       "key": "arms",
       "hard_sets": 1.5,
       "prior": 1.5,
-      "target": "16–28",
+      "target": "16–36",
       "status": "low"
      }
     ],
@@ -717,49 +717,49 @@
       "key": "chest",
       "hard_sets": 2,
       "prior": null,
-      "target": "10–14",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "back",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "10–16",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "shoulders",
       "hard_sets": 1,
       "prior": null,
-      "target": "18–36",
+      "target": "16–52",
       "status": "low"
      },
      {
       "key": "quads",
       "hard_sets": 2.5,
       "prior": null,
-      "target": "8–14",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "hamstrings",
       "hard_sets": 1.5,
       "prior": null,
-      "target": "6–12",
+      "target": "10–20",
       "status": "low"
      },
      {
       "key": "glutes",
       "hard_sets": 2.5,
       "prior": null,
-      "target": "6–12",
-      "status": "low"
+      "target": "0–20",
+      "status": "ok"
      },
      {
       "key": "arms",
       "hard_sets": 1,
       "prior": null,
-      "target": "16–28",
+      "target": "16–36",
       "status": "low"
      }
     ],

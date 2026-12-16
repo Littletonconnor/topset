@@ -3,6 +3,7 @@
 // a stalled bench, a sore knee and a deload due. Each case names the ask it
 // came from. Topset runs no model, so these hold the tool replies to what an
 // excellent answer needs instead of grading a model's words.
+import { UPPER_LOWER_DAYS } from "./programSpec.ts";
 import * as plan from "@topset/schema/mcp/readPlan.ts";
 import * as summary from "@topset/schema/mcp/readSummary.ts";
 import * as training from "@topset/schema/mcp/readTraining.ts";
@@ -144,16 +145,7 @@ describe("program writes say only what is true of the change", () => {
           goal: "muscle",
           weeks: 6,
           start_on: "2026-12-21",
-          days: [
-            {
-              day_key: "full",
-              name: "Full body",
-              weekday: "mon",
-              prescriptions: [
-                { exercise_id: "leg-press", sets: 3, reps: { min: 8, max: 12 }, target: { kind: "rpe" } },
-              ],
-            },
-          ],
+          days: UPPER_LOWER_DAYS,
         },
         ...write("Six weeks to build muscle while your knee settles"),
       }),

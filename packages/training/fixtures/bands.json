@@ -1,41 +1,41 @@
 {
- "about": "Weekly hard sets against a target band, in validate_program's words. Edge = within 1 set inside either end. The group bands are typical ranges for building muscle, not the lifter's own.",
+ "about": "Weekly hard sets against a target band, in validate_program's words. Edge = within 1 set inside either end; a band from 0 has no low edge. The group bands are the research ranges for building muscle, not the lifter's own.",
  "groups": {
   "chest": {
    "min": 10,
-   "max": 14
+   "max": 20
   },
   "back": {
    "min": 10,
-   "max": 16
+   "max": 20
   },
   "shoulders": {
-   "min": 18,
-   "max": 36
+   "min": 16,
+   "max": 52
   },
   "quads": {
-   "min": 8,
-   "max": 14
+   "min": 10,
+   "max": 20
   },
   "hamstrings": {
-   "min": 6,
-   "max": 12
+   "min": 10,
+   "max": 20
   },
   "glutes": {
-   "min": 6,
-   "max": 12
+   "min": 0,
+   "max": 20
   },
   "arms": {
    "min": 16,
-   "max": 28
+   "max": 36
   },
   "calves": {
-   "min": 6,
-   "max": 12
+   "min": 8,
+   "max": 16
   },
   "core": {
-   "min": 6,
-   "max": 12
+   "min": 0,
+   "max": 20
   }
  },
  "cases": [
@@ -110,6 +110,30 @@
     "max": 12
    },
    "expected": "low"
+  },
+  {
+   "hard_sets": 0,
+   "range": {
+    "min": 0,
+    "max": 20
+   },
+   "expected": "ok"
+  },
+  {
+   "hard_sets": 0.5,
+   "range": {
+    "min": 0,
+    "max": 20
+   },
+   "expected": "ok"
+  },
+  {
+   "hard_sets": 19.5,
+   "range": {
+    "min": 0,
+    "max": 20
+   },
+   "expected": "high_edge"
   }
  ]
 }
