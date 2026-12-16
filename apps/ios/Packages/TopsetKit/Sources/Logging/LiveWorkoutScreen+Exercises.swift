@@ -74,7 +74,9 @@ extension LiveWorkoutScreen {
         let item = entry.exercise
         return VStack(alignment: .leading, spacing: Space.s3) {
             lighterDayNotice(for: item)
-            if backFromBreak, entry.loggedCount == 0, item.id == workout.orderedExercises.first?.id {
+            if entry.loggedCount == 0,
+                item.id == workout.orderedExercises.first(where: { backFromBreak.contains($0.exerciseID) })?.id
+            {
                 // Welcoming, and silent on the gap: the weeks and the new load are in Why this weight.
                 Notice(
                     .info, systemImage: "hand.wave", title: Text("First day back"),

@@ -47,16 +47,19 @@ public enum WeeklySummary {
         return pastTwoWeeks(first: start, now: now)
     }
 
-    /// Turns the summary on from the offer: asks iOS once if it hasn't been
-    /// asked, saves, and schedules this Sunday's.
-    public static func turnOn(in context: ModelContext) async {
-        guard let preferences = Profile(context: context).current()?.preferences else { return }
-        preferences.notifyWeeklySummary = true
-        if !preferences.askedForNotifications {
+    /// Turns the summary on from the offer, once iOS allows notifications:
+    /// asks iOS if it never has. False, and the summary stays off, when iOS
+    /// says no.
+    public static func turnOn(in context: ModelContext, permissions: SystemPermissions) async -> Bool {
+        guard let preferences = Profile(context: context).current()?.preferences else { return false }
+        var allowed = await permissions.notificationsAllowed()
+        if !allowed, !preferences.askedForNotifications {
             preferences.askedForNotifications = true
-            _ = await AppNotifications.requestPermission()
+            allowed = await permissions.requestNotifications()
         }
+        if allowed { preferences.notifyWeeklySummary = true }
         Profile(context: context).save()
-        schedule(in: context)
+        if allowed { schedule(in: context) }
+        return allowed
     }
 }

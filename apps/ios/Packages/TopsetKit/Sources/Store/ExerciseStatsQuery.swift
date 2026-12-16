@@ -34,15 +34,17 @@ public enum ExerciseStatsQuery {
             uniquingKeysWith: { first, _ in first })
     }
 
-    /// True when a lift in `exerciseIDs` was last done more than 4 weeks
-    /// before `date`, so its first load back starts lighter.
-    public static func backFromBreak(_ exerciseIDs: Set<String>, on date: Date, in context: ModelContext) -> Bool {
+    /// The lifts in `exerciseIDs` last done more than 4 weeks before `date`,
+    /// whose first load back starts lighter.
+    public static func backFromBreak(_ exerciseIDs: Set<String>, on date: Date, in context: ModelContext) -> Set<String>
+    {
         let ids = Array(exerciseIDs)
         let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
         let today = LocalDate.string(for: date)
-        return ((try? context.fetch(descriptor)) ?? []).contains {
+        let back = ((try? context.fetch(descriptor)) ?? []).filter {
             SessionStart.isBack(last: LocalDate.string(for: $0.lastPerformedAt), today: today)
         }
+        return Set(back.map(\.exerciseID))
     }
 
     /// The exercises logged most recently, for the picker's Recent section.

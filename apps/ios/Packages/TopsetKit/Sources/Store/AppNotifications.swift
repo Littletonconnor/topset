@@ -81,17 +81,6 @@ public enum AppNotifications {
         center?.add(UNNotificationRequest(identifier: weeklySummary, content: content, trigger: trigger))
     }
 
-    /// Asks iOS to allow notifications; false outside the app or when refused.
-    public static func requestPermission() async -> Bool {
-        guard let center else { return false }
-        do {
-            return try await center.requestAuthorization(options: [.alert, .badge, .sound])
-        } catch {
-            Diagnostics.report(error, area: "notifications")
-            return false
-        }
-    }
-
     /// The notification center, only inside the app: elsewhere, such as the
     /// test runner, `current()` raises an exception and ends the process.
     private static var center: UNUserNotificationCenter? {

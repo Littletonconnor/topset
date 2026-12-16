@@ -11,6 +11,7 @@ import Training
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
+    var permissions: SystemPermissions = .none
     let onDone: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -37,7 +38,7 @@ struct WorkoutSummaryScreen: View {
                         dismiss: { answer(deload, take: false) })
                 }
                 lifts
-                WeeklySummaryOffer()
+                WeeklySummaryOffer(permissions: permissions)
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
