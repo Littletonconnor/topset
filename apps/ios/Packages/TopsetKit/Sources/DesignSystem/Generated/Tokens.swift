@@ -44,10 +44,10 @@ public enum Palette {
     public static let dataHRV = dynamic(dark: (0xFF375F, 1), light: (0xFF2D55, 1))
     /// Bodyweight, drawn in a widget. Data colour.
     public static let dataBody = dynamic(dark: (0xBF5AF2, 1), light: (0xAF52DE, 1))
-    /// A widget verdict that is good news: up, on track, met. Always with a glyph and words.
+    /// A widget verdict that is good news: up, on track, met. Always with a symbol and words.
     public static let statusUp = dynamic(dark: (0x30D158, 1), light: (0x248A3D, 1))
     /// A widget verdict or AI finding that needs a look: short, behind, drifting. Always with a
-    /// glyph and words; Topset has no red verdicts.
+    /// symbol and words; Topset has no red verdicts.
     public static let attention = dynamic(dark: (0xFF9F0A, 1), light: (0xC45500, 1))
     /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
     public static let record = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))

@@ -170,9 +170,9 @@ public struct HomeScreen: View {
     private func restoringLine(_ count: Int) -> some View {
         Group {
             if count == 0 {
-                Label("Restoring your workouts", glyph: "arrow.down")
+                Label("Restoring your workouts", systemImage: "arrow.down")
             } else {
-                Label("Restoring your workouts · \(count) so far", glyph: "arrow.down")
+                Label("Restoring your workouts · \(count) so far", systemImage: "arrow.down")
             }
         }
         .font(.topsetFootnote)
