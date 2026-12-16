@@ -198,11 +198,13 @@ wait for one check-in per block. **Done when a simulated lifter of any kind
 gets targets at their own pace, every program shows a fit check, the end of a
 block opens a check-in, and Claude reads the same lifter model over MCP.**
 
-- [ ] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
+- [x] 🤖 Lifter model in `packages/training` and the Swift port: per-lift pace
       (median of pairwise slopes, priors by experience and lift kind), shared
       fixtures, perf budget 40 lifts a year at most 10 ms.
-- [ ] 🤖 Pace sets step size and timing in `nextTarget`; simulation check
-      that 4× different gain rates reach the same share of ceiling.
+- [x] 🤖 Pace sets step size in `nextTarget` (two steps when the lift's pace
+      covers both).
+- [ ] 🤖 Simulation check that 4× different gain rates reach the same share
+      of ceiling.
 - [ ] 🤖 One rating offset (±2 reps) from beaten ratings, reps past target and
       rep-outs, read by progression, the set-to-set rule and calibration.
 - [ ] 🤖 Today's reading carries across lifts: same-muscle lifts start 5%
@@ -210,10 +212,15 @@ block opens a check-in, and Claude reads the same lifter model over MCP.**
       top set.
 - [ ] 🤖 Stall responses chosen by cause (table in part 5); simulation check
       on stall length.
-- [ ] 🤖 Sets per muscle that adapt at a block's end (keep, +2, −2 inside the
-      bands), with the muscle response part of the model.
-- [ ] 🤖 Blocks with a purpose: Build, Heavy, Test by goal; rep-out week for
-      muscle goals.
+- [x] 🤖 Block check-in math (`blockReview`, Swift `NextBlock.review`): sets
+      per muscle (keep, +2, −2 inside the bands), rep ranges by block purpose
+      (Build, Heavy, Test by goal) and for lifts stalled 2 blocks at one range,
+      swaps for lifts still stalled after a drop; each change with its edits.
+- [ ] 🤖 Muscle response in the lifter model: a muscle that grew after more
+      sets gets the next increase sooner.
+- [ ] 🤖 Rep-out in the last week of a muscle-goal build block.
+- [ ] 🤖 Simulation check: no muscle leaves its band; a flat muscle with effort
+      to spare reaches its band's top within 5 blocks.
 - [ ] 🤖 Swap candidates ranked by muscle, pattern, long length, gym,
       constraints and history; first load through `LIFT_RATIOS`.
 - [ ] 🤖 Fit check (days, time, kit, constraints, volume, history) on every

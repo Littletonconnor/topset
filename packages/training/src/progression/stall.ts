@@ -21,7 +21,8 @@ export const STALL_SESSIONS = 3;
 /** Each run of 3 sessions is measured against the best of this many sessions before it. */
 export const STALL_LOOKBACK = 6;
 
-function bestE1rm(input: NextTargetInput, exposure: Exposure): number | null {
+/** The best e1RM of an exposure's judged working sets, or null when none estimates. */
+export function bestE1rm(input: Pick<NextTargetInput, "prescription" | "exercise">, exposure: Exposure): number | null {
   let best: number | null = null;
   for (const set of judgedSets(exposure, input.prescription.scheme ?? "straight")) {
     const e1rm = setE1rm(set, input.exercise).e1rm_lb;
