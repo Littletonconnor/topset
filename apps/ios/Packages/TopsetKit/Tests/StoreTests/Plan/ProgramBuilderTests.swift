@@ -87,6 +87,20 @@ struct ProgramBuilderTests {
         #expect(raises(plan) > raises(plain))
     }
 
+    @Test("a short session cuts the other lifts' sets before a muscle being brought up")
+    func focusKeepsSets() throws {
+        var brought = input(days: [.mon, .tue, .thu, .fri], minutes: 45)
+        brought.focus = [.sideDelts]
+        var roomy = brought
+        roomy.sessionMinutes = nil
+        let tight = try #require(ProgramBuilder.build(brought))
+        let open = try #require(ProgramBuilder.build(roomy))
+        let first = { (spec: ProgramSpec) in try #require(spec.days.first { $0.name == "Upper A" }?.prescriptions.first)
+        }
+        #expect(try first(tight).exerciseID == "cable-lateral-raise")
+        #expect(try first(tight).sets == first(open).sets)
+    }
+
     @Test("the length picked sets the weeks and puts the deload last")
     func length() throws {
         var short = input(days: [.mon, .wed, .fri])

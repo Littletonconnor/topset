@@ -157,18 +157,26 @@ public enum ProgramBuilder {
     }
 
     /// Cuts a day to fit the session: isolation sets first, down to 2 each,
-    /// then isolation lifts from the end. Compound lifts stay, and so do the
-    /// first `keeping` lifts, which train a muscle the lifter is bringing up.
+    /// then isolation lifts from the end, then compound sets. The first
+    /// `keeping` lifts train a muscle the lifter is bringing up: they keep
+    /// their sets until nothing else is left to cut, and are never removed.
     static func fit(_ day: ProgramDay, minutes: Int?, keeping: Int = 0) -> ProgramDay {
         guard let minutes, minutes > 0 else { return day }
         var day = day
         func isolation(_ slot: Prescription) -> Bool { Catalog.exercise(slot.exerciseID)?.mechanic == .isolation }
+        // The last index among the slots after the first `keeping`, the muscles being brought up.
+        func last(_ test: (Prescription) -> Bool) -> Int? {
+            day.prescriptions.indices.last { $0 >= keeping && test(day.prescriptions[$0]) }
+        }
         while PlanText.minutes(day) > minutes {
-            if let index = day.prescriptions.lastIndex(where: { isolation($0) && $0.sets > minSets }) {
+            if let index = last({ isolation($0) && $0.sets > minSets }) {
                 day.prescriptions[index].sets -= 1
-            } else if let index = day.prescriptions.lastIndex(where: isolation), index >= keeping {
+            } else if let index = last(isolation) {
                 day.prescriptions.remove(at: index)
+            } else if let index = last({ $0.sets > minSets }) {
+                day.prescriptions[index].sets -= 1
             } else if let index = day.prescriptions.lastIndex(where: { $0.sets > minSets }) {
+                // Only when nothing else is left: a focus slot gives a set so the day still fits.
                 day.prescriptions[index].sets -= 1
             } else {
                 break
