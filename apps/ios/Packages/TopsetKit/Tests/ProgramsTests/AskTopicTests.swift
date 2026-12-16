@@ -1,5 +1,7 @@
+import Contracts
 import Foundation
 import Testing
+import Training
 
 @testable import Programs
 
