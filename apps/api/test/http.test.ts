@@ -58,6 +58,14 @@ describe("privacy policy", () => {
   });
 });
 
+describe("terms of use", () => {
+  it("serves the terms without signing in", async () => {
+    const response = await fetch(`${served.url}/terms`);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("<h1>Terms of use</h1>");
+  });
+});
+
 describe("sign-in and health", () => {
   it("answers the health check when the database is up", async () => {
     const response = await fetch(`${served.url}/healthz`);

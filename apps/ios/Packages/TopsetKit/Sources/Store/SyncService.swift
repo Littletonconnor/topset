@@ -221,8 +221,20 @@ extension SyncService {
     /// Deletes the account on the server: every row, every AI connection and
     /// the sign-in. Sync stops first so no pass sends anything back. With no
     /// account on this phone there is nothing to send. Nil when it went through.
-    public func deleteAccount() async -> DeleteFailure? {
-        let failure = await deleteOnServer(area: "sync.delete-account") { try await $0.deleteAccount() }
+    /// - Parameter appleCode: a fresh Sign in with Apple code, for a lifter who
+    ///   signed in with Apple: the server ends Apple's grant with it first.
+    ///   A refusal there never stops the delete.
+    public func deleteAccount(appleCode: String? = nil) async -> DeleteFailure? {
+        let failure = await deleteOnServer(area: "sync.delete-account") { api in
+            if let appleCode {
+                do {
+                    try await api.revokeAppleSignIn(authorizationCode: appleCode)
+                } catch {
+                    Diagnostics.report(error, area: "sync.apple-revoke")
+                }
+            }
+            try await api.deleteAccount()
+        }
         if failure == nil { configuration = nil }
         return failure
     }

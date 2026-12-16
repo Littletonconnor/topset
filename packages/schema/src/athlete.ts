@@ -146,3 +146,10 @@ export type Gym = z.infer<typeof Gym>;
 export type AthleteProfile = z.infer<typeof AthleteProfile>;
 export type SettingsSpec = z.infer<typeof SettingsSpec>;
 export type GymSpec = z.infer<typeof GymSpec>;
+
+/** Delete account's first step for a lifter who signed in with Apple: a fresh code that lets Topset end Apple's grant. */
+export const AppleRevoke = z.object({
+  /** ASAuthorizationAppleIDCredential.authorizationCode, as UTF-8 text. Single use, valid five minutes. */
+  authorization_code: z.string().min(1).max(2000),
+});
+export type AppleRevoke = z.infer<typeof AppleRevoke>;
