@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import SwiftData
+import Synchronization
 import Training
 
 /// A named plan for a block of weeks. One is active at a time; the rest are
@@ -82,13 +83,33 @@ public final class Program {
 
     /// Each time it picked up again after a stop, oldest first: week 3 again
     /// from the day it resumed. Empty for a program that ran straight through.
+    /// Decoded once per change: screens read `calendar` many times a render.
     public var resumes: [ProgramResume] {
-        get { resumesData.flatMap { try? JSONDecoder().decode([ProgramResume].self, from: $0) } ?? [] }
+        get {
+            resumesData.map(ResumeCache.resumes(from:)) ?? []
+        }
         set { resumesData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
 
     /// Weeks from the first day, or nil if the date can't be read.
     public var calendar: ProgramCalendar? {
         ProgramCalendar(startedOn: startedOn, weeks: current?.plan.weeks ?? 1, resumes: resumes)
+    }
+}
+
+/// Resumes decoded by their JSON, so the same bytes are decoded once however
+/// often a screen reads a program's calendar. Held behind a lock, so any thread may read it.
+private enum ResumeCache {
+    static let decoded = Mutex<[Data: [ProgramResume]]>([:])
+
+    static func resumes(from data: Data) -> [ProgramResume] {
+        if let known = decoded.withLock({ $0[data] }) { return known }
+        let items = (try? JSONDecoder().decode([ProgramResume].self, from: data)) ?? []
+        decoded.withLock { cache in
+            // A lifter has a handful of programs; the cap only keeps a long session's edits from piling up.
+            if cache.count >= 64 { cache.removeAll() }
+            cache[data] = items
+        }
+        return items
     }
 }

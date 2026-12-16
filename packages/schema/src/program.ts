@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Actor, rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionID, VersionID } from "./ids.ts";
 import { DayKey, Goal, Lb, LocalDate, Range, Reason, SlotKey, Weekday } from "./primitives.ts";
-import { ProgramResume } from "./programResume.ts";
+import { ProgramResumes } from "./programResume.ts";
 import { Target } from "./target.ts";
 
 export const ProgressionDouble = z.object({
@@ -134,7 +134,7 @@ export const Program = z.object({
   started_on: LocalDate.nullable(),
   ended_on: LocalDate.nullable(),
   /** Each time it picked up again after a stop, oldest first. Empty for a program that ran straight through. */
-  resumes: z.array(ProgramResume).max(52),
+  resumes: ProgramResumes,
   /** Display only: "Built by ChatGPT". */
   origin: z.enum(["built", "ai", "import"]),
 });

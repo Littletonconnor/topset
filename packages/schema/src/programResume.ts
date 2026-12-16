@@ -14,4 +14,22 @@ export const ProgramResume = z.object({
   week: z.number().int().min(1).max(26),
 });
 
+/**
+ * Every time a program picked up again, oldest first. Each stop comes on or
+ * before its resume, and each resume on or before the next stop, so the runs
+ * never overlap and the phone and the server count the same weeks.
+ */
+export const ProgramResumes = z
+  .array(ProgramResume)
+  .max(52)
+  .refine(
+    (resumes) =>
+      resumes.every(
+        (resume, index) =>
+          resume.stopped_on <= resume.resumed_on &&
+          (index === 0 || (resumes[index - 1]?.resumed_on ?? "") <= resume.stopped_on),
+      ),
+    { message: "Resumes run oldest first: each stopped_on on or before its resumed_on and after the one before." },
+  );
+
 export type ProgramResume = z.infer<typeof ProgramResume>;

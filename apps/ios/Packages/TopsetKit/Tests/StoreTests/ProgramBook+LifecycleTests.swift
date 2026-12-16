@@ -133,4 +133,15 @@ extension ProgramBookTests {
         #expect(first.resumes.isEmpty)
         #expect(book.resumeWeek(of: second) == 1)
     }
+
+    @Test("a resumed program's resumes read inside a frame, however often a screen asks")
+    func resumesReadFast() throws {
+        let program = book.start(Self.plan, startOn: Self.day(-35))
+        book.stop(program, at: Self.day(-21))
+        book.resume(program, on: Self.day(0))
+        let clock = ContinuousClock()
+        let reads = (0..<10).map { _ in clock.measure { for _ in 0..<200 { _ = program.resumes } } }
+        // 200 reads, more than any screen makes in a render, well inside a frame's 8 ms of main-thread work.
+        #expect(try #require(reads.min()) < .milliseconds(8))
+    }
 }
