@@ -65,7 +65,7 @@ public struct ProgramsScreen: View {
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
         .onAppear(perform: openTour)
-        .task { hasHistory = ProgramFromHistory.isPossible(in: context) }
+        .task { hasHistory = await ProgramFromHistory.isPossible(in: context.container) }
         .onChange(of: nextKey, initial: true) { cardNext = nextForCard() }
         .onChange(of: connections, initial: true) {
             askChoice = AskAIChoice(connections: connections, remembered: nil)

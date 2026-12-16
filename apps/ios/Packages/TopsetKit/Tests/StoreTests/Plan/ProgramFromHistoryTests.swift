@@ -70,4 +70,16 @@ struct ProgramFromHistoryTests {
         let sessions = [0, 60, 120].map { session($0, .mon, [("back-squat", 3, 5)]) }
         #expect(ProgramFromHistory.build(sessions, goal: .general, experience: .intermediate) == nil)
     }
+
+    @Test("forty workouts of six lifts build in well under the launch budget")
+    func fast() {
+        let lifts = (1...6).map { ("lift-\($0)", 4, 8) }
+        let sessions = (0..<40).map { session($0, .mon, lifts) }
+        let clock = ContinuousClock()
+        let elapsed = clock.measure {
+            _ = ProgramFromHistory.build(sessions, goal: .general, experience: .intermediate)
+        }
+        // Runs off the main actor; generous for loaded CI runners, far under a cold launch.
+        #expect(elapsed < .milliseconds(50))
+    }
 }

@@ -6,7 +6,6 @@ import Training
 extension ProgramFromHistory {
     /// The newest finished workouts, imported or logged, as the builder reads
     /// them: working sets only, by lift, with the weekday each was done.
-    @MainActor
     public static func sessions(in context: ModelContext, limit: Int = 40) -> [Session] {
         var descriptor = WorkoutQuery.completed()
         descriptor.fetchLimit = limit
@@ -21,10 +20,12 @@ extension ProgramFromHistory {
     }
 
     /// True when History makes a program by the same rules the sheet uses,
-    /// so the button never opens an empty review.
-    @MainActor
-    public static func isPossible(in context: ModelContext) -> Bool {
-        build(sessions(in: context), goal: .general, experience: .intermediate) != nil
+    /// so the button never opens an empty review. Reads and builds on a
+    /// context of its own, off the main actor.
+    public static func isPossible(in container: ModelContainer) async -> Bool {
+        await Task.detached(priority: .utility) {
+            build(sessions(in: ModelContext(container)), goal: .general, experience: .intermediate) != nil
+        }.value
     }
 
     static func weekday(of date: Date, calendar: Calendar = .current) -> Weekday {
