@@ -102,7 +102,7 @@ struct DayScreen: View {
             if let whole = thisWeek.whole {
                 Text(verbatim: Self.wholeText(whole))
                     .font(.topsetCallout.weight(.semibold))
-                    .foregroundStyle(Palette.accentText)
+                    .foregroundStyle(Palette.ink2)
                     .padding(.top, Space.s1)
             }
         }

@@ -79,7 +79,7 @@ struct InsightCard: View {
                     onAction(action)
                 } label: {
                     HStack(spacing: Space.s2) {
-                        Text(action.label).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.accentText)
+                        Text(action.label).font(.topsetCallout.weight(.semibold)).foregroundStyle(.tint)
                         Spacer(minLength: Space.s2)
                         if let aside = action.aside {
                             Text(aside).font(.topsetFootnote).foregroundStyle(Palette.ink3).lineLimit(1)

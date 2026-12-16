@@ -48,6 +48,14 @@ public struct BodyLog {
         changed(row, at: now)
     }
 
+    /// Puts back an entry deleted a moment ago (the toast's Undo), on the
+    /// server and in Apple Health too.
+    public func restore(_ row: BodyMetric, now: Date = .now) {
+        guard row.isManual, row.deletedAt != nil else { return }
+        row.deletedAt = nil
+        changed(row, at: now)
+    }
+
     /// Typed entries Apple Health has not taken yet, deletions included, for
     /// the measures Health stores.
     public func awaitingHealth() -> [BodyMetric] {

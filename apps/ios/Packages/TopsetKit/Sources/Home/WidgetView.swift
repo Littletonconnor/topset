@@ -15,6 +15,7 @@ struct WidgetView: View {
         case .strength:
             StrengthWidget(lift: (widget.exerciseID ?? data.mainLift).flatMap { data.lifts[$0] }, size: sizeClass)
                 .onTapGesture { if let id = widget.exerciseID ?? data.mainLift { onRoute(.exercise(id: id)) } }
+                .zoomSource((widget.exerciseID ?? data.mainLift).flatMap { HomeRoute.exercise(id: $0).zoomID })
         case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.history) }
         case .records: RecordsWidget(data: data, size: sizeClass)
@@ -22,7 +23,9 @@ struct WidgetView: View {
         case .program: ProgramWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .consistency: ConsistencyWidget(data: data, size: sizeClass).onTapGesture { onRoute(.history) }
         case .recovery: RecoveryWidget(data: data, size: sizeClass) { onRoute(.connectHealth) }
-        case .bodyweight: BodyweightWidget(data: data, size: sizeClass).onTapGesture { onRoute(.body) }
+        case .bodyweight:
+            BodyweightWidget(data: data, size: sizeClass).onTapGesture { onRoute(.body) }
+                .zoomSource(HomeRoute.body.zoomID)
         case .goal:
             GoalWidget(
                 goal: data.goals.first { $0.id == widget.goalID?.rawValue } ?? data.goals.first, size: sizeClass,

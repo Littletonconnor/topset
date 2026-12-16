@@ -145,6 +145,23 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/"
     message: "Text and symbols are 11 points or larger, Apple's iOS minimum. Use a text style such as .caption2, which also scales with the reader's text size."
     severity: error
+  tint_means_tap:
+    name: "Blue on plain Text"
+    # A Text whose own modifier chain paints it blue. A Button or Link label
+    # takes the tint with .foregroundStyle(.tint); data is ink, records gold,
+    # gains green. The Live Activity's timer is glanceable state, not a tap.
+    regex: "\\bText\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)(?:\\s*\\.[A-Za-z]+(?:\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?)*?\\s*\\.foregroundStyle\\(\\s*Palette\\.accent(?:Text)?\\s*\\)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(AppFeature|DesignSystem|Home|Logging|Onboarding|Programs|History|Settings|Proposals)/"
+    message: "Blue means you can tap. In a Button or Link label use .foregroundStyle(.tint); show data in ink, records in Palette.record and gains in Palette.statusUp."
+    severity: error
+  dock_in_safe_area_bar:
+    name: "Bottom dock outside safeAreaBar"
+    regex: "\\.safeAreaInset\\(\\s*edge:\\s*\\.bottom"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(AppFeature|Home|Logging|Onboarding|Programs|History|Settings|Proposals)/"
+    message: "Put a bottom dock in .safeAreaBar(edge: .bottom), with no background of its own, so what scrolls under it blurs and fades and the last row scrolls clear."
+    severity: error
   unchecked_sendable:
     name: "@unchecked Sendable"
     regex: "@unchecked\\s+Sendable"

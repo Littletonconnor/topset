@@ -58,6 +58,17 @@ struct BodyLogTests {
         #expect(body.awaitingHealth().count == 1)
     }
 
+    @Test("undoing a delete brings the entry back and sends it to Health again")
+    func restores() throws {
+        let row = try #require(body.record(.bodyweightLb, value: 182.4))
+        body.delete(row)
+        body.recordHealthSync(row)
+        body.restore(row)
+        #expect(row.deletedAt == nil)
+        #expect(row.value == 182.4)
+        #expect(body.awaitingHealth().map(\.externalID) == [row.externalID])
+    }
+
     @Test("measures Apple Health has no type for never wait for it")
     func healthOnlyForItsTypes() {
         body.record(.chestIn, value: 41)

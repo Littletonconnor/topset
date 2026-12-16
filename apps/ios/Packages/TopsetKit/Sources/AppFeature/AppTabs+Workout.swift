@@ -1,4 +1,5 @@
 import History
+import Home
 import Logging
 import Programs
 import Proposals
@@ -32,6 +33,34 @@ extension AppTabs {
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
             }
         }
+    }
+
+    func reopen() {
+        workout = minimized
+        minimized = nil
+    }
+
+    /// Closes the workout to the bar above the tabs; it keeps running.
+    func minimizeWorkout() { close() }
+
+    func close() {
+        minimized = WorkoutLog(context: context).activeWorkout()
+        workout = nil
+        sync.schedule()
+        afterWorkout()
+    }
+
+    /// A route from Today: what it opens zooms out of the card that was tapped.
+    /// Set before the open, in the same update, and only while nothing is
+    /// open, so a screen already showing keeps its transition.
+    func openFromHome(_ route: HomeRoute) {
+        if workout == nil, sheet == nil { zoomSource = reduceMotion ? nil : route.zoomID }
+        open(route)
+    }
+
+    func afterWorkoutCover() {
+        zoomSource = nil
+        openConnectAfterWorkout()
     }
 
     /// Connect your AI, once the workout has closed after Ask your AI found none.
