@@ -118,7 +118,7 @@ public enum PlanText {
 
     /// "Week 6", "Weeks 4 and 8", or "None".
     public static func deload(_ deload: PlanDeload?) -> String {
-        guard let weeks = deload?.weeks.sorted(), !weeks.isEmpty else { return "None" }
+        guard let weeks = deload?.weeks.sorted(), !weeks.isEmpty else { return "When lifts stall" }
         if weeks.count == 1 { return "Week \(weeks[0])" }
         let head = weeks.dropLast().map(String.init).joined(separator: ", ")
         return "Weeks \(head) and \(weeks[weeks.count - 1])"

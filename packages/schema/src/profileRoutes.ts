@@ -60,6 +60,21 @@ export const PROFILE_ROUTES: readonly Route[] = [
     },
   },
   {
+    operationId: "revokeAppleSignIn",
+    method: "post",
+    path: "/v1/me/apple-revoke",
+    summary:
+      "Ends Topset's Sign in with Apple grant, sent just before deleteMe by a lifter who signed in with Apple. " +
+      "A refusal never blocks deleting the account.",
+    body: "AppleRevoke",
+    responses: {
+      204: { description: "Revoked, or the server has no Apple key to revoke with." },
+      400: { description: "Not an AppleRevoke.", body: "HttpError" },
+      502: { description: "Apple refused the code. Delete the account anyway.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
     operationId: "deleteMyData",
     method: "delete",
     path: "/v1/me/data",

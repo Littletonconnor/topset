@@ -185,14 +185,19 @@ extension SettingsScreen {
                 path = []
                 onRoute(.signOut)
             },
-            onDelete: { await delete(.deleteAccount) })
+            onDelete: {
+                // Signed in with Apple: Apple's sheet gives the code that ends its grant.
+                let appleCode = athlete.signIn == .apple ? await AppleReauthorization.code() : nil
+                return await delete(.deleteAccount, appleCode: appleCode)
+            })
     }
 
     /// Deletes the server's copy first, then asks `AppFeature` to delete this
     /// phone's, so a failure leaves everything where it was. Nil when done.
-    private func delete(_ route: SettingsRoute) async -> SyncService.DeleteFailure? {
+    private func delete(_ route: SettingsRoute, appleCode: String? = nil) async -> SyncService.DeleteFailure? {
         if let sync {
-            let failure = route == .deleteAccount ? await sync.deleteAccount() : await sync.deleteAllData()
+            let failure =
+                route == .deleteAccount ? await sync.deleteAccount(appleCode: appleCode) : await sync.deleteAllData()
             if let failure { return failure }
         }
         path = []

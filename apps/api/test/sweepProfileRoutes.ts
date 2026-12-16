@@ -72,6 +72,17 @@ export const PROFILE_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     signedIn: true,
     make: async (ctx) => deleteOfFreshLifter(ctx, "/v1/me"),
   },
+  "POST /v1/me/apple-revoke": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: (ctx) =>
+      new Request(`${ctx.url}/v1/me/apple-revoke`, {
+        method: "POST",
+        headers: json(ctx),
+        body: JSON.stringify({ authorization_code: "c0de.sweep" }),
+      }),
+  },
   "DELETE /v1/me/data": {
     budget: "sync_push",
     status: 204,

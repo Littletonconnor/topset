@@ -48,6 +48,7 @@ The evidence:
 
 - Rep ranges: barbell compounds 6–10, other compounds 8–12, isolation 10–15; lateral raises, rear delts and calves 12–20. Weak for the bands, strong for 5–30: growth is alike from about 30% to 85% of a max when sets end near failure (Schoenfeld 2017, PubMed 28834797; Lopez 2021, PubMed 33433148).
 - Stopping 1–2 reps short grows muscle as well as failure at less fatigue (Refalo 2024, PubMed 38393985; Robinson 2024). Moderate.
+- Rest: the app rests compound sets by the lifter's setting (2:30 unless changed) and at least 3 minutes when the rep target tops out at 6 or fewer; accessories rest 90 s by default.
 - RPE climbs about one point over a block: 7 to 8 on barbell compounds, 7 to 9 on other compounds, 8 to 9 on isolation. RPE 10 only on the last set of isolation and machine work late in a block. Weak.
 - Exercise order: the lifter's priority muscle first, otherwise compounds before isolation. Prefer exercises that load the muscle long: seated leg curls grew the hamstrings 14% against 9% for lying (Maeo 2021, PMC7969179), and overhead extensions grew the triceps about 1.4 times pushdowns (Maeo 2022). Keep exercises fixed within a block; rotate 1–2 accessories per muscle between blocks. Moderate.
 
@@ -67,11 +68,12 @@ While a lift is finding its weight, the app starts it light. Warm-ups are never 
 - Effort counts: Topset reads the median RPE of the last 2–3 sessions at the same load. With 2 or more points left in reserve it moves two steps; 2 or more points over target, it drops 4% per point, up to 20%. Calibrated lifts move at most 5% a session, others 10%.
 - Ratings are trusted after 4 sessions with a set at RPE 9 or 10. Before that, load moves on reps alone: top reps earn the step even at up to 2 points over target, and no rating earns two steps or a drop.
 - Sets over 15 reps are judged by reps, not RPE.
+- New lifters (experience new) progress linearly on barbell compounds: every set at the bottom of the range or better, at or under the RPE target, adds the step, even one over 10% of the load. Everything else stays on double progression. Linear progression ends by itself at the first miss, where double progression takes over.
 
 ## Stalls, deloads and time off
 
 - A stall: 3 sessions in a row with no e1RM above the best of the 6 sessions before them, counting back to the last break of more than 2 weeks. The second stall drops the load 5% (10% when 2 or more reps short) and builds back. From the third, the load holds and the app offers a swap, unless the lifter now misses the bottom of the range there: then it drops again, once every 3 sessions.
-- Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload).
+- Deload: after 5 accumulation weeks, one week at half the sets, 10% lighter, RPE 6 or lower. An early deload is offered, never forced, when 2 or more lifts stall in the same week (get_training_summary's deload). New lifters deload only then: plan their blocks with no deload weeks.
 - Time off: strength holds for about 4 weeks. After that the first load drops 1% a week away (2% from age 65), up to 20%.
 - Off day: a first working set 2 or more RPE heavier than expected offers 5% off the rest of that lift's sets. A slept-badly or sick day changes that dated session only, never the program.
 - Set days or any days: a program on any days has no weekdays. Its days come up in order, the week is done once each day is logged, and nothing counts as missed until the week ends. Rest days are whichever days the lifter doesn't train, so space hard days by order, not by date.

@@ -51,9 +51,16 @@ public enum Catalog {
         exercise(id)?.name ?? id
     }
 
-    /// Default rest in seconds for an exercise, from its mechanic.
-    public static func defaultRest(_ id: String, compound: Int = 150, isolation: Int = 90) -> Int {
-        exercise(id)?.mechanic == .isolation ? isolation : compound
+    /// Heavy compound work: a rep target that tops out at this many reps or fewer.
+    public static let heavyReps = 6.0
+    /// Heavy compound work rests at least this long, in seconds.
+    public static let heavyRestSeconds = 180
+
+    /// Default rest in seconds for an exercise, from its mechanic and rep
+    /// target: heavy compound work rests at least `heavyRestSeconds`.
+    public static func defaultRest(_ id: String, reps: Double? = nil, compound: Int = 150, isolation: Int = 90) -> Int {
+        if exercise(id)?.mechanic == .isolation { return isolation }
+        return (reps ?? .infinity) <= heavyReps ? max(compound, heavyRestSeconds) : compound
     }
 
     /// Exercises that work the same main muscle, for Swap: same equipment first.

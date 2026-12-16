@@ -41,6 +41,7 @@ export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay)
     block,
     nextWeek: week,
     calibrations,
+    experience: plan.athlete.experience,
   };
   const ramped = rampedWeek({ version: found.version, block, sessions: loaded.program, week });
   const loads = new Map<string, number>();

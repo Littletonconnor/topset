@@ -87,7 +87,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
       under.map((row) => row.group),
     ),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
-    ...methodologyWarnings(spec, normalized.days),
+    ...methodologyWarnings(spec, normalized.days, inputs.athlete.experience),
   ];
   const valid = errors.length === 0;
   const output: Output = {

@@ -56,8 +56,8 @@ struct AboutScreen: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    static let privacyURL = URL(string: "https://gettopset.app/privacy") ?? URL(fileURLWithPath: "/")
-    static let termsURL = URL(string: "https://gettopset.app/terms") ?? URL(fileURLWithPath: "/")
+    static let privacyURL = Backend.production?.privacy ?? URL(fileURLWithPath: "/")
+    static let termsURL = Backend.production?.terms ?? URL(fileURLWithPath: "/")
 
     private func linkRow(_ title: LocalizedStringKey) -> some View {
         HStack {
