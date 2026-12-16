@@ -50,6 +50,7 @@ extension LiveWorkoutScreen {
         SetKeypad(
             typing: typing,
             label: label(of: typing.set),
+            plates: plates(for: typing),
             actions: .init(
                 key: { key in self.typing?.entry.press(key) },
                 pick: { value in self.typing?.entry.pick(rpe: value) },
@@ -58,6 +59,12 @@ extension LiveWorkoutScreen {
                 close: { putKeypadAway() }
             )
         )
+    }
+
+    /// The keypad's plate line for the set being typed.
+    func plates(for typing: SetTyping) -> SetKeypad.Plates? {
+        let loading = typing.set.exercise.flatMap { Catalog.exercise($0.exerciseID)?.loadingType }
+        return SetKeypad.Plates(loading: loading, field: typing.field, loadLb: typing.entry.loadLb, gym: gym)
     }
 
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
