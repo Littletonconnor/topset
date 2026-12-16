@@ -43,7 +43,7 @@ function e1rmFigure(ref: FigureRef, loaded: LoadedSummary, span: Span): InsightF
   const prior = priorOf(value_lb, ref.compare === "none" ? null : change_lb);
   return {
     metric: "e1rm",
-    label: `Est. 1RM · ${name}`,
+    label: `Est. max · ${name}`,
     period: span,
     value: value_lb,
     display: e1rmText(value_lb),
