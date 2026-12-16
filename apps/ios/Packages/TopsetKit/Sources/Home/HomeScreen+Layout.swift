@@ -54,6 +54,7 @@ extension HomeScreen {
         today = snapshot.today
         todayNote = snapshot.todayNote
         deload = WorkoutLog(context: context).earlyDeload(at: now)
+        checkIn = ProgramBook(context: context).blockCheckIn(at: now)
         // From the stats Home already holds, so the lineup costs no fetch.
         let lineup = Set(today.lineupIDs)
         loads = Dictionary(
@@ -67,6 +68,20 @@ extension HomeScreen {
         }
         built = true
         grow()
+    }
+
+    /// A lighter week after two stalls, and the check-in in a block's last week.
+    @ViewBuilder
+    var offers: some View {
+        if let deload {
+            DeloadOfferCard(
+                headline: deload.headline, detail: deload.detail,
+                take: deload.week == nil ? nil : { answer(deload, take: true) },
+                dismiss: { answer(deload, take: false) })
+        }
+        if let checkIn {
+            BlockCheckInCard(checkIn: checkIn, now: now) { onRoute(.nextBlock) }
+        }
     }
 
     /// Makes next week lighter, or puts the offer away; the card leaves either way.

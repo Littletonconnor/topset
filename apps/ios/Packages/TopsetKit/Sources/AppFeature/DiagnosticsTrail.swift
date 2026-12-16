@@ -55,6 +55,7 @@ extension AppSheet {
         case .reports: "reports"
         case .report: "report"
         case .body: "body"
+        case .nextBlock: "nextBlock"
         }
     }
 }
