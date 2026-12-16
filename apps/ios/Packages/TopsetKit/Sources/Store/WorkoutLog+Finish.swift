@@ -108,7 +108,6 @@ extension WorkoutLog {
                 of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
         let earlier = sessions.map(\.exposure)
         let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
-        let calibration = calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier)
         let input = loading.paced(
             NextTargetInput(
                 rule: loading.rule,
@@ -124,7 +123,7 @@ extension WorkoutLog {
                 currentLoadLb: exercise.targetLoadLb,
                 gym: loading.gym,
                 steps: loading.steps,
-                calibrationState: calibration,
+                calibrationState: calibrationState(of: exercise, nearFailure: loading.nearFailure, own: earlier),
                 linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
                 distanceUnit: catalog?.distanceUnit
             ), mechanic: catalog?.mechanic)
