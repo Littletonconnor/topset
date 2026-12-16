@@ -41,7 +41,9 @@ extension ProgramBookTests {
         #expect(Calendar.current.isDate(checkIn.startsOn, inSameDayAs: Self.day(7)))
         #expect(checkIn.summary == "Build · 6 weeks · deload in week 6")
 
+        // Another program: a run of blocks under one name would have its check-in.
         var short = Self.plan
+        short.name = "Full body"
         short.weeks = 2
         short.deload = nil
         _ = book.start(short, startOn: Self.day(-7))
@@ -60,7 +62,7 @@ extension ProgramBookTests {
     @Test("once the block ends, the next one starts the day after with the same plan, as block 2")
     func nextBlockStarts() throws {
         let defaults = try freshDefaults()
-        let first = book.start(Self.sixWeeks, startOn: Self.day(-42))
+        let first = book.start(Self.sixWeeks, startOn: Self.day(-42), at: Self.day(-43))
         logWorkout(on: first, at: Self.day(-5))
         #expect(book.startNextBlock(at: Self.day(-3), defaults: defaults) == nil)
         let next = try #require(book.startNextBlock(at: Self.day(1), defaults: defaults))
