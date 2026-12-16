@@ -166,8 +166,6 @@ public struct HomeScreen: View {
         }
     }
 
-    /// The one quiet line while offline: Home reads the phone's own data, so
-    /// nothing else changes and nothing spins.
     /// While a returning lifter's workouts come back from their account.
     private func restoringLine(_ count: Int) -> some View {
         Group {
@@ -183,6 +181,8 @@ public struct HomeScreen: View {
         .padding(.horizontal, Space.s1)
     }
 
+    /// The one quiet line while offline: Home reads the phone's own data, so
+    /// nothing else changes and nothing spins.
     private var offlineLine: some View {
         Label("Offline · everything saves on your phone", glyph: "wifi.slash")
             .font(.topsetFootnote)

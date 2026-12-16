@@ -11,6 +11,8 @@ import SwiftData
 extension SyncService {
     /// Where the next page of workouts ends, kept so a restore resumes; absent when none is due.
     static let restoreKey = "sync.restoreThrough"
+    /// The lifts restored so far whose figures still need working out, kept with the cursor.
+    static let touchedKey = "sync.restoreTouched"
 
     /// Writes a returning lifter onto the phone and starts bringing back
     /// their workouts, programs and reports.
@@ -41,6 +43,7 @@ extension SyncService {
     /// Stops a running restore and forgets the rest, as signing out does.
     func stopRestoring() async {
         defaults.removeObject(forKey: Self.restoreKey)
+        defaults.removeObject(forKey: Self.touchedKey)
         let running = restoring
         running?.cancel()
         await running?.value
@@ -56,14 +59,19 @@ extension SyncService {
             try await engine.pullLibrary(using: api, now: .now)
             while !Task.isCancelled {
                 let page = try await engine.restorePage(through: through, using: configuration.api())
-                await rebuildStats(for: page.touched)
+                let touched = Set(defaults.stringArray(forKey: Self.touchedKey) ?? []).union(page.touched)
+                defaults.set(touched.sorted(), forKey: Self.touchedKey)
                 restoredSoFar = (restoredSoFar ?? 0) + page.restored
                 guard let earlier = page.earlier, !Task.isCancelled else { break }
                 through = earlier
                 defaults.set(through, forKey: Self.restoreKey)
             }
             guard !Task.isCancelled else { return }
+            // Once, at the end: each lift's figures read its whole history, so working
+            // them out per page would repeat the same lift for every page it appears in.
+            await rebuildStats(for: Set(defaults.stringArray(forKey: Self.touchedKey) ?? []))
             defaults.removeObject(forKey: Self.restoreKey)
+            defaults.removeObject(forKey: Self.touchedKey)
             Diagnostics.note("history restored", area: "sync", ["workouts": .int(restoredSoFar ?? 0)])
         } catch AuthError.signedOut, APIError.unauthorized {
             status = .needsSignIn
@@ -77,7 +85,9 @@ extension SyncService {
     }
 
     /// Works out each lift's next target and records again, one lift at a
-    /// time with a yield between, so the screen keeps drawing.
+    /// time with a yield between, so the screen keeps drawing: the same way
+    /// an import from another app finishes (`HistoryImporter.importInBackground`).
+    /// The progression it runs is `WorkoutLog`'s, which lives on the main actor.
     private func rebuildStats(for exercises: Set<String>) async {
         let log = WorkoutLog(context: container.mainContext)
         for id in exercises.sorted() {
