@@ -10,6 +10,9 @@ extension ExerciseHistory {
         public let e1rmLb: Double
         public let bestLb: Double
         public let isPR: Bool
+        /// The best estimate of this session and the two before it: what the
+        /// strength line draws, since one day's estimate swings a few percent.
+        public let trendLb: Double
     }
 
     /// One session's working sets: the heaviest load and the reps of each set.
@@ -37,16 +40,46 @@ extension ExerciseHistory {
     /// Oldest first, from a date on. The best and the PR flags count every
     /// session ever, so a window that opens mid-climb starts at the real best.
     /// The first session of all is never a PR: there was nothing to beat.
+    /// A light session (`lightIDs`) stays in the history but off the line.
     public func steps(since start: Date) -> [Step] {
+        let light = lightIDs
         var best: Double?
+        var recent: [Double] = []
         var all: [Step] = []
-        for session in sessions.reversed() {
+        for session in sessions.reversed() where !light.contains(session.id) {
             guard let e1rm = session.e1rmLb else { continue }
             let isPR = best.map { e1rm > $0 } ?? false
             best = max(best ?? e1rm, e1rm)
-            all.append(Step(id: session.id, date: session.date, e1rmLb: e1rm, bestLb: best ?? e1rm, isPR: isPR))
+            recent = Array((recent + [e1rm]).suffix(Self.trendWindow))
+            all.append(
+                Step(
+                    id: session.id, date: session.date, e1rmLb: e1rm, bestLb: best ?? e1rm, isPR: isPR,
+                    trendLb: recent.max() ?? e1rm))
         }
         return all.filter { $0.date >= start }
+    }
+
+    /// Sessions the strength line takes its best from.
+    public static let trendWindow = 3
+
+    /// A session's top working set under this share of the lift's heaviest
+    /// top set elsewhere is light: warm-ups alone, a test, a deload.
+    public static let lightShare = 0.6
+
+    /// Sessions far lighter than the lift's others, such as a few warm-up
+    /// sets logged on their own. They stay in the history and its sessions,
+    /// but out of the strength line and its change, so one
+    /// short session never reads as a collapse or a leap.
+    public var lightIDs: Set<String> {
+        let tops = sessions.compactMap { session in session.topSetLb.map { (id: session.id, lb: $0) } }
+        guard tops.count > 1, let heaviest = tops.max(by: { $0.lb < $1.lb }) else { return [] }
+        // Each session is measured against the heaviest of the others: the
+        // heaviest itself against the runner-up.
+        let runnerUp = tops.filter { $0.id != heaviest.id }.map(\.lb).max() ?? 0
+        return Set(
+            tops.filter { top in
+                top.lb < (top.id == heaviest.id ? runnerUp : heaviest.lb) * Self.lightShare
+            }.map(\.id))
     }
 
     /// Oldest first, from a date on: sessions with at least one loaded working set.

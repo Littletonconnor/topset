@@ -37,17 +37,4 @@ struct WeekSetsTests {
         #expect(WeekSets.setsText(2.6666) == "2.7")
         #expect(WeekSets.setsText(3) == "3")
     }
-
-    @Test("best reps at each weight, heaviest first")
-    func weights() {
-        let history = ExerciseHistory(
-            [
-                (id: "a", date: day(0), sets: [SetInput(type: .working, loadLb: 95, reps: 8, rpe: 8)]),
-                (id: "b", date: day(7), sets: [SetInput(type: .working, loadLb: 100, reps: 6, rpe: 8)]),
-                (id: "c", date: day(9), sets: [SetInput(type: .working, loadLb: 95, reps: 7, rpe: 8)]),
-            ], traits: traits)
-        let rows = WeightRow.rows(history.sessions)
-        #expect(rows.map(\.loadLb) == [100, 95])
-        #expect(rows.map(\.reps) == [6, 8])
-    }
 }

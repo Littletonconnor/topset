@@ -33,6 +33,33 @@ struct ExerciseHistoryProgressTests {
         #expect(steps.map(\.isPR) == [false, false, true, false])
     }
 
+    @Test("the strength line is the best of each session and the two before it")
+    func trend() {
+        let steps = history.steps(since: day(0))
+        #expect(steps.map { $0.trendLb.rounded() } == [240, 240, 252, 252])
+        // d (245) still reads 252: c is one of its last three.
+        #expect(steps.last.map { $0.e1rmLb.rounded() } == 245)
+    }
+
+    @Test("a session of warm-ups alone stays a session but leaves the line")
+    func light() {
+        let warmUps = ExerciseHistory(
+            [
+                (id: "real", date: day(0), sets: [set(115, 7), set(100, 7)]),
+                (id: "warmups", date: day(2), sets: [set(40, 5), set(45, 5)]),
+                (id: "next", date: day(4), sets: [set(115, 8)]),
+            ], traits: traits)
+        #expect(warmUps.lightIDs == ["warmups"])
+        #expect(warmUps.steps(since: day(0)).map(\.id) == ["real", "next"])
+        #expect(warmUps.sessions.count == 3)
+        // A heavier day after a light start is progress, not a light session.
+        let climb = ExerciseHistory(
+            [(id: "a", date: day(0), sets: [set(135, 5)]), (id: "b", date: day(7), sets: [set(185, 5)])],
+            traits: traits)
+        #expect(climb.lightIDs.isEmpty)
+        #expect(ExerciseHistory([(id: "one", date: day(0), sets: [set(45, 5)])], traits: traits).lightIDs.isEmpty)
+    }
+
     @Test("a window that opens mid-climb keeps the real best")
     func window() {
         let steps = history.steps(since: day(10))

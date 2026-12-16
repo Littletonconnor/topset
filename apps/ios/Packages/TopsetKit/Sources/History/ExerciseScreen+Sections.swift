@@ -4,40 +4,16 @@ import Store
 import SwiftUI
 import Training
 
-/// The page's tabs, section titles and the figures several tabs share.
+/// The page's tabs, section titles and the rows several sections share.
 extension ExerciseScreen {
-    /// Est. 1RM, Top set, Sets a week; a hold, carry or cardio's own best
-    /// and Sets a week; a lift with no estimate, Sets a week alone.
-    var tabs: [Tab] {
-        if measureBest != nil { return [.measure, .sets] }
-        if history?.latest == nil { return [.sets] }
-        return [.e1rm, .topSet, .sets]
-    }
+    /// A hold's, carry's or cardio's own best, then Sets a week.
+    var tabs: [Tab] { [.measure, .sets] }
 
     func title(of tab: Tab) -> String {
         switch tab {
-        case .e1rm: String(localized: "Est. 1RM")
-        case .topSet: String(localized: "Top set")
         case .measure: measureBest?.title ?? ""
         case .sets: String(localized: "Sets a week")
         }
-    }
-
-    /// The one milestone the card aims at: the first above the best estimate
-    /// ever, so a lower latest session never shows one already passed.
-    static func milestone(_ figures: ExerciseHistory.Figures, loading: LoadingType) -> Milestone {
-        Milestone.next(above: figures.bestLb ?? 0, loading: loading)
-    }
-
-    /// The gym to draw the estimate on, or nil when there is no honest bar to
-    /// draw: not a barbell lift, or a working set lighter than the empty bar,
-    /// so the lifter uses some other bar.
-    static func barGym(_ history: ExerciseHistory, gym: GymInput, loading: LoadingType) -> GymInput? {
-        guard loading == .barbell else { return nil }
-        let underBar = history.sessions.contains { session in
-            session.sets.contains { $0.type != .warmup && ($0.loadLb ?? gym.barLb) < gym.barLb }
-        }
-        return underBar ? nil : gym
     }
 
     /// "Finding its weight" or "Settling in"; nil once Topset knows the lift.
