@@ -42,13 +42,15 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **Exercise stats: how a lift's page and its mid-workout peek look**
-      (since 15 Dec; thread "Redesign the exercise stats screen"; History
-      page, "Options to pick: exercise stats"). Four directions, each drawn
-      for reviewing History and for the History peek mid-workout.
-      Recommended **A · Last time first** (next time and last time's sets on
-      top, real weights over time, best at each rep count); B Records to
-      beat, C Highlights, D Every session drawn. Pieces can be mixed.
+- [ ] 🙋 **Lift history: how a lift's page and its mid-workout peek look**
+      (since 15 Dec, redrawn 16 Dec from the real log, a strength coach's
+      evidence and Apple's chart guidance; thread "Redesign the exercise
+      stats screen"; History page, "Options to pick: lift history").
+      Recommended **1 · Last time, then records** (next time, last time's
+      top set and back-offs, heaviest weight at each rep count, est. 1RM as
+      a range until it settles); 2 One trend, Health style; 3 Set by set.
+      Every option drops warm-up-only sessions from charts. Pieces can be
+      mixed.
 
 ### Other decisions
 
