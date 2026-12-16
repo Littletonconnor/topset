@@ -37,6 +37,7 @@ struct WorkoutSummaryScreen: View {
                         dismiss: { answer(deload, take: false) })
                 }
                 lifts
+                WeeklySummaryOffer()
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
