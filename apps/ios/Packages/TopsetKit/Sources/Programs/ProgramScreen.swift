@@ -136,7 +136,7 @@ struct ProgramScreen: View {
         .navigationDestination(isPresented: $showingVersions) {
             ProgramHistoryScreen(program: program, entries: changes)
         }
-        .task(id: workouts.count) { recap = makeRecap() }
+        .task(id: recapKey) { await loadRecap() }
         .onAppear {
             week = calendar?.currentWeek() ?? 1
             if !isActive { run = ProgramRun.of(program, in: context) }

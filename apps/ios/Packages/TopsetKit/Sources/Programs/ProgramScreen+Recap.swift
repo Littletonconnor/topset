@@ -15,10 +15,27 @@ extension ProgramScreen {
         return deload.weeks.contains(week)
     }
 
-    /// Worked out from this program's own workouts, deload weeks left out,
-    /// oldest first. Run from `.task` when the workouts change, never in `body`.
-    func makeRecap() -> BlockRecap? {
-        guard showsRecap else { return nil }
+    /// Changes when a workout is added or edited, or the week rolls into a deload.
+    var recapKey: Int {
+        var hasher = Hasher()
+        hasher.combine(showsRecap)
+        hasher.combine(workouts.count)
+        hasher.combine(workouts.lazy.map(\.updatedAt).max())
+        return hasher.finalize()
+    }
+
+    /// Reads the sets here, then works the recap out off the main actor.
+    func loadRecap() async {
+        guard showsRecap else {
+            recap = nil
+            return
+        }
+        let lifts = recapLifts()
+        recap = await Task.detached(priority: .userInitiated) { BlockRecap(lifts) }.value
+    }
+
+    /// This program's own workouts' working sets by lift, deload weeks left out, oldest first.
+    private func recapLifts() -> [BlockRecap.Lift] {
         let own = workouts.filter { $0.programID == program.id && !$0.deload }.sorted { $0.startedAt < $1.startedAt }
         var order: [String] = []
         var lifts: [String: BlockRecap.Lift] = [:]
@@ -34,7 +51,7 @@ extension ProgramScreen {
                 lifts[exercise.exerciseID]?.sessions.append(sets)
             }
         }
-        return BlockRecap(order.compactMap { lifts[$0] })
+        return order.compactMap { lifts[$0] }
     }
 
     /// "3 of 5 lifts went up this block.", a row per lift, and in the deload
