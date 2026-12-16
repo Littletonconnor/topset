@@ -3,8 +3,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The History tab. Calendar first: days trained this week, month and year
-/// over the month; tap a day for what you lifted, then a lift for its page.
+/// The History tab. Calendar first: the month with the days you trained in
+/// it and this week; tap a day for what you lifted, then a lift for its page.
 /// Lifts second: every lift you've done with its est. 1RM and how it moved,
 /// each opening the lift's page.
 public struct HistoryScreen: View {
@@ -43,10 +43,6 @@ public struct HistoryScreen: View {
                     .pickerStyle(.segmented)
                     switch mode {
                     case .calendar:
-                        VStack(alignment: .leading, spacing: Space.s2) {
-                            SectionLabel("Days trained")
-                            CountsCard()
-                        }
                         // One month at a time; the old one leaves as the new one pushes in.
                         ZStack(alignment: .top) {
                             MonthView(month: month, isNew: latest.isEmpty, onMove: move, onAgain: onAgain)
