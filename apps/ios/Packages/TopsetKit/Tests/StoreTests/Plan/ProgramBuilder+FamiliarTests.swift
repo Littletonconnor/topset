@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @MainActor
 @Suite("Build it for me: the lifts you already log")
