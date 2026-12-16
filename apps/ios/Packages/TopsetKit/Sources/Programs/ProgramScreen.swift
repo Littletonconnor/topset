@@ -36,6 +36,8 @@ struct ProgramScreen: View {
     /// What a finished program's run came to, counted when the screen opens.
     @State var run: ProgramRun?
     @State var showingVersions = false
+    /// The block's recap, worked out when the workouts change.
+    @State var recap: BlockRecap?
     /// A start date just picked; the program moves to it.
     @State var pickedStart: Date?
 
@@ -64,9 +66,7 @@ struct ProgramScreen: View {
                 if !isActive {
                     finishedSection
                 }
-                if showsRecap {
-                    recapSection
-                }
+                recapSection
                 if let plan, !startsLater {
                     WeekProgress(plan: plan, current: currentWeek, selected: $week)
                 }
@@ -136,6 +136,7 @@ struct ProgramScreen: View {
         .navigationDestination(isPresented: $showingVersions) {
             ProgramHistoryScreen(program: program, entries: changes)
         }
+        .task(id: workouts.count) { recap = makeRecap() }
         .onAppear {
             week = calendar?.currentWeek() ?? 1
             if !isActive { run = ProgramRun.of(program, in: context) }

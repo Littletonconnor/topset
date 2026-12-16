@@ -15,8 +15,10 @@ extension ProgramScreen {
         return deload.weeks.contains(week)
     }
 
-    /// This program's own workouts, deload weeks left out, oldest first.
-    var recap: BlockRecap {
+    /// Worked out from this program's own workouts, deload weeks left out,
+    /// oldest first. Run from `.task` when the workouts change, never in `body`.
+    func makeRecap() -> BlockRecap? {
+        guard showsRecap else { return nil }
         let own = workouts.filter { $0.programID == program.id && !$0.deload }.sorted { $0.startedAt < $1.startedAt }
         var order: [String] = []
         var lifts: [String: BlockRecap.Lift] = [:]
@@ -26,7 +28,8 @@ extension ProgramScreen {
                 guard !sets.isEmpty else { continue }
                 if lifts[exercise.exerciseID] == nil {
                     order.append(exercise.exerciseID)
-                    lifts[exercise.exerciseID] = BlockRecap.Lift(name: exercise.name, sessions: [])
+                    lifts[exercise.exerciseID] = BlockRecap.Lift(
+                        id: exercise.exerciseID, name: exercise.name, sessions: [])
                 }
                 lifts[exercise.exerciseID]?.sessions.append(sets)
             }
@@ -38,8 +41,7 @@ extension ProgramScreen {
     /// week why it's lighter. Nothing when no lift has two sessions yet.
     @ViewBuilder
     var recapSection: some View {
-        let recap = recap
-        if let headline = recap.headline {
+        if let recap, let headline = recap.headline {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Text(verbatim: headline).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     .padding(.horizontal, Space.s1)

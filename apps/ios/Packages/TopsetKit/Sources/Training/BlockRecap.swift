@@ -4,21 +4,24 @@
 public struct BlockRecap: Equatable, Sendable {
     /// One lift's sessions in the block, oldest first.
     public struct Lift: Sendable {
+        /// The exercise's id, so two lifts with one name stay apart.
+        public var id: String
         public var name: String
         /// Working sets of each session, oldest first; deload sessions left out by the caller.
         public var sessions: [[SetInput]]
 
-        public init(name: String, sessions: [[SetInput]]) {
+        public init(id: String, name: String, sessions: [[SetInput]]) {
+            self.id = id
             self.name = name
             self.sessions = sessions
         }
     }
 
     public struct Row: Equatable, Sendable, Identifiable {
+        public var id: String
         public var name: String
         public var from: SetInput
         public var to: SetInput
-        public var id: String { name }
 
         /// "185 × 8 → 200 × 8", or "8 → 11 reps" on a lift without weight.
         public var text: String {
@@ -52,7 +55,7 @@ public struct BlockRecap: Equatable, Sendable {
                 Self.strength(top) > Self.strength(first) + 1e-6
             else { continue }
             let gain = Self.strength(top) / max(Self.strength(first), 1) - 1
-            rows.append((Row(name: lift.name, from: first, to: top), gain))
+            rows.append((Row(id: lift.id, name: lift.name, from: first, to: top), gain))
         }
         self.rows = rows.sorted { $0.gain > $1.gain }.map(\.row)
         self.compared = compared
