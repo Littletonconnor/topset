@@ -134,8 +134,7 @@ extension WorkoutLog {
         let best = PersonalBest.find(sets: logged, traits: traits, previousBestLb: previousBestLb)
         recordBest(logged, traits: traits, on: stats, at: workout.startedAt)
         stats.name = exercise.name
-        stats.lastSets = logged.filter { $0.type != .warmup }
-        stats.lastPerformedAt = workout.startedAt
+        let lastTime = Self.moveOn(stats, to: logged, at: workout.startedAt)
         let next = WorkoutResult.NextTime(
             exerciseID: exercise.exerciseID,
             name: exercise.name,
@@ -147,9 +146,18 @@ extension WorkoutLog {
             addedLoad: exercise.loadMode == .added,
             calibration: calibration,
             measure: MeasureRange(target),
-            columns: exercise.columns
+            columns: exercise.columns,
+            lastTime: lastTime
         )
         return (best, previousBestLb, next)
+    }
+
+    /// Makes today's working sets the lift's last time; returns the ones they replace.
+    static func moveOn(_ stats: ExerciseStats, to logged: [SetInput], at date: Date) -> [SetInput] {
+        let before = stats.lastSets
+        stats.lastSets = logged.filter { $0.type != .warmup }
+        stats.lastPerformedAt = date
+        return before
     }
 
     /// Keeps the exercise's best e1RM current, including the very first one.

@@ -6,21 +6,20 @@ import SwiftUI
 import Training
 
 /// You › Training: how weights go up and by how much, rest timers, when to
-/// ask for RPE, and how the live workout behaves.
+/// ask for RPE, and how the live workout behaves. Weight steps come from the
+/// default gym's plates and dumbbells; Set my own shows the four pickers.
 struct TrainingScreen: View {
+    let athlete: Athlete
     @Bindable var preferences: Preferences
 
     @Environment(\.modelContext) private var context
+    /// Set my own switched on while the steps still match the gym's.
+    @State private var settingOwn = false
 
     var body: some View {
         Form {
             progressionSection
-            Section(label: "Weight step") {
-                stepPicker("Barbell", selection: $preferences.stepBarbellLb)
-                stepPicker("Dumbbells", selection: $preferences.stepDumbbellLb)
-                stepPicker("Machines", selection: $preferences.stepMachineLb)
-                stepPicker("Cables", selection: $preferences.stepCableLb)
-            }
+            stepsSection
             Section {
                 restPicker("Compound lifts", selection: $preferences.restCompoundSeconds)
                 restPicker("Accessories", selection: $preferences.restAccessorySeconds)
@@ -47,6 +46,43 @@ struct TrainingScreen: View {
         .onChange(of: preferences.steps) { save() }
         .onChange(of: preferences.keepAwake) { save() }
         .onChange(of: preferences.suggestWarmups) { save() }
+    }
+
+    private var stepsSection: some View {
+        Section {
+            Toggle("Set my own steps", isOn: ownSteps)
+            if ownSteps.wrappedValue {
+                stepPicker("Barbell", selection: $preferences.stepBarbellLb)
+                stepPicker("Dumbbells", selection: $preferences.stepDumbbellLb)
+                stepPicker("Machines", selection: $preferences.stepMachineLb)
+                stepPicker("Cables", selection: $preferences.stepCableLb)
+            }
+        } header: {
+            SectionLabel("Weight step")
+        } footer: {
+            if !ownSteps.wrappedValue {
+                let steps = preferences.steps
+                Text(
+                    "From your gym: \(loadLabel(steps.barbell)) on a bar, \(loadLabel(steps.dumbbell)) on dumbbells, \(loadLabel(steps.machine)) on machines and cables."
+                )
+            }
+        }
+    }
+
+    /// What the default gym's plates and dumbbells give.
+    private var gymSteps: LoadSteps {
+        preferences.units.steps(for: athlete.defaultGym?.input ?? preferences.units.standardGym)
+    }
+
+    /// On while the lifter sets their own; off puts the gym's steps back.
+    private var ownSteps: Binding<Bool> {
+        Binding(
+            get: { settingOwn || preferences.steps != gymSteps },
+            set: { own in
+                settingOwn = own
+                if !own { Profile(context: context).useGymSteps(for: athlete) }
+            }
+        )
     }
 
     private var rpeSection: some View {

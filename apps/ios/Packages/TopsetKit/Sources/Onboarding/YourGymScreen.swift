@@ -66,8 +66,10 @@ struct YourGymScreen: View {
 
     private func save() {
         let profile = Profile(context: context)
+        let stepsFollow = profile.stepsFollowGym(athlete)
         profile.setGyms(commercial: form.place != .home, home: form.place != .commercial, for: athlete)
         form.write(to: profile.defaultGym(of: athlete))
+        if stepsFollow { profile.useGymSteps(for: athlete) }
         profile.save()
         onDone()
     }

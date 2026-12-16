@@ -9,8 +9,9 @@ import Training
 /// One program: where you are in the block, the selected week's days as
 /// rows you tick through, a waiting change from your AI, and what the plan
 /// is. A day opens its exercises; Edit opens the editor; Start begins the
-/// next planned day. Before it starts, its start date can move; once
-/// finished, it shows what the run came to and can run again or be copied.
+/// next planned day; ⋯ stops it, keeping its place. Before it starts, its
+/// start date can move; once stopped or finished, it shows what the run came
+/// to, picks up again at the week it stopped in, or runs again from week 1.
 struct ProgramScreen: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
@@ -35,7 +36,12 @@ struct ProgramScreen: View {
     @State private var connectAfterAsk = false
     /// What a finished program's run came to, counted when the screen opens.
     @State var run: ProgramRun?
+    /// The week a stopped program picks up at; nil while it runs, or once no week is left.
+    @State var resumeAt: Int?
+    @State var confirmingResume = false
     @State var showingVersions = false
+    /// The block's recap, worked out when the workouts change.
+    @State var recap: BlockRecap?
     /// A start date just picked; the program moves to it.
     @State var pickedStart: Date?
 
@@ -64,6 +70,7 @@ struct ProgramScreen: View {
                 if !isActive {
                     finishedSection
                 }
+                recapSection
                 if let plan, !startsLater {
                     WeekProgress(plan: plan, current: currentWeek, selected: $week)
                 }
@@ -88,6 +95,11 @@ struct ProgramScreen: View {
                 if isActive {
                     Button("Ask your AI to change it", systemImage: "sparkles") {
                         asking = .program(programID: program.id)
+                    }
+                    if !startsLater {
+                        Button("Stop program", systemImage: "stop.circle") {
+                            ProgramBook(context: context).stop(program)
+                        }
                     }
                 }
                 Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
@@ -133,9 +145,14 @@ struct ProgramScreen: View {
         .navigationDestination(isPresented: $showingVersions) {
             ProgramHistoryScreen(program: program, entries: changes)
         }
+        .task(id: recapKey) { await loadRecap() }
         .onAppear {
             week = calendar?.currentWeek() ?? 1
-            if !isActive { run = ProgramRun.of(program, in: context) }
+            countRun()
+        }
+        .onChange(of: isActive) {
+            week = program.calendar?.currentWeek() ?? 1
+            countRun()
         }
     }
 

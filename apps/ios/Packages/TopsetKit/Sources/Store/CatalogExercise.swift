@@ -24,6 +24,9 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     /// How the exercise's distance reads: yards for a carry, miles for a run,
     /// metres for a rower. Nil for exercises without distance.
     public let distanceUnit: DistanceUnit?
+    /// Two or three short form cues, for "How to do it" in the lift's menu.
+    /// Nil on custom exercises and on most catalog lifts.
+    public let cues: [String]?
 
     public init(
         id: String,
@@ -39,7 +42,8 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         equipmentBadge: String? = nil,
         icon: String? = nil,
         movementPattern: String? = nil,
-        distanceUnit: DistanceUnit? = nil
+        distanceUnit: DistanceUnit? = nil,
+        cues: [String]? = nil
     ) {
         self.id = id
         self.name = name
@@ -55,7 +59,11 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
         self.icon = icon
         self.movementPattern = movementPattern
         self.distanceUnit = distanceUnit
+        self.cues = cues
     }
+
+    /// The form cues to show, empty when the lift has none.
+    public var formCues: [String] { cues ?? [] }
 
     /// The distance scale, short (yards) when the catalog names none.
     public var scale: DistanceUnit { distanceUnit ?? .short }

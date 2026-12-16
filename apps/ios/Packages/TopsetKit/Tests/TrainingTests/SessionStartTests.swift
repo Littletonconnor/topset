@@ -60,6 +60,12 @@ struct SessionStartTests {
     static let loaded = loadFixture("session-start", as: Document.self)
     static let document = try? loaded.get()
 
+    @Test("back after more than 4 weeks away, not at 4 weeks")
+    func isBack() {
+        #expect(SessionStart.isBack(last: "2026-11-01", today: "2026-12-01"))
+        #expect(!SessionStart.isBack(last: "2026-11-03", today: "2026-12-01"))
+    }
+
     @Test("the shared fixture file has cases")
     func fixtureLoads() throws {
         #expect(try Self.loaded.get().layoff.count > 2)

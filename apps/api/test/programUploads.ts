@@ -54,6 +54,7 @@ export function newProgramUpload(
     status,
     started_on: "2026-12-14",
     ended_on: null,
+    resumes: [],
     origin: "built",
     versions: [version],
     overrides: [],

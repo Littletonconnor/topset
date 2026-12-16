@@ -3,10 +3,12 @@
 // Ben are seeded identically, as in isolation.test.ts.
 import { ChangeID, ProposalID } from "@topset/schema/ids.ts";
 import { ListChangesInput, ListReportsInput } from "@topset/schema/mcp/readHistory.ts";
-import { ProposeSessionAdjustmentInput } from "@topset/schema/mcp/writeProgram.ts";
+import { AddExerciseInput, ProposeSessionAdjustmentInput } from "@topset/schema/mcp/writeProgram.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { addExercise } from "../src/services/addExercise.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { listChanges } from "../src/services/changeLog.ts";
+import { listCustomExercises } from "../src/services/customExercises.ts";
 import { acceptProposal } from "../src/services/decideProposal.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { listProposals } from "../src/services/proposals.ts";
@@ -59,5 +61,45 @@ describe("AI writes", () => {
     expect("changes" in changes && changes.changes.map((row) => row.id)).not.toContain(change);
     const reports = await listReports(database.deps, benAi, ListReportsInput.parse({}));
     expect("reports" in reports && reports.reports).toEqual([]);
+  });
+});
+
+describe("AI exercises", () => {
+  it("add an exercise to the caller's own list only, with a catalog lift's drawing", async () => {
+    const anaAi = await connectAi(database.deps, ana.athleteId);
+    const input = AddExerciseInput.parse({
+      name: "Kroc landmine row",
+      movement_pattern: "horizontal_pull",
+      primary_muscles: ["lats"],
+      secondary_muscles: ["biceps"],
+      equipment: ["landmine"],
+      loading_type: "barbell",
+      mechanic: "compound",
+      laterality: "unilateral",
+      reason: "Your gym has a landmine and you asked for a row that spares the low back",
+      idempotency_key: "iso-add-exercise",
+    });
+    const added = await addExercise(database.deps, anaAi, input);
+    if (isFailure(added)) {
+      throw new Error(added.error.message);
+    }
+    expect(added.exercise.drawing_from).not.toBe("");
+    const anas = await listCustomExercises(database.deps, ana);
+    expect(anas.find((row) => row.id === added.exercise.id)?.name).toBe("Kroc landmine row");
+    expect((await listCustomExercises(database.deps, ben)).map((row) => row.id)).not.toContain(added.exercise.id);
+    const retried = await addExercise(database.deps, anaAi, input);
+    expect("change_id" in retried && retried.change_id).toBe(added.change_id);
+    const again = await addExercise(database.deps, anaAi, {
+      ...input,
+      name: "kroc landmine row",
+      idempotency_key: "iso-2",
+    });
+    expect("exercise" in again && again.exercise.id).toBe(added.exercise.id);
+    const inCatalog = await addExercise(database.deps, anaAi, {
+      ...input,
+      name: "Back Squat",
+      idempotency_key: "iso-3",
+    });
+    expect(inCatalog).toMatchObject({ error: { code: "invalid_input" } });
   });
 });

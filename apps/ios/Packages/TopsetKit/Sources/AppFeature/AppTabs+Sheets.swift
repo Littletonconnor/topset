@@ -16,8 +16,18 @@ extension AppTabs {
         switch sheet {
         case .review(let id): ProposalReviewScreen(proposalID: id, onRoute: open)
         case .editProposal(let id): ProposalEditorScreen(proposalID: id)
-        case .connectAI: ConnectAIFlow()
-        case .connectApp(let client): ConnectAIFlow(client: client)
+        // An AI reaches training through the account: without one, sign in
+        // first, and the sheet turns into Connect your AI once it's there.
+        case .connectAI, .connectApp, .signIn:
+            if sheet == .signIn || !athlete.hasAccount {
+                SignInSheet(signIn: signIn, reason: sheet == .signIn ? .account : .connectAI) {
+                    if sheet == .signIn { self.sheet = nil }
+                }
+            } else if case .connectApp(let client) = sheet {
+                ConnectAIFlow(client: client)
+            } else {
+                ConnectAIFlow()
+            }
         case .importHistory: ImportHistoryFlow()
         case .importFile(let url): ImportHistoryFlow(file: url)
         case .reports: closable(ReportsScreen())
@@ -96,6 +106,8 @@ enum AppSheet: Identifiable, Hashable {
     /// An exercise's history opened on one day, that day's sets first.
     case exerciseDay(String, day: String)
     case connectAI
+    /// Sign in, for a lifter who started without an account.
+    case signIn
     /// Connect your AI, opened on one app's steps.
     case connectApp(AIClient)
     case importHistory

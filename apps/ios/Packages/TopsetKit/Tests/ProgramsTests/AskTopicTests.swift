@@ -1,5 +1,7 @@
+import Contracts
 import Foundation
 import Testing
+import Training
 
 @testable import Programs
 
@@ -7,16 +9,46 @@ import Testing
 struct AskTopicTests {
     private let date = Date(timeIntervalSince1970: 1_797_000_000)
 
-    @Test("a new program asks for one, by goal")
+    private let ask = ProgramAsk(goal: .muscle, experience: .intermediate, weekdays: [.mon, .tue])
+
+    @Test("a new program asks for one with the lifter's own week, session and goal")
     func newProgram() {
-        let prompt = AskTopic.newProgram.prompt(goal: "strength")
-        #expect(prompt.contains("program for strength"))
+        let ask = ProgramAsk(
+            goal: .muscle, experience: .advanced, weekdays: [.fri, .mon, .tue, .thu], sessionMinutes: 75,
+            goalNote: "bigger shoulders")
+        let prompt = AskTopic.newProgram.prompt(ask)
+        #expect(prompt.contains("to build muscle: 4 days a week on Monday, Tuesday, Thursday and Friday"))
+        #expect(prompt.contains("75 minutes a session at most"))
+        #expect(prompt.contains("In my words: \"bigger shoulders\"."))
+        #expect(prompt.contains("Start each muscle near 12 (I'm an advanced lifter)"))
+        #expect(!prompt.contains("4–6 reps"))
+        #expect(prompt.hasSuffix("Anything else: "))
+        #expect(prompt.count < 2_000)
+    }
+
+    @Test("a new program names every weekly range the review checks")
+    func newProgramRanges() {
+        let prompt = AskTopic.newProgram.prompt(ask)
+        #expect(prompt.contains("Chest, back, quads and hamstrings 10–20 each."))
+        #expect(prompt.contains("Shoulders 16–52"))
+        #expect(prompt.contains("Arms 16–36"))
+        #expect(prompt.contains("Calves 8–16."))
+        #expect(prompt.contains("validate_program"))
+    }
+
+    @Test("a strength block keeps the main lifts heavy, and no days set says so")
+    func newProgramStrength() {
+        let prompt = ProgramAsk(goal: .strength, experience: .new, weekdays: []).prompt
+        #expect(prompt.contains("to get stronger: on the days a week my Topset profile sets."))
+        #expect(prompt.contains("Main barbell lifts 4–6 reps"))
+        #expect(prompt.contains("Start each muscle near 8 (I'm new to lifting)"))
+        #expect(!prompt.contains("minutes a session"))
     }
 
     @Test("a day names the tool, the date, the day and the program, and ends where the lifter types")
     func day() {
         let topic = AskTopic.day(date: date, dayKey: "lower", programID: "prg_1", dayName: "Lower")
-        let prompt = topic.prompt(goal: "strength")
+        let prompt = topic.prompt(ask)
         #expect(prompt.contains("propose_session_adjustment"))
         #expect(prompt.contains("day_key lower"))
         #expect(prompt.contains("program_id prg_1"))
@@ -28,7 +60,7 @@ struct AskTopicTests {
     @Test("an exercise names it by id and offers a program change only when asked")
     func exercise() {
         let topic = AskTopic.exercise(date: date, dayKey: "lower", programID: "prg_1", exerciseID: "back-squat")
-        let prompt = topic.prompt(goal: "strength")
+        let prompt = topic.prompt(ask)
         #expect(prompt.contains("(back-squat)"))
         #expect(prompt.contains("swap_exercise"))
         #expect(prompt.contains("If I want it changed from now on, use propose_program_change"))
@@ -38,7 +70,7 @@ struct AskTopicTests {
     @Test("the program uses propose_program_change, and the sheet says the change arrives here")
     func program() {
         let topic = AskTopic.program(programID: "prg_1")
-        #expect(topic.prompt(goal: "muscle").contains("propose_program_change against the version you read"))
+        #expect(topic.prompt(ask).contains("propose_program_change against the version you read"))
         #expect(topic.title == "Change your program")
         #expect(topic.arrives.title == "The change shows up here")
         #expect(AskTopic.newProgram.arrives.title == "A draft shows up here")
@@ -47,7 +79,7 @@ struct AskTopicTests {
     @Test("a session without a program asks for lifts to log, proposes nothing, and ends where the lifter types")
     func session() {
         let topic = AskTopic.session(date: date)
-        let prompt = topic.prompt(goal: "strength")
+        let prompt = topic.prompt(ask)
         #expect(prompt.contains("get_training_summary"))
         #expect(prompt.contains("sets × rep range @ RPE"))
         #expect(prompt.contains("don't propose anything"))

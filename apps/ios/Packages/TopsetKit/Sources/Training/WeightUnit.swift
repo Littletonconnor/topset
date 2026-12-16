@@ -130,6 +130,26 @@ extension WeightUnit {
             : LoadSteps(barbell: toPounds(2.5), dumbbell: toPounds(2), machine: toPounds(2.5), cable: toPounds(2.5))
     }
 
+    /// "Next weight up" worked out from a gym: two of its smallest plates on a
+    /// bar, its dumbbell step, its machine step, never under the usual step
+    /// and always one of the Settings choices. A gym whose smallest plate is
+    /// 5 lb gets 10 lb barbell steps; one with 2.5 lb plates gets 5 lb.
+    public func steps(for gym: GymInput) -> LoadSteps {
+        let usual = standardSteps
+        let plate = gym.platesLb.filter { $0 > 0 }.min().map { $0 * 2 } ?? usual.barbell
+        let machine = step(gym.machineStepLb, usual: usual.machine)
+        return LoadSteps(
+            barbell: step(plate, usual: usual.barbell),
+            dumbbell: step(gym.dumbbells.stepLb, usual: usual.dumbbell),
+            machine: machine, cable: machine)
+    }
+
+    /// The usual step, or the smallest Settings step that covers what the gym needs.
+    private func step(_ needed: Double, usual: Double) -> Double {
+        guard needed > usual + 1e-6 else { return usual }
+        return loadSteps.first { $0 >= needed - 1e-6 } ?? loadSteps.last ?? needed
+    }
+
     /// The value in `choices` (all in pounds) that reads closest to `pounds`
     /// once both are in this unit: how a gym's 45 lb bar becomes a 20 kg bar.
     public func nearest(_ pounds: Double, in choices: [Double]) -> Double {

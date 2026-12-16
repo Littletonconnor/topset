@@ -6,7 +6,7 @@ import Training
 
 /// The page's tabs, section titles and the figures several tabs share.
 extension ExerciseScreen {
-    /// Est. 1RM, Top set, Sets a week; a hold, carry or cardio's own best
+    /// Est. max, Top set, Sets a week; a hold, carry or cardio's own best
     /// and Sets a week; a lift with no estimate, Sets a week alone.
     var tabs: [Tab] {
         if measureBest != nil { return [.measure, .sets] }
@@ -16,7 +16,7 @@ extension ExerciseScreen {
 
     func title(of tab: Tab) -> String {
         switch tab {
-        case .e1rm: String(localized: "Est. 1RM")
+        case .e1rm: String(localized: "Est. max")
         case .topSet: String(localized: "Top set")
         case .measure: measureBest?.title ?? ""
         case .sets: String(localized: "Sets a week")

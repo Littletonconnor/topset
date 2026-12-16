@@ -7,7 +7,7 @@ import Training
 
 /// One lift's page, the one every way into a lift lands on: the History
 /// tab's Lifts list, a lift on a day, or See full history in a workout.
-/// Three tabs over one chart card: Est. 1RM (the next milestone, records,
+/// Three tabs over one chart card: Est. max (the next milestone, records,
 /// sessions), Top set (what the rule has you do next time, your best at each
 /// weight) and Sets a week (hard sets, your muscles this week, how hard). A
 /// hold, carry or piece of cardio charts its own best instead. The figures

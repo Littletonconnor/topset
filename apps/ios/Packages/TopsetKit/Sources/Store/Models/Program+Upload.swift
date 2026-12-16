@@ -20,7 +20,7 @@ extension Program {
             .compactMap { $0.record(versions: byNumber, in: log) }.prefix(ProgramUpload.limit)
         return ProgramUpload(
             id: id, name: name, goal: goal.rawValue, status: status.upload, startedOn: startedOn,
-            endedOn: status == .active ? nil : endedAt.map { LocalDate.string(for: $0) },
+            endedOn: status == .active ? nil : endedAt.map { LocalDate.string(for: $0) }, resumes: resumes,
             origin: origin == Actor.you.name ? .built : .ai, versions: versions, overrides: Array(overrides),
             changes: Array(changes))
     }

@@ -3,12 +3,20 @@ import DesignSystem
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// One line through a lift's sessions, the way Health draws a trend: green,
 /// with a soft fill under it, the latest session as a dot. Time off of three
 /// weeks or more is shaded and labelled "Off", and the line breaks across
 /// it. Touch and hold to read a session; the card above shows it.
 struct TrendChart: View {
+    /// The Audio Graph's words: the chart's name, the y axis's, and the unit.
+    struct Audio {
+        var title = String(localized: "Each session")
+        var measure = String(localized: "Value")
+        var unit = ""
+    }
+
     struct Point: Hashable, Identifiable, Sendable {
         let id: String
         let date: Date
@@ -22,7 +30,10 @@ struct TrendChart: View {
     var dots = false
     /// The y axis's label for a value.
     let axis: (Double) -> String
+    /// What VoiceOver's Audio Graph calls the chart and reads after each value.
+    var audio = Audio()
     @Binding var selected: Point?
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var touched: Date?
 
     var body: some View {
@@ -92,6 +103,25 @@ struct TrendChart: View {
             selected = date.flatMap { Self.nearest($0, in: points) }
         }
         .cue(.selection, trigger: selected?.id)
+        .accessibilityChartDescriptor(
+            ChartAudio(
+                title: audio.title, measure: audio.measure,
+                points: points.map { ChartAudio.Point(date: $0.date, value: $0.value) }
+            ) { [words = voiceOver ? spokenWords : [:], unit = audio.unit] value in
+                words[value] ?? ChartAudio.spoken(value, unit: unit)
+            })
+    }
+
+    /// Each point's value in the axis's own words and unit, so VoiceOver reads
+    /// it as the screen shows it. Built only while VoiceOver is on.
+    private var spokenWords: [Double: String] {
+        let unit = audio.unit
+        return Dictionary(
+            points.map { point in
+                let text = axis(point.value)
+                return (point.value, unit.isEmpty ? text : "\(text) \(unit)")
+            }
+        ) { first, _ in first }
     }
 
     /// Which unbroken run each point is in: a gap starts a new one.
@@ -171,5 +201,10 @@ struct WeekBars: View {
         .accessibilityElement()
         .accessibilityLabel(Text("Hard sets each week"))
         .accessibilityValue(Text(verbatim: "Average \(WeekSets.setsText(average)) a week"))
+        .accessibilityChartDescriptor(
+            ChartAudio(
+                title: String(localized: "Hard sets each week"), measure: String(localized: "Hard sets"),
+                unit: String(localized: "sets"),
+                points: weeks.map { ChartAudio.Point(date: $0.start, value: $0.sets) }, continuous: false))
     }
 }

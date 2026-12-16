@@ -70,13 +70,60 @@ extension ProgramScreen {
         return count == 1 ? "1 version" : "\(count) versions"
     }
 
-    /// Run it again, the one blue action, over Copy.
+    /// Stopped with weeks to go: pick up at the week it stopped in, the one blue
+    /// action, over starting again from week 1. Finished: run it again, over Copy.
     var finishedDock: some View {
         VStack(spacing: Space.s2) {
-            PrimaryButton("Run it again", systemImage: "play.fill") { onRunAgain(program) }
-            SecondaryButton("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
+            if let resumeAt {
+                PrimaryButton("Pick up at week \(resumeAt)", systemImage: "play.fill") { askToResume() }
+                    .confirmationDialog(
+                        Text(verbatim: "Pick up \(program.name) at week \(resumeAt)?"),
+                        isPresented: $confirmingResume, titleVisibility: .visible
+                    ) {
+                        Button("Pick up at week \(resumeAt)") { resume() }
+                    } message: {
+                        Text(
+                            verbatim: "\(runningProgram?.name ?? "The program running now") stops and keeps its place.")
+                    }
+                SecondaryButton("Start over from week 1", systemImage: "arrow.counterclockwise") {
+                    onRunAgain(program)
+                }
+            } else {
+                PrimaryButton("Run it again", systemImage: "play.fill") { onRunAgain(program) }
+                SecondaryButton("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
+            }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    /// A stopped or finished program's run and where it picks up, once, never per render.
+    func countRun() {
+        guard !isActive else {
+            run = nil
+            resumeAt = nil
+            return
+        }
+        run = ProgramRun.of(program, in: context)
+        resumeAt = ProgramBook(context: context).resumeWeek(of: program)
+    }
+
+    /// The program running now, which picking this one up stops.
+    private var runningProgram: Program? {
+        ProgramBook(context: context).activeProgram()
+    }
+
+    /// Straight away with nothing running; with another program running, once you say so.
+    private func askToResume() {
+        if runningProgram == nil {
+            resume()
+        } else {
+            confirmingResume = true
+        }
+    }
+
+    /// Picks up today at the week it stopped in.
+    private func resume() {
+        ProgramBook(context: context).resume(program)
     }
 }

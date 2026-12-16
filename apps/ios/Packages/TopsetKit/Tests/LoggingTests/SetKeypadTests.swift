@@ -1,5 +1,6 @@
 import CoreGraphics
 import Testing
+import Training
 
 @testable import Logging
 
@@ -16,5 +17,18 @@ struct SetKeypadTests {
         #expect(!SetKeypad.closes(CGSize(width: 0, height: 30)))
         #expect(!SetKeypad.closes(CGSize(width: 0, height: -80)))
         #expect(!SetKeypad.closes(CGSize(width: 90, height: 50)))
+    }
+
+    @Test("a barbell lift shows the plates for the weight being typed, and only then")
+    func plateLine() {
+        let gym = GymInput.standard
+        let typing = SetKeypad.Plates(loading: .barbell, field: .weight, loadLb: 225, gym: gym)
+        #expect(typing?.line == PlateMath.hint(loadLb: 225, gym: gym))
+        #expect(typing?.line != nil)
+        // The line keeps its place while reps are typed, so the keys don't move.
+        #expect(SetKeypad.Plates(loading: .barbell, field: .reps, loadLb: 225, gym: gym)?.line == nil)
+        #expect(SetKeypad.Plates(loading: .barbell, field: .reps, loadLb: 225, gym: gym) != nil)
+        #expect(SetKeypad.Plates(loading: .dumbbell, field: .weight, loadLb: 50, gym: gym) == nil)
+        #expect(SetKeypad.Plates(loading: nil, field: .weight, loadLb: 50, gym: gym) == nil)
     }
 }

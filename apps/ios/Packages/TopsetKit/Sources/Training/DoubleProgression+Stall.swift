@@ -73,7 +73,7 @@ extension DoubleProgression {
         // From the third stall the load holds, unless the lifter can no longer reach the range at it.
         if stalls >= stallSessions, fewest >= minimum {
             return judged.result(
-                load, .hold, "No e1RM gain in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
+                load, .hold, "No new best in \(sessions) sessions. Same \(loadText(load)); try a swap next block.")
         }
         guard stalls >= 2, heldForStall(judged) else { return nil }
         let short = minimum - fewest
@@ -82,7 +82,7 @@ extension DoubleProgression {
             return nil
         }
         return judged.result(
-            dropped, .drop, "No e1RM gain in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back.")
+            dropped, .drop, "No new best in \(sessions) sessions. Dropping to \(loadText(dropped)) to build back.")
     }
 }
 

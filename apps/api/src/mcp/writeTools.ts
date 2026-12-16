@@ -29,7 +29,7 @@ export const WRITE_TOOLS: readonly BoundTool[] = [
   ),
   bind(
     { name: "validate_program", input: program.ValidateProgramInput, output: program.ValidateProgramOutput },
-    async ({ deps, caller }, input) => (await validateProgram(deps, caller, input.program)).output,
+    async ({ deps, caller }, input) => (await validateProgram(deps, caller, input)).output,
   ),
   bind(
     { name: "propose_program", input: program.ProposeProgramInput, output: program.ProposeProgramOutput },

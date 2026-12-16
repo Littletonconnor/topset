@@ -50,6 +50,7 @@ extension LiveWorkoutScreen {
         SetKeypad(
             typing: typing,
             label: label(of: typing.set),
+            plates: plates(for: typing),
             actions: .init(
                 key: { key in self.typing?.entry.press(key) },
                 pick: { value in self.typing?.entry.pick(rpe: value) },
@@ -58,6 +59,12 @@ extension LiveWorkoutScreen {
                 close: { putKeypadAway() }
             )
         )
+    }
+
+    /// The keypad's plate line for the set being typed.
+    func plates(for typing: SetTyping) -> SetKeypad.Plates? {
+        let loading = typing.set.exercise.flatMap { Catalog.exercise($0.exerciseID)?.loadingType }
+        return SetKeypad.Plates(loading: loading, field: typing.field, loadLb: typing.entry.loadLb, gym: gym)
     }
 
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
@@ -115,8 +122,11 @@ extension LiveWorkoutScreen {
     func loadCalibration() {
         calibrating = log.calibratingLifts(in: workout)
         gym = log.gym
-        let ids = Set(workout.orderedExercises.map(\.exerciseID))
+        let exercises = workout.orderedExercises
+        let ids = Set(exercises.map(\.exerciseID))
         priorBests = ExerciseStatsQuery.bestE1RMs(for: ids, in: context)
+        let back = ExerciseStatsQuery.backFromBreak(ids, on: workout.startedAt, in: context)
+        firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
     }
 
     /// A weight typed on a set fills the same kind of sets after it that

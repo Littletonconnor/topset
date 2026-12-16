@@ -38,6 +38,12 @@ public enum SessionStart {
             loadLb: lighter, because: clip("\(days / 7) weeks since last time. Starting at \(loadText(lighter))."))
     }
 
+    /// True when a lift last done on `last` comes back after enough time off
+    /// to start lighter: more than 4 weeks.
+    public static func isBack(last: String, today: String) -> Bool {
+        LocalDay.daysBetween(last, today) > layoffFreeDays
+    }
+
     /// The RPE a set should feel at for this e1RM, from the e1RM formula; never above 10.
     public static func expectedRpe(e1rmLb: Double, loadLb: Double, reps: Int) -> Double {
         min(10, 10 - (30 * e1rmLb / loadLb - 30 - Double(reps)))

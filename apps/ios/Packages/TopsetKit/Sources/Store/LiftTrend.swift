@@ -6,7 +6,7 @@ import Training
 /// for the sparkline and the change over the window.
 public struct LiftTrend: Hashable, Sendable {
     public let exerciseID: String
-    /// Est. 1RM in pounds, or seconds, pounds or metres for `best`.
+    /// Est. max in pounds, or seconds, pounds or metres for `best`.
     public let values: [Double]
     /// What `values` measure when it isn't an estimated 1RM.
     public let best: MeasureBest?

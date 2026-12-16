@@ -31,6 +31,20 @@ struct ProgramUploadTests {
         #expect(again == upload)
     }
 
+    @Test("carries each time a stopped program picked up again, under the schema's keys")
+    func resumes() throws {
+        let data = try ProgramPlanTests.schemaFixture("ProgramUpload/edit-and-skip.json")
+        var upload = try WireFormat.decoder().decode(ProgramUpload.self, from: data)
+        #expect(upload.resumes.isEmpty)
+        upload.resumes = [ProgramResume(stoppedOn: "2026-11-18", resumedOn: "2026-12-10", week: 3)]
+        let json = try #require(
+            JSONSerialization.jsonObject(with: WireFormat.encoder().encode(upload)) as? [String: Any])
+        let resume = try #require((json["resumes"] as? [[String: Any]])?.first)
+        #expect(resume["stopped_on"] as? String == "2026-11-18")
+        #expect(resume["resumed_on"] as? String == "2026-12-10")
+        #expect(resume["week"] as? Int == 3)
+    }
+
     @Test("decodes a custom exercise as the schema writes one")
     func customExercise() throws {
         let data = try ProgramPlanTests.schemaFixture("CustomExerciseSpec/belt-squat.json")

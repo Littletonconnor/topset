@@ -23,6 +23,8 @@ struct AppTabs: View {
     let sync: SyncService
     let health: HealthService
     let permissions: SystemPermissions
+    /// For a lifter without an account: sign in from You, or before connecting an AI.
+    let signIn: any SignInService
     /// Where onboarding's last step asked to go; opened once, then cleared.
     @Binding var handoff: OnboardingResult?
     /// Signs out, deletes the account or deletes all data: `RootView` closes the tabs first.
@@ -74,7 +76,7 @@ struct AppTabs: View {
         .modifier(WorkoutAccessoryBar(workout: minimized, athlete: athlete) { reopen() })
         .sheet(item: $sheet, onDismiss: { zoomSource = nil }) { content(for: $0).zoomFrom(zoomSource) }
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
-            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks) { close() }
+            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
                 .zoomFrom(zoomSource)
                 .onAppear { PerfProbe.mark("resume_workout") }
         }

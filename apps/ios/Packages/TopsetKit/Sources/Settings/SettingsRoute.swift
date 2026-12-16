@@ -7,6 +7,8 @@ public enum SettingsRoute: Hashable, Sendable {
     case connectAI
     /// Connect your AI, straight to one app's steps.
     case connect(AIClient)
+    /// Sign in, for a lifter who started without an account.
+    case signIn
     /// Bring in history from Strong, Hevy or a CSV.
     case importHistory
     /// Every version of every program, from you or your AI, with Undo.

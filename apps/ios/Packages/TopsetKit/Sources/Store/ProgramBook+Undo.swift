@@ -2,22 +2,8 @@ import Contracts
 import Foundation
 import SwiftData
 
-/// Ending a program and undoing changes.
+/// Undoing changes.
 extension ProgramBook {
-    /// Ends the active program early. It stays under All programs.
-    public func end(_ program: Program, at date: Date = .now) {
-        guard program.status == .active else { return }
-        program.status = .ended
-        program.endedAt = date
-        program.updatedAt = date
-        context.insert(
-            ChangeEntry(
-                action: .programEnded, actorName: Actor.you.name, title: "You: ended \(program.name)",
-                detail: "Moved to All programs", programID: program.id, at: date))
-        upload(program, at: date)
-        save()
-    }
-
     /// Undoes a change. Undo never rewinds history: a plan change writes a new
     /// version with the older content, so version numbers only go up. The undo
     /// reaches the server under its own id, pointing at the change it undid.

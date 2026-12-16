@@ -6,7 +6,7 @@ import Training
 
 /// What sits under each tab of a lift's page.
 extension ExerciseScreen {
-    /// Est. 1RM: the chart card, the next milestone (or Next time after one
+    /// Est. max: the chart card, the next milestone (or Next time after one
     /// session or a break), records and sessions.
     @ViewBuilder
     func e1rmPage(_ history: ExerciseHistory) -> some View {
@@ -21,7 +21,11 @@ extension ExerciseScreen {
                     points: steps.map {
                         TrendChart.Point(id: $0.id, date: $0.date, value: WeightUnit.current.fromPounds($0.e1rmLb))
                     },
-                    gaps: figures.gaps, axis: { decimalText($0.rounded()) }, selected: $selected)
+                    gaps: figures.gaps, axis: { decimalText($0.rounded()) },
+                    audio: .init(
+                        title: String(localized: "Estimated max"), measure: String(localized: "Weight"),
+                        unit: WeightUnit.current.symbol),
+                    selected: $selected)
             } else if steps.count == 2, let first = steps.first, let last = steps.last {
                 ThenNowBars(first: first, last: last, history: history)
             }
@@ -38,11 +42,11 @@ extension ExerciseScreen {
     }
 
     private var e1rmLabel: String {
-        if let selected { return "Est. 1RM · \(selected.date.formatted(.dateTime.month(.abbreviated).day()))" }
+        if let selected { return "Est. max · \(selected.date.formatted(.dateTime.month(.abbreviated).day()))" }
         if figures.steps.count == 1, let only = figures.steps.first {
-            return "Est. 1RM · \(only.date.formatted(.dateTime.month(.abbreviated).day()))"
+            return "Est. max · \(only.date.formatted(.dateTime.month(.abbreviated).day()))"
         }
-        return "Est. 1RM · \(period.words)"
+        return "Est. max · \(period.words)"
     }
 
     private func e1rmValue(_ steps: [ExerciseHistory.Step]) -> String {
@@ -113,7 +117,11 @@ extension ExerciseScreen {
                                 id: session.id, date: session.date, value: WeightUnit.current.fromPounds($0))
                         }
                     },
-                    dots: true, axis: { decimalText($0) }, selected: $selected)
+                    dots: true, axis: { decimalText($0) },
+                    audio: .init(
+                        title: String(localized: "Top set"), measure: String(localized: "Weight"),
+                        unit: WeightUnit.current.symbol),
+                    selected: $selected)
             }
         }
         if let nextTime {

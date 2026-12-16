@@ -1,5 +1,6 @@
 // The read tools, each bound to its contract in @topset/schema. Handlers stay
 // thin: the work is in services/, shared with the app's routes.
+import * as body from "@topset/schema/mcp/readBody.ts";
 import * as plan from "@topset/schema/mcp/readPlan.ts";
 import * as summary from "@topset/schema/mcp/readSummary.ts";
 import * as training from "@topset/schema/mcp/readTraining.ts";
@@ -38,7 +39,7 @@ export const READ_TOOLS: readonly BoundTool[] = [
     async ({ deps, caller }, input) => exerciseProgress(deps, caller, input),
   ),
   bind(
-    { name: "get_readiness", input: plan.GetReadinessInput, output: plan.GetReadinessOutput },
+    { name: "get_readiness", input: body.GetReadinessInput, output: body.GetReadinessOutput },
     async ({ deps, caller }, input) => readinessReport(deps, caller, input),
   ),
   bind(

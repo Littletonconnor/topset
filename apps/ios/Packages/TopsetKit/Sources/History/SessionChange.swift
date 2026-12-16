@@ -24,6 +24,12 @@ enum SessionChange: Hashable, Sendable {
         }
     }
 
+    /// Whether a day that set the lift's best estimate shows a PR. A lift's
+    /// first session is its best by default, so it reads First alone.
+    func marksRecord(_ isBest: Bool) -> Bool {
+        isBest && self != .first
+    }
+
     var isUp: Bool {
         if case .up = self { true } else { false }
     }

@@ -111,13 +111,5 @@ extension AskAIScreen {
     }
 
     /// What's typed into the chat for this topic.
-    var prompt: String {
-        let goal =
-            switch athlete?.goal ?? .general {
-            case .strength: "strength"
-            case .muscle: "muscle"
-            case .general: "general fitness"
-            }
-        return topic.prompt(goal: goal)
-    }
+    var prompt: String { topic.prompt(ProgramAsk(athlete: athlete)) }
 }

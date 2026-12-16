@@ -47,10 +47,13 @@ extension ProgramCalendar {
     /// done. A day counts once a workout of it falls anywhere in that week, so
     /// a day done early or late still counts, and the same rule the server's
     /// adherence uses. A workout started from the program names its day; one
-    /// that names none matches a day by name.
+    /// that names none matches a day by name. A week picked up again after a
+    /// stop starts over: only its days since it resumed count.
     public func done(week: Int, days: [ProgramDay], log: ProgramLog) -> [String: Date] {
         var done: [String: Date] = [:]
-        for workout in log.own.sorted(by: { $0.date < $1.date }) where self.week(of: workout.date) == week {
+        let first = firstDate(week: week)
+        for workout in log.own.sorted(by: { $0.date < $1.date })
+        where self.week(of: workout.date) == week && startOfDay(workout.date) >= first {
             let day =
                 workout.dayKey.flatMap { key in days.first { $0.dayKey == key } }
                 ?? (workout.dayKey == nil ? days.first(where: { $0.name == workout.name }) : nil)

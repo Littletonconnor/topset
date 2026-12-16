@@ -36,6 +36,13 @@ named, or tell any thread.
       [RFC 0027](rfc/0027-home-as-a-summary.md). On the next TestFlight
       build, check the week card's lifted and planned days, Today's lifts,
       Highlights and Edit Pinned, and say what feels off.
+- [ ] 🙋 **Pick how a new program's block is chosen** (since 16 Dec; thread
+      "Make Ask your AI build a targeted program").
+      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
+      boards AP.A to AP.C. Recommended **A · Your block**: goal, muscles to
+      bring up, days, session, length and exercises, filled in from your
+      profile, on Ask your AI and Build it for me alike. Also B · three
+      questions first, and C · Focus and Length only.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a
@@ -69,22 +76,6 @@ named, or tell any thread.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
-
-## Coaching evals, round 2
-
-The 50 asks live in `apps/api/test/coachingAsks.json` and replay in
-`coachingAsks.test.ts`; scores per run are in `coachingScores.json` (4.3 → 4.5
-on 15 Dec). These are the asks still under 4.
-
-- [ ] 🤖 Ask 24 (3/5): a missed week hides RPE drift. The overhead press went
-      52.5 × 8 @ 7 → @ 9 over five sessions, but the flag window holds one,
-      so `rpe_drift` is false and the summary never names it. Count the last
-      three sessions of a lift, not three calendar weeks.
-- [ ] 🤖 Ask 45 (3/5): "Is my RPE accurate?" has no read. Add what each
-      rated set's reps say its RPE was, next to what was logged.
-- [ ] 🤖 Ask 50 (3/5): "Two weeks away, what happens?" Nothing says what a
-      break does to the program (weeks keep counting, targets hold). Say it
-      in get_program or the methodology resource.
 
 ## Outcomes
 
@@ -912,6 +903,22 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+### Coaching evals, round 2
+
+The 50 asks live in `apps/api/test/coachingAsks.json` and replay in
+`coachingAsks.test.ts`; scores per run are in `coachingScores.json` (4.3 → 4.5
+on 15 Dec, 4.58 on 16 Dec). These are the asks still under 4.
+
+- [x] 🤖 Ask 24 (3/5): a missed week hides RPE drift. The overhead press went
+      52.5 × 8 @ 7 → @ 9 over five sessions, but the flag window holds one,
+      so `rpe_drift` is false and the summary never names it. Count the last
+      three sessions of a lift, not three calendar weeks.
+- [x] 🤖 Ask 45 (3/5): "Is my RPE accurate?" has no read. Add what each
+      rated set's reps say its RPE was, next to what was logged.
+- [x] 🤖 Ask 50 (3/5): "Two weeks away, what happens?" Nothing says what a
+      break does to the program (weeks keep counting, targets hold). Say it
+      in get_program or the methodology resource.
 
 ### Quiet and native design
 
