@@ -27,10 +27,13 @@ struct AskAIScreen: View {
     @State private var copied = 0
     /// Worked out when the connections or the pick change, never in `body`.
     @State private var choice = AskAIChoice(connections: [], remembered: nil)
+    /// A new program's Your block answers, filled in from the profile on first show.
+    @State private var block: BlockChoices?
 
     var body: some View {
         List {
             if choice.entries.count > 1 { picker(choice) }
+            if topic == .newProgram { blockSections }
             if let client = choice.selected {
                 stepsSection(client, choice: choice)
             } else {
@@ -45,6 +48,7 @@ struct AskAIScreen: View {
         .cue(.success, trigger: copied)
         .onChange(of: connections, initial: true) { updateChoice() }
         .onChange(of: remembered) { updateChoice() }
+        .onAppear { if block == nil { block = BlockChoices(athlete: athlete) } }
         .safeAreaBar(edge: .bottom) {
             actionButton(choice.selected)
                 .padding(.horizontal, Space.s4)
@@ -86,6 +90,20 @@ struct AskAIScreen: View {
         .cue(.selection, trigger: remembered)
     }
 
+    /// The title over Your block, when no Ask in list carries it.
+    @ViewBuilder private var blockSections: some View {
+        if choice.entries.count <= 1 {
+            Section {
+                EmptyView()
+            } header: {
+                titleHeader(choice)
+            }
+        }
+        BlockSection(
+            block: Binding(get: { block ?? BlockChoices(athlete: athlete) }, set: { block = $0 }),
+            experience: athlete?.experience ?? .intermediate)
+    }
+
     // MARK: The button
 
     @ViewBuilder
@@ -112,6 +130,9 @@ struct AskAIScreen: View {
         copy()
         if let url = client.askURL(prompt: prompt) { openURL(url) }
     }
+
+    /// What's typed into the chat for this topic, with Your block for a new program.
+    var prompt: String { topic.prompt(ProgramAsk(athlete: athlete, block: block)) }
 
     func copy() {
         UIPasteboard.general.string = prompt

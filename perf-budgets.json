@@ -72,6 +72,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ProgramFromHistory+WorkoutsTests.swift"
     },
     {
+      "id": "program_for_me",
+      "path": "Build it for me: the lifts the lifter already logs read and a block built from Your block, after Build it",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten reads and builds of a five-day block with two focus muscles, with 20 logged workouts of six lifts, on a context of its own, after one untimed run",
+      "reason": "It runs off the main actor after the Build it tap, so no tap waits on it; 50 ms is the log-set budget, so the review opens with no wait a lifter can see.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ProgramBuilder+FamiliarTests.swift"
+    },
+    {
       "id": "cold_launch",
       "path": "Cold launch to first frame",
       "limit": 400,

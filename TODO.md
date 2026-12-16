@@ -36,13 +36,6 @@ named, or tell any thread.
       [RFC 0027](rfc/0027-home-as-a-summary.md). On the next TestFlight
       build, check the week card's lifted and planned days, Today's lifts,
       Highlights and Edit Pinned, and say what feels off.
-- [ ] 🙋 **Pick how a new program's block is chosen** (since 16 Dec; thread
-      "Make Ask your AI build a targeted program").
-      [Programs page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs),
-      boards AP.A to AP.C. Recommended **A · Your block**: goal, muscles to
-      bring up, days, session, length and exercises, filled in from your
-      profile, on Ask your AI and Build it for me alike. Also B · three
-      questions first, and C · Focus and Length only.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a

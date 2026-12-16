@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import Store
 import Testing
 import Training
 
@@ -34,6 +35,19 @@ struct AskTopicTests {
         #expect(prompt.contains("Arms 16–36"))
         #expect(prompt.contains("Calves 8–16."))
         #expect(prompt.contains("validate_program"))
+    }
+
+    @Test("Your block shapes the prompt: muscles to bring up, length and a fresh start")
+    func newProgramBlock() {
+        let block = BlockChoices(
+            goal: .muscle, focus: [.chest, .sideDelts], weekdays: [.mon, .wed, .fri], sessionMinutes: 60, weeks: 8,
+            exercises: .fresh)
+        let prompt = AskTopic.newProgram.prompt(ProgramAsk(experience: .intermediate, block: block))
+        #expect(prompt.contains("3 days a week on Monday, Wednesday and Friday, 60 minutes a session at most"))
+        #expect(prompt.contains("8 weeks, 7 that build and then a deload week."))
+        #expect(prompt.contains("Bring up chest and side delts: put them first in their sessions"))
+        #expect(prompt.contains("a fresh set of exercises"))
+        #expect(prompt.count < 2_000)
     }
 
     @Test("a strength block keeps the main lifts heavy, and no days set says so")
