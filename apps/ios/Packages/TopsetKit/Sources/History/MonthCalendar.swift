@@ -4,9 +4,8 @@ import SwiftUI
 
 /// The month in one card, marked the way Home marks the week: the month's
 /// name, then how many days you trained ("9 days this month · 2 this week"),
-/// then the grid. A day lifted is a blue disc, with a blue dot under it when
-/// it held two workouts or more; a day the program plans, from today on, has
-/// a grey dot under it; today is ringed; a planned day taken off (a rest day,
+/// then the grid. A day lifted is a blue disc; a day the program plans, from
+/// today on, has a grey dot under it; today is ringed; a planned day taken off (a rest day,
 /// or a session moved away) has a dashed ring. Days gone by show only whether
 /// you lifted, never what you missed.
 /// Lifted days are buttons that open the day, zooming out of the disc.
@@ -121,7 +120,7 @@ struct MonthCalendar: View {
                     }
                 }
             Circle()
-                .fill(count > 1 ? Palette.accentText : isPlanned ? Palette.ink3 : .clear)
+                .fill(isPlanned ? Palette.ink3 : .clear)
                 .frame(width: 5, height: 5)
         }
         .frame(maxWidth: .infinity, minHeight: HitTarget.min)

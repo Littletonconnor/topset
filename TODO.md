@@ -30,12 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Pick the History calendar** (since 16 Dec; thread "Polish the
-      History calendar and day sheet").
-      [History page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-history2),
-      boards HC.A to HC.C. Recommended **A · One month card** (the month and
-      its count in one card, marked like Home's week), already built in PR 347;
-      B scrolls months like Calendar, C shows weeks as rows.
 - [ ] 🙋 **Pick a new Home** (since 15 Dec; thread "Redesign the Home
       page"). [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10),
       boards H.0 to H.C. H.0 checks today's Home against Apple's

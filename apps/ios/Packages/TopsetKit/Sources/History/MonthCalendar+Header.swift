@@ -86,9 +86,6 @@ extension MonthCalendar {
         HStack(spacing: Space.s4) {
             if !trained.isEmpty { key("Lifted", Circle().fill(Palette.accent).frame(width: 9, height: 9)) }
             if !planned.isEmpty { key("Planned", Circle().fill(Palette.ink3).frame(width: 5, height: 5)) }
-            if trained.values.contains(where: { $0 > 1 }) {
-                key("Two workouts", Circle().fill(Palette.accentText).frame(width: 5, height: 5))
-            }
         }
         .font(.topsetFootnote)
         .foregroundStyle(Palette.ink2)
