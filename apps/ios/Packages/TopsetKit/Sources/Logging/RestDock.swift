@@ -3,11 +3,13 @@ import Foundation
 import SwiftUI
 
 /// The rest between sets: one glass bar under the thumb whose own background
-/// is the progress, a faint blue fill that drains to the left. Three things:
-/// the time, the set that's next, Skip. Tap it for the big timer with ±15 and
-/// presets; swipe it down to tuck it into a small time pill, tap the pill to
-/// bring it back. In the last ten seconds the time turns blue; at zero the
-/// whole bar goes solid blue, says Go, and Skip becomes the next set's Log.
+/// is the progress, a rounded blue fill that shrinks to the left inside it.
+/// Three things: the time, the set that's next, Skip. Tap it for the big
+/// timer with ±15 and presets; swipe it down and it shrinks into a small
+/// pill in the corner, tap the pill to grow it back. In the last ten seconds
+/// the time turns blue and the fill deepens; at zero the bar turns blue in
+/// place, says Go, and Skip becomes the next set's Log. The bar, the pill
+/// and the blue bar are one piece of glass that changes shape.
 struct RestDock: View {
     enum Phase: Equatable {
         case resting(endsAt: Date, totalSeconds: Int)
@@ -17,8 +19,8 @@ struct RestDock: View {
     }
 
     let phase: Phase
-    /// What comes next: "Back Squat" and "Set 2 · 240 × 4".
-    let upNext: (lift: String, set: String)?
+    /// What comes next: "Back Squat" and "Set 2 · 240 × 4 @ 8".
+    let upNext: UpNext?
     /// "Log set 2", when rest is over and there's a set to log.
     let logTitle: String?
     @Binding var tucked: Bool
@@ -30,22 +32,45 @@ struct RestDock: View {
     /// How long the "over" bar stays before it hides itself.
     static let overLimit: TimeInterval = 300
     static let hotSeconds = 10
+    /// How long the bar stays blue with Go once rest is over, before it
+    /// settles back to glass.
+    static let blueSeconds = 3
     static let height: CGFloat = 64
+    /// Skip and Log sit this far inside the bar on every side, so their
+    /// corners run parallel to the bar's.
+    static let inset: CGFloat = 8
+
+    @Namespace var glass
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { context in
-            switch phase {
-            case .resting(let endsAt, let total):
-                let remaining = endsAt.timeIntervalSince(context.date)
-                if tucked {
-                    RestPill(seconds: max(0, Int(remaining.rounded(.up)))) { tucked = false }
-                } else {
-                    resting(remaining: remaining, total: total)
+        GlassEffectContainer {
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                switch phase {
+                case .resting(let endsAt, let total):
+                    let remaining = endsAt.timeIntervalSince(context.date)
+                    if tucked {
+                        RestPill(
+                            seconds: Self.seconds(remaining),
+                            fraction: Self.fraction(remaining, of: total),
+                            glass: glass
+                        ) { tucked = false }
+                    } else {
+                        resting(remaining: remaining, total: total)
+                    }
+                case .over(let since):
+                    let over = max(0, Int(context.date.timeIntervalSince(since)))
+                    let settled = over >= Self.blueSeconds
+                    Group {
+                        if settled {
+                            calm(lead: "+\(Self.clock(over))", label: String(localized: "Rest over"))
+                        } else {
+                            blue(label: String(localized: "Rest over"))
+                        }
+                    }
+                    .motion(.layout, value: settled)
+                case .superset:
+                    calm(lead: String(localized: "Go"), label: String(localized: "Superset · no rest"))
                 }
-            case .over(let since):
-                over(label: String(localized: "\(Self.clock(Int(context.date.timeIntervalSince(since)))) over"))
-            case .superset:
-                over(label: String(localized: "Superset · no rest"))
             }
         }
         .motion(.layout, value: tucked)
@@ -53,8 +78,7 @@ struct RestDock: View {
     }
 
     private func resting(remaining: TimeInterval, total: Int) -> some View {
-        let seconds = max(0, Int(remaining.rounded(.up)))
-        let fraction = total > 0 ? min(1, max(0, remaining / Double(total))) : 0
+        let seconds = Self.seconds(remaining)
         let hot = seconds <= Self.hotSeconds
         return HStack(spacing: Space.s3) {
             Button(action: onOpen) {
@@ -66,8 +90,8 @@ struct RestDock: View {
                         .contentTransition(.numericText(countsDown: true))
                         .lineLimit(1)
                         .fixedSize()
-                        .frame(minWidth: 68, alignment: .leading)
-                    next(label: String(localized: "Next"))
+                        .frame(minWidth: 64, alignment: .leading)
+                    next(label: String(localized: "Next"), line: upNext?.set)
                         .foregroundStyle(Palette.ink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,7 +106,7 @@ struct RestDock: View {
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, Space.s5)
-                    .frame(minHeight: 48)
+                    .frame(height: Self.height - 2 * Self.inset)
                     .background(Palette.fillControlStrong, in: .capsule)
                     .contentShape(.capsule)
             }
@@ -90,27 +114,30 @@ struct RestDock: View {
             .accessibilityLabel("Skip rest")
         }
         .padding(.leading, Space.s5)
-        .padding(.trailing, Space.s2)
+        .padding(.trailing, Self.inset)
         .frame(height: Self.height)
         .background(alignment: .leading) {
-            GeometryReader { proxy in
-                Rectangle()
-                    .fill(Palette.accent.opacity(0.2))
-                    .overlay(alignment: .trailing) { Rectangle().fill(Palette.accentText).frame(width: 2) }
-                    .frame(width: proxy.size.width * fraction)
-            }
-            .accessibilityHidden(true)
+            RestFill(fraction: Self.fraction(remaining, of: total), hot: hot)
         }
         .clipShape(.capsule)
-        .glassEffect(.regular, in: .capsule)
-        .overlay {
-            Capsule().strokeBorder(hot ? Palette.accentText : .clear, lineWidth: 1.5).allowsHitTesting(false)
-        }
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffectID(Self.glassID, in: glass)
         .padding(.horizontal, Space.s3)
         .gesture(swipeDown { tucked = true })
         .accessibilityAction(named: "Tuck away") { tucked = true }
         .motion(.tap, value: hot)
         .motionTransition(.slide(.bottom))
+    }
+
+    static let glassID = "rest"
+
+    static func seconds(_ remaining: TimeInterval) -> Int {
+        max(0, Int(remaining.rounded(.up)))
+    }
+
+    /// How much of the rest is left, 0 to 1.
+    static func fraction(_ remaining: TimeInterval, of total: Int) -> Double {
+        total > 0 ? min(1, max(0, remaining / Double(total))) : 0
     }
 
     /// "1:52".
@@ -120,71 +147,25 @@ struct RestDock: View {
     }
 }
 
-/// Rest's up, and the bits both bars share.
+/// The bits every state of the bar shares.
 extension RestDock {
-    private func over(label: String) -> some View {
-        HStack(spacing: Space.s3) {
-            Button(action: onOpen) {
-                HStack(spacing: Space.s3) {
-                    Text("Go")
-                        .numberStyle(.lg)
-                        .fontWeight(.bold)
-                        .fixedSize()
-                    next(label: label)
-                }
-                .foregroundStyle(Palette.onAccent)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            Button(action: logTitle == nil ? onDismiss : onLogNext) {
-                Group {
-                    if let logTitle {
-                        Label(logTitle, systemImage: "checkmark")
-                    } else {
-                        Text("Close")
-                    }
-                }
-                .font(.system(.callout, weight: .semibold))
-                .lineLimit(1)
-                .fixedSize()
-                .foregroundStyle(Palette.accentText)
-                .padding(.horizontal, Space.s4)
-                .frame(minHeight: 48)
-                .background(Palette.onAccent, in: .capsule)
-                .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
-                .contentShape(.capsule)
-                // A white capsule with blue ink on the blue bar, in both modes.
-                .environment(\.colorScheme, .light)
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.leading, Space.s6)
-        .padding(.trailing, Space.s2)
-        .frame(height: Self.height)
-        .background(Palette.accent, in: .capsule)
-        .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
-        .padding(.horizontal, Space.s3)
-        .gesture(swipeDown(onDismiss))
-        .accessibilityAction(named: "Close", onDismiss)
-    }
-
-    private func swipeDown(_ action: @escaping () -> Void) -> some Gesture {
+    func swipeDown(_ action: @escaping () -> Void) -> some Gesture {
         DragGesture(minimumDistance: 20).onEnded { value in
             if value.translation.height > 30 { action() }
         }
     }
 
-    private func next(label: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    /// A small label over the set: "Next" over "Set 2 · 240 × 4 @ 8". On
+    /// the blue bar both lines take the bar's white ink.
+    func next(label: String, line: String?) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: label)
-                .font(.topsetMicro)
+                .font(.topsetFootnote)
                 .monospacedDigit()
-                .opacity(0.7)
-            if let upNext {
-                Text(verbatim: upNext.set)
-                    .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+                .opacity(0.8)
+            if let line {
+                Text(verbatim: line)
+                    .font(.system(.subheadline, weight: .semibold)).monospacedDigit()
             }
         }
         .lineLimit(1)
@@ -194,34 +175,5 @@ extension RestDock {
         let left = String(localized: "Rest, \(seconds) seconds left")
         guard let upNext else { return left }
         return "\(left). \(String(localized: "Next")): \(upNext.lift), \(upNext.set)"
-    }
-}
-
-/// The rest bar tucked away: just the time in a small glass pill at the
-/// bottom trailing corner. Tap it to bring the bar back.
-struct RestPill: View {
-    let seconds: Int
-    let onExpand: () -> Void
-
-    var body: some View {
-        Button(action: onExpand) {
-            Label {
-                Text(verbatim: RestDock.clock(seconds)).monospacedDigit()
-            } icon: {
-                Image(systemName: "timer")
-            }
-            .font(.system(.callout, weight: .semibold))
-            .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
-            .padding(.horizontal, Space.s4)
-            .frame(minHeight: HitTarget.min)
-            .glassEffect(.regular, in: .capsule)
-            .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .padding(.horizontal, Space.s4)
-        .accessibilityLabel("Rest, \(seconds) seconds left")
-        .accessibilityHint("Shows the rest bar")
-        .motionTransition(.pop(.bottomTrailing))
     }
 }

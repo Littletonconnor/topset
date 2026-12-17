@@ -17,7 +17,7 @@ struct NotificationsPrimerScreen: View {
 
     var body: some View {
         SetupScaffold(
-            title: "Rest, drafts and reminders",
+            title: "Drafts and reminders",
             subtitle: "Choose each one later in You › Notifications.",
             primary: "Turn on notifications",
             footnote: "iOS asks next.",
@@ -26,7 +26,6 @@ struct NotificationsPrimerScreen: View {
             onPrimary: allow
         ) {
             Section {
-                PrimerRow("Rest over", detail: "When a rest ends and you're out of the app", systemImage: "timer")
                 PrimerRow("Drafts to review", detail: "When your AI proposes something", systemImage: "sparkles")
                 PrimerRow("Workout reminders", detail: "Off until you set a time", systemImage: "bell")
             }

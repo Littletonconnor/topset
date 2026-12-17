@@ -80,6 +80,22 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             return "\(next.exercise) · \(progressText)"
         }
 
+        /// "of 2:30": the length of the running rest, under its label.
+        public var restLength: String {
+            let seconds = max(restSeconds, 0)
+            return String(localized: "of \(seconds / 60):\(String(format: "%02d", seconds % 60))")
+        }
+
+        /// "Set 3", or "Warm-up": the compact island once the rest is over.
+        public var upNow: String {
+            guard let next else { return String(localized: "Go") }
+            guard let number = next.number else { return String(localized: "Warm-up") }
+            return String(localized: "Set \(number)")
+        }
+
+        /// "Set 3 is up", or "Warm-up is up".
+        public var upNowLine: String { String(localized: "\(upNow) is up") }
+
         /// "Log set 2", or "Log warm-up".
         public var logTitle: String {
             guard let number = next?.number else { return "Log warm-up" }
@@ -125,6 +141,18 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
 
         /// "Deadlift · set 2 of 3".
         public var title: String { "\(exercise) · \(place)" }
+
+        /// "Deadlift, set 2 of 3": the line over the figure on the Lock Screen.
+        public var heading: String { "\(exercise), \(place)" }
+
+        /// "Target 3–5 reps @ 8 · Last time 305 × 5 · 5 · 4", or nil with neither.
+        public var readyLine: String? {
+            let parts = [target, lastTime.map { String(localized: "Last time \($0)") }].compactMap { $0 }
+            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        }
+
+        /// "Deadlift, set 2 of 3: 315 × 5.": what the Live Activity says when a rest ends.
+        public var alertBody: String { String(localized: "\(exercise), \(place): \(figure).") }
     }
 
     /// The five ways the activity looks.

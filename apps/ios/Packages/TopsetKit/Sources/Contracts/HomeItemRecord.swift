@@ -7,7 +7,7 @@ public enum WidgetSize: String, Codable, CaseIterable, Hashable, Sendable {
     case large
 }
 
-/// The ten built-in widgets, each answering one question.
+/// The built-in widgets, each answering one question.
 public enum WidgetType: String, Codable, CaseIterable, Hashable, Sendable {
     case strength
     case week
@@ -19,6 +19,7 @@ public enum WidgetType: String, Codable, CaseIterable, Hashable, Sendable {
     case recovery
     case bodyweight
     case goal
+    case wilks
 }
 
 /// A widget and what it shows: the lifts for Strength, the goal for Goal, otherwise nothing.

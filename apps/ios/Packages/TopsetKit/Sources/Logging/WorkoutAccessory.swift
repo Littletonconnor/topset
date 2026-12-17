@@ -86,7 +86,7 @@ public struct WorkoutAccessory: View {
 
     private func skip() {
         WorkoutLog(context: context).endRest(of: workout)
-        RestNotification.cancel()
+        RestAlert.cancel()
         WorkoutActivity.sync(workout, enabled: athlete?.preferences?.liveActivity ?? true)
     }
 }

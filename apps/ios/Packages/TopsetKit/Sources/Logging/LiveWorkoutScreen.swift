@@ -132,7 +132,7 @@ struct LiveWorkoutScreen: View {
             .cue(.success, trigger: holdDoneTick)
     }
 
-    /// The rest timer, Live Activity, rest notification, plan and screen-awake work.
+    /// The rest timer, Live Activity and its rest alert, plan and screen-awake work.
     private func lifecycle(_ content: some View, progress: WorkoutProgress) -> some View {
         content
             .task(id: workout.restEndsAt) { await waitForRestToEnd() }
@@ -151,10 +151,7 @@ struct LiveWorkoutScreen: View {
                 loadCalibration()
             }
             .onChange(of: open) { putKeypadAway() }
-            .onChange(of: workout.restEndsAt, initial: true) { _, ends in
-                RestNotification.follow(
-                    restEndsAt: ends, next: WorkoutActivity.state(of: workout).next, athlete: athlete)
-            }
+            .onChange(of: workout.restEndsAt, initial: true) { RestAlert.follow(workout, athlete: athlete) }
             .onAppear {
                 loadPlan()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true

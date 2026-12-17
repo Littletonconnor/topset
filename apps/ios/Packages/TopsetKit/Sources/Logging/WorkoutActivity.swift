@@ -1,5 +1,6 @@
 import Activities
 import ActivityKit
+import DesignSystem
 import Foundation
 import Store
 import SwiftData
@@ -82,6 +83,23 @@ public enum WorkoutActivity {
         }
     }
 
+    /// The end of a rest, sounded by the activity itself: the screen wakes on
+    /// Rest over and the island opens with the set that's up. With sounds off
+    /// in Settings it plays the system's alert sound, as the rest notification did.
+    static func alertRestOver(_ workout: Workout, sound: Bool) {
+        let current = state(of: workout)
+        let content = ActivityContent(state: current, staleDate: current.staleDate(at: .now))
+        let body = current.next?.alertBody ?? String(localized: "Your next set is ready.")
+        let chime = sound ? Chime.restOver.fileName : nil
+        let id = workout.id
+        Task { await alert(workoutID: id, to: content, body: body, chime: chime) }
+        Diagnostics.note("rest over alerted", area: "live-activity", ["sound": .bool(sound)])
+    }
+
+    /// Whether the end of a rest should sound: the app keeps a Health workout
+    /// session running only then.
+    public static func soundsRestEnd(for athlete: Athlete?) -> Bool { RestAlert.wanted(by: athlete) }
+
     /// Ends the workout's activity, or every one when `workoutID` is nil.
     public static func end(workoutID: String? = nil) {
         Task { await endActivities { workoutID == nil || $0 == workoutID } }
@@ -106,6 +124,19 @@ public enum WorkoutActivity {
         }
     }
 
+    @concurrent nonisolated private static func alert(
+        workoutID: String, to content: ActivityContent<WorkoutActivityAttributes.ContentState>, body: String,
+        chime: String?
+    ) async {
+        let alert = AlertConfiguration(
+            title: "Rest over", body: LocalizedStringResource(stringLiteral: body),
+            sound: chime.map { .named($0) } ?? .default)
+        for activity in Activity<WorkoutActivityAttributes>.activities
+        where activity.attributes.workoutID == workoutID {
+            await activity.update(content, alertConfiguration: alert)
+        }
+    }
+
     /// Connects the Live Activity's buttons to the database. Called once at
     /// launch; the buttons act on whichever workout is running.
     public static func install(container: ModelContainer) {
@@ -117,8 +148,7 @@ public enum WorkoutActivity {
             // A lift's last set ends the rest: the next exercise follows.
             if RestPolicy.endsLift(set), workout.restEndsAt != nil { workoutLog.endRest(of: workout) }
             workoutLog.log(set, via: .liveActivity, restSeconds: RestPolicy.seconds(after: set, athlete: athlete))
-            RestNotification.follow(
-                restEndsAt: workout.restEndsAt, next: state(of: workout).next, athlete: athlete)
+            RestAlert.follow(workout, athlete: athlete)
             sync(workout)
         }
     }

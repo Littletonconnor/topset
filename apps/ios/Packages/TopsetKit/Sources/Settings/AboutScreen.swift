@@ -44,6 +44,7 @@ struct AboutScreen: View {
             }
             replaySection
             Section {
+                Link(destination: Self.supportURL) { linkRow("Help") }
                 Link(destination: Self.privacyURL) { linkRow("Privacy") }
                 Link(destination: Self.termsURL) { linkRow("Terms") }
                 NavigationLink("Acknowledgements") { AcknowledgementsScreen() }
@@ -58,6 +59,7 @@ struct AboutScreen: View {
 
     static let privacyURL = Backend.production?.privacy ?? URL(fileURLWithPath: "/")
     static let termsURL = Backend.production?.terms ?? URL(fileURLWithPath: "/")
+    static let supportURL = Backend.production?.support ?? URL(fileURLWithPath: "/")
 
     private func linkRow(_ title: LocalizedStringKey) -> some View {
         HStack {

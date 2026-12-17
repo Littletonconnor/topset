@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// What floats under the thumb. It appears only when it has something to
 /// say: the rest bar between sets (then "Go" and the next set's Log
@@ -70,14 +71,18 @@ extension LiveWorkoutScreen {
         return WorkoutDock.Rest(phase: .over(since: since), upNext: upNext(next), logTitle: logTitle)
     }
 
-    /// "Back Squat" and "Set 2 · 240 × 4".
-    func upNext(_ set: WorkoutSet) -> (lift: String, set: String) {
+    /// "Back Squat" and "Set 2 · 240 × 4 @ 8": the set as load × reps @ RPE,
+    /// with the RPE it aims for. Warm-ups never have one.
+    func upNext(_ set: WorkoutSet) -> UpNext {
         let label = label(of: set)
-        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
-        return (set.exercise?.name ?? "", "\(which) · \(WorkoutProgress.figure(of: set))")
+        let warmUp = label.hasPrefix("W")
+        let which = warmUp ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        var figure = WorkoutProgress.figure(of: set)
+        if !warmUp, let rpe = set.rpe { figure += " @ \(decimalText(rpe))" }
+        return UpNext(lift: set.exercise?.name ?? "", set: "\(which) · \(figure)", figure: figure)
     }
 
-    /// "Back Squat · Set 2 · 240 × 4", for the big timer.
+    /// "Back Squat · Set 2 · 240 × 4 @ 8", for VoiceOver when rest is over.
     func upNextLine(_ set: WorkoutSet) -> String {
         let next = upNext(set)
         return "\(next.lift) · \(next.set)"

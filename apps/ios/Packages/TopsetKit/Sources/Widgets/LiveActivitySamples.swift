@@ -17,6 +17,10 @@ nonisolated enum LiveActivitySamples {
         name: "Deadlift", setsDone: 4, setsTotal: 13, next: deadlift, restEndsAt: .now.addingTimeInterval(112),
         restSeconds: 180)
 
+    static let restOver = WorkoutActivityAttributes.ContentState(
+        name: "Deadlift", setsDone: 4, setsTotal: 13, next: deadlift, restEndsAt: .now.addingTimeInterval(-24),
+        restSeconds: 180)
+
     static let allLogged = WorkoutActivityAttributes.ContentState(
         name: "Deadlift", setsDone: 13, setsTotal: 13, next: nil, restEndsAt: nil, restSeconds: 0)
 }

@@ -25,6 +25,8 @@ public enum HomeStarter {
         public var sleepNights = 0
         public var weighIns = 0
         public var goals = 0
+        /// How many of squat, bench press and deadlift have an estimated max, for Wilks.
+        public var wilksLifts = 0
         /// An AI has posted at least one finding.
         public var hasInsights = false
 
@@ -112,6 +114,7 @@ public enum HomeStarter {
         case .recovery: facts.sleepNights >= 7
         case .bodyweight: facts.weighIns >= 3
         case .goal: facts.goals > 0
+        case .wilks: facts.wilksLifts == 3 && facts.weighIns > 0
         }
     }
 

@@ -1,13 +1,13 @@
 import Activities
 import ActivityKit
-import AppIntents
 import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// The top row: on the left which set and its figure in big type, on the
-/// right the rest counting down in blue, how long you've been over, or the
-/// target and last time.
+/// The top row. While a rest runs it is the timer, as the Clock app draws
+/// one: a draining ring, "Rest", and the time left in big blue digits. At
+/// zero the ring fills and the time counts up in grey, because the set
+/// under it is now what matters. With no rest, the next set takes the row.
 struct LiveFigure: View {
     let state: WorkoutActivityAttributes.ContentState
     let phase: WorkoutActivityAttributes.Phase
@@ -15,26 +15,34 @@ struct LiveFigure: View {
     var body: some View {
         switch phase {
         case .resting(let span):
-            row {
-                Text(timerInterval: span, countsDown: true).font(.liveNumber).foregroundStyle(Palette.accentText)
-            } label: {
-                Text("Rest")
+            HStack(spacing: Space.s3) {
+                RestRing(span: span, size: 50, symbol: true)
+                label(Text("Rest"), detail: state.restLength, tint: Palette.ink2)
+                Spacer(minLength: 0)
+                RestTime(phase: phase, font: .liveTimer)
             }
-        case .restOver(let since):
-            // Counts up from the end of the rest: how long you've been over.
-            row {
-                Text("+\(Text(since, style: .timer))").font(.liveNumber).foregroundStyle(Palette.accentText)
-            } label: {
-                Text("Rest over").foregroundStyle(Palette.accentText)
+            .accessibilityElement(children: .combine)
+        case .restOver:
+            HStack(spacing: Space.s3) {
+                FullRing(size: 50)
+                label(Text("Rest over"), detail: state.upNowLine, tint: Palette.accentText)
+                Spacer(minLength: 0)
+                RestTime(phase: phase, font: .liveOverrun)
             }
+            .accessibilityElement(children: .combine)
         case .ready:
-            row {
-                Text(verbatim: state.next?.lastTime.map { String(localized: "Last \($0)") } ?? "")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-            } label: {
-                Text(verbatim: state.next?.target ?? "")
+            HStack(spacing: Space.s3) {
+                LiveIcon(exerciseID: state.next?.exerciseID, size: 44)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: state.next?.heading ?? state.name)
+                        .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
+                    Text(verbatim: state.next?.figure ?? "")
+                        .font(.liveNumber).foregroundStyle(Palette.ink).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
+                LogCircle(state: state, size: 50)
             }
+            .lineLimit(1)
         case .allLogged:
             HStack(alignment: .lastTextBaseline, spacing: Space.s1) {
                 Text(verbatim: "\(state.setsDone)").font(.liveNumber).foregroundStyle(Palette.ink)
@@ -52,25 +60,36 @@ struct LiveFigure: View {
         }
     }
 
-    /// The set on the left; a small label over a value on the right.
-    private func row(@ViewBuilder value: () -> some View, @ViewBuilder label: () -> some View) -> some View {
-        HStack(alignment: .lastTextBaseline, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: state.next?.title ?? state.name).font(.topsetFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.ink2)
-                Text(verbatim: state.next?.figure ?? "")
-                    .font(.liveNumber)
-                    .foregroundStyle(Palette.ink)
-                    .minimumScaleFactor(0.7)
-            }
-            Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 0) {
-                label().font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink2)
-                value().monospacedDigit().minimumScaleFactor(0.7)
-            }
-            .multilineTextAlignment(.trailing)
+    /// "Rest" over "of 2:30", or "Rest over" over "Set 3 is up".
+    private func label(_ title: Text, detail: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title.font(.topsetFootnote.weight(.semibold)).foregroundStyle(tint)
+            Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
         .lineLimit(1)
+    }
+}
+
+/// The rest left counting down in blue, or how long it has run over,
+/// counting up in grey. Both are system timers, so they keep moving with
+/// the app closed.
+struct RestTime: View {
+    let phase: WorkoutActivityAttributes.Phase
+    let font: Font
+
+    var body: some View {
+        switch phase {
+        case .resting(let span):
+            Text(timerInterval: span, countsDown: true)
+                .font(font).foregroundStyle(Palette.accentText)
+                .multilineTextAlignment(.trailing).minimumScaleFactor(0.6).lineLimit(1)
+        case .restOver(let since):
+            Text("+\(Text(since, style: .timer))")
+                .font(font).foregroundStyle(Palette.ink2)
+                .multilineTextAlignment(.trailing).minimumScaleFactor(0.6).lineLimit(1)
+        default:
+            EmptyView()
+        }
     }
 }
 
@@ -99,22 +118,19 @@ struct SetsRing: View {
     }
 }
 
-/// The right of the compact island: the rest left in blue, "Go" once it's
-/// over, otherwise the next set.
+/// The right of the compact island, read with the left as one piece: the
+/// rest left in blue beside its ring, "Set 3" in blue once it's over beside
+/// the lift's drawing, otherwise the next set.
 struct CompactTrailing: View {
     let state: WorkoutActivityAttributes.ContentState
     let phase: WorkoutActivityAttributes.Phase
 
     var body: some View {
         switch phase {
-        case .resting(let span):
-            Text(timerInterval: span, countsDown: true)
-                .font(.compactNumber)
-                .foregroundStyle(Palette.accentText)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 48)
+        case .resting:
+            RestTime(phase: phase, font: .compactNumber).frame(maxWidth: 48, alignment: .trailing)
         case .restOver:
-            Text("Go").font(.compactNumber).foregroundStyle(Palette.accentText)
+            Text(verbatim: state.upNow).font(.compactNumber).foregroundStyle(Palette.accentText).lineLimit(1)
         case .ready:
             Text(verbatim: state.next?.figure ?? "")
                 .font(.compactNumber)
@@ -126,6 +142,21 @@ struct CompactTrailing: View {
             Image(systemName: "checkmark").font(.compactNumber).foregroundStyle(Palette.accentText)
         case .empty:
             EmptyView()
+        }
+    }
+}
+
+/// The left of the compact island: the draining ring while resting,
+/// otherwise the next lift's drawing.
+struct CompactLeading: View {
+    let state: WorkoutActivityAttributes.ContentState
+    let phase: WorkoutActivityAttributes.Phase
+
+    var body: some View {
+        if case .resting(let span) = phase {
+            RestRing(span: span, size: 22)
+        } else {
+            LiveIcon(exerciseID: state.next?.exerciseID, size: 24)
         }
     }
 }

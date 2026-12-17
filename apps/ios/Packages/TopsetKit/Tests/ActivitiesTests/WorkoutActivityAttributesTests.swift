@@ -73,6 +73,23 @@ struct WorkoutActivityAttributesTests {
         #expect(moved.eyebrow == "Deadlift done · top set 315 × 5")
     }
 
+    @Test("the rest's length, the set that's up, and what the alert says")
+    func restText() {
+        let resting = state(restEndsAt: now)
+        #expect(resting.restLength == "of 2:30")
+        #expect(resting.upNow == "Set 2")
+        #expect(resting.upNowLine == "Set 2 is up")
+        #expect(deadlift.heading == "Deadlift, set 2 of 3")
+        #expect(deadlift.alertBody == "Deadlift, set 2 of 3: 315 × 5.")
+        #expect(deadlift.readyLine == "Target 3–5 reps @ 8 · Last time 305 × 5 · 5 · 4")
+        var warmUp = deadlift
+        warmUp.number = nil
+        warmUp.target = nil
+        warmUp.lastTime = nil
+        #expect(state(restEndsAt: now, next: warmUp).upNow == "Warm-up")
+        #expect(warmUp.readyLine == nil)
+    }
+
     @Test("its content stays far under ActivityKit's 4 KB")
     func small() throws {
         let data = try JSONEncoder().encode(state(restEndsAt: now))

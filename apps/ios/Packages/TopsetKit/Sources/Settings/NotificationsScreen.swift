@@ -35,9 +35,6 @@ struct NotificationsScreen: View {
                 }
             }
             Section {
-                Toggle(isOn: $preferences.notifyRestDone) {
-                    labelled("Rest over", detail: "When a rest ends and you're out of the app")
-                }
                 Toggle(isOn: $preferences.notifyAIDrafts) {
                     labelled("Drafts to review", detail: "When your AI proposes something")
                 }
@@ -62,7 +59,6 @@ struct NotificationsScreen: View {
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: scenePhase) { allowed = await permissions.notificationsAllowed() }
-        .onChange(of: preferences.notifyRestDone) { save() }
         .onChange(of: preferences.notifyAIDrafts) { save() }
         .onChange(of: preferences.notifyWeeklySummary) { _, on in
             if on, !allowed { turnOn() }

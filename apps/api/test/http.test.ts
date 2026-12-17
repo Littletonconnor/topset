@@ -49,20 +49,18 @@ describe("app links", () => {
   });
 });
 
-describe("privacy policy", () => {
-  it("serves the policy without signing in", async () => {
-    const response = await fetch(`${served.url}/privacy`);
+describe("pages outside the app", () => {
+  it.each([
+    ["/privacy", "<h1>Privacy</h1>"],
+    ["/terms", "<h1>Terms of use</h1>"],
+    ["/support", "<h1>Help</h1>"],
+  ])("serves %s without signing in, with a way to write to Topset", async (path, heading) => {
+    const response = await fetch(`${served.url}${path}`);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/html");
-    expect(await response.text()).toContain("<h1>Privacy</h1>");
-  });
-});
-
-describe("terms of use", () => {
-  it("serves the terms without signing in", async () => {
-    const response = await fetch(`${served.url}/terms`);
-    expect(response.status).toBe(200);
-    expect(await response.text()).toContain("<h1>Terms of use</h1>");
+    const page = await response.text();
+    expect(page).toContain(heading);
+    expect(page).toContain("mailto:support@gettopset.app");
   });
 });
 

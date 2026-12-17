@@ -84,7 +84,7 @@ extension LiveWorkoutScreen {
     }
 
     func finish() {
-        RestNotification.cancel()
+        RestAlert.cancel()
         WorkoutActivity.end(workoutID: workout.id)
         // finish(_:) discards a workout with no working set; askToFinish asks before that.
         if let result = log.finish(workout) {
@@ -96,7 +96,7 @@ extension LiveWorkoutScreen {
 
     func discard() {
         WorkoutActivity.end(workoutID: workout.id)
-        RestNotification.cancel()
+        RestAlert.cancel()
         log.discard(workout)
         onDiscarded()
     }
@@ -167,7 +167,7 @@ extension LiveWorkoutScreen {
             RestTimerSheet(
                 workout: workout,
                 exercise: restExercise,
-                upNext: WorkoutProgress(workout).current.map(upNextLine),
+                upNext: WorkoutProgress(workout).current.map(upNext),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
                 onSkip: { log.endRest(of: workout) }
             )
