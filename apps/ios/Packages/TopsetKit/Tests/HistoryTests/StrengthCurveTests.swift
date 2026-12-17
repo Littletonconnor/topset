@@ -62,6 +62,7 @@ struct StrengthCurveTests {
         let first = curve.predicted.first
         #expect(first?.reps == 1)
         #expect(curve.predicted.count == StrengthCurve.reps.count)
-        #expect((first?.loadLb ?? 0) < (curve.estMaxLb ?? 0))
+        #expect(first?.loadLb == curve.estMaxLb)
+        #expect((curve.predicted.last?.loadLb ?? 0) < (curve.estMaxLb ?? 0))
     }
 }
