@@ -23,20 +23,39 @@ struct LiftWeeksTests {
             }, traits: traits)
     }
 
-    @Test("no history: no bars, nothing last")
+    @Test("no history: no weeks, nothing last")
     func empty() {
         let weeks = LiftWeeks(ExerciseHistory(sessions: []), now: now)
         #expect(weeks.trained == 0)
         #expect(weeks.last == nil)
     }
 
-    @Test("weekly for ten weeks: once a week, the bars start at the first session")
+    @Test("weekly for ten weeks: once a week on the same day, the dots start at the first session")
     func weekly() {
         let weeks = LiftWeeks(history(stride(from: 63, through: 0, by: -7).map { $0 }), now: now)
+        let weekday = Calendar.iso.component(.weekday, from: now)
         #expect(weeks.trained == 10)
-        #expect(weeks.bars.count <= 11)
-        #expect(weeks.detail == "About once a week, 4 hard sets each time.")
+        #expect(weeks.weeks.count <= 11)
+        #expect(weeks.detail == "About once a week, mostly on \(LiftWeeks.weekdays[weekday - 1]).")
         #expect(weeks.ago == "Today")
+        #expect(weeks.rows.count == 1)
+    }
+
+    @Test("twice in a week counts once, with 2 in its dot; no usual day when they're spread")
+    func twice() {
+        let weeks = LiftWeeks(history([1, 0]), now: now)
+        let sessions = weeks.weeks.map(\.sessions).max()
+        #expect(LiftWeeks.usualDay([2, 3, 4]) == nil)
+        #expect(LiftWeeks.usualDay([2, 2, 4]) == 2)
+        #expect(sessions == 2)
+        #expect(weeks.trained == 1)
+    }
+
+    @Test("light weeks are grey dots, not trained ones")
+    func light() {
+        let weeks = LiftWeeks(history([0], rpe: 5), now: now)
+        let kinds = weeks.weeks.map(\.kind)
+        #expect(kinds == [.light])
     }
 
     @Test("a lift first done this week: 1 this week, never 1 of the last 1 weeks")
@@ -46,11 +65,13 @@ struct LiftWeeksTests {
         #expect(weeks.ofWeeks == "this week")
     }
 
-    @Test("never more than 26 weeks, and a week off is a dot")
+    @Test("never more than 26 weeks, two rows of 13, and a week off is a ring")
     func capped() {
         let weeks = LiftWeeks(history([300, 14, 0]), now: now)
-        let offs = weeks.bars.filter { $0.kind == .off }.count
-        #expect(weeks.bars.count == LiftWeeks.span)
+        let offs = weeks.weeks.filter { $0.kind == .off }.count
+        let rowSizes = weeks.rows.map(\.weeks.count)
+        #expect(weeks.weeks.count == LiftWeeks.span)
         #expect(offs >= 23)
+        #expect(rowSizes == [13, 13])
     }
 }

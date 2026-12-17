@@ -4,9 +4,9 @@ import Store
 import SwiftUI
 import Training
 
-/// A lift's sessions, newest first: the date and weekday, the sets as one
-/// line per weight with RPE under it, and what moved since the session
-/// before. Time off of three weeks or more sits between two rows.
+/// A lift's sessions, newest first: the date, weekday and what moved since
+/// the session before on one line, then each weight on its own row with a
+/// square per set and the RPE at the end. Time off of three weeks or more sits between two rows.
 struct SessionRows: View {
     /// One session as a row shows it, worked out once.
     struct Row: Hashable, Identifiable {
@@ -58,24 +58,27 @@ struct SessionRows: View {
         .cardSurface()
     }
 
+    /// The date and what moved on one line, then the sets under it: one row
+    /// per weight with a square per set (weight lifts), or the set line.
     private func rowView(_ row: Row) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                 Text(row.date, format: .dateTime.month(.abbreviated).day())
                     .font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text(row.date, format: .dateTime.weekday(.abbreviated))
                     .font(.topsetFootnote).foregroundStyle(Palette.ink3)
+                Spacer(minLength: Space.s2)
+                ChangeLabel(change: row.change)
             }
-            .frame(width: 56, alignment: .leading)
             if topOnly, let top = row.top {
                 Text(verbatim: top)
                     .font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(Palette.ink)
+            } else if row.line.groups.allSatisfy({ $0.load != nil }) {
+                SetRowsView(line: row.line)
             } else {
                 SetLineView(line: row.line)
             }
-            Spacer(minLength: Space.s2)
-            ChangeLabel(change: row.change)
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
