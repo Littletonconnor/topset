@@ -1,0 +1,40 @@
+name: Seed demo lifters
+
+# Makes the demo lifters' accounts in production and rebuilds their training
+# from scratch, dated from the day it runs: a first week, a stalled block in
+# kilograms, and a year of training (apps/api/scripts/seeds/demo.ts). Run it
+# from the Actions tab whenever the demo data should be fresh again; it
+# deletes and replaces everything those three accounts hold, and nothing else.
+# Each lifter signs in on the phone with their email and the 6-digit code,
+# which Cloudflare forwards to the owner's inbox.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: demo-lifters
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      # pnpm's version comes from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter @topset/api...
+
+      - run: pnpm --filter @topset/api db:demo
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

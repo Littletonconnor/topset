@@ -7,8 +7,8 @@ import { Rpe } from "@topset/schema/primitives.ts";
 import type { LiftLog } from "@topset/training/test/simSession.ts";
 import type { SetInput } from "@topset/training/types.ts";
 import type { Year } from "@topset/training/test/simYear.ts";
-import { SEED_ACTOR } from "../scripts/seeds/build.ts";
-import type { IdMaker } from "../scripts/seeds/build.ts";
+import { SEED_ACTOR } from "./build.ts";
+import type { IdMaker } from "./build.ts";
 
 function meta(athlete: AthleteID, at: string) {
   return {
