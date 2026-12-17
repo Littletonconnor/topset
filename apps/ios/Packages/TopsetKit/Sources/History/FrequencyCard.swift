@@ -4,7 +4,7 @@ import SwiftUI
 /// Frequency: "21 of the last 26 weeks", what a usual week holds, one bar a
 /// week as tall as its hard sets, and when last. Nothing taps, so nothing
 /// is blue.
-struct WeeksCard: View {
+struct FrequencyCard: View {
     let weeks: LiftWeeks
 
     var body: some View {

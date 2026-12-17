@@ -14,7 +14,7 @@ extension ExerciseScreen {
         strength(history)
         if let weeks {
             sectionTitle("Frequency")
-            WeeksCard(weeks: weeks)
+            FrequencyCard(weeks: weeks)
         }
         if let curve, !curve.bests.isEmpty {
             sectionTitle("Weights and reps")
