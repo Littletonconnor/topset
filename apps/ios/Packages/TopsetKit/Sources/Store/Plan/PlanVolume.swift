@@ -25,6 +25,15 @@ public enum PlanVolume {
         }
     }
 
+    /// Every group in the summary's order, a group the plan leaves out at 0,
+    /// so a muscle the week misses shows as missed rather than not at all.
+    /// Empty while the plan has no sets, so an empty week draws nothing.
+    public static func everyGroup(_ rows: [Row]) -> [Row] {
+        guard rows.contains(where: { $0.sets > 0 }) else { return [] }
+        let sets = Dictionary(rows.map { ($0.group, $0.sets) }, uniquingKeysWith: +)
+        return MuscleGroup.allCases.map { Row(group: $0, sets: sets[$0] ?? 0) }
+    }
+
     /// The weekly hard sets most lifters grow on for a group, for the grey
     /// band: the same bands the lifter's AI reads in the training summary.
     public static func range(for group: MuscleGroup) -> ClosedRange<Double> {

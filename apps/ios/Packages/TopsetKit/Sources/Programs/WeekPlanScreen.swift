@@ -28,10 +28,11 @@ struct WeekPlanScreen: View {
             } footer: {
                 Text(verbatim: "\(dayCount). Tap one to choose its exercises.")
             }
-            if !draft.volume.isEmpty {
+            let volume = PlanVolume.everyGroup(draft.volume)
+            if !volume.isEmpty {
                 Section {
                     VolumeRangeBars(
-                        draft.volume.map {
+                        volume.map {
                             VolumeRangeBars.Row(
                                 PlanReview.name($0.group), before: $0.sets, after: $0.sets,
                                 range: PlanVolume.range(for: $0.group))

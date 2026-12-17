@@ -25,6 +25,15 @@ struct PlanReviewTests {
         #expect(review.volume.contains { $0.group == .back && $0.before < $0.after })
     }
 
+    @Test("a new program lists every muscle, a missed one at 0; an edit lists only the ones that moved")
+    func everyMuscle() {
+        let fresh = PlanReview(from: nil, to: plan, exercise: input)
+        #expect(fresh.volume.map(\.group) == MuscleGroup.allCases)
+        #expect(fresh.volume.contains { $0.after == 0 })
+        let unchanged = PlanReview(from: plan, to: plan, exercise: input)
+        #expect(unchanged.volume.isEmpty)
+    }
+
     @Test("swaps, changes and removals each count, and several make a counted title")
     func several() throws {
         let next = try plan.applying([

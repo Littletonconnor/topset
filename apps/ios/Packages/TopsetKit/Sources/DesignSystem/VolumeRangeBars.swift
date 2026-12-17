@@ -105,7 +105,9 @@ public struct VolumeRangeBars: View {
                         .frame(width: x(range.lowerBound) - x(row.after))
                         .offset(x: x(row.after))
                 }
-                Capsule().fill(Palette.accentText).frame(width: max(6, x(min(row.after, range.upperBound))))
+                if row.after > 0 {
+                    Capsule().fill(Palette.accentText).frame(width: max(6, x(min(row.after, range.upperBound))))
+                }
                 if row.after > range.upperBound {
                     Rectangle().fill(Palette.attention)
                         .frame(width: x(row.after) - x(range.upperBound))
