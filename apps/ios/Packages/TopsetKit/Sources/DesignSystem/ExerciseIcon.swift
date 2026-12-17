@@ -1,7 +1,7 @@
 import SwiftUI
 import os
 
-/// The drawing for an exercise: 121 drawings cover the whole catalog, each a
+/// The drawing for an exercise: 138 drawings cover the whole catalog, each a
 /// side-view lifter in grey with the muscles the lift works in blue and the
 /// equipment in dark grey. Each has a light and a dark version; the thin cut
 /// lines between body parts are transparent, so they show the surface behind.
