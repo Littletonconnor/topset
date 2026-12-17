@@ -28,4 +28,10 @@ struct SchedulePicker: View {
         let times = days == 1 ? "once" : "\(days) times"
         return "Your days come up in order, on whichever days you train. The week is done once you’ve trained \(times)."
     }
+
+    /// What set days means, under the weekday strip.
+    static func setDaysFooter(days: Int) -> String {
+        let count = days == 1 ? "1 day" : "\(days) days"
+        return "\(count) a week, each on its weekday."
+    }
 }

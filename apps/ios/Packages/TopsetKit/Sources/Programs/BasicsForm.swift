@@ -55,29 +55,32 @@ struct BasicsForm: View {
         }
     }
 
-    /// Set days: the weekday strip. Any days: how many a week.
-    private var daysSection: some View {
+    /// The Set days / Any days choice on its own, like Goal, then its detail in
+    /// a card of its own: the weekday strip, or how many days a week.
+    @ViewBuilder private var daysSection: some View {
         Section {
             SchedulePicker(draft: draft)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-            if draft.plan.schedule == .anyDays {
+        } header: {
+            SectionLabel("When you train")
+        }
+        if draft.plan.schedule == .anyDays {
+            Section {
                 NumberField("Days a week", count: dayCount, in: 1...7)
-            } else {
+            } footer: {
+                Text(verbatim: SchedulePicker.footer(days: draft.plan.days.count))
+            }
+        } else {
+            Section {
                 ToggleStrip(
                     items: Weekday.allCases, selected: draft.weekdays, minimum: 1,
                     letter: { String($0.short.prefix(1)) }, name: { $0.name }
                 ) { draft.setWeekdays($0) }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-            }
-        } header: {
-            SectionLabel(
-                verbatim: draft.plan.schedule == .anyDays
-                    ? "When you train" : "Training days · \(draft.plan.days.count) a week")
-        } footer: {
-            if draft.plan.schedule == .anyDays {
-                Text(verbatim: SchedulePicker.footer(days: draft.plan.days.count))
+            } footer: {
+                Text(verbatim: SchedulePicker.setDaysFooter(days: draft.plan.days.count))
             }
         }
     }
