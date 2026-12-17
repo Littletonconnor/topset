@@ -61,7 +61,17 @@ public final class CustomExercise {
             mechanic: Mechanic(rawValue: mechanicRaw) ?? .compound,
             laterality: Laterality(rawValue: lateralityRaw) ?? .bilateral,
             tracking: Tracking(rawValue: trackingRaw) ?? .weightReps,
-            equipmentBadge: equipmentBadge, icon: icon)
+            equipmentBadge: equipmentBadge, icon: icon, distanceUnit: Self.distanceUnit(trackingRaw))
+    }
+
+    /// A custom exercise's distance scale, as the server gives it: yards or
+    /// metres for a carry, miles or kilometres for cardio, none otherwise.
+    static func distanceUnit(_ tracking: String) -> DistanceUnit? {
+        switch Tracking(rawValue: tracking) {
+        case .weightDistance: .short
+        case .distanceTime: .long
+        default: nil
+        }
     }
 
     /// As the server stores it, or nil when its id is not a valid one.

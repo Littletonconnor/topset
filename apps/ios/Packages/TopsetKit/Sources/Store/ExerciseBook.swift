@@ -24,15 +24,29 @@ public struct ExerciseBook {
         public var muscle: String
         public var equipment: ExerciseEquipment
         public var unilateral: Bool
+        /// How a set is logged: weight and reps, a hold's seconds, a carry's distance.
+        public var tracking: Tracking
 
         public init(
-            name: String, movement: ExerciseMovement, muscle: String, equipment: ExerciseEquipment, unilateral: Bool
+            name: String, movement: ExerciseMovement, muscle: String, equipment: ExerciseEquipment, unilateral: Bool,
+            tracking: Tracking? = nil
         ) {
             self.name = name
             self.movement = movement
             self.muscle = muscle
             self.equipment = equipment
             self.unilateral = unilateral
+            self.tracking = tracking ?? equipment.tracking
+        }
+
+        /// The loading type the weight step reads: none for a hold or cardio,
+        /// a machine's step for an assisted lift's help.
+        var loadingType: LoadingType {
+            switch tracking {
+            case .time, .distanceTime: .time
+            case .assistedReps: .machine
+            case .weightReps, .reps, .weightTime, .weightDistance: equipment.schema.loading
+            }
         }
     }
 
@@ -54,7 +68,7 @@ public struct ExerciseBook {
     /// registering it, so a background import can make one too.
     nonisolated static func make(_ draft: Draft, in context: ModelContext, at date: Date) -> CustomExercise {
         let traits = ExerciseTraits(
-            tracking: draft.equipment.tracking, loadingType: draft.equipment.schema.loading,
+            tracking: draft.tracking, loadingType: draft.loadingType,
             laterality: draft.unilateral ? .unilateral : .bilateral)
         let exercise = CustomExercise(
             name: draft.name.trimmingCharacters(in: .whitespacesAndNewlines),
