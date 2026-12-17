@@ -72,6 +72,7 @@ nonisolated extension HomeData {
         bodyweights = days.filter { $0.kind == .bodyweightLb }.map {
             BodyEntry(localDate: $0.localDate, value: $0.value)
         }
+        workOutWilks()
         goals = inputs.goals.filter { $0.status != .removed }.map { goal in
             let current =
                 goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weighIns.last : nil)

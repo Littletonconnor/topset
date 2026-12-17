@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @testable import Home
 
@@ -108,11 +109,27 @@ struct HomeDataTests {
         #expect(data.workouts == 0)
     }
 
+    @Test("Wilks is worked out with the data, on both scales, from squat, bench press and deadlift")
+    func wilks() async throws {
+        try workout(["back-squat", "barbell-bench-press", "deadlift", "front-squat"], load: 225, daysAgo: 1)
+        BodyLog(context: container.mainContext).record(.bodyweightLb, value: 180, at: now, now: now)
+        let data = await HomeData.load(from: container, now: now)
+        #expect(data.wilksMissing == nil)
+        #expect(data.wilks[.men]?.parts.map(\.id) == ["back-squat", "barbell-bench-press", "deadlift"])
+        #expect((data.wilks[.women]?.score ?? 0) > (data.wilks[.men]?.score ?? 0))
+    }
+
     @Test("Home's widget data is ready within its budget with a year of training")
     func budget() async throws {
         for day in stride(from: 1, to: 365, by: 2) {
             try workout(
                 ["back-squat", "barbell-bench-press", "deadlift"], load: 135 + Double(day / 10), daysAgo: Double(day))
+        }
+        // A weigh-in every other day, so Wilks works out its whole line in the build.
+        for day in stride(from: 0, to: 90, by: 2) {
+            BodyLog(context: container.mainContext).record(
+                .bodyweightLb, value: 180 + Double(day % 5), at: now.addingTimeInterval(-Double(day) * 86_400), now: now
+            )
         }
         let limit = try Self.budget("home_data")
         let clock = ContinuousClock()

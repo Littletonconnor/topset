@@ -84,6 +84,10 @@ nonisolated struct HomeData: Equatable, Sendable {
     var weighIns: [Double] = []
     /// Every weigh-in of the last 90 days, for Wilks's body weight then and now.
     var bodyweights: [BodyEntry] = []
+    /// Wilks on each scale, worked out here so the card only reads; the
+    /// lifter's sex picks one. Empty while `wilksMissing` says what it needs.
+    var wilks: [Wilks.Scale: WilksReading] = [:]
+    var wilksMissing: WilksReading.Missing?
     var goals: [GoalProgress] = []
 
     /// What `HomeStarter` needs to choose and grow widgets.

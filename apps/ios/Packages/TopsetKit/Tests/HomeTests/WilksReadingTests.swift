@@ -56,4 +56,14 @@ struct WilksReadingTests {
         }
         #expect(throws: WilksReading.Missing.scale) { try WilksReading.read(data(), scale: nil).get() }
     }
+
+    @Test("the card reads what Home worked out: what's missing first, then the lifter's scale")
+    func card() {
+        var home = data()
+        home.wilks[.men] = try? WilksReading.read(home, scale: .men).get()
+        #expect((try? WilksReading.reading(home, scale: .men).get())?.score == 326.1)
+        #expect(throws: WilksReading.Missing.scale) { try WilksReading.reading(home, scale: nil).get() }
+        home.wilksMissing = .bodyweight
+        #expect(throws: WilksReading.Missing.bodyweight) { try WilksReading.reading(home, scale: .men).get() }
+    }
 }

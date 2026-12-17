@@ -18,7 +18,7 @@ struct WilksWidget: View {
     @State private var showing = false
 
     var body: some View {
-        let reading = WilksReading.read(data, scale: Wilks.Scale(sex: athletes.first?.sex))
+        let reading = WilksReading.reading(data, scale: Wilks.Scale(sex: athletes.first?.sex))
         WidgetTile(
             label: "Wilks", systemImage: "trophy", tint: Palette.accentText, size: size, opens: true
         ) {

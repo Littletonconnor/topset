@@ -49,6 +49,14 @@ nonisolated struct WilksReading: Equatable, Sendable {
         }
     }
 
+    /// The reading Home worked out for this scale, or what it still needs.
+    static func reading(_ data: HomeData, scale: Wilks.Scale?) -> Result<WilksReading, Missing> {
+        if let missing = data.wilksMissing { return .failure(missing) }
+        guard let scale, let reading = data.wilks[scale] else { return .failure(.scale) }
+        return .success(reading)
+    }
+
+    /// Works the reading out; Home's data build calls it once per scale, off the main actor.
     static func read(_ data: HomeData, scale: Wilks.Scale?) -> Result<WilksReading, Missing> {
         let lifts = Wilks.lifts.compactMap { data.lifts[$0] }
         if lifts.count < Wilks.lifts.count {
@@ -89,6 +97,18 @@ nonisolated struct WilksReading: Equatable, Sendable {
             let known = sorted.filter { $0.localDate <= day }
             let bodyweight = BodyTrend.of(known)?.average7d ?? sorted.first?.value ?? fallback
             return Point(date: date, score: Wilks.points(total, bodyweightLb: bodyweight, scale: scale))
+        }
+    }
+}
+
+nonisolated extension HomeData {
+    /// Wilks on both scales, once per build, so the card only reads it.
+    mutating func workOutWilks() {
+        for scale in Wilks.Scale.allCases {
+            switch WilksReading.read(self, scale: scale) {
+            case .success(let reading): wilks[scale] = reading
+            case .failure(let missing): wilksMissing = missing
+            }
         }
     }
 }
