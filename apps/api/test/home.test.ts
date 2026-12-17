@@ -109,6 +109,7 @@ describe("reading Home", () => {
       ["deadlift", "back-squat"],
       [],
     ]);
+    expect(context.widgets.map((item) => item.exercise?.id ?? null)).toEqual(["deadlift", null]);
   });
 });
 

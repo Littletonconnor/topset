@@ -32,7 +32,7 @@ function one(widget: BuiltInWidget, size: HomeItem["size"]) {
     const exercise = exerciseById(id);
     return exercise === undefined ? [] : [{ id: exercise.id, name: exercise.name }];
   });
-  return { type: widget.type, size, exercises };
+  return { type: widget.type, size, exercise: exercises[0] ?? null, exercises };
 }
 
 function widgetsOf(items: readonly HomeItem[]): Output["widgets"] {

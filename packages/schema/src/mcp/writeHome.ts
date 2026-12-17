@@ -44,6 +44,7 @@ export const GetHomeContextOutput = z.object({
     z.object({
       type: WidgetType,
       size: WidgetSize,
+      exercise: ExerciseRef.nullable().describe("Deprecated: the first of exercises, or null. Read exercises."),
       exercises: z
         .array(ExerciseRef)
         .describe("Strength's lifts, as the lifter chose them. Empty: their three most-trained lifts."),

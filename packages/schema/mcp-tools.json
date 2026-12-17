@@ -10461,6 +10461,32 @@
                     "large"
                   ]
                 },
+                "exercise": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Deprecated: the first of exercises, or null. Read exercises."
+                },
                 "exercises": {
                   "type": "array",
                   "items": {
@@ -10487,6 +10513,7 @@
               "required": [
                 "type",
                 "size",
+                "exercise",
                 "exercises"
               ],
               "additionalProperties": false
