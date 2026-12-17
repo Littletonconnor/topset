@@ -3,7 +3,7 @@ import Synchronization
 import Training
 import os
 
-/// The seed catalog of 677 exercises, read once from the package's resources,
+/// The seed catalog of 694 exercises, read once from the package's resources,
 /// and the lifter's own exercises, registered as they load or are made.
 ///
 /// The first read decodes about 390 KB of JSON, a few milliseconds, so the app
@@ -108,7 +108,7 @@ public enum Catalog {
     }
 
     /// Each catalog exercise's words, split once so a keystroke only compares,
-    /// in the catalog's order: a search walks them without hashing 677 ids.
+    /// in the catalog's order: a search walks them without hashing 694 ids.
     private static let orderedKeys: [SearchKey] = all.map(SearchKey.init)
 
     /// The same keys by id, for searching a list other than the whole catalog.
