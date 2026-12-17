@@ -82,20 +82,33 @@ nonisolated struct WilksReading: Equatable, Sendable {
 
     /// The score after each session of the three lifts, from each lift's max
     /// then and the 7-day average body weight then (or the first one known).
+    /// One pass over dates, lifts and weigh-ins, each walked in order.
     static func series(_ lifts: [HomeData.Lift], bodyweights: [BodyEntry], scale: Wilks.Scale, fallback: Double)
         -> [Point]
     {
         let dates = Set(lifts.flatMap(\.dates)).sorted()
         let sorted = bodyweights.sorted { $0.localDate < $1.localDate }
+        // Each lift's latest session on or before the date, and the weigh-ins known by then.
+        var latest = lifts.map { _ in -1 }
+        var known = 0
+        var averages: [Int: Double] = [:]
         return dates.compactMap { date in
-            var total = 0.0
-            for lift in lifts {
-                guard let at = lift.dates.lastIndex(where: { $0 <= date }) else { return nil }
-                total += lift.points[at]
+            for (index, lift) in lifts.enumerated() {
+                while latest[index] + 1 < lift.dates.count, lift.dates[latest[index] + 1] <= date { latest[index] += 1 }
             }
             let day = LocalDate.string(for: date)
-            let known = sorted.filter { $0.localDate <= day }
-            let bodyweight = BodyTrend.of(known)?.average7d ?? sorted.first?.value ?? fallback
+            while known < sorted.count, sorted[known].localDate <= day { known += 1 }
+            guard latest.allSatisfy({ $0 >= 0 }) else { return nil }
+            let total = zip(lifts, latest).reduce(0.0) { $0 + $1.0.points[$1.1] }
+            let bodyweight: Double
+            if known == 0 {
+                bodyweight = sorted.first?.value ?? fallback
+            } else if let average = averages[known] {
+                bodyweight = average
+            } else {
+                bodyweight = BodyTrend.average7d(sorted: sorted[..<known]) ?? fallback
+                averages[known] = bodyweight
+            }
             return Point(date: date, score: Wilks.points(total, bodyweightLb: bodyweight, scale: scale))
         }
     }
