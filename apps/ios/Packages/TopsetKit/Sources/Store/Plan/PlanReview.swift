@@ -77,7 +77,8 @@ public struct PlanReview: Sendable {
 
     public let days: [Day]
     public let program: [Line]
-    /// Muscles whose weekly sets moved, in the summary's order.
+    /// Muscles whose weekly sets moved, in the summary's order. A brand-new
+    /// program lists every muscle, a missed one at 0, so a gap shows.
     public let volume: [Volume]
     public let warnings: [Warning]
     public let setsBefore: Int
@@ -101,10 +102,11 @@ public struct PlanReview: Sendable {
             PlanVolume.weekly(before.days, exercise: exercise).map { ($0.group, $0.sets) }, uniquingKeysWith: +)
         let volumeAfter = Dictionary(
             PlanVolume.weekly(new.days, exercise: exercise).map { ($0.group, $0.sets) }, uniquingKeysWith: +)
+        let everyGroup = old == nil && volumeAfter.values.contains { $0 > 0 }
         volume = MuscleGroup.allCases.compactMap { group in
             let was = volumeBefore[group] ?? 0
             let now = volumeAfter[group] ?? 0
-            return was == now ? nil : Volume(group: group, before: was, after: now)
+            return was == now && !everyGroup ? nil : Volume(group: group, before: was, after: now)
         }
         warnings = old == nil ? [] : Self.warnings(volume)
         setsBefore = before.days.reduce(0) { $0 + PlanText.sets(in: $1) }
