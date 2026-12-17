@@ -32,9 +32,14 @@
             window.frame = CGRect(x: 0, y: 0, width: width, height: 852)
             window.rootViewController = host
             window.makeKeyAndVisible()
-            // Home builds its data off the main actor, then draws every part.
-            try await Task.sleep(for: .seconds(3))
-            host.view.layoutIfNeeded()
+            // Home builds its data off the main actor, then draws every part, the
+            // week card first. Check only once it is there, so a slow runner never
+            // passes on a page that is still empty.
+            let deadline = ContinuousClock.now + .seconds(10)
+            while !Self.isBuilt(host.view), ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            try #require(Self.isBuilt(host.view), "Home never drew its week card on a \(width) pt phone at \(text)")
             let pages = Self.scrollViews(in: host.view).filter { $0.bounds.width >= width - 1 }
             #expect(!pages.isEmpty)
             for page in pages {
@@ -52,6 +57,12 @@
                 )
             }
             window.isHidden = true
+        }
+
+        /// Home has drawn its data: the week card, which opens History, is on screen.
+        private static func isBuilt(_ view: UIView) -> Bool {
+            view.layoutIfNeeded()
+            return elements(in: view).contains { $0.accessibilityHint == "Opens History" }
         }
 
         /// What VoiceOver reads on screen, each with its frame.
