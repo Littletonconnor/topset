@@ -1,6 +1,7 @@
 // The one module that calls Supabase Auth over the network: its published
-// signing keys, the consent endpoints the consent page's decisions go to, and
-// removing a user when they delete their account.
+// signing keys, the consent endpoints the consent page's decisions go to,
+// removing a user when they delete their account, and finding or making the
+// demo lifters' users.
 import type { ConsentApi } from "./consent.ts";
 import type { SignInRemover } from "./deleteAccount.ts";
 import type { KeySource } from "./supabaseTokens.ts";
@@ -53,5 +54,58 @@ export function supabaseSignInRemover(issuer: string, secretKey: string): SignIn
       return;
     }
     throw new Error(`Supabase's admin users endpoint answered ${response.status}`);
+  };
+}
+
+/** Finds the Supabase user with an email, or makes one, and returns their id. */
+export type UserFinder = (email: string) => Promise<string>;
+
+/** A field of a JSON object, or undefined for anything else. */
+function field(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null ? Object.entries(value).find(([k]) => k === key)?.[1] : undefined;
+}
+
+/** The id of a user Supabase answered with. */
+function idOfUser(user: unknown): string {
+  const id = field(user, "id");
+  if (typeof id !== "string") {
+    throw new TypeError("Supabase's admin users endpoint answered without a user id");
+  }
+  return id;
+}
+
+/**
+ * Supabase Auth's admin users endpoints, for the demo lifters' seed: finds a
+ * user by email, or makes one with the email already confirmed, so the first
+ * email code signs straight in. Called with the project's secret key.
+ */
+export function supabaseUserFinder(issuer: string, secretKey: string): UserFinder {
+  const headers = { apikey: secretKey, "content-type": "application/json" };
+  return async (email) => {
+    const listed = await fetch(`${issuer}/admin/users?page=1&per_page=1000`, {
+      headers,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!listed.ok) {
+      throw new Error(`Supabase's admin users endpoint answered ${listed.status}`);
+    }
+    const page: unknown = await listed.json();
+    const users = field(page, "users");
+    const list: readonly unknown[] = Array.isArray(users) ? users : [];
+    const found = list.find((user) => String(field(user, "email")).toLowerCase() === email);
+    if (found !== undefined) {
+      return idOfUser(found);
+    }
+    const created = await fetch(`${issuer}/admin/users`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ email, email_confirm: true }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!created.ok) {
+      throw new Error(`Supabase's admin users endpoint answered ${created.status} creating a user`);
+    }
+    const made: unknown = await created.json();
+    return idOfUser(made);
   };
 }

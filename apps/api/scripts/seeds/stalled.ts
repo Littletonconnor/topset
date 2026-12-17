@@ -2,7 +2,8 @@
 // kilograms, with a sore knee. The bench has stalled for three sessions, the
 // overhead press holds its load while RPE climbs, the squat still moves, and
 // week 5 lost two sessions to travel. "Today" is Tuesday 15 Dec 2026, as in
-// week3, so coaching evals can ask about stalls, deloads, drift and gaps.
+// week3, so coaching evals can ask about stalls, deloads, drift and gaps. A
+// demo lifter passes its own start, a Monday six weeks before its last one.
 import { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import { ProgramDay } from "@topset/schema/program.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
@@ -18,7 +19,6 @@ import { saveSession } from "../../src/services/logSession.ts";
 import { completedSession, idMaker, insertAthlete, SEED_ACTOR } from "./build.ts";
 import type { Lift } from "./build.ts";
 import { insertSettingsAndGym, insertWearableData } from "./setup.ts";
-import { WEEK3_TODAY } from "./week3.ts";
 
 const START = "2026-11-02";
 const WEEKS_LOGGED = 6;
@@ -89,8 +89,8 @@ const DAYS = [
   },
 ] as const;
 
-function dateAfter(days: number): string {
-  return new Date(Date.parse(`${START}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+function dateAfter(start: string, days: number): string {
+  return new Date(Date.parse(`${start}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
 function programDays() {
@@ -111,7 +111,11 @@ function programDays() {
   );
 }
 
-async function insertProgram(deps: Deps, athlete: AthleteID, ids: { id: ProgramID; version: VersionID }) {
+async function insertProgram(
+  deps: Deps,
+  athlete: AthleteID,
+  ids: { id: ProgramID; version: VersionID; start: string },
+) {
   const meta = { athleteId: athlete, createdBy: SEED_ACTOR, updatedBy: SEED_ACTOR };
   await deps.db.transaction(async (tx) => {
     await tx.insert(programs).values({
@@ -121,7 +125,7 @@ async function insertProgram(deps: Deps, athlete: AthleteID, ids: { id: ProgramI
       goal: "muscle",
       status: "active",
       currentVersionId: ids.version,
-      startedOn: START,
+      startedOn: ids.start,
       origin: "built",
     });
     await tx.insert(programVersions).values({
@@ -159,14 +163,18 @@ async function personalize(deps: Deps, athlete: AthleteID): Promise<void> {
     .where(eq(gyms.athleteId, athlete));
 }
 
-export async function seedStalled(deps: Deps, athlete: { id: AthleteID; name: string }): Promise<void> {
+export async function seedStalled(
+  deps: Deps,
+  athlete: { id: AthleteID; name: string },
+  start: string = START,
+): Promise<void> {
   const id = idMaker();
   const program = { id: id("prg", ProgramID), version: id("ver", VersionID) };
   await insertAthlete(deps, athlete);
-  await insertProgram(deps, athlete.id, program);
+  await insertProgram(deps, athlete.id, { ...program, start });
   await insertSettingsAndGym(deps, athlete.id, id);
   await personalize(deps, athlete.id);
-  await insertWearableData(deps, { id: athlete.id, today: WEEK3_TODAY }, id);
+  await insertWearableData(deps, { id: athlete.id, today: dateAfter(start, WEEKS_LOGGED * 7 + 1) }, id);
   const weeks = Array.from({ length: WEEKS_LOGGED }, (_, i) => i + 1);
   const logged = [...weeks.flatMap((week) => DAYS.map((day) => ({ week, day }))), { week: 7, day: DAYS[0] }].filter(
     ({ week, day }) => !MISSED.has(`${week}:${day.key}`),
@@ -179,7 +187,7 @@ export async function seedStalled(deps: Deps, athlete: { id: AthleteID; name: st
         name: day.name,
         dayKey: day.key,
         week,
-        date: dateAfter((week - 1) * 7 + day.offset),
+        date: dateAfter(start, (week - 1) * 7 + day.offset),
         lifts: day.lifts.map(([exercise, line]) => [exercise, line(week)] as const),
       },
       id,

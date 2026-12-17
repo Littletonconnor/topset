@@ -1,6 +1,7 @@
 // "week3": an intermediate lifter in week 3 of a 12-week upper/lower program
 // that started Monday 30 Nov 2026. Weeks 1 and 2 are logged in full and week
-// 3 has its Monday session, so "today" is Tuesday 15 Dec 2026.
+// 3 has its Monday session, so "today" is Tuesday 15 Dec 2026. A demo lifter
+// passes its own start and how many full weeks to log before that Monday.
 import { ProgramID, VersionID } from "@topset/schema/ids.ts";
 import { ProgramDay } from "@topset/schema/program.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
@@ -59,8 +60,16 @@ const DAYS = [
 
 const RPES: readonly Rpe[] = [7, 8, 9];
 
-function dateAfter(days: number): string {
-  return new Date(Date.parse(`${START}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+/** Where the program starts (a Monday) and how many full weeks come before the last Monday's session. */
+export interface Week3Timing {
+  readonly start: string;
+  readonly fullWeeks: number;
+}
+
+const WEEK3_TIMING: Week3Timing = { start: START, fullWeeks: 2 };
+
+function dateAfter(start: string, days: number): string {
+  return new Date(Date.parse(`${start}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
 function programDays() {
@@ -81,7 +90,11 @@ function programDays() {
   );
 }
 
-async function insertProgram(deps: Deps, athlete: AthleteID, ids: { id: ProgramID; version: VersionID }) {
+async function insertProgram(
+  deps: Deps,
+  athlete: AthleteID,
+  ids: { id: ProgramID; version: VersionID; start: string },
+) {
   const meta = { athleteId: athlete, createdBy: SEED_ACTOR, updatedBy: SEED_ACTOR };
   await deps.db.transaction(async (tx) => {
     await tx.insert(programs).values({
@@ -91,7 +104,7 @@ async function insertProgram(deps: Deps, athlete: AthleteID, ids: { id: ProgramI
       goal: "strength",
       status: "active",
       currentVersionId: ids.version,
-      startedOn: START,
+      startedOn: ids.start,
       origin: "built",
     });
     await tx.insert(programVersions).values({
@@ -114,14 +127,23 @@ function liftFor(lift: (typeof DAYS)[number]["lifts"][number], week: number): Li
   return [exercise, RPES.map((rpe, i) => [weekLoad, i === 2 ? 7 : 8, rpe] as const)];
 }
 
-export async function seedWeek3(deps: Deps, athlete: { id: AthleteID; name: string }): Promise<void> {
+export async function seedWeek3(
+  deps: Deps,
+  athlete: { id: AthleteID; name: string },
+  timing: Week3Timing = WEEK3_TIMING,
+): Promise<void> {
+  const { start, fullWeeks } = timing;
   const id = idMaker();
   const program = { id: id("prg", ProgramID), version: id("ver", VersionID) };
   await insertAthlete(deps, athlete);
-  await insertProgram(deps, athlete.id, program);
+  await insertProgram(deps, athlete.id, { ...program, start });
   await insertSettingsAndGym(deps, athlete.id, id);
-  await insertWearableData(deps, { id: athlete.id, today: WEEK3_TODAY }, id);
-  const logged = [...[1, 2].flatMap((week) => DAYS.map((day) => ({ week, day }))), { week: 3, day: DAYS[0] }];
+  await insertWearableData(deps, { id: athlete.id, today: dateAfter(start, fullWeeks * 7 + 1) }, id);
+  const weeks = Array.from({ length: fullWeeks }, (_, i) => i + 1);
+  const logged = [
+    ...weeks.flatMap((week) => DAYS.map((day) => ({ week, day }))),
+    { week: fullWeeks + 1, day: DAYS[0] },
+  ];
   const sessions = logged.map(({ week, day }) =>
     completedSession(
       {
@@ -130,7 +152,7 @@ export async function seedWeek3(deps: Deps, athlete: { id: AthleteID; name: stri
         name: day.name,
         dayKey: day.key,
         week,
-        date: dateAfter((week - 1) * 7 + day.offset),
+        date: dateAfter(start, (week - 1) * 7 + day.offset),
         lifts: day.lifts.map((lift) => liftFor(lift, week)),
       },
       id,

@@ -25,7 +25,7 @@ import { connectAi, okOf, write } from "./aiConnection.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 import { mcpAs } from "./mcpClient.ts";
-import { sessionOf, workouts } from "./simulatedSessions.ts";
+import { sessionOf, workouts } from "../scripts/seeds/simulated.ts";
 import { addDays } from "@topset/training/weeks.ts";
 
 /** The seed the training package's own run uses, so the two suites watch the same lifters. */
