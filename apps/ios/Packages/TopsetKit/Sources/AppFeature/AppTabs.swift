@@ -95,12 +95,7 @@ struct AppTabs: View {
             switch phase {
             case .active:
                 // After the first frame: it reads the database, and launch must not wait for it.
-                Task {
-                    let book = ProgramBook(context: context)
-                    // A block that ended starts the next one, as its check-in said.
-                    book.startNextBlock()
-                    book.catchUpEarlyStart()
-                }
+                Task { await catchUpProgram() }
                 Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:
@@ -214,5 +209,17 @@ extension AppTabs {
         } else if screen == "review", let draft = try? context.fetch(ProgramQuery.pendingProposals()).first {
             sheet = .review(draft.id)
         }
+    }
+}
+
+extension AppTabs {
+    /// A block that ended starts the next one, as its check-in said: the review
+    /// is worked out off the main actor, the start written here. Then a
+    /// program day logged before its start moves the start.
+    func catchUpProgram() async {
+        let ended = await BlockReviewer.ended(in: context.container, at: .now)
+        let book = ProgramBook(context: context)
+        if let ended { book.startNextBlock(ended) }
+        book.catchUpEarlyStart()
     }
 }
