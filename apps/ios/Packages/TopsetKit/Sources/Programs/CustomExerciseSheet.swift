@@ -2,6 +2,7 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// "New exercise" in the chooser: the design system's form, filled in from
 /// the typed name, making the exercise so volume, progression and the weight
@@ -23,8 +24,10 @@ struct CustomExerciseSheet: View {
             movements: ExerciseBook.movementChoices.map { NewExerciseForm.Choice(id: $0.id, title: $0.title) },
             muscles: ExerciseBook.muscleChoices.map { NewExerciseForm.Choice(id: $0.id, title: $0.title) },
             equipment: ExerciseBook.equipmentChoices.map { NewExerciseForm.Choice(id: $0.id, title: $0.title) },
+            trackings: ExerciseBook.trackingChoices.map { NewExerciseForm.Choice(id: $0.id, title: $0.title) },
             defaults: Self.values(ExerciseBook.defaultDraft),
             usualMuscle: ExerciseBook.usualMuscle(of:),
+            usualTracking: ExerciseBook.usualTracking(of:current:),
             guess: { ExerciseBook.guess(for: $0).map(Self.values) },
             onAdd: create
         )
@@ -32,10 +35,12 @@ struct CustomExerciseSheet: View {
 
     private func create(_ name: String, _ values: NewExerciseForm.Values) {
         guard let movement = ExerciseMovement(rawValue: values.movement),
-            let equipment = ExerciseEquipment(rawValue: values.equipment)
+            let equipment = ExerciseEquipment(rawValue: values.equipment),
+            let tracking = Tracking(rawValue: values.tracking)
         else { return }
         let draft = ExerciseBook.Draft(
-            name: name, movement: movement, muscle: values.muscle, equipment: equipment, unilateral: values.oneSide)
+            name: name, movement: movement, muscle: values.muscle, equipment: equipment, unilateral: values.oneSide,
+            tracking: tracking)
         let exercise = ExerciseBook(context: context).create(draft)
         ExerciseIcon.register(drawing: ExerciseMovement.drawing(forIcon: exercise.icon), for: exercise.id)
         onCreate(exercise)
@@ -44,6 +49,6 @@ struct CustomExerciseSheet: View {
     private static func values(_ draft: ExerciseBook.Draft) -> NewExerciseForm.Values {
         NewExerciseForm.Values(
             movement: draft.movement.rawValue, muscle: draft.muscle, equipment: draft.equipment.rawValue,
-            oneSide: draft.unilateral)
+            oneSide: draft.unilateral, tracking: draft.tracking.rawValue)
     }
 }

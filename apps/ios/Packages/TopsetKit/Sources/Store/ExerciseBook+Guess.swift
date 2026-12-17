@@ -26,7 +26,8 @@ extension ExerciseBook {
         let oneSide = ["single", "one arm", "one leg", "unilateral"].contains { text.contains(" \($0) ") }
         return Draft(
             name: name, movement: movement, muscle: muscle, equipment: equipment,
-            unilateral: oneSide || match?.laterality == .unilateral)
+            unilateral: oneSide || match?.laterality == .unilateral,
+            tracking: tracking(of: match, equipment: equipment))
     }
 
     /// The best catalog match for the whole name, else for the longest end of
@@ -39,6 +40,15 @@ extension ExerciseBook {
             return end.count > 1 || end[start].count > 2 ? end.joined(separator: " ") : nil
         }
         return Catalog.bestMatches(for: [name] + ends).lazy.compactMap { $0 }.first
+    }
+
+    /// The match's way of logging, unless it only logs reps because of its
+    /// equipment: then the equipment the name says decides.
+    private nonisolated static func tracking(of match: CatalogExercise?, equipment: ExerciseEquipment) -> Tracking {
+        guard let tracking = match?.tracking, tracking != .weightReps, tracking != .reps else {
+            return equipment.tracking
+        }
+        return tracking
     }
 
     private nonisolated static func movement(of exercise: CatalogExercise) -> ExerciseMovement? {

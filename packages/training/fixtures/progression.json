@@ -1278,6 +1278,122 @@
       }
     },
     {
+      "name": "double: assisted pull-up's last step takes all the help away",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": null,
+          "target": {
+            "kind": "load",
+            "load_lb": 5
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "machine",
+          "tracking": "assisted_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 10,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 10,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 5,
+                "reps": 10,
+                "rpe": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 0,
+        "decision": "add_load",
+        "sets_delta": 0,
+        "because": "Hit 10, 10, 10. No help next time.",
+        "rule_applied": "double"
+      }
+    },
+    {
+      "name": "double: assisted pull-up with no help left points to the bodyweight lift",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 6,
+            "max": 10
+          },
+          "rpe": null,
+          "target": {
+            "kind": "load",
+            "load_lb": 0
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "machine",
+          "tracking": "assisted_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-02",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 0,
+                "reps": 10,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 0,
+                "reps": 10,
+                "rpe": null
+              },
+              {
+                "type": "working",
+                "load_lb": 0,
+                "reps": 10,
+                "rpe": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "load_lb": 0,
+        "decision": "hold",
+        "sets_delta": 0,
+        "because": "Hit 10, 10, 10 with no help. Try the bodyweight version next time.",
+        "rule_applied": "double"
+      }
+    },
+    {
       "name": "double: bodyweight pull-ups logged as reps add reps, not load",
       "input": {
         "rule": {

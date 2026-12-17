@@ -6,6 +6,7 @@ import { lighterLoad } from "../loads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import { displayUnit } from "../units.ts";
 import { daysBetween } from "../weeks.ts";
+import { assistDown, onTopWithoutHelp } from "./assisted.ts";
 import { atThisLoad, nextLoadUp, ratedRpe, result, rpeForTarget } from "./judged.ts";
 import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
@@ -57,9 +58,7 @@ function cap(judged: Judged): number {
 }
 
 function adding(judged: Judged, up: number, felt: string): NextTargetResult {
-  const change = judged.assisted
-    ? `Assist down to ${loadText(up)}.`
-    : `Adding ${loadText(up - judged.load)} ${displayUnit()}.`;
+  const change = judged.assisted ? assistDown(up) : `Adding ${loadText(up - judged.load)} ${displayUnit()}.`;
   return result(judged, { load_lb: up, decision: "add_load", because: clip(`Hit ${judged.hit}${felt}. ${change}`) });
 }
 
@@ -121,6 +120,9 @@ export function onTop(judged: Judged): NextTargetResult {
   const { input, load, assisted, hit } = judged;
   if (input.exercise.tracking === "reps" && load === 0) {
     return onTopRepsOnly(judged);
+  }
+  if (assisted && load <= 0) {
+    return onTopWithoutHelp(judged);
   }
   const up = nextLoadUp(load, input, assisted);
   if (up === null) {
