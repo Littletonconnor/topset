@@ -70,7 +70,7 @@
         }
 
         /// How tall Home's page is: its scroll view's content, after a layout pass.
-        private static func height(of view: UIView) -> Double {
+        private static func height(of view: UIView) -> CGFloat {
             view.layoutIfNeeded()
             return scrollViews(in: view).map(\.contentSize.height).max() ?? 0
         }
