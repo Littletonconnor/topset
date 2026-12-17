@@ -21,7 +21,7 @@ struct BestsTopCard: View {
     private var figures: some View {
         StatFigure(
             "Est. max", value: loadText(top.e1rmLb, whole: true), unit: WeightUnit.current.symbol,
-            detail: "\(top.e1rmSet) · \(day(top.e1rmDate))"
+            detail: "\(top.e1rmSet) · \(top.e1rmDay)"
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         StatFigure(
@@ -30,9 +30,5 @@ struct BestsTopCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         StatFigure("Sessions", value: "\(top.sessions)", detail: top.sessionsAreThisYear ? "this year" : "so far")
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func day(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.abbreviated).day())
     }
 }

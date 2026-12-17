@@ -65,7 +65,7 @@ struct RepBestsCard: View {
         let then = row.yearAgoLb.map { unit.fromPounds($0) }
         let label = VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: "\(row.reps) reps").font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
-            Text(verbatim: dateText(row))
+            Text(verbatim: row.dateText)
                 .font(.topsetMicro.weight(row.isNew ? .semibold : .regular))
                 .foregroundStyle(row.isNew ? Palette.ink : Palette.ink3)
         }
@@ -142,17 +142,9 @@ struct RepBestsCard: View {
 }
 
 extension RepBestsCard {
-    /// "New · Nov 16", or "Oct 12, 2025" from an earlier year.
-    fileprivate func dateText(_ row: LiftBests.RepRow) -> String {
-        let thisYear = Calendar.current.isDate(row.date, equalTo: .now, toGranularity: .year)
-        let day = row.date.formatted(
-            thisYear ? .dateTime.month(.abbreviated).day() : .dateTime.month(.abbreviated).day().year())
-        return row.isNew ? "New · \(day)" : day
-    }
-
     fileprivate func spoken(_ row: LiftBests.RepRow) -> String {
         let then = row.yearAgoLb.map { ", a year ago \(loadLabel($0))" } ?? ""
-        return "\(row.reps) reps: best \(loadLabel(row.loadLb)), \(dateText(row))\(then)"
+        return "\(row.reps) reps: best \(loadLabel(row.loadLb)), \(row.dateText)\(then)"
     }
 
     fileprivate var legend: some View {

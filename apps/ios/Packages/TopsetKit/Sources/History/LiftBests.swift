@@ -19,6 +19,9 @@ nonisolated struct LiftBests: Hashable, Sendable {
         /// Sessions this calendar year, or every session when the lift is newer than that.
         let sessions: Int
         let sessionsAreThisYear: Bool
+        /// "Nov 16" for each date, built once.
+        let e1rmDay: String
+        let heaviestDay: String
     }
 
     /// The heaviest weight done for exactly `reps`, now and a year ago.
@@ -31,6 +34,8 @@ nonisolated struct LiftBests: Hashable, Sendable {
         let yearAgoLb: Double?
         /// Set in the last five weeks: gold, and the word New.
         let isNew: Bool
+        /// "New · Nov 16", or "Oct 12, 2025" from an earlier year; built once.
+        let dateText: String
         var id: Int { reps }
     }
 
@@ -49,6 +54,8 @@ nonisolated struct LiftBests: Hashable, Sendable {
         let bestReps: Int
         let last: Date
         var id: Double { loadLb }
+        /// "last Dec 7", built once.
+        var lastText: String = ""
     }
 
     /// Rep counts with a row: a record past 12 reps is endurance, not strength.
@@ -86,7 +93,9 @@ nonisolated struct LiftBests: Hashable, Sendable {
             top = Top(
                 e1rmLb: e1rm, e1rmSet: estimate.bestSet.map(Self.setText) ?? "", e1rmDate: estimate.date,
                 heaviestLb: heaviest.load, heaviestReps: heaviest.reps, heaviestDate: heaviest.date,
-                sessions: newer ? history.sessions.count : thisYear, sessionsAreThisYear: !newer)
+                sessions: newer ? history.sessions.count : thisYear, sessionsAreThisYear: !newer,
+                e1rmDay: estimate.date.formatted(.dateTime.month(.abbreviated).day()),
+                heaviestDay: heaviest.date.formatted(.dateTime.month(.abbreviated).day()))
         } else {
             top = nil
         }
@@ -101,8 +110,13 @@ nonisolated struct LiftBests: Hashable, Sendable {
         rows = best.keys.sorted().compactMap { reps in
             guard let now = best[reps] else { return nil }
             let fresh = calendar.dateComponents([.day], from: now.date, to: latest).day ?? 0
+            let isNew = fresh < Self.newDays
+            let sameYear = calendar.isDate(now.date, equalTo: latest, toGranularity: .year)
+            let day = now.date.formatted(
+                sameYear ? .dateTime.month(.abbreviated).day() : .dateTime.month(.abbreviated).day().year())
             return RepRow(
-                reps: reps, loadLb: now.load, date: now.date, yearAgoLb: then[reps], isNew: fresh < Self.newDays)
+                reps: reps, loadLb: now.load, date: now.date, yearAgoLb: then[reps], isNew: isNew,
+                dateText: isNew ? "New · \(day)" : day)
         }
         next = Self.next(rows)
         var byLoad: [Double: Weight] = [:]
@@ -112,7 +126,11 @@ nonisolated struct LiftBests: Hashable, Sendable {
                 loadLb: set.load, sets: (old?.sets ?? 0) + 1, bestReps: max(old?.bestReps ?? 0, set.reps),
                 last: max(old?.last ?? .distantPast, set.date))
         }
-        weights = Array(byLoad.values.sorted { $0.loadLb > $1.loadLb }.prefix(Self.weightsShown))
+        weights = byLoad.values.sorted { $0.loadLb > $1.loadLb }.prefix(Self.weightsShown).map { weight in
+            var named = weight
+            named.lastText = "last \(weight.last.formatted(.dateTime.month(.abbreviated).day()))"
+            return named
+        }
         scale = LiftLog.scale(rows.map(\.loadLb) + rows.compactMap(\.yearAgoLb))
     }
 

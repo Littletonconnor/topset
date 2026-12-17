@@ -34,7 +34,7 @@ struct WeightCountsCard: View {
                                 verbatim:
                                     "\(weight.sets) \(weight.sets == 1 ? "time" : "times") · best × \(weight.bestReps)")
                             Spacer(minLength: Space.s2)
-                            Text(verbatim: "last \(weight.last.formatted(.dateTime.month(.abbreviated).day()))")
+                            Text(verbatim: weight.lastText)
                                 .foregroundStyle(Palette.ink2)
                         }
                         .font(.topsetFootnote).foregroundStyle(Palette.ink)
@@ -45,7 +45,7 @@ struct WeightCountsCard: View {
                 .accessibilityLabel(
                     Text(
                         verbatim:
-                            "\(loadLabel(weight.loadLb)): \(weight.sets) sets, best \(weight.bestReps) reps, last \(weight.last.formatted(date: .abbreviated, time: .omitted))"
+                            "\(loadLabel(weight.loadLb)): \(weight.sets) sets, best \(weight.bestReps) reps, \(weight.lastText)"
                     ))
             }
         }

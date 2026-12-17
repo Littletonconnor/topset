@@ -24,6 +24,7 @@ public struct LiftPeek: View {
     @State private var bests: LiftBests?
     @State private var figures = ExerciseHistory.Figures.empty
     @State private var selected: TrendChart.Point?
+    @State private var compared: [ComparedWithCard.Row] = []
 
     /// Sessions listed under Today in the sheet.
     static let shown = 7
@@ -67,6 +68,7 @@ public struct LiftPeek: View {
             log = recent
             bests = best
             figures = whole
+            compared = ComparedWithCard.rows(whole.steps, bestSets: whole.bestSets, now: before)
             history = earlier
         }
     }
@@ -127,10 +129,9 @@ public struct LiftPeek: View {
                     selected: $selected)
             }
         }
-        let rows = ComparedWithCard.rows(steps, bestSets: figures.bestSets, now: before)
-        if !rows.isEmpty {
+        if !compared.isEmpty {
             sectionTitle("Compared with", trailing: String(localized: "Est. max added"))
-            ComparedWithCard(rows: rows)
+            ComparedWithCard(rows: compared)
         }
     }
 

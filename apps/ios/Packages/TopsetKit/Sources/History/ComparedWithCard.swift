@@ -17,6 +17,10 @@ struct ComparedWithCard: View {
         let set: String?
         /// Estimated max added since then, best of three sessions; negative when lower.
         let addedLb: Double
+        /// "325 × 8 · Sep 14, 2025", built with the row so the card formats nothing.
+        let detail: String
+        /// "+19 lb", "−3 lb", "Same".
+        let added: String
         var id: String { title }
     }
 
@@ -31,7 +35,7 @@ struct ComparedWithCard: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: row.title).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
-                        Text(verbatim: Self.addedText(row.addedLb))
+                        Text(verbatim: row.added)
                             .font(.topsetCallout.weight(.semibold)).monospacedDigit()
                             .foregroundStyle(row.addedLb > 0 ? Palette.statusUp : Palette.ink2)
                     }
@@ -43,11 +47,8 @@ struct ComparedWithCard: View {
                         }
                     }
                     .frame(height: 6)
-                    Text(
-                        verbatim: [row.set, row.date.formatted(.dateTime.month(.abbreviated).day().year())]
-                            .compactMap { $0 }.joined(separator: " · ")
-                    )
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text(verbatim: row.detail)
+                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
                 .accessibilityElement(children: .combine)
@@ -82,8 +83,13 @@ nonisolated extension ComparedWithCard {
         func add(_ title: String, _ step: ExerciseHistory.Step?) {
             guard let step, !used.contains(step.id) else { return }
             used.insert(step.id)
+            let set = bestSets[step.id]
+            let day = step.date.formatted(.dateTime.month(.abbreviated).day().year())
+            let added = latest.trendLb - step.trendLb
             rows.append(
-                Row(title: title, date: step.date, set: bestSets[step.id], addedLb: latest.trendLb - step.trendLb))
+                Row(
+                    title: title, date: step.date, set: set, addedLb: added,
+                    detail: [set, day].compactMap { $0 }.joined(separator: " · "), added: addedText(added)))
         }
         add(String(localized: "Last time"), earlier.last)
         add(String(localized: "1 month ago"), at(1))
