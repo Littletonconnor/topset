@@ -12,6 +12,8 @@ public struct BlockReviewer {
     public static let checkInWeeks = 3
     /// Sessions read per lift: a long block's sessions and the stall lookback before it.
     static let reviewSessions = 30
+    /// How far back those sessions are read: a long block and the stall lookback before it.
+    static let historyDays = 26 * 7
     /// When the lifter last answered a check-in, so Home can drop its card.
     public static let answeredAtKey = "blockCheckIn.answeredAt"
 
@@ -83,8 +85,11 @@ public struct BlockReviewer {
     /// The next block for a program ending now, from its plan and every lift's sessions.
     func nextBlock(for program: Program, plan: ProgramSpec, before date: Date) -> NextBlock {
         let chain = sameName(as: program)
+        let histories = histories(of: Set(plan.days.flatMap(\.prescriptions).map(\.exerciseID)), before: date)
         let slots = plan.days.flatMap { day in
-            day.prescriptions.compactMap { reviewSlot($0, day: day, chain: chain, before: date) }
+            day.prescriptions.compactMap {
+                reviewSlot($0, day: day, chain: chain, history: histories[$0.exerciseID] ?? [])
+            }
         }
         let weekly = Dictionary(
             PlanVolume.weekly(plan.days) { Catalog.exercise($0)?.input }.map { ($0.group, $0.sets) },
@@ -103,13 +108,10 @@ public struct BlockReviewer {
     }
 
     /// One slot as the review reads it; nil for a lift outside the catalog.
-    private func reviewSlot(_ slot: Prescription, day: ProgramDay, chain: [Program], before date: Date)
+    private func reviewSlot(_ slot: Prescription, day: ProgramDay, chain: [Program], history: [Exposure])
         -> ReviewSlot?
     {
         guard let exercise = Catalog.exercise(slot.exerciseID) else { return nil }
-        let history = ExerciseStatsQuery.exposures(
-            of: slot.exerciseID, before: date, in: context, limit: Self.reviewSessions
-        ).map(\.exposure)
         // Blocks in a row at this rep range, newest first, the one ending now included.
         let blocks = chain.prefix { $0.current?.plan.prescription(slot.slotKey)?.reps == slot.reps }.count
         return ReviewSlot(
@@ -120,6 +122,34 @@ public struct BlockReviewer {
             mechanic: exercise.mechanic,
             exercise: .init(loadingType: exercise.loadingType, tracking: exercise.tracking), history: history,
             blocksAtRange: max(1, blocks))
+    }
+
+    /// Each lift's sessions before a date, newest first, at most `reviewSessions` each, from
+    /// one read of the last `historyDays`: one fetch for the whole program, not one per lift.
+    private func histories(of ids: Set<String>, before date: Date) -> [String: [Exposure]] {
+        let since = date.addingTimeInterval(-Double(Self.historyDays) * 86_400)
+        let window = DateInterval(start: since, end: max(since, date))
+        var descriptor = WorkoutQuery.completed(in: window)
+        descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
+        let workouts = (try? context.fetch(descriptor)) ?? []
+        // Every set in the window in one read, grouped by exercise: walking each
+        // exercise's `sets` reads the store once per exercise.
+        var sets: [PersistentIdentifier: [SetInput]] = [:]
+        for set in (try? context.fetch(WorkoutQuery.sets(in: window))) ?? [] where set.isLogged {
+            guard let exercise = set.exercise?.persistentModelID else { continue }
+            sets[exercise, default: []].append(set.input)
+        }
+        var histories: [String: [Exposure]] = [:]
+        for workout in workouts {
+            for exercise in workout.exercises where ids.contains(exercise.exerciseID) {
+                guard histories[exercise.exerciseID, default: []].count < Self.reviewSessions else { continue }
+                histories[exercise.exerciseID, default: []].append(
+                    Exposure(
+                        localDate: workout.localDate, sets: sets[exercise.persistentModelID] ?? [],
+                        deload: workout.deload))
+            }
+        }
+        return histories
     }
 
     private func lifter() -> Athlete? {
