@@ -89,7 +89,7 @@ extension SyncService {
     /// read each lift's whole history, are found on the sync actor; the main
     /// actor then runs the progression rule one lift at a time with a yield
     /// between, reading only the latest workouts, so the screen keeps drawing.
-    private func rebuildStats(for exercises: Set<String>) async {
+    func rebuildStats(for exercises: Set<String>) async {
         let bests = await engine.bests(for: exercises)
         let log = WorkoutLog(context: container.mainContext)
         for id in exercises.sorted() {
