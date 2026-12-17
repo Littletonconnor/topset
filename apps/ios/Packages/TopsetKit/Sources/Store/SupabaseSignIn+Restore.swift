@@ -40,7 +40,12 @@ extension SupabaseSignIn {
                     connect(id)
                     return
                 }
+                // Sleep fails only when the launch is cancelled: then start sync as before, with nothing to report.
                 try? await Task.sleep(for: wait)
+                guard !Task.isCancelled else {
+                    connect(id)
+                    return
+                }
             }
         }
     }
