@@ -49,29 +49,57 @@ struct StrengthCurveCard: View {
         .cardSurface()
     }
 
-    /// Shapes and words, never colour alone.
+    /// Shapes and words, never colour alone. Each shape is drawn like its
+    /// mark on the chart; today's set and the est. max are labelled on the
+    /// chart itself, so they take no row here.
     private func key(then legend: String?) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Space.s3) { keys(legend) }
-            VStack(alignment: .leading, spacing: Space.s1) { keys(legend) }
+        LazyVGrid(
+            columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+            alignment: .leading, spacing: Space.s1
+        ) {
+            item(KeyLine(color: Palette.statusUp, dot: true), "Your best")
+            if !curve.predicted.isEmpty { item(KeyLine(color: Palette.ink3, dashed: true), "Expected from est. max") }
+            if !curve.cloud.isEmpty {
+                item(Circle().fill(Palette.ink3.opacity(0.4)).frame(width: 8), "Sets, last 3 months")
+            }
+            if let legend { item(KeyLine(color: Palette.ink3, ring: true), legend) }
+            if today == nil, curve.next != nil {
+                item(
+                    Circle().strokeBorder(Palette.record, style: StrokeStyle(lineWidth: 1.5, dash: [2, 1.5]))
+                        .frame(width: 10),
+                    "Next record"
+                )
+            }
         }
-        .font(.topsetFootnote).foregroundStyle(Palette.ink3)
+        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private func keys(_ legend: String?) -> some View {
-        item(Circle().fill(Palette.statusUp), "Your best at each rep count")
-        if !curve.cloud.isEmpty { item(Circle().fill(Palette.ink3.opacity(0.4)), "Sets, last 3 months") }
-        if let legend { item(Circle().strokeBorder(Palette.ink3, lineWidth: 1.5), legend) }
-        if curve.bests.contains(where: \.isNew) { item(Circle().fill(Palette.record), "New") }
-        if today != nil { item(Circle().fill(Palette.ink), "Today") }
-    }
-
     private func item(_ shape: some View, _ words: String) -> some View {
-        HStack(spacing: Space.s1) {
-            shape.frame(width: 9, height: 9)
-            Text(verbatim: words)
+        HStack(spacing: Space.s2) {
+            shape.frame(width: 18, height: 10)
+            Text(verbatim: words).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// A key's short line, drawn like the chart's: solid or dashed, with a dot
+/// or a ring at its middle.
+private struct KeyLine: View {
+    let color: Color
+    var dashed = false
+    var dot = false
+    var ring = false
+
+    var body: some View {
+        ZStack {
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 5))
+                path.addLine(to: CGPoint(x: 18, y: 5))
+            }
+            .stroke(color, style: StrokeStyle(lineWidth: dot ? 2.5 : 1.5, lineCap: .round, dash: dashed ? [3, 3] : []))
+            if dot { Circle().fill(color).frame(width: 7, height: 7) }
+            if ring { Circle().strokeBorder(color, lineWidth: 1.5).frame(width: 8, height: 8) }
         }
     }
 }

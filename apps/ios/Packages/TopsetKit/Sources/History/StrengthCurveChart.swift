@@ -3,13 +3,14 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// The strength curve: reps across, weight up. Green dots joined are the
-/// heaviest weight at each rep count, gold where one beat an earlier best
-/// lately. The dashed green line is what the est. max predicts at each count
-/// and meets the left edge at the est. max itself. Grey dots are the sets of
-/// the last three months, bigger where there were more; the grey dashed line
-/// is the bests as of the point picked; a gold ring is the next record; a
-/// dark dot is today's set.
+/// The strength curve: reps across, weight up. Green is only ever yours: the
+/// dots joined are the heaviest weight at each rep count, and the green ring
+/// at 1 rep is the est. max, labelled. Grey is context: the dashed line is
+/// what the est. max expects at each count, the dots are the sets of the
+/// last three months (bigger where there were more), and the solid line with
+/// rings is the bests as of the point picked. Gold is only the next record,
+/// the same gold as the trophy under the chart. Today's set is a dark dot
+/// labelled where it sits. Every rep label sits centred under its count.
 struct StrengthCurveChart: View {
     let curve: StrengthCurve
     var then: StrengthCurve.Then?
@@ -32,7 +33,7 @@ struct StrengthCurveChart: View {
                     series: .value("Line", "Predicted")
                 )
                 .interpolationMethod(.catmullRom)
-                .foregroundStyle(Palette.statusUp.opacity(0.7))
+                .foregroundStyle(Palette.ink3.opacity(0.7))
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
             }
             if let then {
@@ -42,7 +43,7 @@ struct StrengthCurveChart: View {
                         series: .value("Line", "Then")
                     )
                     .foregroundStyle(Palette.ink3)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [2, 3]))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5))
                     PointMark(x: .value("Reps", point.reps), y: .value("Weight", unit.fromPounds(point.loadLb)))
                         .symbol { Circle().strokeBorder(Palette.ink3, lineWidth: 1.5).frame(width: 8, height: 8) }
                 }
@@ -55,16 +56,20 @@ struct StrengthCurveChart: View {
                 .foregroundStyle(Palette.statusUp)
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 PointMark(x: .value("Reps", point.reps), y: .value("Weight", unit.fromPounds(point.loadLb)))
-                    .foregroundStyle(point.isNew ? Palette.record : Palette.statusUp)
-                    .symbolSize(point.isNew ? 90 : 60)
+                    .foregroundStyle(Palette.statusUp)
+                    .symbolSize(60)
             }
             marks(unit)
         }
-        .chartXScale(domain: StrengthCurve.reps.lowerBound...StrengthCurve.reps.upperBound)
-        .chartYScale(domain: domain)
+        // Padding keeps the est. max ring and the 10-rep dots off the edges.
+        .chartXScale(
+            domain: StrengthCurve.reps.lowerBound...StrengthCurve.reps.upperBound,
+            range: .plotDimension(padding: Space.s3)
+        )
+        .chartYScale(domain: domain, range: .plotDimension(padding: Space.s3))
         .chartXAxis {
             AxisMarks(values: Array(StrengthCurve.reps)) { _ in
-                AxisValueLabel().foregroundStyle(Palette.ink3)
+                AxisValueLabel(anchor: .top).foregroundStyle(Palette.ink3)
             }
         }
         .chartYAxis {
