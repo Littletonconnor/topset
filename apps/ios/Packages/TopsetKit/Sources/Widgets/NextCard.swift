@@ -1,5 +1,6 @@
 import Activities
 import ActivityKit
+import AppIntents
 import DesignSystem
 import SwiftUI
 import WidgetKit
