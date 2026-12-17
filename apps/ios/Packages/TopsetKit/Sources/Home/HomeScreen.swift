@@ -140,7 +140,10 @@ public struct HomeScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.top, Space.s2)
                 .padding(.bottom, Space.s6)
+                // Exactly the phone's width, so no part can make the page slide sideways.
+                .containerRelativeFrame(.horizontal, alignment: .leading)
             }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .background(Palette.bg)
             // Solid under the bar once scrolled, so cards never show through the title.
             .scrollEdgeEffectStyle(.hard, for: .top)
