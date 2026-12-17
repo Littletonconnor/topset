@@ -25,7 +25,7 @@ struct BestsTopCard: View {
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         StatFigure(
-            "Heaviest", value: loadText(top.heaviestLb), unit: "× \(top.heaviestReps)", detail: day(top.heaviestDate)
+            "Heaviest", value: loadText(top.heaviestLb), unit: "× \(top.heaviestReps)", detail: top.heaviestDay
         )
         .frame(maxWidth: .infinity, alignment: .leading)
         StatFigure("Sessions", value: "\(top.sessions)", detail: top.sessionsAreThisYear ? "this year" : "so far")
