@@ -50,7 +50,6 @@ struct MonthCalendar: View {
             }
             // Seven columns of discs: past this size two-digit days overlap.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            if hasMarks { legend.padding(.horizontal, Space.s2) }
         }
         .padding(.horizontal, Space.s3)
         .padding(.top, Space.s4)

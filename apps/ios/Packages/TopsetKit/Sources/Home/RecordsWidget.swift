@@ -8,7 +8,7 @@ struct RecordsWidget: View {
 
     var body: some View {
         WidgetTile(
-            label: "Records", systemImage: "trophy.fill", tint: Palette.record, size: size, corner: corner,
+            label: "Records", systemImage: "star.fill", tint: Palette.record, size: size, corner: corner,
             verdict: verdict, event: isFresh
         ) {
             if let record = data.latestRecord {

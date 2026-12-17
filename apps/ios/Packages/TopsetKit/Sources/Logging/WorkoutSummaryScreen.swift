@@ -134,9 +134,9 @@ private struct LiftResultRow: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     Spacer(minLength: Space.s2)
-                    if best != nil { SummaryTag(text: "Record", systemImage: "star", record: true) }
+                    if best != nil { NewBestMark() }
                     if let calibrating = WorkoutSummaryText.calibration(next.calibration) {
-                        SummaryTag(text: calibrating)
+                        Badge(verbatim: calibrating)
                     }
                 }
                 if let sets = WorkoutSummaryText.sets(next) {
@@ -186,24 +186,4 @@ private struct NextTimeBox: View {
     }
 
     private var rising: Bool { next.decision == .addLoad }
-}
-
-/// A small rounded tag beside a lift's name: "★ Record" in gold, a lift
-/// still finding its weight in grey. Markers, so never blue: blue taps.
-struct SummaryTag: View {
-    let text: String
-    var systemImage: String?
-    var record = false
-
-    var body: some View {
-        HStack(spacing: Space.s1) {
-            if let systemImage { Image(systemName: systemImage).font(.topsetMicro) }
-            Text(verbatim: text).font(.topsetLabel)
-        }
-        .foregroundStyle(record ? Palette.record : Palette.ink2)
-        .padding(.horizontal, Space.s2)
-        .frame(minHeight: 22)
-        .background(record ? Palette.record.opacity(0.16) : Palette.fillControl, in: .capsule)
-        .fixedSize()
-    }
 }

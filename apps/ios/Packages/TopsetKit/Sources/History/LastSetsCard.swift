@@ -31,7 +31,7 @@ struct LastSetsCard: View {
                     Divider().overlay(Palette.separator)
                     HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                         if footerIsRecord {
-                            Circle().fill(Palette.record).frame(width: 8, height: 8).accessibilityHidden(true)
+                            NewBestMark(.star).accessibilityHidden(true)
                         }
                         Text(verbatim: footer)
                             .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)

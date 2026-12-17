@@ -9,7 +9,7 @@ import Training
 /// what the est. max expects at each count, the dots are the sets of the
 /// last three months (bigger where there were more), and the solid line with
 /// rings is the bests as of the point picked. Gold is only the next record,
-/// the same gold as the trophy under the chart. Today's set is a dark dot
+/// the same gold as the star under the chart. Today's set is a dark dot
 /// labelled where it sits. Every rep label sits centred under its count.
 struct StrengthCurveChart: View {
     let curve: StrengthCurve

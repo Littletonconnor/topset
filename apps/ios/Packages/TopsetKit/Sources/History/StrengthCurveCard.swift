@@ -38,7 +38,7 @@ struct StrengthCurveCard: View {
                 Divider().overlay(Palette.separator)
                 // Title over detail, so neither wraps beside the other.
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Image(systemName: "trophy.fill").foregroundStyle(Palette.record).accessibilityHidden(true)
+                    Image(systemName: "star").foregroundStyle(Palette.record).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Space.s1) {
                         Text(verbatim: next.title).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                         Text(verbatim: next.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)

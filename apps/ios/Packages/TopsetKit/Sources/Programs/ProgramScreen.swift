@@ -85,8 +85,8 @@ struct ProgramScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
+        .titleOnScroll(program.name)
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isActive {
                 Button("Edit") { editing = true }
