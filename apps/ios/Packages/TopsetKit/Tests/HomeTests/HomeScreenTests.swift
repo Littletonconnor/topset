@@ -24,7 +24,12 @@
             DemoSeed.apply("week3", to: container.mainContext)
             let host = UIHostingController(
                 rootView: HomeScreen(onRoute: { _ in }).modelContainer(container).environment(\.dynamicTypeSize, text))
-            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 852))
+            // Package tests run with no app scene, so `UIWindow(windowScene:)` has
+            // nothing to take, and iOS 26 deprecates `UIWindow(frame:)`. A plain
+            // NSObject init gives a scene-less window the same way.
+            let made = (UIWindow.self as NSObject.Type).init()
+            let window = try #require(made as? UIWindow)
+            window.frame = CGRect(x: 0, y: 0, width: width, height: 852)
             window.rootViewController = host
             window.makeKeyAndVisible()
             // Home builds its data off the main actor, then draws every part.
