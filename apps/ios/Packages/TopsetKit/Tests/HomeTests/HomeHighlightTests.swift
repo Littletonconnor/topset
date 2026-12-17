@@ -12,6 +12,7 @@ struct HomeHighlightTests {
         var data = HomeData()
         data.now = now
         data.mainLift = "back-squat"
+        data.liftRanking = ["back-squat"]
         data.lifts["back-squat"] = HomeData.Lift(
             exerciseID: "back-squat", name: "Back squat", e1rmLb: 315, changeLb: changeLb, points: [300, 305, 315],
             asOf: now)
@@ -35,6 +36,16 @@ struct HomeHighlightTests {
     func quiet() {
         #expect(HomeHighlight.from(data(changeLb: 1, recordAgo: 9)).isEmpty)
         #expect(HomeHighlight.from(data(changeLb: nil, recordAgo: nil)).isEmpty)
+    }
+
+    @Test("a lift already on a pinned Est. max card is skipped for the next one that moved")
+    func skipsPinned() {
+        var both = data(changeLb: 10, recordAgo: nil)
+        both.lifts["deadlift"] = HomeData.Lift(
+            exerciseID: "deadlift", name: "Deadlift", e1rmLb: 405, changeLb: -10, points: [415, 405], asOf: now)
+        both.liftRanking = ["back-squat", "deadlift"]
+        #expect(HomeHighlight.from(both, skipping: ["back-squat"]).map(\.id) == ["strength-deadlift"])
+        #expect(HomeHighlight.from(both, skipping: ["back-squat", "deadlift"]).isEmpty)
     }
 
     @Test("a record this week is a highlight")

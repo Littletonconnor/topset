@@ -59,6 +59,7 @@ nonisolated extension HomeData {
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         mainLift = Self.mainLift(inputs.workouts)
+        liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
         volume = Self.volume(thisWeek, sets: inputs.loggedSets)
         latestRecord = Self.latestRecord(inputs.stats)
         recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
@@ -108,6 +109,18 @@ nonisolated extension HomeData {
             $0[$1, default: 0] += 1
         }
         return counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+    }
+
+    /// The lifts with an est. max, in the most workouts first, then by name.
+    static func ranking(_ workouts: [Workout], lifts: [String: Lift]) -> [String] {
+        let counts = workouts.flatMap { Set($0.exercises.map(\.exerciseID)) }.reduce(into: [String: Int]()) {
+            $0[$1, default: 0] += 1
+        }
+        return lifts.values.sorted { lhs, rhs in
+            let (left, right) = (counts[lhs.exerciseID] ?? 0, counts[rhs.exerciseID] ?? 0)
+            return left != right ? left > right : lhs.name < rhs.name
+        }
+        .map(\.exerciseID)
     }
 
     /// Hard sets this week per muscle group, counted as the training summary

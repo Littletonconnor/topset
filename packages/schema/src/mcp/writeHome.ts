@@ -40,7 +40,15 @@ export const GetHomeContextOutput = z.object({
   /** Empty: nothing is due, so end the run. */
   due: z.array(DueItem),
   /** What the lifter keeps on Home, in order. */
-  widgets: z.array(z.object({ type: WidgetType, size: WidgetSize, exercise: ExerciseRef.nullable() })),
+  widgets: z.array(
+    z.object({
+      type: WidgetType,
+      size: WidgetSize,
+      exercises: z
+        .array(ExerciseRef)
+        .describe("Strength's lifts, as the lifter chose them. Empty: their three most-trained lifts."),
+    }),
+  ),
   goals: z.array(
     z.object({
       id: LifterGoalID,

@@ -28,12 +28,11 @@ import { envelope, readContext } from "./readContext.ts";
 type Output = z.input<typeof GetHomeContextOutput>;
 
 function one(widget: BuiltInWidget, size: HomeItem["size"]) {
-  const exercise = widget.exercise_id === null ? undefined : exerciseById(widget.exercise_id);
-  return {
-    type: widget.type,
-    size,
-    exercise: exercise === undefined ? null : { id: exercise.id, name: exercise.name },
-  };
+  const exercises = (widget.exercise_ids ?? []).flatMap((id) => {
+    const exercise = exerciseById(id);
+    return exercise === undefined ? [] : [{ id: exercise.id, name: exercise.name }];
+  });
+  return { type: widget.type, size, exercises };
 }
 
 function widgetsOf(items: readonly HomeItem[]): Output["widgets"] {

@@ -22498,6 +22498,8 @@ extension Components {
             package var _type: Components.Schemas.WidgetType
             /// - Remark: Generated from `#/components/schemas/BuiltInWidget/exercise_id`.
             package var exerciseId: Components.Schemas.ExerciseID?
+            /// - Remark: Generated from `#/components/schemas/BuiltInWidget/exercise_ids`.
+            package var exerciseIds: [Components.Schemas.ExerciseID]?
             /// - Remark: Generated from `#/components/schemas/BuiltInWidget/goal_id`.
             package var goalId: Components.Schemas.LifterGoalID?
             /// Creates a new `BuiltInWidget`.
@@ -22505,19 +22507,23 @@ extension Components {
             /// - Parameters:
             ///   - _type:
             ///   - exerciseId:
+            ///   - exerciseIds:
             ///   - goalId:
             package init(
                 _type: Components.Schemas.WidgetType,
                 exerciseId: Components.Schemas.ExerciseID? = nil,
+                exerciseIds: [Components.Schemas.ExerciseID]? = nil,
                 goalId: Components.Schemas.LifterGoalID? = nil
             ) {
                 self._type = _type
                 self.exerciseId = exerciseId
+                self.exerciseIds = exerciseIds
                 self.goalId = goalId
             }
             package enum CodingKeys: String, CodingKey {
                 case _type = "type"
                 case exerciseId = "exercise_id"
+                case exerciseIds = "exercise_ids"
                 case goalId = "goal_id"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -22530,6 +22536,10 @@ extension Components {
                     Components.Schemas.ExerciseID.self,
                     forKey: .exerciseId
                 )
+                self.exerciseIds = try container.decodeIfPresent(
+                    [Components.Schemas.ExerciseID].self,
+                    forKey: .exerciseIds
+                )
                 self.goalId = try container.decodeIfPresent(
                     Components.Schemas.LifterGoalID.self,
                     forKey: .goalId
@@ -22537,6 +22547,7 @@ extension Components {
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "type",
                     "exercise_id",
+                    "exercise_ids",
                     "goal_id"
                 ])
             }

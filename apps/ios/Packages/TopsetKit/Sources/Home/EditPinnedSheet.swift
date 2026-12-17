@@ -16,16 +16,17 @@ struct EditPinnedSheet: View {
     let insights: [String: HomeInsight]
     let onChange: ([HomeItemRecord]) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// The Est. max card whose lifts are being chosen.
+    @State private var choosing: String?
 
     var body: some View {
         NavigationStack {
             List {
                 Section("Pinned") {
                     ForEach(pinned) { item in
-                        HStack(spacing: Space.s3) {
-                            RowIcon(systemImage(item))
-                            Text(verbatim: title(item)).font(.topsetBody).foregroundStyle(Palette.ink).lineLimit(2)
-                        }
+                        PinnedRow(
+                            title: title(item), systemImage: systemImage(item), opens: item.strengthWidget != nil,
+                            open: { choosing = item.id })
                     }
                     .onMove { from, to in
                         var next = pinned
@@ -50,6 +51,7 @@ struct EditPinnedSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
+            .navigationDestination(item: $choosing) { chooseLifts($0) }
             .navigationTitle("Edit Pinned")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -62,6 +64,15 @@ struct EditPinnedSheet: View {
 
     private var pinned: [HomeItemRecord] { items.filter(\.isPinned) }
 
+    @ViewBuilder
+    private func chooseLifts(_ id: String) -> some View {
+        if let widget = items.first(where: { $0.id == id })?.strengthWidget {
+            ChooseLiftsList(data: data, widget: widget) { ids in
+                onChange(items.map { $0.id == id ? $0.choosingLifts(ids) : $0 })
+            }
+        }
+    }
+
     /// Charts not pinned yet, ready ones first, each keeping the library's order.
     private var addable: [WidgetType] {
         let present = Set(items.flatMap(HomeStarter.widgetTypes))
@@ -71,7 +82,7 @@ struct EditPinnedSheet: View {
     }
 
     private func add(_ type: WidgetType) {
-        let widget = BuiltInWidget(type: type, exerciseID: type == .strength ? data.mainLift : nil)
+        let widget = BuiltInWidget(type: type)
         onChange(
             items + [.widget(id: "\(type.rawValue)-\(ULID.make())", size: HomeStarter.size(of: type), widget: widget)])
     }
@@ -79,8 +90,10 @@ struct EditPinnedSheet: View {
     private func title(_ item: HomeItemRecord) -> String {
         switch item {
         case .widget(_, _, let widget):
-            if widget.type == .strength, let lift = (widget.exerciseID ?? data.mainLift).flatMap({ data.lifts[$0] }) {
-                return "\(widget.type.title) · \(lift.name)"
+            let lifts = widget.type == .strength ? data.strengthLifts(widget) : []
+            if !lifts.isEmpty {
+                let names = lifts.map { LiftTrends.shortName($0.name) }.formatted(.list(type: .and))
+                return "\(widget.type.title) · \(names)"
             }
             return widget.type.title
         case .stack(_, _, let widgets): return widgets.map(\.type.title).joined(separator: ", ")

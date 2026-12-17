@@ -60,7 +60,7 @@ struct HomeStarterTests {
         #expect(item == .aiStack(id: "ai", size: .medium))
     }
 
-    @Test("Strength carries the lift it draws")
+    @Test("Strength starts with no lift chosen, so it shows the most-trained")
     func strengthLift() throws {
         var facts = HomeStarter.Facts()
         facts.workouts = 20
@@ -69,7 +69,7 @@ struct HomeStarterTests {
         let item = try #require(HomeStarter.next(after: [week], stage: .building, facts: facts))
         #expect(item.size == .medium)
         if case .widget(_, _, let widget) = item {
-            #expect(widget == BuiltInWidget(type: .strength, exerciseID: "deadlift"))
+            #expect(widget == BuiltInWidget(type: .strength))
         } else {
             Issue.record("expected a widget")
         }

@@ -13,9 +13,7 @@ struct WidgetView: View {
     var body: some View {
         switch widget.type {
         case .strength:
-            StrengthWidget(lift: (widget.exerciseID ?? data.mainLift).flatMap { data.lifts[$0] }, size: sizeClass)
-                .onTapGesture { if let id = widget.exerciseID ?? data.mainLift { onRoute(.exercise(id: id)) } }
-                .zoomSource((widget.exerciseID ?? data.mainLift).flatMap { HomeRoute.exercise(id: $0).zoomID })
+            StrengthWidget(lifts: data.strengthLifts(widget), size: sizeClass) { onRoute(.exercise(id: $0)) }
         case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.history) }
         case .records: RecordsWidget(data: data, size: sizeClass)
@@ -50,7 +48,7 @@ extension WidgetType {
     /// The widget's name in the gallery and menus.
     var title: String {
         switch self {
-        case .strength: String(localized: "Strength")
+        case .strength: String(localized: "Est. max")
         case .week: String(localized: "Week")
         case .calendar: String(localized: "Calendar")
         case .records: String(localized: "Records")
