@@ -14,6 +14,12 @@ nonisolated struct SetLine: Hashable, Sendable {
         let hasUnit: Bool
         /// "6, 6, 5", "0:55, 1:05", "500 m in 1:58".
         let figures: String
+        /// Sets at this weight with reps logged.
+        var done = 0
+        /// "8" when every set had the same reps, else `figures`.
+        var reps = ""
+        /// "RPE 8" or "RPE 7–9"; nil when none was rated.
+        var rpe: String?
     }
 
     let groups: [Group]
@@ -29,20 +35,15 @@ nonisolated struct SetLine: Hashable, Sendable {
                 work.isEmpty
                 ? [] : [Group(load: nil, hasUnit: false, figures: Self.list(work.map { columns.figure(of: $0) }))]
         } else {
-            var runs: [(load: Double?, reps: [String])] = []
+            var runs: [[SetInput]] = []
             for set in work {
-                let reps = set.reps.map(String.init) ?? "–"
-                if let last = runs.last, last.load == set.loadLb {
-                    runs[runs.count - 1].reps.append(reps)
+                if let last = runs.last?.last, last.loadLb == set.loadLb {
+                    runs[runs.count - 1].append(set)
                 } else {
-                    runs.append((set.loadLb, [reps]))
+                    runs.append([set])
                 }
             }
-            groups = runs.map { run in
-                Group(
-                    load: run.load.map { loadText($0) } ?? "BW", hasUnit: run.load != nil,
-                    figures: run.reps.joined(separator: ", "))
-            }
+            groups = runs.map(Self.group)
         }
         let rated = work.contains { $0.rpe != nil }
         rpe = rated ? "RPE " + work.map { $0.rpe.map(decimalText) ?? "–" }.joined(separator: ", ") : nil
@@ -61,4 +62,18 @@ nonisolated struct SetLine: Hashable, Sendable {
     var isEmpty: Bool { groups.isEmpty }
 
     private static func list(_ figures: [String]) -> String { figures.joined(separator: ", ") }
+
+    /// Sets in a row at one weight as a group.
+    private static func group(_ run: [SetInput]) -> Group {
+        let load = run.first?.loadLb
+        let reps = run.map { $0.reps.map(String.init) ?? "–" }
+        let rated = run.compactMap(\.rpe)
+        let rpe = rated.min().map { low in
+            let high = rated.max() ?? low
+            return "RPE " + (low == high ? decimalText(low) : "\(decimalText(low))–\(decimalText(high))")
+        }
+        return Group(
+            load: load.map { loadText($0) } ?? "BW", hasUnit: load != nil, figures: list(reps),
+            done: run.count(where: { $0.reps != nil }), reps: Set(reps).count == 1 ? reps[0] : list(reps), rpe: rpe)
+    }
 }

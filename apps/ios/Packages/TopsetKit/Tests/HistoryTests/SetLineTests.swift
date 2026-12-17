@@ -30,4 +30,20 @@ struct SetLineTests {
         #expect(line.rpe == nil)
         #expect(SetLine([set(45, 8, warmup: true)]).isEmpty)
     }
+
+    @Test("each weight counts its logged sets, its reps once when they match, and its RPE range")
+    func rows() {
+        let line = SetLine([set(265, 7, rpe: 8), set(225, 8, rpe: 8), set(225, 8, rpe: 9), set(225, 7), set(225, nil)])
+        let top = line.groups[0]
+        let back = line.groups[1]
+        #expect(top.done == 1)
+        #expect(top.reps == "7")
+        #expect(top.rpe == "RPE 8")
+        #expect(back.done == 3)
+        #expect(back.reps == "8, 8, 7, –")
+        #expect(back.rpe == "RPE 8–9")
+        let same = SetLine([set(225, 8), set(225, 8)]).groups[0]
+        #expect(same.reps == "8")
+        #expect(same.rpe == nil)
+    }
 }
