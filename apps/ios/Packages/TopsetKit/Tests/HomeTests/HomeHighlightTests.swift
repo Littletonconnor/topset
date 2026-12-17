@@ -16,7 +16,9 @@ struct HomeHighlightTests {
             exerciseID: "back-squat", name: "Back squat", e1rmLb: 315, changeLb: changeLb, points: [300, 305, 315],
             asOf: now)
         data.latestRecord = days.map {
-            HomeData.Record(name: "Bench press", setText: "225 × 5", date: now.addingTimeInterval(-$0 * 86_400))
+            HomeData.Record(
+                exerciseID: "bench-press", name: "Bench press", setText: "225 × 5",
+                date: now.addingTimeInterval(-$0 * 86_400))
         }
         return data
     }
@@ -41,5 +43,6 @@ struct HomeHighlightTests {
     func record() {
         let found = HomeHighlight.from(data(changeLb: nil, recordAgo: 2))
         #expect(found.map(\.sentence) == ["New record on Bench press"])
+        #expect(found.first?.route == .exercise(id: "bench-press"))
     }
 }
