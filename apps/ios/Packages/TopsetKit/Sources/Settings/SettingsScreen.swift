@@ -169,7 +169,7 @@ public struct SettingsScreen: View {
     private func notificationsSummary(_ preferences: Preferences?) -> String {
         guard let preferences else { return "" }
         return Self.notificationsSummary(
-            restDone: preferences.notifyRestDone, drafts: preferences.notifyAIDrafts,
+            drafts: preferences.notifyAIDrafts,
             reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
             weekly: preferences.notifyWeeklySummary)
     }

@@ -45,6 +45,8 @@ struct AppTabs: View {
     @State var connectAfterWorkout = false
     /// The Today card the open sheet or workout zoomed out of; fixed until it closes.
     @State var zoomSource: String?
+    /// Keeps Topset running with the phone locked, so the Live Activity can sound the end of a rest.
+    @State var liveSession = LiveWorkoutSession()
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
@@ -120,6 +122,8 @@ struct AppTabs: View {
             openPendingImport()
         }
         .onChange(of: sheet) { openPendingImport() }
+        .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
+        .onDisappear { liveSession.end() }
         .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
     }
 

@@ -1,3 +1,4 @@
+import Health
 import History
 import Home
 import Logging
@@ -35,6 +36,19 @@ extension AppTabs {
                 AnyView(LiftPeek(exerciseID: exerciseID, before: before, plannedLoadLb: load, plannedReps: reps))
             }
         }
+    }
+
+    /// Changes when the running workout does, open or minimized, or the lifter
+    /// turns the sound at the end of a rest on or off.
+    var liveSessionKey: String {
+        "\((workout ?? minimized)?.id ?? "")|\(WorkoutActivity.soundsRestEnd(for: athlete))"
+    }
+
+    func followLiveSession() {
+        let running = workout ?? minimized
+        liveSession.follow(
+            workoutID: running?.id, startedAt: running?.startedAt,
+            wanted: WorkoutActivity.soundsRestEnd(for: athlete))
     }
 
     func reopen() {

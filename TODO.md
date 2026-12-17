@@ -41,6 +41,14 @@ named, or tell any thread.
       [RFC 0027](rfc/0027-home-as-a-summary.md). On the next TestFlight
       build, check the week card's lifted and planned days, Today's lifts,
       Highlights and Edit Pinned, and say what feels off.
+- [ ] 🙋 **Check the end of a rest on your phone** (since 17 Dec; thread
+      "Show rest and next set on the Lock Screen";
+      [Widgets and notifications page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-dir2x),
+      boards LR.1 and LR.2). On the next TestFlight build, with Apple Health
+      allowed, log a set, lock the phone and put it in a pocket. When the
+      rest ends the screen should wake on Rest over with one chime, with no
+      notification. iOS asks once about workout data while locked. Say if it
+      stays dark: then the Live Activity only changes silently.
 - [ ] 🙋 **Feel the delight pass on your phone** (since 15 Dec; thread
       "Design delight: haptics, sounds, record moments"). On the next
       TestFlight build, log a set, finish a rest, beat a best and finish a
@@ -715,8 +723,9 @@ workout appears in Apple Health.** Readiness was dropped (12 Dec).
 ## Notifications, the rest of the redesign
 
 The Lock Screen, widgets and notifications redesign (canvas, Widgets and
-notifications page) shipped its Lock Screen, widgets, Rest over, Still running
-and weekly summary parts. **Done when every notification on the canvas's list
+notifications page) shipped its Lock Screen, widgets, Still running and weekly
+summary parts. The end of a rest is no longer a notification: the Live
+Activity sounds it (Lock Screen, "Rest on the Lock Screen"). **Done when every notification on the canvas's list
 arrives as drawn.**
 
 - [ ] 🤖 Training-day reminders name the day and its first set: "Upper B
@@ -726,9 +735,6 @@ arrives as drawn.**
       logged, once, with Move to tomorrow and Skip it.
 - [ ] 🤖 Touch-and-hold actions: Finish and Keep going on Still running,
       Review and Reject on an AI's draft (never Accept).
-- [ ] 🙋 Turn on Time Sensitive Notifications for `app.topset.Topset` in the
-      developer portal, so Rest over gets through a Focus; then 🤖 add the
-      entitlement.
 
 ## Close the gaps with big workout apps
 
