@@ -4,121 +4,166 @@ import Store
 import SwiftUI
 
 /// The whole rest timer, from a tap on the rest bar: a ring you can read
-/// from the floor, presets for this rest, ±15 s, Skip, and the set it leads
-/// to. Swipe down to go back; the bar keeps counting.
+/// from the floor, −15, Skip rest and +15 together under the thumb, the
+/// rest's length as one segmented row, and the set it leads to. An inset
+/// sheet, so the workout stays in view behind it; swipe down or Close to go
+/// back, and the bar keeps counting.
 struct RestTimerSheet: View {
     let workout: Workout
     /// "Back Squat".
     let exercise: String?
-    /// "Back Squat · set 2 · 240 × 4".
-    let upNext: String?
+    /// "Back Squat" and "Set 2 · 240 × 4 @ 8".
+    let upNext: UpNext?
     let onAdjust: (Int) -> Void
     let onSkip: () -> Void
 
     @Environment(\.dismiss) private var dismiss
 
     static let presets = [60, 90, 120, 150, 180, 240]
+    static let ringSize: CGFloat = 212
 
     var body: some View {
-        VStack(spacing: Space.s5) {
-            HStack {
-                Text(exercise.map { "Rest · \($0)" } ?? String(localized: "Rest"))
-                    .font(.topsetLabel)
-                    .foregroundStyle(Palette.ink2)
-                Spacer()
-            }
+        VStack(spacing: Space.s4) {
+            header
             TimelineView(.periodic(from: .now, by: 0.25)) { context in
                 ring(remaining: workout.restEndsAt.map { $0.timeIntervalSince(context.date) } ?? 0)
             }
-            presetRow
-            HStack(spacing: Space.s2) {
-                control(Text(verbatim: "−15")) { onAdjust(-15) }.accessibilityLabel("Rest 15 seconds less")
-                control(Text(verbatim: "+15")) { onAdjust(15) }.accessibilityLabel("Rest 15 seconds more")
-                control(Text("Skip rest"), prominent: true) {
-                    onSkip()
-                    dismiss()
-                }
-                .layoutPriority(1)
-            }
+            .padding(.vertical, Space.s2)
+            controls
+            presetPicker
             if let upNext {
-                HStack(spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text("Next")
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .padding(.leading, Space.s1)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Next").font(.topsetMicro)
-                            .foregroundStyle(Palette.ink2)
-                        Text(verbatim: upNext).font(.topsetCallout.weight(.semibold)).monospacedDigit()
+                        Text(verbatim: upNext.set)
+                            .font(.system(.body, weight: .semibold)).monospacedDigit()
                             .foregroundStyle(Palette.ink)
+                        Text(verbatim: upNext.lift)
+                            .font(.system(.subheadline))
+                            .foregroundStyle(Palette.ink2)
                     }
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.s4)
+                    .padding(.vertical, Space.s3)
+                    .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
                 }
-                .padding(Space.s3)
-                .background(Palette.fillControl, in: .rect(cornerRadius: Radius.md))
                 .accessibilityElement(children: .combine)
             }
         }
         .padding(.horizontal, Space.s5)
-        .padding(.top, Space.s6)
-        .presentationDetents([.large])
+        .padding(.top, Space.s4)
+        .padding(.bottom, Space.s5)
+        .presentationDetents(Self.detents)
         .presentationDragIndicator(.visible)
-        .presentationBackground(Palette.surface2)
         .onChange(of: workout.restEndsAt) { _, ends in
             if ends == nil { dismiss() }
         }
     }
 
+    /// Tall enough for everything at the default text size; larger text
+    /// sizes open it full height.
+    static let detents: Set<PresentationDetent> = [.height(620), .large]
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Rest").font(.topsetTitle3)
+                if let exercise {
+                    Text(verbatim: exercise)
+                        .font(.system(.subheadline))
+                        .foregroundStyle(Palette.ink2)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(.body, weight: .semibold))
+                    .frame(width: HitTarget.min, height: HitTarget.min)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel("Close")
+        }
+    }
+
     private func ring(remaining: TimeInterval) -> some View {
         let total = workout.restTotalSeconds
-        let seconds = max(0, Int(remaining.rounded(.up)))
-        let fraction = total > 0 ? min(1, max(0, remaining / Double(total))) : 0
+        let seconds = RestDock.seconds(remaining)
         return ZStack {
-            Circle().stroke(Palette.fillControl, lineWidth: 10)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(Palette.accentText, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            RestRing(fraction: RestDock.fraction(remaining, of: total), lineWidth: 12)
             VStack(spacing: 2) {
                 Text(verbatim: RestDock.clock(seconds))
                     .numberStyle(.hero)
                     .fontWeight(.semibold)
                     .contentTransition(.numericText(countsDown: true))
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
                 Text("of \(RestDock.clock(total))")
-                    .font(.topsetFootnote).monospacedDigit()
+                    .font(.system(.subheadline)).monospacedDigit()
                     .foregroundStyle(Palette.ink2)
             }
         }
-        .frame(width: 236, height: 236)
+        .frame(width: Self.ringSize, height: Self.ringSize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Rest, \(seconds) seconds left of \(total)")
     }
 
-    private var presetRow: some View {
-        HStack(spacing: Space.s1) {
-            ForEach(Self.presets, id: \.self) { preset in
-                let on = preset == workout.restTotalSeconds
-                Button {
-                    onAdjust(preset - workout.restTotalSeconds)
-                } label: {
-                    Text(verbatim: RestDock.clock(preset))
-                        .font(.system(.subheadline, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(on ? Palette.bg : Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                        .background(on ? Palette.ink : Palette.fillControl, in: .capsule)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Rest \(preset) seconds")
-                .accessibilityAddTraits(on ? .isSelected : [])
+    /// −15, Skip rest, +15: one row, Skip in the middle where the thumb lands.
+    private var controls: some View {
+        HStack(spacing: Space.s3) {
+            nudge(-15).accessibilityLabel("Rest 15 seconds less")
+            Button {
+                onSkip()
+                dismiss()
+            } label: {
+                Text("Skip rest")
+                    .font(.system(.body, weight: .semibold))
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
+                    .background(Palette.accent, in: .capsule)
+                    .contentShape(.capsule)
             }
+            .buttonStyle(.plain)
+            nudge(15).accessibilityLabel("Rest 15 seconds more")
         }
     }
 
-    private func control(_ label: Text, prominent: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            label
+    private func nudge(_ seconds: Int) -> some View {
+        Button {
+            onAdjust(seconds)
+        } label: {
+            Text(verbatim: seconds < 0 ? "−\(-seconds)" : "+\(seconds)")
                 .font(.system(.body, weight: .semibold)).monospacedDigit()
-                .foregroundStyle(prominent ? Palette.onAccent : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: HitTarget.gym)
-                .background(prominent ? Palette.accent : Palette.fillControl, in: .capsule)
+                .foregroundStyle(Palette.ink)
+                .frame(width: HitTarget.primary, height: HitTarget.primary)
+                .background(Palette.fillControl, in: .circle)
+                .contentShape(.circle)
         }
         .buttonStyle(.plain)
+    }
+
+    /// The rest's length as iOS's own segmented control, the current one
+    /// picked. A length off the list (after ±15) leaves none picked.
+    private var presetPicker: some View {
+        Picker(
+            "Rest for",
+            selection: Binding(
+                get: { workout.restTotalSeconds },
+                set: { preset in onAdjust(preset - workout.restTotalSeconds) }
+            )
+        ) {
+            ForEach(Self.presets, id: \.self) { preset in
+                Text(verbatim: RestDock.clock(preset)).monospacedDigit()
+                    .accessibilityLabel(Text("\(preset) seconds"))
+                    .tag(preset)
+            }
+        }
+        .pickerStyle(.segmented)
+        .controlSize(.large)
     }
 }

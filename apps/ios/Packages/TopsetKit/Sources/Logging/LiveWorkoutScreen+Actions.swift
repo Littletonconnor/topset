@@ -167,7 +167,7 @@ extension LiveWorkoutScreen {
             RestTimerSheet(
                 workout: workout,
                 exercise: restExercise,
-                upNext: WorkoutProgress(workout).current.map(upNextLine),
+                upNext: WorkoutProgress(workout).current.map(upNext),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
                 onSkip: { log.endRest(of: workout) }
             )
