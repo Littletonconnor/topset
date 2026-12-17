@@ -43,7 +43,7 @@ struct SetRowsView: View {
     @ViewBuilder
     private func squares(done: Int, slots: Int) -> some View {
         if slots > Self.squaresMax {
-            Text(verbatim: "\(done) sets").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: done == 1 ? "1 set" : "\(done) sets").font(.topsetFootnote).foregroundStyle(Palette.ink2)
         } else {
             HStack(spacing: 3) {
                 ForEach(0..<slots, id: \.self) { index in
