@@ -1,8 +1,8 @@
 {
   "meta": {
-    "version": "0.4.0",
-    "generated": "2026-12-13",
-    "count": 677,
+    "version": "0.5.0",
+    "generated": "2026-12-17",
+    "count": 694,
     "vocab": {
       "movement_pattern": [
         "ankle_dorsiflexion",
@@ -915,7 +915,9 @@
       "aliases": [
         "chest press",
         "seated chest press",
-        "selectorized chest press"
+        "selectorized chest press",
+        "machine bench press",
+        "leverage chest press"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -945,7 +947,8 @@
       "id": "incline-machine-chest-press",
       "name": "Incline Machine Chest Press",
       "aliases": [
-        "incline chest press machine"
+        "incline chest press machine",
+        "leverage incline chest press"
       ],
       "movement_pattern": "incline_push",
       "primary_muscles": [
@@ -971,7 +974,8 @@
       "id": "decline-machine-chest-press",
       "name": "Decline Machine Chest Press",
       "aliases": [
-        "decline chest press machine"
+        "decline chest press machine",
+        "leverage decline chest press"
       ],
       "movement_pattern": "decline_push",
       "primary_muscles": [
@@ -2914,7 +2918,9 @@
       "name": "Machine Shoulder Press",
       "aliases": [
         "shoulder press machine",
-        "seated machine press"
+        "seated machine press",
+        "leverage shoulder press",
+        "machine military press"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -6134,7 +6140,8 @@
       "aliases": [
         "hammer strength row",
         "iso-lateral row",
-        "iso-lateral row machine"
+        "iso-lateral row machine",
+        "leverage iso row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -6307,7 +6314,8 @@
       "name": "Plate-Loaded High Row",
       "aliases": [
         "hammer strength high row",
-        "iso-lateral high row"
+        "iso-lateral high row",
+        "leverage high row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -6716,7 +6724,8 @@
       "name": "Machine Shrug",
       "aliases": [
         "plate loaded shrug",
-        "shrug machine"
+        "shrug machine",
+        "leverage shrug"
       ],
       "movement_pattern": "shrug",
       "primary_muscles": [
@@ -7188,7 +7197,8 @@
       "aliases": [
         "single leg rdl",
         "sl rdl",
-        "one leg deadlift"
+        "one leg deadlift",
+        "kettlebell single-leg deadlift"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -9534,7 +9544,9 @@
       "name": "Dumbbell Reverse Lunge",
       "aliases": [
         "reverse lunge",
-        "back lunge"
+        "back lunge",
+        "dumbbell rear lunge",
+        "rear lunge"
       ],
       "movement_pattern": "lunge",
       "primary_muscles": [
@@ -10104,7 +10116,8 @@
       "aliases": [
         "quad extension",
         "knee extension",
-        "leg ext"
+        "leg ext",
+        "plate-loaded leg extension"
       ],
       "movement_pattern": "knee_extension",
       "primary_muscles": [
@@ -10210,7 +10223,8 @@
       "id": "seated-leg-curl",
       "name": "Seated Leg Curl",
       "aliases": [
-        "seated hamstring curl"
+        "seated hamstring curl",
+        "plate-loaded leg curl"
       ],
       "movement_pattern": "knee_flexion",
       "primary_muscles": [
@@ -10816,7 +10830,8 @@
       "name": "Cable Glute Kickback",
       "aliases": [
         "cable kickback",
-        "glute kickback"
+        "glute kickback",
+        "cable hip extension"
       ],
       "movement_pattern": "hip_extension",
       "primary_muscles": [
@@ -11921,7 +11936,9 @@
       "name": "Hammer Curl",
       "aliases": [
         "db hammer curl",
-        "neutral grip curl"
+        "neutral grip curl",
+        "alternate hammer curl",
+        "alternating hammer curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -12719,7 +12736,8 @@
         "skullcrusher",
         "lying triceps extension",
         "french press",
-        "ltc"
+        "ltc",
+        "lying triceps press"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12878,7 +12896,8 @@
       "aliases": [
         "overhead rope extension",
         "cable overhead extension",
-        "french press cable"
+        "french press cable",
+        "kneeling cable triceps extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -17941,7 +17960,8 @@
       "aliases": [
         "stairmaster",
         "stair stepper",
-        "stepmill"
+        "stepmill",
+        "step mill"
       ],
       "movement_pattern": "cardio",
       "primary_muscles": [
@@ -17970,7 +17990,10 @@
         "bike",
         "exercise bike",
         "spin bike",
-        "cycling"
+        "cycling",
+        "bikeerg",
+        "bike erg",
+        "upright bike"
       ],
       "movement_pattern": "cardio",
       "primary_muscles": [
@@ -18665,6 +18688,498 @@
       "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "cardio",
+      "cues": []
+    },
+    {
+      "id": "upper-body-ergometer",
+      "name": "Upper Body Ergometer",
+      "aliases": [
+        "ube",
+        "arm bike",
+        "arm ergometer",
+        "arm cycle",
+        "hand bike"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "front_delts",
+        "upper_back"
+      ],
+      "equipment": [
+        "cardio_machine"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "cardio",
+      "equipment_badge": "cardio",
+      "cues": []
+    },
+    {
+      "id": "jacob-s-ladder",
+      "name": "Jacob's Ladder",
+      "aliases": [
+        "jacobs ladder",
+        "ladder climber"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "quads",
+        "glutes",
+        "front_delts"
+      ],
+      "equipment": [
+        "cardio_machine"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "cardio",
+      "equipment_badge": "cardio",
+      "cues": []
+    },
+    {
+      "id": "curved-treadmill-run",
+      "name": "Curved Treadmill Run",
+      "aliases": [
+        "curved treadmill",
+        "airrunner",
+        "assault runner",
+        "woodway curve",
+        "non-motorized treadmill",
+        "manual treadmill"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "glutes",
+        "calves"
+      ],
+      "equipment": [
+        "cardio_machine"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "distance_time",
+      "distance_unit": "long",
+      "icon": "cardio",
+      "equipment_badge": "cardio",
+      "cues": []
+    },
+    {
+      "id": "machine-deadlift",
+      "name": "Machine Deadlift",
+      "aliases": [
+        "lever deadlift",
+        "leverage deadlift",
+        "hammer strength deadlift",
+        "ground base deadlift",
+        "deadlift machine"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "quads",
+        "lower_back",
+        "traps"
+      ],
+      "equipment": [
+        "plate_loaded_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "machine",
+      "cues": []
+    },
+    {
+      "id": "jammer-press",
+      "name": "Jammer Press",
+      "aliases": [
+        "jammer",
+        "ground base jammer",
+        "hammer strength jammer",
+        "linear jammer",
+        "landmine jammer"
+      ],
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "upper_chest",
+        "quads"
+      ],
+      "equipment": [
+        "plate_loaded_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "vertical-press",
+      "equipment_badge": "machine",
+      "cues": []
+    },
+    {
+      "id": "lying-machine-squat",
+      "name": "Lying Machine Squat",
+      "aliases": [
+        "super squat",
+        "lying lever squat",
+        "lying squat machine",
+        "leverage lying squat"
+      ],
+      "movement_pattern": "squat",
+      "primary_muscles": [
+        "quads"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "equipment": [
+        "plate_loaded_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "squat",
+      "equipment_badge": "machine",
+      "cues": []
+    },
+    {
+      "id": "smith-machine-deadlift",
+      "name": "Smith Machine Deadlift",
+      "aliases": [
+        "smith deadlift"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "quads",
+        "traps",
+        "forearms"
+      ],
+      "equipment": [
+        "smith_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "smith",
+      "cues": []
+    },
+    {
+      "id": "smith-machine-good-morning",
+      "name": "Smith Machine Good Morning",
+      "aliases": [
+        "smith good morning"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "lower_back"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "equipment": [
+        "smith_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "smith",
+      "cues": []
+    },
+    {
+      "id": "smith-machine-step-up",
+      "name": "Smith Machine Step-Up",
+      "aliases": [
+        "smith step up"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "smith_machine",
+        "box"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "smith",
+      "cues": []
+    },
+    {
+      "id": "cable-wrist-curl",
+      "name": "Cable Wrist Curl",
+      "aliases": [
+        "low pulley wrist curl",
+        "cable forearm curl"
+      ],
+      "movement_pattern": "wrist",
+      "primary_muscles": [
+        "forearms"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "cable"
+      ],
+      "loading_type": "cable",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "curl",
+      "equipment_badge": "cable",
+      "cues": []
+    },
+    {
+      "id": "dumbbell-clean",
+      "name": "Dumbbell Clean",
+      "aliases": [
+        "db clean",
+        "dumbbell power clean",
+        "dumbbell hang clean"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings",
+        "traps"
+      ],
+      "secondary_muscles": [
+        "quads",
+        "front_delts",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "dumbbell",
+      "cues": []
+    },
+    {
+      "id": "kettlebell-thruster",
+      "name": "Kettlebell Thruster",
+      "aliases": [
+        "kb thruster",
+        "double kettlebell thruster"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "quads",
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "triceps",
+        "abs"
+      ],
+      "equipment": [
+        "kettlebell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "kettlebell",
+      "cues": []
+    },
+    {
+      "id": "kettlebell-jerk",
+      "name": "Kettlebell Jerk",
+      "aliases": [
+        "kb jerk",
+        "double kettlebell jerk",
+        "single arm kettlebell jerk"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "quads",
+        "side_delts"
+      ],
+      "equipment": [
+        "kettlebell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "kettlebell",
+      "cues": []
+    },
+    {
+      "id": "kettlebell-clean-and-jerk",
+      "name": "Kettlebell Clean and Jerk",
+      "aliases": [
+        "kb clean and jerk",
+        "long cycle",
+        "kettlebell long cycle"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "front_delts",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "quads",
+        "hamstrings"
+      ],
+      "equipment": [
+        "kettlebell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "kettlebell",
+      "cues": []
+    },
+    {
+      "id": "barbell-lunge",
+      "name": "Barbell Lunge",
+      "aliases": [
+        "barbell forward lunge",
+        "bb lunge",
+        "stationary barbell lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "hamstrings"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "barbell",
+      "cues": []
+    },
+    {
+      "id": "decline-leg-raise",
+      "name": "Decline Leg Raise",
+      "aliases": [
+        "decline bench leg raise",
+        "decline reverse crunch"
+      ],
+      "movement_pattern": "core_flexion",
+      "primary_muscles": [
+        "abs",
+        "hip_flexors"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "bodyweight",
+        "decline_bench"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "bodyweight",
+      "cues": []
+    },
+    {
+      "id": "sledgehammer-swing",
+      "name": "Sledgehammer Swing",
+      "aliases": [
+        "sledgehammer slam",
+        "sledgehammer",
+        "tire strike",
+        "tire slam"
+      ],
+      "movement_pattern": "core_rotation",
+      "primary_muscles": [
+        "obliques",
+        "abs"
+      ],
+      "secondary_muscles": [
+        "lats",
+        "front_delts",
+        "forearms"
+      ],
+      "equipment": [
+        "tire"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "other",
       "cues": []
     }
   ]

@@ -1,6 +1,6 @@
 # Exercise catalog (seed v0.3.0)
 
-677 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`.
+694 exercises that seed the app's exercise library. `exercises.json` is the source data, `exercises.csv` is the same data for viewing in a spreadsheet, and `build.py` is the script that generates and checks both. To change the catalog, edit a row in `build.py` and re-run `python3 build.py <out-dir>`.
 
 ## What's covered
 

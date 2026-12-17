@@ -9777,7 +9777,7 @@
     {
       "name": "add_exercise",
       "title": "Add an exercise",
-      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. Search with search_exercises first: 677 lifts are already there under many names. It shows in the app's exercise list on the next sync.",
+      "description": "Adds a lift the catalog doesn't have to the lifter's own exercises, at once, so a program can name its id. Search with search_exercises first: 694 lifts are already there under many names. It shows in the app's exercise list on the next sync.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {

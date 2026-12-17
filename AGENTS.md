@@ -62,7 +62,7 @@ up a merge.
 - `packages/training/`: the training math (e1RM, volume, readiness,
   progression), with JSON fixtures the Swift port also runs.
 - `packages/schema/`: the Zod contract for every entity and MCP tool.
-- `packages/catalog/`: the 677-exercise seed catalog.
+- `packages/catalog/`: the 694-exercise seed catalog.
 - `apps/ios/`: the iPhone app. All code is in
   `apps/ios/Packages/TopsetKit/`, one Swift target per layer and feature.
 - `apps/api/`: the Hono API and MCP server, with http and mcp folders over

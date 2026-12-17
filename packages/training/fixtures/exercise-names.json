@@ -26,6 +26,12 @@
     {"name": "Calves", "expected": ["calf"]}
   ],
   "matches": [
+    {"name": "Leverage Chest Press", "source": "user", "expected": {"id": "machine-chest-press", "sure": true}},
+    {"name": "BikeErg", "source": "user", "expected": {"id": "stationary-bike", "sure": true}},
+    {"name": "Arm Bike", "source": "user", "expected": {"id": "upper-body-ergometer", "sure": true}},
+    {"name": "Hammer Strength Deadlift", "source": "user", "expected": {"id": "machine-deadlift", "sure": true}},
+    {"name": "Kettlebell Thruster", "source": "user", "expected": {"id": "kettlebell-thruster", "sure": true}},
+    {"name": "Dumbbell Rear Lunge", "source": "user", "expected": {"id": "dumbbell-reverse-lunge", "sure": true}},
     {"name": "EZ bar skull crushers", "source": "user", "expected": {"id": "ez-bar-skull-crusher", "sure": true}},
     {"name": "Easy bar skull crushers", "source": "user", "expected": {"id": "ez-bar-skull-crusher", "sure": true}},
     {"name": "Rope overhead extensions", "source": "user", "expected": {"id": "overhead-cable-triceps-extension", "sure": true}},
@@ -55,7 +61,7 @@
     {"name": "Lateral Raise (Cable)", "source": "strong", "expected": {"id": "cable-lateral-raise", "sure": true}},
     {"name": "Leg Extension (Machine)", "source": "strong", "expected": {"id": "leg-extension", "sure": true}},
     {"name": "Lying Leg Curl (Machine)", "source": "strong", "expected": {"id": "lying-leg-curl", "sure": true}},
-    {"name": "Lunge (Barbell)", "source": "strong", "expected": {"id": "barbell-walking-lunge", "sure": false}},
+    {"name": "Lunge (Barbell)", "source": "strong", "expected": {"id": "barbell-lunge", "sure": true}},
     {"name": "Overhead Press (Barbell)", "source": "strong", "expected": {"id": "overhead-press", "sure": true}},
     {"name": "Overhead Press (Dumbbell)", "source": "strong", "expected": {"id": "seated-dumbbell-shoulder-press", "sure": true}},
     {"name": "Preacher Curl (Machine)", "source": "strong", "expected": {"id": "machine-preacher-curl", "sure": true}},
