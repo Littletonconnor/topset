@@ -133,6 +133,6 @@ nonisolated extension HomeData {
     static func latestRecord(_ stats: [ExerciseStats]) -> Record? {
         let latest = stats.filter { $0.bestAt != nil }.max { ($0.bestAt ?? .distantPast) < ($1.bestAt ?? .distantPast) }
         guard let latest, let date = latest.bestAt else { return nil }
-        return Record(name: latest.name, setText: latest.bestSetText ?? "", date: date)
+        return Record(exerciseID: latest.exerciseID, name: latest.name, setText: latest.bestSetText ?? "", date: date)
     }
 }

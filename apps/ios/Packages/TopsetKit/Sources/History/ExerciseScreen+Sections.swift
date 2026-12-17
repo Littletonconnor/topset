@@ -6,6 +6,30 @@ import Training
 
 /// The page's tabs, section titles and the rows several sections share.
 extension ExerciseScreen {
+    /// The lift's drawing, name, what it works and how sure Topset is of it.
+    var header: some View {
+        HStack(spacing: Space.s3) {
+            ExerciseIcon(exerciseID, size: 56)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: Catalog.name(exerciseID)).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
+                    Badge(verbatim: words).padding(.top, Space.s1)
+                }
+                if let pinned {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                        Image(systemName: "pin").foregroundStyle(Palette.ink3)
+                        Text(verbatim: pinned)
+                    }
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.top, Space.s1)
+                }
+            }
+        }
+        .padding(.top, Space.s2)
+        .accessibilityElement(children: .combine)
+    }
+
     /// A hold's, carry's or cardio's own best, then Sets a week.
     var tabs: [Tab] { [.measure, .sets] }
 

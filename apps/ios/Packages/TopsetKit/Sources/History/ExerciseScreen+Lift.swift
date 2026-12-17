@@ -4,26 +4,78 @@ import Store
 import SwiftUI
 import Training
 
-/// A lift's page in the order a lifter asks: Next time, Last time, Records,
-/// Strength and Sessions, then Sets a week as a row.
+/// A lift's page in three tabs, in the order a lifter asks: Recent (what I
+/// did last time, and every session on one scale, so the list reads as the
+/// trend), Progress (est. max over a range, compared with a month, six months,
+/// a year ago) and Records (my bests, now against a year ago, and how heavy,
+/// how often).
 extension ExerciseScreen {
     @ViewBuilder
     func liftPage(_ history: ExerciseHistory) -> some View {
-        if let nextTime {
-            NextTimeCard(target: nextTime.target, because: nextTime.because)
+        Picker("Show", selection: $liftTab) {
+            Text("Recent").tag(LiftTab.recent)
+            Text("Progress").tag(LiftTab.progress)
+            Text("Records").tag(LiftTab.records)
         }
-        if let last = lift.lastTime {
-            let day = last.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-            sectionTitle("Last time", trailing: day)
-            LastTimeCard(lastTime: last)
+        .pickerStyle(.segmented)
+        switch liftTab {
+        case .recent: recentTab
+        case .progress: progressTab(history)
+        case .records: recordsTab
         }
-        if !lift.records.isEmpty {
-            sectionTitle("Records")
-            RepRecordsCard(records: lift.records)
+    }
+
+    @ViewBuilder
+    private var recentTab: some View {
+        if let log {
+            if let date = log.lastDate {
+                LastSetsCard(
+                    title: "Last time",
+                    trailing: date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()),
+                    rows: log.last, footer: log.heldText)
+            }
+            if !log.rows.isEmpty {
+                sectionTitle("Every session", trailing: String(localized: "Est. max"))
+                if let gain = log.gainText {
+                    Takeaway(text: gain, up: log.gainIsUp)
+                }
+                SessionDotList(
+                    log: log, more: log.total > LiftLog.shown ? "All \(log.total) sessions" : nil,
+                    onMore: { showsSessions = true })
+            }
         }
+    }
+
+    @ViewBuilder
+    private func progressTab(_ history: ExerciseHistory) -> some View {
         strength(history)
-        recordsAndSessions(showsRecords: false)
+        if !compared.isEmpty {
+            sectionTitle("Compared with", trailing: String(localized: "Est. max added"))
+            ComparedWithCard(rows: compared)
+        }
         setsAWeekRow
+    }
+
+    @ViewBuilder
+    private var recordsTab: some View {
+        if let bests {
+            if let top = bests.top {
+                BestsTopCard(top: top)
+            }
+            if !bests.rows.isEmpty {
+                let yearAgo = bests.rows.contains { $0.yearAgoLb != nil }
+                sectionTitle(
+                    "Best at each rep count", trailing: yearAgo ? String(localized: "Now vs a year ago") : nil)
+                if let year = bests.yearText {
+                    Takeaway(text: year, up: true)
+                }
+                RepBestsCard(bests: bests)
+            }
+            if !bests.weights.isEmpty {
+                sectionTitle("Your top weights", trailing: String(localized: "Times lifted"))
+                WeightCountsCard(weights: bests.weights)
+            }
+        }
     }
 
     @ViewBuilder

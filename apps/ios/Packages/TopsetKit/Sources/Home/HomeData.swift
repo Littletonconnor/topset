@@ -24,6 +24,8 @@ nonisolated struct HomeData: Equatable, Sendable {
 
     /// The newest record, for Records.
     struct Record: Equatable, Sendable {
+        /// The lift's catalog slug, so a tap opens its page.
+        let exerciseID: String
         let name: String
         /// "245 × 5".
         let setText: String
@@ -31,7 +33,8 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// "Dec 13", formatted when Home's data is built rather than on each render.
         let dayText: String
 
-        init(name: String, setText: String, date: Date) {
+        init(exerciseID: String, name: String, setText: String, date: Date) {
+            self.exerciseID = exerciseID
             self.name = name
             self.setText = setText
             self.date = date
