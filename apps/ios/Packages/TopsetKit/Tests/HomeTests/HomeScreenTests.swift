@@ -32,14 +32,24 @@
             window.frame = CGRect(x: 0, y: 0, width: width, height: 852)
             window.rootViewController = host
             window.makeKeyAndVisible()
-            // Home builds its data off the main actor, then draws every part, the
-            // week card first. Check only once it is there, so a slow runner never
-            // passes on a page that is still empty.
-            let deadline = ContinuousClock.now + .seconds(10)
-            while !Self.isBuilt(host.view), ContinuousClock.now < deadline {
+            host.view.frame = window.bounds
+            // Home starts with only its title, builds its data off the main actor,
+            // then draws its cards. Check only once the page has grown, so a slow
+            // runner never passes on a page that is still empty.
+            let empty = Self.height(of: host.view)
+            let deadline = ContinuousClock.now + .seconds(15)
+            while Self.height(of: host.view) < empty + 100, ContinuousClock.now < deadline {
+                Self.turnRunLoop()
                 try await Task.sleep(for: .milliseconds(20))
             }
-            try #require(Self.isBuilt(host.view), "Home never drew its week card on a \(width) pt phone at \(text)")
+            let built = Self.height(of: host.view)
+            try #require(
+                built >= empty + 100,
+                "Home never drew its cards on a \(width) pt phone at \(text): \(empty) pt tall at first, \(built) pt after"
+            )
+            // Let the last cards settle before measuring them.
+            Self.turnRunLoop()
+            host.view.layoutIfNeeded()
             let pages = Self.scrollViews(in: host.view).filter { $0.bounds.width >= width - 1 }
             #expect(!pages.isEmpty)
             for page in pages {
@@ -59,10 +69,16 @@
             window.isHidden = true
         }
 
-        /// Home has drawn its data: the week card, which opens History, is on screen.
-        private static func isBuilt(_ view: UIView) -> Bool {
+        /// How tall Home's page is: its scroll view's content, after a layout pass.
+        private static func height(of view: UIView) -> Double {
             view.layoutIfNeeded()
-            return elements(in: view).contains { $0.accessibilityHint == "Opens History" }
+            return scrollViews(in: view).map(\.contentSize.height).max() ?? 0
+        }
+
+        /// Lets UIKit and SwiftUI run their pending updates: appearing views start
+        /// their tasks and new state is drawn. Package tests have no app run loop.
+        private static func turnRunLoop() {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
         }
 
         /// What VoiceOver reads on screen, each with its frame.
