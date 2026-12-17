@@ -6,6 +6,7 @@ import type { SignIn } from "../services/auth.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import type { ConsentApi } from "../services/consent.ts";
 import type { SignInRemover } from "../services/deleteAccount.ts";
+import type { RequestLimits } from "./requestLimits.ts";
 
 /** Where AI apps sign in, when Supabase Auth runs sign-in. Absent in dev mode. */
 export interface OAuthOptions {
@@ -28,6 +29,8 @@ export interface HttpOptions {
   readonly revokeApple?: AppleRevoker | undefined;
   /** The MCP endpoint, called with the signed-in caller. Passed in, because http/ may not import mcp/. */
   readonly mcp: (request: Request, caller: Caller) => Promise<Response>;
+  /** The ceilings on bodies and request rates. Absent: REQUEST_LIMITS in requestLimits.ts. */
+  readonly limits?: RequestLimits;
 }
 
 export interface HttpEnv {
