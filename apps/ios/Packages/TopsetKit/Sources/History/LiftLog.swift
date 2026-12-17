@@ -48,6 +48,40 @@ nonisolated struct LiftLog: Hashable, Sendable {
         let topReps: Int?
         /// A new best estimated max when it was set: a gold dot and the word Record.
         let isRecord: Bool
+        /// "Dec 7"; built once with the row, off the main actor, so scrolling formats nothing.
+        let day: String
+        /// "Mon", "Light", or the year for a session from an earlier year.
+        let subtitle: String
+        /// What VoiceOver reads for the whole row.
+        let spoken: String
+
+        init(
+            id: String, date: Date, kind: Kind, e1rmLb: Double?, topLoadLb: Double?, topReps: Int?, isRecord: Bool,
+            now: Date = .now
+        ) {
+            self.id = id
+            self.date = date
+            self.kind = kind
+            self.e1rmLb = e1rmLb
+            self.topLoadLb = topLoadLb
+            self.topReps = topReps
+            self.isRecord = isRecord
+            day = date.formatted(.dateTime.month(.abbreviated).day())
+            let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+            subtitle =
+                kind == .light
+                ? String(localized: "Light")
+                : date.formatted(thisYear ? .dateTime.weekday(.abbreviated) : .dateTime.year())
+            switch kind {
+            case .off(let weeks):
+                spoken = "\(weeks) weeks off"
+            case .light, .session, .today:
+                let name = kind == .today ? "Today" : date.formatted(.dateTime.weekday(.wide).month(.wide).day())
+                let set = topLoadLb.map { "\(loadLabel($0)) × \(topReps ?? 0)" } ?? ""
+                let estimate = e1rmLb.map { ", est. max \(loadLabel($0, whole: true))" } ?? ", light week"
+                spoken = "\(name), \(set)\(estimate)\(isRecord ? ", record" : "")"
+            }
+        }
     }
 
     /// Set 1 the same for several sessions in a row, with what moves it.
@@ -75,6 +109,8 @@ nonisolated struct LiftLog: Hashable, Sendable {
     let gainLb: Double?
     let gainSince: Date?
     let scale: ClosedRange<Double>
+    /// Where each row's dot sits, worked out once with the log.
+    let geometry: DotGeometry
     let total: Int
 
     /// - Parameters:
@@ -119,6 +155,7 @@ nonisolated struct LiftLog: Hashable, Sendable {
             gainSince = nil
         }
         scale = Self.scale(dots.map(\.lb))
+        geometry = DotGeometry(rows: rows, scale: Self.scale(dots.map(\.lb)))
     }
 
     /// "Set 1 has been 335 × 7 for 4 sessions. 335 × 8 is the next step."

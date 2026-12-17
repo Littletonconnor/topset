@@ -18,7 +18,7 @@ struct SessionDotList: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let geometry = DotGeometry(log: log)
+        let geometry = log.geometry
         VStack(spacing: 0) {
             header(geometry)
             ForEach(Array(log.rows.enumerated()), id: \.element.id) { index, row in
@@ -107,7 +107,7 @@ private struct SessionDotRow: View {
         }
         .padding(.horizontal, Space.s4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spoken))
+        .accessibilityLabel(Text(verbatim: row.spoken))
     }
 
     private var isOff: Bool {
@@ -125,19 +125,14 @@ private struct SessionDotRow: View {
                 Text("Today").font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text("So far").font(.topsetMicro.weight(.regular)).foregroundStyle(Palette.ink3)
             case .light, .session:
-                Text(row.date, format: .dateTime.month(.abbreviated).day())
+                Text(verbatim: row.day)
                     .font(.topsetCallout.weight(row.kind == .light ? .regular : .semibold))
                     .foregroundStyle(row.kind == .light ? Palette.ink3 : Palette.ink)
-                Text(verbatim: row.kind == .light ? String(localized: "Light") : weekday)
+                Text(verbatim: row.subtitle)
                     .font(.topsetMicro.weight(.regular)).foregroundStyle(Palette.ink3)
             }
         }
         .lineLimit(1)
-    }
-
-    private var weekday: String {
-        let thisYear = Calendar.current.isDate(row.date, equalTo: .now, toGranularity: .year)
-        return thisYear ? row.date.formatted(.dateTime.weekday(.abbreviated)) : row.date.formatted(.dateTime.year())
     }
 
     @ViewBuilder
@@ -187,17 +182,6 @@ private struct SessionDotRow: View {
             let fill = row.isRecord ? Palette.record : (row.kind == .today ? Palette.ink : Palette.statusUp)
             if radius > 5 { context.stroke(dot, with: .color(Palette.surface1), lineWidth: 4) }
             context.fill(dot, with: .color(fill))
-        }
-    }
-
-    private var spoken: String {
-        switch row.kind {
-        case .off(let weeks): return "\(weeks) weeks off"
-        case .light, .session, .today:
-            let day = row.kind == .today ? "Today" : row.date.formatted(.dateTime.weekday(.wide).month(.wide).day())
-            let set = row.topLoadLb.map { "\(loadLabel($0)) × \(row.topReps ?? 0)" } ?? ""
-            let estimate = row.e1rmLb.map { ", est. max \(loadLabel($0, whole: true))" } ?? ", light week"
-            return "\(day), \(set)\(estimate)\(row.isRecord ? ", record" : "")"
         }
     }
 }
