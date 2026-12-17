@@ -10,11 +10,11 @@ public final class SupabaseSignIn: SignInService {
     public let sendsEmail = true
     public private(set) var athleteID: AthleteID?
 
-    private let backend: Backend
+    let backend: Backend
     private let api: AuthAPI
-    private let account: AccountSession
-    private let sync: SyncService
-    private let transport: any HTTPTransport
+    let account: AccountSession
+    let sync: SyncService
+    let transport: any HTTPTransport
     /// The last sign-out still being written, so a sign-in right after it
     /// lands after it rather than being wiped by it.
     private var signingOut: Task<Void, Never>?
@@ -33,12 +33,6 @@ public final class SupabaseSignIn: SignInService {
         self.transport = transport
         api = AuthAPI(issuer: backend.auth, publishableKey: backend.publishableKey, transport: transport)
         account = AccountSession(api: api, vault: vault)
-    }
-
-    /// Picks up the session kept from last time and starts sync with it.
-    public func restore() async {
-        guard let user = await account.userID, let id = AthleteID(accountID: user) else { return }
-        connect(id)
     }
 
     public func sendCode(to email: String) async throws(SignInError) {
@@ -117,14 +111,14 @@ public final class SupabaseSignIn: SignInService {
     }
 
     /// The profile, settings and gyms on the server, or nil for a new lifter.
-    private nonisolated static func lookUp(_ api: TopsetAPI) async throws -> ReturningLifter? {
+    nonisolated static func lookUp(_ api: TopsetAPI) async throws -> ReturningLifter? {
         guard let profile = try await api.profile() else { return nil }
         async let settings = api.settings()
         async let gyms = api.gyms()
         return try await ReturningLifter(profile: profile, settings: settings, gyms: gyms)
     }
 
-    private func connect(_ id: AthleteID) {
+    func connect(_ id: AthleteID) {
         athleteID = id
         sync.configuration = SyncConfiguration(baseURL: backend.api, account: account, athleteID: id)
     }
