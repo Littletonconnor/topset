@@ -4,18 +4,22 @@ import SwiftData
 import Training
 
 extension Workout {
-    /// Writes a finished workout from the account back onto the phone, under
-    /// the server's ids, so a later edit here replaces the same workout there.
-    /// Nothing is queued: the server already has it.
+    /// Writes a workout from the account back onto the phone, under the
+    /// server's ids, so a later edit here replaces the same workout there.
+    /// Nothing is queued: the server already has it. A workout written as
+    /// finished that the server has no end for ends at its last set.
     @discardableResult
-    static func restore(_ record: SessionRecord, in context: ModelContext) -> Workout {
+    static func restore(
+        _ record: SessionRecord, as status: Workout.Status = .completed, in context: ModelContext
+    ) -> Workout {
         let started = record.startedAt ?? record.meta.createdAt
         let workout = Workout(name: record.name, startedAt: started)
         workout.id = record.id.rawValue
-        workout.status = .completed
+        workout.status = status
         workout.localDate = record.localDate
         workout.timeZone = record.tz
-        workout.endedAt = record.endedAt
+        let lastSet = record.exercises.flatMap(\.sets).map(\.completedAt).max()
+        workout.endedAt = status == .completed ? record.endedAt ?? lastSet ?? started : nil
         workout.note = record.note
         workout.healthWorkoutID = record.healthWorkoutId
         workout.programID = record.programId

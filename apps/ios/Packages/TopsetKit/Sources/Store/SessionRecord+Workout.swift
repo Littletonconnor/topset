@@ -2,6 +2,18 @@ import Contracts
 import Foundation
 import Training
 
+/// The server's limits on a workout (`Session` in packages/schema/src/log.ts).
+/// A workout over any of them is refused whole, every day, so the phone fits
+/// each value inside them as it sends: a set is never lost to a typo.
+enum SessionLimits {
+    static let nameLength = 40
+    static let noteLength = 1000
+    static let exerciseNoteLength = 1000
+    static let healthIDLength = 64
+    static let maxLoadLb = 2000.0
+    static let maxReps = 100
+}
+
 extension SessionRecord {
     /// The workout as the API stores it. Rows that were planned but never
     /// logged stay on the phone: the server only hears about real sets.
@@ -15,16 +27,59 @@ extension SessionRecord {
         self.init(
             id: id,
             meta: meta,
-            name: workout.name,
+            name: Self.fitted(name: workout.name),
             status: Status(rawValue: workout.status.rawValue) ?? .inProgress,
             localDate: workout.localDate,
             tz: workout.timeZone,
             startedAt: workout.startedAt,
             endedAt: workout.endedAt,
-            note: workout.note,
+            note: workout.note.flatMap { SessionLimits.fitted($0, to: SessionLimits.noteLength) },
             exercises: exercises
         )
-        healthWorkoutId = workout.healthWorkoutID
+        healthWorkoutId = workout.healthWorkoutID.flatMap { $0.count <= SessionLimits.healthIDLength ? $0 : nil }
+    }
+
+    /// The name trimmed to fit, or "Workout" when nothing is left.
+    static func fitted(name: String) -> String {
+        SessionLimits.fitted(name, to: SessionLimits.nameLength) ?? "Workout"
+    }
+}
+
+extension SessionLimits {
+    /// Text cut to `length` UTF-16 units, as the server counts, never
+    /// splitting a character, without spaces around it; nil when empty.
+    static func fitted(_ text: String, to length: Int) -> String? {
+        var cut = ""
+        var units = 0
+        for character in text.trimmingCharacters(in: .whitespacesAndNewlines) {
+            units += character.utf16.count
+            guard units <= length else { break }
+            cut.append(character)
+        }
+        let trimmed = cut.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// A load the server can store: never below 0 or above its ceiling.
+    static func fitted(loadLb: Double?) -> Double? {
+        loadLb.flatMap { $0.isFinite ? min(max($0, 0), maxLoadLb) : nil }
+    }
+
+    /// Reps the server can store: 0 to its ceiling.
+    static func fitted(reps: Int?) -> Int? {
+        reps.map { min(max($0, 0), maxReps) }
+    }
+
+    /// Whole seconds, at least one; nil for none.
+    static func fitted(durationS: Double?) -> Double? {
+        guard let durationS, durationS.isFinite else { return nil }
+        let whole = durationS.rounded()
+        return whole >= 1 ? whole : nil
+    }
+
+    /// Metres, never negative.
+    static func fitted(distanceM: Double?) -> Double? {
+        distanceM.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
     }
 }
 
@@ -38,7 +93,7 @@ extension SessionExerciseRecord {
         let prescribed = PrescriptionSnapshot(
             sets: min(max(exercise.plannedSets, 1), 10),
             reps: exercise.repRange.map { WireRange(min: $0.min, max: $0.max) },
-            loadLb: exercise.targetLoadLb,
+            loadLb: SessionLimits.fitted(loadLb: exercise.targetLoadLb),
             rpe: exercise.rpeRange.map { WireRange(min: $0.min, max: $0.max) },
             display: Self.display(exercise)
         )
@@ -47,9 +102,9 @@ extension SessionExerciseRecord {
             meta: RowMeta(athleteId: athleteID, createdAt: created, updatedAt: updated, rev: 1),
             exerciseId: exercise.exerciseID,
             position: position,
-            superset: exercise.superset,
+            superset: exercise.superset.flatMap { $0.count == 1 ? $0 : nil },
             prescribed: prescribed,
-            note: exercise.note,
+            note: exercise.note.flatMap { SessionLimits.fitted($0, to: SessionLimits.exerciseNoteLength) },
             sets: logged.enumerated().compactMap { index, set in
                 LoggedSetRecord(set: set, position: index + 1, athleteID: athleteID)
             }
@@ -71,17 +126,18 @@ extension SessionExerciseRecord {
 extension LoggedSetRecord {
     init?(set: WorkoutSet, position: Int, athleteID: AthleteID) {
         guard let id = SetID(rawValue: set.id), let completedAt = set.completedAt else { return nil }
-        let planned = Planned(loadLb: set.plannedLoadLb, reps: set.plannedReps)
+        let planned = Planned(
+            loadLb: SessionLimits.fitted(loadLb: set.plannedLoadLb), reps: SessionLimits.fitted(reps: set.plannedReps))
         self.init(
             id: id,
             meta: RowMeta(
                 athleteId: athleteID, createdAt: set.createdAt, updatedAt: set.updatedAt, rev: 1 + set.editCount),
             position: position,
             type: SetType(rawValue: set.type.rawValue) ?? .working,
-            loadLb: set.loadLb,
-            reps: set.durationS == nil ? set.reps : nil,
-            durationS: set.durationS,
-            distanceM: set.distanceM,
+            loadLb: SessionLimits.fitted(loadLb: set.loadLb),
+            reps: set.durationS == nil ? SessionLimits.fitted(reps: set.reps) : nil,
+            durationS: SessionLimits.fitted(durationS: set.durationS),
+            distanceM: SessionLimits.fitted(distanceM: set.distanceM),
             rpe: set.rpe.flatMap(RPE.whole),
             completedAt: completedAt,
             loggedVia: LoggedSetRecord.LoggedVia(rawValue: set.via.rawValue) ?? .row,

@@ -6066,10 +6066,10 @@
               "string",
               "null"
             ],
-            "maxLength": 280
+            "maxLength": 1000
           },
           "sets": {
-            "maxItems": 30,
+            "maxItems": 100,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LoggedSet"
@@ -6243,7 +6243,7 @@
             "maxLength": 64
           },
           "exercises": {
-            "maxItems": 30,
+            "maxItems": 60,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SessionExercise"

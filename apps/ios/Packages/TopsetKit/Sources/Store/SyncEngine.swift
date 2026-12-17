@@ -20,6 +20,10 @@ public actor SyncEngine {
 
     /// When programs and custom exercises were last read from the server.
     var pulledLibraryAt: Date?
+    /// When the last few weeks of workouts were last read from the server.
+    var pulledRecentAt: Date?
+    /// Lifts in workouts that arrived from the server, whose figures need working out again.
+    var pulledLifts: Set<String> = []
 
     /// Sends every entry that is due, in kind order and oldest first within a
     /// kind, then reads what changed on the server. Stops at the first
@@ -67,6 +71,7 @@ public actor SyncEngine {
             ("reports", { try await self.pullReports(using: api) }),
             ("home", { try await self.pullHome(using: api, now: now) }),
             ("programs", { try await self.pullLibrary(using: api, now: now) }),
+            ("workouts", { try await self.pullRecent(using: api, now: now) }),
         ]
         for (name, read) in reads {
             do {

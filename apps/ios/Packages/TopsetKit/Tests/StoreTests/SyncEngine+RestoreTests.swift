@@ -51,8 +51,8 @@ struct SyncEngineRestoreTests {
         engine = SyncEngine(modelContainer: container)
     }
 
-    func api(earlier: String?) throws -> (TopsetAPI, Pages) {
-        let page = SessionPage(sessions: [try Self.fixture()], earlier: earlier)
+    func api(earlier: String?, sessions: [SessionRecord]? = nil) throws -> (TopsetAPI, Pages) {
+        let page = SessionPage(sessions: try sessions ?? [Self.fixture()], earlier: earlier)
         let transport = Pages(body: try WireFormat.encoder().encode(page))
         let base = try #require(URL(string: "https://api.example.com"))
         return (TopsetAPI(baseURL: base, token: "x", transport: transport), transport)
@@ -104,5 +104,78 @@ struct SyncEngineRestoreTests {
         #expect(LocalDate.adding(days: -90, to: "2026-12-17") == "2026-09-18")
         #expect(LocalDate.adding(days: 1, to: "2026-12-31") == "2027-01-01")
         #expect(LocalDate.adding(days: 1, to: "not a date") == "not a date")
+    }
+
+    /// The fixture as a workout still running on the account, started `ago` before `now`.
+    static func running(startedAgo ago: TimeInterval, now: Date) throws -> SessionRecord {
+        var record = try fixture()
+        record.status = .inProgress
+        record.startedAt = now.addingTimeInterval(-ago)
+        record.endedAt = nil
+        return record
+    }
+
+    var queued: [OutboxEntry] {
+        (try? container.mainContext.fetch(FetchDescriptor<OutboxEntry>())) ?? []
+    }
+
+    @Test("a workout the phone died in the middle of comes back running, every set in it, to resume")
+    func resumesRunning() async throws {
+        let now = Date.now
+        let record = try Self.running(startedAgo: 1800, now: now)
+        let (api, _) = try api(earlier: nil, sessions: [record])
+        let page = try await engine.restorePage(through: "2026-12-17", using: api, now: now)
+        #expect(page.restored == 1)
+        let workout = try #require(WorkoutLog(context: container.mainContext).activeWorkout())
+        #expect(workout.id == record.id.rawValue)
+        #expect(workout.endedAt == nil)
+        #expect(workout.orderedExercises.flatMap(\.orderedSets).count == record.exercises.flatMap(\.sets).count)
+        #expect(queued.isEmpty)
+    }
+
+    @Test("an old workout left running on the account comes back finished, and the account hears so")
+    func finishesStale() async throws {
+        let now = Date.now
+        let record = try Self.running(startedAgo: 3 * 86_400, now: now)
+        let (api, _) = try api(earlier: nil, sessions: [record])
+        _ = try await engine.restorePage(through: "2026-12-17", using: api, now: now)
+        #expect(WorkoutLog(context: container.mainContext).activeWorkout() == nil)
+        let workout = try #require(workouts.first)
+        #expect(workout.status == .completed)
+        #expect(workout.endedAt != nil)
+        #expect(queued.map(\.key) == ["put_session:\(record.id.rawValue)"])
+    }
+
+    @Test("a running workout on the account never replaces the one running here; it comes back finished")
+    func keepsLocalRunning() async throws {
+        let now = Date.now
+        let local = WorkoutLog(context: container.mainContext).start(at: now)
+        try container.mainContext.save()
+        let record = try Self.running(startedAgo: 600, now: now)
+        let (api, _) = try api(earlier: nil, sessions: [record])
+        _ = try await engine.restorePage(through: "2026-12-17", using: api, now: now)
+        #expect(WorkoutLog(context: container.mainContext).activeWorkout()?.id == local.id)
+        let restored = try #require(workouts.first { $0.id == record.id.rawValue })
+        #expect(restored.status == .completed)
+    }
+
+    @Test("a workout finished on another phone or logged by an AI arrives, and is read at most every 15 minutes")
+    func pullsRecent() async throws {
+        let now = Date.now
+        var other = try Self.fixture()
+        other.id = SessionID()
+        let running = try Self.running(startedAgo: 600, now: now)
+        let (api, transport) = try api(earlier: nil, sessions: [other, running])
+        try await engine.pullRecent(using: api, now: now)
+        // Only the finished one: one still running elsewhere arrives once it is done.
+        #expect(workouts.map(\.id) == [other.id.rawValue])
+        #expect(queued.isEmpty)
+        #expect(await engine.takePulledLifts().contains("barbell-bench-press"))
+        #expect(await engine.takePulledLifts().isEmpty)
+        try await engine.pullRecent(using: api, now: now.addingTimeInterval(60))
+        #expect(transport.queries.withLock { $0 }.count == 1)
+        try await engine.pullRecent(using: api, now: now.addingTimeInterval(16 * 60))
+        #expect(transport.queries.withLock { $0 }.count == 2)
+        #expect(workouts.count == 1)
     }
 }
