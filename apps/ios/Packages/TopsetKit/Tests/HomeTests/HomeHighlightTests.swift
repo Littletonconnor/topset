@@ -68,7 +68,7 @@ struct HomeHighlightTests {
     @Test("a record this week is a highlight")
     func record() {
         let found = HomeHighlight.from(data(changeLb: nil, recordAgo: 2))
-        #expect(found.map(\.sentence) == ["New record on Bench press"])
+        #expect(found.map(\.sentence) == ["New best on Bench press"])
         #expect(found.first?.route == .exercise(id: "bench-press"))
     }
 }

@@ -73,8 +73,8 @@ struct BuildReviewScreen: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .titleOnScroll(draft.plan.name, after: 72)
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .scrollEdgeEffectStyle(.hard, for: .bottom)
         .onChange(of: draft.plan, initial: true) { fit = ProgramFit.check(draft.plan, in: context) }
         .onChange(of: connections, initial: true) {

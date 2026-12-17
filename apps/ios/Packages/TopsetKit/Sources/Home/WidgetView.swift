@@ -87,7 +87,7 @@ extension WidgetType {
         switch self {
         case .strength: "chart.line.uptrend.xyaxis"
         case .week, .calendar: "calendar"
-        case .records: "trophy.fill"
+        case .records: "star.fill"
         case .volume: "square.stack.3d.up.fill"
         case .program: "list.bullet.rectangle"
         case .consistency: "checkmark.seal.fill"

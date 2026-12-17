@@ -86,7 +86,7 @@ public struct LiftPeek: View {
         .max { ($0.loadLb, $0.reps) < ($1.loadLb, $1.reps) }
     }
 
-    /// "Record: 335 × 8." when a set logged today is the heaviest ever done for its reps.
+    /// "New best: 335 × 8." when a set logged today is the heaviest ever done for its reps.
     private var recordLine: String? {
         guard let curve else { return nil }
         let records = LiftLog.work(today).filter { set in
@@ -100,7 +100,7 @@ public struct LiftPeek: View {
         let best = curve.bests.first { $0.reps == set.reps }.map {
             " Your best for \($0.reps) was \(loadText($0.loadLb))."
         }
-        return "Record: \(loadText(load)) × \(set.reps ?? 0).\(best ?? "")"
+        return "New best: \(loadText(load)) × \(set.reps ?? 0).\(best ?? "")"
     }
 
     @ViewBuilder

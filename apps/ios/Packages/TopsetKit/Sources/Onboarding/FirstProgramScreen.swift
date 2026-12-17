@@ -86,7 +86,7 @@ private struct OptionRow: View {
                     HStack(spacing: Space.s2) {
                         Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                         if let badge {
-                            Badge(verbatim: badge, prominent: true)
+                            Badge(verbatim: badge)
                         }
                     }
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)

@@ -95,8 +95,8 @@ public struct ExerciseScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
+        .titleOnScroll(Catalog.name(exerciseID), after: 64)
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showsSessions) {
             SessionsScreen(name: Catalog.name(exerciseID), rows: rows)
         }

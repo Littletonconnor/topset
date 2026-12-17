@@ -42,7 +42,7 @@ struct SetLine: View {
             .accessibilityLabel(Text(accessibilityText))
             .accessibilityHint(Text("Edit set"))
             if isBest {
-                SummaryTag(text: "Record", systemImage: "star", record: true).motionTransition(.pop(.trailing))
+                NewBestMark().motionTransition(.pop(.trailing))
             }
             if asksRPE { askButton }
             check
