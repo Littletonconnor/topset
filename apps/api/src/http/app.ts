@@ -50,11 +50,7 @@ export function createHttpApp(options: HttpOptions) {
   // Every request meets the body ceiling; anything outside /v1 counts against
   // its address, and /v1 counts in sign-in, against the address or the lifter.
   const limiter = requestLimiter(options.limits ?? REQUEST_LIMITS, deps.now, logger);
-  app.use(limiter.body);
-  app.use(async (c, next) => {
-    const signedIn = c.req.path === "/v1" || c.req.path.startsWith("/v1/");
-    return signedIn ? next() : limiter.anonymous(c, next);
-  });
+  app.use(limiter.body, limiter.anonymous);
 
   app.get("/healthz", async (c) =>
     (await databaseIsUp(deps)) ? c.json({ ok: true }) : c.json({ ok: false, database: "unreachable" }, 503),

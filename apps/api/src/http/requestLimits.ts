@@ -108,7 +108,7 @@ function tooMany(c: Context, waitS: number): Response {
 export interface Limiter {
   /** Refuses bodies over the limit with 413. */
   readonly body: MiddlewareHandler<HttpEnv>;
-  /** Counts a request that is not signed in against its address. */
+  /** Counts a request outside /v1 against its address; /v1 counts in sign-in. */
   readonly anonymous: MiddlewareHandler<HttpEnv>;
   /** Seconds until this address may try to sign in again; 0 when it may now. */
   readonly signInWait: (c: Context) => number;
@@ -134,6 +134,10 @@ export function requestLimiter(limits: RequestLimits, now: () => Date, logger: L
       onError: (c) => c.json({ error: "too_large", message: "The request body is too large." }, 413),
     }),
     anonymous: async (c: Context<HttpEnv>, next: Next) => {
+      if (c.req.path === "/v1" || c.req.path.startsWith("/v1/")) {
+        await next();
+        return undefined;
+      }
       const waitS = addresses.take(clientAddress(c));
       if (waitS > 0) {
         return refuse(c, waitS, "address");
