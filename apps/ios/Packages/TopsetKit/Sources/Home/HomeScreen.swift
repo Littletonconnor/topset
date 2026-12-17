@@ -31,6 +31,8 @@ public enum HomeRoute: Equatable, Sendable {
     case body
     /// The finished program again, from next Monday.
     case startAgain
+    /// The block check-in: what the next block changes, a switch per change.
+    case nextBlock(BlockCheckIn)
     /// A new program: built for the lifter, built by them, copied from one they had, or asked of their AI.
     case newProgram(NewProgram)
 
@@ -93,6 +95,11 @@ public struct HomeScreen: View {
     @State var beat: TodayLineup.Beat?
     /// A lighter week to offer after two lifts stalled this week.
     @State var deload: EarlyDeload?
+    /// The check-in in a block's last week, until the lifter answers it.
+    @State var checkIn: BlockCheckIn?
+    @State var checkInDetail = ""
+    /// Set when a check-in is answered, so the card leaves.
+    @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
     @Environment(\.scenePhase) private var scenePhase
@@ -121,12 +128,7 @@ public struct HomeScreen: View {
                     }
                     if connectivity.isOffline { offlineLine }
                     if let restoredSoFar { restoringLine(restoredSoFar) }
-                    if let deload {
-                        DeloadOfferCard(
-                            headline: deload.headline, detail: deload.detail,
-                            take: deload.week == nil ? nil : { answer(deload, take: true) },
-                            dismiss: { answer(deload, take: false) })
-                    }
+                    offers
                     ForEach(proposals.filter { $0.isPending(now: now) }) { proposal in
                         DraftCard(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
                     }
@@ -213,6 +215,7 @@ public struct HomeScreen: View {
         key += health.map { "\($0.externalID):\($0.updatedAt.timeIntervalSince1970)" }
         key += goals.map { "\($0.id):\($0.status.rawValue)" }
         key.append("\(insights.isEmpty)")
+        key.append("\(checkInAnsweredAt)")
         return key
     }
 

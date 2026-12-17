@@ -95,7 +95,12 @@ struct AppTabs: View {
             switch phase {
             case .active:
                 // After the first frame: it reads the database, and launch must not wait for it.
-                Task { ProgramBook(context: context).catchUpEarlyStart() }
+                Task {
+                    let book = ProgramBook(context: context)
+                    // A block that ended starts the next one, as its check-in said.
+                    book.startNextBlock()
+                    book.catchUpEarlyStart()
+                }
                 Task { await openSharedImport() }
                 Task { await refreshHealth() }
             case .background:
@@ -140,6 +145,7 @@ struct AppTabs: View {
         case .startAgain:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
+        case .nextBlock(let checkIn): sheet = .nextBlock(checkIn)
         case .newProgram(let start):
             selection = .programs
             switch start {

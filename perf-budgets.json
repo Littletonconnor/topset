@@ -102,6 +102,16 @@
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
+      "id": "block_check_in",
+      "path": "Block check-in: the block review for Home's card",
+      "limit": 120,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of five reviews of an 8-lift, two-day block with 18 logged sessions of every lift, after one untimed run",
+      "reason": "Worked out off the main actor on each Home load in a block's last week, and once at the rollover. It reads a block of sessions in two fetches; 120 ms in a Debug simulator build lands the card within a second of Home opening.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+CheckInTests.swift"
+    },
+    {
       "id": "home_data",
       "path": "Home's widgets: their data read and worked out off the main actor",
       "limit": 150,
