@@ -16,11 +16,15 @@ struct HomeHighlight: Identifiable, Equatable {
     let points: [Double]
     let route: HomeRoute
 
-    /// The highlights for this week, the main lift first. A change under
-    /// 2.5 lb is noise, and a record older than a week is old news.
-    static func from(_ data: HomeData) -> [HomeHighlight] {
+    /// The highlights for this week, a lift first. A change under 2.5 lb is
+    /// noise, and a record older than a week is old news. The lift is the
+    /// most-trained one that moved and is not already on a pinned card.
+    static func from(_ data: HomeData, skipping pinned: Set<String> = []) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
-        if let id = data.mainLift, let lift = data.lifts[id], let change = lift.changeLb, abs(change) >= 2.5 {
+        let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
+            .first { abs($0.changeLb ?? 0) >= 2.5 }
+        if let lift = moved, let change = lift.changeLb {
+            let id = lift.exerciseID
             let amount = loadLabel(abs(change), whole: true)
             found.append(
                 HomeHighlight(

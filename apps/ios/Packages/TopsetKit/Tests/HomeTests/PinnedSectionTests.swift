@@ -35,6 +35,15 @@ struct PinnedSectionTests {
                 == ["records", "cleared", "strength"])
     }
 
+    @Test("choosing lifts changes only the Est. max card, keeping at most three")
+    func chooseLifts() {
+        let four = ["back-squat", "deadlift", "barbell-bench-press", "overhead-press"]
+        #expect(
+            strength.choosingLifts(four).strengthWidget?.exerciseIDs == Array(four.prefix(3)))
+        #expect(records.choosingLifts(four) == records)
+        #expect(records.strengthWidget == nil)
+    }
+
     @Test("Edit Pinned's new order keeps the other items where they were")
     func merge() {
         let merged = EditPinnedSheet.merge([records, strength], into: [strength, stack, records])

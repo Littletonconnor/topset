@@ -91,6 +91,28 @@ describe("saving a weekly report", () => {
   });
 });
 
+const strength = (ids?: string[]) => ({ type: "strength", exercise_id: null, goal_id: null, exercise_ids: ids });
+
+describe("reading Home", () => {
+  it("names the lifts the lifter chose for the Est. max card, and none when Topset picks", async () => {
+    const layout = {
+      items: [
+        { kind: "widget", id: "s1", size: "medium", widget: strength(["deadlift", "back-squat"]) },
+        { kind: "widget", id: "s2", size: "medium", widget: strength() },
+      ],
+      edited_at: "2026-12-16T18:00:00.000Z",
+      cadences: ["weekly"],
+    };
+    await fetch(url("/v1/home/layout"), { method: "PUT", headers: lifter(), body: JSON.stringify(layout) });
+    const context = okOf(await (await as()).call("get_home_context", {}), GetHomeContextOutput);
+    expect(context.widgets.map((item) => item.exercises.map((lift) => lift.id))).toEqual([
+      ["deadlift", "back-squat"],
+      [],
+    ]);
+    expect(context.widgets.map((item) => item.exercise?.id ?? null)).toEqual(["deadlift", null]);
+  });
+});
+
 describe("scope and isolation", () => {
   it("a connection without home:write reads Home but cannot post", async () => {
     const reader = await as(sam, { scopes: ["training:read"] });

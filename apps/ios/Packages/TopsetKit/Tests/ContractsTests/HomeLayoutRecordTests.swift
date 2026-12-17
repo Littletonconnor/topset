@@ -23,6 +23,23 @@ struct HomeLayoutRecordTests {
         #expect(layout.items.first == .aiStack(id: "ai", size: .medium))
         #expect(layout.cadences == [.weekly, .endOfBlock])
         #expect(layout.editedAt != nil)
+        if case .widget(_, _, let strength) = layout.items[1] {
+            #expect(strength.exerciseIDs == ["back-squat", "deadlift"])
+        } else {
+            Issue.record("expected the Strength widget second")
+        }
+    }
+
+    @Test("Strength's chosen lifts go out in their order; none chosen sends no key, and reads back empty")
+    func strengthLifts() throws {
+        let chosen = BuiltInWidget(type: .strength, exerciseIDs: ["deadlift", "back-squat"])
+        let json = String(decoding: try WireFormat.encoder().encode(chosen), as: UTF8.self)
+        #expect(json.contains(#""exercise_ids":["deadlift","back-squat"]"#))
+        #expect(try WireFormat.decoder().decode(BuiltInWidget.self, from: Data(json.utf8)) == chosen)
+        let untouched = String(decoding: try WireFormat.encoder().encode(BuiltInWidget(type: .week)), as: UTF8.self)
+        #expect(!untouched.contains("exercise_ids"))
+        let old = Data(#"{"type":"strength","exercise_id":"deadlift","goal_id":null}"#.utf8)
+        #expect(try WireFormat.decoder().decode(BuiltInWidget.self, from: old).exerciseIDs.isEmpty)
     }
 
     @Test("sends an untouched Home with explicit nulls, and reads it back the same")

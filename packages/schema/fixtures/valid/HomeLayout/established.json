@@ -13,6 +13,7 @@
       "widget": {
         "type": "strength",
         "exercise_id": "deadlift",
+        "exercise_ids": ["back-squat", "deadlift"],
         "goal_id": null
       }
     },

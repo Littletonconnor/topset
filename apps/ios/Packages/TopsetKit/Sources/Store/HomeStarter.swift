@@ -59,7 +59,8 @@ public enum HomeStarter {
     }
 
     static func item(_ type: WidgetType, _ stage: Stage, _ facts: Facts) -> HomeItemRecord {
-        let widget = BuiltInWidget(type: type, exerciseID: type == .strength ? facts.mainLift : nil)
+        // Strength starts with no lift chosen, so it shows the most-trained three.
+        let widget = BuiltInWidget(type: type)
         let size = stage == .beginner && type == .strength ? .small : size(of: type)
         return .widget(id: "\(type.rawValue)-\(ULID.make())", size: size, widget: widget)
     }

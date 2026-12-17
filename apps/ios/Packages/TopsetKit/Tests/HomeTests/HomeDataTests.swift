@@ -88,6 +88,14 @@ struct HomeDataTests {
         #expect(data.workouts == 2)
     }
 
+    @Test("lifts rank by how many workouts trained them, the most first")
+    func ranking() async throws {
+        try workout(["back-squat", "barbell-bench-press"], load: 185, daysAgo: 20)
+        try workout(["barbell-bench-press"], load: 195, daysAgo: 10)
+        let data = await HomeData.load(from: container, now: now)
+        #expect(data.liftRanking == ["barbell-bench-press", "back-squat"])
+    }
+
     @Test("a bodyweight goal with no weigh-ins has no current value and is not reached")
     func bodyweightGoalWithoutWeighIns() async throws {
         let board = HomeBoard(context: container.mainContext)

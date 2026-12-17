@@ -132,6 +132,12 @@ extension HomeScreen {
                 })
         case .insight(let insight):
             InsightDetailScreen(insight: insight, handlers: handlers)
+        case .chooseLifts(let id):
+            if let widget = items.first(where: { $0.id == id })?.strengthWidget {
+                ChooseLiftsSheet(data: data, widget: widget) { ids in
+                    edit(items.map { $0.id == id ? $0.choosingLifts(ids) : $0 })
+                }
+            }
         }
     }
 }

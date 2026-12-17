@@ -77,6 +77,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     var lifts: [String: Lift] = [:]
     /// The lift with the most sessions in the window.
     var mainLift: String?
+    /// Every lift with an est. max, the most-trained in the window first.
+    var liftRanking: [String] = []
     var latestRecord: Record?
     var recordsThisMonth = 0
     var volume: [Volume] = []

@@ -8232,6 +8232,13 @@
           "exercise_id": {
             "$ref": "#/components/schemas/ExerciseID"
           },
+          "exercise_ids": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseID"
+            }
+          },
           "goal_id": {
             "$ref": "#/components/schemas/LifterGoalID"
           }

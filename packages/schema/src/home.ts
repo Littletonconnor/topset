@@ -25,10 +25,13 @@ export const WidgetType = z.enum([
   "wilks",
 ]);
 
-/** A widget and what it shows: the lift for Strength, the goal for Goal, otherwise nothing. */
+/** A widget and what it shows: the lifts for Strength, the goal for Goal, otherwise nothing. */
 export const BuiltInWidget = z.object({
   type: WidgetType,
+  /** Older phones' one Strength lift, set for them, never chosen; read exercise_ids. */
   exercise_id: ExerciseID.nullable(),
+  /** Strength's lifts, in the order the lifter chose them. Absent or empty: the three most-trained. */
+  exercise_ids: z.array(ExerciseID).max(3).optional(),
   goal_id: LifterGoalID.nullable(),
 });
 

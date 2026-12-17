@@ -22,29 +22,47 @@ public enum WidgetType: String, Codable, CaseIterable, Hashable, Sendable {
     case wilks
 }
 
-/// A widget and what it shows: the lift for Strength, the goal for Goal, otherwise nothing.
+/// A widget and what it shows: the lifts for Strength, the goal for Goal, otherwise nothing.
 public struct BuiltInWidget: Codable, Hashable, Sendable {
+    /// Strength shows at most this many lifts.
+    public static let maxLifts = 3
+
     public var type: WidgetType
-    /// "back-squat", for Strength.
+    /// "back-squat": the one lift older phones set for Strength. Never the
+    /// lifter's choice, so Strength reads `exerciseIDs` instead.
     public var exerciseID: String?
+    /// Strength's lifts, in the order the lifter chose them. Empty: the three
+    /// most-trained.
+    public var exerciseIDs: [String]
     public var goalID: LifterGoalID?
 
-    public init(type: WidgetType, exerciseID: String? = nil, goalID: LifterGoalID? = nil) {
+    public init(type: WidgetType, exerciseID: String? = nil, exerciseIDs: [String] = [], goalID: LifterGoalID? = nil) {
         self.type = type
         self.exerciseID = exerciseID
+        self.exerciseIDs = exerciseIDs
         self.goalID = goalID
     }
 
     enum CodingKeys: String, CodingKey {
         case type
         case exerciseID = "exercise_id"
+        case exerciseIDs = "exercise_ids"
         case goalID = "goal_id"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        type = try container.decode(WidgetType.self, forKey: .type)
+        exerciseID = try container.decodeIfPresent(String.self, forKey: .exerciseID)
+        exerciseIDs = try container.decodeIfPresent([String].self, forKey: .exerciseIDs) ?? []
+        goalID = try container.decodeIfPresent(LifterGoalID.self, forKey: .goalID)
     }
 
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(type, forKey: .type)
         try container.encode(exerciseID, forKey: .exerciseID)
+        if !exerciseIDs.isEmpty { try container.encode(exerciseIDs, forKey: .exerciseIDs) }
         try container.encode(goalID, forKey: .goalID)
     }
 }
