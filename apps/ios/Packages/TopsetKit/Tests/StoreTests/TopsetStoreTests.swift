@@ -56,4 +56,21 @@ struct TopsetStoreTests {
         #expect(names.contains("default.store-wal"))
         #expect(try Data(contentsOf: stamp.appending(path: "default.store")) == unreadable)
     }
+
+    @Test("a database that can't be read, as before the first unlock, is left where it is")
+    @MainActor
+    func leavesUnreadable() throws {
+        let folder = try Self.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "default.store")
+        let aside = folder.appending(path: "Set aside")
+        try Data("sealed".utf8).write(to: url)
+        let path = url.path(percentEncoded: false)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path) }
+        #expect(throws: (any Error).self) { try TopsetStore.readHeader(of: url) }
+        #expect(throws: (any Error).self) { try TopsetStore.openOnDisk(at: url, setAsideIn: aside) }
+        #expect(FileManager.default.fileExists(atPath: path))
+        #expect(!FileManager.default.fileExists(atPath: aside.path(percentEncoded: false)))
+    }
 }

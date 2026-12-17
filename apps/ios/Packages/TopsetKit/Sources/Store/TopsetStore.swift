@@ -52,12 +52,21 @@ public enum TopsetStore {
         } catch {
             Diagnostics.report(error, area: "store.open-inferred")
         }
-        guard FileManager.default.isReadableFile(atPath: url.path(percentEncoded: false)) else {
-            throw CocoaError(.fileReadNoPermission)
-        }
+        // Read the file itself: file protection seals its contents before the
+        // first unlock while its permissions still say it can be read.
+        try readHeader(of: url)
         let moved = try setAside(url, in: folder)
         Diagnostics.note("database set aside", area: "store", ["files": .int(moved)])
         return try ModelContainer(for: schema, migrationPlan: TopsetMigrationPlan.self, configurations: configuration)
+    }
+
+    /// Reads the first bytes of the database at `url`, and throws when it
+    /// can't be read, as when file protection seals it before the first
+    /// unlock. A database is set aside only once this has read it.
+    static func readHeader(of url: URL) throws {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        _ = try handle.read(upToCount: 16)
     }
 
     /// Moves the database at `url` and its companion files (the write-ahead
