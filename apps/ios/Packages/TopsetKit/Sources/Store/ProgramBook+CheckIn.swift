@@ -7,9 +7,6 @@ import SwiftData
 /// ends, whether the lifter answered or not. Unanswered, the next block runs
 /// the same plan. The lifter's switches stay on this phone until then.
 extension ProgramBook {
-    /// The next block starts only for a lifter who trained in the block's last this many days.
-    static let activeDays = 14
-
     /// The check-in to offer now; Home works it out off the main actor through `BlockReviewer`.
     public func blockCheckIn(
         at date: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current
@@ -29,19 +26,26 @@ extension ProgramBook {
             ["changes": .int(checkIn.changes.count), "switched_off": .int(off.count)])
     }
 
-    /// Starts the next block once the active one has ended: the same plan from
-    /// week 1, with the changes the lifter kept on. Nothing starts for a
-    /// lifter who logged none of the block's last two weeks, so a program
-    /// left behind ends as it did before. Returns the new block.
+    /// Starts the next block once the active one has ended, working the
+    /// check-in out here; the app works it out off the main actor through
+    /// `BlockReviewer.ended(in:at:)` and calls `startNextBlock(_:)`.
     @discardableResult
     public func startNextBlock(
         at date: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current
     ) -> Program? {
-        // The cheap tests first: this runs at every foreground.
-        guard let program = activeProgram(), let current = program.current?.plan,
-            let schedule = program.calendar, schedule.week(of: date) > schedule.weeks,
-            trainedLately(program, before: schedule.lastDate(week: schedule.weeks), calendar: calendar),
-            let checkIn = BlockReviewer(context: context).checkIn(for: program, at: date, calendar: calendar)
+        guard let checkIn = BlockReviewer(context: context).ended(at: date, calendar: calendar) else { return nil }
+        return startNextBlock(checkIn, at: date, defaults: defaults, calendar: calendar)
+    }
+
+    /// Starts the block after an ended one, from its check-in: the same plan
+    /// from week 1, with the changes the lifter kept on. Nothing starts when
+    /// that program is no longer the active one. Returns the new block.
+    @discardableResult
+    public func startNextBlock(
+        _ checkIn: BlockCheckIn, at date: Date = .now, defaults: UserDefaults = .standard,
+        calendar: Calendar = .current
+    ) -> Program? {
+        guard let program = activeProgram(), program.id == checkIn.programID, let current = program.current?.plan
         else { return nil }
         let off = BlockReviewer.answer(for: checkIn, defaults: defaults)
         let today = calendar.startOfDay(for: date)
@@ -55,19 +59,5 @@ extension ProgramBook {
             "next block started", area: "programs",
             ["answered": .bool(off != nil), "changes": .int(off.map { checkIn.changes.count - $0.count } ?? 0)])
         return next
-    }
-
-    /// True when a workout on the program was logged in the block's last two weeks, up to its last day.
-    private func trainedLately(_ program: Program, before lastDay: Date, calendar: Calendar) -> Bool {
-        let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: lastDay)) ?? lastDay
-        let since = calendar.date(byAdding: .day, value: -Self.activeDays, to: end) ?? end
-        let id: String? = program.id
-        let completed = Workout.Status.completed.rawValue
-        var descriptor = FetchDescriptor<Workout>(
-            predicate: #Predicate {
-                $0.programID == id && $0.statusRaw == completed && $0.startedAt >= since && $0.startedAt < end
-            })
-        descriptor.fetchLimit = 1
-        return ((try? context.fetchCount(descriptor)) ?? 0) > 0
     }
 }
