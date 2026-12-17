@@ -7,10 +7,9 @@ import Training
 
 /// One lift's page, the one every way into a lift lands on: the History
 /// tab's Lifts list, a lift on a day, or See full history in a workout.
-/// A lift reads top to bottom in the order a lifter asks: what to do next
-/// time, what they did last time, the records it can beat, then strength
-/// (a range until three sessions draw a line) and the sessions. Sets a week
-/// is a row at the end. A hold, carry or piece of cardio charts its own best
+/// A lift reads top to bottom in the order a lifter asks: what's my max,
+/// how often do I do it, and at what weights and reps, then every session.
+/// A hold, carry or piece of cardio charts its own best
 /// over two tabs instead. The figures load off the main thread; the screen
 /// draws at once.
 public struct ExerciseScreen: View {
@@ -30,11 +29,6 @@ public struct ExerciseScreen: View {
         case measure, sets
     }
 
-    /// A lift's tabs: what you did lately, how it's moving, your bests.
-    enum LiftTab: Hashable {
-        case recent, progress, records
-    }
-
     let exerciseID: String
     let day: String?
 
@@ -44,13 +38,10 @@ public struct ExerciseScreen: View {
     @State var figures = ExerciseHistory.Figures.empty
     @State var period: Period = .sixMonths
     @State var tab: Tab = .measure
-    @State var liftTab: LiftTab = .recent
-    /// Last time and every session on one scale, for Recent.
-    @State var log: LiftLog?
-    /// Est. max, best at each rep count and how often each weight, for Records.
-    @State var bests: LiftBests?
-    /// Compared with, for Progress.
-    @State var compared: [ComparedWithCard.Row] = []
+    /// In how many recent weeks the lift was done, for How often.
+    @State var weeks: LiftWeeks?
+    /// The best at each rep count and the heaviest weights, for Weights and reps.
+    @State var curve: StrengthCurve?
     /// The session the chart is touched on, or the day the page was opened from.
     @State var selected: TrendChart.Point?
     /// Every session as a row, worked out once on load.
@@ -68,7 +59,6 @@ public struct ExerciseScreen: View {
     @State var nextTime: (target: String, because: String)?
     @State var showsSessions = false
     @State var showsWeeks = false
-    @State var showsSetsAWeek = false
     /// This week's finished workouts, for Your muscles this week.
     @Query var thisWeek: [Workout]
 
@@ -113,9 +103,6 @@ public struct ExerciseScreen: View {
         .navigationDestination(isPresented: $showsWeeks) {
             WeeksScreen(name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
         }
-        .navigationDestination(isPresented: $showsSetsAWeek) {
-            if let history { setsAWeekScreen(history) }
-        }
         .onChange(of: tab) { selected = nil }
         .task(id: exerciseID) { await load() }
         .task(id: period) {
@@ -138,9 +125,8 @@ public struct ExerciseScreen: View {
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
         let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
-        let recent = await LiftLog.make(loaded, traits: nil)
-        let best = await LiftBests.make(loaded)
-        let whole = await ExerciseHistory.figures(loaded, since: .distantPast)
+        let often = await LiftWeeks.make(loaded)
+        let strength = await StrengthCurve.make(loaded)
         let asked = period
         var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
         // The period may have changed while this loaded; build that window instead.
@@ -150,9 +136,8 @@ public struct ExerciseScreen: View {
         rows = SessionRows.rows(loaded, exerciseID: exerciseID)
         records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
         lift = page
-        log = recent
-        bests = best
-        compared = ComparedWithCard.rows(whole.steps, bestSets: whole.bestSets)
+        weeks = often
+        curve = strength
         weekSets = WeekSets(loaded.sessions, since: period.start())
         if let day, let step = figures.steps.first(where: { LocalDate.string(for: $0.date) == day }),
             figures.steps.count >= LiftPageFigures.lineFrom

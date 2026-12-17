@@ -4,91 +4,60 @@ import Store
 import SwiftUI
 import Training
 
-/// A lift's page in three tabs, in the order a lifter asks: Recent (what I
-/// did last time, and every session on one scale, so the list reads as the
-/// trend), Progress (est. max over a range, compared with a month, six months,
-/// a year ago) and Records (my bests, now against a year ago, and how heavy,
-/// how often).
+/// A lift's page, one scroll in the order a lifter asks: what's my max (a
+/// range until three sessions draw a line), how regularly do I do it, and at
+/// what weights and reps (the strength curve, then the heaviest weights).
+/// Every session is one row away, at the end.
 extension ExerciseScreen {
     @ViewBuilder
     func liftPage(_ history: ExerciseHistory) -> some View {
-        Picker("Show", selection: $liftTab) {
-            Text("Recent").tag(LiftTab.recent)
-            Text("Progress").tag(LiftTab.progress)
-            Text("Records").tag(LiftTab.records)
-        }
-        .pickerStyle(.segmented)
-        switch liftTab {
-        case .recent: recentTab
-        case .progress: progressTab(history)
-        case .records: recordsTab
-        }
-    }
-
-    @ViewBuilder
-    private var recentTab: some View {
-        if let log {
-            if let date = log.lastDate {
-                LastSetsCard(
-                    title: "Last time",
-                    trailing: date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()),
-                    rows: log.last, footer: log.heldText)
-            }
-            if !log.rows.isEmpty {
-                sectionTitle("Every session", trailing: String(localized: "Est. max"))
-                if let gain = log.gainText {
-                    Takeaway(text: gain, up: log.gainIsUp)
-                }
-                SessionDotList(
-                    log: log, more: log.total > LiftLog.shown ? "All \(log.total) sessions" : nil,
-                    onMore: { showsSessions = true })
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func progressTab(_ history: ExerciseHistory) -> some View {
         strength(history)
-        if !compared.isEmpty {
-            sectionTitle("Compared with", trailing: String(localized: "Est. max added"))
-            ComparedWithCard(rows: compared)
+        if let weeks {
+            sectionTitle("Frequency")
+            FrequencyCard(weeks: weeks)
         }
-        setsAWeekRow
+        if let curve, !curve.bests.isEmpty {
+            sectionTitle("Weights and reps")
+            StrengthCurveCard(curve: curve)
+        }
+        if let curve, !curve.weights.isEmpty {
+            sectionTitle("Your heaviest weights")
+            WeightCountsCard(weights: curve.weights)
+        }
+        allSessionsRow
     }
 
-    @ViewBuilder
-    private var recordsTab: some View {
-        if let bests {
-            if let top = bests.top {
-                BestsTopCard(top: top)
+    /// All N sessions, a row at the end of the page.
+    private var allSessionsRow: some View {
+        Button {
+            showsSessions = true
+        } label: {
+            HStack {
+                Text(verbatim: "All \(rows.count) \(rows.count == 1 ? "session" : "sessions")").foregroundStyle(.tint)
+                Spacer(minLength: Space.s2)
+                Chevron()
             }
-            if !bests.rows.isEmpty {
-                let yearAgo = bests.rows.contains { $0.yearAgoLb != nil }
-                sectionTitle(
-                    "Best at each rep count", trailing: yearAgo ? String(localized: "Now vs a year ago") : nil)
-                if let year = bests.yearText {
-                    Takeaway(text: year, up: true)
-                }
-                RepBestsCard(bests: bests)
-            }
-            if !bests.weights.isEmpty {
-                sectionTitle("Your top weights", trailing: String(localized: "Times lifted"))
-                WeightCountsCard(weights: bests.weights)
-            }
+            .font(.topsetBody)
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: HitTarget.min)
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .cardSurface()
+        .padding(.top, Space.s2)
     }
 
     @ViewBuilder
     private func strength(_ history: ExerciseHistory) -> some View {
         switch lift.strength {
         case .line:
-            sectionTitle("Strength", trailing: String(localized: "Est. max"))
+            sectionTitle("Your max")
             strengthChart(history)
         case .range(let about, let low, let high):
-            sectionTitle("Strength", trailing: String(localized: "Est. max"))
+            sectionTitle("Your max")
             StrengthCard(aboutLb: about, detail: LiftPageFigures.rangeText(lowLb: low, highLb: high))
         case .about(let about):
-            sectionTitle("Strength", trailing: String(localized: "Est. max"))
+            sectionTitle("Your max")
             StrengthCard(aboutLb: about, detail: fromText(history))
         case .noEstimate:
             EmptyView()
@@ -149,41 +118,6 @@ extension ExerciseScreen {
             return .note(LiftPageFigures.rangeText(lowLb: low, highLb: high))
         }
         return Self.change(last.trendLb - first.trendLb, since: first.date, of: first.trendLb)
-    }
-
-    /// Sets a week, a row at the end of the page.
-    private var setsAWeekRow: some View {
-        Button {
-            showsSetsAWeek = true
-        } label: {
-            HStack {
-                Text("Sets a week").foregroundStyle(Palette.ink)
-                Spacer(minLength: Space.s2)
-                Text(verbatim: "\(WeekSets.setsText(weekSets.thisWeek)) this week").foregroundStyle(Palette.ink2)
-                Chevron()
-            }
-            .font(.topsetBody)
-            .padding(.horizontal, Space.s4)
-            .frame(minHeight: HitTarget.min)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .cardSurface()
-        .padding(.top, Space.s2)
-    }
-
-    /// Sets a week on its own screen, pushed from the row.
-    func setsAWeekScreen(_ history: ExerciseHistory) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                setsPage(history)
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
-        }
-        .background(Palette.bg)
-        .navigationTitle(Text("Sets a week"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// "↑ 19 lb since Sep 4" in green, "3 lb lower since Sep 4" in grey, or

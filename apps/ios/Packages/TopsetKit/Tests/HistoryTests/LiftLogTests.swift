@@ -6,7 +6,7 @@ import Training
 @testable import History
 
 @MainActor
-@Suite("Lift log: last time and every session on one scale")
+@Suite("Lift log: last time, set by set")
 struct LiftLogTests {
     let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
 
@@ -24,17 +24,15 @@ struct LiftLogTests {
     func empty() {
         let log = LiftLog(ExerciseHistory(sessions: []))
         #expect(log.last.isEmpty)
-        #expect(log.rows.isEmpty)
-        #expect(log.gainText == nil)
+        #expect(log.lastDate == nil)
+        #expect(log.heldText == nil)
     }
 
-    @Test("one session: its sets with no arrows, one row, no gain")
+    @Test("one session: its sets with no arrows")
     func oneSession() {
         let log = LiftLog(history([(0, [set(250, 5, rpe: 7), set(245, 5, rpe: 7)])]))
-        #expect(log.last.map(\.state) == [.done(beat: false), .done(beat: false)])
-        #expect(log.rows.count == 1)
-        #expect(log.rows.first?.isRecord == false)
-        #expect(log.gainLb == nil)
+        let states = log.last.map { $0.state }
+        #expect(states == [.done(beat: false), .done(beat: false)])
     }
 
     @Test("last time marks each set that beat the same set the session before")
@@ -44,9 +42,8 @@ struct LiftLogTests {
                 (0, [set(250, 5), set(245, 5), set(245, 5)]),
                 (7, [set(265, 7), set(245, 5), set(240, 8)]),
             ]))
-        #expect(log.last.map(\.state) == [.done(beat: true), .done(beat: false), .done(beat: false)])
-        #expect(log.rows.first?.isRecord == true)
-        #expect(log.gainIsUp)
+        let states = log.last.map { $0.state }
+        #expect(states == [.done(beat: true), .done(beat: false), .done(beat: false)])
     }
 
     @Test("set 1 held three sessions gets its next step")
@@ -57,27 +54,11 @@ struct LiftLogTests {
         #expect(log.heldText?.contains("for 3 sessions") == true)
     }
 
-    @Test("three weeks away puts an Off row between the sessions")
-    func off() {
-        let log = LiftLog(history([(0, [set(300, 5)]), (35, [set(300, 6)])]))
-        #expect(log.rows.map(\.kind) == [.session, .off(weeks: 4), .session])
-    }
-
-    @Test("mid-workout: logged sets against last time, the next set, then the rest; today joins the list")
+    @Test("mid-workout: logged sets against last time, the next set, then the rest")
     func today() {
-        let log = LiftLog(
-            history([(0, [set(335, 7), set(285, 8), set(285, 8)])]), traits: traits,
-            today: ([set(335, 8)], day(7)))
-        #expect(log.last.map(\.state) == [.done(beat: true), .next, .later])
+        let log = LiftLog(history([(0, [set(335, 7), set(285, 8), set(285, 8)])]), today: [set(335, 8)])
+        let states = log.last.map { $0.state }
+        #expect(states == [.done(beat: true), .next, .later])
         #expect(log.last[1].loadLb == 285)
-        #expect(log.rows.first?.kind == .today)
-        #expect(log.rows.first?.isRecord == true)
-    }
-
-    @Test("the scale spans at least 12% of the value, so a small swing stays small")
-    func scale() {
-        let range = LiftLog.scale([400, 402])
-        #expect(range.upperBound - range.lowerBound >= 401 * LiftLog.minimumSpan)
-        #expect(LiftLog.ticks(380...440) == [400, 420, 440] || LiftLog.ticks(380...440) == [380, 400, 420, 440])
     }
 }

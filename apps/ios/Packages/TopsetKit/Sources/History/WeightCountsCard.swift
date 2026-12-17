@@ -2,11 +2,11 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// Your top weights: each of the lift's top weights with how many working
+/// Your heaviest weights: each of the lift's heaviest weights with how many working
 /// sets were done at it, the most reps, and when last. The heaviest is gold;
 /// the bars are grey because nothing here taps.
 struct WeightCountsCard: View {
-    let weights: [LiftBests.Weight]
+    let weights: [StrengthCurve.Weight]
 
     var body: some View {
         let most = max(weights.map(\.sets).max() ?? 1, 1)
