@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "../src/http/app.ts";
 import type { OAuthOptions } from "../src/http/context.ts";
+import type { RequestLimits } from "../src/http/requestLimits.ts";
 import { silentLogger } from "../src/log.ts";
 import type { Logger } from "../src/log.ts";
 import { mcpHandler } from "../src/mcp/server.ts";
@@ -11,6 +12,13 @@ import type { SignIn } from "../src/services/auth.ts";
 import type { Deps } from "../src/services/caller.ts";
 import type { AppleRevoker } from "../src/services/appleSignIn.ts";
 import type { SignInRemover } from "../src/services/deleteAccount.ts";
+
+/** Room for a whole suite: every test file calls from one address as one or two lifters. */
+export const ROOMY_LIMITS: RequestLimits = {
+  anonymousPerMinute: 100_000,
+  lifterPerMinute: 100_000,
+  maxBodyBytes: 1_000_000,
+};
 
 export interface Served {
   readonly url: string;
@@ -32,6 +40,8 @@ export async function serveApp(
     readonly oauth?: OAuthOptions;
     /** Athletes whose connections see developer tools, as DEVELOPER_ATHLETE_IDS names them. */
     readonly developers?: readonly string[];
+    /** The request ceilings. Absent: room for whole suites from one address. */
+    readonly limits?: RequestLimits;
   } = {},
 ): Promise<Served> {
   const signIn = options.signIn ?? { mode: "dev" };
@@ -42,6 +52,7 @@ export async function serveApp(
     ...(options.removeSignIn === undefined ? {} : { removeSignIn: options.removeSignIn }),
     revokeApple: options.revokeApple,
     logger,
+    limits: options.limits ?? ROOMY_LIMITS,
     mcp: mcpHandler(deps, {
       devSignIn: signIn.mode === "dev",
       readsPerMinute: options.readsPerMinute ?? ROOMY_READS,
