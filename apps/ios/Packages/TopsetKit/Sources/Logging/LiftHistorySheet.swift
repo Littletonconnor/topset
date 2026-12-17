@@ -4,8 +4,8 @@ import SwiftUI
 import Training
 
 /// A quick look back at one lift without leaving the workout, from its
-/// History pill: last time's sets and whether today's top set would be a
-/// record, drawn by History so it matches the lift's page. See full history
+/// History pill: today's sets against last time, every session on one scale,
+/// progress and records, drawn by History so it matches the lift's page. See full history
 /// opens the whole page in the same sheet, grown to full height.
 struct LiftHistorySheet: View {
     let exercise: WorkoutExercise
@@ -55,12 +55,10 @@ struct LiftHistorySheet: View {
         .presentationDetents([.medium, .large], selection: $detent)
     }
 
-    /// History's half-sheet view of this lift, against today's heaviest planned set.
+    /// History's half-sheet view of this lift, with the sets logged so far today.
     private var peek: WorkoutLink {
-        let top = exercise.orderedSets.map(\.input).filter { $0.type != .warmup }
-            .max { ($0.loadLb ?? 0) < ($1.loadLb ?? 0) }
-        return .liftPeek(
-            exerciseID: exercise.exerciseID, before: exercise.workout?.startedAt ?? .now, plannedLoadLb: top?.loadLb,
-            plannedReps: top?.reps)
+        .liftPeek(
+            exerciseID: exercise.exerciseID, before: exercise.workout?.startedAt ?? .now,
+            today: exercise.orderedSets.filter(\.isLogged).map(\.input))
     }
 }

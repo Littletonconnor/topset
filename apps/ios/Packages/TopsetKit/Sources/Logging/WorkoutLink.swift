@@ -1,6 +1,7 @@
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// A screen from another feature that the live workout opens over itself:
 /// Ask your AI, an exercise's plan from now on, your AI's change to today,
@@ -16,9 +17,9 @@ public enum WorkoutLink: Hashable, Identifiable {
     case review(proposalID: String)
     /// One lift's whole history: last time, records, strength, every session.
     case exerciseHistory(exerciseID: String)
-    /// One lift's history in a half sheet: last time, and whether today's
-    /// planned top set would be a record.
-    case liftPeek(exerciseID: String, before: Date, plannedLoadLb: Double?, plannedReps: Int?)
+    /// One lift's history in a half sheet: today's sets against last time,
+    /// every session on one scale, progress and records.
+    case liftPeek(exerciseID: String, before: Date, today: [SetInput])
 
     public var id: Self { self }
 }
