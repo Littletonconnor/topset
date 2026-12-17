@@ -13,7 +13,7 @@ struct WorkoutDock: View {
 
     struct Rest {
         let phase: RestDock.Phase
-        let upNext: (lift: String, set: String)?
+        let upNext: UpNext?
         let logTitle: String?
     }
 
