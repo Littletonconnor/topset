@@ -28,8 +28,10 @@ extension SyncService {
         restoreHistory()
     }
 
-    /// Carries on with a restore that is due, unless one is running or there is no account.
+    /// Carries on with a restore that is due, unless one is running or there is no account,
+    /// after giving workouts back their program days once this launch.
     func restoreHistory() {
+        linkProgramDaysOnce()
         guard restoring == nil, let configuration, let through = defaults.string(forKey: Self.restoreKey) else {
             return
         }
@@ -38,6 +40,17 @@ extension SyncService {
             await self?.restore(through: through, configuration: configuration)
             self?.restoring = nil
             self?.restoredSoFar = nil
+        }
+    }
+
+    /// Once a launch, gives finished workouts that came back without their
+    /// program day that day again, so a phone restored before days were sent
+    /// shows its program's progress, and sends them so the account agrees.
+    func linkProgramDaysOnce() {
+        guard configuration != nil else { return }
+        Task { [weak self] in
+            guard let self, await engine.linkProgramDaysOnce() > 0 else { return }
+            schedule()
         }
     }
 
@@ -68,6 +81,8 @@ extension SyncService {
                 defaults.set(through, forKey: Self.restoreKey)
             }
             guard !Task.isCancelled else { return }
+            // Workouts from phones that never sent their program day get it back by name.
+            if await engine.linkProgramDays() > 0 { schedule() }
             // Once, at the end: each lift's figures read its whole history, so working
             // them out per page would repeat the same lift for every page it appears in.
             await rebuildStats(for: Set(defaults.stringArray(forKey: Self.touchedKey) ?? []))

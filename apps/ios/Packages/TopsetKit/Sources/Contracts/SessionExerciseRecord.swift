@@ -47,6 +47,8 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
     public var meta: RowMeta
     /// A catalog slug, "barbell-bench-press".
     public var exerciseId: String
+    /// The program slot it was done for, "push-a.2"; nil when added on the fly.
+    public var slotKey: String?
     public var position: Int
     /// The superset's letter, shared by the lifts done in turn; nil on its own.
     public var superset: String?
@@ -58,6 +60,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         id: SessionExerciseID,
         meta: RowMeta,
         exerciseId: String,
+        slotKey: String? = nil,
         position: Int,
         superset: String? = nil,
         prescribed: PrescriptionSnapshot?,
@@ -67,6 +70,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         self.id = id
         self.meta = meta
         self.exerciseId = exerciseId
+        self.slotKey = slotKey
         self.position = position
         self.superset = superset
         self.prescribed = prescribed
@@ -85,6 +89,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         id = try container.decode(SessionExerciseID.self, forKey: .id)
         meta = try RowMeta(from: decoder)
         exerciseId = try container.decode(String.self, forKey: .exerciseId)
+        slotKey = try container.decodeIfPresent(String.self, forKey: .slotKey)
         position = try container.decode(Int.self, forKey: .position)
         superset = try container.decodeIfPresent(String.self, forKey: .superset)
         prescribed = try container.decodeIfPresent(PrescriptionSnapshot.self, forKey: .prescribed)
@@ -97,7 +102,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         try container.encode(id, forKey: .id)
         try meta.encode(to: encoder)
         try container.encode(exerciseId, forKey: .exerciseId)
-        try container.encodeNil(forKey: .slotKey)
+        try container.encode(slotKey, forKey: .slotKey)
         try container.encode(position, forKey: .position)
         try container.encode(superset, forKey: .superset)
         try container.encode(prescribed, forKey: .prescribed)

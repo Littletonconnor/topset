@@ -17,7 +17,10 @@ enum SessionLimits {
 extension SessionRecord {
     /// The workout as the API stores it. Rows that were planned but never
     /// logged stay on the phone: the server only hears about real sets.
-    init?(workout: Workout, athleteID: AthleteID) {
+    /// A program day names its program, the version and week it ran in and
+    /// each lift's slot, so the day still counts as done after a sign-in
+    /// brings the workout back, and the lifter's AI sees it done too.
+    init?(workout: Workout, athleteID: AthleteID, program: Program? = nil) {
         guard let id = SessionID(rawValue: workout.id) else { return nil }
         let meta = RowMeta(
             athleteId: athleteID, createdAt: workout.createdAt, updatedAt: workout.updatedAt, rev: workout.rev)
@@ -37,6 +40,31 @@ extension SessionRecord {
             exercises: exercises
         )
         healthWorkoutId = workout.healthWorkoutID.flatMap { $0.count <= SessionLimits.healthIDLength ? $0 : nil }
+        link(workout, to: program)
+    }
+
+    /// The program, version, day and week the workout was, when it was one of
+    /// `program`'s days; left empty when the ids aren't ones the server takes.
+    private mutating func link(_ workout: Workout, to program: Program?) {
+        guard let program, workout.programID == program.id, ProgramID(rawValue: program.id) != nil,
+            let dayKey = workout.dayKey, SessionLimits.isKey(dayKey)
+        else { return }
+        programId = program.id
+        self.dayKey = dayKey
+        // The version live when the workout started: the newest made by then.
+        let version =
+            program.versions.filter { $0.createdAt <= workout.startedAt }.max { $0.number < $1.number }
+            ?? program.versions.min { $0.number < $1.number }
+        versionId = version.flatMap { VersionID(rawValue: $0.id)?.rawValue }
+        week = program.calendar.map { $0.week(of: workout.startedAt) }.flatMap { $0 >= 1 ? $0 : nil }
+        let slots = Dictionary(
+            workout.orderedExercises.compactMap { lift in lift.slotKey.map { (lift.id, $0) } },
+            uniquingKeysWith: { first, _ in first })
+        for index in exercises.indices {
+            exercises[index].slotKey = slots[exercises[index].id.rawValue].flatMap {
+                SessionLimits.isSlotKey($0) ? $0 : nil
+            }
+        }
     }
 
     /// The name trimmed to fit, or "Workout" when nothing is left.
@@ -75,6 +103,20 @@ extension SessionLimits {
         guard let durationS, durationS.isFinite else { return nil }
         let whole = durationS.rounded()
         return whole >= 1 ? whole : nil
+    }
+
+    /// A day key the server takes: "upper-a".
+    static func isKey(_ key: String) -> Bool {
+        (1...24).contains(key.count) && key.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") }
+    }
+
+    /// A slot key the server takes: "upper-a.2".
+    static func isSlotKey(_ key: String) -> Bool {
+        let parts = key.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2, let number = parts.last, (1...2).contains(number.count),
+            number.allSatisfy(\.isASCII), number.allSatisfy(\.isNumber), let day = parts.first
+        else { return false }
+        return isKey(String(day))
     }
 
     /// Metres, never negative.
