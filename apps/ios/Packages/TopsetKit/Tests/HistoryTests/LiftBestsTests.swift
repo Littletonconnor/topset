@@ -33,9 +33,12 @@ struct LiftBestsTests {
     func twoSessions() {
         let bests = LiftBests(
             history([(14, [set(250, 5), set(245, 5)]), (7, [set(265, 7), set(225, 8), set(225, 8)])]), now: now)
-        #expect(bests.rows.map(\.reps) == [5, 7, 8])
-        #expect(bests.rows.allSatisfy(\.isNew))
-        #expect(bests.rows.allSatisfy { $0.yearAgoLb == nil })
+        let reps = bests.rows.map { $0.reps }
+        let allNew = bests.rows.allSatisfy { $0.isNew }
+        let noYearAgo = bests.rows.allSatisfy { $0.yearAgoLb == nil }
+        #expect(reps == [5, 7, 8])
+        #expect(allNew)
+        #expect(noYearAgo)
         #expect(bests.top?.heaviestLb == 265)
         #expect(bests.top?.sessions == 2)
         #expect(bests.yearText == nil)
@@ -46,7 +49,8 @@ struct LiftBestsTests {
     func yearAgo() {
         let bests = LiftBests(
             history([(400, [set(295, 5), set(285, 8)]), (10, [set(335, 5), set(325, 8)])]), now: now)
-        #expect(bests.rows.map(\.yearAgoLb) == [295, 285])
+        let yearAgo = bests.rows.map { $0.yearAgoLb }
+        #expect(yearAgo == [295, 285])
         #expect(bests.yearText?.hasPrefix("Up 40") == true)
     }
 
@@ -54,7 +58,8 @@ struct LiftBestsTests {
     func weights() {
         let bests = LiftBests(
             history([(14, [set(325, 8), set(285, 8)]), (7, [set(335, 6), set(285, 8)])]), now: now)
-        #expect(bests.weights.map(\.loadLb) == [335, 325, 285])
+        let loads = bests.weights.map { $0.loadLb }
+        #expect(loads == [335, 325, 285])
         #expect(bests.weights.last?.sets == 2)
     }
 }
