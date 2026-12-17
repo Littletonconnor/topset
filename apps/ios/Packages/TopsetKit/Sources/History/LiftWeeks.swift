@@ -78,7 +78,7 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
     }
 
     /// "of the last 26 weeks", or "this week" for a lift first done this week.
-    var ofWeeks: String { Self.ofWeeks(bars.count) }
+    var ofWeeks: String { Self.ofWeeks(weeks.count) }
 
     static func ofWeeks(_ count: Int) -> String {
         count <= 1 ? String(localized: "this week") : "of the last \(count) weeks"
