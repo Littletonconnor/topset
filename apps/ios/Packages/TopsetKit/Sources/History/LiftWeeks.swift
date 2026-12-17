@@ -3,79 +3,79 @@ import Store
 import Training
 
 /// What a lift's Frequency section draws, worked out once from its history:
-/// in how many of the last 26 weeks the lift was done, one bar a week as
-/// tall as its hard sets, and when last. A count of weeks, never a streak,
-/// so a week off is a quiet dot and nothing to lose.
+/// in how many of the last 26 weeks the lift was done, one dot a week in rows
+/// of 13, the weekday it mostly falls on, and when last. A count of weeks,
+/// never a streak, so a week off is a quiet ring and nothing to lose.
 nonisolated struct LiftWeeks: Hashable, Sendable {
-    nonisolated struct Bar: Hashable, Sendable, Identifiable {
+    nonisolated struct Week: Hashable, Sendable, Identifiable {
         enum Kind: Hashable, Sendable {
-            /// Not done that week: a small dot.
+            /// Not done that week: an empty ring.
             case off
-            /// Done, with no hard sets: a short grey bar.
+            /// Done, with no hard sets: a grey dot.
             case light
-            /// Hard sets that week: a green bar as tall as them.
-            case hard
+            /// Done with hard sets: a green dot.
+            case trained
         }
 
         let start: Date
         let kind: Kind
-        /// 0 to 1 of the bar area.
-        let height: Double
-        /// "Jul" on the first week of a month.
-        let month: String?
+        /// Times the lift was done that week; above 1 it is written in the dot.
+        let sessions: Int
         var id: Date { start }
     }
 
     /// Weeks shown, back from this one.
     static let span = 26
-    /// The bar scale tops out at no fewer hard sets than this, so one set never fills it.
-    static let fullFrom = 4.0
+    /// Dots in a row: a quarter.
+    static let perRow = 13
+    /// Calendar weekdays, 1 = Sunday, as "mostly on Mondays" reads them.
+    static let weekdays = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
 
-    let bars: [Bar]
-    /// Weeks with the lift, of `bars.count`.
+    let weeks: [Week]
+    /// Weeks with the lift, of `weeks.count`.
     let trained: Int
-    /// "About once a week, 4 hard sets each time."
+    /// "About once a week, mostly on Mondays."
     let detail: String
     /// "Mon, Dec 7".
     let last: String?
     /// "10 days ago", "Yesterday" or "Today".
     let ago: String?
-    /// "21 of the last 26 weeks. About once a week, 4 hard sets each time."
+    /// "21 of the last 26 weeks. About once a week, mostly on Mondays."
     let spoken: String
+
+    /// The weeks in rows of 13, oldest first, each with the month it starts in: "Jun".
+    var rows: [(month: String, weeks: [Week])] {
+        stride(from: 0, to: weeks.count, by: Self.perRow).map { index in
+            let row = Array(weeks[index..<min(index + Self.perRow, weeks.count)])
+            let middle = row[0].start.addingTimeInterval(3 * 86_400)
+            return (middle.formatted(.dateTime.month(.abbreviated)), row)
+        }
+    }
 
     init(_ history: ExerciseHistory, now: Date = .now, calendar: Calendar = .iso) {
         let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let earliest = calendar.date(byAdding: .weekOfYear, value: -(Self.span - 1), to: thisWeek) ?? thisWeek
         let firstSession = history.sessions.last.flatMap { calendar.dateInterval(of: .weekOfYear, for: $0.date)?.start }
         let start = max(earliest, firstSession ?? thisWeek)
-        var weeks: [Date: (sessions: Int, hard: Double)] = [:]
+        var done: [Date: (sessions: Int, hard: Double)] = [:]
         for session in history.sessions where session.date >= start {
             guard let week = calendar.dateInterval(of: .weekOfYear, for: session.date)?.start else { continue }
-            let hard = session.sets.reduce(0) { $0 + SetMath.hardSetCredit($1) }
-            weeks[week, default: (0, 0)].sessions += 1
-            weeks[week, default: (0, 0)].hard += hard
+            done[week, default: (0, 0)].sessions += 1
+            done[week, default: (0, 0)].hard += session.sets.reduce(0) { $0 + SetMath.hardSetCredit($1) }
         }
-        let starts = Self.starts(from: start, to: thisWeek, calendar: calendar)
-        let top = max(weeks.values.map(\.hard).max() ?? 0, Self.fullFrom)
-        var lastMonth: Int?
-        bars = starts.map { week in
-            let month = calendar.component(.month, from: week.addingTimeInterval(3 * 86_400))
-            defer { lastMonth = month }
-            let middle = week.addingTimeInterval(3 * 86_400)
-            let label = lastMonth != nil && lastMonth != month ? middle.formatted(.dateTime.month(.abbreviated)) : nil
-            guard let entry = weeks[week] else { return Bar(start: week, kind: .off, height: 0, month: label) }
-            if entry.hard <= 0 { return Bar(start: week, kind: .light, height: 0.12, month: label) }
-            return Bar(start: week, kind: .hard, height: max(0.12, entry.hard / top), month: label)
+        weeks = Self.starts(from: start, to: thisWeek, calendar: calendar).map { week in
+            guard let entry = done[week] else { return Week(start: week, kind: .off, sessions: 0) }
+            return Week(start: week, kind: entry.hard > 0 ? .trained : .light, sessions: entry.sessions)
         }
-        trained = bars.filter { $0.kind != .off }.count
-        let sessions = weeks.values.map(\.sessions).reduce(0, +)
-        let hard = weeks.values.map(\.hard).reduce(0, +)
-        let perWeek = Double(sessions) / Double(max(bars.count, 1))
-        detail = Self.detail(perWeek: perWeek, hardEach: hard / Double(max(sessions, 1)))
+        trained = weeks.filter { $0.kind != .off }.count
+        let sessions = done.values.map(\.sessions).reduce(0, +)
+        let perWeek = Double(sessions) / Double(max(weeks.count, 1))
+        let recent = history.sessions.prefix(12).map { calendar.component(.weekday, from: $0.date) }
+        detail = Self.detail(perWeek: perWeek, usual: Self.usualDay(recent))
         let latest = history.sessions.first?.date
         last = latest?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         ago = latest.map { Self.ago($0, now: now, calendar: calendar) }
-        spoken = "\(trained) \(Self.ofWeeks(bars.count)). \(detail)"
+        spoken = "\(trained) \(Self.ofWeeks(weeks.count)). \(detail)"
     }
 
     /// "of the last 26 weeks", or "this week" for a lift first done this week.
@@ -96,8 +96,8 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
         return weeks
     }
 
-    /// "About once a week, 4 hard sets each time."
-    static func detail(perWeek: Double, hardEach: Double) -> String {
+    /// "About once a week, mostly on Mondays."
+    static func detail(perWeek: Double, usual: Int?) -> String {
         let rate: String =
             switch perWeek {
             case 1.7...: "About \(Int(perWeek.rounded())) times a week"
@@ -105,8 +105,16 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
             case 0.3..<0.75: "About every other week"
             default: "Now and then"
             }
-        let sets = Int(hardEach.rounded())
-        return sets > 0 ? "\(rate), \(sets) hard \(sets == 1 ? "set" : "sets") each time." : "\(rate)."
+        guard let usual else { return "\(rate)." }
+        return "\(rate), mostly on \(Self.weekdays[usual - 1])."
+    }
+
+    /// The weekday (1 = Sunday) more than half these sessions fell on, if one did.
+    static func usualDay(_ weekdays: [Int]) -> Int? {
+        guard weekdays.count >= 2 else { return nil }
+        let counts = Dictionary(grouping: weekdays, by: { $0 }).mapValues(\.count)
+        guard let top = counts.max(by: { $0.value < $1.value }), top.value * 2 > weekdays.count else { return nil }
+        return top.key
     }
 
     static func ago(_ date: Date, now: Date, calendar: Calendar) -> String {
