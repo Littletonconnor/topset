@@ -1,17 +1,12 @@
 // The terms of use at /terms: what Topset is, what it asks of a lifter, and
 // what it can't promise. Linked from Welcome, You › About and the App Store.
-// Plain HTML, no script, styled like the privacy page.
+// Plain HTML, no script.
 import { Hono } from "hono";
 import type { HttpEnv } from "./context.ts";
+import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "16 December 2026";
-
-const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62)}
-@media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--ink:#000;--ink2:rgba(60,60,67,.78)}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:48px 20px 64px}h1{font-size:32px;line-height:1.15;margin:0 0 4px}
-h2{font-size:20px;margin:32px 0 8px}p,li{color:var(--ink2)}p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 6px}b{color:var(--ink)}a{color:inherit}`;
+const UPDATED = "17 December 2026";
 
 const BODY = `<h1>Terms of use</h1><p>Updated ${UPDATED}</p>
 <p>These terms cover the Topset app and its server. By using Topset you agree to them. The <a href="/privacy">privacy policy</a> says what Topset keeps and why.</p>
@@ -43,12 +38,11 @@ const BODY = `<h1>Terms of use</h1><p>Updated ${UPDATED}</p>
 </ul>
 
 <h2>Changes and questions</h2>
-<p>When these terms change, the date above changes, and the app tells you about anything important. Write to us from Topset › You › Send feedback.</p>`;
+<p>When these terms change, the date above changes, and the app tells you about anything important. Write to <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>, or from Topset › You › Send feedback.</p>`;
 
 /** The whole terms page. */
 export function termsPage(): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Terms · Topset</title><style>${STYLE}</style></head><body><main>${BODY}</main></body></html>`;
+  return staticPage("Terms", BODY);
 }
 
 export function termsRoutes() {

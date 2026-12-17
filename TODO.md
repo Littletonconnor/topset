@@ -61,12 +61,6 @@ On the next TestFlight build.
 
 ### Other decisions
 
-- [ ] 🙋 **Add the Sign in with Apple key to Railway** (since 16 Dec; thread
-      "Critique the app through ten lenses"). Apple Developer › Keys › +,
-      tick Sign in with Apple for app.topset.Topset, download the .p8, then
-      in Railway set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_SIGN_IN_KEY`
-      (the file's whole text). Delete account then ends Apple's grant, which
-      App Review checks.
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
       for a world-class app"). See Outcomes below. Recommended **1 · The
       live workout is App Store feature-ready**, then 2 and 3.
@@ -77,6 +71,50 @@ On the next TestFlight build.
       "Change my program"; say yes to keep them.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
+
+### Submit to the App Store
+
+Everything to paste is drawn on the
+[design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations),
+section "App Store" at the bottom of the Design system page: boards 0.13 to 0.18
+are the screenshots, 0.19 the product page, 0.20 App Privacy, age rating and
+App Review notes. The screenshots, ready to upload (1320 × 2868), are in the
+project files under `app-store/screenshots/`. In this order (since 17 Dec;
+thread "Prepare the App Store submission"):
+
+- [ ] 🙋 **Turn on support@gettopset.app.** Cloudflare › gettopset.app ›
+      Email › Email Routing › Enable, then add the custom address `support`
+      sending to your own inbox and verify it. The privacy policy, terms and
+      Help page all name this address, and Apple checks it works.
+- [ ] 🙋 **Read and OK the privacy policy** at
+      [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and
+      glance at [Help](https://mcp.gettopset.app/support) and
+      [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
+      edits `apps/api/src/http/privacyPage.ts`.
+- [ ] 🙋 **Add the Sign in with Apple key to Railway.** Apple Developer ›
+      Keys › +, tick Sign in with Apple for app.topset.Topset, download the
+      .p8, then in Railway set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
+      `APPLE_SIGN_IN_KEY` (the file's whole text). Delete account then ends
+      Apple's grant, which App Review checks.
+- [ ] 🙋 **App Information** in App Store Connect: Subtitle, Primary
+      category Health & Fitness, Privacy Policy URL, and the age rating
+      answers (board 0.20; the result is 9+).
+- [ ] 🙋 **App Privacy:** enter the answers on board 0.20 (email, Health,
+      Fitness, other user content and user ID linked; crash, performance and
+      other diagnostic data not linked; nothing used for tracking), then
+      Publish.
+- [ ] 🙋 **The version page:** promotional text, description, keywords,
+      support URL and copyright from board 0.19, and the six screenshots in
+      order under iPhone 6.9-inch.
+- [ ] 🙋 **Price:** Pricing and Availability. Recommended Free, every
+      country; there are no in-app purchases.
+- [ ] 🙋 **App Review information:** paste the notes from board 0.20, turn
+      Sign-in required off, add your contact details, and attach a 1 to 2
+      minute screen recording of connecting Claude (the steps are in the
+      notes).
+- [ ] 🙋 **Submit:** once a build with these changes has passed macOS CI
+      and you've tried it from TestFlight, pick it on the version page, Add
+      for Review, then Submit.
 
 ## Outcomes
 
@@ -192,7 +230,10 @@ MacroFactor).
 9. **The App Store page is ready to submit.** Product page, screenshots and
    preview video drawn on the canvas, privacy and accessibility labels,
    review guidelines checked line by line, in-app events planned.
-   - Needs Connor: price, privacy policy, final name, and the submit button.
+   - Drafted 17 Dec: page copy, six screenshots, App Privacy and age rating
+     answers, review notes, privacy policy and Help page; guidelines checked.
+   - Needs Connor: the steps under Waiting on Connor › Submit to the App
+     Store, then the submit button.
 
 ## Coaching that learns you
 
@@ -480,10 +521,9 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
 - [x] 🤖 Tell TestFlight and App Store builds apart in the report's
       environment: StoreKit's `AppTransaction` says which, a moment after
       launch (`testflight`, `production`, or `development` from Xcode).
-- [ ] 🙋 Before the App Store release, in App Store Connect › App Privacy:
-      add Diagnostics › Crash Data, Performance Data and Other Diagnostic
-      Data, each "not linked to the user", "not used for tracking", for App
-      Functionality.
+- [x] 🤖 The App Privacy answers for crash, performance and other diagnostic
+      data are drafted, with the rest, under Waiting on Connor › Submit to
+      the App Store.
 
 ## Fast builds
 
@@ -852,7 +892,8 @@ from before then require it when they read settings.
 
 ### Opening to other people
 
-- [ ] 🙋 Privacy policy.
+- [x] 🤖 Privacy policy: written 17 Dec; Connor's OK is under Waiting on
+      Connor › Submit to the App Store.
 - [ ] 🤖 Public sign-up.
 - [ ] 🙋 Decide on billing.
 

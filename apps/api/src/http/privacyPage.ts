@@ -1,32 +1,47 @@
 // The privacy policy at /privacy: what Topset keeps, where, who else handles
-// it, and how a lifter takes it out or deletes it. TestFlight's external
-// testing and the App Store both link here. Plain HTML, no script.
+// it, how long, and how a lifter takes it out or deletes it. The App Store,
+// TestFlight, Welcome and You › About all link here. Plain HTML, no script.
 import { Hono } from "hono";
 import type { HttpEnv } from "./context.ts";
+import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "16 December 2026";
+const UPDATED = "17 December 2026";
 
-const STYLE = `:root{color-scheme:dark light;--bg:#000;--ink:#fff;--ink2:rgba(235,235,245,.62)}
-@media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--ink:#000;--ink2:rgba(60,60,67,.78)}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:48px 20px 64px}h1{font-size:32px;line-height:1.15;margin:0 0 4px}
-h2{font-size:20px;margin:32px 0 8px}p,li{color:var(--ink2)}p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 6px}b{color:var(--ink)}`;
+const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
 const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
-<p>Topset is a strength-training log. It keeps your training so you can see your progress and, if you choose, let your own AI read it. Topset never sells your data, shows ads or tracks you across other apps.</p>
+<p>Topset is a strength-training log. It keeps your training so you can see your progress and, if you choose, let your own AI read it. Topset never sells your data, shows ads, tracks you across other apps or websites, or uses your training to build AI models.</p>
+<p>In this policy, "Topset", "we" and "us" mean the developer named as the seller on Topset's App Store page.</p>
+
+<h2>Without an account</h2>
+<p>You can use Topset without signing in. Then everything you log stays on your iPhone, and only crash and error reports (below) leave it. Signing in later syncs what you logged so far.</p>
 
 <h2>What Topset keeps</h2>
 <ul>
-<li><b>Your account:</b> the email address you sign in with, or the private relay address Sign in with Apple gives Topset.</li>
-<li><b>Your training:</b> workouts, sets, programs, notes, goals, settings and the exercises you add.</li>
-<li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate and heart rate variability, and your body weight. Topset also saves your finished workouts to Health.</li>
-<li><b>Feedback you send</b> from the app, with the app version and device model.</li>
-<li><b>Crash and error reports:</b> what went wrong in the app or on the server, with the app version and device model. They never include your email, your name, your training or your Health readings.</li>
+<li><b>Your account:</b> the email address you sign in with, or the private relay address Sign in with Apple gives Topset, and an account number Topset makes for you.</li>
+<li><b>Your training:</b> workouts, sets, programs, notes, goals, limits and injuries you enter, settings, gyms and the exercises you add.</li>
+<li><b>Your body:</b> body weight and measurements you log.</li>
+<li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability and body weight. Topset also saves your finished workouts, body weight and measurements to Health.</li>
+<li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and reports they send to Topset.</li>
+<li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
+<li><b>Crash and error reports:</b> what went wrong in the app or on the server, how long things took, the app version and iPhone model. They never include your email, your name, your training or your Health readings, and they aren't linked to your account.</li>
 </ul>
+<p>Progress photos and your profile photo stay on your iPhone. They never sync, never go in an export and no AI can see them.</p>
+
+<h2>How Topset uses it</h2>
+<ul>
+<li>To run the app: save and sync your training, work out your next weights, records and weekly sets, and show your progress.</li>
+<li>To give your connected AI what you allowed it to read.</li>
+<li>To answer your feedback and fix what breaks.</li>
+</ul>
+<p>Nothing else. Topset has no advertising, no analytics that follow you, and no data brokers.</p>
+
+<h2>Apple Health</h2>
+<p>Health readings are used only to show your recovery and training in Topset and, if you allow it, to share with an AI you connect. They are never used for advertising or marketing, never sold, never stored in iCloud by Topset, and never shared with anyone else. You can stop sharing any time in the Health app or in iPhone Settings.</p>
 
 <h2>Where it lives</h2>
-<p>Everything you log is saved on your iPhone first, so the app works offline. It then syncs to Topset's server, hosted by Railway, and its database, hosted by Supabase, both in the western United States.</p>
+<p>Everything you log is saved on your iPhone first, so the app works offline. Once you sign in, it syncs to Topset's server, hosted by Railway, and its database, hosted by Supabase, both in the United States. If you live elsewhere, your data is transferred to the United States to provide the service. It's encrypted in transit, and the database is encrypted at rest. Your sign-in stays in your iPhone's Keychain.</p>
 
 <h2>Who else handles it</h2>
 <ul>
@@ -34,27 +49,42 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Railway</b> runs Topset's server.</li>
 <li><b>Resend</b> sends the sign-in code emails.</li>
 <li><b>Sentry</b> receives crash and error reports.</li>
-<li><b>Apple</b> provides Sign in with Apple, Apple Health and TestFlight.</li>
+<li><b>Apple</b> provides Sign in with Apple, Apple Health, the App Store and TestFlight.</li>
 </ul>
-<p>Each handles your data only to provide its part of Topset.</p>
+<p>Each handles your data only to provide its part of Topset, under its contract with us. We share data with others only if the law requires it.</p>
 
 <h2>Your AI</h2>
-<p>Topset doesn't run an AI of its own. If you connect an AI app such as Claude or ChatGPT, Topset sends that app your training: workouts, programs, lifts, goals, body weight and settings. The connect page names the app and asks before anything more is shared. Apple Health readings (sleep, resting heart rate and HRV) are sent only if you tick that box, which starts unticked. That app is a separate company, and its own privacy policy covers what it does with your data. Topset never shares Health data for advertising. You can change what an AI may see, or disconnect it, any time in Topset › You › AI connections.</p>
+<p>Topset doesn't run an AI of its own. If you connect an AI app such as Claude (by Anthropic), ChatGPT (by OpenAI) or Gemini (by Google), Topset sends that app your training: workouts, programs, lifts, goals, limits, body weight and measurements, and settings. Nothing goes to an AI until you connect it yourself. The connect page names the app, says what it will see, and asks before anything more is shared. Apple Health readings (sleep, resting heart rate and HRV) are sent only if you tick that box, which starts unticked. That app is a separate company, and its own privacy policy covers what it does with your data. You can change what an AI may see, or disconnect it, any time in Topset › You › AI connections.</p>
 
-<h2>Your choices</h2>
+<h2>How long it's kept</h2>
 <ul>
-<li><b>Export:</b> download all your training as a file from Topset › You › Your data › Export.</li>
-<li><b>Delete:</b> Topset › You › Account › Delete account removes your account and all your training from the server for good.</li>
-<li><b>Apple Health:</b> stop sharing any time in the Health app or in iPhone Settings.</li>
+<li>Your account and training: until you delete them.</li>
+<li>Deleted accounts: removed from the database right away; copies in its backups expire within 30 days.</li>
+<li>Crash and error reports: up to 90 days.</li>
+<li>Topset's own server logs record which page was asked for and how long it took, never your IP address or training, and are kept up to 30 days.</li>
 </ul>
 
+<h2>Your choices and rights</h2>
+<ul>
+<li><b>See and take out:</b> download all your training as a file from Topset › You › Your data › Export.</li>
+<li><b>Correct:</b> change or delete any workout, set, program or setting in the app.</li>
+<li><b>Delete:</b> Topset › You › Account › Delete account removes your account and all your training from the server for good, and ends Sign in with Apple's link to Topset.</li>
+<li><b>Your AI:</b> disconnect any AI in Topset › You › AI connections.</li>
+</ul>
+<p>Wherever you live, you can ask us what we hold about you, to correct or delete it, or to stop using it, by writing to ${MAIL}. We answer within 30 days. If you're in the European Union or the United Kingdom, you may also complain to your data protection authority. Topset doesn't sell or share personal information for advertising, as California law defines it.</p>
+
+<h2>Children</h2>
+<p>Topset is not meant for children under 13 and doesn't knowingly keep their data. If you think a child under 13 has given Topset data, write to ${MAIL} and we'll delete it.</p>
+
+<h2>Changes</h2>
+<p>When this policy changes, the date at the top changes, and the app tells you about anything important before it applies.</p>
+
 <h2>Questions</h2>
-<p>Write to us from Topset › You › Send feedback.</p>`;
+<p>Write to ${MAIL}, or from Topset › You › Send feedback.</p>`;
 
 /** The whole policy page. */
 export function privacyPage(): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy · Topset</title><style>${STYLE}</style></head><body><main>${BODY}</main></body></html>`;
+  return staticPage("Privacy", BODY);
 }
 
 export function privacyRoutes() {

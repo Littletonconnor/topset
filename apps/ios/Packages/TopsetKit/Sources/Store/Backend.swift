@@ -22,6 +22,9 @@ public struct Backend: Sendable {
     /// The terms of use, served by the API.
     public var terms: URL { api.appending(path: "terms") }
 
+    /// Help and contact, served by the API: the App Store's support link.
+    public var support: URL { api.appending(path: "support") }
+
     /// Topset in production: mcp.gettopset.app and its Supabase project.
     public static let production = Backend(
         api: "https://mcp.gettopset.app",

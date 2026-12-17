@@ -476,7 +476,7 @@
 				INFOPLIST_FILE = Topset/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Topset;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads HRV, resting heart rate, sleep and bodyweight to show how recovered you are and to give your AI the full picture of your training.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads HRV, resting heart rate, sleep and body weight to show how recovered you are. An AI you connect sees them only if you allow it.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Topset saves each finished workout to Apple Health as strength training.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -512,7 +512,7 @@
 				INFOPLIST_FILE = Topset/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Topset;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads HRV, resting heart rate, sleep and bodyweight to show how recovered you are and to give your AI the full picture of your training.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Topset reads HRV, resting heart rate, sleep and body weight to show how recovered you are. An AI you connect sees them only if you allow it.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Topset saves each finished workout to Apple Health as strength training.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
