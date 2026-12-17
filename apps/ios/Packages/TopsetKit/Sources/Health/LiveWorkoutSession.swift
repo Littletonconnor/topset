@@ -13,21 +13,39 @@ import os
 @MainActor
 public final class LiveWorkoutSession {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "health")
-    private let store = HKHealthStore()
+    /// Made on first use, never at launch: most launches have no workout.
+    private lazy var store = HKHealthStore()
     private var session: HKWorkoutSession?
     private var workoutID: String?
+    private var starting: Task<Void, Never>?
 
+    /// Cheap: touches no HealthKit, so a view may hold one from launch.
     public init() {}
 
+    /// Whether a Health workout session is running now.
+    public var isRunning: Bool { session != nil }
+
     /// Runs a session for `workoutID`, started at `startedAt`, or ends the
-    /// running one when there is no workout or the sound isn't wanted.
+    /// running one when there is no workout or the sound isn't wanted. Returns
+    /// at once: the HealthKit work runs on a later turn of the main actor, so
+    /// resuming a workout at launch doesn't hold up the first frame.
     public func follow(workoutID: String?, startedAt: Date?, wanted: Bool) {
-        guard wanted, let workoutID, let startedAt, Self.mayRun(store) else {
+        guard wanted, let workoutID, let startedAt else {
             end()
             return
         }
         guard workoutID != self.workoutID else { return }
         end()
+        self.workoutID = workoutID
+        starting = Task { [weak self] in
+            await Task.yield()
+            guard !Task.isCancelled, let self, self.workoutID == workoutID else { return }
+            self.start(startedAt: startedAt)
+        }
+    }
+
+    private func start(startedAt: Date) {
+        guard Self.mayRun(store) else { return }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .traditionalStrengthTraining
         configuration.locationType = .indoor
@@ -35,7 +53,6 @@ public final class LiveWorkoutSession {
             let session = try HKWorkoutSession(healthStore: store, configuration: configuration)
             session.startActivity(with: startedAt)
             self.session = session
-            self.workoutID = workoutID
             Diagnostics.note("workout session started", area: "health")
         } catch {
             Self.log.error("Workout session failed: \(error.localizedDescription, privacy: .public)")
@@ -45,6 +62,8 @@ public final class LiveWorkoutSession {
 
     /// Ends the running session, if any.
     public func end() {
+        starting?.cancel()
+        starting = nil
         session?.end()
         session = nil
         workoutID = nil
