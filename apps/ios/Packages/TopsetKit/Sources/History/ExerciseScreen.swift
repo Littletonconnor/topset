@@ -30,6 +30,11 @@ public struct ExerciseScreen: View {
         case measure, sets
     }
 
+    /// A lift's tabs: what you did lately, how it's moving, your bests.
+    enum LiftTab: Hashable {
+        case recent, progress, records
+    }
+
     let exerciseID: String
     let day: String?
 
@@ -39,6 +44,13 @@ public struct ExerciseScreen: View {
     @State var figures = ExerciseHistory.Figures.empty
     @State var period: Period = .sixMonths
     @State var tab: Tab = .measure
+    @State var liftTab: LiftTab = .recent
+    /// Last time and every session on one scale, for Recent.
+    @State var log: LiftLog?
+    /// Est. max, best at each rep count and how often each weight, for Records.
+    @State var bests: LiftBests?
+    /// Compared with, for Progress.
+    @State var compared: [ComparedWithCard.Row] = []
     /// The session the chart is touched on, or the day the page was opened from.
     @State var selected: TrendChart.Point?
     /// Every session as a row, worked out once on load.
@@ -46,7 +58,7 @@ public struct ExerciseScreen: View {
     @State var records = LiftRecords(ExerciseHistory(sessions: []))
     @State var weekSets = WeekSets([], since: .distantPast)
     /// The note pinned to this exercise ("Seat 4, pin 6"), shown under its name.
-    @State private var pinned: String?
+    @State var pinned: String?
     /// How sure Topset is of the lift: "Finding its weight" while it learns,
     /// and the range strength is likely in.
     @State var calibration: Calibration?
@@ -126,6 +138,9 @@ public struct ExerciseScreen: View {
         }
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
         let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
+        let recent = await LiftLog.make(loaded, traits: nil)
+        let best = await LiftBests.make(loaded)
+        let whole = await ExerciseHistory.figures(loaded, since: .distantPast)
         let asked = period
         var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
         // The period may have changed while this loaded; build that window instead.
@@ -135,6 +150,9 @@ public struct ExerciseScreen: View {
         rows = SessionRows.rows(loaded, exerciseID: exerciseID)
         records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
         lift = page
+        log = recent
+        bests = best
+        compared = ComparedWithCard.rows(whole.steps, bestSets: whole.bestSets)
         weekSets = WeekSets(loaded.sessions, since: period.start())
         if let day, let step = figures.steps.first(where: { LocalDate.string(for: $0.date) == day }),
             figures.steps.count >= LiftPageFigures.lineFrom
@@ -156,31 +174,8 @@ public struct ExerciseScreen: View {
         }
     }
 
-    private var header: some View {
-        HStack(spacing: Space.s3) {
-            ExerciseIcon(exerciseID, size: 56)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Catalog.name(exerciseID)).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text(verbatim: subtitle).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                if let words = calibration.flatMap({ Self.calibrationWords($0.state) }) {
-                    Badge(verbatim: words).padding(.top, Space.s1)
-                }
-                if let pinned {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                        Image(systemName: "pin").foregroundStyle(Palette.ink3)
-                        Text(verbatim: pinned)
-                    }
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .padding(.top, Space.s1)
-                }
-            }
-        }
-        .padding(.top, Space.s2)
-        .accessibilityElement(children: .combine)
-    }
-
     /// "Chest · Barbell · 52 sessions".
-    private var subtitle: String {
+    var subtitle: String {
         let count = history?.sessions.count
         let sessions = count.map { "\($0) session\($0 == 1 ? "" : "s")" }
         return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
