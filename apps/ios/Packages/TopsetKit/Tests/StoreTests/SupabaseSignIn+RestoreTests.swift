@@ -58,7 +58,9 @@ struct SupabaseSignInRestoreTests {
     @Test("a phone with its lifter on it starts sync at launch without reading the account")
     func lifterOnPhone() async throws {
         keptSession()
-        sync.container.mainContext.insert(Athlete(id: "ath_4D3CQPMF2E9XD9PZ0X5RZMMPVC"))
+        let athlete = Athlete(id: "ath_4D3CQPMF2E9XD9PZ0X5RZMMPVC")
+        athlete.signInRaw = Athlete.SignIn.email.rawValue
+        sync.container.mainContext.insert(athlete)
         try sync.container.mainContext.save()
         let transport = Answer(body: "{}", api: ["/v1/me": (200, SupabaseSignInTests.profile)])
         let signIn = try signIn(transport)
@@ -67,12 +69,36 @@ struct SupabaseSignInRestoreTests {
         #expect(sync.configuration != nil)
     }
 
-    @Test("offline at launch with no lifter on the phone, sync still starts after the tries")
+    @Test("offline at launch with no lifter on the phone, sync stays off so nothing goes over the account")
     func reinstalledOffline() async throws {
         keptSession()
         let signIn = try signIn(Answer(body: "{}", api: ["/v1/me": (503, "{}")]))
         await signIn.restore(retryAfter: [.milliseconds(1)])
         #expect(Profile(context: sync.container.mainContext).current() == nil)
+        #expect(sync.configuration == nil)
+    }
+
+    @Test("setup finished while the account was being read is replaced by the account, and none of it is sent")
+    func setupDuringRestore() async throws {
+        keptSession()
+        let context = sync.container.mainContext
+        let made = Athlete(id: "ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ")
+        made.signInRaw = Athlete.SignIn.device.rawValue
+        context.insert(made)
+        Outbox.enqueue(.putProfile, recordID: made.id, in: context)
+        try context.save()
+        let transport = Answer(
+            body: "{}",
+            api: ["/v1/me": (200, SupabaseSignInTests.profile), "/v1/gyms": (200, SupabaseSignInTests.gyms)])
+        let signIn = try signIn(transport)
+        await signIn.restore(retryAfter: [])
+        let athlete = try #require(Profile(context: context).current())
+        #expect(athlete.id == "ath_4D3CQPMF2E9XD9PZ0X5RZMMPVC")
+        #expect(athlete.displayName == "Dana")
+        #expect(athlete.hasAccount)
+        let profileKey = "put_profile:ath_01JBX0A7Q4M2W7D1B5R6K3N0PZ"
+        let queued = try context.fetch(FetchDescriptor<OutboxEntry>()).map(\.key)
+        #expect(!queued.contains(profileKey))
         #expect(sync.configuration != nil)
     }
 
