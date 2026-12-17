@@ -1,6 +1,7 @@
 import APIClient
 import Contracts
 import Foundation
+import SwiftData
 
 /// Opening the app signed in.
 extension SupabaseSignIn {
