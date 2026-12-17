@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import Training
 
 @testable import Store
 
@@ -26,6 +27,40 @@ struct ExerciseBookGuessTests {
         let guess = try #require(ExerciseBook.guess(for: "Band hamstring curl"))
         #expect(guess.equipment == .band)
         #expect(guess.movement == .legCurl)
+    }
+
+    @Test("a hold, a carry or cardio logs like the catalog exercise it matches")
+    func loggedLikeTheMatch() throws {
+        #expect(try #require(ExerciseBook.guess(for: "Banded plank")).tracking == .time)
+        #expect(try #require(ExerciseBook.guess(for: "Kettlebell farmer's carry")).tracking == .weightDistance)
+        #expect(try #require(ExerciseBook.guess(for: "Cable lateral raise")).tracking == .weightReps)
+    }
+
+    @Test("new equipment brings its way of logging, unless the lifter picked a hold, carry or cardio")
+    func trackingFollowsEquipment() {
+        #expect(ExerciseBook.usualTracking(of: "bodyweight", current: "weight_reps") == "reps")
+        #expect(ExerciseBook.usualTracking(of: "barbell", current: "reps") == "weight_reps")
+        #expect(ExerciseBook.usualTracking(of: "barbell", current: "time") == "time")
+    }
+
+    @Test("a hold or cardio has no weight step, and an assisted lift steps its help like a machine")
+    func loadingByTracking() {
+        func draft(_ tracking: Tracking) -> ExerciseBook.Draft {
+            ExerciseBook.Draft(
+                name: "X", movement: .squat, muscle: "quads", equipment: .bodyweight, unilateral: false,
+                tracking: tracking)
+        }
+        #expect(draft(.time).loadingType == .time)
+        #expect(draft(.distanceTime).loadingType == .time)
+        #expect(draft(.assistedReps).loadingType == .machine)
+        #expect(draft(.weightDistance).loadingType == .bodyweight)
+    }
+
+    @Test("a custom carry reads in yards or metres and custom cardio in miles or kilometres, as the server says")
+    func customDistanceUnit() {
+        #expect(CustomExercise.distanceUnit("weight_distance") == .short)
+        #expect(CustomExercise.distanceUnit("distance_time") == .long)
+        #expect(CustomExercise.distanceUnit("time") == nil)
     }
 
     @Test("a name with nothing to go on keeps the form as it is")

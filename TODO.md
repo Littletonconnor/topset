@@ -1196,6 +1196,12 @@ piece can be planned, logged and charted.**
       as its own workout of the matching type with its distance (Health keeps
       one activity type per workout).
 - [x] 🤖 Canvas: replace the options with the built boards.
+- [x] 🤖 New exercise asks how it's logged (weight and reps, reps,
+      assisted, hold, weighted hold, carry or cardio), guessed from the
+      closest catalog exercise, so a lifter's own plank, sled or bike logs
+      in its columns.
+- [x] 🤖 An assisted lift done with no help at the top of the range points
+      to the bodyweight lift instead of holding at 0.
 
 ### Supersets in the workout
 

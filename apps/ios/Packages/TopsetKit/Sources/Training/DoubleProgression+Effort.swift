@@ -55,9 +55,13 @@ extension DoubleProgression {
     }
 
     private static func adding(_ judged: Judged, _ up: Double, felt: String) -> NextTargetResult {
-        let change =
-            judged.input.isAssisted ? "Assist down to \(loadText(up))." : "Adding \(loadLabel(up - judged.load))."
+        let change = judged.input.isAssisted ? assistDown(up) : "Adding \(loadLabel(up - judged.load))."
         return judged.result(up, .addLoad, "Hit \(judged.hit)\(felt). \(change)")
+    }
+
+    /// "Assist down to 45.", or "No help next time." once the help is all gone.
+    private static func assistDown(_ up: Double) -> String {
+        up <= 0 ? "No help next time." : "Assist down to \(loadText(up))."
     }
 
     /// A step over 10% of the load waits until every set beats the top of the range by two reps.
@@ -102,6 +106,10 @@ extension DoubleProgression {
             let more = (judged.sets.map { $0.reps ?? 0 }.min() ?? 0) + 1
             return judged.result(
                 load, .addReps, "Hit \(judged.hit). Aim for \(more) on every set, or add weight when you want it.")
+        }
+        // An assisted lift with no help left: the next step is the lift on its own.
+        if judged.input.isAssisted, load <= 0 {
+            return judged.result(0, .hold, "Hit \(judged.hit) with no help. Try the bodyweight version next time.")
         }
         guard let up = nextLoadUp(load, judged.input) else {
             return judged.result(load, .hold, "Hit \(judged.hit). \(loadText(load)) is the heaviest here, so hold.")
