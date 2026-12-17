@@ -22491,6 +22491,7 @@ extension Components {
             case recovery = "recovery"
             case bodyweight = "bodyweight"
             case goal = "goal"
+            case wilks = "wilks"
         }
         /// - Remark: Generated from `#/components/schemas/BuiltInWidget`.
         package struct BuiltInWidget: Codable, Hashable, Sendable {

@@ -30,6 +30,13 @@ struct ProfileScreen: View {
                     ForEach(ProfileScreen.birthYears, id: \.self) { Text(verbatim: "\($0)").tag(Int?.some($0)) }
                 }
                 .tint(Palette.ink2)
+                Picker("Sex", selection: $athlete.sex) {
+                    Text("Not set").tag(String?.none)
+                    Text("Female").tag(String?.some("female"))
+                    Text("Male").tag(String?.some("male"))
+                    Text("Other").tag(String?.some("other"))
+                }
+                .tint(Palette.ink2)
             }
             goalSection
             Section(label: "Experience") {
@@ -51,6 +58,7 @@ struct ProfileScreen: View {
         .onChange(of: athlete.goal) { save() }
         .onChange(of: athlete.experience) { save() }
         .onChange(of: athlete.birthYear) { save() }
+        .onChange(of: athlete.sex) { save() }
         .onChange(of: athlete.sessionMinutes) { save() }
         .onDisappear(perform: saveName)
         .sheet(item: $editing) { limit in
@@ -147,6 +155,17 @@ struct ProfileScreen: View {
         }
     }
 
+    private func saveName() {
+        athlete.displayName = String(athlete.displayName.trimmingCharacters(in: .whitespaces).prefix(40))
+        save()
+    }
+
+    private func save() {
+        Profile(context: context).save()
+    }
+}
+
+extension ProfileScreen {
     private var goalNote: Binding<String> {
         Binding(
             get: { athlete.goalNote ?? "" },
@@ -158,14 +177,5 @@ struct ProfileScreen: View {
     static var birthYears: [Int] {
         let year = Calendar.current.component(.year, from: .now)
         return Array(stride(from: year - 13, through: year - 90, by: -1))
-    }
-
-    private func saveName() {
-        athlete.displayName = String(athlete.displayName.trimmingCharacters(in: .whitespaces).prefix(40))
-        save()
-    }
-
-    private func save() {
-        Profile(context: context).save()
     }
 }

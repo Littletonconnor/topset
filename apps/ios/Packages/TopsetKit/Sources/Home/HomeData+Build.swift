@@ -69,6 +69,10 @@ nonisolated extension HomeData {
         sleepNights = days.count { $0.kind == .sleepMin }
         weighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12).map(
             \.value)
+        bodyweights = days.filter { $0.kind == .bodyweightLb }.map {
+            BodyEntry(localDate: $0.localDate, value: $0.value)
+        }
+        workOutWilks()
         goals = inputs.goals.filter { $0.status != .removed }.map { goal in
             let current =
                 goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weighIns.last : nil)
@@ -98,7 +102,8 @@ nonisolated extension HomeData {
             guard let last = points.last, let first = points.first else { return }
             result[entry.key] = Lift(
                 exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key), e1rmLb: last.1,
-                changeLb: points.count > 1 ? last.1 - first.1 : nil, points: points.map(\.1), asOf: last.0)
+                changeLb: points.count > 1 ? last.1 - first.1 : nil, points: points.map(\.1), asOf: last.0,
+                dates: points.map(\.0))
         }
     }
 

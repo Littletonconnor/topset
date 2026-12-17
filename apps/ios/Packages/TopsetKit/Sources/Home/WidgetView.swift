@@ -33,6 +33,7 @@ struct WidgetView: View {
             GoalWidget(
                 goal: data.goals.first { $0.id == widget.goalID?.rawValue } ?? data.goals.first, size: sizeClass,
                 onAdd: onSetGoal)
+        case .wilks: WilksWidget(data: data, size: sizeClass, onRoute: onRoute)
         }
     }
 
@@ -63,6 +64,7 @@ extension WidgetType {
         case .recovery: String(localized: "Recovery")
         case .bodyweight: String(localized: "Bodyweight")
         case .goal: String(localized: "Goal")
+        case .wilks: String(localized: "Wilks")
         }
     }
 
@@ -79,6 +81,7 @@ extension WidgetType {
         case .recovery: String(localized: "Am I sleeping enough?")
         case .bodyweight: String(localized: "Where is my weight heading?")
         case .goal: String(localized: "How far to my target?")
+        case .wilks: String(localized: "How strong am I for my size?")
         }
     }
 
@@ -93,6 +96,7 @@ extension WidgetType {
         case .recovery: "moon.fill"
         case .bodyweight: "figure"
         case .goal: "flag.fill"
+        case .wilks: "trophy"
         }
     }
 }
