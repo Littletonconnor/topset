@@ -42,10 +42,10 @@ struct ProgramDayRow: View {
 
     @ViewBuilder
     private var trailing: some View {
+        // Today shows once, on its date, as Calendar marks it; the row keeps
+        // its chevron like every other day, because it opens like them.
         if done {
             DoneCheck()
-        } else if isToday {
-            Badge(verbatim: String(localized: "Today"), prominent: true)
         } else {
             Chevron()
         }

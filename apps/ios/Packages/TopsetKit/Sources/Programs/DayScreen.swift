@@ -72,10 +72,10 @@ struct DayScreen: View {
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
+        .titleOnScroll(day.name)
         .background(Palette.bg)
         // Before the dock, so the toast sits above Start and never on it.
         .toast($toast)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if canAsk {
                 Button("Ask your AI", systemImage: "sparkles") { asking = dayTopic }

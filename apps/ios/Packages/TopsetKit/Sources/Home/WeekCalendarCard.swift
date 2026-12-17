@@ -7,7 +7,9 @@ import SwiftUI
 /// date: filled for a day lifted, a dot under it for a day the program plans,
 /// a ring for today and for planned days still ahead. A planned day that has
 /// passed without a workout keeps its dot and dims, with nothing red, so a
-/// missed day reads as what happened rather than a failure. A tap opens History.
+/// missed day reads as what happened rather than a failure. No key under it,
+/// as Fitness's calendar has none: the marks read at a glance and VoiceOver
+/// says the week in words. A tap opens History.
 struct WeekCalendarCard: View {
     /// Worked out when Home's data is built, never in `body`.
     let week: WeekPlan
@@ -21,7 +23,6 @@ struct WeekCalendarCard: View {
                 VStack(alignment: .leading, spacing: Space.s3) {
                     header
                     days
-                    if !week.planned.isEmpty { legend }
                 }
             }
         }
@@ -73,35 +74,6 @@ struct WeekCalendarCard: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-        }
-    }
-
-    private var legend: some View {
-        HStack(spacing: Space.s4) {
-            Label {
-                Text("Lifted")
-            } icon: {
-                Circle().fill(Palette.accent).frame(width: 9, height: 9)
-            }
-            Label {
-                Text("Planned")
-            } icon: {
-                Circle().fill(Palette.ink2).frame(width: 5, height: 5)
-            }
-        }
-        .labelStyle(LegendLabelStyle())
-        .font(.topsetFootnote)
-        .foregroundStyle(Palette.ink2)
-        .accessibilityHidden(true)
-    }
-}
-
-/// A dot and a word, tight together, for the calendar's legend.
-private struct LegendLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) {
-            configuration.icon
-            configuration.title
         }
     }
 }

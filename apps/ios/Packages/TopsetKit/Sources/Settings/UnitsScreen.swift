@@ -66,7 +66,7 @@ struct UnitsScreen: View {
                     GymScreen(gym: gym, athlete: athlete)
                 } label: {
                     LabeledContent {
-                        if gym.isDefault { Badge(verbatim: String(localized: "Default"), prominent: true) }
+                        if gym.isDefault { Badge(verbatim: String(localized: "Default")) }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: gym.name).font(.topsetHeadline).foregroundStyle(Palette.ink)

@@ -99,12 +99,12 @@ The `Generated` folders hold code `pnpm gen` writes: the API types in
   `typedLoad`, and label a column with `WeightUnit.current.symbol`. Lists of
   bars, plates and steps come from `WeightUnit.current`. SwiftLint fails on
   a hard-coded `lb` or `kg`.
-- Every card and button comes from DesignSystem, as the canvas's Design
-  system page draws them: `Card` (`.hero` once, first), `EmptyCard`,
-  `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`; what sits
-  inside one gets no tile of its own (`StatFigure`). Dock:
-  `PrimaryButton`/`SecondaryButton`; card or sheet: `CardButton`; row: a pill.
-  Markers never tap. SwiftLint fails on a hand-drawn card surface.
+- Every card and button comes from DesignSystem, as the canvas's Design system page draws them: `Card` (`.hero`
+  once, first), `EmptyCard`, `ProposalCard` for every AI draft, `Notice`, `.cardSurface()`; what sits inside one
+  gets no tile of its own (`StatFigure`). Dock: `PrimaryButton`/`SecondaryButton`; card or sheet: `CardButton`; row:
+  a pill. Markers never tap. SwiftLint fails on a hand-drawn card surface. A new best shows only as `NewBestMark`
+  (the gold star); `Badge` is grey. A pushed page that draws its own title puts `.titleOnScroll(name)` on its scroll
+  view, so the name moves into the bar as the page scrolls.
 - A screen's, card's or row's occasional actions go behind one ⋯ button,
   `MoreMenu` (`.toolbar` beside the close button, `.inline` on a card or row
   title), never a button that says "More" (RFC 0019, part 6). Rows and repeated

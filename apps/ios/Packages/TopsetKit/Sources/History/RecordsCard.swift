@@ -25,7 +25,7 @@ struct RecordsCard: View {
                     }
                     HStack(spacing: Space.s1) {
                         if cell.isNew {
-                            Circle().fill(Palette.record).frame(width: 7, height: 7)
+                            NewBestMark(.star).accessibilityHidden(true)
                         }
                         Text(verbatim: cell.detail)
                     }

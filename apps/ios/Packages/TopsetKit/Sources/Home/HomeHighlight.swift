@@ -37,8 +37,8 @@ struct HomeHighlight: Identifiable, Equatable {
         if let record = data.latestRecord, data.now.timeIntervalSince(record.date) < 7 * 86_400 {
             found.append(
                 HomeHighlight(
-                    id: "record-\(record.name)-\(record.dayText)", systemImage: "trophy",
-                    sentence: "New record on \(record.name)", detail: "\(record.setText) · \(record.dayText)",
+                    id: "record-\(record.name)-\(record.dayText)", systemImage: "star.fill",
+                    sentence: "New best on \(record.name)", detail: "\(record.setText) · \(record.dayText)",
                     points: [], route: .exercise(id: record.exerciseID)))
         }
         return found

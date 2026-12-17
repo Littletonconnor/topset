@@ -31,20 +31,17 @@ struct CopyPickScreen: View {
                     .listRowBackground(Palette.surface1)
                 }
             } header: {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Copy a program").font(.topsetLargeTitle).foregroundStyle(Palette.ink).textCase(nil)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Pick one to start from. Edit it before it starts.")
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
-                }
-                .padding(.bottom, Space.s3)
-                .listRowInsets(EdgeInsets())
+                Text("Pick one to start from. Edit it before it starts.")
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2).textCase(nil)
+                    .padding(.bottom, Space.s2)
+                    .listRowInsets(EdgeInsets())
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationBarTitleDisplayMode(.inline)
+        // A real title, large at the top and in the bar once scrolled, like Settings' own pages.
+        .navigationTitle("Copy a program")
     }
 
     /// Finished ones first, newest first; the running one last.

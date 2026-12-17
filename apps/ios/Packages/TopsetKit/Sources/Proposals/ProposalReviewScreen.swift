@@ -38,7 +38,6 @@ public struct ProposalReviewScreen: View {
                 }
             }
             .background(Palette.bg)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") { dismiss() }
@@ -87,6 +86,7 @@ public struct ProposalReviewScreen: View {
             .padding(.top, Space.s2)
             .padding(.bottom, Space.s6)
         }
+        .titleOnScroll(draft.title, after: 96)
         // Hard edges: the close button and the dock sit on solid ground, so
         // rows never show through them while you scroll.
         .scrollEdgeEffectStyle(.hard, for: .all)

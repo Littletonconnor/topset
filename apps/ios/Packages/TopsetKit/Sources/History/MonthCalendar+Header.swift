@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The month card's header, count and legend.
+/// The month card's header and count.
 extension MonthCalendar {
     // MARK: Header
 
@@ -76,26 +76,5 @@ extension MonthCalendar {
 
     func detail(_ summary: MonthSummary) -> some View {
         Text(verbatim: summary.detail).font(.topsetBody).foregroundStyle(Palette.ink2).lineLimit(1)
-    }
-
-    // MARK: Legend
-
-    var hasMarks: Bool { !trained.isEmpty || !planned.isEmpty }
-
-    var legend: some View {
-        HStack(spacing: Space.s4) {
-            if !trained.isEmpty { key("Lifted", Circle().fill(Palette.accent).frame(width: 9, height: 9)) }
-            if !planned.isEmpty { key("Planned", Circle().fill(Palette.ink3).frame(width: 5, height: 5)) }
-        }
-        .font(.topsetFootnote)
-        .foregroundStyle(Palette.ink2)
-        .accessibilityHidden(true)
-    }
-
-    func key(_ title: LocalizedStringKey, _ icon: some View) -> some View {
-        HStack(spacing: 6) {
-            icon.frame(width: 9, height: 9)
-            Text(title)
-        }
     }
 }

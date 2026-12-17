@@ -26,6 +26,7 @@ public enum ComponentGallery {
             Entry(id: "stat-figures", view: AnyView(statFigures)),
             Entry(id: "toggle-strip", view: AnyView(toggleStrip)),
             Entry(id: "badges", view: AnyView(badges)),
+            Entry(id: "new-best", view: AnyView(newBest)),
             Entry(id: "section-labels", view: AnyView(sectionLabels)),
             Entry(id: "choice-rows", view: AnyView(choiceRows)),
             Entry(id: "change-rows", view: AnyView(changeRows)),
@@ -68,7 +69,14 @@ public enum ComponentGallery {
     @MainActor private static var badges: some View {
         HStack(spacing: Space.s2) {
             Badge(verbatim: "Week 4 of 8")
-            Badge(verbatim: "PR", prominent: true)
+            Badge(verbatim: "Default")
+        }
+    }
+
+    @MainActor private static var newBest: some View {
+        HStack(spacing: Space.s3) {
+            NewBestMark()
+            NewBestMark(.star)
         }
     }
 
