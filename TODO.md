@@ -30,6 +30,11 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **Pick the Progress tab of a lift's history** (since 17 Dec; thread
+      "Rethink lift history and progress charts"; [History page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-history2),
+      boards LT.0 to LT.5). The lift sheet gets Recent, Progress and Records
+      tabs. Recommended A · Chart, then how far you've come; or B · One
+      chart, Health style; or C · Weight and reps.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
