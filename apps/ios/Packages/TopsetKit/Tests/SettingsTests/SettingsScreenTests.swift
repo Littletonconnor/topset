@@ -28,13 +28,12 @@ struct SettingsScreenTests {
     @Test("the notifications row lists what is on, or says Off")
     func notificationsSummary() {
         #expect(
-            SettingsScreen.notificationsSummary(restDone: true, drafts: true, reminders: false, weekly: false)
-                == "Rest over, drafts")
+            SettingsScreen.notificationsSummary(drafts: true, reminders: false, weekly: false) == "Drafts")
         #expect(
-            SettingsScreen.notificationsSummary(restDone: false, drafts: false, reminders: true, weekly: true)
+            SettingsScreen.notificationsSummary(drafts: false, reminders: true, weekly: true)
                 == "Reminders, weekly summary")
         #expect(
-            SettingsScreen.notificationsSummary(restDone: false, drafts: false, reminders: false, weekly: false)
+            SettingsScreen.notificationsSummary(drafts: false, reminders: false, weekly: false)
                 == "Off")
     }
 

@@ -32,6 +32,7 @@ struct TrainingScreen: View {
             Section(label: "Workouts") {
                 Toggle("Fill in warm-up sets", isOn: $preferences.suggestWarmups)
                 Toggle("Start timer when I log a set", isOn: $preferences.restAutostart)
+                Toggle("Sound when rest ends", isOn: $preferences.notifyRestDone)
                 Toggle("Keep screen awake in a workout", isOn: $preferences.keepAwake)
             }
         }
@@ -43,6 +44,7 @@ struct TrainingScreen: View {
         .onChange(of: preferences.restCompoundSeconds) { save() }
         .onChange(of: preferences.restAccessorySeconds) { save() }
         .onChange(of: preferences.restAutostart) { save() }
+        .onChange(of: preferences.notifyRestDone) { save() }
         .onChange(of: preferences.steps) { save() }
         .onChange(of: preferences.keepAwake) { save() }
         .onChange(of: preferences.suggestWarmups) { save() }

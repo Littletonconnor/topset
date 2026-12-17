@@ -14,7 +14,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     /// UIKit asserts that `completionHandler` runs on the main thread when a tap
     /// opens the app from the background. The `async` form of this method calls
     /// it from wherever the task ends, which crashed TestFlight build 537.1 on
-    /// a "Rest over" tap, so this form finishes both steps on the main actor.
+    /// a notification tap, so this form finishes both steps on the main actor.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping @Sendable () -> Void
@@ -31,7 +31,6 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        // "Rest over" stays quiet while the lifter is looking at the timer.
-        notification.request.identifier == "rest-done" ? [] : [.banner, .sound]
+        [.banner, .sound]
     }
 }

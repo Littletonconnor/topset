@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-/// The app's own notifications besides "Rest over": an AI's draft waiting,
+/// The app's own notifications: an AI's draft waiting,
 /// a workout left running, and Sunday's weekly summary. Each has its switch
 /// in Settings › Notifications and asks nothing of the server. Drafts are
 /// reviewed in the app, so no notification carries an Accept. New bests send
