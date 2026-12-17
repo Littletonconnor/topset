@@ -57,7 +57,15 @@ public struct BodyTrend: Codable, Hashable, Sendable {
             weeks: weeks(of: sorted))
     }
 
-    private static func window(_ entries: [BodyEntry], endingOn last: String) -> [Double] {
+    /// The 7-day average alone, of entries already sorted oldest first: what
+    /// `of(_:)` gives as `average7d`, without the weeks, for callers that
+    /// need it at many points in time. Nil with no entries.
+    public static func average7d(sorted entries: ArraySlice<BodyEntry>) -> Double? {
+        guard let latest = entries.last else { return nil }
+        return Double(averageTenths(window(entries, endingOn: latest.localDate))) / 10
+    }
+
+    private static func window<Entries: Collection<BodyEntry>>(_ entries: Entries, endingOn last: String) -> [Double] {
         let first = LocalDay.adding(-(averageDays - 1), to: last)
         return entries.filter { $0.localDate >= first && $0.localDate <= last }.map(\.value)
     }
