@@ -51,14 +51,20 @@ describe("Buckets", () => {
     expect(buckets.wait("a")).toBe(60);
   });
 
-  it("forgets full buckets once it tracks too many clients", () => {
+  it("stays bounded under a flood of new clients, forgetting the least recently seen", () => {
     const time = clock();
-    const buckets = new Buckets(10, time.now);
-    for (let i = 0; i <= 10_000; i += 1) {
-      buckets.take(`client-${i}`);
+    const buckets = new Buckets(1, time.now);
+    buckets.take("regular");
+    for (let i = 0; i < 25_000; i += 1) {
+      buckets.take(`made-up-${i}`);
+      if (i % 1000 === 0) {
+        buckets.take("regular");
+      }
     }
-    time.advance(60_000);
-    buckets.take("late");
-    expect(buckets.size).toBeLessThan(10);
+    expect(buckets.size).toBeLessThanOrEqual(10_000);
+    // Still tracked, because it kept calling: its empty bucket holds.
+    expect(buckets.wait("regular")).toBeGreaterThan(0);
+    // Long gone, so it starts a fresh minute.
+    expect(buckets.wait("made-up-0")).toBe(0);
   });
 });

@@ -24,8 +24,14 @@ export const REQUEST_LIMITS: RequestLimits = {
   maxBodyBytes: 1_000_000,
 };
 
-/** Past this many tracked clients, full buckets are forgotten, so memory stays bounded. */
+/**
+ * Past this many tracked clients the least recently seen are forgotten, so a
+ * flood of made-up addresses can't grow memory: each forgotten client just
+ * starts a fresh minute.
+ */
 const MAX_TRACKED = 10_000;
+/** How far below the ceiling a sweep brings the map, so sweeps stay rare. */
+const AFTER_SWEEP = 9000;
 
 interface Bucket {
   tokens: number;
@@ -66,15 +72,14 @@ export class Buckets {
   take(key: string): number {
     const at = this.now();
     const bucket = this.filled(key, at);
-    if (bucket.tokens < 1) {
-      this.buckets.set(key, bucket);
-      return this.wait(key);
-    }
-    this.buckets.set(key, { tokens: bucket.tokens - 1, at });
+    const allowed = bucket.tokens >= 1;
+    // Deleting first moves the key to the end, so the map runs least recently seen first.
+    this.buckets.delete(key);
+    this.buckets.set(key, allowed ? { tokens: bucket.tokens - 1, at } : bucket);
     if (this.buckets.size > MAX_TRACKED) {
-      this.forgetFull(at);
+      this.forgetOldest();
     }
-    return 0;
+    return allowed ? 0 : this.wait(key);
   }
 
   /** How many clients are tracked. */
@@ -82,11 +87,12 @@ export class Buckets {
     return this.buckets.size;
   }
 
-  private forgetFull(at: number) {
+  private forgetOldest() {
     for (const key of this.buckets.keys()) {
-      if (this.filled(key, at).tokens >= this.perMinute) {
-        this.buckets.delete(key);
+      if (this.buckets.size <= AFTER_SWEEP) {
+        return;
       }
+      this.buckets.delete(key);
     }
   }
 }
