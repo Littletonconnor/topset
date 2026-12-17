@@ -36,10 +36,14 @@ struct StrengthCurveCard: View {
                 .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
             if today == nil, let next = curve.nextText {
                 Divider().overlay(Palette.separator)
+                // Title over detail, so neither wraps beside the other.
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                     Image(systemName: "trophy.fill").foregroundStyle(Palette.record).accessibilityHidden(true)
-                    Text(verbatim: next.title).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
-                    Text(verbatim: next.detail).font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
+                    VStack(alignment: .leading, spacing: Space.s1) {
+                        Text(verbatim: next.title).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Text(verbatim: next.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                    Spacer(minLength: 0)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
@@ -58,9 +62,9 @@ struct StrengthCurveCard: View {
             alignment: .leading, spacing: Space.s1
         ) {
             item(KeyLine(color: Palette.statusUp, dot: true), "Your best")
-            if !curve.predicted.isEmpty { item(KeyLine(color: Palette.ink3, dashed: true), "Expected from est. max") }
+            if !curve.predicted.isEmpty { item(KeyLine(color: Palette.ink3, dashed: true), "Expected") }
             if !curve.cloud.isEmpty {
-                item(Circle().fill(Palette.ink3.opacity(0.4)).frame(width: 8), "Sets, last 3 months")
+                item(Circle().fill(Palette.ink3.opacity(0.4)).frame(width: 8), "Recent sets")
             }
             if let legend { item(KeyLine(color: Palette.ink3, ring: true), legend) }
             if today == nil, curve.next != nil {
