@@ -15,11 +15,13 @@ struct DotGeometry {
 
     init(log: LiftLog) {
         let unit = WeightUnit.current
-        low = unit.fromPounds(log.scale.lowerBound)
-        high = unit.fromPounds(log.scale.upperBound)
-        ticks = LiftLog.ticks(low...high)
-        let span = max(high - low, 1)
-        let raw: [Double?] = log.rows.map { row in row.e1rmLb.map { (unit.fromPounds($0) - low) / span } }
+        let bottom = unit.fromPounds(log.scale.lowerBound)
+        let top = unit.fromPounds(log.scale.upperBound)
+        low = bottom
+        high = top
+        ticks = LiftLog.ticks(bottom...top)
+        let span = max(top - bottom, 1)
+        let raw: [Double?] = log.rows.map { row in row.e1rmLb.map { (unit.fromPounds($0) - bottom) / span } }
         positions = raw.indices.map { index in
             if let value = raw[index] { return value }
             let before = raw[..<index].last { $0 != nil } ?? nil
