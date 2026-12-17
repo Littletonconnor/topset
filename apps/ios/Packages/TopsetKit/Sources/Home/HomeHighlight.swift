@@ -1,4 +1,3 @@
-import Contracts
 import DesignSystem
 import Foundation
 import Store
@@ -22,8 +21,8 @@ struct HomeHighlight: Identifiable, Equatable {
     /// most-trained one that moved and is not already on a pinned card.
     static func from(_ data: HomeData, skipping pinned: Set<String> = []) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
-        let moved = data.liftRanking.prefix(BuiltInWidget.maxLifts + 1).lazy.filter { !pinned.contains($0) }
-            .compactMap { data.lifts[$0] }.first { abs($0.changeLb ?? 0) >= 2.5 }
+        let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
+            .first { abs($0.changeLb ?? 0) >= 2.5 }
         if let lift = moved, let change = lift.changeLb {
             let id = lift.exerciseID
             let amount = loadLabel(abs(change), whole: true)

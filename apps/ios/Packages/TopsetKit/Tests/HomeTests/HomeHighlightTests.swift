@@ -50,6 +50,21 @@ struct HomeHighlightTests {
         #expect(HomeHighlight.from(both, skipping: ["back-squat", "deadlift"]).isEmpty)
     }
 
+    @Test("a lift far down the ranking still gets the highlight when the ones above it held")
+    func deepRanking() {
+        var many = data(changeLb: 0, recordAgo: nil)
+        let held = ["deadlift", "barbell-bench-press", "overhead-press", "barbell-row"]
+        for id in held {
+            many.lifts[id] = HomeData.Lift(
+                exerciseID: id, name: id, e1rmLb: 200, changeLb: 1, points: [199, 200], asOf: now)
+        }
+        many.lifts["romanian-deadlift"] = HomeData.Lift(
+            exerciseID: "romanian-deadlift", name: "Romanian deadlift", e1rmLb: 255, changeLb: 10, points: [245, 255],
+            asOf: now)
+        many.liftRanking = ["back-squat"] + held + ["romanian-deadlift"]
+        #expect(HomeHighlight.from(many, skipping: ["back-squat"]).map(\.id) == ["strength-romanian-deadlift"])
+    }
+
     @Test("a record this week is a highlight")
     func record() {
         let found = HomeHighlight.from(data(changeLb: nil, recordAgo: 2))
