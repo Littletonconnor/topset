@@ -82,7 +82,7 @@ App Review notes. The screenshots, ready to upload (1320 × 2868), are in the
 project files under `app-store/screenshots/`. In this order (since 17 Dec;
 thread "Prepare the App Store submission"):
 
-- [ ] 🙋 **Turn on support@gettopset.app.** Cloudflare › gettopset.app ›
+- [x] 🙋 **Turn on support@gettopset.app.** Cloudflare › gettopset.app ›
       Email › Email Routing › Enable, then add the custom address `support`
       sending to your own inbox and verify it. The privacy policy, terms and
       Help page all name this address, and Apple checks it works.
@@ -91,7 +91,7 @@ thread "Prepare the App Store submission"):
       glance at [Help](https://mcp.gettopset.app/support) and
       [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
       edits `apps/api/src/http/privacyPage.ts`.
-- [ ] 🙋 **Add the Sign in with Apple key to Railway.** Apple Developer ›
+- [x] 🙋 **Add the Sign in with Apple key to Railway.** Apple Developer ›
       Keys › +, tick Sign in with Apple for app.topset.Topset, download the
       .p8, then in Railway set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
       `APPLE_SIGN_IN_KEY` (the file's whole text). Delete account then ends
@@ -689,7 +689,7 @@ Prove sign-in works from real AI clients before building every tool.
       health check, the OAuth metadata and that MCP asks for sign-in.
 - [x] 🤖 The same check calls the live Supabase data API with the public key
       and gets nothing back, and again as the signed-in test athlete.
-- [ ] 🙋 Make the test athlete: in Supabase › Authentication › Users, add a
+- [x] 🙋 Make the test athlete: in Supabase › Authentication › Users, add a
       user with a password (Auto Confirm on), then add its email and
       password as the `PROBE_EMAIL` and `PROBE_PASSWORD` Actions secrets.
 
@@ -744,16 +744,11 @@ workout appears in Apple Health.** Readiness was dropped (12 Dec).
 - [ ] 🤖 Tagged releases build and upload to TestFlight from CI: pushing
       `v0.2.0` uploads version 0.2.0 (built 12 Dec). Tick after the first tag
       uploads.
-- [ ] 🙋 Add your brother as a tester, one of two ways. Internal: in App
-      Store Connect › Users and Access, invite him as a user (any role, such
-      as Marketing), then add him to the "Me" group or a new internal group
-      once he accepts. No review, and he gets every build as soon as it
-      processes.
-- [ ] 🙋 Or external, with no App Store Connect account for him: in
-      TestFlight, make an external group, then add his email or turn on the
-      group's public link and send it. The first build in that group waits
-      for Apple's beta review (often about a day); later builds of the same
-      version usually skip it.
+- [x] 🙋 Invite testers as App Store Connect users (Developer role, Topset
+      only), so they get every build with no review: Justin and Zia invited
+      17 Dec; Zia left the external Friends group.
+- [ ] 🤖 Add Justin and Zia to the internal group "Me" once they accept
+      their invites (they don't show in its picker until then).
 
 ## Notifications, the rest of the redesign
 
@@ -902,7 +897,7 @@ from before then require it when they read settings.
 Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 `list_feedback`.
 
-- [ ] 🙋 Set `DEVELOPER_ATHLETE_IDS` on Railway to your own athlete id, so
+- [x] 🙋 Set `DEVELOPER_ATHLETE_IDS` on Railway to your own athlete id, so
       your AI's Topset connection lists feedback.
 - [ ] 🙋 Decide whether lifters see a reply or a "thanks, read" state.
 
