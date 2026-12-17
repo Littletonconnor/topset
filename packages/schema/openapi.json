@@ -8219,7 +8219,8 @@
           "consistency",
           "recovery",
           "bodyweight",
-          "goal"
+          "goal",
+          "wilks"
         ]
       },
       "BuiltInWidget": {

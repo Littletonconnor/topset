@@ -10,7 +10,7 @@ import { Instant } from "./primitives.ts";
 /** small: one column, one row. medium: two columns, one row. large: two columns, two rows. */
 export const WidgetSize = z.enum(["small", "medium", "large"]);
 
-/** The ten built-in widgets, each answering one question. */
+/** The built-in widgets, each answering one question. */
 export const WidgetType = z.enum([
   "strength",
   "week",
@@ -22,6 +22,7 @@ export const WidgetType = z.enum([
   "recovery",
   "bodyweight",
   "goal",
+  "wilks",
 ]);
 
 /** A widget and what it shows: the lift for Strength, the goal for Goal, otherwise nothing. */

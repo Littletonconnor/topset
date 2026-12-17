@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "name": "a 182 lb man with a 1,075 lb total",
+      "total_lb": 1075,
+      "bodyweight_lb": 182.4,
+      "scale": "men",
+      "expected": 326.1
+    },
+    {
+      "name": "a 135 lb woman with a 600 lb total",
+      "total_lb": 600,
+      "bodyweight_lb": 135,
+      "scale": "women",
+      "expected": 298.7
+    },
+    {
+      "name": "100 kg man, 700 kg total",
+      "total_lb": 1543.235835,
+      "bodyweight_lb": 220.462262,
+      "scale": "men",
+      "expected": 426.0
+    },
+    {
+      "name": "60 kg woman, 400 kg total",
+      "total_lb": 881.849049,
+      "bodyweight_lb": 132.277357,
+      "scale": "women",
+      "expected": 446.0
+    },
+    {
+      "name": "one lift: the man's 455 lb deadlift",
+      "total_lb": 455,
+      "bodyweight_lb": 182.4,
+      "scale": "men",
+      "expected": 138.0
+    },
+    {
+      "name": "heavier than the formula reaches scores as 201.9 kg (men)",
+      "total_lb": 1500,
+      "bodyweight_lb": 500,
+      "scale": "men",
+      "expected": 361.6
+    },
+    {
+      "name": "lighter than the formula reaches scores as 26.51 kg (women)",
+      "total_lb": 300,
+      "bodyweight_lb": 50,
+      "scale": "women",
+      "expected": 228.3
+    }
+  ]
+}
