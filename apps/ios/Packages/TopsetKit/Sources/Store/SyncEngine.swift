@@ -24,6 +24,8 @@ public actor SyncEngine {
     var pulledRecentAt: Date?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
+    /// Workouts missing their program day were looked for this launch.
+    var linkedProgramDays = false
 
     /// Sends every entry that is due, in kind order and oldest first within a
     /// kind, then reads what changed on the server. Stops at the first
@@ -97,7 +99,9 @@ public actor SyncEngine {
             descriptor.fetchLimit = 1
             // A workout deleted since it was queued has nothing left to send.
             guard let workout = try modelContext.fetch(descriptor).first,
-                let record = SessionRecord(workout: workout, athleteID: athleteID)
+                let record = SessionRecord(
+                    workout: workout, athleteID: athleteID,
+                    program: workout.programID.flatMap(program(id:)))
             else { return }
             try await api.putSession(record)
         case .deleteSession:

@@ -55,6 +55,7 @@ extension WorkoutExercise {
             exercise: Self.catalogEntry(for: record.exerciseId), position: record.position, plan: input,
             targetLoadLb: plan?.loadLb, lastTime: nil)
         id = record.id.rawValue
+        slotKey = record.slotKey
         superset = record.superset
         note = record.note
     }

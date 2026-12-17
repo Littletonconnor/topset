@@ -61,4 +61,36 @@ struct SessionRecordWorkoutTests {
         #expect(SessionLimits.fitted("💪💪💪", to: 5) == "💪💪")
         #expect(SessionRecord.fitted(name: " ") == "Workout")
     }
+
+    @Test("a program day names its program, version, day, week and each lift's slot")
+    func programDay() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let book = ProgramBook(context: container.mainContext)
+        let program = book.start(ProgramBookTests.plan, startOn: .now)
+        let day = try #require(program.current?.plan.days.first)
+        let log = WorkoutLog(context: container.mainContext)
+        let workout = log.start(day, for: nil)
+        let first = try #require(workout.orderedExercises.first?.orderedSets.first)
+        log.update(first, loadLb: 185, reps: 8)
+        log.log(first, via: .row, restSeconds: 0)
+        let record = try #require(SessionRecord(workout: workout, athleteID: AthleteID(), program: program))
+        #expect(record.programId == program.id)
+        #expect(record.versionId == program.current?.id)
+        #expect(record.dayKey == "push-a")
+        #expect(record.week == 1)
+        #expect(record.exercises.map(\.slotKey) == ["push-a.1"])
+        let plain = try #require(SessionRecord(workout: workout, athleteID: AthleteID()))
+        #expect(plain.programId == nil)
+        #expect(plain.exercises.first?.slotKey == nil)
+    }
+
+    @Test("keys the server can't take are never sent")
+    func keys() {
+        #expect(SessionLimits.isKey("upper-a"))
+        #expect(!SessionLimits.isKey("Upper A"))
+        #expect(!SessionLimits.isKey(""))
+        #expect(SessionLimits.isSlotKey("upper-a.12"))
+        #expect(!SessionLimits.isSlotKey("upper-a.123"))
+        #expect(!SessionLimits.isSlotKey("upper-a"))
+    }
 }

@@ -59,6 +59,15 @@ struct SessionRecordTests {
         #expect(again.exercises.first?.superset == "A")
     }
 
+    @Test("keeps each lift's program slot both ways, and sends null for one added on the fly")
+    func slotKey() throws {
+        var session = try WireFormat.decoder().decode(SessionRecord.self, from: Self.schemaFixture())
+        #expect(session.exercises.first?.slotKey == "push-a.1")
+        #expect(try Self.firstExercise(session)?["slot_key"] as? String == "push-a.1")
+        session.exercises[0].slotKey = nil
+        #expect(try Self.firstExercise(session)?["slot_key"] is NSNull)
+    }
+
     @Test("sends a hold's seconds and a carry's metres")
     func measures() throws {
         var session = try WireFormat.decoder().decode(SessionRecord.self, from: Self.schemaFixture())
