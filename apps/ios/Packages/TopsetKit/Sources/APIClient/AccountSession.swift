@@ -45,6 +45,9 @@ public actor AccountSession {
     /// The account's UUID, or nil when no one is signed in.
     public var userID: String? { session?.userID }
 
+    /// The account's email, when it has one.
+    public var email: String? { session?.email }
+
     /// Keeps a session that sign-in just returned.
     public func signedIn(_ session: AuthSession) {
         refreshing?.cancel()

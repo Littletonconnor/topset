@@ -40,7 +40,7 @@ struct HomeHighlight: Identifiable, Equatable {
                 HomeHighlight(
                     id: "record-\(record.name)-\(record.dayText)", systemImage: "trophy",
                     sentence: "New record on \(record.name)", detail: "\(record.setText) · \(record.dayText)",
-                    points: [], route: .history))
+                    points: [], route: .exercise(id: record.exerciseID)))
         }
         return found
     }
