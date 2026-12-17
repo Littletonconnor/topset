@@ -75,11 +75,15 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
         let latest = history.sessions.first?.date
         last = latest?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         ago = latest.map { Self.ago($0, now: now, calendar: calendar) }
-        spoken = "\(trained) of the last \(bars.count) weeks. \(detail)"
+        spoken = "\(trained) \(Self.ofWeeks(bars.count)). \(detail)"
     }
 
-    /// "of the last 26 weeks", "of the last 2 weeks".
-    var ofWeeks: String { "of the last \(bars.count) weeks" }
+    /// "of the last 26 weeks", or "this week" for a lift first done this week.
+    var ofWeeks: String { Self.ofWeeks(bars.count) }
+
+    static func ofWeeks(_ count: Int) -> String {
+        count <= 1 ? String(localized: "this week") : "of the last \(count) weeks"
+    }
 
     static func starts(from start: Date, to end: Date, calendar: Calendar) -> [Date] {
         var weeks: [Date] = []

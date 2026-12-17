@@ -39,6 +39,13 @@ struct LiftWeeksTests {
         #expect(weeks.ago == "Today")
     }
 
+    @Test("a lift first done this week: 1 this week, never 1 of the last 1 weeks")
+    func firstWeek() {
+        let weeks = LiftWeeks(history([0]), now: now)
+        #expect(weeks.trained == 1)
+        #expect(weeks.ofWeeks == "this week")
+    }
+
     @Test("never more than 26 weeks, and a week off is a dot")
     func capped() {
         let weeks = LiftWeeks(history([300, 14, 0]), now: now)
