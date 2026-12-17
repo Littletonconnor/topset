@@ -63,8 +63,10 @@ export const SessionExercise = z.object({
   position: z.number().int().min(1),
   superset: z.string().length(1).nullable(),
   prescribed: PrescriptionSnapshot.nullable(),
-  note: z.string().max(280).nullable(),
-  sets: z.array(LoggedSet).max(30),
+  /** As long as the phone lets a lifter write, so no note keeps a workout from saving. */
+  note: z.string().max(1000).nullable(),
+  /** Room for drop-set and back-off marathons: a workout over a limit is never saved at all. */
+  sets: z.array(LoggedSet).max(100),
 });
 
 /** One workout. */
@@ -96,7 +98,7 @@ export const Session = z.object({
   note: NoteBody.nullable(),
   /** The Apple Health workout written on finish. */
   health_workout_id: z.string().max(64).nullable(),
-  exercises: z.array(SessionExercise).max(30),
+  exercises: z.array(SessionExercise).max(60),
 });
 
 export type SetType = z.infer<typeof SetType>;

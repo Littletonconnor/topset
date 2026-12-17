@@ -31,8 +31,8 @@ extension AppTabs {
                 AnyView(ProposalReviewScreen(proposalID: proposalID) { _ in })
             case .exerciseHistory(let exerciseID):
                 AnyView(ExerciseScreen(exerciseID: exerciseID))
-            case .liftPeek(let exerciseID, let before, let load, let reps):
-                AnyView(LiftPeek(exerciseID: exerciseID, before: before, plannedLoadLb: load, plannedReps: reps))
+            case .liftPeek(let exerciseID, let before, let today):
+                AnyView(LiftPeek(exerciseID: exerciseID, before: before, today: today))
             }
         }
     }

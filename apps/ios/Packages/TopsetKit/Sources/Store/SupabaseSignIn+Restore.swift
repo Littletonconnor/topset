@@ -1,0 +1,74 @@
+import APIClient
+import Contracts
+import Foundation
+import SwiftData
+
+/// Opening the app signed in.
+extension SupabaseSignIn {
+    /// Picks up the session kept from last time and starts sync with it.
+    ///
+    /// The Keychain outlives the app, so a phone reinstalled, or one whose
+    /// database had to be set aside, opens signed in with no lifter of the
+    /// account on it: none at all, or one made on the phone while this
+    /// looked the account up. Then the account is read first, as at sign-in,
+    /// and a returning lifter's profile and workouts replace whatever setup
+    /// made, so nothing made on the phone is sent over them. Until the
+    /// account can be read, sync stays off and the phone keeps every change;
+    /// the next launch tries again.
+    public func restore(retryAfter waits: [Duration] = [.seconds(2), .seconds(10), .seconds(30)]) async {
+        guard let user = await account.userID, let id = AthleteID(accountID: user) else { return }
+        guard needsAccount() else {
+            connect(id)
+            return
+        }
+        var pending = waits[...]
+        while true {
+            do {
+                let token = try await account.accessToken()
+                let restored = try await Self.lookUp(
+                    TopsetAPI(baseURL: backend.api, token: token, transport: transport))
+                // Setup may have made a lifter meanwhile; one the account knows replaces it.
+                if let restored, needsAccount() {
+                    let email = await account.email
+                    sync.welcomeBack(
+                        restored, account: Profile.Account(email: email, appleUserID: nil, athleteID: id),
+                        signIn: Self.method(of: token))
+                    Diagnostics.note("account restored at launch", area: "auth")
+                }
+                connect(id)
+                return
+            } catch AuthError.signedOut, APIError.unauthorized {
+                // The session ended while the app was away: sign-in will look the account up.
+                return
+            } catch {
+                guard let wait = pending.popFirst() else {
+                    // Offline: sync waits for a launch that can read the account.
+                    Diagnostics.report(error, area: "auth.restore-at-launch")
+                    return
+                }
+                // Sleep fails only when the launch is cancelled: then leave it to the next launch.
+                try? await Task.sleep(for: wait)
+                guard !Task.isCancelled else { return }
+            }
+        }
+    }
+
+    /// True when the phone holds no lifter signed in to an account: none,
+    /// or one made on the phone alone.
+    private func needsAccount() -> Bool {
+        Profile(context: sync.container.mainContext).current()?.hasAccount != true
+    }
+
+    /// How the lifter signed in, read from the token's provider: Apple, or email.
+    nonisolated static func method(of token: String) -> Athlete.SignIn {
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return .email }
+        var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+        guard let data = Data(base64Encoded: payload),
+            let claims = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let metadata = claims["app_metadata"] as? [String: Any]
+        else { return .email }
+        return metadata["provider"] as? String == "apple" ? .apple : .email
+    }
+}

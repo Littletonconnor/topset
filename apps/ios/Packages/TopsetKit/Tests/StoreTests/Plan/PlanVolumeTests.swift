@@ -27,6 +27,15 @@ struct PlanVolumeTests {
         #expect(rows.first { $0.group == .arms }?.sets == 1.5)
     }
 
+    @Test("every group shows, a missed one at 0, once the week has any sets")
+    func everyGroup() {
+        let rows = PlanVolume.everyGroup([.init(group: .back, sets: 6)])
+        #expect(rows.map(\.group) == MuscleGroup.allCases)
+        #expect(rows.first { $0.group == .back }?.sets == 6)
+        #expect(rows.first { $0.group == .chest }?.sets == 0)
+        #expect(PlanVolume.everyGroup([]).isEmpty)
+    }
+
     @Test("each group's band is the one the lifter's AI reads in the training summary")
     func ranges() {
         #expect(PlanVolume.range(for: .chest) == 10...20)

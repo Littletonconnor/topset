@@ -104,6 +104,9 @@ public final class SyncService {
                 return
             }
             let outcome = await engine.drain(using: api, athleteID: configuration.athleteID)
+            // Workouts from another phone or the lifter's AI count toward each lift's next target.
+            let arrived = await engine.takePulledLifts()
+            if !arrived.isEmpty { await self.rebuildStats(for: arrived) }
             let waiting = await engine.waiting()
             self.isSyncing = false
             self.record(outcome, waiting: waiting, stopped: Task.isCancelled)
