@@ -74,33 +74,18 @@ On the next TestFlight build.
 
 ### Cap spending on every service
 
-Each account should stop, not bill more, when something floods it. The API
-now refuses floods itself (60 requests a minute per address before sign-in,
-600 per lifter, 1 MB bodies) and Railway runs it at 1 vCPU and 1 GB at most;
-these are the settings only you can change (since 17 Dec; thread "Cap
-spending and lock down third-party services"):
+Each account stops, not bills more, when something floods it. The API refuses
+floods itself (60 requests a minute per address before sign-in, 600 per
+lifter, 1 MB bodies), Railway runs it at 1 vCPU and 1 GB at most, and since
+17 Dec every request comes through Cloudflare's "Cap requests per IP" rule
+(300 per 10 seconds). Supabase (30 emails an hour), Resend and Sentry are on
+free plans with no card, and GitHub's budgets are $0 with usage blocked. One
+step is left (thread "Cap spending and lock down third-party services"):
 
 - [ ] 🙋 **Railway hard limit.** Today the trial's $5 credit is the cap. When
       you move to Hobby: Workspace › Usage › Set usage limits, email alert $8,
       hard limit $10. At the hard limit Railway stops the API until the next
       month.
-- [ ] 🙋 **Cloudflare rate limit.** gettopset.app › Security › WAF › Rate
-      limiting rules › Create: hostname equals `mcp.gettopset.app`, 300
-      requests per 10 seconds per IP, Block. The free plan has one such rule.
-- [ ] 🙋 **Close Railway's own address.** Railway › @topset/api › Settings ›
-      Networking: remove `topsetapi-production.up.railway.app`, so every
-      request comes through Cloudflare and its limit, then Deploy and check
-      [mcp.gettopset.app/healthz](https://mcp.gettopset.app/healthz).
-- [ ] 🙋 **Supabase email limit.** Authentication › Rate limits: emails sent
-      per hour 30. Stay on the Free plan, which pauses instead of billing; if
-      you ever move to Pro, leave Spend cap on.
-- [ ] 🙋 **Resend.** Stay on Free (100 emails a day, 3,000 a month, then it
-      stops). Paid plans bill overages up to 5 times the quota.
-- [ ] 🙋 **Sentry.** Settings › Subscription: pay-as-you-go budget $0, so
-      a flood of errors is dropped, not billed.
-- [ ] 🙋 **GitHub.** Settings › Billing › Budgets: Actions budget $0 with
-      "stop usage" on. Standard runners stay free on a public repo; only a
-      paid runner like `macos-26-xlarge` would spend.
 
 ### Submit to the App Store
 
