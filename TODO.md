@@ -30,12 +30,11 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **Make 18 new exercise drawings in ChatGPT** (since 17 Dec; thread
-      "Fill gaps in the exercise catalog"). Paste the setup message and three
-      batches from `exercise-art/round2/chatgpt-prompts.md` in the project
-      files, with `style-reference.png` attached, and send the three images
-      to the thread. Until then the 17 new catalog exercises and 16 machines
-      show the closest current drawing.
+- [ ] 🙋 **Redo the GHD sit-up drawing in ChatGPT** (since 17 Dec; thread
+      "Fill gaps in the exercise catalog"). The round 2 drawing shows a back
+      extension, face down. Redo batch 2 drawing 1 from
+      `exercise-art/round2/chatgpt-prompts.md`: sitting on the GHD, feet
+      hooked, leaning back past level. Until then GHD Sit-Up shows the crunch.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
