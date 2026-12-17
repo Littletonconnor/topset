@@ -37,14 +37,23 @@ struct FrequencyCard: View {
         .accessibilityLabel(Text(verbatim: weeks.spoken))
     }
 
+    /// Every row holds 13 slots, so the dots shrink together on a narrow
+    /// phone and stay in columns; a short row leaves its slots empty.
     private var dots: some View {
         Grid(alignment: .leading, horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
             ForEach(Array(weeks.rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
-                    Text(verbatim: row.month).font(.caption).foregroundStyle(Palette.ink3)
-                    HStack(spacing: 5) {
-                        ForEach(row.weeks) { week in dot(week) }
+                    Text(verbatim: row.month).font(.caption).foregroundStyle(Palette.ink3).fixedSize()
+                    HStack(spacing: 4) {
+                        ForEach(0..<LiftWeeks.perRow, id: \.self) { index in
+                            Group {
+                                if index < row.weeks.count { dot(row.weeks[index]) } else { Color.clear }
+                            }
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: 18)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -60,10 +69,9 @@ struct FrequencyCard: View {
                 if week.sessions > 1 {
                     Text(verbatim: "\(week.sessions)")
                         .font(.system(.caption2, design: .rounded, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(Palette.onAccent)
+                        .foregroundStyle(Palette.onAccent).minimumScaleFactor(0.6)
                 }
             }
         }
-        .frame(width: 18, height: 18)
     }
 }

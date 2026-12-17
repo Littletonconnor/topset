@@ -42,14 +42,12 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
     let ago: String?
     /// "21 of the last 26 weeks. About once a week, mostly on Mondays."
     let spoken: String
-
     /// The weeks in rows of 13, oldest first, each with the month it starts in: "Jun".
-    var rows: [(month: String, weeks: [Week])] {
-        stride(from: 0, to: weeks.count, by: Self.perRow).map { index in
-            let row = Array(weeks[index..<min(index + Self.perRow, weeks.count)])
-            let middle = row[0].start.addingTimeInterval(3 * 86_400)
-            return (middle.formatted(.dateTime.month(.abbreviated)), row)
-        }
+    let rows: [Row]
+
+    nonisolated struct Row: Hashable, Sendable {
+        let month: String
+        let weeks: [Week]
     }
 
     init(_ history: ExerciseHistory, now: Date = .now, calendar: Calendar = .iso) {
@@ -68,6 +66,7 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
             return Week(start: week, kind: entry.hard > 0 ? .trained : .light, sessions: entry.sessions)
         }
         trained = weeks.filter { $0.kind != .off }.count
+        rows = Self.rows(weeks)
         let sessions = done.values.map(\.sessions).reduce(0, +)
         let perWeek = Double(sessions) / Double(max(weeks.count, 1))
         let recent = history.sessions.prefix(12).map { calendar.component(.weekday, from: $0.date) }
@@ -94,6 +93,14 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
             week = next
         }
         return weeks
+    }
+
+    static func rows(_ weeks: [Week]) -> [Row] {
+        stride(from: 0, to: weeks.count, by: perRow).map { index in
+            let row = Array(weeks[index..<min(index + perRow, weeks.count)])
+            let middle = row[0].start.addingTimeInterval(3 * 86_400)
+            return Row(month: middle.formatted(.dateTime.month(.abbreviated)), weeks: row)
+        }
     }
 
     /// "About once a week, mostly on Mondays."
