@@ -1,4 +1,5 @@
 import DesignSystem
+import Store
 import SwiftUI
 
 /// A lift's page without leaving the workout, from its History pill: the
