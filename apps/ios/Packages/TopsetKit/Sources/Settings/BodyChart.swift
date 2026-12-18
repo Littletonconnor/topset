@@ -59,7 +59,7 @@ struct BodyChart: View {
 
     var body: some View {
         let now = Date.now
-        let points = Self.points(days, kind: kind, span: span, now: now)
+        let points = Self.points(days, kind: kind, span: shownSpan, now: now)
         let picked = selected.flatMap { Self.nearest($0, in: points) }
         VStack(spacing: Space.s4) {
             chart(points, picked: picked, now: now)
@@ -73,12 +73,18 @@ struct BodyChart: View {
                         points: points.map { ChartAudio.Point(date: $0.date, value: $0.average) }
                     ) { [kind, unit = WeightUnit.current] value in BodyText.spoken(kind, shown: value, unit: unit) })
             if spans.count > 1 {
-                Picker("Span", selection: $span) {
+                Picker("Span", selection: Binding(get: { shownSpan }, set: { span = $0 })) {
                     ForEach(spans) { Text(verbatim: $0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
             }
         }
+    }
+
+    /// The picked span while it's still offered; once deleted entries take a
+    /// span away, the one the chart would open on.
+    private var shownSpan: Span {
+        spans.contains(span) ? span : Self.defaultSpan(days)
     }
 
     private func chart(_ points: [Point], picked: Point?, now: Date) -> some View {
@@ -110,7 +116,9 @@ struct BodyChart: View {
         .chartXSelection(value: $selected)
         // The span's own width, with room at the end so the last dot clears
         // the axis labels.
-        .chartXScale(domain: Self.xDomain(points, span: span, now: now), range: .plotDimension(endPadding: Space.s3))
+        .chartXScale(
+            domain: Self.xDomain(points, span: shownSpan, now: now), range: .plotDimension(endPadding: Space.s3)
+        )
         .chartYScale(domain: yDomain)
         .chartYAxis {
             AxisMarks(position: .trailing, values: Self.yTicks(yDomain)) { _ in
@@ -125,8 +133,8 @@ struct BodyChart: View {
     /// A month reads its days ("Dec 7"), three months and a year their months,
     /// and everything its months with the year ("Feb 25").
     private var xAxis: some AxisContent {
-        AxisMarks(values: Self.xTicks(span)) { _ in
-            AxisValueLabel(format: Self.xFormat(span)).foregroundStyle(Palette.ink2)
+        AxisMarks(values: Self.xTicks(shownSpan)) { _ in
+            AxisValueLabel(format: Self.xFormat(shownSpan)).foregroundStyle(Palette.ink2)
         }
     }
 

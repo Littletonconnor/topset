@@ -94,19 +94,23 @@ struct MeasurementScreen: View {
     }
 
     /// Entries under their month, newest first: "December", or "February 2025"
-    /// once it's another year.
+    /// once it's another year. A title is formatted once per month, not per
+    /// entry, so a year of weigh-ins stays cheap to redraw.
     static func months(_ days: [BodyQuery.Day], now: Date = .now) -> [(title: String, days: [BodyQuery.Day])] {
         let calendar = Calendar.current
+        let thisYear = calendar.component(.year, from: now)
         var months: [(title: String, days: [BodyQuery.Day])] = []
+        var current: DateComponents?
         for day in days {
-            let sameYear = calendar.isDate(day.measuredAt, equalTo: now, toGranularity: .year)
-            let title = day.measuredAt.formatted(
-                sameYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
-            if months.last?.title == title {
+            let month = calendar.dateComponents([.year, .month], from: day.measuredAt)
+            if month == current, !months.isEmpty {
                 months[months.count - 1].days.append(day)
-            } else {
-                months.append((title, [day]))
+                continue
             }
+            current = month
+            let title = day.measuredAt.formatted(
+                month.year == thisYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
+            months.append((title, [day]))
         }
         return months
     }
