@@ -49,8 +49,10 @@ enum RestAlert {
             guard mine == generation, let seconds = interval(until: endsAt, now: .now) else { return }
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
             let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-            center.add(request) { error in
-                if let error { Diagnostics.report(error, area: "rest-alert.schedule") }
+            do {
+                try await center.add(request)
+            } catch {
+                Diagnostics.report(error, area: "rest-alert.schedule")
             }
         }
     }
