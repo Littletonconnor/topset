@@ -39,7 +39,6 @@ struct SupersetCard: View {
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
-                        targetRPE: ExerciseReadout.targetRPE(set.exercise?.rpeRange),
                         hold: actions.hold?.setID == set.id ? actions.hold : nil,
                         actions: actions.sets
                     )
@@ -49,7 +48,7 @@ struct SupersetCard: View {
                 } else {
                     SetLine(
                         set: set, label: label(of: set), columns: columns,
-                        asksRPE: actions.asksRPE?.id == set.id, actions: actions.sets)
+                        asksRPE: actions.asksRPE(set), actions: actions.sets)
                 }
             }
             Button(action: actions.addSet) {

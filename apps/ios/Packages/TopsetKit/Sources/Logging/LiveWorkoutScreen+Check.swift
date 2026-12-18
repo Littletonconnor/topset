@@ -23,7 +23,6 @@ extension LiveWorkoutScreen {
         goNext = false
         guard !set.isLogged else {
             log.unlog(set)
-            if rpeSet?.id == set.id { rpeSet = nil }
             return
         }
         restExercise = set.exercise?.name
@@ -36,7 +35,6 @@ extension LiveWorkoutScreen {
         goNext = roundContinues
         logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
         logTick += 1
-        rpeSet = RestPolicy.asksForRPE(after: set, athlete: athlete) ? set : nil
         adjustLoads(after: set)
         advance(from: set.exercise)
     }

@@ -158,7 +158,6 @@ extension LiveWorkoutScreen {
                 drop: { items, onto in dropSets(items, onto: onto) }
             ),
             addSet: addSet,
-            asksRPE: rpeSet,
             typing: typing,
             takesRPE: { set in RestPolicy.asksForRPE(after: set, athlete: athlete) },
             hold: hold,

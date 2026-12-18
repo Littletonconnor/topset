@@ -56,17 +56,47 @@ extension LiveWorkoutScreen {
         if wasOpen { open = WorkoutProgress(workout).opening }
     }
 
-    /// Finish straight away when every set is logged; otherwise say what's left
-    /// first. With no working set logged there's nothing to save, so offer to discard.
+    /// Finish straight away when every set is logged with its RPE; otherwise
+    /// say what's left first. With no working set logged there's nothing to
+    /// save, so offer to discard.
     func askToFinish() {
         let progress = WorkoutProgress(workout)
         if !WorkoutLog.hasWorkingSet(in: workout) {
             confirmingDiscard = true
         } else if progress.loggedCount < progress.totalCount {
             confirmingFinish = true
+        } else if !setsWithoutRPE.isEmpty {
+            confirmingRPE = true
         } else {
             finish()
         }
+    }
+
+    /// Logged sets that take an RPE, as Settings › Training asks, but have
+    /// none, in workout order.
+    var setsWithoutRPE: [WorkoutSet] {
+        workout.orderedExercises.flatMap(\.orderedSets).filter { set in
+            set.isLogged && set.rpe == nil && RestPolicy.asksForRPE(after: set, athlete: athlete)
+        }
+    }
+
+    var rpeMessage: String {
+        Self.rpeMessage(missing: setsWithoutRPE.count)
+    }
+
+    static func rpeMessage(missing: Int) -> String {
+        guard missing != 1 else {
+            return String(localized: "1 set has no RPE. Adding it lets next time's weights match how today felt.")
+        }
+        return String(
+            localized: "\(missing) sets have no RPE. Adding them lets next time's weights match how today felt.")
+    }
+
+    /// Opens the first set without an RPE on its lift, with the RPE keys up.
+    func addMissingRPE() {
+        guard let set = setsWithoutRPE.first else { return }
+        open = set.exercise?.id
+        type(set, .rpe)
     }
 
     var discardMessage: String {

@@ -48,7 +48,6 @@ struct ExerciseSets: View {
                         columns: columns,
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
-                        targetRPE: ExerciseReadout.targetRPE(exercise.rpeRange),
                         hold: actions.hold?.setID == set.id ? actions.hold : nil,
                         actions: actions.sets
                     )
@@ -83,7 +82,7 @@ struct ExerciseSets: View {
     ) -> some View {
         SetLine(
             set: set, label: label, columns: columns,
-            asksRPE: actions.asksRPE?.id == set.id, isBest: best?.setID == set.id, actions: actions.sets)
+            asksRPE: actions.asksRPE(set), isBest: best?.setID == set.id, actions: actions.sets)
         if let best, best.setID == set.id, actions.newBestBand == exercise.id {
             NewBestBand(best: best.best)
                 .padding(.vertical, Space.s1)

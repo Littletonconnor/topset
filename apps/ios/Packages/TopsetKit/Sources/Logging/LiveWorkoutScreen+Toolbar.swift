@@ -49,6 +49,15 @@ extension LiveWorkoutScreen {
                     Text(finishMessage)
                 }
                 .confirmationDialog(
+                    Text("Finish \(workout.name)?"), isPresented: $confirmingRPE, titleVisibility: .visible
+                ) {
+                    Button("Add RPE", action: addMissingRPE)
+                    Button("Finish and save", action: finish)
+                    Button("Keep going", role: .cancel) {}
+                } message: {
+                    Text(rpeMessage)
+                }
+                .confirmationDialog(
                     "Discard this workout?", isPresented: $confirmingDiscard, titleVisibility: .visible
                 ) {
                     Button("Discard workout", role: .destructive, action: discard)
