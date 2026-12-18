@@ -53,6 +53,27 @@ struct WorkoutLogCalibrationTests {
         #expect(calibration.state == .finding)
     }
 
+    @Test("a lift's page reads every session, so a lift logged for months without RPE reads as known")
+    func everySession() throws {
+        let deadlift = try #require(Catalog.exercise("deadlift"))
+        let day: TimeInterval = 86_400
+        for index in 0..<30 {
+            let date = Date.now.addingTimeInterval(-Double(30 - index) * 4 * day)
+            let workout = log.start(at: date)
+            let entry = log.add(deadlift, to: workout, for: nil)
+            for set in entry.orderedSets {
+                log.update(set, loadLb: 215, reps: 5)
+                log.log(set, via: .row, restSeconds: 0, at: date)
+            }
+            _ = log.finish(workout, at: date)
+        }
+        let page = try #require(log.calibration(of: "deadlift"))
+        #expect(page.sessions == 30)
+        #expect(page.state == .calibrated)
+        let entry = log.add(deadlift, to: log.start(), for: nil)
+        #expect(log.calibrationState(of: entry) == .calibrated)
+    }
+
     @Test("near-failure sessions count workouts with a set at RPE 9 or harder")
     func nearFailure() throws {
         let entry = log.add(try #require(Catalog.exercise("overhead-press")), to: log.start(), for: nil)

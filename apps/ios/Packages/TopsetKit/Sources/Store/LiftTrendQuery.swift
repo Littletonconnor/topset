@@ -20,6 +20,8 @@ public enum LiftTrendQuery {
                     exerciseID: exercise.exerciseID, workoutID: workout.id, date: workout.startedAt, sets: sets)
             }
         }
-        return LiftTrend.build(rows, exercise: { id in Catalog.exercise(id).map { ($0.traits, $0.scale) } })
+        return LiftTrend.build(
+            rows, bodyweightLb: BodyQuery.bodyweight(in: context),
+            exercise: { id in Catalog.exercise(id).map { ($0.traits, $0.scale) } })
     }
 }

@@ -54,8 +54,10 @@ public enum ExerciseStatsQuery {
         return descriptor
     }
 
-    /// Sessions calibration reads by default.
-    static let recentSessions = 6
+    /// Sessions of a lift calibration reads in a workout: enough that a lift
+    /// logged for months reads as known even with no RPE rated (an unrated
+    /// set counts for less), few enough to open a workout quickly.
+    static let recentSessions = 12
 
     /// Logged working sets of an exercise in earlier finished workouts, newest
     /// first: the history the progression rule judges.

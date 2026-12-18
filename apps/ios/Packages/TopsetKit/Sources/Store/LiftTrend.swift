@@ -10,6 +10,9 @@ public struct LiftTrend: Hashable, Sendable {
     public let values: [Double]
     /// What `values` measure when it isn't an estimated 1RM.
     public let best: MeasureBest?
+    /// `values` are each session's heaviest working weight: a lift whose
+    /// sets give no estimate in the window, such as sets of 15.
+    public var topSet = false
     public let scale: DistanceUnit
 
     public var latest: Double? { values.last }
@@ -36,10 +39,13 @@ public struct LiftTrend: Hashable, Sendable {
     }
 
     /// Each exercise's trend from finished workouts' sets.
-    /// - Parameter exercise: an exercise's traits and distance scale; nil for an unknown id.
-    public static func build(_ rows: [Entry], exercise: (String) -> (traits: ExerciseTraits, scale: DistanceUnit)?)
-        -> [String: LiftTrend]
-    {
+    /// - Parameters:
+    ///   - bodyweightLb: the lifter's, for assisted and weighted bodyweight lifts.
+    ///   - exercise: an exercise's traits and distance scale; nil for an unknown id.
+    public static func build(
+        _ rows: [Entry], bodyweightLb: Double? = nil,
+        exercise: (String) -> (traits: ExerciseTraits, scale: DistanceUnit)?
+    ) -> [String: LiftTrend] {
         let byExercise = Dictionary(grouping: rows, by: \.exerciseID)
         var trends: [String: LiftTrend] = [:]
         for (id, entries) in byExercise {
@@ -48,9 +54,17 @@ public struct LiftTrend: Hashable, Sendable {
                 known?.traits ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
             let history = ExerciseHistory(
                 entries.map { (id: $0.workoutID, date: $0.date, sets: $0.sets) }, traits: traits,
-                scale: known?.scale ?? .short)
+                scale: known?.scale ?? .short, bodyweightLb: bodyweightLb)
             let metric: ExerciseHistory.Metric = history.best == nil ? .e1rm : .measure
             let values = history.points(metric, since: .distantPast).map(\.value)
+            // Sets too long for an estimate still climb in weight: draw that.
+            let tops = history.points(.topSet, since: .distantPast).map(\.value)
+            if metric == .e1rm, values.count < 2, tops.count >= 2, traits.tracking == .weightReps {
+                var trend = LiftTrend(exerciseID: id, values: tops, best: nil, scale: history.scale)
+                trend.topSet = true
+                trends[id] = trend
+                continue
+            }
             trends[id] = LiftTrend(exerciseID: id, values: values, best: history.best, scale: history.scale)
         }
         return trends

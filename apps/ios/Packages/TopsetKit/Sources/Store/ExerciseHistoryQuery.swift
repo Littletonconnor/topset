@@ -20,6 +20,7 @@ public enum ExerciseHistoryQuery {
             let sets = row.orderedSets.filter(\.isLogged).map(\.input)
             return sets.isEmpty ? nil : (workout.id, workout.startedAt, sets)
         }
-        return ExerciseHistory(workouts, traits: traits, scale: exercise?.scale ?? .short)
+        return ExerciseHistory(
+            workouts, traits: traits, scale: exercise?.scale ?? .short, bodyweightLb: BodyQuery.bodyweight(in: context))
     }
 }
