@@ -43,10 +43,10 @@ struct BodyScreen: View {
     /// every weigh-in, so even a first one can be opened and changed.
     @ViewBuilder
     private func weightSections(_ days: [BodyQuery.Day]) -> some View {
-        Section {
-            if let trend = BodyQuery.trend(days) {
+        Section(label: "Weight") {
+            if let trend = BodyQuery.trend(days), let newest = days.first {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    BodyHero(kind: .bodyweightLb, trend: trend, loggedToday: days.first?.localDate == today)
+                    BodyHero(kind: .bodyweightLb, trend: trend, lastLogged: newest.measuredAt)
                     if days.count > 1 { BodyChart(kind: .bodyweightLb, days: days) }
                 }
                 .padding(.vertical, Space.s2)
@@ -59,6 +59,7 @@ struct BodyScreen: View {
 
     /// Nothing logged yet: one clear first step, and Apple Health so a smart
     /// scale fills it in without typing. The chart takes no space.
+    @ViewBuilder
     private var firstWeighIn: some View {
         Section {
             EmptyCard(
@@ -70,6 +71,8 @@ struct BodyScreen: View {
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+        }
+        Section(label: "Apple Health") {
             Button {
                 Task { await permissions.requestHealth() }
             } label: {
@@ -79,6 +82,7 @@ struct BodyScreen: View {
         }
     }
 
+    /// Each logged measure, then one blue row to add another, from a menu.
     private var measurements: some View {
         let logged = BodyQuery.logged(in: rows).filter { $0 != .bodyweightLb }
         return Section(label: "Measurements") {
@@ -90,10 +94,11 @@ struct BodyScreen: View {
                     Button(BodyText.title(kind)) { logging = kind }
                 }
             } label: {
-                SettingsLabel(
-                    "Add a measurement",
-                    detail: logged.isEmpty ? "Waist, chest, arms, thighs and more" : nil, symbol: "plus")
+                Label("Add a measurement", systemImage: "plus")
+                    .foregroundStyle(.tint)
             }
+        } footer: {
+            if logged.isEmpty { Text("Waist, chest, arms, thighs and more.") }
         }
     }
 
@@ -122,12 +127,10 @@ struct BodyScreen: View {
     private var photos: some View {
         Section {
             NavigationLink(value: SettingsPage.photos) {
-                SettingsLabel("Progress photos", detail: "Only on this iPhone", symbol: "lock")
+                SettingsLabel("Progress photos", detail: "Only on this iPhone", symbol: "photo.on.rectangle")
             }
         }
     }
-
-    private var today: String { LocalDate.string(for: .now) }
 
     /// "Down 0.5 in in 4 weeks" once there are 4 weeks, else the latest date ("Dec 6"),
     /// and Apple Health's name on a reading that came from it.

@@ -5,8 +5,10 @@ import Store
 
 /// Reads one value per metric per day from Apple Health: the day's average
 /// HRV and resting heart rate, the latest body weight, waist and body fat, and
-/// each night's sleep. Body readings Topset wrote itself are skipped, since the
-/// phone already holds them as the lifter's own entries. A metric the lifter
+/// each night's sleep. A body measure with nothing in the window still brings
+/// its newest reading however old, since many people weigh in only now and
+/// then. Body readings Topset wrote itself are skipped, since the phone
+/// already holds them as the lifter's own entries. A metric the lifter
 /// declined to share reads as empty, because HealthKit never says which types
 /// were refused.
 struct HealthReader {
@@ -20,9 +22,9 @@ struct HealthReader {
         async let hrv = averages(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), as: .hrvMs, in: span)
         async let resting = averages(
             .restingHeartRate, unit: .count().unitDivided(by: .minute()), as: .restingHrBpm, in: span)
-        async let weight = latest(.bodyweightLb, in: span)
-        async let waist = latest(.waistIn, in: span)
-        async let fat = latest(.bodyFatPct, in: span)
+        async let weight = body(.bodyweightLb, in: span)
+        async let waist = body(.waistIn, in: span)
+        async let fat = body(.bodyFatPct, in: span)
         async let sleep = sleep(from: start.addingTimeInterval(-12 * 3600), to: now)
         return await hrv + resting + weight + waist + fat + sleep
     }
@@ -34,6 +36,34 @@ struct HealthReader {
         return await daily(samples, options: .discreteAverage, in: span) { statistics in
             statistics.averageQuantity().map { (kind, $0.doubleValue(for: unit), statistics.endDate) }
         }
+    }
+
+    /// The window's days of one body measure, or else its newest reading before it.
+    private func body(_ kind: MetricKind, in span: DateInterval) async -> [MetricRecord] {
+        let days = await latest(kind, in: span)
+        guard days.isEmpty else { return days }
+        return await newest(kind, before: span.start).map { [$0] } ?? []
+    }
+
+    /// The newest reading of one body measure from any app but Topset, before `end`.
+    private func newest(_ kind: MetricKind, before end: Date) async -> MetricRecord? {
+        guard let (type, unit, factor) = BodyExport.quantity(kind) else { return nil }
+        let topset = HKQuery.predicateForObjects(from: HKSource.default())
+        let earlier = HKQuery.predicateForSamples(withStart: nil, end: end)
+        let query = HKSampleQueryDescriptor(
+            predicates: [
+                .quantitySample(
+                    type: type,
+                    predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [
+                        earlier, NSCompoundPredicate(notPredicateWithSubpredicate: topset),
+                    ]))
+            ],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1)
+        guard let sample = try? await query.result(for: store).first else { return nil }
+        let value = (sample.quantity.doubleValue(for: unit) / factor * 10).rounded() / 10
+        return MetricRecord(
+            type: kind, value: value, measuredAt: sample.endDate,
+            localDate: LocalDate.string(for: sample.endDate, calendar: calendar))
     }
 
     /// The day's latest reading from any app but Topset, in Topset's own

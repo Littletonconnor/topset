@@ -23,7 +23,7 @@ struct WeekStripTests {
         let week = plan(planned: [1, 3, 5, 6], lifted: ["2026-12-14"])
         #expect(week.lifted == 1)
         #expect(week.planned.count == 4)
-        #expect(week.count == "1 of 4")
+        #expect(week.spoken == "1 of 4 days lifted this week. On track")
         #expect(week.verdict == .up("On track"))
         #expect(week.days.filter(\.planned).map(\.number) == [14, 16, 18, 19])
         #expect(week.days.filter(\.lifted).map(\.number) == [14])
@@ -56,7 +56,6 @@ struct WeekStripTests {
     @Test("with no program it counts days alone")
     func noProgram() {
         let week = plan(planned: [], lifted: ["2026-12-14", "2026-12-15"])
-        #expect(week.count == "2 days")
         #expect(week.verdict == .neutral("Lifted this week"))
         #expect(plan(planned: [], lifted: []).verdict == .neutral("Lift any day"))
     }

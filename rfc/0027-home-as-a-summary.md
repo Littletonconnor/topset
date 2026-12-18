@@ -27,7 +27,7 @@ A layout the user arranges is preferred to one the system arranges [[4]](#source
 ## Goals
 
 1. **The week leads.** The week strip is the first thing on Home in every state, counts days lifted (two workouts on one day count once), and marks every planned day, lifted or not. Checked by unit tests of the week's plan.
-2. **Nothing red.** A planned day that passed without a workout keeps its mark and dims; the verdict is green on track, grey for what is left, orange only when the days left cannot hold what is left. Checked by the same tests.
+2. **Nothing red.** A planned day that passed without a workout keeps its mark and dims, and the week is never drawn in red. Checked by the same tests.
 3. **Today names its lifts.** A day still to start lists up to five lifts, each with its sets, reps, RPE and starting weight from the lifter's own sets.
 4. **Highlights work without AI.** Topset's own highlights need no connection; a connected AI's findings join them and take no space when there are none. Checked by unit tests of the highlights.
 5. **Pinned keeps the lifter's choices.** The layout record is unchanged, so every existing layout loads; the AI stack and the week stay out of Pinned; moving one chart leaves every other item in place. Checked by unit tests of the move.
@@ -37,7 +37,7 @@ A layout the user arranges is preferred to one the system arranges [[4]](#source
 
 ### 1. The week leads Home
 
-The seven days of the current calendar week, Monday first, sit at the top of Home on the page itself, under the title, not in a card: a card there read as one widget among many, and a week strip is how Fitness and Calendar draw a week. Each day is a disc with its letter: filled blue for a day lifted, a blue ring for today, a grey ring for a day the program plans. A planned day that passed without a workout keeps its grey ring and its letter dims. Under the days, one line holds the count of days lifted against the days planned ("1 of 4 this week") and one verdict. No title, date range, chevron or key: the days and the date over the title say all of it. A program on any days counts against its days a week; with no program, the line counts days alone ("2 days this week"). A tap opens History. The strip is drawn by SwiftUI views and SF Symbols, Apple's system icons, like the rest of the app ([RFC 0026](0026-quiet-and-native-design.md)).
+The seven days of the current calendar week, Monday first, sit at the top of Home on the page itself, under the title, not in a card: a card there read as one widget among many, and a week strip is how Fitness and Calendar draw a week. Each day is a disc with its letter: filled blue for a day lifted, a blue ring for today, a grey ring for a day the program plans. A planned day that passed without a workout keeps its grey ring and its letter dims. Nothing else sits with the days: no title, count, verdict, date range, chevron or key, because any line of text under the discs made the strip read as cluttered. The discs say the week at a glance; VoiceOver reads the count of days lifted against the days planned and its verdict ("2 of 4 days lifted this week. On track"). A program on any days counts against its days a week; with no program, the count is of days alone. A tap opens History. The strip is drawn by SwiftUI views and SF Symbols, Apple's system icons, like the rest of the app ([RFC 0026](0026-quiet-and-native-design.md)).
 
 ### 2. Today's card lists the lifts
 
