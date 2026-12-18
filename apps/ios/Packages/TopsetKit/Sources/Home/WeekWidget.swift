@@ -197,7 +197,6 @@ private struct WeekDisc: View {
             if number {
                 Text(verbatim: "\(day.number)")
                     .font((diameter > 30 ? Font.callout : Font.caption).weight(day.isToday ? .bold : .regular))
-                    .monospacedDigit()
                     .foregroundStyle(day.trained ? Palette.onAccent : (day.isToday ? Palette.ink : Palette.ink2))
             } else if day.trained {
                 Image(systemName: "checkmark").font(.caption2.weight(.bold)).imageScale(.small)
