@@ -15,6 +15,8 @@ struct RestTimerSheet: View {
     /// "Back Squat" and "Set 2 · 240 × 4 @ 8".
     let upNext: UpNext?
     let onAdjust: (Int) -> Void
+    /// A preset: the rest starts over at that length, from now.
+    let onPreset: (Int) -> Void
     let onSkip: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -148,13 +150,14 @@ struct RestTimerSheet: View {
     }
 
     /// The rest's length as iOS's own segmented control, the current one
-    /// picked. A length off the list (after ±15) leaves none picked.
+    /// picked. A tap sets the time left to that preset, from now. A length
+    /// off the list (after ±15) leaves none picked.
     private var presetPicker: some View {
         Picker(
             "Rest for",
             selection: Binding(
                 get: { workout.restTotalSeconds },
-                set: { preset in onAdjust(preset - workout.restTotalSeconds) }
+                set: { preset in onPreset(preset) }
             )
         ) {
             ForEach(Self.presets, id: \.self) { preset in

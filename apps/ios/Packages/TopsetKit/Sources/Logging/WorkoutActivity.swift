@@ -83,22 +83,16 @@ public enum WorkoutActivity {
         }
     }
 
-    /// The end of a rest, sounded by the activity itself: the screen wakes on
-    /// Rest over and the island opens with the set that's up. With sounds off
-    /// in Settings it plays the system's alert sound, as the rest notification did.
-    static func alertRestOver(_ workout: Workout, sound: Bool) {
-        let current = state(of: workout)
-        let content = ActivityContent(state: current, staleDate: current.staleDate(at: .now))
-        let body = current.next?.alertBody ?? String(localized: "Your next set is ready.")
-        let chime = sound ? Chime.restOver.fileName : nil
-        let id = workout.id
-        Task { await alert(workoutID: id, to: content, body: body, chime: chime) }
-        Diagnostics.note("rest over alerted", area: "live-activity", ["sound": .bool(sound)])
-    }
-
-    /// Whether the end of a rest should sound: the app keeps a Health workout
-    /// session running only then.
+    /// Whether the end of a rest should sound: Sound when rest ends. The app
+    /// keeps a Health workout session running only then.
     public static func soundsRestEnd(for athlete: Athlete?) -> Bool { RestAlert.wanted(by: athlete) }
+
+    /// The "Rest over" notification's identifier, which the app keeps out of
+    /// its own foreground: the dock says it there.
+    public static var restOverNotificationID: String { RestAlert.identifier }
+
+    /// Back in the app: a "Rest over" already shown has done its job.
+    public static func clearRestOver() { RestAlert.clearDelivered() }
 
     /// Ends the workout's activity, or every one when `workoutID` is nil.
     public static func end(workoutID: String? = nil) {
@@ -121,19 +115,6 @@ public enum WorkoutActivity {
         for activity in Activity<WorkoutActivityAttributes>.activities
         where activity.attributes.workoutID == workoutID {
             await activity.update(content)
-        }
-    }
-
-    @concurrent nonisolated private static func alert(
-        workoutID: String, to content: ActivityContent<WorkoutActivityAttributes.ContentState>, body: String,
-        chime: String?
-    ) async {
-        let alert = AlertConfiguration(
-            title: "Rest over", body: LocalizedStringResource(stringLiteral: body),
-            sound: chime.map { .named($0) } ?? .default)
-        for activity in Activity<WorkoutActivityAttributes>.activities
-        where activity.attributes.workoutID == workoutID {
-            await activity.update(content, alertConfiguration: alert)
         }
     }
 

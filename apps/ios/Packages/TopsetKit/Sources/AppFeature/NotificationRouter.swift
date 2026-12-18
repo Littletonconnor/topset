@@ -1,5 +1,6 @@
 import Activities
 import Foundation
+import Logging
 import Observation
 import Store
 import UserNotifications
@@ -31,6 +32,8 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        // In the app, the rest dock and its chime say rest is over.
+        guard notification.request.identifier != WorkoutActivity.restOverNotificationID else { return [] }
+        return [.banner, .sound]
     }
 }

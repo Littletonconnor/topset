@@ -8,9 +8,8 @@ import WidgetKit
 /// The running workout on the Lock Screen and in the Dynamic Island. While
 /// a rest runs, the rest is the biggest thing on it, drawn the way the Clock
 /// app draws a timer, with the next set and a round ✓ under it. At zero the
-/// ring fills, the time counts up in grey and the next set turns blue; when
-/// Topset is running then, this activity alerts with one chime instead of a
-/// notification. With no rest, the next set takes the top row. The expanded
+/// ring fills, the time goes and the next set turns blue, as a Time
+/// Sensitive notification chimes. With no rest, the next set takes the top row. The expanded
 /// island is the same layout, so the ✓ sits in the same place. Always dark,
 /// like the workout screen.
 public struct WorkoutLiveActivity: Widget {
@@ -37,7 +36,7 @@ public struct WorkoutLiveActivity: Widget {
             DynamicIslandExpandedRegion(.trailing) {
                 switch phase {
                 case .resting: RestTime(phase: phase, font: .expandedTimer)
-                case .restOver: RestTime(phase: phase, font: .liveOverrun)
+                case .restOver: EmptyView()
                 default: LiveClock(startedAt: startedAt)
                 }
             }
@@ -142,7 +141,6 @@ extension Font {
     /// The rest in the expanded island, beside the camera.
     static let expandedTimer = Font.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit()
     /// How long the rest has run over, smaller and grey.
-    static let liveOverrun = Font.system(size: 34, weight: .bold, design: .rounded).monospacedDigit()
     /// The set when no rest runs.
     static let liveNumber = Font.system(size: 36, weight: .heavy, design: .rounded).monospacedDigit()
     /// The set under a running rest.

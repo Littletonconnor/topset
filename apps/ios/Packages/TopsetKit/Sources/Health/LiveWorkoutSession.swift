@@ -4,12 +4,11 @@ import Store
 import os
 
 /// A Health workout session while a workout runs. iOS keeps an app with a
-/// running workout session going when the phone locks, so Topset is awake
-/// when a rest ends and its Live Activity can sound it, offline and without
-/// a server. Started only when the lifter wants that sound and Health may
-/// save workouts; otherwise there is none, and the Live Activity still
-/// turns to Rest over on its own, silently. The session saves nothing: the
-/// finished workout is written to Health as before, once.
+/// running workout session going when the phone locks, so Topset stays
+/// awake between sets. The end of a rest sounds either way: that is a
+/// scheduled notification iOS delivers itself. Started only when the lifter
+/// wants that sound and Health may save workouts. The session saves
+/// nothing: the finished workout is written to Health as before, once.
 @MainActor
 public final class LiveWorkoutSession {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "health")
