@@ -93,10 +93,11 @@ struct Verdict: Equatable {
 struct VerdictText: View {
     let verdict: Verdict
     var onEvent = false
+    var font: Font = .topsetFootnote.weight(.semibold)
 
     var body: some View {
         Label(verdict.words, systemImage: systemImage)
-            .font(.topsetFootnote.weight(.semibold))
+            .font(font)
             .lineLimit(1)
             .foregroundStyle(onEvent ? Palette.onRecord : colour)
     }

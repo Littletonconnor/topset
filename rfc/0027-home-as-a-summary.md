@@ -6,7 +6,7 @@ Status: Accepted (16 Dec 2026). Replaces parts 1, 2 (the grid and its sizes) and
 
 Home is the screen a lifter opens most, and it should answer three questions at a glance: have I trained enough this week, what am I doing today, and what changed. RFC 0016 answered the last two with a two-column grid of small, medium and large widgets that the lifter arranges with the Home Screen's own gestures. Apple's widget guidelines advise against exactly that: an app should not mirror its widgets' appearance inside itself. The grid also gave every piece equal weight, so nothing led the page.
 
-This RFC makes Home a summary in the pattern of Apple's Health app. At the top, a week card shows the days lifted this week against the days the program plans. Under it, Today's card lists the day's lifts with their starting weights and holds the page's one blue button. Then **Highlights**, sentences Topset writes from the log (a lift's estimated max moving, a record this week), with a connected AI's findings stacked above them. Then **Pinned**, the charts the lifter chose, one under another at full width, edited from a list. The server's layout record, the insight rules and the four MCP tools of RFC 0016 are unchanged.
+This RFC makes Home a summary in the pattern of Apple's Health app. At the top, a week strip shows the days lifted this week against the days the program plans. Under it, Today's card lists the day's lifts with their starting weights and holds the page's one blue button. Then **Highlights**, sentences Topset writes from the log (a lift's estimated max moving, a record this week), with a connected AI's findings stacked above them. Then **Pinned**, the charts the lifter chose, one under another at full width, edited from a list. The server's layout record, the insight rules and the four MCP tools of RFC 0016 are unchanged.
 
 ## Problem
 
@@ -26,7 +26,7 @@ A layout the user arranges is preferred to one the system arranges [[4]](#source
 
 ## Goals
 
-1. **The week leads.** The week card is the first thing on Home in every state, counts days lifted (two workouts on one day count once), and marks every planned day, lifted or not. Checked by unit tests of the week's plan.
+1. **The week leads.** The week strip is the first thing on Home in every state, counts days lifted (two workouts on one day count once), and marks every planned day, lifted or not. Checked by unit tests of the week's plan.
 2. **Nothing red.** A planned day that passed without a workout keeps its mark and dims; the verdict is green on track, grey for what is left, orange only when the days left cannot hold what is left. Checked by the same tests.
 3. **Today names its lifts.** A day still to start lists up to five lifts, each with its sets, reps, RPE and starting weight from the lifter's own sets.
 4. **Highlights work without AI.** Topset's own highlights need no connection; a connected AI's findings join them and take no space when there are none. Checked by unit tests of the highlights.
@@ -35,9 +35,9 @@ A layout the user arranges is preferred to one the system arranges [[4]](#source
 
 ## Proposal
 
-### 1. The week card leads Home
+### 1. The week leads Home
 
-A card at the top of Home shows the seven days of the current calendar week, Monday first. Each day is a disc with its date: filled blue for a day lifted, a dot under it for a day the program plans, a ring for today and for planned days still ahead. Over the days, the count of days lifted against the days planned ("2 of 4 days") and one verdict. A program on any days counts against its days a week; with no program, the card counts days alone. A tap opens History. The card is drawn by SwiftUI views and SF Symbols, Apple's system icons, like the rest of the app ([RFC 0026](0026-quiet-and-native-design.md)).
+The seven days of the current calendar week, Monday first, sit at the top of Home on the page itself, under the title, not in a card: a card there read as one widget among many, and a week strip is how Fitness and Calendar draw a week. Each day is a disc with its letter: filled blue for a day lifted, a blue ring for today, a grey ring for a day the program plans. A planned day that passed without a workout keeps its grey ring and its letter dims. Under the days, one line holds the count of days lifted against the days planned ("1 of 4 this week") and one verdict. No title, date range, chevron or key: the days and the date over the title say all of it. A program on any days counts against its days a week; with no program, the line counts days alone ("2 days this week"). A tap opens History. The strip is drawn by SwiftUI views and SF Symbols, Apple's system icons, like the rest of the app ([RFC 0026](0026-quiet-and-native-design.md)).
 
 ### 2. Today's card lists the lifts
 
@@ -85,4 +85,4 @@ All of it is in the `Home` target. No new target, dependency or server change.
 - **Less density.** Full-width charts show fewer per screen than the grid. Highlights carry the changes that matter, so Pinned is for reference.
 - **Saved sizes go unused.** The layout record keeps small, medium and large for every item; Home draws small as full width. The server contract does not change, so a later design can use them again.
 - **Highlights are few.** Two kinds to start. More kinds (a stall, a deload due) are added in `HomeHighlight` with a test each.
-- **Revisit** if lifters remove most pinned charts, or if the week card's verdicts read as pressure rather than progress.
+- **Revisit** if lifters remove most pinned charts, or if the week strip's verdicts read as pressure rather than progress.
