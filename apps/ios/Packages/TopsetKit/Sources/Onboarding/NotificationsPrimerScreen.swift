@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 
 /// Topset's own notifications screen before iOS asks: the few kinds it sends
-/// and when. "Not now" never nags; iOS is asked again the first time a rest
-/// timer runs with the app in the background.
+/// and when. Its one button always leads to iOS's prompt, where the lifter
+/// can say no; iOS is asked again the first time a rest timer runs with the
+/// app in the background.
 struct NotificationsPrimerScreen: View {
     let athlete: Athlete
     let request: @MainActor @Sendable () async -> Bool
@@ -19,10 +20,8 @@ struct NotificationsPrimerScreen: View {
         SetupScaffold(
             title: "Drafts and reminders",
             subtitle: "Choose each one later in You › Notifications.",
-            primary: "Turn on notifications",
+            primary: "Continue",
             footnote: "iOS asks next.",
-            secondary: "Not now",
-            onSecondary: onDone,
             onPrimary: allow
         ) {
             Section {

@@ -24,10 +24,12 @@ final class FirstWeekJourneyTests: XCTestCase {
             keep(app, step)
             tap(app, app.buttons["Continue"], "Continue on \(step)")
         }
-        // The Health and notification primers wait: a person often says Not now.
+        // The Health and notification screens lead to iOS's own prompts, where
+        // a person often says no.
         for step in ["health", "notifications"] {
             keep(app, step)
-            tap(app, app.buttons["Not now"], "Not now on \(step)")
+            tap(app, app.buttons["Continue"], "Continue on \(step)")
+            declineSystemPrompt(app)
         }
         keep(app, "connect-ai")
         tap(app, app.buttons["Not now"], "Not now on Connect your AI")
@@ -72,6 +74,18 @@ final class FirstWeekJourneyTests: XCTestCase {
         XCTAssertFalse(
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Nothing logged'")).firstMatch.exists,
             "History still reads empty after the first workout")
+    }
+
+    /// Says no to iOS's prompt: Health's sheet shows in the app, the
+    /// notifications alert over it from SpringBoard.
+    @MainActor private func declineSystemPrompt(_ app: XCUIApplication) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for name in ["Don’t Allow", "Don't Allow"] {
+            for button in [app.buttons[name], springboard.buttons[name]] where button.waitForExistence(timeout: 3) {
+                button.tap()
+                return
+            }
+        }
     }
 
     /// Waits for `element`, then taps it; fails naming what was missing.

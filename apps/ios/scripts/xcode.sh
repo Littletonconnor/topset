@@ -13,7 +13,10 @@
 #                                  app alone)
 #   scripts/xcode.sh screenshots   launch the built app onto each screen and
 #                                  save light and dark screenshots of every
-#                                  one to build/screenshots
+#                                  one to build/screenshots, then the six App
+#                                  Store screenshots on the 6.9-inch iPhone
+#                                  (app-store/) and the main screens on an
+#                                  iPad (ipad/)
 #   scripts/xcode.sh sweep         open every screen in light, dark and the
 #                                  largest text with Apple's accessibility
 #                                  audit (TopsetUITests), keep the screenshots
@@ -65,20 +68,24 @@ fi
 # script does not depend on which device names this Xcode ships with. The
 # newest runtime is the one the selected Xcode's SDK matches. Only the steps
 # that run something look it up: while a simulator boots, CoreSimulator
-# answers slowly, and compiling must not wait for it.
+# answers slowly, and compiling must not wait for it. An optional pattern
+# picks the device by name instead, such as "iphone.*pro max" for the 6.9-inch
+# iPhone the App Store screenshots need, or "ipad" for an iPad.
 find_simulator() {
+  local pattern=${1:-iphone}
   simulator_id=$(xcrun simctl list devices available --json |
     python3 -c '
 import json, re, sys
+pattern = re.compile(sys.argv[1], re.IGNORECASE)
 devices = json.load(sys.stdin)["devices"]
 def version(runtime):
     return [int(n) for n in re.findall(r"\d+", runtime.split("iOS")[-1])]
 ios = sorted((r for r in devices if "iOS" in r), key=version, reverse=True)
-ids = [d["udid"] for r in ios for d in devices[r] if d["name"].lower().startswith("iphone")]
+ids = [d["udid"] for r in ios for d in devices[r] if pattern.match(d["name"])]
 print(ids[0] if ids else "")
-')
+' "$pattern")
   if [[ -z "$simulator_id" ]]; then
-    echo "ios: no iPhone simulator found. Install an iOS runtime in Xcode › Settings › Components." >&2
+    echo "ios: no simulator named like \"$pattern\" found. Install an iOS runtime in Xcode › Settings › Components." >&2
     exit 1
   fi
   destination="platform=iOS Simulator,arch=arm64,id=$simulator_id"
@@ -359,6 +366,46 @@ case "${1:-}" in
         shoot "$name" "$appearance" -TopsetSeed week3 -TopsetScreen "$name"
       done
     done
+    # The App Store set: six screens of the week3 lifter on the 6.9-inch
+    # iPhone (1320 x 2868), dark, ready to upload in this order; and the
+    # main screens on an iPad, where an iPhone-only app still installs and
+    # App Review often tests it. Each is skipped with a note when this Xcode
+    # has no such simulator.
+    store=(workout home exercise history review connect)
+    ipad=(
+      welcome setup-week setup-health setup-connect_ai home programs programs-program review
+      history history-day exercise you settings-connections workout workout-keypad
+    )
+    extra_pass() {
+      local folder=$1 pattern=$2 appearance=$3
+      shift 3
+      if ! (find_simulator "$pattern" >/dev/null 2>&1); then
+        echo "ios: note: no simulator like \"$pattern\"; skipping $folder screenshots."
+        return 0
+      fi
+      xcrun simctl shutdown "$simulator_id" 2>/dev/null || true
+      find_simulator "$pattern"
+      boot
+      xcrun simctl status_bar "$simulator_id" override --time 9:41 \
+        --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+      xcrun simctl ui "$simulator_id" appearance "$appearance"
+      xcrun simctl uninstall "$simulator_id" app.topset.Topset 2>/dev/null || true
+      xcrun simctl install "$simulator_id" "$app"
+      mkdir -p "$out/$folder"
+      local index=1 name
+      for name in "$@"; do
+        if [[ "$name" == welcome ]]; then
+          shoot "$folder/$index-$name" "$appearance"
+        else
+          # From an empty phone each time, so a workout one screen opened
+          # doesn't reopen over the next.
+          shoot "$folder/$index-$name" "$appearance" -TopsetFresh YES -TopsetSeed week3 -TopsetScreen "$name"
+        fi
+        index=$((index + 1))
+      done
+    }
+    extra_pass app-store "iphone.*pro max" dark "${store[@]}"
+    extra_pass ipad "ipad" light "${ipad[@]}"
     # A screen that crashed shows the Home Screen instead; print why.
     for report in "$HOME"/Library/Logs/DiagnosticReports/Topset*.ips; do
       [[ -e "$report" ]] || continue
@@ -379,7 +426,7 @@ PY
     done
     # The order the screens were taken in, for the pull request comment.
     printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"
-    echo "ios: $(ls "$out"/*.png | wc -l | tr -d ' ') screenshots in $out"
+    echo "ios: $(find "$out" -name '*.png' | wc -l | tr -d ' ') screenshots in $out"
     ;;
   sweep)
     started=$(date '+%Y-%m-%d %H:%M:%S')

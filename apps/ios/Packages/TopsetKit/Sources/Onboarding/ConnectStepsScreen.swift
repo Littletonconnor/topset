@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Connect your AI, second screen: the address in its own card with Copy,
-/// then the app's three steps. The sign-in happens in the AI app, on
+/// Connect your AI, second screen: first, once per app, what the app will
+/// see and who makes it, with Allow; then the address in its own card with
+/// Copy, and the app's three steps. The sign-in happens in the AI app, on
 /// Topset's own page; once it is approved the connection arrives on the
 /// phone and this screen moves on to Connected.
 struct ConnectStepsScreen: View {
@@ -18,6 +19,9 @@ struct ConnectStepsScreen: View {
     private let steps: [AttributedString]
 
     @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
+    /// Whether the lifter allowed sharing with this app on this phone.
+    @AppStorage private var allowed: Bool
     @Environment(SyncService.self) private var sync: SyncService?
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
@@ -29,9 +33,29 @@ struct ConnectStepsScreen: View {
         self.onLater = onLater
         self.onConnected = onConnected
         self.steps = client.steps.map(Self.markdown)
+        _allowed = AppStorage(wrappedValue: false, "aiShare.allowed.\(client.rawValue)")
     }
 
     var body: some View {
+        if allowed {
+            stepsList
+        } else {
+            AIShareConsentScreen(
+                client: client,
+                onAllow: {
+                    allowed = true
+                    Diagnostics.note("ai sharing allowed", area: "connect", ["client": .name(client.rawValue)])
+                },
+                onDecline: {
+                    Diagnostics.note("ai sharing declined", area: "connect", ["client": .name(client.rawValue)])
+                    if let onLater { onLater() } else { dismiss() }
+                },
+                declineTitle: onLater == nil ? "Don’t allow" : "Not now"
+            )
+        }
+    }
+
+    private var stepsList: some View {
         List {
             SetupTitle(
                 title: Text(verbatim: "Connect \(client.name)"),
