@@ -16,6 +16,9 @@ struct MonthGrid {
     let cells: [Cell]
     /// Weekday letters in display order, Monday first unless a calendar says otherwise.
     let weekdayLetters: [String]
+    /// Blank cells after the last day, so every month fills six weeks and
+    /// months side by side are one height.
+    var trailingBlanks: Int { max(0, 7 * 6 - cells.count) }
 
     init(month: Date, calendar: Calendar = .iso) {
         let start = calendar.dateInterval(of: .month, for: month)?.start ?? calendar.startOfDay(for: month)
