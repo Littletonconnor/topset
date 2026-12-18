@@ -96,6 +96,7 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                WorkoutActivity.clearRestOver()
                 // After the first frame: it reads the database, and launch must not wait for it.
                 Task { await catchUpProgram() }
                 Task { await openSharedImport() }

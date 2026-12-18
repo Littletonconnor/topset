@@ -4,6 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 import Training
+import UIKit
 
 extension LiveWorkoutScreen {
     /// Everything that opens over the live workout.
@@ -114,11 +115,19 @@ extension LiveWorkoutScreen {
             let wait = (workout.restEndsAt?.timeIntervalSinceNow ?? 0) - mark
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             guard !Task.isCancelled else { return }
-            if mark > 0 { restCountTick += 1 }
+            let markAt = workout.restEndsAt?.addingTimeInterval(-mark)
+            let active = UIApplication.shared.applicationState == .active
+            if mark > 0, RestPolicy.cuesInApp(endedAt: markAt, active: active) { restCountTick += 1 }
         }
         resting = false
-        restOverTick += 1
-        announceRestOver()
+        // Out of the app at the end, the notification sounded it: no second
+        // chime, and no late tap on the way back in.
+        if RestPolicy.cuesInApp(
+            endedAt: workout.restEndsAt, active: UIApplication.shared.applicationState == .active)
+        {
+            restOverTick += 1
+            announceRestOver()
+        }
         let over = Date.now
         restOverAt = over
         try? await Task.sleep(for: .seconds(RestDock.overLimit))
@@ -169,6 +178,7 @@ extension LiveWorkoutScreen {
                 exercise: restExercise,
                 upNext: WorkoutProgress(workout).current.map(upNext),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
+                onPreset: { log.restartRest(of: workout, seconds: $0) },
                 onSkip: { log.endRest(of: workout) }
             )
         case .picker:

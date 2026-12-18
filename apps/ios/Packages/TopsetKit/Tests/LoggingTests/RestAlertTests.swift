@@ -21,4 +21,9 @@ struct RestAlertTests {
     func wantedByDefault() {
         #expect(RestAlert.wanted(by: nil))
     }
+
+    @Test("with no set left to name, it says the next set is ready")
+    func bodyWithoutNext() {
+        #expect(RestAlert.body(next: nil) == "Your next set is ready.")
+    }
 }

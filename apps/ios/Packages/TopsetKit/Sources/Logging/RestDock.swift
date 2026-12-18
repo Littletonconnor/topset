@@ -58,11 +58,10 @@ struct RestDock: View {
                         resting(remaining: remaining, total: total)
                     }
                 case .over(let since):
-                    let over = max(0, Int(context.date.timeIntervalSince(since)))
-                    let settled = over >= Self.blueSeconds
+                    let settled = context.date.timeIntervalSince(since) >= TimeInterval(Self.blueSeconds)
                     Group {
                         if settled {
-                            calm(lead: "+\(Self.clock(over))", label: String(localized: "Rest over"))
+                            calm(lead: String(localized: "Go"), label: String(localized: "Rest over"))
                         } else {
                             blue(label: String(localized: "Rest over"))
                         }

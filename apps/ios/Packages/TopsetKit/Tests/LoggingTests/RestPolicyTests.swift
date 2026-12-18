@@ -161,4 +161,12 @@ struct RestPolicyTests {
         #expect(RestPolicy.countdownMarks(remaining: 2.5) == [2, 1, 0])
         #expect(RestPolicy.countdownMarks(remaining: 0.5) == [0])
     }
+
+    @Test("the screen taps and chimes for a rest end only when open and on time")
+    func cuesInApp() {
+        let end = Date(timeIntervalSince1970: 1_796_000_000)
+        #expect(RestPolicy.cuesInApp(endedAt: end, active: true, now: end.addingTimeInterval(0.3)))
+        #expect(!RestPolicy.cuesInApp(endedAt: end, active: true, now: end.addingTimeInterval(40)))
+        #expect(!RestPolicy.cuesInApp(endedAt: end, active: false, now: end))
+    }
 }
