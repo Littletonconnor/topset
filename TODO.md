@@ -64,23 +64,6 @@ On the next TestFlight build.
 - [ ] 🙋 **Body**: log your weight and waist in You › Body, then check they
       show in the Health app.
 
-### Demo lifters
-
-Three accounts to sign in as and see the app in different states (thread "Set
-up demo lifter accounts"): `demo-new@gettopset.app` (first week, one workout),
-`demo-stalled@gettopset.app` (week 7 in kilograms, bench stalled, sore knee)
-and `demo-year@gettopset.app` (a year of training, about 140 workouts). Each
-signs in with the usual 6-digit email code; Cloudflare forwards all three
-addresses to the inbox `support@` uses (set up 17 Dec).
-
-- [ ] 🙋 **Add two GitHub secrets.** GitHub › topset › Settings › Secrets and
-      variables › Actions: `DATABASE_URL` and `SUPABASE_SECRET_KEY`, each the
-      same value Railway's API service has.
-- [ ] 🙋 **Seed them.** Actions › Seed demo lifters › Run workflow. Run it
-      again whenever the data should be fresh: it rebuilds all three from
-      scratch, dated from that day. A phone signed in to one should sign out
-      and back in afterwards.
-
 ### Other decisions
 
 - [ ] 🙋 **Which outcome first** (since 15 Dec; thread "Plan outcome goals
