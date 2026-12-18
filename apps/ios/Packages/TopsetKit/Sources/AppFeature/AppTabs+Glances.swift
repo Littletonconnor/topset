@@ -3,6 +3,7 @@ import Foundation
 import Health
 import Home
 import Store
+import SwiftData
 
 /// Everything outside the app's own screens: Apple Health, the widgets'
 /// snapshot and links from widgets and the Live Activity.
