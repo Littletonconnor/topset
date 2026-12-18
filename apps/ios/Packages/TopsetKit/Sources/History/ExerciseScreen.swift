@@ -6,7 +6,7 @@ import SwiftUI
 import Training
 
 /// One lift's page, the one every way into a lift lands on: the History
-/// tab's Lifts list, a lift on a day, or See full history in a workout.
+/// tab's Lifts list, a lift on a day, or a lift's History pill in a workout.
 /// A lift reads top to bottom in the order a lifter asks: what's my max,
 /// how often do I do it, and at what weights and reps, then every session.
 /// A hold, carry or piece of cardio charts its own best
