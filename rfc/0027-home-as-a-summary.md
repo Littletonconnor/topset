@@ -41,7 +41,7 @@ The seven days of the current calendar week, Monday first, sit at the top of Hom
 
 ### 2. Today's card lists the lifts
 
-Today's card stays Topset's and stays out of the layout. For a day still to start it lists the day's lifts, each with its exercise drawing, name, prescription and starting weight, five at most with the rest counted, above the one blue button. Home leaves the card out while a workout runs, as RFC 0016 decided.
+Today's card stays Topset's and stays out of the layout. For a day still to start it lists the day's lifts, each with its exercise drawing, name, prescription and starting weight, five at most with the rest counted, above the one blue button. Over the title, one line gives the week of the block and how long the day takes ("Week 3 of 8 · ~55 min"): the page is already titled Today, and the lifts listed need no count. Home leaves the card out while a workout runs, as RFC 0016 decided.
 
 ### 3. Highlights
 
@@ -49,7 +49,7 @@ Highlights are sentences: "Back squat est. max is up 10 lb", "New record on Benc
 
 ### 4. Pinned, edited from a list
 
-Pinned holds the charts and findings the lifter pinned, full width, in their order, with Edit beside the title and a row to every lift and chart in History under them. Edit Pinned is a sheet with the pinned items in a list to drag or delete and every other chart under them to add with one tap, the ready ones first. A long press on a chart offers Move up, Move down, Edit Pinned and Remove. Every change writes the existing layout record at once; the record's sizes stay, and a small chart draws at full width. Until the lifter's first edit, Topset adds charts as they become ready, as RFC 0016 decided.
+Pinned holds the charts and findings the lifter pinned, full width, in their order, each card as tall as what it shows, its title in ink with only its symbol in the data colour, with Edit beside the title and a row to every lift and chart in History under them. Edit Pinned is a sheet with the pinned items in a list to drag or delete and every other chart under them to add with one tap, the ready ones first. A long press on a chart offers Move up, Move down, Edit Pinned and Remove. Every change writes the existing layout record at once; the record's sizes stay, and a small chart draws at full width. Until the lifter's first edit, Topset adds charts as they become ready, as RFC 0016 decided.
 
 ### 5. Where the code lives
 

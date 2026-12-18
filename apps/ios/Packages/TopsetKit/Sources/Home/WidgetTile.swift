@@ -1,10 +1,10 @@
 import DesignSystem
 import SwiftUI
 
-/// The frame every Home widget sits in: a label in its data colour, the
-/// picture and number, and a verdict of at most three words. Sizes follow the
-/// iPhone's widget families, so a small one is a square and a large one two
-/// rows tall.
+/// The card every pinned chart sits in: a label with its symbol in the data
+/// colour, the picture and number, and a verdict of at most three words. It
+/// hugs its content, so it never reads as a Home Screen widget inside the app;
+/// the size only changes how much the picture shows.
 struct WidgetTile<Content: View>: View {
     let label: String
     let systemImage: String
@@ -19,15 +19,15 @@ struct WidgetTile<Content: View>: View {
     /// Health's cards do.
     var opens = false
     @ViewBuilder let content: Content
-    /// Tiles grow with the text in them, so larger sizes don't cut figures off.
-    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
-    private var height: CGFloat { size.height(scaled: textScale) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: 5) {
+                // One colour per card: the symbol carries the data colour, the words stay ink.
                 Image(systemName: systemImage).font(.caption.weight(.bold))
+                    .foregroundStyle(event ? Palette.onRecord : tint)
                 Text(label).font(.topsetLabel).lineLimit(1).layoutPriority(1)
+                    .foregroundStyle(event ? Palette.onRecord : Palette.ink)
                 if corner != nil || opens { Spacer(minLength: Space.s1) }
                 if let corner {
                     Text(verbatim: corner).font(.caption.weight(.medium)).foregroundStyle(Palette.ink2).lineLimit(1)
@@ -38,12 +38,12 @@ struct WidgetTile<Content: View>: View {
                         .accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(event ? Palette.onRecord : tint)
-            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            content.frame(maxWidth: .infinity, alignment: .topLeading)
             if let verdict { VerdictText(verdict: verdict, onEvent: event) }
         }
         .padding(Space.s4)
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
+        // A card hugs what it shows; only a swiped stack, which fixes its height, stretches it.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(background, in: .rect(cornerRadius: Radius.xl, style: .continuous))
         .accessibilityElement(children: .combine)
     }

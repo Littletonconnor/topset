@@ -24,7 +24,7 @@ struct StrengthWidget: View {
             VStack(alignment: .leading, spacing: 0) {
                 Label("Est. max", systemImage: "chart.line.uptrend.xyaxis")
                     .font(.topsetLabel)
-                    .foregroundStyle(Palette.accentText)
+                    .foregroundStyle(Palette.ink)
                     .labelStyle(StrengthLabelStyle())
                     .padding(.horizontal, Space.s4)
                     .padding(.top, Space.s4)
@@ -61,7 +61,7 @@ struct StrengthWidget: View {
 private struct StrengthLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 5) {
-            configuration.icon.font(.caption.weight(.bold))
+            configuration.icon.font(.caption.weight(.bold)).foregroundStyle(Palette.accentText)
             configuration.title
         }
     }
@@ -77,7 +77,9 @@ private struct StrengthRow: View {
             ExerciseIcon(lift.exerciseID, size: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(2)
-                VerdictText(verdict: StrengthWidget.verdict(lift))
+                // A lift holding steady says nothing; only a change gets a word.
+                let verdict = StrengthWidget.verdict(lift)
+                if verdict != .neutral("Holding") { VerdictText(verdict: verdict) }
             }
             .layoutPriority(1)
             Spacer(minLength: Space.s2)

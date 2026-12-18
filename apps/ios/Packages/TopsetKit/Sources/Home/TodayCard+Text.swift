@@ -28,8 +28,11 @@ extension TodayCard {
         switch today {
         case .noProgram: return String(localized: "Get started")
         case .ended: return String(localized: "Block done")
-        case .startsLater(_, let date): return "Program starts \(date.formatted(.dateTime.weekday(.wide)))"
-        case .today: return "Today\(ofWeeks)"
+        case .startsLater(let day, let date):
+            return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(Self.length(day))"
+        case .today(let day, _):
+            // The page is already titled Today, so the card leads with the week and how long it takes.
+            return (week.map { "Week \($0.now) of \($0.of) · " } ?? "") + Self.length(day)
         case .done(_, let on, _):
             let when = Calendar.current.isDateInToday(on) ? "today" : on.formatted(.dateTime.weekday(.wide))
             return "Done \(when)\(ofWeeks)"
@@ -37,7 +40,7 @@ extension TodayCard {
         case .off(_, let change, _):
             if case .moved = change.kind { return "Moved\(ofWeeks)" }
             return "Rest day\(ofWeeks)"
-        case .upNext: return "Up next\(ofWeeks)"
+        case .upNext(let day, _, _): return "Up next\(ofWeeks) · \(Self.length(day))"
         case .weekDone(let count, _):
             return week.map { "Week \($0.now) done · \(count) of \(count)" } ?? "Week done · \(count) of \(count)"
         }
@@ -75,13 +78,17 @@ extension TodayCard {
         case .ended:
             return String(
                 localized: "Same days from Monday, with weights from what you logged.")
-        case .startsLater(let day, _), .today(let day, _): return PlanText.summary(day)
+        // A day with its lifts listed under it needs no count of them.
+        case .startsLater, .today: return nil
         case .done(_, _, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
         case .rest(let next), .weekDone(_, let next): return next.map { PlanText.summary($0.day) }
-        case .upNext(let day, let place, let of): return "Day \(place) of \(of) · \(PlanText.summary(day))"
+        case .upNext(_, let place, let of): return "Day \(place) of \(of)"
         case .off(_, _, let next):
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
         }
     }
+
+    /// "~55 min": how long a day with its lifts listed takes.
+    static func length(_ day: ProgramDay) -> String { "~\(PlanText.minutes(day)) min" }
 }

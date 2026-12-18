@@ -53,8 +53,9 @@ struct RecordsWidget: View {
     }
 }
 
-/// Is each muscle getting enough? Hard sets this week as bars that end at
-/// their own target tick; green once met. Never tonnage.
+/// Is each muscle getting enough? Hard sets this week against the week's
+/// target as one number and one bar, and the muscle furthest behind named in
+/// the verdict. The large size lists every muscle. Never tonnage.
 struct VolumeWidget: View {
     let data: HomeData
     let size: WidgetSizeClass
@@ -62,26 +63,52 @@ struct VolumeWidget: View {
     var body: some View {
         WidgetTile(
             label: "Hard sets", systemImage: "square.stack.3d.up.fill", tint: Palette.accentText, size: size,
-            corner: "This week", verdict: verdict
+            corner: "This week", verdict: Self.verdict(data.volume)
         ) {
             if data.volume.isEmpty {
                 EmptyWidgetBody(sentence: "Log a week of training to see sets per muscle.")
-            } else if size == .small {
-                let total = data.volume.reduce(0) { $0 + $1.sets }
-                WidgetNumber(value: total.formatted(.number.precision(.fractionLength(0))), unit: "sets")
-            } else {
+            } else if size == .large {
                 VStack(spacing: Space.s2) {
-                    ForEach(data.volume.prefix(size == .large ? 9 : 3)) { VolumeBar(volume: $0) }
+                    ForEach(data.volume.prefix(9)) { VolumeBar(volume: $0) }
                 }
+            } else {
+                VolumeTotal(volume: data.volume)
             }
         }
     }
 
-    private var verdict: Verdict? {
-        let behind = data.volume.prefix(3).filter { $0.sets < $0.target }
-        guard !data.volume.isEmpty else { return nil }
-        guard !behind.isEmpty else { return .up("On track") }
-        return .neutral(behind.count == 1 ? "1 group short" : "\(behind.count) groups short")
+    /// "Chest needs 3 more" for the muscle furthest behind, of the three the card is about.
+    static func verdict(_ volume: [HomeData.Volume]) -> Verdict? {
+        guard !volume.isEmpty else { return nil }
+        let behind = volume.prefix(3).filter { $0.sets < $0.target }
+        guard let most = behind.max(by: { $0.target - $0.sets < $1.target - $1.sets }) else { return .up("On track") }
+        let short = Int((most.target - most.sets).rounded(.up))
+        return .neutral("\(most.group) needs \(short) more")
+    }
+}
+
+/// All hard sets this week against their targets: the number, then one bar.
+private struct VolumeTotal: View {
+    let volume: [HomeData.Volume]
+
+    var body: some View {
+        let sets = volume.reduce(0) { $0 + $1.sets }
+        let target = volume.reduce(0) { $0 + $1.target }
+        HStack(alignment: .center, spacing: Space.s4) {
+            WidgetNumber(
+                value: sets.formatted(.number.precision(.fractionLength(0))),
+                unit: "of \(target.formatted(.number.precision(.fractionLength(0))))")
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.track)
+                    Capsule().fill(Palette.accent).frame(width: proxy.size.width * min(1, sets / max(target, 1)))
+                }
+            }
+            .frame(height: 8)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(Int(sets)) of \(Int(target)) hard sets this week")
     }
 }
 
