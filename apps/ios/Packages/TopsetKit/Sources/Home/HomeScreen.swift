@@ -124,7 +124,7 @@ public struct HomeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
                     if built {
-                        WeekCalendarCard(week: week, range: data.weekRanges.first) { onRoute(.history) }
+                        WeekStrip(week: week) { onRoute(.history) }
                     }
                     if connectivity.isOffline { offlineLine }
                     if let restoredSoFar { restoringLine(restoredSoFar) }
