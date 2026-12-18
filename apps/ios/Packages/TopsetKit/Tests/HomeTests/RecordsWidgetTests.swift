@@ -33,14 +33,13 @@ struct RecordsWidgetTests {
     }
 
     @MainActor
-    @Test("a medium card shows the three muscles furthest behind, a large one every muscle")
+    @Test("muscles are listed furthest behind first")
     func volumeRows() {
         let volume = [
             HomeData.Volume(group: "Back", sets: 12, target: 10), HomeData.Volume(group: "Chest", sets: 7, target: 10),
             HomeData.Volume(group: "Legs", sets: 4, target: 10), HomeData.Volume(group: "Arms", sets: 2, target: 16),
         ]
-        #expect(VolumeWidget.rows(volume, size: .medium).map(\.group) == ["Arms", "Legs", "Chest"])
-        #expect(VolumeWidget.rows(volume, size: .large).count == 4)
+        #expect(HomeData.behindFirst(volume).map(\.group) == ["Arms", "Legs", "Chest", "Back"])
         // A half set still short shows as the whole sets done, so a bar never reads met early.
         #expect(VolumeBar.whole(9.5) == "9")
     }

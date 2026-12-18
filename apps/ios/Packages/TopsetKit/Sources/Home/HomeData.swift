@@ -80,6 +80,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     var latestRecord: Record?
     var recordsThisMonth = 0
     var volume: [Volume] = []
+    /// `volume` with the muscle furthest behind its target first, then the most sets: the order the card lists them.
+    var volumeBehindFirst: [Volume] = []
     var program: Program?
     var lastNight: LastNight?
     var sleepNights = 0

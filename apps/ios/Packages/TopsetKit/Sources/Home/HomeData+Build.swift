@@ -59,9 +59,7 @@ nonisolated extension HomeData {
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
-        let fourWeeksAgo = Calendar.iso.date(byAdding: .day, value: -28, to: now) ?? now
-        volume = Self.volume(
-            thisWeek, recent: inputs.workouts.filter { $0.startedAt >= fourWeeksAgo }, sets: inputs.loggedSets)
+        (volume, volumeBehindFirst) = Self.volumes(inputs, thisWeek: thisWeek, now: now)
         latestRecord = Self.latestRecord(inputs.stats)
         recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
         let days = inputs.health.compactMap { day in
@@ -147,6 +145,23 @@ nonisolated extension HomeData {
         return sets.sorted { ($0.value, $1.key.rawValue) > ($1.value, $0.key.rawValue) }.map {
             Volume(group: PlanReview.name($0.key), sets: $0.value, target: PlanVolume.range(for: $0.key).lowerBound)
         }
+    }
+
+    /// This week's sets per muscle, with the last four weeks' muscles, in both orders Home reads.
+    static func volumes(_ inputs: Inputs, thisWeek: [Workout], now: Date) -> ([Volume], [Volume]) {
+        let fourWeeksAgo = Calendar.iso.date(byAdding: .day, value: -28, to: now) ?? now
+        let volume = Self.volume(
+            thisWeek, recent: inputs.workouts.filter { $0.startedAt >= fourWeeksAgo }, sets: inputs.loggedSets)
+        return (volume, behindFirst(volume))
+    }
+
+    /// The muscles furthest behind their target first; ties keep `volume`'s order, the most sets first.
+    static func behindFirst(_ volume: [Volume]) -> [Volume] {
+        volume.enumerated().sorted { lhs, rhs in
+            let (left, right) = (lhs.element.target - lhs.element.sets, rhs.element.target - rhs.element.sets)
+            return left != right ? left > right : lhs.offset < rhs.offset
+        }
+        .map(\.element)
     }
 
     static func latestRecord(_ stats: [ExerciseStats]) -> Record? {

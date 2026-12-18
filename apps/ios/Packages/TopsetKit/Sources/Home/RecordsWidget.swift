@@ -63,7 +63,8 @@ struct VolumeWidget: View {
                 EmptyWidgetBody(sentence: "Log a workout to see how many sets each muscle gets.", outline: false)
             } else {
                 VStack(spacing: Space.s2) {
-                    ForEach(Self.rows(data.volume, size: size)) { VolumeBar(volume: $0) }
+                    // Ordered once when Home loads, the furthest behind first.
+                    ForEach(data.volumeBehindFirst.prefix(size == .large ? 9 : 3)) { VolumeBar(volume: $0) }
                 }
             }
         }
@@ -72,17 +73,6 @@ struct VolumeWidget: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Explains what counts as a hard set"))
         .sheet(isPresented: $explaining) { InfoSheet(.weeklySets) }
-    }
-
-    /// The muscles a size has room for: three, or every muscle when large;
-    /// the furthest behind first, then the most sets.
-    static func rows(_ volume: [HomeData.Volume], size: WidgetSizeClass) -> [HomeData.Volume] {
-        let ordered = volume.enumerated().sorted { lhs, rhs in
-            let (left, right) = (lhs.element.target - lhs.element.sets, rhs.element.target - rhs.element.sets)
-            return left != right ? left > right : lhs.offset < rhs.offset
-        }
-        .map(\.element)
-        return Array(ordered.prefix(size == .large ? 9 : 3))
     }
 
     /// "3 more sets for chest" for the muscle furthest behind, of every muscle shown or not.
