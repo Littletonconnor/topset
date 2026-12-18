@@ -78,7 +78,10 @@ extension ExerciseScreen {
     }
 
     /// "since Sep 4".
-    static func since(_ date: Date) -> String {
-        "since \(date.formatted(.dateTime.month(.abbreviated).day()))"
+    /// "since Sep 4" this year, "since Dec 22, 2025" before it.
+    static func since(_ date: Date, now: Date = .now) -> String {
+        let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+        let style = thisYear ? Date.FormatStyle.dateTime.month(.abbreviated).day() : .dateTime.month(.abbreviated).day().year()
+        return "since \(date.formatted(style))"
     }
 }

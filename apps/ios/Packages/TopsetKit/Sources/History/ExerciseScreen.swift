@@ -96,6 +96,8 @@ public struct ExerciseScreen: View {
             .padding(.bottom, Space.s6)
         }
         .titleOnScroll(Catalog.name(exerciseID), after: 64)
+        // A hard edge under the bar, so a section title never reads through the back button.
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .background(Palette.bg)
         .navigationDestination(isPresented: $showsSessions) {
             SessionsScreen(name: Catalog.name(exerciseID), rows: rows)

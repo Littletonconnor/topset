@@ -30,10 +30,13 @@ nonisolated struct RepsAtWeight: Hashable, Sendable {
             return latest - first.reps
         }
 
-        /// "↑ 3 more reps than in Jul", "1 fewer rep than in Jul", "Same as in Jul", or nil.
+        /// "↑ 3 more reps than in Jul" ("in Jul 2025" before this year), "1 fewer rep than in Jul",
+        /// "Same as in Jul", or nil.
         var changeText: (text: String, up: Bool)? {
             guard let change, let first = points.first else { return nil }
-            let month = first.date.formatted(.dateTime.month(.abbreviated))
+            let thisYear = Calendar.current.isDate(first.date, equalTo: .now, toGranularity: .year)
+            let month = first.date.formatted(
+                thisYear ? .dateTime.month(.abbreviated) : .dateTime.month(.abbreviated).year())
             if change == 0 { return ("Same as in \(month)", false) }
             let size = abs(change)
             let reps = size == 1 ? "rep" : "reps"

@@ -50,12 +50,13 @@ struct TrendChart: View {
                 RectangleMark(xStart: .value("Off from", gap.start), xEnd: .value("Off to", gap.end))
                     .foregroundStyle(Palette.fillControl)
                     .annotation(
-                        position: .overlay, alignment: .top,
+                        position: .overlay, alignment: .bottom,
                         overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
-                        // One line even over a band narrower than the word.
+                        // One line even over a band narrower than the word, at the
+                        // band's foot, clear of a line that climbs over the top.
                         Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2)
-                            .lineLimit(1).fixedSize().padding(.top, Space.s1)
+                            .lineLimit(1).fixedSize().padding(.bottom, Space.s1)
                     }
             }
             ForEach(points) { point in
@@ -94,14 +95,14 @@ struct TrendChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
-                AxisValueLabel {
+                AxisValueLabel(horizontalSpacing: Space.s2) {
                     if let number = value.as(Double.self) { Text(verbatim: axis(number)) }
                 }
                 .foregroundStyle(Palette.ink3)
             }
         }
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+            AxisMarks(values: ChartTicks.dates(in: xRange)) { _ in
                 if showsDates {
                     AxisValueLabel(
                         format: isLong ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
@@ -122,6 +123,11 @@ struct TrendChart: View {
             ) { [words = voiceOver ? spokenWords : [:], unit = audio.unit] value in
                 words[value] ?? ChartAudio.spoken(value, unit: unit)
             })
+    }
+
+    /// The dates the x axis spans.
+    private var xRange: ClosedRange<Date> {
+        dates ?? ((points.first?.date ?? .now)...(points.last?.date ?? .now))
     }
 
     /// Whether the axis spans more than about two months, so it names months.
