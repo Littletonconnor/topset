@@ -34,12 +34,22 @@ extension AppTabs {
         WidgetSnapshotStore.write(WidgetSnapshotBuilder.snapshot(in: context))
     }
 
+    /// The running program's newest check-in, from a link that once opened Reports.
+    func openLatestCheckIn() async {
+        guard let program = ProgramBook(context: context).activeProgram(),
+            let week = CheckInBuilder(context: context).weeks(of: program).first,
+            let checkIn = await CheckInBuilder.build(
+                in: context.container, programID: program.id, week: week, at: .now)
+        else { return }
+        sheet = .checkIn(checkIn)
+    }
+
     func open(_ link: DeepLink) {
         switch link {
         case .workout: workout = WorkoutLog(context: context).activeWorkout()
         case .exercise(let id): sheet = .exercise(id)
         case .proposal(let id): sheet = .review(id)
-        case .reports: sheet = .reports
+        case .reports: Task { await openLatestCheckIn() }
         }
     }
 }

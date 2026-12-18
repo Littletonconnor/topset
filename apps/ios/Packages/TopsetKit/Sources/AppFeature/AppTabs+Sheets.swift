@@ -30,9 +30,8 @@ extension AppTabs {
             }
         case .importHistory: ImportHistoryFlow()
         case .importFile(let url): ImportHistoryFlow(file: url)
-        case .reports: closable(ReportsScreen())
         case .report(let id): closable(ReportLookupScreen(id: id))
-        case .nextBlock(let checkIn): NextBlockScreen(checkIn: checkIn) { self.sheet = nil }
+        case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
         case .exercise(let id): exerciseSheet(id, day: nil)
@@ -115,12 +114,11 @@ enum AppSheet: Identifiable, Hashable {
     /// An export shared to Topset from another app.
     case importFile(URL)
     case changeLog
-    case reports
     case report(String)
     /// Body weight, measurements and photos.
     case body
-    /// The block check-in, from Home in a block's last week.
-    case nextBlock(BlockCheckIn)
+    /// A week's check-in, from Today or a link.
+    case checkIn(WeeklyCheckIn)
 
     var id: Self { self }
 }

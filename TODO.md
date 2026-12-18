@@ -319,30 +319,6 @@ Before the first paid build:
       the App Store Small Business Program (15% instead of 30%), and EU
       trader status.
 
-## Goals and weekly check-ins
-
-Every block has a goal on each main lift, written as a set (squat 260 × 5 by
-the block's end), and every week ends in one check-in: how each goal is
-going, next week's set, and up to three highlights with their next step. It
-replaces Reports, the weekly summary and the block review
-([RFC 0029](rfc/0029-block-goals-and-weekly-check-ins.md)). Connor approved
-the design on the canvas Programs page (18 Dec). **Done when a lifter with no
-AI sets goals at a block's start, reads a check-in each Monday, changes sets
-from it, and the last week's check-in starts the next block.**
-
-- [x] 🤖 Goal and highlight math in `packages/training` and the Swift port,
-      fixtures `block-goals` and `check-in`.
-- [x] 🤖 Block goals stored and synced as `LifterGoal` kind `lift_set`; the
-      AI reads them in `get_home_context`; Home's Goal widget leaves them out.
-- [ ] 🤖 Goals screen at a block's start and the goal sheet (typed weight and
-      reps, the pace it needs).
-- [ ] 🤖 Check-in screen, the Monday card on Today, Goals and Check-ins on the
-      program page; Reports, the weekly summary and the old block card go.
-- [ ] 🤖 Change sets per muscle from a check-in through Review changes, and
-      the last week's check-in with the next block's changes.
-- [ ] 🤖 Ask your AI about the week from a check-in; its saved report shows
-      under the verdict.
-
 ## Coaching that learns you
 
 Topset coaches each lifter as an individual: each lift at its own pace,
@@ -1012,6 +988,31 @@ Lifters send feedback from You › Send feedback, and Connor's AI reads it with
 ---
 
 ## Done
+
+## Goals and weekly check-ins
+
+Every block has a goal on each main lift, written as a set (squat 260 × 5 by
+the block's end), and every week ends in one check-in: how each goal is
+going, next week's set, and up to three highlights with their next step. It
+replaces Reports, the weekly summary and the block review
+([RFC 0029](rfc/0029-block-goals-and-weekly-check-ins.md)). Connor approved
+the design on the canvas Programs page (18 Dec). **Done when a lifter with no
+AI sets goals at a block's start, reads a check-in each Monday, changes sets
+from it, and the last week's check-in starts the next block.**
+
+- [x] 🤖 Goal and highlight math in `packages/training` and the Swift port,
+      fixtures `block-goals` and `check-in`.
+- [x] 🤖 Block goals stored and synced as `LifterGoal` kind `lift_set`; the
+      AI reads them in `get_home_context`; Home's Goal widget leaves them out.
+- [x] 🤖 Goals screen at a block's start and the goal sheet (typed weight and
+      reps, the pace it needs).
+- [x] 🤖 Check-in screen, the Monday card on Today, Goals and Check-ins on the
+      program page; Reports and the old block card go, and Sunday's summary
+      notification opens the check-in.
+- [x] 🤖 Change sets per muscle from a check-in through Review changes, and
+      the last week's check-in with the next block's changes.
+- [x] 🤖 Ask your AI about the week from a check-in; its saved report shows
+      under the verdict.
 
 ### Body weight and measurements
 
