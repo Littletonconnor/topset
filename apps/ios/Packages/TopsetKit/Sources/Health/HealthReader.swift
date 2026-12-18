@@ -6,8 +6,9 @@ import Store
 /// Reads one value per metric per day from Apple Health: the day's average
 /// HRV and resting heart rate, the latest body weight, waist and body fat, and
 /// each night's sleep. A body measure with nothing in the window still brings
-/// its newest reading however old, since many people weigh in only now and then. Body readings Topset wrote itself are skipped, since the
-/// phone already holds them as the lifter's own entries. A metric the lifter
+/// its newest reading however old, since many people weigh in only now and
+/// then. Body readings Topset wrote itself are skipped, since the phone
+/// already holds them as the lifter's own entries. A metric the lifter
 /// declined to share reads as empty, because HealthKit never says which types
 /// were refused.
 struct HealthReader {
