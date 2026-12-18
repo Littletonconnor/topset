@@ -40,6 +40,8 @@ struct LiveWorkoutScreen: View {
     @State var restTucked = false
     @State var confirmingDiscard = false
     @State var confirmingFinish = false
+    /// Every set is logged but some have no RPE: Finish asks once.
+    @State var confirmingRPE = false
     @State var removing: WorkoutExercise?
     /// A superset whose lifts Remove both lifts is asking about.
     @State var removingSuperset: WorkoutExercise?
