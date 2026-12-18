@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftData
@@ -20,7 +21,8 @@ struct WilksWidget: View {
     var body: some View {
         let reading = WilksReading.reading(data, scale: Wilks.Scale(sex: athletes.first?.sex))
         WidgetTile(
-            label: "Wilks", systemImage: "trophy", tint: Palette.accentText, size: size, opens: true
+            label: WidgetType.wilks.title, systemImage: WidgetType.wilks.systemImage, tint: Palette.accentText,
+            size: size, verdict: (try? reading.get()).flatMap(Self.verdict), opens: true
         ) {
             switch reading {
             case .success(let wilks): score(wilks)
@@ -39,11 +41,8 @@ struct WilksWidget: View {
 
     private func score(_ wilks: WilksReading) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .firstTextBaseline) {
-                WidgetNumber(value: Self.whole(wilks.score))
-                Spacer(minLength: Space.s2)
-                if let verdict = Self.verdict(wilks) { VerdictText(verdict: verdict) }
-            }
+            // The verdict sits at the foot, where every pinned card keeps it.
+            WidgetNumber(value: Self.whole(wilks.score))
             WilksShares(parts: wilks.parts)
         }
     }
