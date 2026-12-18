@@ -103,17 +103,22 @@ slot takes). It is iPhone only (no Mac or Vision Pro), in 174 countries (not
 China mainland, which needs a security assessment and an AI filing first),
 EU non-trader, and not a medical device.
 
-- [ ] 🙋 **Forward anything Apple sends** (questions or a rejection) to a
-      thread, which fixes it and resubmits.
+- [ ] 🤖 **Watch Apple's emails**: Gmail files them under the Topset iOS
+      label, and the thread "Apple release to-do" reads it for App Review's
+      answer, then fixes and resubmits if Apple asks for anything.
+- [ ] 🤖 **Build with the iOS 27 SDK (Xcode 27) before April 2027.** Apple's
+      warning ITMS-90725 on build 568.1: uploads built with older SDKs stop
+      being accepted then. Move the macOS runner and `.xcode-version` once
+      Xcode 27 is out.
 - [ ] 🙋 **Read and OK the privacy policy** at
       [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and
       glance at [Help](https://mcp.gettopset.app/support) and
       [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
       edits `apps/api/src/http/privacyPage.ts`.
-- [ ] 🙋 **Send mail as support@gettopset.app** from Gmail: Settings ›
-      Accounts › Add another email address, SMTP `smtp.resend.com`, port 465
-      (SSL), user `resend`, a Resend API key as the password. Mail to
-      support@ already reaches Gmail under the Topset Support label.
+- [x] 🙋 **Send mail as support@gettopset.app** from Gmail (done 18 Dec):
+      SMTP `smtp.resend.com`, port 465 (SSL), user `resend`, a Resend API
+      key. Mail to support@ lands under the Topset Support label, and replies
+      go out from support@.
 
 ## Outcomes
 
