@@ -19,14 +19,14 @@ struct HealthPrimerScreen: View {
     var body: some View {
         SetupScaffold(
             title: "Connect Apple Health",
-            subtitle: "Workouts count toward your Activity rings. Sleep and heart rate feed readiness.",
+            subtitle: "Workouts go to Health with the rest of your day. Sleep and heart rate feed readiness.",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
             onPrimary: allow
         ) {
             Section(label: "Topset saves") {
                 PrimerRow(
-                    "Workouts", detail: "Strength training, time, calories and cardio distance",
+                    "Workouts", detail: "Strength training and cardio, with time and distance",
                     systemImage: "figure.strengthtraining.traditional")
                 PrimerRow("Body", detail: "The body weight, waist and body fat you log", systemImage: "scalemass")
             }
