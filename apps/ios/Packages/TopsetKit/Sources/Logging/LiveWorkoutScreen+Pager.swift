@@ -40,22 +40,38 @@ extension LiveWorkoutScreen {
 
     /// One lift's page, scrolling up and down under the strip.
     private func liftPage(_ row: ExerciseRow?, count: Int) -> some View {
-        ScrollView {
-            page(row, count: count)
-                .padding(.horizontal, Space.s4)
-                .padding(.top, Space.s2)
-                .padding(.bottom, Space.s8)
-                // A tap on the page, off any field or button, puts the keypad away.
-                .contentShape(.rect)
-                .onTapGesture { putKeypadAway() }
+        ScrollViewReader { proxy in
+            ScrollView {
+                page(row, count: count)
+                    .padding(.horizontal, Space.s4)
+                    .padding(.top, Space.s2)
+                    .padding(.bottom, Space.s8)
+                    // A tap on the page, off any field or button, puts the keypad away.
+                    .contentShape(.rect)
+                    .onTapGesture { putKeypadAway() }
+            }
+            .scrollIndicators(.hidden)
+            // Scrolling the page puts the keypad away, as Messages does with its keyboard.
+            .onScrollPhaseChange { _, phase in
+                if phase == .interacting { putKeypadAway() }
+            }
+            // Content passing under the strip stops at a crisp edge instead of showing through.
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            // The set being typed stays in sight above the keypad, as a text
+            // field does above the keyboard: when the keypad opens on a set or
+            // moves to another, and again once the keypad has risen.
+            .onChange(of: typing?.set.id) { showTypedSet(proxy) }
+            .onScrollGeometryChange(for: CGFloat.self, of: \.contentInsets.bottom) { was, now in
+                if now > was { showTypedSet(proxy) }
+            }
         }
-        .scrollIndicators(.hidden)
-        // Scrolling the page puts the keypad away, as Messages does with its keyboard.
-        .onScrollPhaseChange { _, phase in
-            if phase == .interacting { putKeypadAway() }
-        }
-        // Content passing under the strip stops at a crisp edge instead of showing through.
-        .scrollEdgeEffectStyle(.hard, for: .top)
+    }
+
+    /// Scrolls the page the least it takes to show the whole card of the set
+    /// being typed; a card already in sight stays where it is.
+    private func showTypedSet(_ proxy: ScrollViewProxy) {
+        guard let id = typing?.set.id else { return }
+        Motion.animate(.scroll) { proxy.scrollTo(id) }
     }
 
     /// Moves the pager to the row `open` is in: slides to a next-door lift,

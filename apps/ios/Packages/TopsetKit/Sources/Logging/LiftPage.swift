@@ -57,7 +57,7 @@ struct LiftPage: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
+        HStack(alignment: .titleMiddle, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name)
                     .font(.topsetTitle1)
@@ -66,6 +66,7 @@ struct LiftPage: View {
                     .accessibilityAddTraits(.isHeader)
                 if let pinned { Self.pinnedLine(pinned) }
             }
+            .titleMiddle(.title1)
             Spacer(minLength: 0)
             MoreMenu("More for \(exercise.name)", placement: .inline) { menu }
                 .modifier(removeDialog)

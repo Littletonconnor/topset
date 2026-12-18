@@ -53,17 +53,14 @@ extension LiveWorkoutScreen {
     @ViewBuilder
     func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
         let item = entry.exercise
-        let why = ExerciseMenu.why(
-            calibrating[item.exerciseID], reason: item.targetReason, onBlocks: ExerciseMenu.onBlocks(entry, gym: gym))
+        let why = WhyThisWeight.parts(whyFacts(entry))
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
-            canSkip: entry.loggedCount > 0 && !entry.isDone,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             canSuperset: !supersetCandidates(for: [item]).isEmpty,
             loadMode: item.canSwitchLoad ? item.loadMode : nil,
             warmsUp: Self.warmsUp(item),
-            warmUps: entry.sets.count(where: { $0.type == .warmup }),
             hasWhy: why != nil,
             hasCues: !cues(of: item).isEmpty,
             actions: menuActions(item, why: why ?? [])
@@ -192,7 +189,7 @@ extension LiveWorkoutScreen {
     }
 
     /// What the ⋯ menu on `exercise` does.
-    func menuActions(_ exercise: WorkoutExercise, why: [String]) -> ExerciseMenu.Actions {
+    func menuActions(_ exercise: WorkoutExercise, why: [WhyThisWeight.Part]) -> ExerciseMenu.Actions {
         ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
             howTo: { sheet = .howTo(exercise, cues(of: exercise)) },
@@ -205,7 +202,6 @@ extension LiveWorkoutScreen {
             changeFromNowOn: {
                 if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
             },
-            skip: { skip(exercise) },
             remove: { removing = exercise }
         )
     }

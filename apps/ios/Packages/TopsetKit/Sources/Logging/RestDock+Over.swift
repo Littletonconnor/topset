@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// Rest's up: for three seconds the bar turns blue and says Go, so it is
-/// seen from across the rack; then it settles back to glass, the time over
-/// counting up in blue and the next set's Log the one blue button. Same
+/// seen from across the rack; then it settles back to glass, Go in blue and
+/// the next set's Log the one blue button. No time over is counted. Same
 /// glass throughout, so it changes colour in place.
 extension RestDock {
     func blue(label: String) -> some View {
@@ -44,7 +44,7 @@ extension RestDock {
         .accessibilityAction(named: "Close", onDismiss)
     }
 
-    /// Glass again: "+0:14" in blue, "Rest over" over "240 × 4 @ 8", and
+    /// Glass again: Go in blue, "Rest over" over "240 × 4 @ 8", and
     /// Log set 2 as the bar's one blue button (Close when nothing is left).
     func calm(lead: String, label: String) -> some View {
         HStack(spacing: Space.s3) {

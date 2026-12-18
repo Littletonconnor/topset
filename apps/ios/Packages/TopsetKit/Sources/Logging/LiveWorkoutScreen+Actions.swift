@@ -4,6 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 import Training
+import UIKit
 
 extension LiveWorkoutScreen {
     /// Everything that opens over the live workout.
@@ -14,8 +15,8 @@ extension LiveWorkoutScreen {
         /// The note pinned to the lift, opened from its line under the name.
         case pinnedNote(WorkoutExercise)
         case warmUp(WorkoutExercise)
-        /// Why this weight, from the lift's ⋯: the lines to show.
-        case why(WorkoutExercise, [String])
+        /// Why this weight, from the lift's ⋯: the parts to show.
+        case why(WorkoutExercise, [WhyThisWeight.Part])
         /// How to do it, from the lift's ⋯: its form cues.
         case howTo(WorkoutExercise, [String])
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
@@ -144,11 +145,19 @@ extension LiveWorkoutScreen {
             let wait = (workout.restEndsAt?.timeIntervalSinceNow ?? 0) - mark
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             guard !Task.isCancelled else { return }
-            if mark > 0 { restCountTick += 1 }
+            let markAt = workout.restEndsAt?.addingTimeInterval(-mark)
+            let active = UIApplication.shared.applicationState == .active
+            if mark > 0, RestPolicy.cuesInApp(endedAt: markAt, active: active) { restCountTick += 1 }
         }
         resting = false
-        restOverTick += 1
-        announceRestOver()
+        // Out of the app at the end, the notification sounded it: no second
+        // chime, and no late tap on the way back in.
+        if RestPolicy.cuesInApp(
+            endedAt: workout.restEndsAt, active: UIApplication.shared.applicationState == .active)
+        {
+            restOverTick += 1
+            announceRestOver()
+        }
         let over = Date.now
         restOverAt = over
         try? await Task.sleep(for: .seconds(RestDock.overLimit))
@@ -189,8 +198,8 @@ extension LiveWorkoutScreen {
                 },
                 onChange: { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
             )
-        case .why(_, let lines):
-            ExplainSheet(title: "Why this weight", lines: lines)
+        case .why(_, let parts):
+            ExplainSheet(title: "Why this weight", parts: parts)
         case .howTo(_, let cues):
             ExplainSheet(title: "How to do it", lines: cues)
         case .rest:
@@ -199,6 +208,7 @@ extension LiveWorkoutScreen {
                 exercise: restExercise,
                 upNext: WorkoutProgress(workout).current.map(upNext),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
+                onPreset: { log.restartRest(of: workout, seconds: $0) },
                 onSkip: { log.endRest(of: workout) }
             )
         case .picker:

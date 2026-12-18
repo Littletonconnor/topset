@@ -117,12 +117,14 @@ extension LiveWorkoutScreen {
     /// Which lifts are still finding their weight and each lift's best so
     /// far, read once when the lifts change, so a tap never waits on a fetch.
     func loadCalibration() {
-        calibrating = log.calibratingLifts(in: workout)
+        calibrations = log.unsureLifts(in: workout)
         gym = log.gym
         let exercises = workout.orderedExercises
         let ids = Set(exercises.map(\.exerciseID))
         priorBests = ExerciseStatsQuery.bestE1RMs(for: ids, in: context)
+        decided = ExerciseStatsQuery.decisions(for: ids, in: context)
         let back = ExerciseStatsQuery.backFromBreak(ids, on: workout.startedAt, in: context)
+        backFromBreak = back
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
     }
 

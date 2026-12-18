@@ -11,6 +11,16 @@ import Training
 /// what follows is the next exercise.
 enum RestPolicy {
     static let warmupSeconds = 60
+    /// A rest end noticed later than this was missed by the screen: the app
+    /// was in the background, where the notification sounded it.
+    static let lateCueSeconds: TimeInterval = 2
+
+    /// Whether the workout screen taps and chimes for a rest that ended at
+    /// `endedAt`: only with the app open, on time.
+    static func cuesInApp(endedAt: Date?, active: Bool, now: Date = .now) -> Bool {
+        guard active else { return false }
+        return now.timeIntervalSince(endedAt ?? now) < lateCueSeconds
+    }
 
     static func seconds(after set: WorkoutSet, athlete: Athlete?) -> Int {
         let preferences = athlete?.preferences
