@@ -57,13 +57,11 @@ extension LiveWorkoutScreen {
             calibrating[item.exerciseID], reason: item.targetReason, onBlocks: ExerciseMenu.onBlocks(entry, gym: gym))
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
-            canSkip: entry.loggedCount > 0 && !entry.isDone,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             canSuperset: !supersetCandidates(for: [item]).isEmpty,
             loadMode: item.canSwitchLoad ? item.loadMode : nil,
             warmsUp: Self.warmsUp(item),
-            warmUps: entry.sets.count(where: { $0.type == .warmup }),
             hasWhy: why != nil,
             hasCues: !cues(of: item).isEmpty,
             actions: menuActions(item, why: why ?? [])
@@ -206,7 +204,6 @@ extension LiveWorkoutScreen {
             changeFromNowOn: {
                 if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
             },
-            skip: { skip(exercise) },
             remove: { removing = exercise }
         )
     }
