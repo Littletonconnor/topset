@@ -7,6 +7,8 @@ import type { HomeLayout, HomeLayoutSpec } from "@topset/schema/home.ts";
 import type { LifterGoal, LifterGoalSpec } from "@topset/schema/lifterGoal.ts";
 import { goals, homeLayouts } from "../db/home.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { exerciseById } from "./catalog.ts";
+import { loadText, setLine } from "./display.ts";
 import { instantOrNull, metaOf, writeMeta } from "./rows.ts";
 
 type GoalRow = typeof goals.$inferSelect;
@@ -83,4 +85,20 @@ export async function putGoal(deps: Deps, caller: Caller, spec: LifterGoalSpec):
       target: [goals.athleteId, goals.id],
       set: { ...values, updatedAt: now, updatedBy: caller.actor },
     });
+}
+
+/** "Squat 315 lb", "Squat 260 × 5", "Bodyweight 180 lb". */
+export function goalDisplay(target: LifterGoal["target"]): string {
+  switch (target.kind) {
+    case "e1rm": {
+      return `${exerciseById(target.exercise_id)?.name ?? target.exercise_id} ${loadText(target.load_lb)}`;
+    }
+    case "lift_set": {
+      const set = setLine({ load_lb: target.load_lb, reps: target.reps, rpe: null });
+      return `${exerciseById(target.exercise_id)?.name ?? target.exercise_id} ${set}`;
+    }
+    case "bodyweight": {
+      return `Bodyweight ${loadText(target.load_lb)}`;
+    }
+  }
 }

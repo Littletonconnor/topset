@@ -32,7 +32,7 @@ extension BlockReviewer {
     }
 
     /// One slot as the review reads it; nil for a lift outside the catalog.
-    private func reviewSlot(_ slot: Prescription, day: ProgramDay, chain: [Program], history: [Exposure])
+    func reviewSlot(_ slot: Prescription, day: ProgramDay, chain: [Program], history: [Exposure])
         -> ReviewSlot?
     {
         guard let exercise = Catalog.exercise(slot.exerciseID) else { return nil }
@@ -50,7 +50,7 @@ extension BlockReviewer {
 
     /// Each lift's sessions before a date, newest first, at most `reviewSessions` each, from
     /// one read of the last `historyDays`: one fetch for the whole program, not one per lift.
-    private func histories(of ids: Set<String>, before date: Date) -> [String: [Exposure]] {
+    func histories(of ids: Set<String>, before date: Date) -> [String: [Exposure]] {
         let since = date.addingTimeInterval(-Double(Self.historyDays) * 86_400)
         let window = DateInterval(start: since, end: max(since, date))
         var descriptor = WorkoutQuery.completed(in: window)
@@ -76,14 +76,14 @@ extension BlockReviewer {
         return histories
     }
 
-    private func lifter() -> Athlete? {
+    func lifter() -> Athlete? {
         var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
         descriptor.fetchLimit = 1
         return try? context.fetch(descriptor).first
     }
 
     /// Programs of the same name, newest first: this one and the blocks before it.
-    private func sameName(as program: Program) -> [Program] {
+    func sameName(as program: Program) -> [Program] {
         let name = program.name
         let created = program.createdAt
         let descriptor = FetchDescriptor<Program>(

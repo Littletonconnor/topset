@@ -1,0 +1,383 @@
+{
+  "about": "Block goals: a set to hit by a block's end, compared by e1RM (reps all out). suggest projects the start e1RM at the lift's pace (never below zero) over the training weeks and writes it as a set at the reps (1 to 10), rounded down to the load step, at least one step above the start. progress: reached at or past the goal's e1RM; flat when stalled; on pace within 1% of the goal's e1RM of the straight line from start to goal; ahead above; behind below, weeks behind = the gap over the weekly gain, rounded, at least 1. now, projected = e1RMs as sets at the goal's reps. share = progress from start to goal, 0 to 1, to the hundredth. Expected values come from an independent Python mirror.",
+  "suggest": [
+    {
+      "name": "squat at 2 lb a week for 6 weeks",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": 2,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 5
+      },
+      "expected": {
+        "load_lb": 255,
+        "reps": 5
+      }
+    },
+    {
+      "name": "bench at 1.5 lb a week, sets of 6",
+      "input": {
+        "start_max_lb": 222,
+        "lb_per_week": 1.5,
+        "weeks": 6,
+        "reps": 6,
+        "step_lb": 5
+      },
+      "expected": {
+        "load_lb": 190,
+        "reps": 6
+      }
+    },
+    {
+      "name": "no pace yet: one step up",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": null,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 5
+      },
+      "expected": {
+        "load_lb": 250,
+        "reps": 5
+      }
+    },
+    {
+      "name": "losing pace counts as none: one step up",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": -3,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 5
+      },
+      "expected": {
+        "load_lb": 250,
+        "reps": 5
+      }
+    },
+    {
+      "name": "reps above 10 are suggested as 10",
+      "input": {
+        "start_max_lb": 150,
+        "lb_per_week": 1,
+        "weeks": 8,
+        "reps": 15,
+        "step_lb": 5
+      },
+      "expected": {
+        "load_lb": 115,
+        "reps": 10
+      }
+    },
+    {
+      "name": "dumbbell step of 10",
+      "input": {
+        "start_max_lb": 100,
+        "lb_per_week": 1,
+        "weeks": 4,
+        "reps": 8,
+        "step_lb": 10
+      },
+      "expected": {
+        "load_lb": 80,
+        "reps": 8
+      }
+    },
+    {
+      "name": "zero step falls back to 5",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": 2,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 0
+      },
+      "expected": {
+        "load_lb": 255,
+        "reps": 5
+      }
+    },
+    {
+      "name": "a single",
+      "input": {
+        "start_max_lb": 405,
+        "lb_per_week": 2.5,
+        "weeks": 8,
+        "reps": 1,
+        "step_lb": 5
+      },
+      "expected": {
+        "load_lb": 425,
+        "reps": 1
+      }
+    }
+  ],
+  "progress": [
+    {
+      "name": "on pace halfway",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 291,
+        "weeks_done": 3,
+        "weeks": 6,
+        "lb_per_week": 3.5,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "on_pace",
+        "now": {
+          "load_lb": 245,
+          "reps": 5
+        },
+        "share": 0.48,
+        "projected": {
+          "load_lb": 255,
+          "reps": 5
+        },
+        "to_go_lb": 15,
+        "weeks_behind": 0
+      }
+    },
+    {
+      "name": "ahead",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 300,
+        "weeks_done": 3,
+        "weeks": 6,
+        "lb_per_week": 6,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "ahead",
+        "now": {
+          "load_lb": 255,
+          "reps": 5
+        },
+        "share": 0.87,
+        "projected": {
+          "load_lb": 270,
+          "reps": 5
+        },
+        "to_go_lb": 5,
+        "weeks_behind": 0
+      }
+    },
+    {
+      "name": "behind by a week",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 288,
+        "weeks_done": 3,
+        "weeks": 6,
+        "lb_per_week": 1,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "behind",
+        "now": {
+          "load_lb": 245,
+          "reps": 5
+        },
+        "share": 0.35,
+        "projected": {
+          "load_lb": 245,
+          "reps": 5
+        },
+        "to_go_lb": 15,
+        "weeks_behind": 1
+      }
+    },
+    {
+      "name": "no gain since the start: four weeks behind",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 280,
+        "weeks_done": 4,
+        "weeks": 6,
+        "lb_per_week": 0,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "behind",
+        "now": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "share": 0.0,
+        "projected": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "to_go_lb": 20,
+        "weeks_behind": 4
+      }
+    },
+    {
+      "name": "stalled reads flat",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 282,
+        "weeks_done": 3,
+        "weeks": 6,
+        "lb_per_week": -1,
+        "stalled": true,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "flat",
+        "now": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "share": 0.09,
+        "projected": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "to_go_lb": 20,
+        "weeks_behind": 0
+      }
+    },
+    {
+      "name": "reached early",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 305,
+        "weeks_done": 3,
+        "weeks": 6,
+        "lb_per_week": 8,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "reached",
+        "now": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "share": 1.0,
+        "projected": {
+          "load_lb": 280,
+          "reps": 5
+        },
+        "to_go_lb": 0,
+        "weeks_behind": 0
+      }
+    },
+    {
+      "name": "270 x 3 counts toward 260 x 5",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 297,
+        "weeks_done": 5,
+        "weeks": 6,
+        "lb_per_week": null,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "on_pace",
+        "now": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "share": 0.74,
+        "projected": null,
+        "to_go_lb": 10,
+        "weeks_behind": 0
+      }
+    },
+    {
+      "name": "week one, nothing logged yet",
+      "input": {
+        "goal": {
+          "load_lb": 260,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 280,
+        "weeks_done": 0,
+        "weeks": 6,
+        "lb_per_week": null,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "on_pace",
+        "now": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "share": 0.0,
+        "projected": null,
+        "to_go_lb": 20,
+        "weeks_behind": 0
+      }
+    },
+    {
+      "name": "a goal at or under the start is reached at once",
+      "input": {
+        "goal": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "start_max_lb": 280,
+        "now_max_lb": 281,
+        "weeks_done": 1,
+        "weeks": 6,
+        "lb_per_week": 1,
+        "stalled": false,
+        "step_lb": 5
+      },
+      "expected": {
+        "status": "reached",
+        "now": {
+          "load_lb": 240,
+          "reps": 5
+        },
+        "share": 1.0,
+        "projected": {
+          "load_lb": 245,
+          "reps": 5
+        },
+        "to_go_lb": 0,
+        "weeks_behind": 0
+      }
+    }
+  ]
+}

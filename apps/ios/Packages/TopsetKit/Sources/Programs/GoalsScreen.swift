@@ -1,0 +1,95 @@
+import DesignSystem
+import Foundation
+import Store
+import SwiftData
+import SwiftUI
+import Training
+
+/// The block's goals: a set to hit on each main lift by the block's end.
+/// Topset suggests each from the lift's pace; tap one to change it. Until
+/// goals are set, one button takes every suggestion.
+struct GoalsScreen: View {
+    let program: Program
+
+    @Environment(\.modelContext) private var context
+    @State private var suggestions: [GoalSuggestion] = []
+    @State private var loaded = false
+    @State private var editing: GoalSuggestion?
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(suggestions) { suggestion in
+                    Button {
+                        editing = suggestion
+                    } label: {
+                        row(suggestion).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Changes the goal"))
+                }
+            } footer: {
+                Text("Each goal is a set by the block's last day. Sets at other reps count toward it.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .overlay {
+            if loaded && suggestions.isEmpty {
+                ContentUnavailableView(
+                    "Goals come from your main lifts", systemImage: "flag",
+                    description: Text("Add a squat, press, deadlift or row to set a goal for it."))
+            }
+        }
+        .navigationTitle("Goals")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaBar(edge: .bottom) {
+            if suggestions.contains(where: { $0.current == nil && $0.start != nil }) {
+                PrimaryButton("Use these goals") {
+                    ProgramBook(context: context).useGoals(suggestions, for: program)
+                    Task { await load() }
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+            }
+        }
+        .sheet(item: $editing) { suggestion in
+            GoalSheet(suggestion: suggestion) { set in
+                ProgramBook(context: context).setGoal(set, exerciseID: suggestion.exerciseID, for: program)
+                editing = nil
+                Task { await load() }
+            }
+        }
+        .task { await load() }
+    }
+
+    /// The lift, its goal or Topset's suggestion, and where it starts.
+    private func row(_ suggestion: GoalSuggestion) -> some View {
+        HStack(spacing: Space.s3) {
+            ExerciseIcon(suggestion.exerciseID, size: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: suggestion.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: detail(suggestion)).font(.topsetFootnote).monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+            }
+            Spacer(minLength: Space.s3)
+            Text(verbatim: CheckInText.set(suggestion.current ?? suggestion.suggested))
+                .font(.topsetBody).monospacedDigit()
+                .foregroundStyle(suggestion.current == nil ? Palette.ink2 : Palette.ink)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func detail(_ suggestion: GoalSuggestion) -> String {
+        guard let start = suggestion.start else { return String(localized: "Log a set to get a suggestion") }
+        let from = String(localized: "Block start \(CheckInText.set(start))")
+        return suggestion.current == nil ? String(localized: "\(from) · suggested") : from
+    }
+
+    private func load() async {
+        suggestions = await CheckInBuilder.suggestions(in: context.container, programID: program.id, at: .now)
+        loaded = true
+    }
+}

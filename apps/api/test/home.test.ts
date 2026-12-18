@@ -2,6 +2,7 @@
 // Topset's, reports keep the weekly check-in current, and nothing an AI does moves the lifter's layout.
 import { GetHomeContextOutput, InsightWriteOutput } from "@topset/schema/mcp/writeHome.ts";
 import { InsightList } from "@topset/schema/insight.ts";
+import { LifterGoalList } from "@topset/schema/lifterGoal.ts";
 import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
@@ -110,6 +111,34 @@ describe("reading Home", () => {
       [],
     ]);
     expect(context.widgets.map((item) => item.exercise?.id ?? null)).toEqual(["deadlift", null]);
+  });
+});
+
+describe("goals", () => {
+  it("keeps a block's goal as a set and shows it to the AI as one", async () => {
+    const goal = {
+      id: "gol_01JQ0000000000000000000002",
+      target: {
+        kind: "lift_set",
+        exercise_id: "back-squat",
+        load_lb: 260,
+        reps: 5,
+        program_id: "prg_01JQ0000000000000000000001",
+      },
+      by: "2027-01-03",
+      status: "active",
+      reached_at: null,
+    };
+    const put = await fetch(url(`/v1/goals/${goal.id}`), {
+      method: "PUT",
+      headers: lifter(),
+      body: JSON.stringify(goal),
+    });
+    expect(put.status).toBe(204);
+    const listed = LifterGoalList.parse(await (await fetch(url("/v1/goals"), { headers: lifter() })).json());
+    expect(listed.goals.map((item) => item.target)).toEqual([goal.target]);
+    const context = okOf(await (await as()).call("get_home_context", {}), GetHomeContextOutput);
+    expect(context.goals.map((item) => item.display)).toEqual(["Back Squat 260 × 5"]);
   });
 });
 

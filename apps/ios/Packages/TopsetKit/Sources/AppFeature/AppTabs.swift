@@ -144,7 +144,7 @@ struct AppTabs: View {
         case .startAgain:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
-        case .nextBlock(let checkIn): sheet = .nextBlock(checkIn)
+        case .checkIn(let checkIn): sheet = .checkIn(checkIn)
         case .newProgram(let start):
             selection = .programs
             switch start {
@@ -206,8 +206,8 @@ extension AppTabs {
             sheet = .exercise("barbell-bench-press")
         } else if screen == "changelog" {
             sheet = .changeLog
-        } else if screen == "reports" {
-            sheet = .reports
+        } else if screen == "checkin" {
+            Task { await openLatestCheckIn() }
         } else if screen == "connect" {
             sheet = .connectAI
         } else if screen == "review", let draft = try? context.fetch(ProgramQuery.pendingProposals()).first {

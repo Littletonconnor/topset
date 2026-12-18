@@ -108,7 +108,7 @@ public struct BlockReviewer {
         return ((try? context.fetchCount(descriptor)) ?? 0) > 0
     }
 
-    private func activeProgram() -> Program? {
+    func activeProgram() -> Program? {
         let active = Program.Status.active.rawValue
         var descriptor = FetchDescriptor<Program>(
             predicate: #Predicate { $0.statusRaw == active }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
