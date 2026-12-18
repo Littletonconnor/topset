@@ -3,12 +3,17 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// The lifts behind a Wilks score: the score and its line, each lift's
-/// estimated max and points, the total, the body weight it is scaled by and
+/// The lifts behind a Wilks score: the score and its line, how it compares
+/// with lifters who compete, each lift's estimated max and points, the total, the body weight it is scaled by and
 /// the scale. Before there is a score, what it needs.
 struct WilksSheet: View {
     let reading: Result<WilksReading, WilksReading.Missing>
+    /// The age reached this year; nil without a birth year.
+    let age: Int?
+    /// This calendar year, for the birth years on offer.
+    let year: Int
     let onScale: (Wilks.Scale) -> Void
+    let onBirthYear: (Int) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -42,6 +47,7 @@ struct WilksSheet: View {
             }
             .padding(.vertical, Space.s1)
         }
+        WilksCompare(score: wilks.score, scale: wilks.scale, age: age, year: year) { onBirthYear($0) }
         Section {
             ForEach(wilks.parts) { part in
                 HStack(spacing: Space.s3) {

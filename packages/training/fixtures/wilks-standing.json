@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "name": "a 30-year-old man exactly at his group's middle",
+      "score": 372.4,
+      "scale": "men",
+      "age": 30,
+      "expected": { "percent": 50, "group": "24-39", "median": 372.4, "top10": 451.1, "lifters": 95549 }
+    },
+    {
+      "name": "a 30-year-old man at 326.1, between the 20th (323.1) and 25th (332.9): 20 + 5 × 3.0 / 9.8 = 21.5",
+      "score": 326.1,
+      "scale": "men",
+      "age": 30,
+      "expected": { "percent": 21, "group": "24-39", "median": 372.4, "top10": 451.1, "lifters": 95549 }
+    },
+    {
+      "name": "a 45-year-old woman at 298.7, between the 50th (297) and 55th (305.4): 50 + 5 × 1.7 / 8.4 = 51.0",
+      "score": 298.7,
+      "scale": "women",
+      "age": 45,
+      "expected": { "percent": 51, "group": "40-49", "median": 297, "top10": 388.3, "lifters": 12127 }
+    },
+    {
+      "name": "no age compares with every man: 300 between 290.3 (15th) and 303.5 (20th) = 18.7",
+      "score": 300,
+      "scale": "men",
+      "age": null,
+      "expected": { "percent": 18, "group": null, "median": 356.3, "top10": 435, "lifters": 220879 }
+    },
+    {
+      "name": "under 14 compares with every woman",
+      "score": 311.9,
+      "scale": "women",
+      "age": 12,
+      "expected": { "percent": 50, "group": null, "median": 311.9, "top10": 404.1, "lifters": 105847 }
+    },
+    {
+      "name": "below the 1st percentile reads 0",
+      "score": 100,
+      "scale": "men",
+      "age": 75,
+      "expected": { "percent": 0, "group": "70+", "median": 236.3, "top10": 307, "lifters": 1312 }
+    },
+    {
+      "name": "past the 99th percentile reads 99",
+      "score": 520,
+      "scale": "men",
+      "age": 30,
+      "expected": { "percent": 99, "group": "24-39", "median": 372.4, "top10": 451.1, "lifters": 95549 }
+    },
+    {
+      "name": "18 is still the youngest group",
+      "score": 325.9,
+      "scale": "men",
+      "age": 18,
+      "expected": { "percent": 50, "group": "14-18", "median": 325.9, "top10": 398.5, "lifters": 53744 }
+    },
+    {
+      "name": "40 starts the 40s",
+      "score": 347.6,
+      "scale": "men",
+      "age": 40,
+      "expected": { "percent": 50, "group": "40-49", "median": 347.6, "top10": 422.7, "lifters": 15982 }
+    }
+  ]
+}
