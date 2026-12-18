@@ -13,13 +13,13 @@ public struct HistoryScreen: View {
     }
 
     @State private var mode: Mode = .calendar
-    @State private var month = Date.now
-    /// The edge the next month pushes in from: trailing going forward.
-    @State private var edge: Edge = .trailing
+    /// The first day of the month on screen; the pager scrolls to it and sets it.
+    @State private var page: Date? = HistoryMonths.start(of: .now)
     @State private var search = ""
     /// The latest finished workout, to tell a new lifter from a month off.
     @Query private var latest: [Workout]
-    private let calendar = Calendar.current
+    /// The first finished workout, where the months start.
+    @Query private var earliest: [Workout]
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
 
@@ -30,6 +30,10 @@ public struct HistoryScreen: View {
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
         _latest = Query(newest)
+        var oldest = WorkoutQuery.completed()
+        oldest.sortBy = [SortDescriptor(\.startedAt)]
+        oldest.fetchLimit = 1
+        _earliest = Query(oldest)
     }
 
     public var body: some View {
@@ -41,20 +45,15 @@ public struct HistoryScreen: View {
                         Text("Lifts").tag(Mode.lifts)
                     }
                     .pickerStyle(.segmented)
+                    .padding(.horizontal, Space.s4)
                     switch mode {
                     case .calendar:
-                        // One month at a time; the old one leaves as the new one pushes in.
-                        ZStack(alignment: .top) {
-                            MonthView(month: month, isNew: latest.isEmpty, onMove: move, onAgain: onAgain)
-                                .id(calendar.dateInterval(of: .month, for: month)?.start)
-                                .motionTransition(.push(edge))
-                        }
-                        .clipped()
+                        pager
                     case .lifts:
                         LiftsList(search: search)
+                            .padding(.horizontal, Space.s4)
                     }
                 }
-                .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
@@ -66,20 +65,48 @@ public struct HistoryScreen: View {
         }
     }
 
-    /// Moves by whole months, never past this one.
-    private func move(_ months: Int) {
-        guard months != 0, let next = calendar.date(byAdding: .month, value: months, to: month),
-            calendar.compare(next, to: .now, toGranularity: .month) != .orderedDescending
-        else { return }
-        let from: Edge = months > 0 ? .trailing : .leading
-        guard from != edge else {
-            Motion.animate(.layout) { month = next }
-            return
+    /// Every month from the first workout's to this one.
+    private var months: [Date] {
+        HistoryMonths.list(from: earliest.first?.startedAt, to: .now)
+    }
+
+    /// The months side by side, the way Photos and Weather page: the month
+    /// follows the finger and settles on the one before or after when let
+    /// go. It spans the screen, so a month slides off its edge, not the card's.
+    private var pager: some View {
+        let months = self.months
+        return ScrollView(.horizontal) {
+            LazyHStack(alignment: .top, spacing: 0) {
+                ForEach(months, id: \.self) { start in
+                    MonthView(
+                        month: start, isNew: latest.isEmpty, hasEarlier: start != months.first, onMove: move,
+                        onAgain: onAgain
+                    )
+                    .padding(.horizontal, Space.s4)
+                    .containerRelativeFrame(.horizontal)
+                }
+            }
+            .scrollTargetLayout()
         }
-        // The month on screen leaves by the transition it last drew with, so
-        // a change of direction reaches it one frame before the move.
-        edge = from
-        Task { @MainActor in Motion.animate(.layout) { month = next } }
+        .scrollTargetBehavior(.paging)
+        .scrollIndicators(.hidden)
+        .defaultScrollAnchor(.trailing)
+        .scrollPosition(id: $page)
+        .cue(.selection, trigger: page)
+    }
+
+    /// Moves by whole months, never past this one or before the first. The
+    /// month next door slides in, as a swipe would; Today, further off, jumps.
+    private func move(_ by: Int) {
+        let months = self.months
+        let shown = months.firstIndex(of: page ?? HistoryMonths.start(of: .now)) ?? months.count - 1
+        let target = min(max(shown + by, 0), months.count - 1)
+        guard target != shown, months.indices.contains(target) else { return }
+        if abs(target - shown) == 1 {
+            Motion.animate(.scroll) { page = months[target] }
+        } else {
+            page = months[target]
+        }
     }
 }
 

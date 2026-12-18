@@ -24,6 +24,7 @@ extension MonthCalendar {
                         .padding(.trailing, Space.s2)
                 }
                 Button(action: { onMove(-1) }, label: { arrow("Previous month", systemImage: "chevron.left") })
+                    .disabled(!hasEarlier)
                 Button(action: { onMove(1) }, label: { arrow("Next month", systemImage: "chevron.right") })
                     .disabled(monthsAway == 0)
             }

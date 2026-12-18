@@ -25,5 +25,28 @@ struct MonthGridTests {
         #expect(grid.cells.prefix(2).map(\.number) == [nil, 1])
         #expect(grid.cells.count == 1 + 31)
         #expect(grid.cells.last?.key == "2026-12-31")
+        #expect(grid.trailingBlanks == 10)
+    }
+
+    @Test("Every month fills six weeks, so months side by side are one height")
+    func sixWeeks() {
+        for month in 1...12 {
+            let grid = MonthGrid(month: date(month, 1), calendar: calendar)
+            #expect(grid.cells.count + grid.trailingBlanks == 42)
+        }
+    }
+
+    @Test("History pages from the first workout's month to this one")
+    func months() {
+        let months = HistoryMonths.list(from: date(10, 9), to: date(12, 11), calendar: calendar)
+        #expect(months.count == 3)
+        #expect(months.first == HistoryMonths.start(of: date(10, 1), calendar: calendar))
+        #expect(months.last == HistoryMonths.start(of: date(12, 11), calendar: calendar))
+    }
+
+    @Test("With no workouts, or one dated ahead, History shows just this month")
+    func oneMonth() {
+        #expect(HistoryMonths.list(from: nil, to: date(12, 11), calendar: calendar).count == 1)
+        #expect(HistoryMonths.list(from: date(12, 30), to: date(12, 11), calendar: calendar).count == 1)
     }
 }

@@ -13,14 +13,13 @@ struct MonthView: View {
         let key: String
         let date: Date
         var id: String { key }
-
-        /// The zoom between a day's disc and its sheet.
-        static func zoomID(_ key: String) -> String { "history-day-\(key)" }
     }
 
     let grid: MonthGrid
     /// No workout finished yet, ever: the month says what will show here.
     let isNew: Bool
+    /// A month before this one to move to.
+    let hasEarlier: Bool
     let onMove: (Int) -> Void
     let onAgain: (Workout) -> Void
 
@@ -30,7 +29,6 @@ struct MonthView: View {
     /// Every program, for the days their weeks changed this month.
     @Query private var programs: [Store.Program]
     @Environment(\.modelContext) private var context
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var day: Day?
     /// The workout Do this again picked, started once the day sheet has closed.
     @State private var again: Workout?
@@ -43,9 +41,13 @@ struct MonthView: View {
     /// "9 days this month · 2 this week", counted when the workouts change.
     @State private var summary: MonthSummary?
 
-    init(month: Date, isNew: Bool, onMove: @escaping (Int) -> Void, onAgain: @escaping (Workout) -> Void) {
+    init(
+        month: Date, isNew: Bool, hasEarlier: Bool, onMove: @escaping (Int) -> Void,
+        onAgain: @escaping (Workout) -> Void
+    ) {
         grid = MonthGrid(month: month)
         self.isNew = isNew
+        self.hasEarlier = hasEarlier
         self.onMove = onMove
         self.onAgain = onAgain
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
@@ -57,7 +59,7 @@ struct MonthView: View {
         VStack(spacing: Space.s4) {
             MonthCalendar(
                 grid: grid, trained: trained, rested: offDays.restKeys, planned: planned, summary: summary,
-                onMove: onMove
+                hasEarlier: hasEarlier, onMove: onMove
             ) { cell in
                 if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
@@ -65,8 +67,10 @@ struct MonthView: View {
             if !offDays.rows.isEmpty { OffDaysCard(rows: offDays.rows) }
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
+            // The system's sheet, rising from the bottom. A zoom out of a
+            // day's small disc into a part-height sheet warps the sheet on
+            // the way in and leaves the disc floating on the way out.
             DaySheet(key: day.key, date: day.date) { again = $0 }
-                .zoomFrom(reduceMotion ? nil : Day.zoomID(day.key))
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
@@ -152,7 +156,9 @@ struct MonthView: View {
 
     /// Debug builds launched with `-TopsetScreen history-day` open the latest day.
     private func openTour() {
-        guard ScreenTour.page(in: "history") == "day", day == nil, let latest = workouts.first else { return }
+        guard ScreenTour.page(in: "history") == "day", grid.interval.contains(.now), day == nil,
+            let latest = workouts.first
+        else { return }
         day = Day(key: latest.localDate, date: latest.startedAt)
     }
 }
