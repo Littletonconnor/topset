@@ -72,6 +72,15 @@ public enum BodyQuery {
         return try? context.fetch(descriptor).first?.value
     }
 
+    /// The lifter's bodyweight in pounds: the latest weigh-in, else the one
+    /// in their profile. What assisted and weighted bodyweight lifts add to.
+    public static func bodyweight(in context: ModelContext) -> Double? {
+        if let latest = latestBodyweight(in: context) { return latest }
+        var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first?.bodyweightLb
+    }
+
     /// The row behind a listed day, to delete it.
     public static func row(_ externalID: String, in context: ModelContext) -> BodyMetric? {
         var descriptor = FetchDescriptor<BodyMetric>(predicate: #Predicate { $0.externalID == externalID })

@@ -146,10 +146,11 @@ struct LiftTrendRow: View {
         .accessibilityHint("Shows this lift's history")
     }
 
-    /// "Est. max 127 lb", "Longest hold 1:05", or "Best set 25 × 15".
+    /// "Est. max 127 lb", "Top set 205 lb", "Longest hold 1:05", or "Best set 25 × 15".
     static func value(_ stat: ExerciseStats, trend: LiftTrend?) -> String {
         if let trend, let latest = trend.latest {
             if let best = trend.best { return "\(best.title) \(best.text(latest, scale: trend.scale))" }
+            if trend.topSet { return "Top set \(loadLabel(latest, whole: true))" }
             return "Est. max \(loadLabel(latest, whole: true))"
         }
         if let best = stat.bestE1RMLb { return "Est. max \(loadLabel(best, whole: true))" }

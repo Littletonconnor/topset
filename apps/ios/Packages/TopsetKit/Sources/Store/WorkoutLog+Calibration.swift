@@ -48,7 +48,10 @@ extension WorkoutLog {
     /// The same, for a lift outside a workout (its page in History): from
     /// every session before `date`.
     public func calibration(of exerciseID: String, before date: Date = .now) -> Calibration? {
-        calibration(of: exerciseID, before: date, asOf: LocalDate.string(for: date), known: KnownHistory())
+        let own = ExerciseStatsQuery.exposures(of: exerciseID, before: date, in: context, limit: .max)
+        return calibration(
+            of: exerciseID, before: date, asOf: LocalDate.string(for: date),
+            known: KnownHistory(own: own.map(\.exposure), ownLimit: .max))
     }
 
     /// What a caller has already read, so calibration doesn't read it again.
@@ -58,6 +61,10 @@ extension WorkoutLog {
         var own: [Exposure]?
         /// The lifter's rating offset before this workout.
         var offset: RatingOffset?
+        /// The lift's own sessions it reads, newest first. A workout reads the
+        /// recent ones to stay quick; a lift's page reads them all, as the
+        /// server does, so a lift of years never reads as still settling.
+        var ownLimit = ExerciseStatsQuery.recentSessions
     }
 
     private func calibration(of exerciseID: String, before started: Date, asOf: String, known: KnownHistory)
@@ -67,7 +74,7 @@ extension WorkoutLog {
         var histories: [String: [Exposure]] = [:]
         for id in Self.calibrationChain(exerciseID) {
             if id == exerciseID, let own = known.own {
-                histories[id] = Array(own.prefix(ExerciseStatsQuery.recentSessions))
+                histories[id] = Array(own.prefix(known.ownLimit))
                 continue
             }
             histories[id] = ExerciseStatsQuery.exposures(of: id, before: started, in: context).map(\.exposure)

@@ -23,4 +23,32 @@ struct LiftTrendTests {
         #expect(trends["bench"]?.change == nil)
         #expect(trends["bench"]?.latest == 200)
     }
+
+    @Test("sets too long for an estimate still draw: each session's heaviest weight")
+    func topSet() {
+        func fifteens(_ load: Double) -> [SetInput] { [SetInput(type: .working, loadLb: load, reps: 15, rpe: nil)] }
+        let trends = LiftTrend.build(
+            [
+                .init(exerciseID: "leg-press", workoutID: "a", date: day(0), sets: fifteens(190)),
+                .init(exerciseID: "leg-press", workoutID: "b", date: day(7), sets: fifteens(205)),
+            ], exercise: { _ in (traits, .short) })
+        #expect(trends["leg-press"]?.values == [190, 205])
+        #expect(trends["leg-press"]?.topSet == true)
+        #expect(trends["leg-press"]?.change == 15)
+    }
+
+    @Test("an assisted lift's estimate counts the lifter's bodyweight")
+    func assisted() {
+        let assisted = ExerciseTraits(tracking: .assistedReps, loadingType: .machine, laterality: .bilateral)
+        func sets(_ assist: Double) -> [SetInput] { [SetInput(type: .working, loadLb: assist, reps: 8, rpe: nil)] }
+        let rows: [LiftTrend.Entry] = [
+            .init(exerciseID: "assisted-pull-up", workoutID: "a", date: day(0), sets: sets(30)),
+            .init(exerciseID: "assisted-pull-up", workoutID: "b", date: day(7), sets: sets(20)),
+        ]
+        #expect(LiftTrend.build(rows, exercise: { _ in (assisted, .short) })["assisted-pull-up"]?.values == [])
+        let values = LiftTrend.build(rows, bodyweightLb: 180, exercise: { _ in (assisted, .short) })[
+            "assisted-pull-up"]?.values
+        #expect(values?.count == 2)
+        #expect((values?.last ?? 0) > (values?.first ?? 0))
+    }
 }

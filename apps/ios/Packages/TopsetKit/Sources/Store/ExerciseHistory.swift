@@ -57,13 +57,16 @@ public struct ExerciseHistory: Hashable, Sendable {
     }
 
     /// Builds the figures for each workout's sets, read on `scale`.
+    /// `bodyweightLb` gives assisted and weighted bodyweight lifts their estimate.
     public init(
-        _ workouts: [(id: String, date: Date, sets: [SetInput])], traits: ExerciseTraits, scale: DistanceUnit = .short
+        _ workouts: [(id: String, date: Date, sets: [SetInput])], traits: ExerciseTraits, scale: DistanceUnit = .short,
+        bodyweightLb: Double? = nil
     ) {
         self.init(
             sessions: workouts.map { workout in
                 let work = workout.sets.filter { $0.type != .warmup }
-                let best = E1RM.best(work, tracking: traits.tracking, loadingType: traits.loadingType)
+                let best = E1RM.best(
+                    work, tracking: traits.tracking, loadingType: traits.loadingType, bodyweightLb: bodyweightLb)
                 let measure = MeasureBest(traits.tracking)?.value(of: work, tracking: traits.tracking)
                 return Session(
                     id: workout.id,
@@ -71,7 +74,7 @@ public struct ExerciseHistory: Hashable, Sendable {
                     sets: workout.sets,
                     e1rmLb: best?.e1rmLb,
                     bestSet: best.map { work[$0.setIndex] },
-                    topSetLb: SetMath.topSet(work, traits)?.loadLb,
+                    topSetLb: SetMath.topSet(work, traits, bodyweightLb: bodyweightLb)?.loadLb,
                     measure: measure
                 )
             })

@@ -44,9 +44,13 @@ struct TrendChart: View {
             ForEach(gaps, id: \.start) { gap in
                 RectangleMark(xStart: .value("Off from", gap.start), xEnd: .value("Off to", gap.end))
                     .foregroundStyle(Palette.fillControl)
-                    .annotation(position: .overlay, alignment: .top) {
-                        Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2).padding(
-                            .top, Space.s1)
+                    .annotation(
+                        position: .overlay, alignment: .top,
+                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
+                    ) {
+                        // One line even over a band narrower than the word.
+                        Text("Off").font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink2)
+                            .lineLimit(1).fixedSize().padding(.top, Space.s1)
                     }
             }
             ForEach(points) { point in
