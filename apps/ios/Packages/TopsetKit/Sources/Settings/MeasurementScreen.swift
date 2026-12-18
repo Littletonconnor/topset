@@ -6,7 +6,7 @@ import SwiftUI
 import Training
 
 /// One measure over time, weight included: the latest, its trend, and every
-/// entry with where it came from. Swipe an entry the lifter typed to delete
+/// entry under its month, with Apple Health's named. Swipe an entry the lifter typed to delete
 /// it at once, with Undo; touch and hold asks first. Apple Health's readings
 /// are changed in the Health app.
 struct MeasurementScreen: View {
@@ -31,8 +31,12 @@ struct MeasurementScreen: View {
                     .padding(.vertical, Space.s2)
                 }
             }
-            Section(label: "Entries") {
-                ForEach(days, id: \.externalID) { day in entry(day) }
+            ForEach(Self.months(days), id: \.title) { month in
+                Section {
+                    ForEach(month.days, id: \.externalID) { day in entry(day) }
+                } header: {
+                    SectionLabel(verbatim: month.title)
+                }
             }
         }
         .scrollContentBackground(.hidden)
@@ -55,11 +59,15 @@ struct MeasurementScreen: View {
                 .foregroundStyle(Palette.ink)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: day.measuredAt.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                Text(verbatim: day.measuredAt.formatted(.dateTime.weekday(.wide).day()))
                     .foregroundStyle(Palette.ink)
-                Text(verbatim: day.isManual ? "Topset" : "Apple Health")
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
+                // Only a reading from elsewhere says where it came from; the
+                // lifter's own entries are the plain case.
+                if !day.isManual {
+                    Text(verbatim: "Apple Health")
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                }
             }
         }
         .swipeActions(edge: .trailing) {
@@ -83,6 +91,28 @@ struct MeasurementScreen: View {
         } message: {
             if BodyLog.healthKinds.contains(kind) { Text("It's removed from Apple Health too.") }
         }
+    }
+
+    /// Entries under their month, newest first: "December", or "February 2025"
+    /// once it's another year. Months are told apart by the entry's local
+    /// date ("2026-12"), so the pass does no calendar math, and a title is
+    /// formatted once per month.
+    static func months(_ days: [BodyQuery.Day], now: Date = .now) -> [(title: String, days: [BodyQuery.Day])] {
+        let thisYear = String(LocalDate.string(for: now).prefix(4))
+        var months: [(title: String, days: [BodyQuery.Day])] = []
+        var current: Substring?
+        for day in days {
+            let month = day.localDate.prefix(7)
+            if month == current, !months.isEmpty {
+                months[months.count - 1].days.append(day)
+                continue
+            }
+            current = month
+            let title = day.measuredAt.formatted(
+                month.hasPrefix(thisYear) ? .dateTime.month(.wide) : .dateTime.month(.wide).year())
+            months.append((title, [day]))
+        }
+        return months
     }
 
     private func delete(_ day: BodyQuery.Day) {
