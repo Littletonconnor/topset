@@ -125,17 +125,6 @@ struct TrendChart: View {
             })
     }
 
-    /// The dates the x axis spans.
-    private var xRange: ClosedRange<Date> {
-        dates ?? ((points.first?.date ?? .now)...(points.last?.date ?? .now))
-    }
-
-    /// Whether the axis spans more than about two months, so it names months.
-    private var isLong: Bool {
-        if let dates { return dates.upperBound.timeIntervalSince(dates.lowerBound) > 60 * 86_400 }
-        return Self.isLong(points)
-    }
-
     /// Each point's value in the axis's own words and unit, so VoiceOver reads
     /// it as the screen shows it. Built only while VoiceOver is on.
     private var spokenWords: [Double: String] {
@@ -188,6 +177,19 @@ struct TrendChart: View {
         let before = points[low - 1]
         let after = points[low]
         return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date) ? before : after
+    }
+}
+
+extension TrendChart {
+    /// The dates the x axis spans.
+    fileprivate var xRange: ClosedRange<Date> {
+        dates ?? ((points.first?.date ?? .now)...(points.last?.date ?? .now))
+    }
+
+    /// Whether the axis spans more than about two months, so it names months.
+    fileprivate var isLong: Bool {
+        if let dates { return dates.upperBound.timeIntervalSince(dates.lowerBound) > 60 * 86_400 }
+        return Self.isLong(points)
     }
 }
 

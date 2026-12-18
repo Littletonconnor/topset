@@ -52,6 +52,7 @@ struct RepsAtWeightCard: View {
 
     private func chart(_ weight: RepsAtWeight.Weight) -> some View {
         let most = weight.points.map(\.reps).max() ?? 1
+        let ticks = ChartTicks.dates(in: (weight.points.first?.date ?? .now)...(weight.points.last?.date ?? .now))
         return Chart(weight.points) { point in
             LineMark(x: .value("Date", point.date), y: .value("Reps", point.reps))
                 .foregroundStyle(Palette.statusUp)
@@ -69,7 +70,7 @@ struct RepsAtWeightCard: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: ChartTicks.dates(in: (weight.points.first?.date ?? .now)...(weight.points.last?.date ?? .now))) { _ in
+            AxisMarks(values: ticks) { _ in
                 AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.ink3)
             }
         }
