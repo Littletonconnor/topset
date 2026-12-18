@@ -40,8 +40,8 @@ public struct ExerciseScreen: View {
     @State var tab: Tab = .measure
     /// In how many recent weeks the lift was done, for How often.
     @State var weeks: LiftWeeks?
-    /// The best at each rep count and the heaviest weights, for Weights and reps.
-    @State var curve: StrengthCurve?
+    /// The most reps at the weights done most lately, for Reps at your weights.
+    @State var repsAtWeight: RepsAtWeight?
     /// The session the chart is touched on, or the day the page was opened from.
     @State var selected: TrendChart.Point?
     /// Every session as a row, worked out once on load.
@@ -126,7 +126,7 @@ public struct ExerciseScreen: View {
         let loaded = await ExerciseHistoryQuery.load(exerciseID, from: context.container)
         let page = await LiftPageFigures.make(loaded, exerciseID: exerciseID, calibration: calibration)
         let often = await LiftWeeks.make(loaded)
-        let strength = await StrengthCurve.make(loaded)
+        let atWeight = await RepsAtWeight.make(loaded)
         let asked = period
         var fresh = await ExerciseHistory.figures(loaded, since: asked.start())
         // The period may have changed while this loaded; build that window instead.
@@ -137,7 +137,7 @@ public struct ExerciseScreen: View {
         records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
         lift = page
         weeks = often
-        curve = strength
+        repsAtWeight = atWeight
         weekSets = WeekSets(loaded.sessions, since: period.start())
         if let day, let step = figures.steps.first(where: { LocalDate.string(for: $0.date) == day }),
             figures.steps.count >= LiftPageFigures.lineFrom

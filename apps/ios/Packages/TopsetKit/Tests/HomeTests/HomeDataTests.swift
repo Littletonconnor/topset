@@ -84,7 +84,7 @@ struct HomeDataTests {
         let first = try #require(bench.points.first)
         #expect(bench.e1rmLb > first)
         #expect(bench.changeLb == bench.e1rmLb - first)
-        #expect(data.mainLift == "barbell-bench-press")
+        #expect(data.liftRanking.first == "barbell-bench-press")
         #expect(data.workouts == 2)
     }
 

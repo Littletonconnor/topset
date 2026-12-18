@@ -75,8 +75,6 @@ nonisolated struct HomeData: Equatable, Sendable {
     var workouts = 0
     var firstWorkoutAt: Date?
     var lifts: [String: Lift] = [:]
-    /// The lift with the most sessions in the window.
-    var mainLift: String?
     /// Every lift with an est. max, the most-trained in the window first.
     var liftRanking: [String] = []
     var latestRecord: Record?
@@ -102,7 +100,6 @@ nonisolated struct HomeData: Equatable, Sendable {
         facts.daysTraining = daysTraining
         facts.hasProgram = program != nil
         facts.records = latestRecord == nil ? 0 : 1
-        facts.mainLift = mainLift
         facts.sleepNights = sleepNights
         facts.weighIns = weighIns.count
         facts.goals = goals.count

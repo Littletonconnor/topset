@@ -72,8 +72,6 @@ struct PinnedActions {
     /// Moves an item one place earlier (-1) or later (1) among the pinned.
     let shift: (String, Int) -> Void
     let edit: () -> Void
-    /// Opens Choose lifts for the Est. max card with this id.
-    let chooseLifts: (String) -> Void
 }
 
 /// One pinned item at full width: a widget, a stack paging sideways, or a finding.
@@ -125,9 +123,6 @@ struct PinnedMenu: View {
     let actions: PinnedActions
 
     var body: some View {
-        if item.strengthWidget != nil {
-            Button("Choose lifts", systemImage: "checklist") { actions.chooseLifts(item.id) }
-        }
         if items.first?.id != item.id {
             Button("Move up", systemImage: "arrow.up") { actions.shift(item.id, -1) }
         }

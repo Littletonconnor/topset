@@ -32,6 +32,11 @@ struct TrendChart: View {
     let axis: (Double) -> String
     /// What VoiceOver's Audio Graph calls the chart and reads after each value.
     var audio = Audio()
+    var height: CGFloat = 180
+    /// The dates the x axis spans; nil fits the points. Stacked charts share one.
+    var dates: ClosedRange<Date>?
+    /// Month labels under the chart; a stack draws them under its last chart only.
+    var showsDates = true
     @Binding var selected: Point?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var touched: Date?
@@ -85,6 +90,7 @@ struct TrendChart: View {
         }
         .chartXSelection(value: $touched)
         .chartYScale(domain: domain)
+        .modifier(DateScale(dates: dates))
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3])).foregroundStyle(Palette.separator)
@@ -96,13 +102,15 @@ struct TrendChart: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(
-                    format: Self.isLong(points) ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
-                )
-                .foregroundStyle(Palette.ink3)
+                if showsDates {
+                    AxisValueLabel(
+                        format: isLong ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated)
+                    )
+                    .foregroundStyle(Palette.ink3)
+                }
             }
         }
-        .frame(height: 180)
+        .frame(height: height)
         .onChange(of: touched) { _, date in
             selected = date.flatMap { Self.nearest($0, in: points) }
         }
@@ -114,6 +122,12 @@ struct TrendChart: View {
             ) { [words = voiceOver ? spokenWords : [:], unit = audio.unit] value in
                 words[value] ?? ChartAudio.spoken(value, unit: unit)
             })
+    }
+
+    /// Whether the axis spans more than about two months, so it names months.
+    private var isLong: Bool {
+        if let dates { return dates.upperBound.timeIntervalSince(dates.lowerBound) > 60 * 86_400 }
+        return Self.isLong(points)
     }
 
     /// Each point's value in the axis's own words and unit, so VoiceOver reads

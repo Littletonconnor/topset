@@ -75,23 +75,6 @@ nonisolated extension StrengthCurve {
         .max { ($0.loadLb, $0.reps) < ($1.loadLb, $1.reps) }
     }
 
-    /// The heaviest weights, heaviest first: sets at each, the most reps, when last.
-    static func weights(_ sets: [Lifted]) -> [Weight] {
-        var byLoad: [Double: (sets: Int, reps: Int, last: Date)] = [:]
-        for set in sets {
-            let old = byLoad[set.loadLb]
-            let last = max(old?.last ?? set.date, set.date)
-            byLoad[set.loadLb] = ((old?.sets ?? 0) + 1, max(old?.reps ?? 0, set.reps), last)
-        }
-        return byLoad.keys.sorted(by: >).prefix(weightsShown).compactMap { load in
-            byLoad[load].map {
-                Weight(
-                    loadLb: load, sets: $0.sets, bestReps: $0.reps, last: $0.last,
-                    lastText: "last \($0.last.formatted(.dateTime.month(.abbreviated).day()))")
-            }
-        }
-    }
-
     /// The loads' range with room above for the est. max label and below for the lightest dot.
     static func range(_ loads: [Double]) -> ClosedRange<Double> {
         guard let low = loads.min(), let high = loads.max() else { return 0...1 }

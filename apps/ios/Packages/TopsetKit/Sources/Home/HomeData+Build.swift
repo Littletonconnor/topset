@@ -58,7 +58,6 @@ nonisolated extension HomeData {
                 startsOn: started ? nil : calendar.firstDay)
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
-        mainLift = Self.mainLift(inputs.workouts)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
         volume = Self.volume(thisWeek, sets: inputs.loggedSets)
         latestRecord = Self.latestRecord(inputs.stats)
@@ -106,14 +105,6 @@ nonisolated extension HomeData {
                 changeLb: points.count > 1 ? last.1 - first.1 : nil, points: points.map(\.1), asOf: last.0,
                 dates: points.map(\.0))
         }
-    }
-
-    /// The lift logged in the most workouts.
-    static func mainLift(_ workouts: [Workout]) -> String? {
-        let counts = workouts.flatMap { Set($0.exercises.map(\.exerciseID)) }.reduce(into: [String: Int]()) {
-            $0[$1, default: 0] += 1
-        }
-        return counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
     }
 
     /// The lifts with an est. max, in the most workouts first, then by name.

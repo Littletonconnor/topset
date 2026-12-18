@@ -16,17 +16,13 @@ struct EditPinnedSheet: View {
     let insights: [String: HomeInsight]
     let onChange: ([HomeItemRecord]) -> Void
     @Environment(\.dismiss) private var dismiss
-    /// The Est. max card whose lifts are being chosen.
-    @State private var choosing: String?
 
     var body: some View {
         NavigationStack {
             List {
                 Section("Pinned") {
                     ForEach(pinned) { item in
-                        PinnedRow(
-                            title: title(item), systemImage: systemImage(item), opens: item.strengthWidget != nil,
-                            open: { choosing = item.id })
+                        PinnedRow(title: title(item), systemImage: systemImage(item))
                     }
                     .onMove { from, to in
                         var next = pinned
@@ -51,7 +47,6 @@ struct EditPinnedSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationDestination(item: $choosing) { chooseLifts($0) }
             .navigationTitle("Edit Pinned")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -64,20 +59,13 @@ struct EditPinnedSheet: View {
 
     private var pinned: [HomeItemRecord] { items.filter(\.isPinned) }
 
-    @ViewBuilder
-    private func chooseLifts(_ id: String) -> some View {
-        if let widget = items.first(where: { $0.id == id })?.strengthWidget {
-            ChooseLiftsList(data: data, widget: widget) { ids in
-                onChange(items.map { $0.id == id ? $0.choosingLifts(ids) : $0 })
-            }
-        }
-    }
-
     /// Charts not pinned yet, ready ones first, each keeping the library's order.
     private var addable: [WidgetType] {
         let present = Set(items.flatMap(HomeStarter.widgetTypes))
         let facts = data.facts
-        let open = WidgetType.allCases.filter { !present.contains($0) && !WidgetType.onWeekCard.contains($0) }
+        let open = WidgetType.allCases.filter {
+            !present.contains($0) && !WidgetType.onWeekCard.contains($0) && !HomeStarter.retired.contains($0)
+        }
         return open.filter { HomeStarter.isEligible($0, facts) } + open.filter { !HomeStarter.isEligible($0, facts) }
     }
 
@@ -89,13 +77,7 @@ struct EditPinnedSheet: View {
 
     private func title(_ item: HomeItemRecord) -> String {
         switch item {
-        case .widget(_, _, let widget):
-            let lifts = widget.type == .strength ? data.strengthLifts(widget) : []
-            if !lifts.isEmpty {
-                let names = lifts.map { LiftTrends.shortName($0.name) }.formatted(.list(type: .and))
-                return "\(widget.type.title) · \(names)"
-            }
-            return widget.type.title
+        case .widget(_, _, let widget): return widget.type.title
         case .stack(_, _, let widgets): return widgets.map(\.type.title).joined(separator: ", ")
         case .insight(_, _, let id): return insights[id.rawValue]?.record?.headline ?? String(localized: "Finding")
         case .aiStack: return String(localized: "Your AI")

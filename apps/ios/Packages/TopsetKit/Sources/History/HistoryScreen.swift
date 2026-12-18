@@ -5,8 +5,8 @@ import SwiftUI
 
 /// The History tab. Calendar first: the month with the days you trained in
 /// it and this week; tap a day for what you lifted, then a lift for its page.
-/// Lifts second: every lift you've done with its est. 1RM and how it moved,
-/// each opening the lift's page.
+/// Lifts second: a chart per main lift, stacked on the same dates, then every
+/// lift you've done with its est. 1RM and how it moved, each opening its page.
 public struct HistoryScreen: View {
     enum Mode: Hashable {
         case calendar, lifts
@@ -50,8 +50,11 @@ public struct HistoryScreen: View {
                     case .calendar:
                         pager
                     case .lifts:
-                        LiftsList(search: search)
-                            .padding(.horizontal, Space.s4)
+                        VStack(alignment: .leading, spacing: Space.s4) {
+                            if search.isEmpty { StrengthStack() }
+                            LiftsList(search: search)
+                        }
+                        .padding(.horizontal, Space.s4)
                     }
                 }
                 .padding(.bottom, Space.s6)

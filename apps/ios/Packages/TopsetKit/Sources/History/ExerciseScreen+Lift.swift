@@ -5,8 +5,8 @@ import SwiftUI
 import Training
 
 /// A lift's page, one scroll in the order a lifter asks: what's my max (a
-/// range until three sessions draw a line), how regularly do I do it, and at
-/// what weights and reps (the strength curve, then the heaviest weights).
+/// range until three sessions draw a line), how regularly do I do it, and how
+/// many reps I get at the weights I use most.
 /// Every session is one row away, at the end.
 extension ExerciseScreen {
     @ViewBuilder
@@ -16,13 +16,9 @@ extension ExerciseScreen {
             sectionTitle("Frequency")
             FrequencyCard(weeks: weeks)
         }
-        if let curve, !curve.bests.isEmpty {
-            sectionTitle("Weights and reps")
-            StrengthCurveCard(curve: curve)
-        }
-        if let curve, !curve.weights.isEmpty {
-            sectionTitle("Your heaviest weights")
-            WeightCountsCard(weights: curve.weights)
+        if let repsAtWeight, !repsAtWeight.weights.isEmpty {
+            sectionTitle("Reps at your weights")
+            RepsAtWeightCard(reps: repsAtWeight)
         }
         allSessionsRow
     }

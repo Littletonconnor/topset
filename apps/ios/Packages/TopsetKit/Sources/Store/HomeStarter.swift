@@ -20,8 +20,6 @@ public enum HomeStarter {
         public var daysTraining = 0
         public var hasProgram = false
         public var records = 0
-        /// The lift with the most sessions, for Strength.
-        public var mainLift: String?
         public var sleepNights = 0
         public var weighIns = 0
         public var goals = 0
@@ -42,9 +40,9 @@ public enum HomeStarter {
     /// The widgets each stage starts with, in order.
     static func starting(_ stage: Stage) -> [WidgetType] {
         switch stage {
-        case .beginner: [.week, .calendar, .strength]
-        case .building: [.week, .calendar, .strength, .records]
-        case .advanced: [.week, .calendar, .strength, .volume, .program]
+        case .beginner: [.week, .calendar]
+        case .building: [.week, .calendar, .records]
+        case .advanced: [.week, .calendar, .volume, .program]
         }
     }
 
@@ -59,10 +57,7 @@ public enum HomeStarter {
     }
 
     static func item(_ type: WidgetType, _ stage: Stage, _ facts: Facts) -> HomeItemRecord {
-        // Strength starts with no lift chosen, so it shows the most-trained three.
-        let widget = BuiltInWidget(type: type)
-        let size = stage == .beginner && type == .strength ? .small : size(of: type)
-        return .widget(id: "\(type.rawValue)-\(ULID.make())", size: size, widget: widget)
+        .widget(id: "\(type.rawValue)-\(ULID.make())", size: size(of: type), widget: BuiltInWidget(type: type))
     }
 
     /// This week and Calendar draw the same seven days, so Topset adds only
@@ -99,12 +94,12 @@ public enum HomeStarter {
     }
 
     /// The order Topset adds widgets in as they become eligible.
-    static let growth: [WidgetType] = [.week, .calendar, .strength, .records, .program, .volume, .recovery]
+    static let growth: [WidgetType] = [.week, .calendar, .records, .program, .volume, .recovery]
 
     /// Whether a widget has enough to show.
     public static func isEligible(_ type: WidgetType, _ facts: Facts) -> Bool {
         switch type {
-        case .strength: facts.mainLift != nil
+        case .strength: false
         case .week: facts.hasProgram || facts.workouts > 0
         case .calendar: facts.workouts > 0
         case .records: facts.records > 0
@@ -134,6 +129,26 @@ public enum HomeStarter {
         let order = starting(stage) + growth
         guard let type = order.first(where: { adds($0, beside: items, facts) }) else { return nil }
         return item(type, stage, facts)
+    }
+
+    /// Charts Home no longer draws: the Est. max card, whose lifts History's
+    /// Lifts tab now charts one above another. Older layouts may still hold one.
+    public static let retired: Set<WidgetType> = [.strength]
+
+    /// The items without retired charts. A stack left with one chart becomes
+    /// that chart; one left with none goes.
+    public static func withoutRetired(_ items: [HomeItemRecord]) -> [HomeItemRecord] {
+        items.compactMap { item in
+            switch item {
+            case .widget(_, _, let widget): return retired.contains(widget.type) ? nil : item
+            case .stack(let id, let size, let widgets):
+                let kept = widgets.filter { !retired.contains($0.type) }
+                if kept.count == widgets.count { return item }
+                if kept.count > 1 { return .stack(id: id, size: size, widgets: kept) }
+                return kept.first.map { .widget(id: id, size: size, widget: $0) }
+            case .insight, .aiStack: return item
+            }
+        }
     }
 
     public static func widgetTypes(_ item: HomeItemRecord) -> [WidgetType] {

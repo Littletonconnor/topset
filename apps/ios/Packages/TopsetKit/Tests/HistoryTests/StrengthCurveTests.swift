@@ -40,7 +40,6 @@ struct StrengthCurveTests {
         #expect(!anyNew)
         #expect(curve.options.isEmpty)
         #expect(curve.next == StrengthCurve.Next(loadLb: 265, reps: 8, bestLb: 225))
-        #expect(curve.weights.first?.loadLb == 265)
     }
 
     @Test("a year back: the grey line and the sentence compare each rep count")

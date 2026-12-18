@@ -162,8 +162,8 @@ public struct HomeScreen: View {
             .task(id: rebuildKey) { await rebuild() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
-                items = layouts.first?.items ?? []
-                highlights = HomeHighlight.from(data, skipping: data.pinnedLifts(items))
+                items = HomeStarter.withoutRetired(layouts.first?.items ?? [])
+                highlights = HomeHighlight.from(data)
             }
             .sheet(item: $sheet) { content(for: $0) }
         }

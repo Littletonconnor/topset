@@ -2,12 +2,12 @@ import Foundation
 import Store
 import Training
 
-/// What a lift's Weights and reps section draws, worked out once from its
-/// history: the heaviest weight done at each rep count, the curve the est.
-/// max predicts (which meets the left edge at the est. max itself), the sets
-/// of the last three months, the bests as of a point the lifter picks, the
-/// record nearest to falling, and the heaviest weights. Plain values, so
-/// every state is tested without a screen.
+/// What the mid-workout sheet's Where today sits draws, worked out once from
+/// a lift's history: the heaviest weight done at each rep count, the curve the
+/// est. max predicts (which meets the left edge at the est. max itself), the
+/// sets of the last three months, the bests as of a point back, and the
+/// record nearest to falling. Plain values, so every state is tested without
+/// a screen.
 nonisolated struct StrengthCurve: Hashable, Sendable {
     /// What the grey line compares against: the bests as of then.
     enum Compare: String, CaseIterable, Hashable, Sendable, Identifiable {
@@ -48,25 +48,12 @@ nonisolated struct StrengthCurve: Hashable, Sendable {
         let bestLb: Double?
     }
 
-    /// A heavy weight: how many working sets, the most reps, and when last.
-    nonisolated struct Weight: Hashable, Sendable, Identifiable {
-        let loadLb: Double
-        let sets: Int
-        let bestReps: Int
-        let last: Date
-        /// "last Dec 7", built once.
-        let lastText: String
-        var id: Double { loadLb }
-    }
-
     /// Rep counts on the curve: past 10, an estimate from reps says little about strength.
     static let reps = 1...10
     /// A best set this recently is new.
     static let newDays = 21
     /// The grey dots cover this many days.
     static let cloudDays = 91
-    /// Weights listed under Your heaviest weights.
-    static let weightsShown = 3
 
     /// The best of the last three sessions, as Your max shows it.
     let estMaxLb: Double?
@@ -79,7 +66,6 @@ nonisolated struct StrengthCurve: Hashable, Sendable {
     let then: [Compare: Then]
     let options: [Compare]
     let next: Next?
-    let weights: [Weight]
     /// The weight axis, in pounds.
     let range: ClosedRange<Double>
     /// What VoiceOver reads for the chart.
@@ -113,7 +99,6 @@ nonisolated struct StrengthCurve: Hashable, Sendable {
         self.then = then
         options = Compare.allCases.filter { then[$0] != nil }
         next = Self.next(bests)
-        weights = Self.weights(sets)
         let loads = bests.map(\.loadLb) + cloud.map(\.loadLb) + then.values.flatMap { $0.points.map(\.loadLb) }
         range = Self.range(loads + [estMaxLb ?? 0].filter { $0 > 0 })
         spoken = bests.map { "\($0.reps) reps, best \(loadLabel($0.loadLb))" }.joined(separator: ". ")

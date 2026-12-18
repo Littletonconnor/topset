@@ -30,21 +30,20 @@ extension HomeScreen {
                     HomeItemRecord.shift(
                         id, by: step, in: items, shown: PinnedSection.shown(items, pinned: pinned)))
             },
-            edit: { sheet = .editPinned },
-            chooseLifts: { sheet = .chooseLifts($0) })
+            edit: { sheet = .editPinned })
     }
 
     func edit(_ next: [HomeItemRecord]) {
         board.save(items: next, byLifter: true)
         items = next
-        highlights = HomeHighlight.from(data, skipping: data.pinnedLifts(next))
+        highlights = HomeHighlight.from(data)
     }
 
     /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
     func rebuild() async {
         data = await HomeData.load(from: context.container, now: now)
         week = WeekPlan(data: data)
-        highlights = HomeHighlight.from(data, skipping: data.pinnedLifts(items))
+        highlights = HomeHighlight.from(data)
         let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
             let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now
@@ -159,8 +158,6 @@ enum HomeSheet: Identifiable {
     case goal
     case aiSettings
     case insight(HomeInsight)
-    /// Choose lifts for the Est. max card with this id.
-    case chooseLifts(String)
 
     var id: String {
         switch self {
@@ -168,7 +165,6 @@ enum HomeSheet: Identifiable {
         case .goal: "goal"
         case .aiSettings: "ai"
         case .insight(let insight): insight.id
-        case .chooseLifts(let id): "lifts-\(id)"
         }
     }
 }
