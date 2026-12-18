@@ -24,7 +24,8 @@ enum RestAlert {
     /// rest ends off.
     static func follow(_ workout: Workout, athlete: Athlete?, now: Date = .now) {
         cancel()
-        guard wanted(by: athlete), let seconds = interval(until: workout.restEndsAt, now: now) else { return }
+        guard wanted(by: athlete), let endsAt = workout.restEndsAt, interval(until: endsAt, now: now) != nil
+        else { return }
         let progress = WorkoutProgress(workout)
         let next = progress.current.map { WorkoutActivity.nextSet($0, in: progress) }
         let content = UNMutableNotificationContent()
@@ -35,8 +36,6 @@ enum RestAlert {
         content.interruptionLevel = .timeSensitive
         content.relevanceScore = 1
         content.userInfo = ["link": DeepLink.workout.url?.absoluteString ?? ""]
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
-        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         guard let center else { return }
         let mine = generation
         Task {
@@ -45,7 +44,11 @@ enum RestAlert {
             if await center.notificationSettings().authorizationStatus == .notDetermined {
                 _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
             }
-            guard mine == generation else { return }
+            // Timed from now, after any prompt, so the wait for an answer doesn't
+            // push the sound past the rest's end.
+            guard mine == generation, let seconds = interval(until: endsAt, now: .now) else { return }
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+            let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
             center.add(request) { error in
                 if let error { Diagnostics.report(error, area: "rest-alert.schedule") }
             }
