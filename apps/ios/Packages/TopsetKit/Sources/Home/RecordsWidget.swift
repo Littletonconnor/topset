@@ -77,10 +77,10 @@ struct VolumeWidget: View {
         }
     }
 
-    /// "Chest needs 3 more" for the muscle furthest behind, of the three the card is about.
+    /// "Chest needs 3 more" for the muscle furthest behind, of every muscle the total counts.
     static func verdict(_ volume: [HomeData.Volume]) -> Verdict? {
         guard !volume.isEmpty else { return nil }
-        let behind = volume.prefix(3).filter { $0.sets < $0.target }
+        let behind = volume.filter { $0.sets < $0.target }
         guard let most = behind.max(by: { $0.target - $0.sets < $1.target - $1.sets }) else { return .up("On track") }
         let short = Int((most.target - most.sets).rounded(.up))
         return .neutral("\(most.group) needs \(short) more")
