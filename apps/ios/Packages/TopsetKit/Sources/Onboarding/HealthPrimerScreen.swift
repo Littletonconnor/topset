@@ -4,8 +4,9 @@ import SwiftData
 import SwiftUI
 
 /// Topset's own Apple Health screen before iOS asks: what it saves, what it
-/// reads and why, so the system sheet's switches make sense. "Not now" never
-/// nags; Health can be turned on later from You › Apple Health.
+/// reads and why, so the system sheet's switches make sense. Its one button
+/// always leads to iOS's sheet, where the lifter turns off anything they
+/// don't want; Health can be changed later from You › Apple Health.
 struct HealthPrimerScreen: View {
     let athlete: Athlete
     let request: @MainActor @Sendable () async -> Void
@@ -21,17 +22,18 @@ struct HealthPrimerScreen: View {
             subtitle: "Workouts count toward your Activity rings. Sleep and heart rate feed readiness.",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
-            secondary: "Not now",
-            onSecondary: onDone,
             onPrimary: allow
         ) {
             Section(label: "Topset saves") {
                 PrimerRow(
-                    "Workouts", detail: "Strength training, time and calories",
+                    "Workouts", detail: "Strength training, time, calories and cardio distance",
                     systemImage: "figure.strengthtraining.traditional")
+                PrimerRow("Body", detail: "The body weight, waist and body fat you log", systemImage: "scalemass")
             }
             Section {
-                PrimerRow("Bodyweight", detail: "For pull-ups, dips and push-ups", systemImage: "scalemass")
+                PrimerRow(
+                    "Body", detail: "Body weight, waist and body fat, for pull-ups and your Body page",
+                    systemImage: "scalemass")
                 PrimerRow("Resting heart rate and HRV", detail: "For readiness", systemImage: "heart")
                 PrimerRow("Sleep", detail: "For readiness", systemImage: "bed.double")
             } header: {

@@ -135,14 +135,9 @@ thread "Prepare the App Store submission"):
 - [ ] 🙋 **EU trader status** (since 18 Dec; thread "Apple release to-do").
       App Store Connect › Business › Digital Services Act. Recommended: say
       you are not a trader while Topset is free with no purchases, so no
-      address or phone is shown on the EU App Store. If you'd rather sell in
-      the EU later as a trader, your address, phone and email go on the page.
-- [ ] 🙋 **Permission screens without Not now** (since 18 Dec; thread
-      "Apple release to-do"). App Review rejects a screen before an iOS
-      permission prompt that lets you skip the prompt, and Health and
-      Notifications both have Not now under the main button. Recommended:
-      one Continue button that always opens the iOS prompt, where Don't
-      Allow is the way out. See Pass App Review below.
+      address or phone is shown on the EU App Store. Once Topset charges (see
+      Before charging), switch to trader; your address, phone and email then
+      go on the page, so a business address may be worth getting first.
 - [ ] 🙋 **Submit:** once a build with these changes has passed macOS CI
       and you've tried it from TestFlight, pick it on the version page, Add
       for Review, then Submit.
@@ -269,53 +264,59 @@ MacroFactor).
 ## Pass App Review
 
 Apple's App Review Guidelines and the iOS 26 rules checked against the app
-on 18 Dec (thread "Apple release to-do"). Each item is a rejection risk,
-most likely first. Already fine: built with Xcode 26 for iOS 26 (Apple's
-floor since 28 April 2026), works without an account, account deletion in
-the app ends Sign in with Apple, Apple's own sign-in button, privacy policy
-names each AI company and what it gets, privacy manifest with Sentry's own,
-no tracking, ads or purchases, Health data never used for ads, encryption
-answered, Live Activities only for a running workout.
+on 18 Dec (thread "Apple release to-do"); Connor said to do them all.
+Already fine: built with Xcode 26 for iOS 26 (Apple's floor since 28 April
+2026), works without an account, account deletion in the app ends Sign in
+with Apple, Apple's own sign-in button, privacy policy names each AI
+company and what it gets, privacy manifest with Sentry's own, no tracking,
+ads or purchases, Health data never used for ads, encryption answered,
+Live Activities only for a running workout.
 
-- [ ] 🤖 **Ask in the app before any AI gets data** (guideline 5.1.2(i),
-      since November 2025: say what personal data goes to a third-party
-      AI, name who gets it, and get explicit permission first). Today the
-      app says "Your AI reads your training" and the real ask is on the web
-      consent page, which a reviewer may never reach; App Review has
-      rejected apps whose consent it couldn't find in the app. Before
-      Topset first opens Claude, ChatGPT or Gemini (Connect steps, Ask your
-      AI, Home check-in links), show once per AI app what it will see
-      (workouts, programs, goals and limits, body weight and measurements,
-      Health readings only if ticked) and who makes it (Anthropic, OpenAI,
-      Google), with Allow and Cancel. Draw it on the canvas first. Say
-      where it is in the App Review notes.
-- [ ] 🤖 **Health purpose strings that name everything** (5.1.1(i) and
-      5.1.3: disclose the specific health data). The read string leaves
-      out waist and body fat; the write string says only workouts, but
-      Topset also saves body weight, measurements and workout distance.
-      Rewrite both in the voice rules.
-- [ ] 🤖 **Permission screens always lead to the iOS prompt** (5.1.1(iv);
-      waits on Connor's pick above). Health and Notifications primers get
-      one Continue button and no Not now; Turn on notifications becomes
-      Continue.
-- [ ] 🤖 **Check every screen on an iPad.** Topset is iPhone-only, but iPad
-      owners can still install it and App Review often tests on an iPad
-      (2.4.1). Add an iPad simulator, iPhone app in compatibility mode, to
-      the Sweep, and fix anything cut off or broken.
-- [ ] 🤖 **Screenshots taken from the real app** (2.3.3: show the app in
-      use). Today's six are drawn from the canvas boards. Capture them from
-      the Release build on the 6.9-inch simulator with the demo lifter, so
-      they match what a reviewer sees, and keep the captions.
-- [ ] 🤖 **Version 1.0.** `MARKETING_VERSION` is 0.1 in every target.
-- [ ] 🤖 **Icon Composer app icon.** The icon is one 1024 PNG, so iOS 26
-      makes its own dark, tinted and clear looks. Build the Stack icon as
-      layers in Icon Composer so each look is drawn on purpose.
-- [ ] 🤖 **Privacy manifests in the widgets and share extension** list the
-      same diagnostic data as the app, if Sentry runs there.
-- [ ] 🙋 **Accessibility labels** in App Store Connect (optional today, shown
-      on the product page): once the Sweep's accessibility audit is clean,
-      tick VoiceOver, Larger Text, Dark Interface, Sufficient Contrast and
-      Reduced Motion for the main jobs.
+- [x] 🤖 **Ask in the app before any AI gets data** (guideline 5.1.2(i)).
+      Before an AI app's steps, Topset shows once per app what it will see
+      and which company makes it, with Allow and Don't allow.
+- [x] 🤖 **Health purpose strings that name everything** (5.1.1(i), 5.1.3),
+      and the Health screen lists body weight, waist and body fat both ways.
+- [x] 🤖 **Permission screens always lead to the iOS prompt** (5.1.1(iv)):
+      Health and Notifications have one Continue button, no Not now.
+- [x] 🤖 **Version 1.0** in every target.
+- [x] 🤖 **Widgets' privacy manifest** lists the diagnostic data Sentry
+      sends from them, as the app's does.
+- [x] 🤖 **Screenshots from the real app and an iPad**: a hand-started iOS
+      run (Actions › iOS › Run workflow on main) now also saves the six App
+      Store screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the main screens on an iPad (`ipad/`) in its `screenshots`
+      artifact.
+- [ ] 🙋 **Run the iOS workflow on main by hand** once this is merged, so the
+      new screenshots exist (cloud threads can't start it).
+- [ ] 🤖 **Fix what the iPad screenshots show** and swap the canvas-drawn App
+      Store screenshots for the real ones, with their captions.
+- [ ] 🤖 **Say where the AI consent is in the App Review notes** (board 0.20):
+      You › AI connections › Claude shows it first.
+- [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one
+      1024 PNG, so iOS 26 makes its own dark, tinted and clear looks. The
+      Stack's three bars as layers in Icon Composer, which only runs on a
+      Mac, let each look be drawn on purpose.
+- [ ] 🙋 **Accessibility labels** in App Store Connect (optional, shown on the
+      product page): once the Sweep's audit is clean, tick VoiceOver, Larger
+      Text, Dark Interface, Sufficient Contrast and Reduced Motion.
+
+### Before charging
+
+Connor plans a subscription later (18 Dec); Topset launches free first.
+Before the first paid build:
+
+- [ ] 🙋 **Pick what stays free.** The free app must stay complete (Topset
+      works without AI, and Apple's 4.2), so decide what the subscription
+      adds.
+- [ ] 🤖 **Sell it with Apple's in-app purchase** (3.1.1): anything that
+      unlocks features, MCP access included. US lifters may also be sent to
+      a web checkout.
+- [ ] 🤖 **A paywall that meets 3.1.2**: price and renewal period shown
+      before buying, Restore Purchases, and Terms and Privacy links in the
+      app; a Terms of Use link on the App Store page.
+- [ ] 🙋 **App Store Connect**: Paid Apps agreement, bank and tax forms,
+      the App Store Small Business Program (15% instead of 30%), and EU
+      trader status.
 
 ## Coaching that learns you
 

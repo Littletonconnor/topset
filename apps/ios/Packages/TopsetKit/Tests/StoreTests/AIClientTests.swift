@@ -24,6 +24,15 @@ struct AIClientTests {
         #expect(AIClient.claude.title == "Claude")
     }
 
+    @Test("every named app says which company makes it, before anything is shared")
+    func makers() {
+        #expect(AIClient.claude.maker == "Anthropic")
+        #expect(AIClient.chatgpt.maker == "OpenAI")
+        #expect(AIClient.gemini.maker == "Google")
+        #expect(AIClient.cursor.maker == "xAI")
+        #expect(AIClient.other.maker == nil)
+    }
+
     @Test("only Claude can be added from the phone, so only Claude has an Open link")
     func openLinks() {
         #expect(AIClient.claude.openURL?.absoluteString == "https://claude.ai/customize/connectors")

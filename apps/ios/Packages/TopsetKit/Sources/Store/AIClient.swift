@@ -28,6 +28,18 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// The company that makes the app, named before anything is shared with
+    /// it; nil for another app.
+    public var maker: String? {
+        switch self {
+        case .claude: "Anthropic"
+        case .chatgpt: "OpenAI"
+        case .gemini: "Google"
+        case .cursor: "xAI"
+        case .other: nil
+        }
+    }
+
     /// The row title in Choose your app.
     public var title: String {
         self == .other ? "Another app" : name
