@@ -34,6 +34,23 @@ public enum ExerciseStatsQuery {
             uniquingKeysWith: { first, _ in first })
     }
 
+    /// What progression last decided for a lift, and the line it gave.
+    public struct Decided: Hashable, Sendable {
+        public var because: String
+        public var decision: NextTargetResult.Decision
+    }
+
+    /// Each exercise's last progression decision, in one fetch, read when a
+    /// workout opens so Why this weight can say which rule set the load.
+    public static func decisions(for exerciseIDs: Set<String>, in context: ModelContext) -> [String: Decided] {
+        let ids = Array(exerciseIDs)
+        let descriptor = FetchDescriptor<ExerciseStats>(predicate: #Predicate { ids.contains($0.exerciseID) })
+        let stats = (try? context.fetch(descriptor)) ?? []
+        return Dictionary(
+            stats.map { ($0.exerciseID, Decided(because: $0.because, decision: $0.decision)) },
+            uniquingKeysWith: { first, _ in first })
+    }
+
     /// The lifts in `exerciseIDs` last done more than 4 weeks before `date`,
     /// whose first load back starts lighter.
     public static func backFromBreak(_ exerciseIDs: Set<String>, on date: Date, in context: ModelContext) -> Set<String>
