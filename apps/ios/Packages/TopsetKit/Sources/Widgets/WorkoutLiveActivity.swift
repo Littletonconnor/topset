@@ -140,7 +140,6 @@ extension Font {
     static let liveTimer = Font.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit()
     /// The rest in the expanded island, beside the camera.
     static let expandedTimer = Font.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit()
-    /// How long the rest has run over, smaller and grey.
     /// The set when no rest runs.
     static let liveNumber = Font.system(size: 36, weight: .heavy, design: .rounded).monospacedDigit()
     /// The set under a running rest.
