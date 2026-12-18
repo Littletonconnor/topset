@@ -53,6 +53,8 @@ struct ExerciseSets: View {
                         actions: actions.sets
                     )
                     .padding(.vertical, Space.s1)
+                    // The page scrolls to it by this id when the keypad opens on it.
+                    .id(set.id)
                 } else {
                     line(set, label: label, columns: columns, best: best)
                 }
