@@ -92,56 +92,28 @@ step is left (thread "Cap spending and lock down third-party services"):
       hard limit $10. At the hard limit Railway stops the API until the next
       month.
 
-### Submit to the App Store
+### App Review
 
-Everything to paste is drawn on the
-[design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations),
-section "App Store" at the bottom of the Design system page: boards 0.13 to 0.18
-are the screenshots, 0.19 the product page, 0.20 App Privacy, age rating and
-App Review notes. The screenshots to upload are the real ones (1320 × 2868),
-in the project files under `app-store/screenshots-real/`. In this order (since 17 Dec;
-thread "Prepare the App Store submission"):
+Topset 1.0 (build 568.1) was submitted on 18 Dec and is waiting for review. It
+releases on its own once Apple approves it. App Store Connect is filled in from
+the [design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations)
+boards 0.19 and 0.20; the screenshots are in the project files under
+`app-store/screenshots-6.3/` (1206 × 2622, the size the version page's iPhone
+slot takes). It is iPhone only (no Mac or Vision Pro), in 174 countries (not
+China mainland, which needs a security assessment and an AI filing first),
+EU non-trader, and not a medical device.
 
-- [x] 🙋 **Turn on support@gettopset.app.** Cloudflare › gettopset.app ›
-      Email › Email Routing › Enable, then add the custom address `support`
-      sending to your own inbox and verify it. The privacy policy, terms and
-      Help page all name this address, and Apple checks it works.
+- [ ] 🙋 **Forward anything Apple sends** (questions or a rejection) to a
+      thread, which fixes it and resubmits.
 - [ ] 🙋 **Read and OK the privacy policy** at
       [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and
       glance at [Help](https://mcp.gettopset.app/support) and
       [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
       edits `apps/api/src/http/privacyPage.ts`.
-- [x] 🙋 **Add the Sign in with Apple key to Railway.** Apple Developer ›
-      Keys › +, tick Sign in with Apple for app.topset.Topset, download the
-      .p8, then in Railway set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
-      `APPLE_SIGN_IN_KEY` (the file's whole text). Delete account then ends
-      Apple's grant, which App Review checks.
-- [ ] 🙋 **App Information** in App Store Connect: Subtitle, Primary
-      category Health & Fitness, Privacy Policy URL, and the age rating
-      answers (board 0.20; the result is 9+).
-- [ ] 🙋 **App Privacy:** enter the answers on board 0.20 (email, Health,
-      Fitness, other user content and user ID linked; crash, performance and
-      other diagnostic data not linked; nothing used for tracking), then
-      Publish.
-- [ ] 🙋 **The version page:** promotional text, description, keywords,
-      support URL and copyright from board 0.19, and the five screenshots in
-      `app-store/screenshots-real/`, in their numbered order, under iPhone
-      6.9-inch.
-- [ ] 🙋 **Price:** Pricing and Availability. Recommended Free, every
-      country; there are no in-app purchases.
-- [ ] 🙋 **App Review information:** paste the notes from board 0.20, turn
-      Sign-in required off, add your contact details, and attach a 1 to 2
-      minute screen recording of connecting Claude (the steps are in the
-      notes).
-- [ ] 🙋 **EU trader status** (since 18 Dec; thread "Apple release to-do").
-      App Store Connect › Business › Digital Services Act. Recommended: say
-      you are not a trader while Topset is free with no purchases, so no
-      address or phone is shown on the EU App Store. Once Topset charges (see
-      Before charging), switch to trader; your address, phone and email then
-      go on the page, so a business address may be worth getting first.
-- [ ] 🙋 **Submit:** once a build with these changes has passed macOS CI
-      and you've tried it from TestFlight, pick it on the version page, Add
-      for Review, then Submit.
+- [ ] 🙋 **Send mail as support@gettopset.app** from Gmail: Settings ›
+      Accounts › Add another email address, SMTP `smtp.resend.com`, port 465
+      (SSL), user `resend`, a Resend API key as the password. Mail to
+      support@ already reaches Gmail under the Topset Support label.
 
 ## Outcomes
 
@@ -972,7 +944,7 @@ from before then require it when they read settings.
 ### Opening to other people
 
 - [x] 🤖 Privacy policy: written 17 Dec; Connor's OK is under Waiting on
-      Connor › Submit to the App Store.
+      Connor › App Review.
 - [ ] 🤖 Public sign-up.
 - [ ] 🙋 Decide on billing.
 
