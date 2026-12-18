@@ -44,6 +44,8 @@ struct SupersetCard: View {
                         actions: actions.sets
                     )
                     .padding(.vertical, Space.s1)
+                    // The page scrolls to it by this id when the keypad opens on it.
+                    .id(set.id)
                 } else {
                     SetLine(
                         set: set, label: label(of: set), columns: columns,
