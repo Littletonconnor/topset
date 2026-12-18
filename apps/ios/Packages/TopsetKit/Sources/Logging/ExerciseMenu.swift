@@ -82,17 +82,6 @@ struct ExerciseMenu: View {
 }
 
 extension ExerciseMenu {
-    /// What Why this weight says, in order: "Finding its weight" or "Settling
-    /// in" while Topset learns the lift, then the target's reason, then how to
-    /// set up a floor pull lighter than plate height. Nil when there's nothing
-    /// to say, and then the menu has no Why this weight.
-    static func why(_ calibration: CalibrationState?, reason: String?, onBlocks: Bool = false) -> [String]? {
-        let blocks =
-            onBlocks ? String(localized: "Set the bar on blocks or stacked plates so it starts at mid-shin.") : nil
-        let lines = [calibration.flatMap(WorkoutSummaryText.calibration), reason, blocks].compactMap(\.self)
-        return lines.isEmpty ? nil : lines
-    }
-
     /// A deadlift whose next working load sits under the lifter's plate
     /// height (135 lb, 60 kg in a standard gym): the bar has to be raised to
     /// start where full plates would.
@@ -106,25 +95,41 @@ extension ExerciseMenu {
     }
 }
 
-/// A few lines that explain, from the lift's ⋯ menu. Why this weight: whether
-/// Topset is still finding its weight, then the target's reason ("Hit 8, 8,
-/// 8. Adding 5 lb."). How to do it: the lift's form cues. Explains only, so
-/// it has a close button and no Done.
+/// A few parts that explain, from the lift's ⋯ menu. Why this weight: a
+/// titled part for each thing behind today's load, each with what it means
+/// and what to do. How to do it: the lift's form cues, one line each.
+/// Explains only, so it has a close button and no Done.
 struct ExplainSheet: View {
     let title: LocalizedStringKey
-    let lines: [String]
+    let parts: [WhyThisWeight.Part]
     @Environment(\.dismiss) private var dismiss
+
+    init(title: LocalizedStringKey, parts: [WhyThisWeight.Part]) {
+        self.title = title
+        self.parts = parts
+    }
+
+    /// Plain lines with no titles, such as form cues.
+    init(title: LocalizedStringKey, lines: [String]) {
+        self.init(title: title, parts: lines.map { WhyThisWeight.Part(title: $0) })
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                ForEach(lines, id: \.self) { line in
-                    Text(verbatim: line).font(.topsetBody).foregroundStyle(Palette.ink)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    ForEach(parts, id: \.self) { part in
+                        if part.reason == nil, part.detail == nil {
+                            Text(verbatim: part.title).font(.topsetBody).foregroundStyle(Palette.ink)
+                        } else {
+                            explained(part)
+                        }
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Space.s5)
+                .padding(.top, Space.s2)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(.horizontal, Space.s5)
-            .padding(.top, Space.s2)
             .background(Palette.bg)
             .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
@@ -134,8 +139,23 @@ struct ExplainSheet: View {
                 }
             }
         }
-        .presentationDetents([.fraction(0.3), .medium])
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+    }
+
+    /// The state as a headline, today's line under it, then what it means.
+    private func explained(_ part: WhyThisWeight.Part) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(verbatim: part.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let reason = part.reason {
+                Text(verbatim: reason).font(.topsetBody).foregroundStyle(Palette.ink)
+            }
+            if let detail = part.detail {
+                Text(verbatim: detail).font(.topsetBody).foregroundStyle(Palette.ink2)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

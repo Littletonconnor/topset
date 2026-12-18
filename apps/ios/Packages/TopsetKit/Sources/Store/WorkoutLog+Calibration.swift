@@ -19,14 +19,23 @@ extension WorkoutLog {
     /// their page says "Finding its weight". Reads each lift's history, so screens
     /// call it when the workout opens or its lifts change, never on a tap.
     public func calibratingLifts(in workout: Workout) -> [String: CalibrationState] {
+        unsureLifts(in: workout).mapValues(\.state)
+    }
+
+    /// The same lifts with their whole calibration: how far along, and where
+    /// the first guess came from, for Why this weight.
+    public func unsureLifts(in workout: Workout) -> [String: Calibration] {
         let nearFailure = nearFailureSessions()
         let offset = knownOffset(before: workout.startedAt)
-        var states: [String: CalibrationState] = [:]
-        for exercise in workout.exercises where states[exercise.exerciseID] == nil {
-            let state = calibrationState(of: exercise, nearFailure: nearFailure, offset: offset)
-            if state != .calibrated { states[exercise.exerciseID] = state }
+        var unsure: [String: Calibration] = [:]
+        var seen: Set<String> = []
+        for exercise in workout.exercises where seen.insert(exercise.exerciseID).inserted {
+            guard let calibration = calibration(of: exercise, nearFailure: nearFailure, offset: offset),
+                calibration.state != .calibrated
+            else { continue }
+            unsure[exercise.exerciseID] = calibration
         }
-        return states
+        return unsure
     }
 
     /// How sure Topset is of this lift's strength, from its sessions before
