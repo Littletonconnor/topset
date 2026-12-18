@@ -39,22 +39,20 @@ struct BodyScreen: View {
         }
     }
 
+    /// One card: the 7-day average, its chart once there are two days, then
+    /// every weigh-in, so even a first one can be opened and changed.
     @ViewBuilder
     private func weightSections(_ days: [BodyQuery.Day]) -> some View {
-        if let trend = BodyQuery.trend(days) {
-            Section {
-                BodyHero(kind: .bodyweightLb, trend: trend, loggedToday: days.first?.localDate == today)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-        }
-        if days.count > 1 {
-            Section {
-                BodyChart(kind: .bodyweightLb, days: days)
-                    .padding(.vertical, Space.s2)
-                NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
-                    Text("Every weigh-in")
+        Section {
+            if let trend = BodyQuery.trend(days) {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    BodyHero(kind: .bodyweightLb, trend: trend, loggedToday: days.first?.localDate == today)
+                    if days.count > 1 { BodyChart(kind: .bodyweightLb, days: days) }
                 }
+                .padding(.vertical, Space.s2)
+            }
+            NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
+                Text("Every weigh-in")
             }
         }
     }
