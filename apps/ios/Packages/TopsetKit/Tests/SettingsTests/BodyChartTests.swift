@@ -37,8 +37,10 @@ struct BodyChartTests {
 
     @Test("falls back to an offered span once old entries are deleted")
     func shownAfterDelete() {
-        #expect(BodyChart.shown(.year, days: days([0, 1, 320]), now: now) == .year)
-        #expect(BodyChart.shown(.year, days: days([0, 1]), now: now) == .month)
+        let year = days([0, 1, 320])
+        let short = days([0, 1])
+        #expect(BodyChart.shown(.year, offered: BodyChart.spans(year, now: now), days: year, now: now) == .year)
+        #expect(BodyChart.shown(.year, offered: BodyChart.spans(short, now: now), days: short, now: now) == .month)
     }
 
     @Test("a steady weight sits mid-chart on whole-number ticks")

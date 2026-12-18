@@ -58,9 +58,10 @@ extension BodyChart {
         return offered
     }
 
-    /// `picked` while it's still offered, else the span the chart opens on.
-    static func shown(_ picked: Span, days: [BodyQuery.Day], now: Date = .now) -> Span {
-        spans(days, now: now).contains(picked) ? picked : defaultSpan(days, now: now)
+    /// `picked` while it's still offered; once deleted entries take a span
+    /// away, the span the chart opens on. Only that fallback walks the days.
+    static func shown(_ picked: Span, offered: [Span], days: [BodyQuery.Day], now: Date = .now) -> Span {
+        offered.contains(picked) ? picked : defaultSpan(days, now: now)
     }
 
     /// The shortest offered span from 3M up that holds at least 3 days, so a
