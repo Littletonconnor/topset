@@ -2,6 +2,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 @MainActor
 @Suite("Set order")
@@ -66,5 +67,32 @@ struct WorkoutLogSetOrderTests {
         #expect(entry.orderedSets.map(\.id) == [sets[1].id, sets[2].id, sets[0].id])
         log.moveSet(sets[0], onto: sets[1])
         #expect(entry.orderedSets.map(\.id) == [sets[0].id, sets[1].id, sets[2].id])
+    }
+
+    @Test("a set made a warm-up joins the warm-ups, before the first working set")
+    func madeWarmUp() {
+        let entry = log.add(bench, to: log.start(), for: nil)
+        log.addSet(to: entry)
+        let sets = entry.orderedSets
+        log.setType(sets[0], SetType.warmup)
+        log.setType(sets[3], SetType.warmup)
+        let expected: [String] = [sets[0].id, sets[3].id, sets[1].id, sets[2].id]
+        #expect(entry.orderedSets.map(\.id) == expected)
+        let types: [SetType] = entry.orderedSets.map(\.type)
+        #expect(types == [SetType.warmup, SetType.warmup, SetType.working, SetType.working])
+        #expect(entry.orderedSets.map(\.position) == [1, 2, 3, 4])
+    }
+
+    @Test("a warm-up made a working set leads the working sets, after the last warm-up")
+    func madeWorking() {
+        let entry = log.add(bench, to: log.start(), for: nil)
+        let sets = entry.orderedSets
+        log.setType(sets[1], SetType.warmup)
+        log.setType(sets[2], SetType.warmup)
+        #expect(entry.orderedSets.map(\.id) == [sets[1].id, sets[2].id, sets[0].id])
+        log.setType(sets[1], SetType.working)
+        #expect(entry.orderedSets.map(\.id) == [sets[2].id, sets[1].id, sets[0].id])
+        let types: [SetType] = entry.orderedSets.map(\.type)
+        #expect(types == [SetType.warmup, SetType.working, SetType.working])
     }
 }
