@@ -59,7 +59,9 @@ nonisolated extension HomeData {
         }
         lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
-        volume = Self.volume(thisWeek, sets: inputs.loggedSets)
+        let fourWeeksAgo = Calendar.iso.date(byAdding: .day, value: -28, to: now) ?? now
+        volume = Self.volume(
+            thisWeek, recent: inputs.workouts.filter { $0.startedAt >= fourWeeksAgo }, sets: inputs.loggedSets)
         latestRecord = Self.latestRecord(inputs.stats)
         recordsThisMonth = inputs.stats.count { ($0.bestAt ?? .distantPast) > now.addingTimeInterval(-30 * 86_400) }
         let days = inputs.health.compactMap { day in
@@ -67,8 +69,9 @@ nonisolated extension HomeData {
         }
         lastNight = LastNight(days, today: LocalDate.string(for: now))
         sleepNights = days.count { $0.kind == .sleepMin }
-        weighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12).map(
-            \.value)
+        let lastWeighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12)
+        weighIns = lastWeighIns.map(\.value)
+        weighInsSince = lastWeighIns.first.flatMap { LocalDate.date(from: $0.localDate) }
         bodyweights = days.filter { $0.kind == .bodyweightLb }.map {
             BodyEntry(localDate: $0.localDate, value: $0.value)
         }
@@ -78,8 +81,8 @@ nonisolated extension HomeData {
                 goal.exerciseID.flatMap { lifts[$0]?.e1rmLb } ?? (goal.kind == "bodyweight" ? weighIns.last : nil)
             let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Bodyweight")
             return GoalProgress(
-                id: goal.id, title: "\(name) \(Int(goal.loadLb))", currentLb: current, targetLb: goal.loadLb,
-                reached: goal.status == .reached)
+                id: goal.id, name: name, isBodyweight: goal.exerciseID == nil, currentLb: current,
+                targetLb: goal.loadLb, reached: goal.status == .reached)
         }
     }
 
@@ -120,14 +123,26 @@ nonisolated extension HomeData {
     }
 
     /// Hard sets this week per muscle group, counted as the training summary
-    /// counts them (a secondary muscle half), each against the floor of the
-    /// band the lifter's AI reads for that group.
-    static func volume(_ thisWeek: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [Volume] {
+    /// counts them (RPE 7 or more, or unrated; a secondary muscle half), each
+    /// against the floor of the band the lifter's AI reads for that group. A
+    /// group trained in the last four weeks but not yet this week reads 0, so
+    /// a skipped muscle shows instead of dropping out. Most sets first.
+    static func volume(
+        _ thisWeek: [Workout], recent: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]
+    ) -> [Volume] {
         var sets: [MuscleGroup: Double] = [:]
         for exercise in thisWeek.flatMap(\.exercises) {
-            let done = Double((logged[exercise.persistentModelID] ?? []).count { $0.type == .working })
+            let done = (logged[exercise.persistentModelID] ?? []).reduce(0) { $0 + SetMath.hardSetCredit($1.input) }
             guard done > 0, let input = Catalog.exercise(exercise.exerciseID)?.input else { continue }
             for (group, credit) in MuscleCredits(input).groups { sets[group, default: 0] += credit * done }
+        }
+        for exercise in recent.flatMap(\.exercises) {
+            guard let input = Catalog.exercise(exercise.exerciseID)?.input,
+                (logged[exercise.persistentModelID] ?? []).contains(where: { SetMath.isHardSet($0.input) })
+            else { continue }
+            for (group, _) in MuscleCredits(input).groups where PlanVolume.range(for: group).lowerBound > 0 {
+                sets[group, default: 0] += 0
+            }
         }
         return sets.sorted { ($0.value, $1.key.rawValue) > ($1.value, $0.key.rawValue) }.map {
             Volume(group: PlanReview.name($0.key), sets: $0.value, target: PlanVolume.range(for: $0.key).lowerBound)

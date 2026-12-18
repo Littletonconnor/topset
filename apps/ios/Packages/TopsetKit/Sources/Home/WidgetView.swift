@@ -49,18 +49,18 @@ extension WidgetSizeClass {
 }
 
 extension WidgetType {
-    /// The widget's name in the gallery and menus.
+    /// The widget's name: on its card, in Edit Pinned and in menus, the same everywhere.
     var title: String {
         switch self {
         case .strength: String(localized: "Est. max")
         case .week: String(localized: "Week")
         case .calendar: String(localized: "Calendar")
         case .records: String(localized: "Records")
-        case .volume: String(localized: "Hard sets")
+        case .volume: String(localized: "Sets per muscle")
         case .program: String(localized: "Program")
-        case .consistency: String(localized: "Consistency")
-        case .recovery: String(localized: "Recovery")
-        case .bodyweight: String(localized: "Bodyweight")
+        case .consistency: String(localized: "Days trained")
+        case .recovery: String(localized: "Sleep")
+        case .bodyweight: String(localized: "Body weight")
         case .goal: String(localized: "Goal")
         case .wilks: String(localized: "Wilks")
         }
@@ -88,13 +88,13 @@ extension WidgetType {
         case .strength: "chart.line.uptrend.xyaxis"
         case .week, .calendar: "calendar"
         case .records: "star.fill"
-        case .volume: "square.stack.3d.up.fill"
+        case .volume: "chart.bar.fill"
         case .program: "list.bullet.rectangle"
         case .consistency: "checkmark.seal.fill"
         case .recovery: "moon.fill"
         case .bodyweight: "figure"
         case .goal: "flag.fill"
-        case .wilks: "trophy"
+        case .wilks: "trophy.fill"
         }
     }
 }

@@ -1,15 +1,19 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftUI
 
-/// Where am I in the block? The week, and the block as one bar of weeks.
+/// Where am I in the block? The week and the program's name, and the block
+/// as one bar of weeks. The verdict speaks only when something changes: the
+/// start day, or the block done.
 struct ProgramWidget: View {
     let data: HomeData
     let size: WidgetSizeClass
 
     var body: some View {
         WidgetTile(
-            label: "Program", systemImage: "list.bullet.rectangle", tint: Palette.accentText, size: size,
+            label: WidgetType.program.title, systemImage: WidgetType.program.systemImage, tint: Palette.accentText,
+            size: size,
             verdict: verdict, event: isDone, opens: true
         ) {
             if let program = data.program {
@@ -19,7 +23,9 @@ struct ProgramWidget: View {
                     } else {
                         WidgetNumber(value: "\(program.weeks)", unit: "weeks")
                     }
-                    if size != .small { Text(program.name).font(.topsetFootnote).lineLimit(1) }
+                    if size != .small {
+                        Text(verbatim: program.name).font(.topsetFootnote).foregroundStyle(Palette.ink2).lineLimit(1)
+                    }
                     HStack(spacing: 3) {
                         ForEach(1...max(program.weeks, 1), id: \.self) { week in
                             Capsule().fill(week <= program.week ? Palette.accent : Palette.track).frame(height: 6)
@@ -27,7 +33,7 @@ struct ProgramWidget: View {
                     }
                 }
             } else {
-                EmptyWidgetBody(sentence: "Start a program to see where you are in it.")
+                EmptyWidgetBody(sentence: "Start a program to see where you are in it.", outline: false)
             }
         }
     }
@@ -40,6 +46,7 @@ struct ProgramWidget: View {
         guard let program = data.program else { return nil }
         if let starts = program.startsOn { return .neutral("Starts \(starts.formatted(.dateTime.weekday(.wide)))") }
         if isDone { return .up("Block done") }
-        return .neutral("\(program.weeks - program.week) weeks left")
+        // "Week 3 of 8" and the bar already say how far; a weeks-left line would say it a third time.
+        return nil
     }
 }
