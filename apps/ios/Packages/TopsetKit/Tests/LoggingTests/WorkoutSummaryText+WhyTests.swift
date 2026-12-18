@@ -7,7 +7,7 @@ import Training
 @Suite("Workout complete: why and what adds weight")
 struct WorkoutSummaryWhyTests {
     private func lift(
-        _ decision: NextTargetResult.Decision, reps: [Double], load: Double? = 100, at today: Double = 100
+        _ decision: NextTargetResult.Decision, reps: [Int], load: Double? = 100, at today: Double = 100
     ) -> WorkoutResult.NextTime {
         WorkoutResult.NextTime(
             exerciseID: "barbell-row", name: "Barbell Row", loadLb: load, reps: Bounds(min: 8, max: 10),

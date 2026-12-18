@@ -62,7 +62,7 @@ extension WorkoutSummaryText {
             let sets = judged(next)
             let full = sets.count >= (next.plannedSets ?? sets.count)
             let effort = next.rpe.map { ", RPE \(decimalText($0.max)) or easier" } ?? ""
-            if full, !sets.isEmpty, sets.allSatisfy({ ($0.reps ?? 0) >= range.max }) {
+            if full, !sets.isEmpty, sets.allSatisfy({ Double($0.reps ?? 0) >= range.max }) {
                 guard let rpe = next.rpe else { return nil }
                 return Goal(label: "To add weight", text: "The same reps at RPE \(decimalText(rpe.max)) or easier.")
             }
