@@ -98,8 +98,8 @@ Everything to paste is drawn on the
 [design canvas](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-foundations),
 section "App Store" at the bottom of the Design system page: boards 0.13 to 0.18
 are the screenshots, 0.19 the product page, 0.20 App Privacy, age rating and
-App Review notes. The screenshots, ready to upload (1320 × 2868), are in the
-project files under `app-store/screenshots/`. In this order (since 17 Dec;
+App Review notes. The screenshots to upload are the real ones (1320 × 2868),
+in the project files under `app-store/screenshots-real/`. In this order (since 17 Dec;
 thread "Prepare the App Store submission"):
 
 - [x] 🙋 **Turn on support@gettopset.app.** Cloudflare › gettopset.app ›
@@ -124,8 +124,9 @@ thread "Prepare the App Store submission"):
       other diagnostic data not linked; nothing used for tracking), then
       Publish.
 - [ ] 🙋 **The version page:** promotional text, description, keywords,
-      support URL and copyright from board 0.19, and the six screenshots in
-      order under iPhone 6.9-inch.
+      support URL and copyright from board 0.19, and the five screenshots in
+      `app-store/screenshots-real/`, in their numbered order, under iPhone
+      6.9-inch.
 - [ ] 🙋 **Price:** Pricing and Availability. Recommended Free, every
       country; there are no in-app purchases.
 - [ ] 🙋 **App Review information:** paste the notes from board 0.20, turn
@@ -286,12 +287,12 @@ Live Activities only for a running workout.
       run (Actions › iOS › Run workflow on main) now also saves the six App
       Store screenshots on the 6.9-inch iPhone (`app-store/`, dark, 1320 × 2868) and the main screens on an iPad (`ipad/`) in its `screenshots`
       artifact.
-- [ ] 🙋 **Run the iOS workflow on main by hand** once this is merged, so the
-      new screenshots exist (cloud threads can't start it).
-- [ ] 🤖 **Fix what the iPad screenshots show** and swap the canvas-drawn App
-      Store screenshots for the real ones, with their captions.
-- [ ] 🤖 **Say where the AI consent is in the App Review notes** (board 0.20):
-      You › AI connections › Claude shows it first.
+- [x] 🤖 **iPad checked** (18 Dec run): every main screen works in the
+      iPhone window on iPad, nothing cut off.
+- [x] 🤖 **Real App Store screenshots**: five from the app (Today, Workout,
+      Lift, AI draft, History; 1320 × 2868, no alpha) in the project files
+      under `app-store/screenshots-real/`, replacing the canvas-drawn set.
+- [x] 🤖 **App Review notes say where the AI consent is** (board 0.20).
 - [ ] 🙋 **Icon Composer app icon** (not a rejection risk). The icon is one
       1024 PNG, so iOS 26 makes its own dark, tinted and clear looks. The
       Stack's three bars as layers in Icon Composer, which only runs on a
