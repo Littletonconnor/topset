@@ -84,7 +84,7 @@ struct BodyChart: View {
     /// The picked span while it's still offered; once deleted entries take a
     /// span away, the one the chart would open on.
     private var shownSpan: Span {
-        spans.contains(span) ? span : Self.defaultSpan(days)
+        Self.shown(span, days: days)
     }
 
     private func chart(_ points: [Point], picked: Point?, now: Date) -> some View {

@@ -58,6 +58,11 @@ extension BodyChart {
         return offered
     }
 
+    /// `picked` while it's still offered, else the span the chart opens on.
+    static func shown(_ picked: Span, days: [BodyQuery.Day], now: Date = .now) -> Span {
+        spans(days, now: now).contains(picked) ? picked : defaultSpan(days, now: now)
+    }
+
     /// The shortest offered span from 3M up that holds at least 3 days, so a
     /// lifter sees a trend rather than two dots; else the longest offered.
     static func defaultSpan(_ days: [BodyQuery.Day], now: Date = .now) -> Span {
