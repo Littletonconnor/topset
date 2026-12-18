@@ -6,8 +6,8 @@ import SwiftData
 import SwiftUI
 
 /// The Programs tab, a hub: the program running or about to start, drafts
-/// from your AI waiting for a decision, then All programs, Reports and the
-/// change log. With nothing running it offers the ways to start one.
+/// from your AI waiting for a decision, then All programs and the change
+/// log. Each program holds its own goals and weekly check-ins. With nothing running it offers the ways to start one.
 public struct ProgramsScreen: View {
     private let onRoute: (ProgramsRoute) -> Void
 
@@ -78,7 +78,6 @@ public struct ProgramsScreen: View {
         switch path {
         case .library:
             LibraryScreen(onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 }, onDelete: delete)
-        case .reports: ReportsScreen()
         case .changeLog:
             ChangeLogScreen(
                 onReview: { onRoute(.review(proposalID: $0)) },
@@ -112,7 +111,6 @@ public struct ProgramsScreen: View {
         case "ask": newProgram = .ask
         case "library": path.append(ProgramsPath.library)
         case "changelog": path.append(ProgramsPath.changeLog)
-        case "reports": path.append(ProgramsPath.reports)
         default: break
         }
     }
@@ -188,7 +186,6 @@ public struct ProgramsScreen: View {
 /// Screens pushed from the Programs tab that are not a program.
 enum ProgramsPath: Hashable {
     case library
-    case reports
     case changeLog
 }
 

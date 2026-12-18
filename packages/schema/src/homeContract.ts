@@ -42,6 +42,8 @@ export const HOME_SCHEMAS = {
   InsightAction: insightParts.InsightAction,
   E1rmGoal: lifterGoal.E1rmGoal,
   BodyweightGoal: lifterGoal.BodyweightGoal,
+  LiftSetGoal: lifterGoal.LiftSetGoal,
+  TrackableGoal: lifterGoal.TrackableGoal,
   GoalTarget: lifterGoal.GoalTarget,
   LifterGoal: lifterGoal.LifterGoal,
   LifterGoalSpec: lifterGoal.LifterGoalSpec,

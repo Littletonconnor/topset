@@ -1,18 +1,18 @@
+import Contracts
 import DesignSystem
 import SwiftUI
 
 /// Do I show up? Days trained this calendar month, the same blue days the
-/// History calendar shows, against last month. Medium and large add the two
-/// months before as grids. It counts days, never a streak, so rest days
-/// cost nothing.
+/// History calendar shows, against last month. Large adds the two months
+/// before. It counts days, never a streak, so rest days cost nothing.
 struct ConsistencyWidget: View {
     let data: HomeData
     let size: WidgetSizeClass
 
     var body: some View {
         WidgetTile(
-            label: "Days trained", systemImage: "checkmark.seal.fill", tint: Palette.accentText, size: size,
-            corner: size == .small ? this?.name : "3 months", verdict: verdict, opens: true
+            label: WidgetType.consistency.title, systemImage: WidgetType.consistency.systemImage,
+            tint: Palette.accentText, size: size, verdict: verdict, opens: true
         ) {
             if let this {
                 switch size {
@@ -27,9 +27,8 @@ struct ConsistencyWidget: View {
                     HStack(alignment: .bottom) {
                         WidgetNumber(value: "\(this.trained)", unit: "in \(this.name)")
                         Spacer(minLength: Space.s2)
-                        months(cell: 7, gap: 2)
+                        MonthSquares(month: this, cell: 9, gap: 2)
                     }
-                    .frame(maxHeight: .infinity, alignment: .bottom)
                 case .large:
                     VStack(alignment: .leading, spacing: Space.s4) {
                         WidgetNumber(value: "\(this.trained)", unit: "in \(this.name)")

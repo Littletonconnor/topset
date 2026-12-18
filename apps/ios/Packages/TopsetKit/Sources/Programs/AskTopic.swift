@@ -17,6 +17,8 @@ public enum AskTopic: Hashable, Identifiable {
     case day(date: Date, dayKey: String, programID: String, dayName: String)
     /// One exercise in one dated session, that day only.
     case exercise(date: Date, dayKey: String, programID: String, exerciseID: String)
+    /// A week's check-in: the AI's take, saved to Topset, and at most two changes.
+    case checkIn(programID: String, week: Int, from: Date, to: Date)
 
     public var id: Self { self }
 
@@ -37,6 +39,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .day(let date, _, _, _):
             String(localized: "Change \(date.formatted(.dateTime.weekday(.wide)))'s session")
         case .exercise(_, _, _, let exerciseID): String(localized: "Change \(Catalog.name(exerciseID))")
+        case .checkIn(_, let week, _, _): String(localized: "Check in on week \(week)")
         }
     }
 
@@ -63,6 +66,11 @@ public enum AskTopic: Hashable, Identifiable {
                 String(localized: "The change shows up here"),
                 String(localized: "Accept it to change that day only. The rest of your program stays the same.")
             )
+        case .checkIn:
+            (
+                String(localized: "Its take shows on the check-in"),
+                String(localized: "Any change it suggests waits for you to review.")
+            )
         }
     }
 
@@ -73,6 +81,7 @@ public enum AskTopic: Hashable, Identifiable {
         case .session: String(localized: "Tell it how much time you have")
         case .program: String(localized: "Ask it to change your program")
         case .day, .exercise: String(localized: "Tell it what's going on")
+        case .checkIn: String(localized: "Ask it how the week went")
         }
     }
 
@@ -124,6 +133,8 @@ public enum AskTopic: Hashable, Identifiable {
 
                 What's going on:\u{20}
                 """
+        case .checkIn(let programID, let week, let from, let to):
+            return Self.checkInPrompt(programID: programID, week: week, from: from, to: to)
         case .exercise(let date, let dayKey, let programID, let exerciseID):
             let day = LocalDate.string(for: date)
             return """
@@ -139,5 +150,20 @@ public enum AskTopic: Hashable, Identifiable {
                 What I want:\u{20}
                 """
         }
+    }
+
+    /// The weekly check-in ask: the week's dates and program, what to read, and what to save.
+    private static func checkInPrompt(programID: String, week: Int, from: Date, to: Date) -> String {
+        """
+        Check in on week \(week) of my Topset program, \(LocalDate.string(for: from)) to \
+        \(LocalDate.string(for: to)). Use program_id \(programID). Read get_home_context for my block goals, \
+        get_training_summary for that week and the block, and get_exercise_progress for each goal lift.
+
+        Save your take with save_report for that week: a short paragraph, what needs a decision first, \
+        and a line per goal lift. If a change would help a goal, propose at most 2 with \
+        propose_program_change. Tell me to read it in the Topset app.
+
+        Anything you should know about my week:\u{20}
+        """
     }
 }

@@ -1,0 +1,791 @@
+{
+  "about": "What a weekly check-in highlights, in rule order: a goal behind 2 check-ins in a row (goal_help), a flat muscle +2 sets inside its band, same weights rated 1 or more harder on average with 2 or more lifts harder (a lighter week while weeks are left), a strained muscle -2 sets inside its band, a stalled lift and its next set, a short week (another week after 2 in a row), records, a goal reached with 2 or more weeks left (raise it when its pace points higher). top = the first 3 whose key was not seen; each key carries the value that changes. Worked by hand, checked with a Python mirror.",
+  "check_in": [
+    {
+      "name": "a quiet week has nothing to say",
+      "input": {
+        "goals": [
+          {
+            "exercise_id": "back-squat",
+            "goal": {
+              "load_lb": 260,
+              "reps": 5
+            },
+            "status": "on_pace",
+            "weeks_behind": 0,
+            "behind_check_ins": 0,
+            "projected": {
+              "load_lb": 260,
+              "reps": 5
+            }
+          }
+        ],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [],
+        "top": []
+      }
+    },
+    {
+      "name": "the week in the design: decisions lead, the rest one tap away",
+      "input": {
+        "goals": [
+          {
+            "exercise_id": "barbell-bench-press",
+            "goal": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "status": "behind",
+            "weeks_behind": 1,
+            "behind_check_ins": 2,
+            "projected": {
+              "load_lb": 195,
+              "reps": 6
+            }
+          },
+          {
+            "exercise_id": "back-squat",
+            "goal": {
+              "load_lb": 260,
+              "reps": 5
+            },
+            "status": "on_pace",
+            "weeks_behind": 0,
+            "behind_check_ins": 0,
+            "projected": {
+              "load_lb": 260,
+              "reps": 5
+            }
+          },
+          {
+            "exercise_id": "deadlift",
+            "goal": {
+              "load_lb": 340,
+              "reps": 5
+            },
+            "status": "reached",
+            "weeks_behind": 0,
+            "behind_check_ins": 0,
+            "projected": {
+              "load_lb": 350,
+              "reps": 5
+            }
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "add"
+          },
+          {
+            "group": "back",
+            "sets": 16,
+            "answer": "keep"
+          },
+          {
+            "group": "shoulders",
+            "sets": 20,
+            "answer": "remove"
+          }
+        ],
+        "rating_shifts": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "stalls": [
+          {
+            "exercise_id": "overhead-press",
+            "next": {
+              "load_lb": 105,
+              "reps": 6
+            }
+          }
+        ],
+        "records": [
+          {
+            "exercise_id": "back-squat",
+            "load_lb": 245,
+            "reps": 6
+          }
+        ],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "goal_behind",
+            "key": "goal_behind:barbell-bench-press:1",
+            "exercise_id": "barbell-bench-press",
+            "group": null,
+            "set": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": 1,
+            "action": "goal_help",
+            "seen": false
+          },
+          {
+            "kind": "muscle_add",
+            "key": "muscle_add:chest:12",
+            "exercise_id": null,
+            "group": "chest",
+            "set": null,
+            "from": 12,
+            "to": 14,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          },
+          {
+            "kind": "ratings_harder",
+            "key": "ratings_harder:1",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 1,
+            "action": "lighter_week",
+            "seen": false
+          },
+          {
+            "kind": "muscle_remove",
+            "key": "muscle_remove:shoulders:20",
+            "exercise_id": null,
+            "group": "shoulders",
+            "set": null,
+            "from": 20,
+            "to": 18,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          },
+          {
+            "kind": "stalled",
+            "key": "stalled:overhead-press:105x6",
+            "exercise_id": "overhead-press",
+            "group": null,
+            "set": {
+              "load_lb": 105,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": null,
+            "action": null,
+            "seen": false
+          },
+          {
+            "kind": "record",
+            "key": "record:back-squat:245x6",
+            "exercise_id": "back-squat",
+            "group": null,
+            "set": {
+              "load_lb": 245,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": null,
+            "action": null,
+            "seen": false
+          },
+          {
+            "kind": "goal_reached_early",
+            "key": "goal_reached_early:deadlift:340x5",
+            "exercise_id": "deadlift",
+            "group": null,
+            "set": {
+              "load_lb": 340,
+              "reps": 5
+            },
+            "from": null,
+            "to": null,
+            "count": null,
+            "action": "raise_goal",
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "goal_behind",
+            "key": "goal_behind:barbell-bench-press:1",
+            "exercise_id": "barbell-bench-press",
+            "group": null,
+            "set": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": 1,
+            "action": "goal_help",
+            "seen": false
+          },
+          {
+            "kind": "muscle_add",
+            "key": "muscle_add:chest:12",
+            "exercise_id": null,
+            "group": "chest",
+            "set": null,
+            "from": 12,
+            "to": 14,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          },
+          {
+            "kind": "ratings_harder",
+            "key": "ratings_harder:1",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 1,
+            "action": "lighter_week",
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "behind once is not yet a decision",
+      "input": {
+        "goals": [
+          {
+            "exercise_id": "barbell-bench-press",
+            "goal": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "status": "behind",
+            "weeks_behind": 1,
+            "behind_check_ins": 1,
+            "projected": {
+              "load_lb": 195,
+              "reps": 6
+            }
+          }
+        ],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [],
+        "top": []
+      }
+    },
+    {
+      "name": "seen last week stays quiet; a changed one comes back",
+      "input": {
+        "goals": [
+          {
+            "exercise_id": "barbell-bench-press",
+            "goal": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "status": "behind",
+            "weeks_behind": 2,
+            "behind_check_ins": 3,
+            "projected": {
+              "load_lb": 195,
+              "reps": 6
+            }
+          }
+        ],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [
+          {
+            "exercise_id": "back-squat",
+            "load_lb": 245,
+            "reps": 6
+          }
+        ],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": [
+          "goal_behind:barbell-bench-press:1",
+          "record:back-squat:245x6"
+        ]
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "goal_behind",
+            "key": "goal_behind:barbell-bench-press:2",
+            "exercise_id": "barbell-bench-press",
+            "group": null,
+            "set": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": 2,
+            "action": "goal_help",
+            "seen": false
+          },
+          {
+            "kind": "record",
+            "key": "record:back-squat:245x6",
+            "exercise_id": "back-squat",
+            "group": null,
+            "set": {
+              "load_lb": 245,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": null,
+            "action": null,
+            "seen": true
+          }
+        ],
+        "top": [
+          {
+            "kind": "goal_behind",
+            "key": "goal_behind:barbell-bench-press:2",
+            "exercise_id": "barbell-bench-press",
+            "group": null,
+            "set": {
+              "load_lb": 200,
+              "reps": 6
+            },
+            "from": null,
+            "to": null,
+            "count": 2,
+            "action": "goal_help",
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "a muscle at the top of its band gets no more sets",
+      "input": {
+        "goals": [],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 20,
+            "answer": "add"
+          },
+          {
+            "group": "quads",
+            "sets": 19,
+            "answer": "add"
+          }
+        ],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "muscle_add",
+            "key": "muscle_add:quads:19",
+            "exercise_id": null,
+            "group": "quads",
+            "set": null,
+            "from": 19,
+            "to": 20,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "muscle_add",
+            "key": "muscle_add:quads:19",
+            "exercise_id": null,
+            "group": "quads",
+            "set": null,
+            "from": 19,
+            "to": 20,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "a muscle at the bottom of its band loses none",
+      "input": {
+        "goals": [],
+        "muscles": [
+          {
+            "group": "calves",
+            "sets": 8,
+            "answer": "remove"
+          },
+          {
+            "group": "glutes",
+            "sets": 1,
+            "answer": "remove"
+          }
+        ],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "muscle_remove",
+            "key": "muscle_remove:glutes:1",
+            "exercise_id": null,
+            "group": "glutes",
+            "set": null,
+            "from": 1,
+            "to": 0,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "muscle_remove",
+            "key": "muscle_remove:glutes:1",
+            "exercise_id": null,
+            "group": "glutes",
+            "set": null,
+            "from": 1,
+            "to": 0,
+            "count": null,
+            "action": "change_sets",
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "one lift rated harder is not a harder week",
+      "input": {
+        "goals": [],
+        "muscles": [],
+        "rating_shifts": [
+          3
+        ],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [],
+        "top": []
+      }
+    },
+    {
+      "name": "harder on average but only one lift climbed",
+      "input": {
+        "goals": [],
+        "muscles": [],
+        "rating_shifts": [
+          3,
+          0,
+          0
+        ],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [],
+        "top": []
+      }
+    },
+    {
+      "name": "harder in the last week offers no lighter week",
+      "input": {
+        "goals": [],
+        "muscles": [],
+        "rating_shifts": [
+          1,
+          1
+        ],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 0,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "ratings_harder",
+            "key": "ratings_harder:1",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 1,
+            "action": null,
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "ratings_harder",
+            "key": "ratings_harder:1",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 1,
+            "action": null,
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "one short week: nothing to make up",
+      "input": {
+        "goals": [],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 2,
+        "days_planned": 4,
+        "short_weeks": 1,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "short_week",
+            "key": "short_week:1:2",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 2,
+            "action": null,
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "short_week",
+            "key": "short_week:1:2",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 2,
+            "action": null,
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "two short weeks offer another week",
+      "input": {
+        "goals": [],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 2,
+        "days_planned": 4,
+        "short_weeks": 2,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "short_week",
+            "key": "short_week:2:2",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 2,
+            "action": "add_week",
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "short_week",
+            "key": "short_week:2:2",
+            "exercise_id": null,
+            "group": null,
+            "set": null,
+            "from": null,
+            "to": null,
+            "count": 2,
+            "action": "add_week",
+            "seen": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "reached in the last weeks is just reached",
+      "input": {
+        "goals": [
+          {
+            "exercise_id": "deadlift",
+            "goal": {
+              "load_lb": 340,
+              "reps": 5
+            },
+            "status": "reached",
+            "weeks_behind": 0,
+            "behind_check_ins": 0,
+            "projected": {
+              "load_lb": 350,
+              "reps": 5
+            }
+          }
+        ],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 1,
+        "seen": []
+      },
+      "expected": {
+        "all": [],
+        "top": []
+      }
+    },
+    {
+      "name": "reached early with a pace that points no higher offers nothing to raise",
+      "input": {
+        "goals": [
+          {
+            "exercise_id": "deadlift",
+            "goal": {
+              "load_lb": 340,
+              "reps": 5
+            },
+            "status": "reached",
+            "weeks_behind": 0,
+            "behind_check_ins": 0,
+            "projected": {
+              "load_lb": 340,
+              "reps": 5
+            }
+          }
+        ],
+        "muscles": [],
+        "rating_shifts": [],
+        "stalls": [],
+        "records": [],
+        "days_done": 4,
+        "days_planned": 4,
+        "short_weeks": 0,
+        "weeks_left": 2,
+        "seen": []
+      },
+      "expected": {
+        "all": [
+          {
+            "kind": "goal_reached_early",
+            "key": "goal_reached_early:deadlift:340x5",
+            "exercise_id": "deadlift",
+            "group": null,
+            "set": {
+              "load_lb": 340,
+              "reps": 5
+            },
+            "from": null,
+            "to": null,
+            "count": null,
+            "action": null,
+            "seen": false
+          }
+        ],
+        "top": [
+          {
+            "kind": "goal_reached_early",
+            "key": "goal_reached_early:deadlift:340x5",
+            "exercise_id": "deadlift",
+            "group": null,
+            "set": {
+              "load_lb": 340,
+              "reps": 5
+            },
+            "from": null,
+            "to": null,
+            "count": null,
+            "action": null,
+            "seen": false
+          }
+        ]
+      }
+    }
+  ]
+}

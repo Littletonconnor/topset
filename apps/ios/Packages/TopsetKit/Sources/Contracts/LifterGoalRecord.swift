@@ -4,31 +4,45 @@ import Foundation
 /// takes it: `LifterGoalSpec` in packages/schema/src/lifterGoal.ts. An AI
 /// never writes one; the lifter sets it, or taps Track this goal.
 public struct LifterGoalRecord: Codable, Hashable, Sendable, Identifiable {
-    /// An estimated max on one lift (`exerciseID` set), or a bodyweight.
+    /// An estimated max on one lift (`exerciseID` set), a bodyweight, or a
+    /// block's goal: a set to hit on one lift (`reps` and `programID` set).
     public struct Target: Codable, Hashable, Sendable {
-        /// "e1rm" or "bodyweight".
+        /// "e1rm", "bodyweight" or "lift_set".
         public var kind: String
         public var exerciseID: String?
         public var loadLb: Double
+        /// A block goal's reps, all out.
+        public var reps: Int?
+        /// The program whose block a goal belongs to.
+        public var programID: String?
 
-        public init(kind: String, exerciseID: String?, loadLb: Double) {
+        /// The kind of a block's goal.
+        public static let liftSet = "lift_set"
+
+        public init(kind: String, exerciseID: String?, loadLb: Double, reps: Int? = nil, programID: String? = nil) {
             self.kind = kind
             self.exerciseID = exerciseID
             self.loadLb = loadLb
+            self.reps = reps
+            self.programID = programID
         }
 
         enum CodingKeys: String, CodingKey {
             case kind
             case exerciseID = "exercise_id"
             case loadLb = "load_lb"
+            case reps
+            case programID = "program_id"
         }
 
-        /// The bodyweight form has no exercise key at all.
+        /// Each form sends only its own keys: a bodyweight has no exercise key at all.
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(kind, forKey: .kind)
             try container.encodeIfPresent(exerciseID, forKey: .exerciseID)
             try container.encode(loadLb, forKey: .loadLb)
+            try container.encodeIfPresent(reps, forKey: .reps)
+            try container.encodeIfPresent(programID, forKey: .programID)
         }
     }
 

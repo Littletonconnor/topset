@@ -3,7 +3,7 @@
 // Topset writes so every insight's button reads the same way.
 import { z } from "zod";
 import { ExerciseID, ProposalID, ReportID } from "./ids.ts";
-import { GoalTarget } from "./lifterGoal.ts";
+import { TrackableGoal } from "./lifterGoal.ts";
 import { LocalDate } from "./primitives.ts";
 import { MuscleGroup } from "./vocab.ts";
 
@@ -67,7 +67,7 @@ export const InsightActionInput = z.strictObject({
   ),
   exercise_id: ExerciseID.optional().describe("open_exercise: the lift to open."),
   report_id: ReportID.optional().describe("read_report: a report you saved."),
-  goal: GoalTarget.optional().describe("track_goal: the target the lifter can tap to track."),
+  goal: TrackableGoal.optional().describe("track_goal: the target the lifter can tap to track."),
 });
 
 /** The action row as stored: Topset's label, and what the tap opens. */
@@ -80,7 +80,7 @@ export const InsightAction = z.object({
   proposal_id: ProposalID.nullable(),
   exercise_id: ExerciseID.nullable(),
   report_id: ReportID.nullable(),
-  goal: GoalTarget.nullable(),
+  goal: TrackableGoal.nullable(),
 });
 
 export type FigureRef = z.infer<typeof FigureRef>;

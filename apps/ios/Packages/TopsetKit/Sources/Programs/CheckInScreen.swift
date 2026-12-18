@@ -1,0 +1,129 @@
+import Contracts
+import DesignSystem
+import Foundation
+import Store
+import SwiftData
+import SwiftUI
+import Training
+
+/// One week's check-in, the one page to read each week: the verdict, the
+/// week's days, hard sets and ratings, each goal against where it should be,
+/// up to three highlights with their next step, and each muscle's sets. The
+/// block's last week also starts the next block. Built on the phone; the
+/// lifter's AI, when asked, adds its take above the numbers.
+public struct CheckInScreen: View {
+    @State var checkIn: WeeklyCheckIn
+    let onRoute: (ProgramsRoute) -> Void
+
+    @Environment(\.modelContext) var context
+    @Query var programs: [Program]
+    @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
+    /// Each main lift's goal as the goal sheet offers it, worked out off the main actor.
+    @State var suggestions: [GoalSuggestion] = []
+    @State var editing: GoalSuggestion?
+    @State var muscle: MuscleChoice?
+    @State var showingMore = false
+    @State var showingNextBlock = false
+    @State var asking: AskTopic?
+    /// The last change made here, with the change-log line that undoes it.
+    @State var done: (text: String, entry: ChangeEntry?)?
+
+    public init(checkIn: WeeklyCheckIn, onRoute: @escaping (ProgramsRoute) -> Void) {
+        _checkIn = State(initialValue: checkIn)
+        self.onRoute = onRoute
+        let id = checkIn.programID
+        _programs = Query(filter: #Predicate<Program> { $0.id == id })
+    }
+
+    public var body: some View {
+        List {
+            header
+            if let done { doneNotice(done) }
+            if !checkIn.goals.isEmpty { goalsSection }
+            highlightsSection
+            weekSection
+            musclesSection
+            if checkIn.nextBlock != nil { nextBlockSection }
+            aiSection
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle(String(localized: "Week \(checkIn.week) check-in"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { suggestion in
+            GoalSheet(suggestion: suggestion) { set in save(set, for: suggestion) }
+        }
+        .sheet(item: $muscle) { choice in
+            MuscleSetsSheet(choice: choice) { change in changeSets(choice, by: change) }
+        }
+        .sheet(isPresented: $showingNextBlock) {
+            if let block = checkIn.nextBlock {
+                NextBlockScreen(checkIn: block) { showingNextBlock = false }
+            }
+        }
+        .sheet(item: $asking) { topic in
+            AskAISheet(topic: topic) {
+                asking = nil
+                onRoute(.connectAI)
+            }
+        }
+        .onDisappear { ProgramBook(context: context).markRead(checkIn) }
+        .task { await loadSuggestions() }
+    }
+
+    var program: Program? { programs.first }
+
+    /// Weeks of training left after this one.
+    var weeksLeft: Int { max(0, checkIn.weeks - checkIn.week) }
+
+    private var header: some View {
+        Section {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                SectionLabel(verbatim: checkIn.title)
+                Text(verbatim: checkIn.verdict).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    private var weekSection: some View {
+        Section {
+            HStack(alignment: .top, spacing: Space.s4) {
+                StatFigure("Days", value: "\(checkIn.daysDone) of \(checkIn.daysPlanned)")
+                StatFigure("Hard sets", value: HouseText.sets(checkIn.hardSets))
+                StatFigure("Ratings", value: CheckInText.ratings(checkIn.ratingShift))
+            }
+            .padding(.vertical, Space.s1)
+        } header: {
+            SectionLabel("This week")
+        }
+    }
+
+    private var goalsSection: some View {
+        Section {
+            ForEach(checkIn.goals) { line in
+                Button {
+                    editing = suggestions.first { $0.exerciseID == line.exerciseID }
+                } label: {
+                    GoalProgressRow(line: line, weeksLeft: weeksLeft).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Changes the goal"))
+            }
+        } header: {
+            SectionLabel("Goals")
+        }
+    }
+
+    private func doneNotice(_ done: (text: String, entry: ChangeEntry?)) -> some View {
+        Section {
+            Notice(.info, systemImage: "checkmark.circle", title: Text(verbatim: done.text)) {
+                if let entry = done.entry {
+                    Button("Undo") { undo(entry) }.buttonStyle(.pill)
+                }
+            }
+        }
+    }
+}

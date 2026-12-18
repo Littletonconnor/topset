@@ -24040,7 +24040,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/InsightAction/report_id`.
             package var reportId: Components.Schemas.ReportID?
             /// - Remark: Generated from `#/components/schemas/InsightAction/goal`.
-            package var goal: Components.Schemas.GoalTarget?
+            package var goal: Components.Schemas.TrackableGoal?
             /// Creates a new `InsightAction`.
             ///
             /// - Parameters:
@@ -24058,7 +24058,7 @@ extension Components {
                 proposalId: Components.Schemas.ProposalID? = nil,
                 exerciseId: Components.Schemas.ExerciseID? = nil,
                 reportId: Components.Schemas.ReportID? = nil,
-                goal: Components.Schemas.GoalTarget? = nil
+                goal: Components.Schemas.TrackableGoal? = nil
             ) {
                 self.kind = kind
                 self.label = label
@@ -24104,7 +24104,7 @@ extension Components {
                     forKey: .reportId
                 )
                 self.goal = try container.decodeIfPresent(
-                    Components.Schemas.GoalTarget.self,
+                    Components.Schemas.TrackableGoal.self,
                     forKey: .goal
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
@@ -24213,11 +24213,86 @@ extension Components {
                 ])
             }
         }
-        /// - Remark: Generated from `#/components/schemas/GoalTarget`.
-        @frozen package enum GoalTarget: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GoalTarget/BodyweightGoal`.
+        /// - Remark: Generated from `#/components/schemas/LiftSetGoal`.
+        package struct LiftSetGoal: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LiftSetGoal/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case liftSet = "lift_set"
+            }
+            /// - Remark: Generated from `#/components/schemas/LiftSetGoal/kind`.
+            package var kind: Components.Schemas.LiftSetGoal.KindPayload
+            /// - Remark: Generated from `#/components/schemas/LiftSetGoal/exercise_id`.
+            package var exerciseId: Components.Schemas.ExerciseID
+            /// - Remark: Generated from `#/components/schemas/LiftSetGoal/load_lb`.
+            package var loadLb: Components.Schemas.Lb
+            /// - Remark: Generated from `#/components/schemas/LiftSetGoal/reps`.
+            package var reps: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/LiftSetGoal/program_id`.
+            package var programId: Components.Schemas.ProgramID
+            /// Creates a new `LiftSetGoal`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - exerciseId:
+            ///   - loadLb:
+            ///   - reps:
+            ///   - programId:
+            package init(
+                kind: Components.Schemas.LiftSetGoal.KindPayload,
+                exerciseId: Components.Schemas.ExerciseID,
+                loadLb: Components.Schemas.Lb,
+                reps: Swift.Int,
+                programId: Components.Schemas.ProgramID
+            ) {
+                self.kind = kind
+                self.exerciseId = exerciseId
+                self.loadLb = loadLb
+                self.reps = reps
+                self.programId = programId
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case exerciseId = "exercise_id"
+                case loadLb = "load_lb"
+                case reps
+                case programId = "program_id"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.LiftSetGoal.KindPayload.self,
+                    forKey: .kind
+                )
+                self.exerciseId = try container.decode(
+                    Components.Schemas.ExerciseID.self,
+                    forKey: .exerciseId
+                )
+                self.loadLb = try container.decode(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
+                )
+                self.reps = try container.decode(
+                    Swift.Int.self,
+                    forKey: .reps
+                )
+                self.programId = try container.decode(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .programId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "exercise_id",
+                    "load_lb",
+                    "reps",
+                    "program_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TrackableGoal`.
+        @frozen package enum TrackableGoal: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TrackableGoal/BodyweightGoal`.
             case bodyweight(Components.Schemas.BodyweightGoal)
-            /// - Remark: Generated from `#/components/schemas/GoalTarget/E1rmGoal`.
+            /// - Remark: Generated from `#/components/schemas/TrackableGoal/E1rmGoal`.
             case e1rm(Components.Schemas.E1rmGoal)
             package enum CodingKeys: String, CodingKey {
                 case kind
@@ -24246,6 +24321,49 @@ extension Components {
                 case let .bodyweight(value):
                     try value.encode(to: encoder)
                 case let .e1rm(value):
+                    try value.encode(to: encoder)
+                }
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/GoalTarget`.
+        @frozen package enum GoalTarget: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GoalTarget/BodyweightGoal`.
+            case bodyweight(Components.Schemas.BodyweightGoal)
+            /// - Remark: Generated from `#/components/schemas/GoalTarget/E1rmGoal`.
+            case e1rm(Components.Schemas.E1rmGoal)
+            /// - Remark: Generated from `#/components/schemas/GoalTarget/LiftSetGoal`.
+            case liftSet(Components.Schemas.LiftSetGoal)
+            package enum CodingKeys: String, CodingKey {
+                case kind
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                let discriminator = try container.decode(
+                    Swift.String.self,
+                    forKey: .kind
+                )
+                switch discriminator {
+                case "bodyweight":
+                    self = .bodyweight(try .init(from: decoder))
+                case "e1rm":
+                    self = .e1rm(try .init(from: decoder))
+                case "lift_set":
+                    self = .liftSet(try .init(from: decoder))
+                default:
+                    throw Swift.DecodingError.unknownOneOfDiscriminator(
+                        discriminatorKey: CodingKeys.kind,
+                        discriminatorValue: discriminator,
+                        codingPath: decoder.codingPath
+                    )
+                }
+            }
+            package func encode(to encoder: any Swift.Encoder) throws {
+                switch self {
+                case let .bodyweight(value):
+                    try value.encode(to: encoder)
+                case let .e1rm(value):
+                    try value.encode(to: encoder)
+                case let .liftSet(value):
                     try value.encode(to: encoder)
                 }
             }
