@@ -59,6 +59,8 @@ public struct HistoryScreen: View {
                 }
                 .padding(.bottom, Space.s6)
             }
+            // A hard edge under the bar, so the range control never ghosts behind the titles.
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .background(Palette.bg)
             .navigationTitle("History")
             .modifier(LiftSearch(isOn: mode == .lifts && !latest.isEmpty, text: $search))
