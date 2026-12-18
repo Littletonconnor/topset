@@ -64,7 +64,7 @@ struct SupersetCard: View {
 
     /// "Superset", "rest 1:30 after each round", and ⋯ for the superset.
     private var header: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
+        HStack(alignment: .titleMiddle, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Superset").font(.topsetTitle1).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -72,6 +72,7 @@ struct SupersetCard: View {
                     .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
                     .lineLimit(1)
             }
+            .titleMiddle(.title1)
             Spacer(minLength: 0)
             MoreMenu("More for the superset", placement: .inline) { menu }
                 .modifier(dialogs.superset)
