@@ -7,13 +7,13 @@ import SwiftUI
 import Training
 
 /// You › Apple Health: what Topset saves to Health, the latest of what it
-/// reads, and one way to change access. Which AI sees health data is on each
+/// really reads from Health, and one way to change access. Which AI sees health data is on each
 /// AI's own connection screen, so this page is about Health alone.
 struct HealthScreen: View {
     let permissions: SystemPermissions
 
     @Environment(\.openURL) private var openURL
-    /// Every live body entry, so weight shows the latest weigh-in however old.
+    /// Every live body entry, so weight shows Health's latest weigh-in however old.
     @Query(BodyQuery.entries()) private var bodyRows: [BodyMetric]
     /// Recovery readings of the last two weeks; older ones are no longer today's.
     @Query private var recovery: [BodyMetric]
@@ -30,7 +30,7 @@ struct HealthScreen: View {
         Form {
             Section(label: "Saved to Health") {
                 SettingsLabel(
-                    "Workouts", detail: "Strength training, time and calories",
+                    "Workouts", detail: "Strength training and cardio, with time and distance",
                     symbol: "figure.strengthtraining.traditional")
                 SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
             }
@@ -44,14 +44,60 @@ struct HealthScreen: View {
         .task { needsAsking = await permissions.healthNeedsAsking() }
     }
 
+    /// Only what Health really gave Topset: a measure with no reading takes no
+    /// row, and the lifter's own typed entries live on the Body page.
     private var readings: some View {
         Section(label: "Read from Health") {
-            reading("Weight", .bodyweightLb, in: bodyRows, symbol: "scalemass")
-            reading("Waist", .waistIn, in: bodyRows, symbol: "scalemass")
-            reading("Resting heart rate", .restingHrBpm, in: recovery, symbol: "heart")
-            reading("Heart rate variability", .hrvMs, in: recovery, symbol: "waveform.path.ecg")
-            reading("Sleep", .sleepMin, in: recovery, symbol: "bed.double")
+            ForEach(Self.readings) { reading in
+                if let row = latest(reading.kind) {
+                    LabeledContent {
+                        Text(verbatim: Self.text(reading.kind, value: row.value))
+                            .fontWeight(.semibold)
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink)
+                    } label: {
+                        SettingsLabel(reading.title, symbol: reading.symbol)
+                    }
+                }
+            }
+        } footer: {
+            Text(Self.readingsFooter)
         }
+    }
+
+    /// Where each reading comes from, so a lifter knows what fills the list.
+    static let readingsFooter: LocalizedStringKey = """
+        Weight, waist and body fat come from a smart scale or the Health app. \
+        Heart rate, HRV and sleep come from Apple Watch or another tracker.
+        """
+
+    /// One measure Topset reads from Health, in the page's order.
+    struct Reading: Identifiable {
+        let title: LocalizedStringKey
+        let kind: MetricKind
+        let symbol: String
+        var id: MetricKind { kind }
+    }
+
+    static let readings = [
+        Reading(title: "Weight", kind: .bodyweightLb, symbol: "scalemass"),
+        Reading(title: "Waist", kind: .waistIn, symbol: "ruler"),
+        Reading(title: "Body fat", kind: .bodyFatPct, symbol: "percent"),
+        Reading(title: "Resting heart rate", kind: .restingHrBpm, symbol: "heart"),
+        Reading(title: "Heart rate variability", kind: .hrvMs, symbol: "waveform.path.ecg"),
+        Reading(title: "Sleep", kind: .sleepMin, symbol: "bed.double"),
+    ]
+
+    /// Measures read whatever their age; the rest only from the last two weeks.
+    static let bodyKinds: Set<MetricKind> = [.bodyweightLb, .waistIn, .bodyFatPct]
+
+    /// The newest reading of `kind` that came from Health, not typed into Topset.
+    private func latest(_ kind: MetricKind) -> BodyMetric? {
+        Self.latest(kind, in: Self.bodyKinds.contains(kind) ? bodyRows : recovery)
+    }
+
+    static func latest(_ kind: MetricKind, in rows: [BodyMetric]) -> BodyMetric? {
+        rows.first { $0.kind == kind && !$0.isManual }
     }
 
     /// One row. Before iOS has asked, it shows Health's sheet; after, iOS
@@ -81,20 +127,6 @@ struct HealthScreen: View {
             } else {
                 Text("In Health, tap your picture, then Apps › Topset.")
             }
-        }
-    }
-
-    private func reading(
-        _ title: LocalizedStringKey, _ kind: MetricKind, in rows: [BodyMetric], symbol: String
-    ) -> some View {
-        let latest = rows.first { $0.kind == kind }
-        return LabeledContent {
-            Text(verbatim: latest.map { Self.text(kind, value: $0.value) } ?? "–")
-                .fontWeight(.semibold)
-                .monospacedDigit()
-                .foregroundStyle(latest == nil ? Palette.ink2 : Palette.ink)
-        } label: {
-            SettingsLabel(title, symbol: symbol)
         }
     }
 
