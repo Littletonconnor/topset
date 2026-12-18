@@ -11,15 +11,13 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
         enum Kind: Hashable, Sendable {
             /// Not done that week: an empty ring.
             case off
-            /// Done, with no hard sets: a grey dot.
-            case light
-            /// Done with hard sets: a green dot.
+            /// Done that week, however light: a green dot.
             case trained
         }
 
         let start: Date
         let kind: Kind
-        /// Times the lift was done that week; above 1 it is written in the dot.
+        /// Times the lift was done that week, for VoiceOver; the dot is one either way.
         let sessions: Int
         var id: Date { start }
     }
@@ -55,19 +53,18 @@ nonisolated struct LiftWeeks: Hashable, Sendable {
         let earliest = calendar.date(byAdding: .weekOfYear, value: -(Self.span - 1), to: thisWeek) ?? thisWeek
         let firstSession = history.sessions.last.flatMap { calendar.dateInterval(of: .weekOfYear, for: $0.date)?.start }
         let start = max(earliest, firstSession ?? thisWeek)
-        var done: [Date: (sessions: Int, hard: Double)] = [:]
+        var done: [Date: Int] = [:]
         for session in history.sessions where session.date >= start {
             guard let week = calendar.dateInterval(of: .weekOfYear, for: session.date)?.start else { continue }
-            done[week, default: (0, 0)].sessions += 1
-            done[week, default: (0, 0)].hard += session.sets.reduce(0) { $0 + SetMath.hardSetCredit($1) }
+            done[week, default: 0] += 1
         }
         weeks = Self.starts(from: start, to: thisWeek, calendar: calendar).map { week in
-            guard let entry = done[week] else { return Week(start: week, kind: .off, sessions: 0) }
-            return Week(start: week, kind: entry.hard > 0 ? .trained : .light, sessions: entry.sessions)
+            guard let sessions = done[week] else { return Week(start: week, kind: .off, sessions: 0) }
+            return Week(start: week, kind: .trained, sessions: sessions)
         }
         trained = weeks.filter { $0.kind != .off }.count
         rows = Self.rows(weeks)
-        let sessions = done.values.map(\.sessions).reduce(0, +)
+        let sessions = done.values.reduce(0, +)
         let perWeek = Double(sessions) / Double(max(weeks.count, 1))
         let recent = history.sessions.prefix(12).map { calendar.component(.weekday, from: $0.date) }
         detail = Self.detail(perWeek: perWeek, usual: Self.usualDay(recent))

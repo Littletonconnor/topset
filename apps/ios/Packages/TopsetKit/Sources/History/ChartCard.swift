@@ -43,7 +43,7 @@ struct ChartCard<ChartView: View>: View {
                             .foregroundStyle(Palette.ink3)
                     }
                 }
-                detailView
+                ChartDetailView(detail: detail)
             }
             .accessibilityElement(children: .combine)
             chart().padding(.top, Space.s2)
@@ -51,25 +51,5 @@ struct ChartCard<ChartView: View>: View {
         .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
-    }
-
-    @ViewBuilder
-    private var detailView: some View {
-        switch detail {
-        case .change(let text, let up, let since):
-            HStack(spacing: Space.s1) {
-                if up { Image(systemName: "arrow.up").font(.caption.weight(.bold)) }
-                Text(verbatim: text)
-                Text(verbatim: since).foregroundStyle(Palette.ink2).fontWeight(.medium)
-            }
-            .font(.topsetCallout.weight(.semibold))
-            .foregroundStyle(up ? Palette.statusUp : Palette.ink2)
-        case .note(let text):
-            Text(verbatim: text)
-                .font(.topsetCallout).foregroundStyle(Palette.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-        case .empty:
-            EmptyView()
-        }
     }
 }

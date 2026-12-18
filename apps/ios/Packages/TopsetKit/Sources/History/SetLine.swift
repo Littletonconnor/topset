@@ -16,8 +16,6 @@ nonisolated struct SetLine: Hashable, Sendable {
         let figures: String
         /// Sets at this weight with reps logged.
         var done = 0
-        /// "8" when every set had the same reps, else `figures`.
-        var reps = ""
         /// "RPE 8" or "RPE 7–9"; nil when none was rated.
         var rpe: String?
     }
@@ -74,6 +72,6 @@ nonisolated struct SetLine: Hashable, Sendable {
         }
         return Group(
             load: load.map { loadText($0) } ?? "BW", hasUnit: load != nil, figures: list(reps),
-            done: run.count(where: { $0.reps != nil }), reps: Set(reps).count == 1 ? reps[0] : list(reps), rpe: rpe)
+            done: run.count(where: { $0.reps != nil }), rpe: rpe)
     }
 }

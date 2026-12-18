@@ -11,7 +11,6 @@ struct HomeHighlightTests {
     private func data(changeLb: Double?, recordAgo days: Double?) -> HomeData {
         var data = HomeData()
         data.now = now
-        data.mainLift = "back-squat"
         data.liftRanking = ["back-squat"]
         data.lifts["back-squat"] = HomeData.Lift(
             exerciseID: "back-squat", name: "Back squat", e1rmLb: 315, changeLb: changeLb, points: [300, 305, 315],

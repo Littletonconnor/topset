@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// Frequency: "21 of the last 26 weeks", how often and on which day, one dot
-/// a week in rows of 13 (green done, grey light, a ring off, a number when
-/// done more than once), and when last. Nothing taps, so nothing is blue.
+/// a week in rows of 13 (green when you lifted it that week, an empty ring
+/// when you didn't), and when last. Nothing taps, so nothing is blue.
 struct FrequencyCard: View {
     let weeks: LiftWeeks
 
@@ -62,15 +62,8 @@ struct FrequencyCard: View {
     private func dot(_ week: LiftWeeks.Week) -> some View {
         ZStack {
             switch week.kind {
-            case .off:
-                Circle().strokeBorder(Palette.separator, lineWidth: 1.5)
-            case .light, .trained:
-                Circle().fill(week.kind == .trained ? Palette.statusUp : Palette.ink3)
-                if week.sessions > 1 {
-                    Text(verbatim: "\(week.sessions)")
-                        .font(.system(.caption2, design: .rounded, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(Palette.onAccent).minimumScaleFactor(0.6)
-                }
+            case .off: Circle().strokeBorder(Palette.separator, lineWidth: 1.5)
+            case .trained: Circle().fill(Palette.statusUp)
             }
         }
     }

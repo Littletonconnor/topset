@@ -41,7 +41,7 @@ struct LiftWeeksTests {
         #expect(weeks.rows.count == 1)
     }
 
-    @Test("twice in a week counts once, with 2 in its dot; no usual day when they're spread")
+    @Test("twice in a week counts once; no usual day when they're spread")
     func twice() {
         let weeks = LiftWeeks(history([1, 0]), now: now)
         let sessions = weeks.weeks.map(\.sessions).max()
@@ -51,11 +51,11 @@ struct LiftWeeksTests {
         #expect(weeks.trained == 1)
     }
 
-    @Test("light weeks are grey dots, not trained ones")
+    @Test("a light week still counts as lifted: one green dot, no grey")
     func light() {
         let weeks = LiftWeeks(history([0], rpe: 5), now: now)
-        let kinds = weeks.weeks.map(\.kind)
-        #expect(kinds == [.light])
+        #expect(weeks.weeks.map(\.kind) == [.trained])
+        #expect(weeks.trained == 1)
     }
 
     @Test("a lift first done this week: 1 this week, never 1 of the last 1 weeks")

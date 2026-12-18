@@ -12,8 +12,8 @@ struct WidgetView: View {
 
     var body: some View {
         switch widget.type {
-        case .strength:
-            StrengthWidget(lifts: data.strengthLifts(widget), size: sizeClass) { onRoute(.exercise(id: $0)) }
+        // Retired: History's Lifts tab charts each lift's est. max. Home drops it on load.
+        case .strength: EmptyView()
         case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
         case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.history) }
         case .records:

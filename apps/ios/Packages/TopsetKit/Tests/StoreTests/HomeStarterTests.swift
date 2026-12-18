@@ -20,17 +20,14 @@ struct HomeStarterTests {
         #expect(HomeStarter.next(after: [], stage: .beginner, facts: .init()) == nil)
     }
 
-    @Test("a beginner with no program gets Calendar, then a small Strength, never This week beside it")
+    @Test("a beginner with no program gets Calendar, never This week beside it")
     func beginnerGrowth() throws {
         var facts = HomeStarter.Facts()
         facts.workouts = 1
-        facts.mainLift = "back-squat"
         let first = try #require(HomeStarter.next(after: [], stage: .beginner, facts: facts))
         #expect(HomeStarter.widgetTypes(first) == [.calendar])
         #expect(first.size == .medium)
-        let second = try #require(HomeStarter.next(after: [first], stage: .beginner, facts: facts))
-        #expect(HomeStarter.widgetTypes(second) == [.strength])
-        #expect(second.size == .small)
+        #expect(HomeStarter.next(after: [first], stage: .beginner, facts: facts) == nil)
     }
 
     @Test("with a program, This week comes instead of Calendar: they draw the same week")
@@ -38,9 +35,8 @@ struct HomeStarterTests {
         var facts = HomeStarter.Facts()
         facts.workouts = 2
         facts.hasProgram = true
-        facts.mainLift = "back-squat"
         let items = HomeStarter.firstItems(stage: .beginner, facts: facts)
-        #expect(items.flatMap(HomeStarter.widgetTypes) == [.week, .strength])
+        #expect(items.flatMap(HomeStarter.widgetTypes) == [.week])
     }
 
     @Test("an untouched Home drops the Calendar added beside This week")
@@ -60,29 +56,32 @@ struct HomeStarterTests {
         #expect(item == .aiStack(id: "ai", size: .medium))
     }
 
-    @Test("Strength starts with no lift chosen, so it shows the most-trained")
-    func strengthLift() throws {
+    @Test("Home never adds the retired Est. max card, and drops one an older layout holds")
+    func strengthRetired() {
         var facts = HomeStarter.Facts()
         facts.workouts = 20
-        facts.mainLift = "deadlift"
         let week = HomeItemRecord.widget(id: "w", size: .small, widget: .init(type: .week))
-        let item = try #require(HomeStarter.next(after: [week], stage: .building, facts: facts))
-        #expect(item.size == .medium)
-        if case .widget(_, _, let widget) = item {
-            #expect(widget == BuiltInWidget(type: .strength))
-        } else {
-            Issue.record("expected a widget")
-        }
+        #expect(HomeStarter.next(after: [week], stage: .building, facts: facts) == nil)
+        #expect(!HomeStarter.isEligible(.strength, facts))
+        let strength = HomeItemRecord.widget(id: "s", size: .medium, widget: .init(type: .strength))
+        let pair = HomeItemRecord.stack(
+            id: "p", size: .medium, widgets: [.init(type: .strength), .init(type: .volume)])
+        let trio = HomeItemRecord.stack(
+            id: "t", size: .medium, widgets: [.init(type: .strength), .init(type: .volume), .init(type: .records)])
+        #expect(
+            HomeStarter.withoutRetired([week, strength, pair, trio]) == [
+                week, .widget(id: "p", size: .medium, widget: .init(type: .volume)),
+                .stack(id: "t", size: .medium, widgets: [.init(type: .volume), .init(type: .records)]),
+            ])
     }
 
     @Test("a new Home starts with its stage's widgets that have something to show")
     func firstItems() {
         var facts = HomeStarter.Facts()
         facts.workouts = 14
-        facts.mainLift = "bench-press"
         facts.hasInsights = true
         let items = HomeStarter.firstItems(stage: .building, facts: facts)
         #expect(items.first == .aiStack(id: "ai", size: .medium))
-        #expect(items.dropFirst().flatMap(HomeStarter.widgetTypes) == [.calendar, .strength])
+        #expect(items.dropFirst().flatMap(HomeStarter.widgetTypes) == [.calendar])
     }
 }
