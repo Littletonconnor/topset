@@ -244,6 +244,28 @@ print_menus() {
   rm -rf "$small"
 }
 
+# In CI, print the App Store and iPad screenshots between "ios: shot-begin/-end
+# <folder>-<name>" lines, so they can be read from the job log without
+# downloading the artifact: the App Store ones as the full PNG, ready to
+# upload; the iPad ones as shrunk JPEGs.
+print_screenshots() {
+  [[ -n "${CI:-}" ]] || return 0
+  local small file name
+  small=$(mktemp -d)
+  for file in "$out"/app-store/*.png "$out"/ipad/*.png; do
+    [[ -e "$file" ]] || continue
+    name="$(basename "$(dirname "$file")")-$(basename "$file" .png)"
+    echo "ios: shot-begin $name"
+    if [[ "$file" == */app-store/* ]]; then
+      base64 -b 76 -i "$file"
+    elif sips -s format jpeg -s formatOptions 55 -Z 1100 "$file" --out "$small/$name.jpg" >/dev/null; then
+      base64 -b 76 -i "$small/$name.jpg"
+    fi
+    echo "ios: shot-end $name"
+  done
+  rm -rf "$small"
+}
+
 # A component image the baseline tests just recorded, or a render that
 # differed from its baseline, exists only on the machine that ran them. In
 # CI, print each as base64 between markers, so it can be copied out of the
@@ -427,6 +449,7 @@ PY
     # The order the screens were taken in, for the pull request comment.
     printf '%s\n' "${signed_out[@]}" "${seeded[@]}" >"$out/order.txt"
     echo "ios: $(find "$out" -name '*.png' | wc -l | tr -d ' ') screenshots in $out"
+    print_screenshots || echo "ios: could not print the screenshots into the log"
     ;;
   sweep)
     started=$(date '+%Y-%m-%d %H:%M:%S')
