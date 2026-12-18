@@ -81,7 +81,7 @@ struct SetLine: View {
         } label: {
             Text("Add RPE")
                 .font(.topsetBody.weight(.medium))
-                .foregroundStyle(Palette.accentText)
+                .foregroundStyle(.tint)
                 .lineLimit(1)
                 .padding(.horizontal, Space.s1)
                 .frame(minHeight: HitTarget.min)
