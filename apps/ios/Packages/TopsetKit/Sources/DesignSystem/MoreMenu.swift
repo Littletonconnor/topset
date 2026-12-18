@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The one ⋯ button for the actions a screen, card or row keeps out of
 /// sight: edit, add a note, swap, delete. Always the `ellipsis` symbol, never
@@ -7,7 +8,10 @@ import SwiftUI
 /// - `.toolbar`: in a navigation bar or sheet header, beside the close
 ///   button. The system draws it on glass, icon only.
 /// - `.inline`: at the trailing end of a card or row title, a 32 pt circle on
-///   the control fill that takes taps across 44 pt.
+///   the control fill that takes taps across 44 pt. Beside a title, put both
+///   in an `HStack(alignment: .titleMiddle)` and mark the title with
+///   `.titleMiddle(.title1)`: the circle's centre then sits on the middle of
+///   the title's capitals, where the eye reads it, not on its line box.
 /// - `.swipeAction`: behind a card swiped left, as on an iPhone
 ///   notification: a tall panel with the ⋯ in a circle and "Options" under it.
 ///
@@ -78,5 +82,37 @@ public struct MoreMenu<Content: View>: View {
             }
             .accessibilityLabel(label)
         }
+    }
+}
+
+extension VerticalAlignment {
+    /// The optical middle of a title's first line: half its cap height above
+    /// its baseline. A view without its own guide lines up by its centre, so
+    /// the inline ⋯ centres on it as is.
+    public static let titleMiddle = VerticalAlignment(TitleMiddle.self)
+
+    private enum TitleMiddle: AlignmentID {
+        static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {
+            dimensions[VerticalAlignment.center]
+        }
+    }
+}
+
+extension View {
+    /// Places `.titleMiddle` on the middle of this view's first line of
+    /// capitals, for text in `style`, at the lifter's text size.
+    public func titleMiddle(_ style: UIFont.TextStyle) -> some View {
+        modifier(TitleMiddleGuide(style: style))
+    }
+}
+
+private struct TitleMiddleGuide: ViewModifier {
+    let style: UIFont.TextStyle
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        let capHeight = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).capHeight
+        content.alignmentGuide(.titleMiddle) { $0[.firstTextBaseline] - capHeight / 2 }
     }
 }
