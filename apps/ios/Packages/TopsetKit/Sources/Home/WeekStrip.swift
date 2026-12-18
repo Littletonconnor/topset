@@ -7,9 +7,9 @@ import SwiftUI
 /// Seven discs, each with its day's letter: filled for a day lifted, a blue
 /// ring for today, a grey ring for a day the program plans. A planned day that
 /// passed without a workout keeps its ring and dims, with nothing red, so a
-/// missed day reads as what happened rather than a failure. Under the days one
-/// line holds the count and its verdict. No title, date range or key: the days
-/// say all three, and VoiceOver says the week in words. A tap opens History.
+/// missed day reads as what happened rather than a failure. Nothing else: no
+/// title, count, verdict, date range or key. The discs say it at a glance,
+/// VoiceOver says the week, count and verdict in words, and a tap opens History.
 struct WeekStrip: View {
     /// Worked out when Home's data is built, never in `body`.
     let week: WeekPlan
@@ -17,13 +17,10 @@ struct WeekStrip: View {
 
     var body: some View {
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                HStack(spacing: 0) {
-                    ForEach(week.days) { day in
-                        DayDisc(day: day).frame(maxWidth: .infinity)
-                    }
+            HStack(spacing: 0) {
+                ForEach(week.days) { day in
+                    DayDisc(day: day).frame(maxWidth: .infinity)
                 }
-                summary
             }
             .contentShape(.rect)
         }
@@ -32,28 +29,6 @@ struct WeekStrip: View {
         .accessibilityLabel(Text(week.spoken))
         .accessibilityHint(Text("Opens History"))
         .accessibilityAddTraits(.isButton)
-    }
-
-    private var summary: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Space.s1) {
-                count
-                Text(verbatim: "·").font(.topsetBody).foregroundStyle(Palette.ink3)
-                VerdictText(verdict: week.verdict, font: .topsetBody.weight(.semibold))
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                count
-                VerdictText(verdict: week.verdict, font: .topsetBody.weight(.semibold))
-            }
-        }
-    }
-
-    private var count: some View {
-        let number = Text(verbatim: week.count).fontWeight(.semibold).foregroundStyle(Palette.ink)
-        return Text("\(number) this week")
-            .font(.topsetBody)
-            .foregroundStyle(Palette.ink2)
-            .lineLimit(1)
     }
 }
 
@@ -116,8 +91,7 @@ struct WeekPlan: Equatable {
     let lifted: Int
     /// The days the program plans this week, by date; empty with no program, on any days, or before it starts.
     let planned: Set<Date>
-    /// "1 of 4", or "2 days" with nothing planned; the line under the days adds "this week".
-    let count: String
+    /// Said after the count to VoiceOver: "On track", "2 to go".
     let verdict: Verdict
     let spoken: String
 
@@ -137,16 +111,11 @@ struct WeekPlan: Equatable {
         self.days = days
         self.planned = planned
         self.lifted = lifted
-        if let target {
-            count = String(localized: "\(lifted) of \(target)")
-        } else {
-            count = lifted == 1 ? String(localized: "1 day") : String(localized: "\(lifted) days")
-        }
         verdict = Self.verdict(data: data, days: days, lifted: lifted, target: target)
         let missed = days.count { $0.planned && $0.past && !$0.lifted }
         var words = target.map { "\(lifted) of \($0) days lifted this week" } ?? "\(lifted) days lifted this week"
         if missed > 0 { words += ", \(missed) planned \(missed == 1 ? "day" : "days") missed" }
-        spoken = words
+        spoken = words + ". " + verdict.words
     }
 
     /// On track while every planned day so far was lifted; the count still to
