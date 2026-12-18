@@ -99,14 +99,14 @@ public struct CheckInBuilder {
             histories: reviewer.histories(of: Set(plan.days.flatMap(\.prescriptions).map(\.exerciseID)), before: end))
         let goals = goalLines(read)
         let days = dayCounts(program, plan: plan, schedule: schedule, through: week)
-        let report = report(from: first, to: last)
+        let saved = report(from: first, to: last)
         var checkIn = WeeklyCheckIn(
             programID: program.id, programName: program.name, block: reviewer.blockNumber(of: program), week: week,
             weeks: schedule.weeks, firstDay: first, lastDay: last, daysDone: days.done, daysPlanned: days.planned,
             hardSets: hardSets(program.id, from: first, to: end), ratingShift: nil, goals: goals.map(\.line),
-            muscles: [], highlights: CheckInHighlights(all: [], top: []),
+            muscles: [], highlights: CheckInHighlights.of(CheckInInput()),
             nextBlock: week == schedule.weeks ? reviewer.checkIn(for: program, at: date, calendar: calendar) : nil,
-            reportID: report?.id, reportHeadline: report?.headline)
+            reportID: saved?.id, reportHeadline: saved?.headline)
         let slots = reviewSlots(read, reviewer: reviewer)
         checkIn.muscles = muscleLines(read, slots: slots, reviewer: reviewer)
         let shifts = slots.compactMap { CheckInSignals.ratingShift($0, since: LocalDate.string(for: first)) }

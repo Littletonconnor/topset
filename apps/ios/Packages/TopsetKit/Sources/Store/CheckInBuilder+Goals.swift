@@ -165,7 +165,7 @@ struct LiftRead {
 
     /// The best since the block started, before `through` ("2026-12-14") when given; nil with none.
     func best(through: String?) -> Double? {
-        points.filter { $0.localDate >= blockStart && through.map { end in $0.localDate < end } ?? true }
+        points.filter { point in point.localDate >= blockStart && (through.map { point.localDate < $0 } ?? true) }
             .map(\.e1rmLb).max()
     }
 }
