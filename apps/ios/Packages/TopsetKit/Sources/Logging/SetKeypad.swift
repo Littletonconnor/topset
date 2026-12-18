@@ -221,7 +221,8 @@ extension SetKeypad {
         .accessibilityLabel(
             aim
                 ? "RPE \(decimalText(value)), \(RPE.reserveLabel(value)), target"
-                : "RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
+                : "RPE \(decimalText(value)), \(RPE.reserveLabel(value))"
+        )
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
