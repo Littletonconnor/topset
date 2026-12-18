@@ -136,7 +136,7 @@ enum NextTarget {
         }
     }
 
-    /// The week after a deload: back to the last load lifted before it.
+    /// The week after a deload: back to the last load lifted before it, and the reps past the range it had reached.
     private static func afterDeload(_ input: NextTargetInput, _ applied: NextTargetResult.RuleApplied)
         -> NextTargetResult
     {
@@ -144,14 +144,24 @@ enum NextTarget {
         let before = input.history.first {
             !$0.deload && !DoubleProgression.judgedSets($0, scheme: scheme).isEmpty
         }
+        let sets = before.map { DoubleProgression.judgedSets($0, scheme: scheme) } ?? []
         let load =
-            before.map {
-                DoubleProgression.liftedLoad(
-                    DoubleProgression.judgedSets($0, scheme: scheme), assisted: input.isAssisted)
-            }
-            ?? plannedLoad(input)
+            before.map { _ in DoubleProgression.liftedLoad(sets, assisted: input.isAssisted) } ?? plannedLoad(input)
         guard let load else { return firstTime(input, applied) }
-        return input.result(load: load, .hold, "Deload done. Back to \(loadText(load)).", applied)
+        return input.result(load: load, .hold, backFromDeload(input, load: load, sets: sets), applied)
+    }
+
+    /// What to say after a deload: back to the load before it, and to the reps
+    /// past the top of the range that every set had reached. A bodyweight lift
+    /// logged as reps has no load to name, only reps.
+    private static func backFromDeload(_ input: NextTargetInput, load: Double, sets: [SetInput]) -> String {
+        let top = input.prescription.reps?.max
+        let fewest = sets.map { $0.reps ?? 0 }.min() ?? 0
+        if input.tracking == .reps, load == 0, let top {
+            return "Deload done. Aim for \(decimalText(Swift.max(Double(fewest), top))) on every set."
+        }
+        guard let top, Double(fewest) > top else { return "Deload done. Back to \(loadText(load))." }
+        return "Deload done. Back to \(loadText(load)). Aim for \(fewest) on every set."
     }
 }
 

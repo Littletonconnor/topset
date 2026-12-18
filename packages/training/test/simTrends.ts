@@ -1,8 +1,6 @@
-// Checks across a lift's whole year: loads stuck out of reach or far too
-// light, loads that flip-flop, a deload that never comes back, stalls
-// counted from before a break, a first guess
-// heavier than the lifter can lift, a lift that never finds its weight, and
-// where the load ends up against what the lifter can really do.
+// Checks across a lift's whole year: loads stuck out of reach or far too light, loads that flip-flop, a deload
+// that never comes back, stalls counted from before a break, a first guess heavier than the lifter can lift, a lift
+// that never finds its weight, and where the load ends up against what the lifter can really do.
 import { snapLoad } from "../src/loads.ts";
 import { daysBetween } from "../src/weeks.ts";
 import { groupBy } from "./simChecks.ts";
@@ -26,13 +24,16 @@ interface Streak {
   readonly check: string;
 }
 
-/** `length` workouts in a row (deload weeks skipped) that all fail `test`. */
+/** `length` workouts in a row (deload weeks skipped) that all fail `test`, with the loads the run started and ended at. */
 function streak(logs: readonly LiftLog[], { test, length, check }: Streak): Found[] {
+  const kept = logs.filter((l) => !l.deload);
   let run = 0;
-  for (const log of logs.filter((l) => !l.deload)) {
+  for (const [i, log] of kept.entries()) {
     run = test(log) ? run + 1 : 0;
     if (run === length) {
-      return [{ date: log.date, check, detail: `${length} workouts in a row at ${log.start}` }];
+      const [from, to] = [kept[i - length + 1]?.start ?? log.start, log.start].map(Math.round);
+      const loads = from === to ? `at ${to}` : `from ${from} to ${to}`;
+      return [{ date: log.date, check, detail: `${length} workouts in a row ${loads}` }];
     }
   }
   return [];

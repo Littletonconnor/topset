@@ -1,4 +1,5 @@
 import { timeText } from "../measures.ts";
+import { afterDeload } from "./afterDeload.ts";
 import { doubleProgression } from "./double.ts";
 import { isMeasured, measuredTarget } from "./measured.ts";
 import { judgedSets, liftedLoad } from "./judged.ts";
@@ -91,25 +92,6 @@ function byRule(rule: ProgressionRule, input: NextTargetInput, lifted: number): 
   }
 }
 
-/** The week after a deload: back to the last load lifted before it. */
-function afterDeload(input: NextTargetInput, applied: Applied): NextTargetResult {
-  const assisted = input.exercise.tracking === "assisted_reps";
-  const scheme = input.prescription.scheme ?? "straight";
-  const before = input.history.find((e) => e.deload !== true && judgedSets(e, scheme).length > 0);
-  const load = before === undefined ? plannedLoad(input) : liftedLoad(judgedSets(before, scheme), assisted);
-  if (load === null) {
-    return firstTime(input, applied);
-  }
-  return {
-    load_lb: load,
-    reps: input.prescription.reps,
-    sets_delta: 0,
-    decision: "hold",
-    because: clip(`Deload done. Back to ${loadText(load)}.`),
-    rule_applied: applied,
-  };
-}
-
 /** A time or distance target the rules cannot judge (it does not match the exercise): the same again, or null. */
 function plannedMeasure(input: NextTargetInput, applied: Applied): NextTargetResult | null {
   const { target, reps } = input.prescription;
@@ -145,7 +127,7 @@ function baseTarget(input: NextTargetInput): NextTargetResult {
   }
   const last = input.history[0];
   if (last?.deload === true) {
-    return afterDeload(input, applied);
+    return afterDeload(input, applied) ?? firstTime(input, applied);
   }
   const assisted = input.exercise.tracking === "assisted_reps";
   const scheme = input.prescription.scheme ?? "straight";
