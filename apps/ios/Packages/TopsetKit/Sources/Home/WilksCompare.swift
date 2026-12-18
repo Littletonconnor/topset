@@ -5,7 +5,7 @@ import Training
 /// How a Wilks score compares: the share of lifters who compete, of the same
 /// sex and age group, it beats, a bar of where it sits, the group's middle and
 /// the start of its top 10%. Without a birth year it compares with every age
-/// and offers the year inline.
+/// and offers the year inline; under 14 it compares with every age.
 struct WilksCompare: View {
     let score: Double
     let scale: Wilks.Scale
@@ -32,7 +32,7 @@ struct WilksCompare: View {
                 LabeledContent("All ages") {
                     Text("Stronger than \(everyone.percent)%").monospacedDigit()
                 }
-            } else {
+            } else if age == nil {
                 Picker("Born", selection: Binding<Int?>(get: { nil }, set: { if let born = $0 { onBirthYear(born) } }))
                 {
                     Text("Choose").tag(Int?.none)
