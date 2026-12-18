@@ -77,6 +77,23 @@ On the next TestFlight build.
 - [ ] 🙋 **Where feature specs with acceptance criteria live** (Milestone 3),
       so a check can trace each one to a test. They are on the canvas today.
 
+- [ ] 🙋 **What Topset Pro adds** (since 18 Dec; thread "Plan subscriptions,
+      referrals and friends"). See Topset Pro. Recommended **connecting your
+      AI is Pro**: the app stays complete without it, and the AI connection
+      is what costs Topset to run. Other options: everything in the app is
+      free and Pro adds AI writes (programs, changes) only; or all free and
+      Pro is a supporter plan.
+- [ ] 🙋 **Pro prices.** Recommended **$4.99 a month or $29.99 a year**
+      (half off yearly) with a one-week free trial, beside Strong; Hevy is
+      $2.99 or $23.99, Fitbod $15.99 or $95.99.
+- [ ] 🙋 **Referral reward.** Recommended **a free month for both**: the
+      friend's first month, and the inviter's once the friend pays, at most
+      12 a year.
+- [ ] 🙋 **Friends free or Pro.** Recommended **free**, since friends are
+      how new lifters arrive.
+- [ ] 🙋 **What friends see by default.** Recommended **days trained, new
+      bests and est. max change on; loads and body weight off**.
+
 ### Cap spending on every service
 
 Each account stops, not bills more, when something floods it. The API refuses
@@ -278,23 +295,194 @@ Live Activities only for a running workout.
       product page): once the Sweep's audit is clean, tick VoiceOver, Larger
       Text, Dark Interface, Sufficient Contrast and Reduced Motion.
 
-### Before charging
+## Topset Pro: monthly and yearly plans
 
-Connor plans a subscription later (18 Dec); Topset launches free first.
-Before the first paid build:
+Researched 18 Dec (thread "Plan subscriptions, referrals and friends").
+Topset launches free; Pro comes later as an auto-renewing subscription, one
+subscription group with a monthly and a yearly plan. Nothing here is built
+until Connor answers the Pro picks under Waiting on Connor.
 
-- [ ] 🙋 **Pick what stays free.** The free app must stay complete (Topset
-      works without AI, and Apple's 4.2), so decide what the subscription
-      adds.
-- [ ] 🤖 **Sell it with Apple's in-app purchase** (3.1.1): anything that
-      unlocks features, MCP access included. US lifters may also be sent to
-      a web checkout.
-- [ ] 🤖 **A paywall that meets 3.1.2**: price and renewal period shown
-      before buying, Restore Purchases, and Terms and Privacy links in the
-      app; a Terms of Use link on the App Store page.
+What the research says:
+
+- **Apple's in-app purchase is required** for anything that unlocks a
+  feature, the AI connection included (3.1.1). Because the AI connection is
+  used outside the app, Pro may also be sold on the web, as long as it is
+  sold in the app too (3.1.3(b)). In the US the app may link to a web
+  checkout (since May 2025); the appeals court said in December 2025 that
+  Apple may charge some fee on those sales, and no rate is set yet. Web
+  checkout waits until that is settled.
+- **The free app stays complete** (works without AI, Apple's 4.2). Logging,
+  progression, History, export and the lifter's data are never behind Pro.
+  If Pro lapses nothing is lost; only what Pro adds pauses.
+- **Rivals' prices** (checked Sep 2026): Hevy Pro $2.99 a month or $23.99 a
+  year; Strong Pro $4.99 or $29.99; Fitbod $15.99 or $95.99.
+- **Apple's cut**: 15% from day one in the Small Business Program (under $1M
+  a year in proceeds), otherwise 30% in a subscriber's first year and 15%
+  after. A plan must run at least 7 days and work on all the lifter's
+  devices (3.1.2(a)).
+- **Charging needs EU trader status** under the Digital Services Act:
+  Topset is a non-trader today, and a trader's address and phone show on the
+  App Store page in the EU.
+
+Plan, once the picks are in:
+
+- [ ] 🤖 **RFC: Topset Pro.** What Pro adds, prices, how the phone and server
+      agree on who has Pro, what pauses on lapse, and Apple's official
+      `@apple/app-store-server-library` (a new dependency) against
+      RevenueCat. Recommended: StoreKit 2 on the phone and Apple's library
+      on the server, because Topset already has a server that must know who
+      has Pro (the AI connection runs there), and a third party would add a
+      revenue cut and another copy of every purchase.
 - [ ] 🙋 **App Store Connect**: Paid Apps agreement, bank and tax forms,
-      the App Store Small Business Program (15% instead of 30%), and EU
-      trader status.
+      enrol in the Small Business Program, switch to EU trader, then create
+      the subscription group, the two plans and a one-week free trial for new
+      subscribers. Turn on Family Sharing for both plans.
+- [ ] 🤖 **Server entitlement.** One answer to "does this lifter have Pro,
+      and until when": an active Apple subscription or a free grant (next
+      section). The purchase carries the athlete id as its
+      `appAccountToken`; App Store Server Notifications V2 land on a new API
+      route that checks Apple's signature, and a daily job asks the App
+      Store Server API about any subscription whose renewal passed. Logs
+      say status and counts only, never transaction ids.
+- [ ] 🤖 **On the phone.** StoreKit 2's `Transaction.currentEntitlements`
+      decides on the phone, offline and instantly, and syncs up like any
+      other write. Works without a Topset account: a lifter can buy Pro
+      before signing in, and it links to their account once they do.
+- [ ] 🤖 **Paywall that meets 3.1.2**, designed on the canvas first: what
+      Pro adds in one line each, both prices with their renewal period
+      before Subscribe, the trial terms, Restore Purchases, Terms and Privacy
+      links. Apple's `SubscriptionStoreView` covers most of it natively. A
+      Terms of Use link on the App Store page.
+- [ ] 🤖 **You › Topset Pro**: the plan, renewal date, Manage (Apple's own
+      sheet), Restore, and Redeem a code (Apple's own offer code sheet).
+- [ ] 🤖 **The AI connection checks Pro** (if AI is the Pro feature): a
+      lifter without Pro can still sign in from their AI, and every tool
+      answers with one plain line on what Pro adds and where to start it,
+      never an error code.
+- [ ] 🤖 **Privacy**: App Privacy gains Purchases (linked to the lifter),
+      and the privacy policy says what Apple shares about a purchase.
+- [ ] 🤖 **Tests**: StoreKit testing in Xcode for buy, renew, lapse,
+      refund and restore; API tests for every notification type Apple sends.
+
+## Free Pro for people Connor picks
+
+Connor wants to give Pro to people he chooses, for free. Two ways, used for
+different people:
+
+- **A free grant, for friends, family and testers (recommended default).**
+  Connor tells his own AI "give Sam free Pro until June" (or "for good"),
+  and a developer-only MCP tool, gated like `list_feedback` by
+  `DEVELOPER_ATHLETE_IDS`, writes a grant: the athlete (found by their
+  sign-in email), an end date or none, and a reason from a fixed list.
+  The lifter sees "Pro, on the house" in You › Topset Pro with no
+  Subscribe button. Nothing is typed into the app to unlock it, which is
+  what 3.1.1 forbids ("its own mechanisms ... license keys, QR codes"), so
+  App Review sees a lifter whose account already has Pro. No Apple ID, card
+  or renewal involved, and Connor can end it any time.
+- **Apple offer codes, for strangers and promotions.** Up to 1 million
+  redemptions an app a quarter. One-time-use codes expire within six
+  months; custom codes (like LIFTFREE) can run with no end date and a
+  redemption cap. Redeemed in the App Store or in Topset's Redeem a code
+  sheet. They are a real subscription at a free price, so they renew into
+  paid unless the lifter cancels, which is wrong for "free for good".
+
+- [ ] 🤖 Grants table and migration, read by the server entitlement above.
+- [ ] 🤖 Developer-only MCP tools `grant_pro`, `end_pro_grant` and
+      `list_pro_grants`, with a reason the lifter never sees.
+- [ ] 🤖 You › Topset Pro shows the grant and its end date; a week before it
+      ends, one line says how to keep Pro.
+- [ ] 🙋 A custom offer code for each campaign, in App Store Connect.
+
+## Referral codes
+
+Every lifter gets a link to share; when a friend joins through it, both get
+something. App Review rejects referral codes that unlock features by
+themselves (3.1.1; Apple's developer forums show an app rejected for
+exactly this), so the reward always goes through Apple: the referral only
+records who invited whom, and the free time is an Apple offer code.
+
+- **The link**: `gettopset.app/r/<code>`, sent from the share sheet. It opens
+  Topset if it is installed and the App Store if not. Apple passes nothing
+  through an install, so a new lifter confirms "Invited by Sam?" in setup,
+  or types Sam's code; either way it only records the invite.
+- **The reward (recommended)**: the friend gets their first month of Pro free
+  (an offer code for new subscribers, shown right after the invite is
+  recorded); once the friend's first paid month renews, the inviter gets a
+  month free (a one-time-use code for existing subscribers, applied at
+  their next renewal, or a grant if they have no plan). At most 12 free
+  months a year per lifter. One-time-use codes are made in batches through
+  the App Store Connect API key Topset already has for TestFlight.
+- Before Pro exists, the same link adds the inviter as a friend (next
+  section), which is reason enough to share it.
+
+- [ ] 🤖 Referral codes and invites tables; `gettopset.app/r/` added to the
+      universal links.
+- [ ] 🤖 "Invite a friend" in You with the share sheet; "Invited by" in
+      setup, with typing a code as the fallback.
+- [ ] 🤖 Rewards: friend's code on invite, inviter's code on the first
+      renewal notification, the yearly cap, and You › Topset Pro listing
+      what each invite earned.
+- [ ] 🤖 Logs count invites, joins and rewards; never codes or who invited
+      whom.
+
+## Friends
+
+Add friends, see how their training is going, and compare progress, as a
+light, fun push to keep showing up. This is not the social feed left out on
+13 Dec: no posts, comments or likes from strangers, only people you added.
+Design on the canvas and Connor's pick come before an RFC, which comes
+before code, because it is the first time one lifter's data reaches
+another.
+
+What the research says:
+
+- Hevy compares the heaviest weight on 38 lifts among people you follow.
+  That favours big lifters and turns into a weight contest. Topset compares
+  each lifter against their own start: percent gained in est. max, days
+  trained against their own plan, new bests. A beginner can beat an elite
+  lifter, and nobody has to show a load.
+- Apple's 1.2 applies once lifters see each other's names and photos: a way
+  to report a person, block them, filter offensive names, and published
+  contact details (support@gettopset.app).
+- Never upload contacts to find friends (5.1.2(iv), (v)); add people by link
+  or QR code only.
+- Game Center has friends and leaderboards, but it is for games and would
+  put a second sign-in and Apple's own pages in front of lifters.
+
+Recommended design, to draw on the canvas:
+
+- **Adding**: You › Friends › Add, which shares your link or shows a QR code.
+  Opening a friend's link asks "Add Sam as a friend?"; one tap and you are
+  friends both ways. Needs a Topset account, asked for at that moment.
+- **What friends see**, one switch each in You › Friends: days trained this
+  week (on), new bests (on), how much each lift's est. max moved (on),
+  loads and body weight (off). Off means hidden from friends, not deleted.
+- **Comparing**: a Friends page with This week (days trained against each
+  person's plan) and Strength gained (percent est. max change over 4 or 12
+  weeks, on lifts both of you train), you highlighted in your row. A
+  friend's page shows their recent new bests and how their lifts moved.
+- **Cheer**: one tap on a friend's new best (an SF Symbol, no comments);
+  they get a notification if they turned that on.
+- **Voice**: no streaks and no shame (day counts, never streaks); a quiet
+  week reads as nothing, not a loss.
+- **Without AI** it is complete. Friends' data never goes out over MCP: a
+  lifter's AI sees only that lifter's own training.
+
+- [ ] 🤖 Canvas: Friends page, friend's page, Add (link and QR), What
+      friends see, an empty state with one friend and with none, light and
+      dark. Options to pick at the bottom of the You page.
+- [ ] 🤖 RFC: friends, once Connor picks. What is shared and with whom, how
+      stats are computed (server side from synced sessions with
+      `packages/training`, cached so the page opens instantly from the
+      phone), block and report, removal and account deletion, limits (at
+      most 100 friends).
+- [ ] 🤖 API: friendships, invites, blocks and reports tables; routes for
+      add, remove, block, report and the friends page; tests.
+- [ ] 🤖 App: Friends in You, the Friends page and a friend's page, What
+      friends see, cheers, and a notification switch.
+- [ ] 🤖 Privacy: policy and App Privacy say what friends can see; App
+      Review notes explain how to report and block.
+- [ ] 🤖 Logs count friends added, cheers and reports; never names or ids.
 
 ## Coaching that learns you
 
@@ -950,7 +1138,7 @@ from before then require it when they read settings.
 - [x] 🤖 Privacy policy: written 17 Dec; Connor's OK is under Waiting on
       Connor › App Review.
 - [ ] 🤖 Public sign-up.
-- [ ] 🙋 Decide on billing.
+- [ ] 🙋 Decide on billing: see Topset Pro, under Waiting on Connor.
 
 ### Feedback replies
 
