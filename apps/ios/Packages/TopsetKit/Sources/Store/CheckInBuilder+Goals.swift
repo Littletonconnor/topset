@@ -37,7 +37,7 @@ extension CheckInBuilder {
     }
 
     /// Block goals hold at most this many lifts: the main ones.
-    public static let mainLifts = 4
+    public static let mainLiftCount = 4
 
     /// A program's block goals that are not removed, in the order they were set.
     public static func goalQuery(_ programID: String) -> FetchDescriptor<LifterGoal> {
@@ -85,7 +85,7 @@ extension CheckInBuilder {
     }
 
     /// The plan's main lifts: compound lifts counted in weight and reps, each once, at most four.
-    static func mainLifts(_ plan: ProgramSpec) -> [(id: String, exercise: CatalogExercise, reps: Int)] {
+    public static func mainLifts(_ plan: ProgramSpec) -> [(id: String, exercise: CatalogExercise, reps: Int)] {
         var seen = Set<String>()
         var lifts: [(id: String, exercise: CatalogExercise, reps: Int)] = []
         for slot in plan.days.flatMap(\.prescriptions) where !seen.contains(slot.exerciseID) {
@@ -95,7 +95,7 @@ extension CheckInBuilder {
             seen.insert(slot.exerciseID)
             let reps = Int(slot.reps?.min ?? 5)
             lifts.append((slot.exerciseID, exercise, min(BlockGoals.maxGoalReps, max(1, reps))))
-            if lifts.count == mainLifts { break }
+            if lifts.count == mainLiftCount { break }
         }
         return lifts
     }
