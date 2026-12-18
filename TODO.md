@@ -110,7 +110,7 @@ EU non-trader, and not a medical device.
       warning ITMS-90725 on build 568.1: uploads built with older SDKs stop
       being accepted then. Move the macOS runner and `.xcode-version` once
       Xcode 27 is out.
-- [ ] 🙋 **Read and OK the privacy policy** at
+- [x] 🙋 **Read and OK the privacy policy** (Connor OK'd 18 Dec) at
       [mcp.gettopset.app/privacy](https://mcp.gettopset.app/privacy), and
       glance at [Help](https://mcp.gettopset.app/support) and
       [Terms](https://mcp.gettopset.app/terms). Say what to change; a thread
