@@ -1,4 +1,5 @@
 import Contracts
+import Store
 import Testing
 import Training
 
@@ -29,5 +30,21 @@ struct TodayCardTests {
         #expect(beat?.exerciseID == "barbell-bench-press")
         #expect(beat?.text == "Beat \(loadText(195)) × 6")
         #expect(TodayLineup.beat(day, lastSets: [:]) == nil)
+    }
+
+    @MainActor
+    @Test("a day with its lifts listed leads with the week and its length, not a count of what it lists")
+    func eyebrow() {
+        let day = ProgramDay(
+            dayKey: "a", name: "Upper", weekday: nil, prescriptions: ["barbell-bench-press", "pull-up"].map(slot))
+        let length = "~\(PlanText.minutes(day)) min"
+        let card = TodayCard(today: .today(day: day, week: 3), week: (3, 8), hasAI: false) { _ in }
+        #expect(card.eyebrowText == "Week 3 of 8 · \(length)")
+        #expect(card.detail == nil)
+        let free = TodayCard(today: .today(day: day, week: 1), week: nil, hasAI: false) { _ in }
+        #expect(free.eyebrowText == length)
+        let next = TodayCard(today: .upNext(day: day, place: 2, of: 4), week: (3, 8), hasAI: false) { _ in }
+        #expect(next.eyebrowText == "Up next · week 3 of 8 · \(length)")
+        #expect(next.detail == "Day 2 of 4")
     }
 }
