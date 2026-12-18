@@ -180,7 +180,8 @@ struct SetKeypad: View {
 }
 
 extension SetKeypad {
-    /// 6 7 8 / 9 10 and delete: one tap picks, the picked key in blue.
+    /// 6 7 8 / 9 10 and delete: one tap picks, the picked key in blue. The
+    /// plan's target keys wear a blue ring, so the aim shows where you pick.
     private var rpeKeys: some View {
         Grid(horizontalSpacing: Self.gap, verticalSpacing: Self.gap) {
             GridRow {
@@ -197,6 +198,7 @@ extension SetKeypad {
 
     private func rpeKey(_ value: Double) -> some View {
         let on = typing.entry.rpe == value
+        let aim = !on && Self.isTarget(value, typing.set.exercise?.rpeRange)
         return Button {
             taps += 1
             actions.pick(value)
@@ -210,11 +212,23 @@ extension SetKeypad {
             .foregroundStyle(on ? Palette.onAccent : Palette.ink)
             .frame(maxWidth: .infinity, minHeight: Self.rpeKeyHeight, maxHeight: Self.rpeKeyHeight)
             .background(on ? Palette.accent : Palette.surface1, in: .rect(cornerRadius: Radius.sm))
+            .overlay {
+                if aim { RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(Palette.accentText, lineWidth: 1.5) }
+            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
+        .accessibilityLabel(
+            aim
+                ? "RPE \(decimalText(value)), \(RPE.reserveLabel(value)), target"
+                : "RPE \(decimalText(value)), \(RPE.reserveLabel(value))")
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// True when the plan's RPE target covers `value`: 8 for "8", 7 and 8 for "7–8".
+    static func isTarget(_ value: Double, _ target: Bounds?) -> Bool {
+        guard let target else { return false }
+        return (target.min...target.max).contains(value)
     }
 
     /// The letters under each digit, as on Apple's number pad.

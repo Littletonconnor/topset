@@ -70,8 +70,6 @@ extension LiveWorkoutScreen {
     /// Saves what the keypad holds and, for a set not yet logged, logs it.
     func commit(_ set: WorkoutSet, _ values: SetEntry.Values) {
         let firstRating = save(set, values, keepingBlanks: false)
-        // The keypad had its own RPE field, so the row never asks again.
-        if rpeSet?.id == set.id { rpeSet = nil }
         guard !set.isLogged else {
             // RPE added after the check moves the sets still to come, as logging
             // does. A correction never moves them again.
@@ -80,7 +78,6 @@ extension LiveWorkoutScreen {
         }
         if hold?.setID == set.id { hold = nil }
         toggle(set, via: .row, timing: false)
-        rpeSet = nil
     }
 
     /// Writes the typed numbers to the set; true when it gave the set its first RPE.

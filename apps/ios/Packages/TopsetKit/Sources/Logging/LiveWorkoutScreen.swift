@@ -36,7 +36,6 @@ struct LiveWorkoutScreen: View {
     /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.
     @State var lighterDay: LighterDay?
     @State var sheet: Sheet?
-    @State var rpeSet: WorkoutSet?
     /// The rest bar swiped down to a pill; stays that way for the workout.
     @State var restTucked = false
     @State var confirmingDiscard = false
