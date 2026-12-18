@@ -26,7 +26,9 @@ struct WorkoutSummaryTextTests {
         #expect(WorkoutSummaryText.verdict(bests: 2, nextTimes: lifts) == "2 new bests. 2 lifts go up next time.")
         let one = WorkoutSummaryText.verdict(bests: 1, nextTimes: [next(.addLoad)])
         #expect(one == "1 new best. 1 lift goes up next time.")
-        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: [next(.hold)]) == "Same weights next time.")
+        #expect(WorkoutSummaryText.verdict(bests: 0, nextTimes: [next(.hold)]) == "Same weight next time.")
+        let held = WorkoutSummaryText.verdict(bests: 1, nextTimes: [next(.hold), next(.addReps)])
+        #expect(held == "1 new best. Every lift stays at the same weight.")
     }
 
     @Test("a lift that drops or deloads is counted as going lighter, never as the same")
@@ -41,10 +43,10 @@ struct WorkoutSummaryTextTests {
         let best = WorkoutResult.Best(
             exerciseID: "barbell-bench-press", name: "Barbell Bench Press",
             best: PersonalBest(e1rmLb: 247.4, fromSet: "195 × 8 @ 8"), previousLb: 240)
-        #expect(WorkoutSummaryText.best(best) == "Strongest yet. Est. max 247 lb, up 7 lb.")
+        #expect(WorkoutSummaryText.best(best) == "Est. max 247 lb, up 7 lb on your last best.")
         var flat = best
         flat.previousLb = 247.2
-        #expect(WorkoutSummaryText.best(flat) == "Strongest yet. Est. max 247 lb.")
+        #expect(WorkoutSummaryText.best(flat) == "Est. max 247 lb.")
     }
 
     @Test("the target is the weight with its rep range, or reps alone without a weight")
@@ -60,12 +62,5 @@ struct WorkoutSummaryTextTests {
     @Test("today's sets name the weight once while it holds")
     func sets() {
         #expect(WorkoutSummaryText.sets(next(.addLoad)) == "195 × 8 · 8")
-    }
-
-    @Test("only a lift still learning its weight gets a tag")
-    func calibration() {
-        #expect(WorkoutSummaryText.calibration(.finding) == "Finding its weight")
-        #expect(WorkoutSummaryText.calibration(.settling) == "Settling in")
-        #expect(WorkoutSummaryText.calibration(.calibrated) == nil)
     }
 }

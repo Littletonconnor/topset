@@ -144,7 +144,9 @@ extension WorkoutLog {
             calibration: input.calibrationState,
             measure: MeasureRange(target),
             columns: exercise.columns,
-            lastTime: lastTime
+            lastTime: lastTime,
+            plannedSets: exercise.plannedSets,
+            rpe: exercise.rpeRange
         )
         return (best, previousBestLb, next)
     }

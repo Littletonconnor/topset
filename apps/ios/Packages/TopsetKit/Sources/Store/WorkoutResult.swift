@@ -40,6 +40,10 @@ public struct WorkoutResult: Hashable, Sendable {
         public var columns: SetColumns?
         /// Last time's working sets of this lift, before today's.
         public var lastTime: [SetInput]
+        /// The working sets the plan asked for, so the summary can say "3 of 4 sets done."
+        public var plannedSets: Int?
+        /// The plan's RPE range, so the summary can name the effort that adds weight.
+        public var rpe: Bounds?
         public var id: String { exerciseID }
 
         public init(
@@ -54,7 +58,9 @@ public struct WorkoutResult: Hashable, Sendable {
             calibration: CalibrationState = .calibrated,
             measure: MeasureRange? = nil,
             columns: SetColumns? = nil,
-            lastTime: [SetInput] = []
+            lastTime: [SetInput] = [],
+            plannedSets: Int? = nil,
+            rpe: Bounds? = nil
         ) {
             self.exerciseID = exerciseID
             self.name = name
@@ -68,6 +74,8 @@ public struct WorkoutResult: Hashable, Sendable {
             self.measure = measure
             self.columns = columns
             self.lastTime = lastTime
+            self.plannedSets = plannedSets
+            self.rpe = rpe
         }
 
         /// Today's top set against last time's, when it beat it.
