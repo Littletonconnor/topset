@@ -231,8 +231,8 @@ MacroFactor).
    review guidelines checked line by line, in-app events planned.
    - Drafted 17 Dec: page copy, six screenshots, App Privacy and age rating
      answers, review notes, privacy policy and Help page; guidelines checked.
-   - Needs Connor: the steps under Waiting on Connor › Submit to the App
-     Store, then the submit button.
+   - Submitted 18 Dec (1.0, build 568.1); what's left is under Waiting on
+     Connor › App Review.
 
 ## Pass App Review
 
@@ -578,8 +578,7 @@ a TestFlight build shows up in Sentry with Topset's file and line.**
       environment: StoreKit's `AppTransaction` says which, a moment after
       launch (`testflight`, `production`, or `development` from Xcode).
 - [x] 🤖 The App Privacy answers for crash, performance and other diagnostic
-      data are drafted, with the rest, under Waiting on Connor › Submit to
-      the App Store.
+      data were answered and published in App Store Connect on 18 Dec.
 
 ## Fast builds
 
