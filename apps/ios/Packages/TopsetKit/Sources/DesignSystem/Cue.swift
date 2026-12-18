@@ -71,6 +71,17 @@ public enum Cue: Sendable, Equatable {
     }
 }
 
+extension Chime {
+    /// The moment this sound belongs to, whose haptic plays with it.
+    public var cue: Cue {
+        switch self {
+        case .restOver: .restOver
+        case .newBest: .newBest
+        case .workoutDone: .workoutDone
+        }
+    }
+}
+
 /// You › Sounds and haptics, as every cue reads it.
 public struct CueSettings: Hashable, Sendable {
     public enum Haptics: String, Hashable, Sendable, CaseIterable {
