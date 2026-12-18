@@ -14,7 +14,7 @@ import UserNotifications
 /// It follows the workout's rest timer: one at a time, moved when the rest
 /// is lengthened or shortened, taken back when it ends.
 enum RestAlert {
-    static let identifier = "rest-over"
+    nonisolated static let identifier = "rest-over"
     /// Counts follows and cancels, so a schedule that waited on the
     /// permission check never lands after the rest has moved or ended.
     private static var generation = 0

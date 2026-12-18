@@ -89,7 +89,7 @@ public enum WorkoutActivity {
 
     /// The "Rest over" notification's identifier, which the app keeps out of
     /// its own foreground: the dock says it there.
-    public static var restOverNotificationID: String { RestAlert.identifier }
+    public nonisolated static var restOverNotificationID: String { RestAlert.identifier }
 
     /// Back in the app: a "Rest over" already shown has done its job.
     public static func clearRestOver() { RestAlert.clearDelivered() }
