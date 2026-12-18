@@ -31,7 +31,9 @@ struct WilksWidget: View {
         .onTapGesture { showing = true }
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $showing) {
-            WilksSheet(reading: reading) { setScale($0) }
+            WilksSheet(
+                reading: reading, age: athletes.first?.birthYear.map { year - $0 }, year: year,
+                onScale: { setScale($0) }, onBirthYear: { setBirthYear($0) })
         }
     }
 
@@ -63,6 +65,15 @@ struct WilksWidget: View {
                 ScaleMenu { setScale($0) }
             }
         }
+    }
+
+    /// This calendar year, from Home's clock.
+    private var year: Int { Calendar.current.component(.year, from: data.now) }
+
+    private func setBirthYear(_ born: Int) {
+        let profile = Profile(context: context)
+        profile.current()?.birthYear = born
+        profile.save()
     }
 
     private func setScale(_ scale: Wilks.Scale) {
