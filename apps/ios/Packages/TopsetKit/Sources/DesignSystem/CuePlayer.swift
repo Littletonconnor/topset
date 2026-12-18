@@ -2,11 +2,13 @@ import AVFoundation
 import CoreHaptics
 import UIKit
 
-/// Plays Topset's own haptic patterns and its three sounds. Sounds use the
-/// ambient audio category: they mix over the lifter's music without
-/// pausing or lowering it, follow the volume, and the Ring/Silent switch
-/// silences them, as Apple's guidelines ask. A phone without Core Haptics
-/// gets Apple's success tap instead of a pattern.
+/// Plays Topset's own haptic patterns and its three sounds. Sounds in a
+/// workout use the ambient audio category: they mix over the lifter's music
+/// without pausing or lowering it, follow the volume, and the Ring/Silent
+/// switch silences them, as Apple's guidelines ask. A sound the lifter taps
+/// to hear in You › Sounds and haptics plays even on silent, still mixed
+/// over their music, the way iOS's own Sounds settings play a tone. A phone
+/// without Core Haptics gets Apple's success tap instead of a pattern.
 @MainActor
 public final class CuePlayer {
     public static let shared = CuePlayer()
@@ -14,7 +16,15 @@ public final class CuePlayer {
     private var engine: CHHapticEngine?
     private var players: [Chime: AVAudioPlayer] = [:]
     private var rendering: Task<Void, Never>?
-    private var audioReady = false
+    private var audioUse: AudioUse?
+
+    /// Why a sound plays, which picks the audio category.
+    private enum AudioUse {
+        /// A moment in a workout: ambient, so the silent switch wins.
+        case cue
+        /// A tap on a Hear them row: playback mixed with others, so it is heard on silent.
+        case preview
+    }
 
     /// Where a failure goes: the app points it at crash reporting. The
     /// area is a fixed name such as "cue.haptics"; a cue that fails still
@@ -33,14 +43,22 @@ public final class CuePlayer {
     /// The cue's own pattern and sound; `.cue(_:trigger:)` plays its system tap.
     func playOwn(_ cue: Cue, settings: CueSettings) {
         if settings.feels(cue), let pattern = cue.pattern { play(pattern) }
-        if let chime = settings.sound(for: cue) { play(chime) }
+        if let chime = settings.sound(for: cue) { play(chime, as: .cue) }
     }
 
-    /// Plays a sound once, whatever the Sounds switch says: You › Sounds and
-    /// haptics' Hear them rows. Sounds are rendered off the main thread when
-    /// the app opens; one asked for before that plays once they are ready.
-    public func play(_ chime: Chime) {
-        prepareAudio()
+    /// You › Sounds and haptics' Hear them rows: the moment's own haptic, as
+    /// the Haptics level allows, and its sound whatever the Sounds switch and
+    /// the Ring/Silent switch say, since the lifter asked to hear it.
+    public func preview(_ chime: Chime, settings: CueSettings) {
+        let cue = chime.cue
+        if settings.feels(cue), let pattern = cue.pattern { play(pattern) }
+        play(chime, as: .preview)
+    }
+
+    /// Plays a sound once. Sounds are rendered off the main thread when the
+    /// app opens; one asked for before that plays once they are ready.
+    private func play(_ chime: Chime, as use: AudioUse) {
+        setAudio(for: use)
         guard let player = players[chime] else {
             let waiting = prepare()
             Task {
@@ -91,13 +109,18 @@ public final class CuePlayer {
         try Chime.restOver.wav().write(to: file, options: .atomic)
     }
 
-    private func prepareAudio() {
-        guard !audioReady else { return }
-        audioReady = true
+    private func setAudio(for use: AudioUse) {
+        guard audioUse != use else { return }
+        let session = AVAudioSession.sharedInstance()
         do {
-            try AVAudioSession.sharedInstance().setCategory(.ambient)
+            switch use {
+            case .cue: try session.setCategory(.ambient)
+            case .preview: try session.setCategory(.playback, options: .mixWithOthers)
+            }
+            try session.setActive(true)
+            audioUse = use
         } catch {
-            // The default category still follows the silent switch.
+            // The sound still tries to play in whatever category the session has.
             onFailure(error, "cue.audio-session")
         }
     }
