@@ -9059,7 +9059,7 @@
             "$ref": "#/components/schemas/ReportID"
           },
           "goal": {
-            "$ref": "#/components/schemas/GoalTarget"
+            "$ref": "#/components/schemas/TrackableGoal"
           }
         },
         "required": [
@@ -9107,7 +9107,38 @@
         ],
         "additionalProperties": false
       },
-      "GoalTarget": {
+      "LiftSetGoal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "lift_set"
+          },
+          "exercise_id": {
+            "$ref": "#/components/schemas/ExerciseID"
+          },
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "program_id": {
+            "$ref": "#/components/schemas/ProgramID"
+          }
+        },
+        "required": [
+          "kind",
+          "exercise_id",
+          "load_lb",
+          "reps",
+          "program_id"
+        ],
+        "additionalProperties": false
+      },
+      "TrackableGoal": {
         "oneOf": [
           {
             "$ref": "#/components/schemas/E1rmGoal"
@@ -9121,6 +9152,27 @@
           "mapping": {
             "e1rm": "#/components/schemas/E1rmGoal",
             "bodyweight": "#/components/schemas/BodyweightGoal"
+          }
+        }
+      },
+      "GoalTarget": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/E1rmGoal"
+          },
+          {
+            "$ref": "#/components/schemas/BodyweightGoal"
+          },
+          {
+            "$ref": "#/components/schemas/LiftSetGoal"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "e1rm": "#/components/schemas/E1rmGoal",
+            "bodyweight": "#/components/schemas/BodyweightGoal",
+            "lift_set": "#/components/schemas/LiftSetGoal"
           }
         }
       },

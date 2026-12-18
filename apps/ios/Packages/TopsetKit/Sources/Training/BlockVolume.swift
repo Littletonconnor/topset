@@ -4,6 +4,11 @@
 // harder at the same weights, always inside its band. Flat is under a quarter
 // of the lift's prior pace, so a slow but real climb counts for any lifter.
 
+/// Keep, add or remove sets for one muscle, from its lifts' signals.
+public enum MuscleAnswer: String, Codable, Hashable, Sendable {
+    case keep, add, remove
+}
+
 enum BlockVolume {
     /// Under this share of the prior pace, a muscle's lifts are flat.
     static let flatShare = 0.25
@@ -12,7 +17,7 @@ enum BlockVolume {
     /// At most this many sets of one muscle in a session, and in a slot.
     static let sessionMaxSets = 10
 
-    enum Answer { case keep, add, remove }
+    typealias Answer = MuscleAnswer
 
     struct Change {
         var group: MuscleGroup
