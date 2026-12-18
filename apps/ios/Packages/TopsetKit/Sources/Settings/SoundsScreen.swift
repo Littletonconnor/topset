@@ -8,6 +8,7 @@ import SwiftUI
 struct SoundsScreen: View {
     @Bindable var preferences: Preferences
     @Environment(\.modelContext) private var context
+    @Environment(\.cueSettings) private var cueSettings
 
     var body: some View {
         Form {
@@ -25,7 +26,7 @@ struct SoundsScreen: View {
             Section(label: "Hear them") {
                 ForEach(Chime.allCases, id: \.self) { chime in
                     Button {
-                        CuePlayer.shared.play(chime)
+                        CuePlayer.shared.preview(chime, settings: cueSettings)
                     } label: {
                         HStack {
                             Text(chime.title).foregroundStyle(Palette.ink)
@@ -36,7 +37,7 @@ struct SoundsScreen: View {
                     .accessibilityLabel(Text("Play \(chime.title)"))
                 }
             } footer: {
-                Text("Sounds play over your music and follow the Ring/Silent switch.")
+                Text("Workout sounds play over your music and follow the Ring/Silent switch. These play on silent too.")
             }
         }
         .scrollContentBackground(.hidden)
