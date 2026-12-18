@@ -96,6 +96,8 @@ struct WorkoutSummaryScreen: View {
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, Space.s1)
+            InfoHeader("Next time", topic: .progression)
+                .padding(.horizontal, Space.s1)
             Card {
                 VStack(spacing: Space.s4) {
                     ForEach(result.nextTimes) { next in
@@ -117,73 +119,4 @@ struct WorkoutSummaryScreen: View {
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }
-}
-
-/// One lift of the finished workout: its name and tags, today's sets, a new
-/// best in words, and next time's target with the reason.
-private struct LiftResultRow: View {
-    let next: WorkoutResult.NextTime
-    let best: WorkoutResult.Best?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Space.s2) {
-                    Text(verbatim: next.name)
-                        .font(.topsetHeadline)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                    Spacer(minLength: Space.s2)
-                    if best != nil { NewBestMark() }
-                    if let calibrating = WorkoutSummaryText.calibration(next.calibration) {
-                        Badge(verbatim: calibrating)
-                    }
-                }
-                if let sets = WorkoutSummaryText.sets(next) {
-                    Text(verbatim: sets).font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink2)
-                }
-                if let best {
-                    Text(verbatim: WorkoutSummaryText.best(best))
-                        .font(.topsetFootnote.weight(.medium))
-                        .foregroundStyle(Palette.statusUp)
-                }
-            }
-            Divider()
-            NextTimeBox(next: next)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Next time's reason on the left, the weight and rep range on the right;
-/// green when the weight goes up, as every gain is.
-private struct NextTimeBox: View {
-    let next: WorkoutResult.NextTime
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Next time").font(.topsetMicro).foregroundStyle(Palette.ink2)
-                Text(verbatim: next.because).font(.topsetFootnote).foregroundStyle(Palette.ink)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let target = WorkoutSummaryText.target(next) {
-                VStack(alignment: .trailing, spacing: 1) {
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(verbatim: target.value).numberStyle(.sm)
-                        Text(verbatim: target.unit).font(.topsetFootnote.weight(.semibold))
-                            .foregroundStyle(rising ? Palette.statusUp : Palette.ink2)
-                    }
-                    if let detail = target.detail {
-                        Text(verbatim: detail).font(.topsetFootnote)
-                            .foregroundStyle(rising ? Palette.statusUp : Palette.ink2)
-                    }
-                }
-                .foregroundStyle(rising ? Palette.statusUp : Palette.ink)
-                .fixedSize()
-            }
-        }
-    }
-
-    private var rising: Bool { next.decision == .addLoad }
 }
