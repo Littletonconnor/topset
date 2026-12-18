@@ -6,7 +6,9 @@ import Training
 
 /// The big number at the top of Body and of a measurement's screen: the
 /// 7-day average (or the latest, for a measure logged now and then), its
-/// 4-week change in words, and when the last entry was.
+/// 4-week change in words, and when the last entry was. It sits in the same
+/// card as the chart, with the list's own insets, so nothing reaches the
+/// card's rounded corners.
 struct BodyHero: View {
     let kind: MetricKind
     let trend: BodyTrend
@@ -29,7 +31,6 @@ struct BodyHero: View {
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.ink2)
         }
-        .padding(.horizontal, Space.s1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }

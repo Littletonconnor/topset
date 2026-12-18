@@ -24,14 +24,13 @@ struct MeasurementScreen: View {
         Form {
             if let trend = BodyQuery.trend(days) {
                 Section {
-                    BodyHero(
-                        kind: kind, trend: trend, loggedToday: days.first?.localDate == LocalDate.string(for: .now))
+                    VStack(alignment: .leading, spacing: Space.s4) {
+                        BodyHero(
+                            kind: kind, trend: trend, loggedToday: days.first?.localDate == LocalDate.string(for: .now))
+                        if days.count > 1 { BodyChart(kind: kind, days: days) }
+                    }
+                    .padding(.vertical, Space.s2)
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-            if days.count > 1 {
-                Section { BodyChart(kind: kind, days: days).padding(.vertical, Space.s2) }
             }
             Section(label: "Entries") {
                 ForEach(days, id: \.externalID) { day in entry(day) }
