@@ -45,12 +45,16 @@ struct LogBodySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .buttonStyle(.glassProminent)
-                        .disabled(!canSave)
+                    Button(role: .confirm) {
+                        save()
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .accessibilityLabel(Text("Save"))
+                    .disabled(!canSave)
                 }
             }
             .onAppear {
@@ -111,8 +115,7 @@ struct LogBodySheet: View {
             }
         } label: {
             Label("Add a measurement", systemImage: "plus")
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.accentText)
+                .foregroundStyle(.tint)
         }
     }
 

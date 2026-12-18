@@ -22,11 +22,10 @@ struct MeasurementScreen: View {
     var body: some View {
         let days = BodyQuery.days(kind, in: rows)
         Form {
-            if let trend = BodyQuery.trend(days) {
+            if let trend = BodyQuery.trend(days), let newest = days.first {
                 Section {
                     VStack(alignment: .leading, spacing: Space.s4) {
-                        BodyHero(
-                            kind: kind, trend: trend, loggedToday: days.first?.localDate == LocalDate.string(for: .now))
+                        BodyHero(kind: kind, trend: trend, lastLogged: newest.measuredAt)
                         if days.count > 1 { BodyChart(kind: kind, days: days) }
                     }
                     .padding(.vertical, Space.s2)
