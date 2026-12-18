@@ -4,14 +4,15 @@ import SwiftUI
 import Training
 
 /// Everything you can do to one exercise mid-workout, behind its ⋯ button
-/// and its long press, kept short and flat, with no menu inside it: History,
-/// Note and Swap in a row on top; How to do it, when the catalog has form
-/// cues for the lift; Why this weight, when Topset has a reason for today's
-/// load, Warm-up, and Add weight or Bodyweight only on a
-/// bodyweight lift; Superset with… and Change from now on; then Skip the rest
-/// and Remove. Add set isn't here: the page has its own, under the sets.
-/// Lifts reorder by dragging their tiles in the strip. Ask your AI isn't
-/// here: the live workout has one, in its top bar.
+/// and its long press, kept short and flat, with no menu inside it and no
+/// label long enough to wrap: History, Note and Swap in a labelled row on
+/// top; How to do it, when the catalog has form cues for the lift, and Why
+/// this weight, when Topset has a reason for today's load; Warm-up, Add
+/// weight or Bodyweight only on a bodyweight lift, Superset with… and Edit in
+/// program; then Remove, whose question also offers to skip the rest when
+/// some sets are logged. Add set isn't here: the page has its own, under the
+/// sets. Lifts reorder by dragging their tiles in the strip. Ask your AI
+/// isn't here: the live workout has one, in its top bar.
 struct ExerciseMenu: View {
     struct Actions {
         let history: () -> Void
@@ -26,13 +27,10 @@ struct ExerciseMenu: View {
         let addsWeight: (Bool) -> Void
         let superset: () -> Void
         let changeFromNowOn: () -> Void
-        let skip: () -> Void
         let remove: () -> Void
     }
 
     let hasNote: Bool
-    /// Some sets logged and some left: Skip keeps the logged ones.
-    let canSkip: Bool
     /// Working sets left to move, or nothing logged yet.
     let canSwap: Bool
     /// The lift fills a slot of the running program, so the program can change with it.
@@ -44,8 +42,6 @@ struct ExerciseMenu: View {
     var loadMode: LoadMode?
     /// Whether the lift takes a weight, so warm-ups make sense.
     var warmsUp = false
-    /// The warm-up sets the lift has now, under "Warm-up".
-    var warmUps = 0
     /// Whether Topset can say why today's load is what it is.
     var hasWhy = false
     /// Whether the catalog has form cues for the lift.
@@ -59,7 +55,6 @@ struct ExerciseMenu: View {
             Button("Swap", systemImage: "arrow.left.arrow.right", action: actions.swap)
                 .disabled(!canSwap)
         }
-        .controlGroupStyle(.compactMenu)
         Section {
             if hasCues {
                 Button("How to do it", systemImage: "list.bullet", action: actions.howTo)
@@ -67,27 +62,21 @@ struct ExerciseMenu: View {
             if hasWhy {
                 Button("Why this weight", systemImage: "info.circle", action: actions.why)
             }
-            if warmsUp {
-                Button(action: actions.warmUp) {
-                    Label("Warm-up", systemImage: "flame")
-                    if warmUps > 0 { Text(warmUps == 1 ? "1 set" : "\(warmUps) sets") }
-                }
-            }
-            LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
         }
         Section {
+            if warmsUp {
+                Button("Warm-up", systemImage: "flame", action: actions.warmUp)
+            }
+            LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
             if canSuperset {
                 Button("Superset with…", systemImage: "link", action: actions.superset)
             }
             if inProgram {
-                Button("Change from now on", systemImage: "square.and.pencil", action: actions.changeFromNowOn)
+                Button("Edit in program", systemImage: "square.and.pencil", action: actions.changeFromNowOn)
             }
         }
         Section {
-            if canSkip {
-                Button("Skip the rest", systemImage: "forward", action: actions.skip)
-            }
-            Button("Remove from workout", systemImage: "trash", role: .destructive, action: actions.remove)
+            Button("Remove", systemImage: "trash", role: .destructive, action: actions.remove)
         }
     }
 }

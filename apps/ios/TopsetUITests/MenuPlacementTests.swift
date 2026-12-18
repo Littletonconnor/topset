@@ -38,7 +38,7 @@ final class MenuPlacementTests: XCTestCase {
     @MainActor func testLiftMenu() {
         let app = Launch.app(Launch.Options(screen: "workout"))
         let more = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'More for'")).firstMatch
-        let item = app.buttons["Remove from workout"].firstMatch
+        let item = app.buttons["Remove"].firstMatch
         checkMenu(app, button: more, item: item, name: "lift")
         item.tap()
         keep(app, "lift-remove")
