@@ -13,8 +13,15 @@ import Training
 struct BodyHero: View {
     let kind: MetricKind
     let trend: BodyTrend
-    /// When the newest entry was taken.
-    let lastLogged: Date
+    /// The line under the number, built once here rather than on every render.
+    private let context: String
+
+    /// - Parameter lastLogged: when the newest entry was taken.
+    init(kind: MetricKind, trend: BodyTrend, lastLogged: Date) {
+        self.kind = kind
+        self.trend = trend
+        context = Self.context(kind, change: trend.change4w, lastLogged: lastLogged)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
@@ -29,7 +36,7 @@ struct BodyHero: View {
                     .font(.topsetTitle3)
                     .foregroundStyle(Palette.ink2)
             }
-            Text(verbatim: Self.context(kind, change: trend.change4w, lastLogged: lastLogged))
+            Text(verbatim: context)
                 .font(.topsetCallout)
                 .foregroundStyle(Palette.ink2)
         }
