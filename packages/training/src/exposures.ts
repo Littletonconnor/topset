@@ -4,7 +4,7 @@
 import { effectiveLoad, setE1rm } from "./e1rm.ts";
 import { detectPrs, emptyBests } from "./prs.ts";
 import type { PrHit, RunningBests } from "./prs.ts";
-import { hardSetCredit, setTonnage } from "./sets.ts";
+import { hardSetCredit, isSetPart, setTonnage } from "./sets.ts";
 import type { ExerciseInput, SessionInput, SetInput } from "./types.ts";
 import type { Catalog } from "./volume.ts";
 import { weekStart } from "./weeks.ts";
@@ -37,7 +37,7 @@ export interface Exposure {
 export type LiftHistory = ReadonlyMap<string, readonly Exposure[]>;
 
 function workSet(set: SetInput, exercise: ExerciseInput, bodyweightLb: number | null): WorkSet | null {
-  if (set.type === "warmup" || set.reps === null || set.reps <= 0) {
+  if (set.type === "warmup" || isSetPart(set) || set.reps === null || set.reps <= 0) {
     return null;
   }
   const load = effectiveLoad(set, exercise, bodyweightLb);

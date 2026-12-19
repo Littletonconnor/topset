@@ -53,7 +53,7 @@ extension CheckInBuilder {
         guard let best = stats.bestE1RMLb, let exercise = Catalog.exercise(stats.exerciseID) else { return nil }
         let id = stats.exerciseID
         let sets = ((try? context.fetch(WorkoutQuery.sets(in: window))) ?? [])
-            .filter { $0.isLogged && $0.type != .warmup && $0.exercise?.exerciseID == id }.map(\.input)
+            .filter { $0.isLogged && $0.type.isWork && $0.exercise?.exerciseID == id }.map(\.input)
         guard let top = E1RM.best(sets, tracking: exercise.tracking, loadingType: exercise.loadingType),
             top.e1rmLb >= best - 0.5, sets.indices.contains(top.setIndex),
             let load = sets[top.setIndex].loadLb, let reps = sets[top.setIndex].reps

@@ -150,7 +150,7 @@ struct LiftRead {
     init(_ exercise: CatalogExercise, history: [Exposure], blockStart: String) {
         self.blockStart = blockStart
         points = history.compactMap { exposure in
-            let working = exposure.sets.filter { $0.type != .warmup }
+            let working = exposure.sets.filter { $0.type.isWork }
             return E1RM.best(working, tracking: exercise.tracking, loadingType: exercise.loadingType).map {
                 PacePoint(localDate: exposure.localDate, e1rmLb: $0.e1rmLb)
             }

@@ -64,9 +64,7 @@ extension LiveWorkoutScreen {
 
     /// Deletes at once, with Undo: deleting a set is common and easy to put back.
     func deleteSet(_ set: WorkoutSet) {
-        let text =
-            set.type == .warmup
-            ? String(localized: "Warm-up deleted") : String(localized: "Set \(label(of: set)) deleted")
+        let text = String(localized: "\(WorkoutProgress.title(ofLabel: label(of: set))) deleted")
         guard let deleted = Motion.animate(.layout, { log.delete(set) }) else { return }
         toast = .undo(text) { [log] in Motion.animate(.layout) { log.restore(deleted) } }
     }

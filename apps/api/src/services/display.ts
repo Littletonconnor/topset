@@ -3,6 +3,8 @@
 // with thousands commas.
 import type { Range } from "@topset/schema/primitives.ts";
 import { formatLb, formatSet } from "@topset/training/display.ts";
+import { partsLine } from "@topset/training/setStyle.ts";
+import type { SetType } from "@topset/training/types.ts";
 import { displayUnit, fromPounds } from "@topset/training/units.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -34,8 +36,17 @@ function headLoad(loadLb: number | null): string {
   return loadLb === 0 ? "BW" : formatLb(loadLb);
 }
 
-/** Working sets in one line: "185 × 8, 8, 7 @ 8–9" when the load holds, else each set. Load 0 is bodyweight: "BW × 8, 8, 7". */
-export function setsLine(sets: readonly { load_lb: number | null; reps: number | null; rpe: number | null }[]): string {
+/**
+ * Working sets in one line: "185 × 8, 8, 7 @ 8–9" when the load holds, else
+ * each set. Load 0 is bodyweight: "BW × 8, 8, 7". Sets with minis or drops
+ * read each with its parts: "50 × 12+4+3 @ 9, 50 × 11+3 @ 10".
+ */
+export function setsLine(
+  sets: readonly { type?: SetType; load_lb: number | null; reps: number | null; rpe: number | null }[],
+): string {
+  if (sets.some((set) => set.type === "mini" || set.type === "drop")) {
+    return partsLine(sets.map((set) => ({ ...set, type: set.type ?? "working" })));
+  }
   const first = sets[0];
   if (first === undefined) {
     return "No working sets";

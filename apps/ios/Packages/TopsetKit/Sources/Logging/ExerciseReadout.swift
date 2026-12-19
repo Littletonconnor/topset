@@ -40,7 +40,7 @@ enum ExerciseReadout {
 
     /// "230 × 6 · 6 · 5 · 5" when the weight held, else "230 × 6 · 225 × 5".
     static func line(_ sets: [SetInput], added: Bool = false) -> String? {
-        let working = sets.filter { $0.type != .warmup && $0.reps != nil }
+        let working = sets.filter { $0.type.isWork && $0.reps != nil }
         guard let first = working.first else { return nil }
         var parts = [set(loadLb: first.loadLb, reps: first.reps, added: added)]
         for (previous, current) in zip(working, working.dropFirst()) {
@@ -58,7 +58,7 @@ enum ExerciseReadout {
         if columns.columns.contains(.reps), !columns.columns.contains(.load(.assist)) {
             return line(sets, added: columns.columns.contains(.load(.added)))
         }
-        let working = sets.filter { $0.type != .warmup && columns.isComplete($0, needsWeight: false) }
+        let working = sets.filter { $0.type.isWork && columns.isComplete($0, needsWeight: false) }
         guard !working.isEmpty else { return nil }
         var parts = working.map { columns.figure(of: $0) }
         if columns.isCardio, working.count == 1, let pace = pace(working[0], columns: columns) { parts.append(pace) }
@@ -91,7 +91,7 @@ enum ExerciseReadout {
 
     /// The heaviest set, then the most reps at that weight.
     static func top(_ sets: [SetInput]) -> SetInput? {
-        sets.filter { $0.type != .warmup && ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
+        sets.filter { $0.type.isWork && ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
             lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
         }
     }

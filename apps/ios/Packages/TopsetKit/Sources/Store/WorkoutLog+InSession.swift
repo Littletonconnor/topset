@@ -10,13 +10,13 @@ extension WorkoutLog {
     /// lifter's rating offset. Nil when nothing moved.
     @discardableResult
     public func adjustLoads(after set: WorkoutSet) -> LoadChange? {
-        guard set.isLogged, set.type != .warmup, let exercise = set.exercise, let workout = exercise.workout,
+        guard set.isLogged, set.type.isWork, let exercise = set.exercise, let workout = exercise.workout,
             let catalog = Catalog.exercise(exercise.exerciseID), let reps = set.reps, let lifted = set.loadLb,
             let target = Self.target(of: exercise)
         else { return nil }
         let sets = exercise.orderedSets
         let later = sets.drop { $0.id != set.id }.dropFirst()
-        let coming = later.filter { $0.type != .warmup && !$0.isLogged }
+        let coming = later.filter { $0.type.isWork && !$0.isLogged }
         let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
         let from = lifted
         let load = InSession.nextSetLoad(
@@ -53,7 +53,7 @@ extension WorkoutLog {
     static func progress(
         before set: WorkoutSet, in sets: [WorkoutSet], target: (reps: Bounds, rpe: Bounds), ratingOffset: Double = 0
     ) -> InSession.Progress {
-        let working = sets.filter { $0.type != .warmup && $0.isLogged }
+        let working = sets.filter { $0.type.isWork && $0.isLogged }
         let earlier = Array(working.prefix { $0.id != set.id })
         let loads = (earlier + [set]).compactMap(\.loadLb)
         let adjustments = zip(loads, loads.dropFirst()).count { $0 != $1 }

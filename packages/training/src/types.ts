@@ -5,7 +5,7 @@
 
 export type Rpe = 6 | 7 | 8 | 9 | 10;
 
-export type SetType = "warmup" | "working" | "drop" | "failure";
+export type SetType = "warmup" | "working" | "drop" | "failure" | "mini";
 
 export type Tracking =
   | "weight_reps"

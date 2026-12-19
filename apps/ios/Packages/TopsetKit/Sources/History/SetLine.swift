@@ -3,7 +3,8 @@ import Training
 
 /// A lift's working sets as one line per weight, "100 lb × 6, 6, 5 · 95 lb ×
 /// 8", with each set's RPE on a second line, "RPE 8, 8, 9". Warm-ups are
-/// left out. Holds, carries and cardio read in their own figures, "0:55,
+/// left out; mini sets join their set ("50 lb × 12+4+3") and drops follow
+/// it ("60 lb × 9 ↓ 45 lb × 6"). Holds, carries and cardio read in their own figures, "0:55,
 /// 1:05". Plain values, so it is tested without a screen.
 nonisolated struct SetLine: Hashable, Sendable {
     /// Sets in a row at one weight.
@@ -18,6 +19,8 @@ nonisolated struct SetLine: Hashable, Sendable {
         var done = 0
         /// "RPE 8" or "RPE 7–9"; nil when none was rated.
         var rpe: String?
+        /// The group is a drop set's lighter part: it joins the one before with "↓".
+        var isDrop = false
     }
 
     let groups: [Group]
@@ -35,7 +38,7 @@ nonisolated struct SetLine: Hashable, Sendable {
         } else {
             var runs: [[SetInput]] = []
             for set in work {
-                if let last = runs.last?.last, last.loadLb == set.loadLb {
+                if let last = runs.last?.last, last.loadLb == set.loadLb, set.type != .drop {
                     runs[runs.count - 1].append(set)
                 } else {
                     runs.append([set])
@@ -43,35 +46,52 @@ nonisolated struct SetLine: Hashable, Sendable {
             }
             groups = runs.map(Self.group)
         }
-        let rated = work.contains { $0.rpe != nil }
-        rpe = rated ? "RPE " + work.map { $0.rpe.map(decimalText) ?? "–" }.joined(separator: ", ") : nil
+        // One RPE a set: its mini sets and drops are part of it.
+        let sets = work.filter { !$0.type.isPart }
+        let rated = sets.contains { $0.rpe != nil }
+        rpe = rated ? "RPE " + sets.map { $0.rpe.map(decimalText) ?? "–" }.joined(separator: ", ") : nil
     }
 
-    /// "100 lb × 6, 6, 5 · 95 lb × 8", for VoiceOver and plain text.
+    /// "100 lb × 6, 6, 5 · 95 lb × 8", for VoiceOver and plain text. A
+    /// drop reads after its set with "↓": "60 lb × 9 ↓ 45 lb × 6".
     var text: String {
-        groups.map { group in
-            guard let load = group.load else { return group.figures }
-            let unit = group.hasUnit ? " \(WeightUnit.current.symbol)" : ""
-            return "\(load)\(unit) × \(group.figures)"
+        groups.enumerated().map { index, group in
+            let text: String
+            if let load = group.load {
+                let unit = group.hasUnit ? " \(WeightUnit.current.symbol)" : ""
+                text = "\(load)\(unit) × \(group.figures)"
+            } else {
+                text = group.figures
+            }
+            return index == 0 ? text : Self.separator(group) + text
         }
-        .joined(separator: " · ")
+        .joined()
     }
+
+    /// " ↓ " before a drop, " · " before any other group.
+    static func separator(_ group: Group) -> String { group.isDrop ? " ↓ " : " · " }
 
     var isEmpty: Bool { groups.isEmpty }
 
     private static func list(_ figures: [String]) -> String { figures.joined(separator: ", ") }
 
-    /// Sets in a row at one weight as a group.
+    /// Sets in a row at one weight as a group. A rest-pause or myo-reps
+    /// mini set joins the set before with "+": "50 lb × 12+4+3".
     private static func group(_ run: [SetInput]) -> Group {
         let load = run.first?.loadLb
-        let reps = run.map { $0.reps.map(String.init) ?? "–" }
+        let figures = run.enumerated().map { index, set in
+            let reps = set.reps.map(String.init) ?? "–"
+            guard index > 0 else { return reps }
+            return (set.type == .mini ? "+" : ", ") + reps
+        }
         let rated = run.compactMap(\.rpe)
         let rpe = rated.min().map { low in
             let high = rated.max() ?? low
             return "RPE " + (low == high ? decimalText(low) : "\(decimalText(low))–\(decimalText(high))")
         }
         return Group(
-            load: load.map { loadText($0) } ?? "BW", hasUnit: load != nil, figures: list(reps),
-            done: run.count(where: { $0.reps != nil }), rpe: rpe)
+            load: load.map { loadText($0) } ?? "BW", hasUnit: load != nil, figures: figures.joined(),
+            done: run.count(where: { $0.reps != nil && !$0.type.isPart }), rpe: rpe,
+            isDrop: run.first?.type == .drop)
     }
 }

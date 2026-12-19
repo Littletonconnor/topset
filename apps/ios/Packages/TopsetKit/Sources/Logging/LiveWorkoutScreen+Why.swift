@@ -10,7 +10,7 @@ extension LiveWorkoutScreen {
         let calibration = calibrations[id]
         let last = decided[id]
         let hasLoad =
-            (entry.sets.first(where: { !$0.isLogged && $0.type != .warmup })?.loadLb ?? item.targetLoadLb) != nil
+            (entry.sets.first(where: { !$0.isLogged && $0.type.isWork })?.loadLb ?? item.targetLoadLb) != nil
         return WhyThisWeight.Facts(
             learning: calibration?.state,
             source: calibration?.source,

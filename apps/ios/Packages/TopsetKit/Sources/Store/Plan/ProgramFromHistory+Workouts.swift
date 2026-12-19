@@ -12,7 +12,7 @@ extension ProgramFromHistory {
         let workouts = (try? context.fetch(descriptor)) ?? []
         return workouts.map { workout in
             let lifts = workout.orderedExercises.compactMap { exercise -> Lift? in
-                let sets = exercise.orderedSets.filter { $0.isLogged && $0.type != .warmup }.map(\.input)
+                let sets = exercise.orderedSets.filter { $0.isLogged && $0.type.isWork }.map(\.input)
                 return sets.isEmpty ? nil : Lift(exerciseID: exercise.exerciseID, sets: sets)
             }
             return Session(date: workout.startedAt, weekday: weekday(of: workout.startedAt), lifts: lifts)

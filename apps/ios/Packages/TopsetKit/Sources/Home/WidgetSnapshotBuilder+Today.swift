@@ -11,8 +11,10 @@ extension WidgetSnapshotBuilder {
         let exercises = workout.orderedExercises
         let sets = exercises.flatMap(\.orderedSets)
         let next = sets.first { !$0.isLogged }
-        let working = next?.exercise?.orderedSets.filter { $0.type != .warmup } ?? []
+        let working = next?.exercise?.orderedSets.filter { $0.type.isWork } ?? []
         let setText: String? = next.map { set in
+            if set.type == .mini { return "Mini set" }
+            if set.type == .drop { return "Drop set" }
             guard set.type != .warmup, let index = working.firstIndex(where: { $0.id == set.id }) else {
                 return "Warm-up"
             }
@@ -28,7 +30,7 @@ extension WidgetSnapshotBuilder {
         let figures = WorkoutQuery.figures(of: workout)
         let minutes = figures.durationSeconds / 60
         let sets = figures.workingSets == 1 ? "1 set" : "\(figures.workingSets) sets"
-        let logged = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type != .warmup }
+        let logged = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type.isWork }
         let top = logged.filter { ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
             lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
         }

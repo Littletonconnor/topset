@@ -24,7 +24,7 @@ public struct CardioSession: Hashable, Sendable {
         return workout.orderedExercises.compactMap { exercise in
             let tracking = Catalog.exercise(exercise.exerciseID)?.tracking ?? .weightReps
             guard let kind = CardioKind(exerciseID: exercise.exerciseID, tracking: tracking) else { return nil }
-            let work = exercise.orderedSets.filter { $0.type != .warmup && $0.isLogged }
+            let work = exercise.orderedSets.filter { $0.type.isWork && $0.isLogged }
             let pieces = work.compactMap { set -> (Date, Date)? in
                 guard let done = set.completedAt else { return nil }
                 let end = min(done, workoutEnd)

@@ -18,7 +18,7 @@ extension WorkoutLog {
     }
 
     private func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
-        let left = exercise.orderedSets.filter { !$0.isLogged && $0.type != .warmup }
+        let left = exercise.orderedSets.filter { !$0.isLogged && $0.type.isWork }
         let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
         switch change {
         case .scaleLoad(_, let pct):
@@ -56,7 +56,7 @@ extension WorkoutLog {
             exercise.plannedSets += delta
             return
         }
-        let working = exercise.sets.count(where: { $0.type != .warmup })
+        let working = exercise.sets.count(where: { $0.type.isWork })
         let removable = min(-delta, left.count, max(working - 1, 0))
         for set in left.suffix(removable) { context.delete(set) }
         exercise.plannedSets = max(1, exercise.plannedSets - removable)

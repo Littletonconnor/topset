@@ -39,7 +39,7 @@ struct LiftRecords: Hashable {
                     unit: WeightUnit.current.symbol, detail: day(top.0), isNew: isNew(top.0)))
         }
         let sets = history.sessions.reversed().flatMap { session in
-            session.sets.filter { $0.type != .warmup && ($0.reps ?? 0) > 0 }.map { (session.date, $0) }
+            session.sets.filter { $0.type.isWork && ($0.reps ?? 0) > 0 }.map { (session.date, $0) }
         }
         let loaded = sets.filter { ($0.1.loadLb ?? 0) > 0 }
         if let heaviest = loaded.max(by: { Self.heavier($1.1, than: $0.1) }) {
@@ -98,7 +98,7 @@ struct LiftRecords: Hashable {
             let totals = history.sessions.reversed().map { session in
                 (
                     session.date,
-                    session.sets.filter { $0.type != .warmup }.compactMap { $0.seconds(for: tracking) }.reduce(0, +)
+                    session.sets.filter { $0.type.isWork }.compactMap { $0.seconds(for: tracking) }.reduce(0, +)
                 )
             }
             if let most = totals.max(by: { $0.1 < $1.1 }), most.1 > 0 {

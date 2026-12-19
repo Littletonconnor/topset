@@ -23,6 +23,9 @@ extension PrescriptionPatch: Codable {
         case superset, sets, reps, target, rpe, scheme, progression, warmups, note
         case amrapLast = "amrap_last"
         case backoffPct = "backoff_pct"
+        case miniSets = "mini_sets"
+        case pauseSeconds = "pause_s"
+        case dropPct = "drop_pct"
         case restSeconds = "rest_s"
         case stepLb = "step_lb"
     }
@@ -39,6 +42,9 @@ extension PrescriptionPatch: Codable {
         rpe = try container.decodePatch(WireRange.self, forKey: .rpe)
         scheme = try container.decodeIfPresent(Prescription.Scheme.self, forKey: .scheme)
         backoffPct = try container.decodePatch(Int.self, forKey: .backoffPct)
+        miniSets = try container.decodePatch(Int.self, forKey: .miniSets)
+        pauseSeconds = try container.decodePatch(Int.self, forKey: .pauseSeconds)
+        dropPct = try container.decodePatch(Int.self, forKey: .dropPct)
         restSeconds = try container.decodePatch(Int.self, forKey: .restSeconds)
         stepLb = try container.decodePatch(Double.self, forKey: .stepLb)
         progression = try container.decodePatch(PlanProgression.self, forKey: .progression)
@@ -56,6 +62,9 @@ extension PrescriptionPatch: Codable {
         try container.encodePatch(rpe, forKey: .rpe)
         try container.encodeIfPresent(scheme, forKey: .scheme)
         try container.encodePatch(backoffPct, forKey: .backoffPct)
+        try container.encodePatch(miniSets, forKey: .miniSets)
+        try container.encodePatch(pauseSeconds, forKey: .pauseSeconds)
+        try container.encodePatch(dropPct, forKey: .dropPct)
         try container.encodePatch(restSeconds, forKey: .restSeconds)
         try container.encodePatch(stepLb, forKey: .stepLb)
         try container.encodePatch(progression, forKey: .progression)

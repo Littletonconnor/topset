@@ -1,5 +1,6 @@
 // One line per program slot: its prescription in house notation, and the next
 // target the program's progression rule gives from what was lifted there.
+import { styleText } from "@topset/training/setStyle.ts";
 import type { AdjustOp } from "@topset/schema/changes.ts";
 import type { Prescription, ProgramVersion } from "@topset/schema/program.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
@@ -58,13 +59,14 @@ export function lighterDays(
   return new Set(lighter.map((adjustment) => dayOfWeek(adjustment.week, adjustment.dayKey)));
 }
 
-/** "3 × 6–8 @ 7–8 · 2:30". */
+/** "3 × 6–8 @ 7–8 · 2:30", "3 × 10–12 @ 9 · rest-pause ×2 · 1:30". */
 export function prescriptionLine(slot: Prescription, exercise: CatalogRow | undefined, setup: Setup): string {
   const work = slot.reps === null ? measuredWork(slot, exercise) : range(slot.reps);
   const effort = slot.rpe === null ? "" : ` @ ${range(slot.rpe)}`;
+  const style = styleText(slot);
   const fallbackRest =
     exercise?.mechanic === "isolation" ? setup.settings.rest_accessory_s : setup.settings.rest_compound_s;
-  return `${slot.sets} × ${work}${effort} · ${clock(slot.rest_s ?? fallbackRest)}`;
+  return `${slot.sets} × ${work}${effort}${style === null ? "" : ` · ${style}`} · ${clock(slot.rest_s ?? fallbackRest)}`;
 }
 
 /** A slot without reps: its time or distance, "0:30–1:00" or "40–60 yd". */

@@ -31,10 +31,11 @@ public struct Adherence: Codable, Hashable, Sendable {
     /// Planned sessions that are due and weren't done, in date order.
     public var missed: [String]
 
-    /// Working sets with work in them. A side-logged row is half a set.
+    /// Working sets with work in them. A side-logged row is half a set; minis
+    /// and drops are part of the set before them, so they add none.
     public static func setsDone(_ sets: [SetInput]) -> Double {
         sets.reduce(0) { total, set in
-            guard set.type != .warmup, SetMath.didWork(set) else { return total }
+            guard set.type != .warmup, !set.type.isPart, SetMath.didWork(set) else { return total }
             return total + (set.side == nil ? 1 : 0.5)
         }
     }

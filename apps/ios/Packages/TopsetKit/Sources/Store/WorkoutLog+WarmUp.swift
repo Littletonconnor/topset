@@ -30,7 +30,7 @@ extension WorkoutLog {
     /// (`calibratingLifts(in:)`), so a screen can ask without reading history.
     public func warmUpSteps(for exercise: WorkoutExercise, calibrating: Bool) -> [WarmUpPlan.Step] {
         guard let catalog = Catalog.exercise(exercise.exerciseID),
-            let first = exercise.orderedSets.first(where: { $0.type != .warmup }),
+            let first = exercise.orderedSets.first(where: { $0.type.isWork }),
             let working = first.loadLb
         else { return [] }
         let earlier = (exercise.workout?.orderedExercises ?? [])
@@ -64,7 +64,7 @@ extension WorkoutLog {
         let steps = warmUpsToAdd(for: exercise, calibrating: isCalibrating(exercise))
         guard !steps.isEmpty else { return }
         let fresh = steps.map { WorkoutSet(position: 0, row: .init(type: .warmup, loadLb: $0.loadLb, reps: $0.reps)) }
-        let order = sets.filter { $0.type == .warmup } + fresh + sets.filter { $0.type != .warmup }
+        let order = sets.filter { $0.type == .warmup } + fresh + sets.filter { $0.type.isWork }
         for (index, set) in order.enumerated() { set.position = index + 1 }
         for set in fresh { insertSet(set, into: exercise) }
     }

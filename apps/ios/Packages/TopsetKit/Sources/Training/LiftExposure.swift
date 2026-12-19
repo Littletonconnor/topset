@@ -94,7 +94,7 @@ public struct LiftHistory: Sendable {
         for set in sets {
             exposure.hardSets += SetMath.hardSetCredit(set)
             tonnage += SetMath.tonnage(set, exercise.traits, bodyweightLb: bodyweightLb)
-            guard set.type != .warmup, let reps = set.reps, reps > 0,
+            guard set.type != .warmup, !set.type.isPart, let reps = set.reps, reps > 0,
                 case .success(let load) = E1RM.effectiveLoad(
                     set, tracking: exercise.tracking, loadingType: exercise.loadingType, bodyweightLb: bodyweightLb)
             else { continue }

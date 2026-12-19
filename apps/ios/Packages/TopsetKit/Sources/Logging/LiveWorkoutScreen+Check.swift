@@ -27,6 +27,8 @@ extension LiveWorkoutScreen {
         }
         restExercise = set.exercise?.name
         restOverAt = nil
+        // Rest-pause, myo-reps and drop sets: the next mini set or drop comes first.
+        log.planPart(after: set)
         // In a superset the next lift of the round follows straight away, and
         // after a lift's last set the next exercise does: no rest runs on.
         let roundContinues = SupersetOrder.roundContinues(after: set)

@@ -23,6 +23,21 @@ struct SetLineTests {
         #expect(line.rpe == "RPE 9, –, 8")
     }
 
+    @Test("mini sets join their set with +, drops follow it with ↓, and RPE reads once a set")
+    func parts() {
+        let line = SetLine([
+            set(50, 12, rpe: 9), SetInput(type: .mini, loadLb: 50, reps: 4), SetInput(type: .mini, loadLb: 50, reps: 3),
+        ])
+        #expect(line.text == "50 lb × 12+4+3")
+        #expect(line.rpe == "RPE 9")
+        #expect(line.groups[0].done == 1)
+        let drops = SetLine([
+            set(60, 9, rpe: 10), SetInput(type: .drop, loadLb: 45, reps: 6), SetInput(type: .drop, loadLb: 35, reps: 4),
+        ])
+        #expect(drops.text == "60 lb × 9 ↓ 45 lb × 6 ↓ 35 lb × 4")
+        #expect(drops.groups.map(\.isDrop) == [false, true, true])
+    }
+
     @Test("bodyweight reads BW, and no RPE line when nothing was rated")
     func bodyweight() {
         let line = SetLine([set(nil, 12), set(nil, 10)])
