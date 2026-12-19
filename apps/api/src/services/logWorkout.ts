@@ -6,6 +6,7 @@ import { LogSessionOutput } from "@topset/schema/mcp/writeLog.ts";
 import type { LogSessionInput } from "@topset/schema/mcp/writeLog.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import type { PrKind } from "@topset/training/prs.ts";
+import { isSetPart } from "@topset/training/sets.ts";
 import { addDays, daysBetween } from "@topset/training/weeks.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
@@ -83,9 +84,9 @@ function dateProblem(input: Input, today: string): Failure | null {
   });
 }
 
-/** "Hotel gym · 40 min · 6 sets". */
+/** "Hotel gym · 40 min · 6 sets". A mini set or a drop is part of the set before it. */
 function sessionDisplay(input: Input, session: Session): string {
-  const count = session.exercises.reduce((n, entry) => n + entry.sets.length, 0);
+  const count = session.exercises.reduce((n, entry) => n + entry.sets.filter((set) => !isSetPart(set)).length, 0);
   const duration = input.duration_min === undefined ? null : `${input.duration_min} min`;
   return [input.name, duration, plural(count, "set")].filter((part) => part !== null).join(" · ");
 }
