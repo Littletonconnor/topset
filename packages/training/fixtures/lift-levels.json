@@ -1,0 +1,247 @@
+{
+  "thresholds": [
+    {
+      "name": "a 180 lb man, 30: the base standards",
+      "lift_id": "back-squat",
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "expected": [
+        145.8,
+        208.8,
+        289.8,
+        381.6,
+        482.4
+      ]
+    },
+    {
+      "name": "a 180 lb man, 55: eased by the masters multiple 1.225",
+      "lift_id": "back-squat",
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 55,
+      "expected": [
+        119,
+        170.4,
+        236.6,
+        311.5,
+        393.8
+      ]
+    },
+    {
+      "name": "a 143 lb woman, 28, bench press",
+      "lift_id": "barbell-bench-press",
+      "scale": "women",
+      "bodyweight_lb": 143.3,
+      "age": 28,
+      "expected": [
+        77.9,
+        106.9,
+        142.9,
+        183.6,
+        227.8
+      ]
+    },
+    {
+      "name": "a 250 lb man, deadlift",
+      "lift_id": "deadlift",
+      "scale": "men",
+      "bodyweight_lb": 250,
+      "age": null,
+      "expected": [
+        226.2,
+        303.7,
+        395.8,
+        500.5,
+        611.5
+      ]
+    },
+    {
+      "name": "front squat through its ratio, women's 0.83",
+      "lift_id": "front-squat",
+      "scale": "women",
+      "bodyweight_lb": 150,
+      "age": 35,
+      "expected": [
+        80.2,
+        114.9,
+        159.5,
+        210,
+        265.5
+      ]
+    },
+    {
+      "name": "overhead press through bench press",
+      "lift_id": "overhead-press",
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": null,
+      "expected": [
+        77.2,
+        106,
+        141.7,
+        182,
+        225.8
+      ]
+    },
+    {
+      "name": "heavier than the curve reaches is judged at 210 kg",
+      "lift_id": "back-squat",
+      "scale": "men",
+      "bodyweight_lb": 500,
+      "age": 30,
+      "expected": [
+        200.5,
+        287.1,
+        398.4,
+        524.7,
+        663.2
+      ]
+    },
+    {
+      "name": "a lift with no standards",
+      "lift_id": "leg-press",
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "expected": null
+    },
+    {
+      "name": "90 counts as 80, the table's oldest age",
+      "lift_id": "deadlift",
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 90,
+      "expected": [
+        94.8,
+        127.3,
+        166,
+        209.9,
+        256.4
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "name": "300 lb squat at 180 lb is Intermediate, Advanced at 381.6",
+      "lift_id": "back-squat",
+      "e1rm_lb": 300,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "expected": {
+        "level": "intermediate",
+        "next": {
+          "level": "advanced",
+          "atLb": 381.6
+        }
+      }
+    },
+    {
+      "name": "exactly on a line earns it with nothing shown before",
+      "lift_id": "back-squat",
+      "e1rm_lb": 289.8,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "expected": {
+        "level": "intermediate",
+        "next": {
+          "level": "advanced",
+          "atLb": 381.6
+        }
+      }
+    },
+    {
+      "name": "below Beginner's line is still Beginner",
+      "lift_id": "back-squat",
+      "e1rm_lb": 100,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "expected": {
+        "level": "beginner",
+        "next": {
+          "level": "novice",
+          "atLb": 208.8
+        }
+      }
+    },
+    {
+      "name": "held at Intermediate until 1% past Advanced's line",
+      "lift_id": "back-squat",
+      "e1rm_lb": 383,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "previous": "intermediate",
+      "expected": {
+        "level": "intermediate",
+        "next": {
+          "level": "advanced",
+          "atLb": 381.6
+        }
+      }
+    },
+    {
+      "name": "1% past Advanced's line goes up",
+      "lift_id": "back-squat",
+      "e1rm_lb": 385.5,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "previous": "intermediate",
+      "expected": {
+        "level": "advanced",
+        "next": {
+          "level": "elite",
+          "atLb": 482.4
+        }
+      }
+    },
+    {
+      "name": "a little under its own line keeps Advanced",
+      "lift_id": "back-squat",
+      "e1rm_lb": 375,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "previous": "advanced",
+      "expected": {
+        "level": "advanced",
+        "next": {
+          "level": "elite",
+          "atLb": 482.4
+        }
+      }
+    },
+    {
+      "name": "3% under its own line comes down",
+      "lift_id": "back-squat",
+      "e1rm_lb": 369,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "previous": "advanced",
+      "expected": {
+        "level": "intermediate",
+        "next": {
+          "level": "advanced",
+          "atLb": 381.6
+        }
+      }
+    },
+    {
+      "name": "Elite has no next level",
+      "lift_id": "back-squat",
+      "e1rm_lb": 500,
+      "scale": "men",
+      "bodyweight_lb": 180,
+      "age": 30,
+      "expected": {
+        "level": "elite",
+        "next": null
+      }
+    }
+  ]
+}
