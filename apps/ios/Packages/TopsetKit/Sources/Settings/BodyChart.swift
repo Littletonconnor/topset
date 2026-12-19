@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// One measure over a chosen span: each entry a faint dot, the 7-day average a
-/// purple line, ending on a filled dot. The chart's width is the span itself,
+/// blue line like every other trend in Topset, ending on a filled dot. The chart's width is the span itself,
 /// so a month reads as a month, and its axes say whole numbers and plain dates.
 /// The span picker sits under the chart, like Stocks, and offers only the spans
 /// that show something different: a lifter with two weeks of weigh-ins sees no
@@ -89,17 +89,17 @@ struct BodyChart: View {
             ForEach(points) { point in
                 PointMark(x: .value("Day", point.date), y: .value(BodyText.title(kind), point.value))
                     .symbolSize(18)
-                    .foregroundStyle(Palette.dataBody.opacity(0.35))
+                    .foregroundStyle(Palette.accentText.opacity(0.35))
             }
             ForEach(points) { point in
                 LineMark(x: .value("Day", point.date), y: .value("7-day average", point.average))
                     .interpolationMethod(.monotone)
-                    .foregroundStyle(Palette.dataBody)
+                    .foregroundStyle(Palette.accentText)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             }
             if let last = points.last {
                 PointMark(x: .value("Day", last.date), y: .value("Latest", last.average))
-                    .symbol { Circle().fill(Palette.dataBody).frame(width: 8, height: 8) }
+                    .symbol { Circle().fill(Palette.accentText).frame(width: 8, height: 8) }
             }
             if let picked {
                 RuleMark(x: .value("Day", picked.date))
