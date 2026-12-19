@@ -96,6 +96,9 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
   if (problem !== null) {
     return problem;
   }
+  if (new Set([caller.athleteId, ...spec.friend_ids]).size !== spec.friend_ids.length + 1) {
+    return invalid("Name each friend once, and not yourself.");
+  }
   const friends = await friendIdsOf(deps, caller);
   if (spec.friend_ids.some((id) => !friends.includes(id))) {
     return failure("not_found", {

@@ -137,7 +137,7 @@ describe("a week between two friends", () => {
 });
 
 describe("starting", () => {
-  it("refuses a stranger, the wrong number of friends and a duel on a lift without weight", async () => {
+  it("refuses a stranger, the wrong number of friends, a friend named twice and a duel on a lift without weight", async () => {
     const { ana, ben } = await friends();
     const stranger = await lifter("Cy");
     expect((await startChallenge(today(), ana, spec({ friend_ids: [stranger.athleteId] })))?.error.code).toBe(
@@ -145,6 +145,8 @@ describe("starting", () => {
     );
     const two = spec({ friend_ids: [ben.athleteId, stranger.athleteId] });
     expect((await startChallenge(today(), ana, two))?.error.code).toBe("invalid_input");
+    const twice = spec({ kind: "goal", friend_ids: [ben.athleteId, ben.athleteId] });
+    expect((await startChallenge(today(), ana, twice))?.error.code).toBe("invalid_input");
     const pullUps = spec({ kind: "duel", friend_ids: [ben.athleteId], exercise_id: "pull-up", weeks: 4 });
     expect((await startChallenge(today(), ana, pullUps))?.error.code).toBe("not_allowed");
   });
