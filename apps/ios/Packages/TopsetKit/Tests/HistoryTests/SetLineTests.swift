@@ -26,16 +26,16 @@ struct SetLineTests {
     @Test("mini sets join their set with +, drops follow it with ↓, and RPE reads once a set")
     func parts() {
         let line = SetLine([
-            set(50, 12, rpe: 9), SetInput(type: .mini, loadLb: 50, reps: 4), SetInput(type: .mini, loadLb: 50, reps: 3),
+            set(50, 12, rpe: 9), SetInput(type: .mini, loadLb: 50, reps: 4, rpe: nil), SetInput(type: .mini, loadLb: 50, reps: 3, rpe: nil),
         ])
         #expect(line.text == "50 lb × 12+4+3")
         #expect(line.rpe == "RPE 9")
         #expect(line.groups[0].done == 1)
         let drops = SetLine([
-            set(60, 9, rpe: 10), SetInput(type: .drop, loadLb: 45, reps: 6), SetInput(type: .drop, loadLb: 35, reps: 4),
+            set(60, 9, rpe: 10), SetInput(type: .drop, loadLb: 45, reps: 6, rpe: nil), SetInput(type: .drop, loadLb: 35, reps: 4, rpe: nil),
         ])
         #expect(drops.text == "60 lb × 9 ↓ 45 lb × 6 ↓ 35 lb × 4")
-        #expect(drops.groups.map(\.isDrop) == [false, true, true])
+        #expect(drops.groups.map { $0.isDrop } == [false, true, true])
     }
 
     @Test("bodyweight reads BW, and no RPE line when nothing was rated")
