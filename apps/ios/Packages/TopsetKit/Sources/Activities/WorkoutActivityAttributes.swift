@@ -89,6 +89,7 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
         /// "Set 3", or "Warm-up": the compact island once the rest is over.
         public var upNow: String {
             guard let next else { return String(localized: "Go") }
+            if let part = next.part { return part == .drop ? String(localized: "Drop") : String(localized: "Mini set") }
             guard let number = next.number else { return String(localized: "Warm-up") }
             return String(localized: "Set \(number)")
         }
@@ -98,6 +99,7 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
 
         /// "Log set 2", or "Log warm-up".
         public var logTitle: String {
+            if let part = next?.part { return part == .drop ? "Log drop" : "Log mini set" }
             guard let number = next?.number else { return "Log warm-up" }
             return "Log set \(number)"
         }
@@ -119,10 +121,18 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
         public var target: String?
         /// "305 × 5 · 5 · 4"; nil the first time.
         public var lastTime: String?
+        /// A mini set or drop after a working set; nil for any other set.
+        public var part: Part?
+
+        /// The kinds of set that follow a working set in rest-pause, myo-reps and drop sets.
+        public enum Part: String, Codable, Hashable, Sendable {
+            case mini
+            case drop
+        }
 
         public init(
             exercise: String, exerciseID: String, number: Int?, count: Int, figure: String, target: String?,
-            lastTime: String?
+            lastTime: String?, part: Part? = nil
         ) {
             self.exercise = exercise
             self.exerciseID = exerciseID
@@ -131,10 +141,12 @@ public nonisolated struct WorkoutActivityAttributes: ActivityAttributes, Sendabl
             self.figure = figure
             self.target = target
             self.lastTime = lastTime
+            self.part = part
         }
 
         /// "set 2 of 3", or "warm-up".
         public var place: String {
+            if let part { return part == .drop ? "drop" : "mini set" }
             guard let number else { return "warm-up" }
             return "set \(number) of \(count)"
         }

@@ -108,9 +108,20 @@ public enum LoadTarget: Hashable, Sendable {
 
 /// One exercise's plan inside a day: 3 × 6–8 @ 8 · 185 lb · 2:30.
 public struct Prescription: Hashable, Sendable, Identifiable {
-    public enum Scheme: String, Codable, Hashable, Sendable {
+    /// How each set is done. Rest-pause and myo-reps add mini sets at the
+    /// same weight after a short pause; a drop set adds lighter sets with no
+    /// rest. A scheme this build doesn't know reads as straight.
+    public enum Scheme: String, Codable, Hashable, Sendable, CaseIterable {
         case straight
         case topBackoff = "top_backoff"
+        case restPause = "rest_pause"
+        case myoReps = "myo_reps"
+        case drop
+
+        public init(from decoder: any Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = Scheme(rawValue: raw) ?? .straight
+        }
     }
 
     public enum Warmups: String, Codable, Hashable, Sendable {
@@ -134,6 +145,12 @@ public struct Prescription: Hashable, Sendable, Identifiable {
     public var rpe: WireRange?
     public var scheme: Scheme
     public var backoffPct: Int?
+    /// Minis after each set; nil = the scheme's default (myo-reps: until one comes in under 3).
+    public var miniSets: Int?
+    /// Seconds between a set's parts; nil = the scheme's default.
+    public var pauseSeconds: Int?
+    /// How much lighter each drop is; nil = the default.
+    public var dropPct: Int?
     /// nil = the Settings default for the exercise's mechanic.
     public var restSeconds: Int?
     /// nil = the gym's step for the loading type.
@@ -157,6 +174,9 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         amrapLast: Bool = false,
         scheme: Scheme = .straight,
         backoffPct: Int? = nil,
+        miniSets: Int? = nil,
+        pauseSeconds: Int? = nil,
+        dropPct: Int? = nil,
         stepLb: Double? = nil,
         progression: PlanProgression? = nil,
         warmups: Warmups = .auto,
@@ -172,6 +192,9 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         self.rpe = rpe
         self.scheme = scheme
         self.backoffPct = backoffPct
+        self.miniSets = miniSets
+        self.pauseSeconds = pauseSeconds
+        self.dropPct = dropPct
         self.restSeconds = restSeconds
         self.stepLb = stepLb
         self.progression = progression

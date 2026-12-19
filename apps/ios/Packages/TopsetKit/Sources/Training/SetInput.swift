@@ -3,11 +3,20 @@
 // All weights are pounds. All dates are local "YYYY-MM-DD" strings.
 
 /// What kind of set it was. Warm-ups never count toward progression or bests.
+/// A mini (rest-pause, myo-reps) or a drop is more reps in the same set, after
+/// a short pause or at a lighter weight: it belongs to the set before it.
 public enum SetType: String, Codable, Sendable, CaseIterable {
     case warmup
     case working
     case drop
     case failure
+    case mini
+
+    /// A mini or a drop: part of the working set before it.
+    public var isPart: Bool { self == .mini || self == .drop }
+
+    /// A working or failure set: the sets a prescription counts.
+    public var isWork: Bool { self == .working || self == .failure }
 }
 
 /// What a set records, from the catalog's `tracking` field.

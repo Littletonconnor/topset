@@ -4,6 +4,7 @@ import type { ExerciseID, VersionID } from "@topset/schema/ids.ts";
 import type { Session, SessionExercise } from "@topset/schema/log.ts";
 import type { GetSessionsInput, GetSessionsOutput } from "@topset/schema/mcp/readTraining.ts";
 import { setE1rm } from "@topset/training/e1rm.ts";
+import { isSetPart } from "@topset/training/sets.ts";
 import { formatDay } from "@topset/training/display.ts";
 import type { Span } from "@topset/training/periods.ts";
 import type { PrKind } from "@topset/training/prs.ts";
@@ -35,6 +36,8 @@ type Output = z.input<typeof GetSessionsOutput>;
 const SUMMARY_EXERCISES = 8;
 
 const working = (entry: SessionExercise) => entry.sets.filter((set) => set.type !== "warmup");
+/** Working sets as counted: a rest-pause mini set or a drop is part of the set before it. */
+const counted = (entry: SessionExercise) => working(entry).filter((set) => !isSetPart(set));
 
 function setsOf(entry: SessionExercise, session: Session) {
   const exercise = exerciseById(entry.exercise_id);
@@ -85,7 +88,7 @@ function sessionLine(session: Session, today: string, shaping: Shaping) {
   const version = session.version_id === null ? undefined : shaping.versions.get(session.version_id);
   const entries = session.exercises.filter((entry) => shaping.only === null || shaping.only.has(entry.exercise_id));
   const shown = shaping.input.detail === "sets" ? entries : entries.slice(0, SUMMARY_EXERCISES);
-  const setsDone = session.exercises.reduce((total, entry) => total + working(entry).length, 0);
+  const setsDone = session.exercises.reduce((total, entry) => total + counted(entry).length, 0);
   const minutes = minutesOf(session);
   const planned = plannedSets(session, version);
   const parts = [session.name, minutes === null ? null : `${minutes} min`, plural(setsDone, "set")];
@@ -118,7 +121,7 @@ function filterIds(input: Input): ExerciseID[] | null {
 }
 
 function caveatsFor(sessions: readonly Session[]): string[] {
-  const sets = sessions.flatMap((s) => s.exercises.flatMap(working));
+  const sets = sessions.flatMap((s) => s.exercises.flatMap(counted));
   const unrated = sets.filter((set) => set.rpe === null).length;
   return unrated === 0
     ? []

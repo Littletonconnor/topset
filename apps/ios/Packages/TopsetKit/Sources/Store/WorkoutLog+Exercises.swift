@@ -31,13 +31,13 @@ extension WorkoutLog {
         -> WorkoutExercise?
     {
         guard let workout = exercise.workout, replacement.id != exercise.exerciseID else { return nil }
-        let left = exercise.orderedSets.filter { !$0.isLogged && $0.type != .warmup }.count
+        let left = exercise.orderedSets.filter { !$0.isLogged && $0.type.isWork }.count
         let keeps = exercise.sets.contains(where: \.isLogged)
         guard left > 0 || !keeps else { return nil }
         let added = add(replacement, to: workout, for: athlete)
         trim(added, to: keeps ? left : max(left, 1))
         added.slotKey = exercise.slotKey
-        added.backoffPct = exercise.backoffPct
+        added.takeStyle(exercise.schemeSettings)
         startNear(added, from: exercise)
         exercise.slotKey = nil
         // The new lift takes the old one's place in its superset.
@@ -115,11 +115,11 @@ extension WorkoutLog {
 
     /// True once any set other than a warm-up is logged: what makes a workout worth saving.
     public static func hasWorkingSet(in workout: Workout) -> Bool {
-        workout.exercises.contains { exercise in exercise.sets.contains { $0.isLogged && $0.type != .warmup } }
+        workout.exercises.contains { exercise in exercise.sets.contains { $0.isLogged && $0.type.isWork } }
     }
 
     func trim(_ exercise: WorkoutExercise, to count: Int) {
-        let working = exercise.orderedSets.filter { $0.type != .warmup }
+        let working = exercise.orderedSets.filter { $0.type.isWork }
         for set in working.dropFirst(count) { context.delete(set) }
         exercise.plannedSets = min(exercise.plannedSets, count)
     }

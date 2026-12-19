@@ -59,9 +59,9 @@ public enum PlanText {
         }
     }
 
-    /// "3 × 6–8 · 185 lb".
+    /// "3 × 6–8 · 185 lb", "3 × 10–12 · 50 lb · rest-pause ×2".
     public static func line(_ prescription: Prescription) -> String {
-        [setsAndReps(prescription), load(prescription), backOffs(prescription)].compactMap { $0 }
+        [setsAndReps(prescription), load(prescription), backOffs(prescription), style(prescription)].compactMap { $0 }
             .joined(separator: " · ")
     }
 

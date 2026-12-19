@@ -72,13 +72,29 @@ struct WorkoutProgress {
         return order.first { $0.next != nil && $0.exercise.id != id && !skip.contains($0.exercise.id) }
     }
 
-    /// "W" for a warm-up; working sets count from 1, ignoring warm-ups. In
-    /// a superset the lift's letter follows: "2B", "WA".
+    /// "W" for a warm-up; working sets count from 1, ignoring warm-ups. A
+    /// mini set reads "+" and a drop "↓". In a superset the lift's letter
+    /// follows: "2B", "WA".
     static func label(of set: WorkoutSet, in sets: [WorkoutSet]) -> String {
         let place = set.exercise?.supersetPlace ?? ""
-        guard set.type != .warmup else { return "W" + place }
-        let working = sets.filter { $0.type != .warmup }
-        return String((working.firstIndex { $0.id == set.id } ?? 0) + 1) + place
+        switch set.type {
+        case .warmup: return "W" + place
+        case .mini: return "+"
+        case .drop: return "↓"
+        case .working, .failure:
+            let working = sets.filter { $0.type.isWork }
+            return String((working.firstIndex { $0.id == set.id } ?? 0) + 1) + place
+        }
+    }
+
+    /// What a set is called from its label: "Set 2", "Warm-up", "Mini set" or "Drop".
+    static func title(ofLabel label: String) -> String {
+        switch label {
+        case "+": String(localized: "Mini set")
+        case "↓": String(localized: "Drop")
+        case let warmUp where warmUp.hasPrefix("W"): String(localized: "Warm-up")
+        default: String(localized: "Set \(label)")
+        }
     }
 
     /// "185 × 8": a set's numbers in one line; "8 reps" while it has no

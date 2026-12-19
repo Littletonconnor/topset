@@ -90,7 +90,7 @@ extension DaySheet {
 struct DeleteWorkoutDialog: ViewModifier {
     /// "4 sets": the working sets the delete takes with it.
     static func setCount(_ workout: Workout) -> String {
-        let count = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type != .warmup }.count
+        let count = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type.isWork }.count
         return count == 1 ? "1 set" : "\(count) sets"
     }
 

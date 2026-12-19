@@ -39,7 +39,7 @@ struct SlotEditorSheet: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 prescriptionSection
-                if takesBackOffs { backOffSection }
+                if takesStyle { styleSection }
                 effortSection
             }
             .navigationTitle("Sets and reps")
@@ -60,7 +60,7 @@ struct SlotEditorSheet: View {
                 }
             }
             .cue(.selection, trigger: draft)
-            .onChange(of: takesBackOffs) { _, takes in draft = Self.clearingBackOffs(draft, takes: takes) }
+            .onChange(of: keepsStyle) { _, keeps in draft = Self.clearingStyle(draft, takes: keeps) }
         }
         .presentationDetents([.large])
     }

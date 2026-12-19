@@ -46,7 +46,7 @@ extension WorkoutExercise {
     convenience init(restoring record: SessionExerciseRecord) {
         let plan = record.prescribed
         let input = PrescriptionInput(
-            sets: max(1, plan?.sets ?? record.sets.count(where: { $0.type != .warmup })),
+            sets: max(1, plan?.sets ?? record.sets.count(where: { $0.type == .working || $0.type == .failure })),
             reps: plan?.reps.map { Bounds(min: $0.min, max: $0.max) },
             rpe: plan?.rpe.map { Bounds(min: $0.min, max: $0.max) },
             target: plan?.loadLb.map { .load(lb: $0) } ?? .rpe

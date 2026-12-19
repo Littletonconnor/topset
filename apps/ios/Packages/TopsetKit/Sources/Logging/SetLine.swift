@@ -67,7 +67,7 @@ struct SetLine: View {
 
     /// "Set 2, 195 × 5, RPE 8, logged".
     private var accessibilityText: String {
-        let which = label.hasPrefix("W") ? String(localized: "Warm-up") : String(localized: "Set \(label)")
+        let which = WorkoutProgress.title(ofLabel: label)
         var parts = [which, columns.figure(of: set.input)]
         if set.type != .warmup, let rpe = set.rpe { parts.append(String(localized: "RPE \(decimalText(rpe))")) }
         if set.isLogged { parts.append(String(localized: "logged")) }

@@ -7,9 +7,9 @@ import Training
 /// and its long press, kept short and flat, with no menu inside it and no
 /// label long enough to wrap: History, Note and Swap in a labelled row on
 /// top; How to do it, when the catalog has form cues for the lift, and Why
-/// this weight, when Topset has a reason for today's load; Warm-up, Add
-/// weight or Bodyweight only on a bodyweight lift, Superset with… and Edit in
-/// program; then Remove, whose question also offers to skip the rest when
+/// this weight, when Topset has a reason for today's load; Sets…, which
+/// names today's set style and opens the Sets sheet (style, warm-up,
+/// superset, added weight), and Edit in program; then Remove, whose question also offers to skip the rest when
 /// some sets are logged. Add set isn't here: the page has its own, under the
 /// sets. Lifts reorder by dragging their tiles in the strip. Ask your AI
 /// isn't here: the live workout has one, in its top bar.
@@ -20,12 +20,10 @@ struct ExerciseMenu: View {
         let howTo: () -> Void
         /// Opens why today's load is what it is.
         let why: () -> Void
-        let warmUp: () -> Void
         let swap: () -> Void
         let note: () -> Void
-        /// Add weight (true) or Bodyweight only (false), on a bodyweight lift.
-        let addsWeight: (Bool) -> Void
-        let superset: () -> Void
+        /// Opens the Sets sheet: style, warm-up, superset and added weight.
+        let sets: () -> Void
         let changeFromNowOn: () -> Void
         let remove: () -> Void
     }
@@ -35,13 +33,8 @@ struct ExerciseMenu: View {
     let canSwap: Bool
     /// The lift fills a slot of the running program, so the program can change with it.
     let inProgram: Bool
-    /// Another lift on its own and not started yet, to pair it with.
-    let canSuperset: Bool
-    /// How a bodyweight lift logs its weight, so the menu can switch it; nil
-    /// on a lift that always logs a weight.
-    var loadMode: LoadMode?
-    /// Whether the lift takes a weight, so warm-ups make sense.
-    var warmsUp = false
+    /// Today's set style, under Sets…: "Rest-pause", "Straight sets".
+    let style: String
     /// Whether Topset can say why today's load is what it is.
     var hasWhy = false
     /// Whether the catalog has form cues for the lift.
@@ -64,12 +57,9 @@ struct ExerciseMenu: View {
             }
         }
         Section {
-            if warmsUp {
-                Button("Warm-up", systemImage: "flame", action: actions.warmUp)
-            }
-            LoadSwitch(mode: loadMode, onChange: actions.addsWeight)
-            if canSuperset {
-                Button("Superset with…", systemImage: "link", action: actions.superset)
+            Button(action: actions.sets) {
+                Label("Sets…", systemImage: "square.stack")
+                Text(verbatim: style)
             }
             if inProgram {
                 Button("Edit in program", systemImage: "square.and.pencil", action: actions.changeFromNowOn)
@@ -89,7 +79,7 @@ extension ExerciseMenu {
         let exercise = entry.exercise
         guard let lift = Catalog.exercise(exercise.exerciseID), lift.loadingType == .barbell,
             WarmUps.startsFromFloor(id: lift.id, movementPattern: lift.movementPattern ?? "", loadingType: .barbell),
-            let load = entry.sets.first(where: { !$0.isLogged && $0.type != .warmup })?.loadLb ?? exercise.targetLoadLb
+            let load = entry.sets.first(where: { !$0.isLogged && $0.type.isWork })?.loadLb ?? exercise.targetLoadLb
         else { return false }
         return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym)
     }

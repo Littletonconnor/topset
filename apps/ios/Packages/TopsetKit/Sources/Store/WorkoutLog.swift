@@ -94,11 +94,13 @@ public struct WorkoutLog {
             "set logged", area: "workout", ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
     }
 
-    /// Takes a logged set back to planned, keeping its numbers.
+    /// Takes a logged set back to planned, keeping its numbers. The mini set
+    /// or drop it planned goes with it.
     public func unlog(_ set: WorkoutSet) {
         guard set.isLogged, let workout = set.exercise?.workout else { return }
         set.completedAt = nil
         set.rpe = nil
+        for part in plannedParts(after: set) { context.delete(part) }
         commit(workout)
     }
 

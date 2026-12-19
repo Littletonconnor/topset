@@ -15,6 +15,8 @@ extension LiveWorkoutScreen {
         /// The note pinned to the lift, opened from its line under the name.
         case pinnedNote(WorkoutExercise)
         case warmUp(WorkoutExercise)
+        /// Sets…, from the lift's ⋯: style, warm-up, superset and added weight.
+        case sets(WorkoutExercise)
         /// Why this weight, from the lift's ⋯: the parts to show.
         case why(WorkoutExercise, [WhyThisWeight.Part])
         /// How to do it, from the lift's ⋯: its form cues.
@@ -32,6 +34,7 @@ extension LiveWorkoutScreen {
             case .note(let exercise): "note-\(exercise.id)"
             case .pinnedNote(let exercise): "pinned-note-\(exercise.id)"
             case .warmUp(let exercise): "warm-up-\(exercise.id)"
+            case .sets(let exercise): "sets-\(exercise.id)"
             case .why(let exercise, _): "why-\(exercise.id)"
             case .howTo(let exercise, _): "how-to-\(exercise.id)"
             case .superset(let exercise): "superset-\(exercise.id)"
@@ -198,6 +201,8 @@ extension LiveWorkoutScreen {
                 },
                 onChange: { on in Motion.animate(.layout) { log.setWarmUps(exercise, on: on) } }
             )
+        case .sets(let exercise):
+            setsSheet(exercise)
         case .why(_, let parts):
             ExplainSheet(title: "Why this weight", parts: parts)
         case .howTo(_, let cues):

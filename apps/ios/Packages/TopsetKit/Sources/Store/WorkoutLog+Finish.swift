@@ -139,7 +139,7 @@ extension WorkoutLog {
             reps: target.reps,
             because: target.because,
             decision: target.decision,
-            sets: logged.filter { $0.type != .warmup },
+            sets: logged.filter { $0.type.isWork },
             addedLoad: exercise.loadMode == .added,
             calibration: input.calibrationState,
             measure: MeasureRange(target),
@@ -163,7 +163,7 @@ extension WorkoutLog {
     /// Makes today's working sets the lift's last time; returns the ones they replace.
     static func moveOn(_ stats: ExerciseStats, to logged: [SetInput], at date: Date) -> [SetInput] {
         let before = stats.lastSets
-        stats.lastSets = logged.filter { $0.type != .warmup }
+        stats.lastSets = logged.filter { $0.type.isWork }
         stats.lastPerformedAt = date
         return before
     }

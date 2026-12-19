@@ -35,11 +35,16 @@ public enum SetMath {
         return set.rpe.map { $0 >= hardSetMinRPE } ?? true
     }
 
+    /// How much one mini or drop adds to Sets per muscle: two make one more set.
+    public static let setPartCredit = 0.5
+
     /// How many hard sets one logged row is worth. Left and right logged as
-    /// separate rows are half a set each, so one set per side counts once.
+    /// separate rows are half a set each, so one set per side counts once. A
+    /// mini or drop is worth `setPartCredit`.
     public static func hardSetCredit(_ set: SetInput) -> Double {
         guard isHardSet(set) else { return 0 }
-        return set.side == nil ? 1 : 0.5
+        let credit = set.type.isPart ? setPartCredit : 1
+        return set.side == nil ? credit : credit / 2
     }
 
     /// Load × reps for one set. Warm-ups are 0. A unilateral set logged once

@@ -31,8 +31,8 @@ public enum WorkoutActivity {
     static func nextSet(_ set: WorkoutSet, in progress: WorkoutProgress) -> WorkoutActivityAttributes.NextSet {
         let exercise = set.exercise
         let sets = progress.entry(exercise?.id)?.sets ?? [set]
-        let working = sets.filter { $0.type != .warmup }
-        let number = set.type == .warmup ? nil : (working.firstIndex { $0.id == set.id } ?? 0) + 1
+        let working = sets.filter { $0.type.isWork }
+        let number = set.type.isWork ? (working.firstIndex { $0.id == set.id } ?? 0) + 1 : nil
         return .init(
             exercise: exercise?.name ?? String(localized: "Next set"),
             exerciseID: exercise?.exerciseID ?? "",
@@ -40,7 +40,8 @@ public enum WorkoutActivity {
             count: working.count,
             figure: WorkoutProgress.figure(of: set),
             target: exercise.flatMap { ExerciseReadout.target(reps: $0.repRange, rpe: $0.rpeRange) },
-            lastTime: exercise?.lastTime
+            lastTime: exercise?.lastTime,
+            part: set.type.isPart ? (set.type == .drop ? .drop : .mini) : nil
         )
     }
 
@@ -50,7 +51,7 @@ public enum WorkoutActivity {
         guard let current = progress.current, let done = progress.entry(progress.lastLogged?.exercise?.id),
             done.isDone, let next = progress.entry(current.exercise?.id), next.loggedCount == 0
         else { return nil }
-        let working = done.sets.filter { $0.type != .warmup }
+        let working = done.sets.filter { $0.type.isWork }
         let top = working.max { ($0.loadLb ?? 0, $0.reps ?? 0) < ($1.loadLb ?? 0, $1.reps ?? 0) }
         guard let top, top.loadLb != nil else { return String(localized: "\(done.exercise.name) done") }
         let figure = ExerciseReadout.set(loadLb: top.loadLb, reps: top.reps)

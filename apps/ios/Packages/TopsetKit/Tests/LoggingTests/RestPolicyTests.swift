@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Store
 import SwiftData
@@ -168,5 +169,25 @@ struct RestPolicyTests {
         #expect(RestPolicy.cuesInApp(endedAt: end, active: true, now: end.addingTimeInterval(0.3)))
         #expect(!RestPolicy.cuesInApp(endedAt: end, active: true, now: end.addingTimeInterval(40)))
         #expect(!RestPolicy.cuesInApp(endedAt: end, active: false, now: end))
+    }
+}
+
+extension RestPolicyTests {
+    @Test("a short pause runs before a mini set, none before a drop, and the usual rest after the last part")
+    func parts() throws {
+        let entry = log.add(try #require(Catalog.exercise("leg-extension")), to: log.start(), for: nil)
+        log.setScheme(SchemeSettings(.restPause, miniSets: 1, pauseSeconds: 20), on: entry)
+        let first = try #require(entry.orderedSets.first { $0.type == .working })
+        log.planPart(after: first)
+        #expect(RestPolicy.seconds(after: first, athlete: nil) == 20)
+        log.log(first, via: .row, restSeconds: 20)
+        let mini = try #require(entry.orderedSets.first { $0.type == .mini })
+        log.planPart(after: mini)
+        #expect(RestPolicy.partPause(after: mini) == nil)
+        #expect(RestPolicy.seconds(after: mini, athlete: nil) > 20)
+        log.setScheme(SchemeSettings(.drop, miniSets: 1), on: entry)
+        let second = try #require(entry.orderedSets.first { $0.type == .working && !$0.isLogged })
+        log.planPart(after: second)
+        #expect(RestPolicy.partPause(after: second) == 0)
     }
 }

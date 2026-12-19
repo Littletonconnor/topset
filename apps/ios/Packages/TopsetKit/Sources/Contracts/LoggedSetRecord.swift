@@ -3,7 +3,7 @@ import Foundation
 /// One set: `LoggedSet` in packages/schema/src/log.ts. The core record.
 public struct LoggedSetRecord: Codable, Hashable, Sendable {
     public enum SetType: String, Codable, Sendable {
-        case warmup, working, drop, failure
+        case warmup, working, drop, failure, mini
     }
 
     public enum LoggedVia: String, Codable, Sendable {
