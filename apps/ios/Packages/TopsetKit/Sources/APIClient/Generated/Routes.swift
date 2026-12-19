@@ -76,6 +76,32 @@ enum Route: Sendable {
     case postInsightEvent(id: String)
     /// Lifts a dismissal early, from Settings › Home › Your AI. Idempotent.
     case deleteSuppression(id: String)
+    /// The lifter's friend link, made on first ask.
+    case getFriendLink
+    /// A new friend link; the old one stops working.
+    case replaceFriendLink
+    /// Who a friend link belongs to, for “Add Sam as a friend?”.
+    case getFriendInvite(code: String)
+    /// Adds the link's owner as a friend, both ways. Idempotent.
+    case acceptFriendInvite(code: String)
+    /// The Friends tab: this week, latest workouts and strength boards.
+    case getFriends
+    /// What friends see of the lifter.
+    case getFriendSharing
+    /// Sets what friends see of the lifter, for every friend at once.
+    case putFriendSharing
+    /// A friend's page.
+    case getFriend(id: String)
+    /// Ends a friendship, both ways. Idempotent.
+    case removeFriend(id: String)
+    /// Removes the friend and stops them adding the lifter again. Never announced. Idempotent.
+    case blockFriend(id: String)
+    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
+    case reportFriend(id: String)
+    /// Cheers a friend's finished workout. Idempotent.
+    case cheerWorkout(id: String, sessionId: String)
+    /// Takes a cheer back. Idempotent.
+    case uncheerWorkout(id: String, sessionId: String)
 
     /// The HTTP method.
     var method: String {
@@ -117,6 +143,19 @@ enum Route: Sendable {
         case .listInsights: "GET"
         case .postInsightEvent: "POST"
         case .deleteSuppression: "DELETE"
+        case .getFriendLink: "GET"
+        case .replaceFriendLink: "POST"
+        case .getFriendInvite: "GET"
+        case .acceptFriendInvite: "POST"
+        case .getFriends: "GET"
+        case .getFriendSharing: "GET"
+        case .putFriendSharing: "PUT"
+        case .getFriend: "GET"
+        case .removeFriend: "DELETE"
+        case .blockFriend: "POST"
+        case .reportFriend: "PUT"
+        case .cheerWorkout: "PUT"
+        case .uncheerWorkout: "DELETE"
         }
     }
 
@@ -160,6 +199,19 @@ enum Route: Sendable {
         case .listInsights: "v1/insights"
         case .postInsightEvent(let id): "v1/insights/\(id)/events"
         case .deleteSuppression(let id): "v1/suppressions/\(id)"
+        case .getFriendLink: "v1/friends/link"
+        case .replaceFriendLink: "v1/friends/link"
+        case .getFriendInvite(let code): "v1/friends/invites/\(code)"
+        case .acceptFriendInvite(let code): "v1/friends/invites/\(code)"
+        case .getFriends: "v1/friends"
+        case .getFriendSharing: "v1/friends/sharing"
+        case .putFriendSharing: "v1/friends/sharing"
+        case .getFriend(let id): "v1/friends/\(id)"
+        case .removeFriend(let id): "v1/friends/\(id)"
+        case .blockFriend(let id): "v1/friends/\(id)/block"
+        case .reportFriend(let id): "v1/friends/\(id)/report"
+        case .cheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
+        case .uncheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
         }
     }
 
@@ -203,6 +255,19 @@ enum Route: Sendable {
         case .listInsights: [200]
         case .postInsightEvent: [204]
         case .deleteSuppression: [204]
+        case .getFriendLink: [200]
+        case .replaceFriendLink: [200]
+        case .getFriendInvite: [200]
+        case .acceptFriendInvite: [200]
+        case .getFriends: [200]
+        case .getFriendSharing: [200]
+        case .putFriendSharing: [204]
+        case .getFriend: [200]
+        case .removeFriend: [204]
+        case .blockFriend: [204]
+        case .reportFriend: [204]
+        case .cheerWorkout: [204]
+        case .uncheerWorkout: [204]
         }
     }
 }
