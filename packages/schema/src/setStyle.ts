@@ -13,7 +13,7 @@ export const SetScheme = z.enum(["straight", "top_backoff", "rest_pause", "myo_r
 
 /** The settings rest-pause, myo-reps and drop sets read. */
 export const setStyleFields = {
-  /** Minis after each set: rest-pause and drop 1–3; myo-reps up to 5, null = until one comes in under 3. */
+  /** Minis after each set: rest-pause and drop 1–3 (validate_program refuses more); myo-reps up to 5, null = until one comes in under 3. */
   mini_sets: z.number().int().min(1).max(5).nullable(),
   /** Seconds between a set's parts: rest-pause 10–30, myo-reps about 5. */
   pause_s: z.number().int().min(3).max(30).nullable(),

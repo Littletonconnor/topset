@@ -8,6 +8,7 @@ import { daysBetween } from "@topset/training/weeks.ts";
 import type { Equipment, Tracking } from "@topset/schema/vocab.ts";
 import { exerciseById, gymCanLoad, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
+import { styleMismatch } from "./styleMismatch.ts";
 
 const REP_TARGETS = ["load", "pct_e1rm", "rpe", "bodyweight"] as const;
 
@@ -59,6 +60,7 @@ const RULES: readonly ((item: Prescription, exercise: Row) => Hit | null)[] = [
     item.scheme === "top_backoff" && item.backoff_pct === null
       ? { code: "backoff_missing", field: "backoff_pct", message: "A top + back-off scheme needs backoff_pct." }
       : null,
+  styleMismatch,
   (item) =>
     item.rpe !== null && !(isRpe(item.rpe.min) && isRpe(item.rpe.max))
       ? { code: "rpe_out_of_range", field: "rpe", message: "RPE is a whole number from 6 to 10." }
