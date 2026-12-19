@@ -74,6 +74,7 @@ public actor SyncEngine {
             ("home", { try await self.pullHome(using: api, now: now) }),
             ("programs", { try await self.pullLibrary(using: api, now: now) }),
             ("workouts", { try await self.pullRecent(using: api, now: now) }),
+            ("friends", { try await self.pullFriends(using: api, now: now) }),
         ]
         for (name, read) in reads {
             do {
@@ -132,6 +133,8 @@ public actor SyncEngine {
             try await api.putFeedback(record)
         case .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression:
             try await sendHome(entry, using: api)
+        case .putFriendSharing, .cheerWorkout, .uncheerWorkout, .removeFriend, .blockFriend, .reportFriend:
+            try await sendFriends(entry, using: api)
         }
     }
 

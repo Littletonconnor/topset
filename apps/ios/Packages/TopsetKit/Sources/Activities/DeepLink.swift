@@ -13,9 +13,11 @@ public nonisolated enum DeepLink: Hashable, Sendable {
     case proposal(String)
     /// Program › Reports.
     case reports
+    /// "Add Sam as a friend?", by the code in a friend link.
+    case friend(String)
 
     public static let scheme = "topset"
-    /// The host whose /open/ links the app claims.
+    /// The host whose /open/ and /f/ links the app claims.
     public static let appLinkHost = "mcp.gettopset.app"
 
     /// The URL to hand WidgetKit; nil only for an id that is not a valid path.
@@ -31,6 +33,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
             components.host = "proposals"
             components.path = "/\(id)"
         case .reports: components.host = "reports"
+        case .friend(let code):
+            components.host = "friends"
+            components.path = "/\(code)"
         }
         return components.url
     }
@@ -46,6 +51,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         } else if isAppLink, url.pathComponents.dropFirst().first == "open" {
             host = url.pathComponents.dropFirst(2).first
             id = url.pathComponents.dropFirst(3).first
+        } else if isAppLink, url.pathComponents.dropFirst().first == "f" {
+            host = "friends"
+            id = url.pathComponents.dropFirst(2).first
         } else {
             return nil
         }
@@ -58,6 +66,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
             guard let id, !id.isEmpty else { return nil }
             self = .proposal(id)
         case "reports": self = .reports
+        case "friends":
+            guard let id, !id.isEmpty else { return nil }
+            self = .friend(id)
         default: return nil
         }
     }

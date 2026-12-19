@@ -78,6 +78,11 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         case .putFeedback: return (String(localized: "Feedback"), nil)
         case .putHomeLayout: return (String(localized: "Home layout"), nil)
         case .putGoal: return (String(localized: "Goal"), nil)
+        case .putFriendSharing: return (String(localized: "What friends see"), nil)
+        case .cheerWorkout: return (String(localized: "Cheer"), nil)
+        case .uncheerWorkout: return (String(localized: "Cheer taken back"), nil)
+        case .removeFriend: return (String(localized: "Removed friend"), nil)
+        case .blockFriend, .reportFriend: return (String(localized: "Blocked friend"), nil)
         case .postInsightEvent, .deleteSuppression: return (String(localized: "Home"), nil)
         }
     }

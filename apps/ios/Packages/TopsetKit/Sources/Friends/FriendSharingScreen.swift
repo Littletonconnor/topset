@@ -1,0 +1,59 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+
+/// What friends see: four switches, the same for every friend. Weights
+/// start off, so a friend sees levels and gains but not the loads behind them.
+/// A switch saves on the phone at once and syncs behind it.
+struct FriendSharingScreen: View {
+    let sync: SyncService
+
+    @Environment(\.modelContext) private var context
+    @Query private var states: [FriendsState]
+
+    private var sharing: FriendSharingRecord { states.first?.sharing ?? .defaults }
+
+    var body: some View {
+        Form {
+            Section {
+                toggle("Days trained", detail: "Your week on their Friends tab", \.days)
+                toggle("Workouts", detail: "What you trained, for them to cheer", \.workouts)
+                toggle("Strength", detail: "Your level and gain on each lift", \.strength)
+                toggle("Weights", detail: "The top set of each lift in your workouts", \.weights)
+            } footer: {
+                Text(
+                    "The same for every friend. Your body weight, age and notes are never shared, and no AI ever reads your friends’ training."
+                )
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .navigationTitle("What friends see")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func toggle(
+        _ title: LocalizedStringKey, detail: LocalizedStringKey, _ key: WritableKeyPath<FriendSharingRecord, Bool>
+    ) -> some View {
+        Toggle(isOn: binding(key)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.topsetBody).foregroundStyle(Palette.ink)
+                Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+        }
+        .frame(minHeight: HitTarget.min)
+    }
+
+    private func binding(_ key: WritableKeyPath<FriendSharingRecord, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { sharing[keyPath: key] },
+            set: { on in
+                var changed = sharing
+                changed[keyPath: key] = on
+                FriendsBook(context: context).setSharing(changed)
+                sync.schedule()
+            })
+    }
+}

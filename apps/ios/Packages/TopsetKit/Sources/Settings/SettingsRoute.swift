@@ -13,6 +13,8 @@ public enum SettingsRoute: Hashable, Sendable {
     case importHistory
     /// Every version of every program, from you or your AI, with Undo.
     case changeLog
+    /// Add friends: your link, QR code and what friends see.
+    case friends
     /// Delete everything on this phone, once the server has deleted the
     /// account. The tabs close first so no screen reads a deleted row.
     case deleteAccount

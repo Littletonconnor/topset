@@ -1,0 +1,62 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftUI
+
+/// Strength on the Friends tab: one card per lift that two or more people
+/// log, each person's level on it and what it gained in 12 weeks. Levels
+/// are fair across sex, age and body weight, so there are no ranks and no
+/// weights here.
+struct FriendsStrengthSection: View {
+    let boards: [StrengthBoardRecord]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionLabel("Strength")
+            ForEach(boards) { board in
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: Space.s3) {
+                        ExerciseIcon(board.exerciseID, size: 36)
+                        Text(verbatim: Catalog.name(board.exerciseID))
+                            .font(.topsetHeadline)
+                            .foregroundStyle(Palette.ink)
+                    }
+                    .padding(.horizontal, Space.s4)
+                    .padding(.top, Space.s3)
+                    .padding(.bottom, Space.s1)
+                    .accessibilityAddTraits(.isHeader)
+                    ForEach(board.rows, id: \.athleteID) { row($0) }
+                }
+                .padding(.bottom, Space.s2)
+                .cardSurface()
+            }
+        }
+    }
+
+    private func row(_ row: StrengthRowRecord) -> some View {
+        HStack(spacing: Space.s3) {
+            FriendFace(name: row.displayName, me: row.me, size: 32)
+            Text(verbatim: row.me ? "You" : FriendsText.firstName(row.displayName))
+                .font(row.me ? .topsetHeadline : .topsetBody)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+            Spacer(minLength: Space.s2)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(verbatim: FriendsText.level(row.level))
+                    .font(.topsetCallout.weight(.semibold))
+                    .foregroundStyle(row.level == nil ? Palette.ink2 : Palette.ink)
+                if let gain = FriendsText.gain(row.gainPct) {
+                    Label(gain, systemImage: "arrow.up")
+                        .labelStyle(.titleAndIcon)
+                        .font(.topsetFootnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.statusUp)
+                }
+            }
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s1)
+        .frame(minHeight: 48)
+        .accessibilityElement(children: .combine)
+    }
+}

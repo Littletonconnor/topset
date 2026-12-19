@@ -1,5 +1,6 @@
 import Activities
 import DesignSystem
+import Friends
 import History
 import Onboarding
 import Programs
@@ -34,6 +35,10 @@ extension AppTabs {
         case .checkIn(let checkIn): closable(CheckInScreen(checkIn: checkIn, onRoute: open))
         case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .changeLog: closable(ChangeLogScreen { id in self.sheet = .review(id) })
+        case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
+        case .friendInvite(let code):
+            FriendInviteSheet(
+                code: code, sync: sync, onSignIn: { self.sheet = .signIn }, onAdded: { selection = .friends })
         case .exercise(let id): exerciseSheet(id, day: nil)
         case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
         }
@@ -119,6 +124,10 @@ enum AppSheet: Identifiable, Hashable {
     case body
     /// A week's check-in, from Today or a link.
     case checkIn(WeeklyCheckIn)
+    /// Your friend link, QR code and what friends see.
+    case addFriends
+    /// "Add Sam as a friend?", from a friend link's code.
+    case friendInvite(String)
 
     var id: Self { self }
 }

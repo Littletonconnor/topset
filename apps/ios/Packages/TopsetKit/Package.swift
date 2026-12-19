@@ -119,6 +119,10 @@ let package = Package(
             name: "Proposals", dependencies: ["DesignSystem", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .target(name: "History", dependencies: ["DesignSystem", "Store", "Training"], swiftSettings: uiSettings),
+        // The Friends tab, a friend's page, adding a friend and what friends see (RFC 0030).
+        .target(
+            name: "Friends", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
+            swiftSettings: uiSettings),
         .target(
             name: "Settings", dependencies: ["DesignSystem", "Store", "Training", "Contracts"],
             swiftSettings: uiSettings),
@@ -129,7 +133,7 @@ let package = Package(
             dependencies: [
                 "DesignSystem", "Store", "Training", "Contracts", "Activities", "Health", "Home", "Logging",
                 "Onboarding",
-                "Programs", "Proposals", "History", "Settings", "Sentry",
+                "Programs", "Proposals", "History", "Settings", "Friends", "Sentry",
             ],
             swiftSettings: uiSettings,
             // The framework is static and written partly in C++, so the app links the C++ runtime it needs.
@@ -166,6 +170,9 @@ let package = Package(
             name: "ProposalsTests", dependencies: ["Proposals", "Store", "Contracts"], swiftSettings: uiSettings),
         .testTarget(
             name: "SettingsTests", dependencies: ["Settings", "Store", "Training", "Contracts"],
+            swiftSettings: uiSettings),
+        .testTarget(
+            name: "FriendsTests", dependencies: ["Friends", "Store", "Contracts", "Training"],
             swiftSettings: uiSettings),
         .testTarget(
             name: "AppFeatureTests", dependencies: ["AppFeature", "Store", "Sentry"], swiftSettings: uiSettings),

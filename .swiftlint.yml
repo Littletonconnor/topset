@@ -111,7 +111,7 @@ custom_rules:
     name: "Cards from DesignSystem"
     regex: "\\.background\\(\\s*Palette\\.surface[123]\\s*,\\s*in:\\s*(\\.rect|RoundedRectangle)\\(cornerRadius:\\s*Radius\\.(lg|xl)"
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals)/"
     message: "One surface per group: draw it with Card, Card(.hero), EmptyCard, ProposalCard or Notice, or .cardSurface() for rows that pad themselves. A number or label inside a card gets no tile of its own."
     severity: error
   quiet_type:
@@ -120,14 +120,14 @@ custom_rules:
     # Screens only. DesignSystem's number styles hold the heavy weight, and the Live
     # Activity's countdown is the one big number of that surface.
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals|AppFeature)/"
     message: "Titles are bold, labels semibold or regular. Heavy is kept for the one big number a screen is about: use .numberStyle(.xl) or .numberStyle(.hero)."
     severity: error
   sentence_case:
     name: "Sentence case, never all capitals"
     regex: "\\.textCase\\(\\s*\\.uppercase|Text\\([^\\n]*\\.uppercased\\(\\)"
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature|Widgets|DesignSystem)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals|AppFeature|Widgets|DesignSystem)/"
     message: "Write labels in sentence case like every other word in the app. Capitals add a loud voice to every label; hierarchy comes from size and weight."
     severity: error
   sf_symbols:
@@ -135,7 +135,7 @@ custom_rules:
     regex: "\\bglyph:|Image\\(\\s*\"[^\"\\n]+\"\\s*,\\s*bundle:"
     # Screens and widgets. DesignSystem draws the exercise pictures, which are not interface icons.
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|AppFeature|Widgets)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals|AppFeature|Widgets)/"
     message: "Name an SF Symbol with systemImage: or Image(systemName:), so icons match the text beside them and the system's own controls. Only exercise drawings are Topset's own images."
     severity: error
   min_text_size:
@@ -214,14 +214,14 @@ custom_rules:
     regex: "\\bProgressView\\b(?!\\(\\s*timerInterval:)"
     match_kinds: [identifier]
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Proposals|Widgets)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals|Widgets)/"
     message: "Features show no spinners: the screen updates from the local write. Export, first sync and connecting an AI are the exceptions, each named in this rule; a system countdown (ProgressView(timerInterval:)) is not a spinner."
     severity: error
   design_tokens_only:
     name: "Colours, fonts and spacing from DesignSystem"
     regex: "(Color\\(\\s*(red|hue|white):|Color\\(\\s*hex:|#[0-9A-Fa-f]{6}\\b|Font\\.system\\(size:|\\.font\\(\\.system\\(size:|\\.padding\\(\\s*[0-9])"
     included:
-      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|AppFeature|Store)/"
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|AppFeature|Store)/"
     message: "Use Palette, the type styles and Space from DesignSystem, not a literal colour, font size or padding."
     severity: error
   one_logger:

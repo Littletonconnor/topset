@@ -1,0 +1,144 @@
+import Contracts
+import DesignSystem
+import Store
+import SwiftData
+import SwiftUI
+import UIKit
+
+/// Add friends: your link as a QR code to scan in person, Share for
+/// Messages, and Copy. Messages shows the link's preview, and tapping it
+/// opens Topset at "Add Sam as a friend?". Opens from the Friends tab and
+/// from You › Friends, so a lifter with no friends never sees a Friends tab.
+public struct AddFriendsSheet: View {
+    private let sync: SyncService
+    private let onSignIn: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Query private var states: [FriendsState]
+    @State private var copied = 0
+    @State private var failed = false
+    @State private var asking = false
+
+    public init(sync: SyncService, onSignIn: @escaping () -> Void) {
+        self.sync = sync
+        self.onSignIn = onSignIn
+    }
+
+    private var link: FriendLinkRecord? { states.first?.link }
+
+    public var body: some View {
+        NavigationStack {
+            Form {
+                if sync.configuration == nil {
+                    signInSection
+                } else if let link {
+                    linkSection(link)
+                } else {
+                    waitingSection
+                }
+                Section {
+                    NavigationLink {
+                        FriendSharingScreen(sync: sync)
+                    } label: {
+                        Label("What friends see", systemImage: "eye")
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Palette.bg)
+            .navigationTitle("Add friends")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "xmark") { dismiss() }
+                }
+                if link != nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        MoreMenu {
+                            Button("Make a new link", systemImage: "arrow.triangle.2.circlepath") { asking = true }
+                        }
+                    }
+                }
+            }
+            .confirmationDialog("Make a new link?", isPresented: $asking, titleVisibility: .visible) {
+                Button("Make a new link") { Task { failed = !(await sync.replaceFriendLink()) } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your old link and QR code stop working. Friends you already have stay.")
+            }
+            .task { if link == nil, sync.configuration != nil { await sync.loadFriendLink() } }
+            .cue(.success, trigger: copied)
+        }
+    }
+
+    private func linkSection(_ link: FriendLinkRecord) -> some View {
+        Section {
+            VStack(spacing: Space.s4) {
+                if let code = QRCode.image(for: link.url) {
+                    Image(uiImage: code)
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 200, height: 200)
+                        .padding(Space.s3)
+                        .background(.white, in: .rect(cornerRadius: Radius.md))
+                        .accessibilityLabel("QR code of your friend link")
+                }
+                Text("Friends scan this with their iPhone camera, or tap your link in Messages.")
+                    .font(.topsetCallout)
+                    .foregroundStyle(Palette.ink2)
+                    .multilineTextAlignment(.center)
+                PrimaryShareLink("Share your link", item: link.url)
+                Button(copied > 0 ? "Copied" : "Copy link", systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = link.url
+                    copied += 1
+                }
+                .buttonStyle(.pill)
+                if failed {
+                    Text("Couldn’t make a new link. Check your connection and try again.")
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Space.s3)
+        } footer: {
+            Text(
+                "Anyone with your link can add you. Friends see what you choose below, never your weights unless you turn them on."
+            )
+        }
+    }
+
+    private var waitingSection: some View {
+        Section {
+            VStack(spacing: Space.s3) {
+                StackLoader()
+                Text("Making your link")
+                    .font(.topsetCallout)
+                    .foregroundStyle(Palette.ink2)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Space.s5)
+        } footer: {
+            Text("Your link needs a connection the first time.")
+        }
+    }
+
+    private var signInSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text("Sign in to add friends")
+                    .font(.topsetTitle3)
+                    .foregroundStyle(Palette.ink)
+                Text("Friends see each other’s training through your Topset account. Everything you’ve logged stays.")
+                    .font(.topsetCallout)
+                    .foregroundStyle(Palette.ink2)
+                CardButton("Sign in") {
+                    dismiss()
+                    onSignIn()
+                }
+            }
+            .padding(.vertical, Space.s2)
+        }
+    }
+}
