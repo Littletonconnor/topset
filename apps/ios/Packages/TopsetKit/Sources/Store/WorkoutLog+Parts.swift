@@ -1,5 +1,6 @@
 import Contracts
 import Foundation
+import SwiftData
 import Training
 
 /// Rest-pause, myo-reps and drop sets. Each working set's mini sets or drops
