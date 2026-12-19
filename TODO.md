@@ -94,6 +94,12 @@ On the next TestFlight build.
 - [ ] 🙋 **What friends see by default.** Recommended **days trained, new
       bests and est. max change on; loads and body weight off**.
 
+### List Topset in Claude and ChatGPT
+
+- [ ] 🙋 **Reviewer password, then submit to both directories** (since
+      19 Dec; thread "List Topset in Claude and ChatGPT directories"). Steps
+      under "Listed in Claude's and ChatGPT's directories" below.
+
 ### Cap spending on every service
 
 Each account stops, not bills more, when something floods it. The API refuses
@@ -295,6 +301,47 @@ Live Activities only for a running workout.
       product page): once the Sweep's audit is clean, tick VoiceOver, Larger
       Text, Dark Interface, Sufficient Contrast and Reduced Motion.
 
+## Listed in Claude's and ChatGPT's directories
+
+So a lifter finds and connects Topset from inside their own AI, not by
+pasting an address (thread "List Topset in Claude and ChatGPT directories",
+19 Dec). Claude lists it at
+[claude.ai/directory/manage](https://claude.ai/directory/manage) once an
+automatic policy scan passes; ChatGPT reviews by hand and Connor publishes
+after approval. The listing text, review cases and reviewer steps for both
+are in the project files under `ai-directories/`. **Done when Topset shows
+up in both directories and connects from there.**
+
+What both require, checked 19 Dec: every tool with a title and every hint
+set, destructive for any write that replaces, cancels or undoes something;
+OAuth sign-in; a public guide, privacy policy and support contact; a
+populated reviewer account that signs in without an emailed code. ChatGPT
+also wants a verified publisher, a domain check token, five positive and
+three negative test cases and a video. Neither lets a plugin sell or
+promote a subscription (see Topset Pro).
+
+- [x] 🤖 Every hint explicit; eight writes marked destructive (proposals,
+      save_report, withdraw, undo, update and resolve a Home finding).
+- [x] 🤖 Public guide at [mcp.gettopset.app/ai](https://mcp.gettopset.app/ai):
+      connect steps, what you allow, every tool by title, things to ask.
+- [x] 🤖 Reviewers' account review@gettopset.app: week 7 of a program in
+      kilograms with a stalled bench, seeded by "Seed demo lifters", and the only account the consent page
+      signs in with a password.
+- [x] 🤖 ChatGPT's domain check served at
+      `/.well-known/openai-apps-challenge` from `OPENAI_APPS_CHALLENGE`.
+- [ ] 🙋 **Reviewer password**: add a GitHub secret `REVIEW_PASSWORD`
+      (12 characters or more, kept in your password manager), then run
+      Actions › Seed demo lifters.
+- [ ] 🙋 **Claude**: add mcp.gettopset.app/v1 as a custom connector, sign in
+      as review@, ask the five test asks, then submit at
+      claude.ai/directory/manage with `ai-directories/claude.md`.
+- [ ] 🙋 **ChatGPT**: verify yourself as an individual on the OpenAI
+      Platform (Settings › Organization), upload
+      `ai-directories/chatgpt/topset-plugin.zip` on the Plugins page, put the
+      domain token it shows in Railway as `OPENAI_APPS_CHALLENGE`, connect,
+      record the five test cases, then submit with `ai-directories/chatgpt.md`
+      and publish once approved.
+
 ## Topset Pro: monthly and yearly plans
 
 Researched 18 Dec (thread "Plan subscriptions, referrals and friends").
@@ -311,6 +358,10 @@ What the research says:
   checkout (since May 2025); the appeals court said in December 2025 that
   Apple may charge some fee on those sales, and no rate is set yet. Web
   checkout waits until that is settled.
+- **Inside ChatGPT, Topset can't sell or promote Pro** (plugin guidelines
+  5.3): if the AI connection is Pro, a tool may say Pro is needed and link
+  an information page, never a checkout or upgrade pitch. Claude's directory
+  policy applies the same care.
 - **The free app stays complete** (works without AI, Apple's 4.2). Logging,
   progression, History, export and the lifter's data are never behind Pro.
   If Pro lapses nothing is lost; only what Pro adds pauses.
