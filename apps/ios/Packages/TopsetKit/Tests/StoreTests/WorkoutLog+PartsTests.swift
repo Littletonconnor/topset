@@ -88,6 +88,18 @@ struct WorkoutLogPartsTests {
         #expect(entry.style == nil)
     }
 
+    @Test("adding warm-ups keeps a planned mini set right after its working set")
+    func warmUpsAfterParts() throws {
+        let entry = try lift(.restPause, minis: 2)
+        logged(try #require(entry.orderedSets.first { $0.type == .working }))
+        log.setWarmUps(entry, on: true)
+        let sets = entry.orderedSets
+        #expect(Set(sets.map(\.position)).count == sets.count)
+        let mini = try #require(sets.firstIndex { $0.type == .mini })
+        #expect(sets[mini - 1].type == .working)
+        #expect(sets[mini - 1].isLogged)
+    }
+
     @Test("straight sets and back-offs plan no parts")
     func noParts() throws {
         let entry = try lift(.straight)

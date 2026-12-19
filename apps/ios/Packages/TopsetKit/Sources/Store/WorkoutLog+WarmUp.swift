@@ -64,7 +64,7 @@ extension WorkoutLog {
         let steps = warmUpsToAdd(for: exercise, calibrating: isCalibrating(exercise))
         guard !steps.isEmpty else { return }
         let fresh = steps.map { WorkoutSet(position: 0, row: .init(type: .warmup, loadLb: $0.loadLb, reps: $0.reps)) }
-        let order = sets.filter { $0.type == .warmup } + fresh + sets.filter { $0.type.isWork }
+        let order = sets.filter { $0.type == .warmup } + fresh + sets.filter { $0.type != .warmup }
         for (index, set) in order.enumerated() { set.position = index + 1 }
         for set in fresh { insertSet(set, into: exercise) }
     }
