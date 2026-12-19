@@ -2,6 +2,7 @@ import APIClient
 import Contracts
 import Foundation
 import SwiftData
+import os
 
 /// Friends: the waiting cheers, switches and removals go up, then the tab,
 /// the lifter's link and switches, and each friend's page the phone keeps
@@ -45,7 +46,16 @@ extension SyncEngine {
                 modelContext.delete(page)
                 continue
             }
-            page.apply(try await api.friend(page.id), at: now)
+            do {
+                page.apply(try await api.friend(page.id), at: now)
+            } catch APIError.rejected(status: 404, _) {
+                // Unfriended since the tab was read: the page goes now.
+                modelContext.delete(page)
+            } catch {
+                // One page failing leaves its last copy; the others still refresh.
+                Self.log.error("Friend page read failed: \(String(describing: error), privacy: .public)")
+                Diagnostics.report(error, area: "friends.page")
+            }
         }
     }
 

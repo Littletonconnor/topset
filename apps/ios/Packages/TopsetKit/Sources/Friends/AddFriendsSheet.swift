@@ -112,15 +112,17 @@ public struct AddFriendsSheet: View {
     private var waitingSection: some View {
         Section {
             VStack(spacing: Space.s3) {
-                StackLoader()
-                Text("Making your link")
+                Image(systemName: "qrcode")
+                    .font(.topsetSymbolEmpty)
+                    .foregroundStyle(Palette.ink3)
+                    .accessibilityHidden(true)
+                Text("Your link and QR code appear here once you’re online.")
                     .font(.topsetCallout)
                     .foregroundStyle(Palette.ink2)
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Space.s5)
-        } footer: {
-            Text("Your link needs a connection the first time.")
         }
     }
 
