@@ -157,4 +157,23 @@ describe("starting", () => {
     expect(await startChallenge(today(), ana, duel)).toBeNull();
     expect((await acceptChallenge(today(), ben, duel.id))?.error.code).toBe("not_allowed");
   });
+
+  it("a fourth league can't be joined", async () => {
+    const { ana, ben } = await friends();
+    const cy = await lifter("Cy");
+    const { code } = await getFriendLink(today(), cy);
+    const added = await Promise.all([ana, ben].map(async (who) => acceptFriendInvite(today(), who, code)));
+    expect(added.some(isFailure)).toBe(false);
+    const leagues = [1, 2, 3].map(() => spec({ kind: "league", friend_ids: [ana.athleteId, cy.athleteId] }));
+    const joined = await Promise.all(
+      leagues.map(async (league) => [
+        await startChallenge(today(), ben, league),
+        await acceptChallenge(today(), ana, league.id),
+      ]),
+    );
+    expect(joined.flat()).toEqual([null, null, null, null, null, null]);
+    const fourth = spec({ kind: "league", friend_ids: [ana.athleteId, ben.athleteId] });
+    expect(await startChallenge(today(), cy, fourth)).toBeNull();
+    expect((await acceptChallenge(today(), ana, fourth.id))?.error.code).toBe("not_allowed");
+  });
 });

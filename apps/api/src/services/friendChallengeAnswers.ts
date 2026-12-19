@@ -10,7 +10,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { firstDay, lastDay } from "./friendChallengeDates.ts";
-import { alreadyRunning, duelStarts, todayOf } from "./friendChallengeStart.ts";
+import { LEAGUES_MAX, alreadyRunning, duelStarts, leaguesOf, todayOf } from "./friendChallengeStart.ts";
 
 const noChallenge = (): Failure =>
   failure("not_found", { message: "You're not in this challenge.", fix: "Pull to refresh your challenges." });
@@ -42,6 +42,9 @@ async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today:
   const pair = { friend: other, kind: challenge.kind, except: challenge.id };
   if (isPair(challenge.kind) && (await alreadyRunning(deps, caller, pair))) {
     return refused("You already have one of these going.", "Finish it first.");
+  }
+  if (challenge.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
+    return refused("You're in 3 leagues already.", "Leave one to join this one.");
   }
   return null;
 }

@@ -20,7 +20,7 @@ import { friendIdsOf } from "./friendships.ts";
 import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
 
-const LEAGUES_MAX = 3;
+export const LEAGUES_MAX = 3;
 /** A duel lift must have been logged this often in the last 8 weeks by both. */
 const DUEL_MIN_SESSIONS = 3;
 const DUEL_RECENT_DAYS = 56;
@@ -72,7 +72,7 @@ export async function alreadyRunning(
   return theirs.some((row) => ids.has(row.id));
 }
 
-async function leaguesOf(deps: Deps, caller: Caller): Promise<number> {
+export async function leaguesOf(deps: Deps, caller: Caller): Promise<number> {
   const today = await todayOf(deps, caller);
   const rows = await deps.db
     .select({ id: challenges.id })
