@@ -2179,6 +2179,699 @@
           }
         ]
       }
+    },
+    "/v1/friends/link": {
+      "get": {
+        "operationId": "getFriendLink",
+        "summary": "The lifter's friend link, made on first ask.",
+        "responses": {
+          "200": {
+            "description": "The link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "replaceFriendLink",
+        "summary": "A new friend link; the old one stops working.",
+        "responses": {
+          "200": {
+            "description": "The new link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/invites/{code}": {
+      "get": {
+        "operationId": "getFriendInvite",
+        "summary": "Who a friend link belongs to, for “Add Sam as a friend?”.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The link's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendInvite"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or it was replaced.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "acceptFriendInvite",
+        "summary": "Adds the link's owner as a friend, both ways. Idempotent.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new friend.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Friend"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or it was replaced.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your own link, a block between you, or a friend limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends": {
+      "get": {
+        "operationId": "getFriends",
+        "summary": "The Friends tab: this week, latest workouts and strength boards.",
+        "responses": {
+          "200": {
+            "description": "The tab.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendsTab"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/sharing": {
+      "get": {
+        "operationId": "getFriendSharing",
+        "summary": "What friends see of the lifter.",
+        "responses": {
+          "200": {
+            "description": "The switches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendSharing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putFriendSharing",
+        "summary": "Sets what friends see of the lifter, for every friend at once.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendSharing"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not a whole FriendSharing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}": {
+      "get": {
+        "operationId": "getFriend",
+        "summary": "A friend's page.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not friends, or no such workout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeFriend",
+        "summary": "Ends a friendship, both ways. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}/block": {
+      "post": {
+        "operationId": "blockFriend",
+        "summary": "Removes the friend and stops them adding the lifter again. Never announced. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Blocked."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}/report": {
+      "put": {
+        "operationId": "reportFriend",
+        "summary": "Reports a friend to Topset's developer, and blocks them. Idempotent by report id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendReportSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Reported and blocked."
+          },
+          "400": {
+            "description": "Not a FriendReportSpec.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}/workouts/{sessionId}/cheer": {
+      "put": {
+        "operationId": "cheerWorkout",
+        "summary": "Cheers a friend's finished workout. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SessionID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Cheered."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not friends, or no such workout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "uncheerWorkout",
+        "summary": "Takes a cheer back. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SessionID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Taken back."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2214,6 +2907,10 @@
       "FeedbackID": {
         "type": "string",
         "pattern": "^fbk_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "FriendReportID": {
+        "type": "string",
+        "pattern": "^frp_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "GymID": {
         "type": "string",
@@ -8196,6 +8893,400 @@
           "device",
           "screen",
           "sent_at"
+        ],
+        "additionalProperties": false
+      },
+      "FriendCode": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{10}$"
+      },
+      "FriendLink": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/FriendCode"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "code",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "FriendInvite": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "already_friends": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "already_friends"
+        ],
+        "additionalProperties": false
+      },
+      "FriendSharing": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "boolean"
+          },
+          "workouts": {
+            "type": "boolean"
+          },
+          "strength": {
+            "type": "boolean"
+          },
+          "weights": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "days",
+          "workouts",
+          "strength",
+          "weights"
+        ],
+        "additionalProperties": false
+      },
+      "LiftLevelName": {
+        "type": "string",
+        "enum": [
+          "beginner",
+          "novice",
+          "intermediate",
+          "advanced",
+          "elite"
+        ]
+      },
+      "FriendWeek": {
+        "type": "object",
+        "properties": {
+          "trained": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "planned": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "required": [
+          "trained",
+          "planned"
+        ],
+        "additionalProperties": false
+      },
+      "FriendTopSet": {
+        "type": "object",
+        "properties": {
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "rpe": {
+            "$ref": "#/components/schemas/Rpe"
+          }
+        },
+        "required": [
+          "load_lb",
+          "reps"
+        ],
+        "additionalProperties": false
+      },
+      "FriendLift": {
+        "type": "object",
+        "properties": {
+          "exercise_id": {
+            "type": "string"
+          },
+          "top_set": {
+            "$ref": "#/components/schemas/FriendTopSet"
+          },
+          "new_best": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "new_best"
+        ],
+        "additionalProperties": false
+      },
+      "Cheerer": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name"
+        ],
+        "additionalProperties": false
+      },
+      "FriendWorkout": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "$ref": "#/components/schemas/SessionID"
+          },
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendLift"
+            }
+          },
+          "cheered_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cheerer"
+            }
+          },
+          "cheered": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "session_id",
+          "athlete_id",
+          "display_name",
+          "name",
+          "local_date",
+          "minutes",
+          "lifts",
+          "cheered_by",
+          "cheered"
+        ],
+        "additionalProperties": false
+      },
+      "Friend": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "friends_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "week": {
+            "$ref": "#/components/schemas/FriendWeek"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "me",
+          "friends_since"
+        ],
+        "additionalProperties": false
+      },
+      "StrengthRow": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LiftLevelName"
+          },
+          "gain_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "me",
+          "gain_pct"
+        ],
+        "additionalProperties": false
+      },
+      "StrengthBoard": {
+        "type": "object",
+        "properties": {
+          "exercise_id": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrengthRow"
+            }
+          }
+        },
+        "required": [
+          "exercise_id",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "FriendsTab": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Friend"
+            }
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendWorkout"
+            }
+          },
+          "strength": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrengthBoard"
+            }
+          }
+        },
+        "required": [
+          "people",
+          "latest",
+          "strength"
+        ],
+        "additionalProperties": false
+      },
+      "SharedLift": {
+        "type": "object",
+        "properties": {
+          "exercise_id": {
+            "type": "string"
+          },
+          "mine": {
+            "$ref": "#/components/schemas/LiftLevelName"
+          },
+          "theirs": {
+            "$ref": "#/components/schemas/LiftLevelName"
+          }
+        },
+        "required": [
+          "exercise_id"
+        ],
+        "additionalProperties": false
+      },
+      "FriendPage": {
+        "type": "object",
+        "properties": {
+          "friend": {
+            "$ref": "#/components/schemas/Friend"
+          },
+          "last_month_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedLift"
+            }
+          },
+          "workouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendWorkout"
+            }
+          }
+        },
+        "required": [
+          "friend",
+          "last_month_days",
+          "lifts",
+          "workouts"
+        ],
+        "additionalProperties": false
+      },
+      "FriendReportSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/FriendReportID"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "name",
+              "pretending",
+              "spam",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reason"
         ],
         "additionalProperties": false
       },

@@ -481,15 +481,19 @@ and deadlift, friends' workouts to cheer, four challenges and a share card
 that adds the sender as a friend. Design: the canvas Friends page. Decision:
 [RFC 0030](rfc/0030-friends.md) (Connor said build, 19 Dec).
 
-- [ ] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
+- [x] 🤖 Lift levels: DOTS points, masters multiplier from 40, thresholds
       and "next level at" in `packages/training` with `lift-levels.json`,
       and the Swift port running the same fixture.
-- [ ] 🤖 API: friend links, friendships, blocks, reports, cheers and the
+- [x] 🤖 API: friend links, friendships, blocks, reports, cheers and the
       four What friends see switches; routes to add, remove, block, report,
       cheer, and read the Friends tab and a friend's page; every read
       filtered by the friend's switches; tests for non-friends and blocks.
-- [ ] 🤖 `check:repo`: no MCP tool imports the friends services.
-- [ ] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
+- [x] 🤖 Lint: no MCP tool imports the friends services (`no-restricted-imports` on `src/mcp/`).
+- [x] 🤖 Universal link `/f/*` and its page ("Add Sam as a friend?").
+- [ ] 🤖 The `/f/*` page gets an App Store button once Topset's App Store
+      id is live.
+- [ ] 🤖 Levels on the server keep the level shown last time (the 1% up,
+      3% down hold) once the app stores it.
 - [ ] 🤖 App: `Friends` target; the tab appears with the first friend (This week, Strength, Latest); Add
       friends (QR + link), a friend's page with ⋯ (Challenge, Mute, Remove,
       Block, Report), Cheer, You › Friends switches, empty states.

@@ -467,13 +467,27 @@ const LIBRARIES = {
   sentry: ["@sentry/node"],
 } as const;
 
+/** Friends' training reaches only the lifters they added, in the app: no AI reads it, so MCP never imports it. */
+const NO_FRIENDS = [
+  "(^|/)services/friend[A-Z]",
+  "MCP tools may not read friends: a friend shared their training with the lifter, not with the lifter's AI.",
+] as const;
+
+/** Imports a folder bans beyond the layers and libraries. */
+const EXTRA_BANS: Readonly<Record<string, readonly (readonly [string, string])[]>> = { mcp: [NO_FRIENDS] };
+
 /** One override per API folder that bans the layers above or beside it, and the libraries other folders own. */
 function apiLayer(layer: string, banned: readonly string[], libraries: readonly (keyof typeof LIBRARIES)[]) {
   const layers = `apps/api/src/${layer}/ may not import ${banned.join(", ")}. Routes and tools call services/; only services/ touches db/.`;
   const names = libraries.flatMap((library) => LIBRARIES[library]);
   const owned = `apps/api/src/${layer}/ may not use ${names.join(", ")}: each library is used from the one folder that owns it.`;
   // Relative paths only, so @topset/schema/mcp/... is not mistaken for the API's own mcp/ folder.
-  const rule = restrictImports([`^(\\.\\.?/)+(${banned.join("|")})(/|$)`, layers], [packages(names), owned], NO_TESTS);
+  const rule = restrictImports(
+    [`^(\\.\\.?/)+(${banned.join("|")})(/|$)`, layers],
+    [packages(names), owned],
+    NO_TESTS,
+    ...(EXTRA_BANS[layer] ?? []),
+  );
   return [{ files: [`apps/api/src/${layer}/**/*.ts`], rules: { "no-restricted-imports": rule } }];
 }
 
@@ -510,8 +524,9 @@ export default defineConfig({
     "unicorn/filename-case": ["error", { case: "camelCase" }],
     "topset/service-caller": [
       "error",
-      // Neither acts for a user: one checks the database is up, the other finds the caller from a token.
-      { allow: ["databaseIsUp", "callerForToken"] },
+      // None acts for a user: one checks the database is up, one finds the caller from a token, and one
+      // names a friend link's owner on the page a signed-out visitor opens from it.
+      { allow: ["databaseIsUp", "callerForToken", "friendLinkOwner"] },
     ],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "vitest/valid-expect": ["error", { maxArgs: 2 }],

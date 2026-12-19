@@ -1,0 +1,130 @@
+// Friends (RFC 0030): what one lifter reads about the lifters they added,
+// filtered by each friend's sharing switches. Friendship is mutual and made
+// only through a friend link. Nothing here reaches MCP.
+import { z } from "zod";
+import { AthleteID, FriendReportID, SessionID } from "./ids.ts";
+import { Instant, Lb, LocalDate, Rpe } from "./primitives.ts";
+
+/** A lifter can have at most this many friends. */
+export const FRIENDS_MAX = 100;
+
+/** The link a lifter sends: mcp.gettopset.app/f/<code>. */
+export const FriendCode = z.string().regex(/^[A-Za-z0-9]{10}$/, "Expected a 10-character friend code");
+
+export const FriendLink = z.object({ code: FriendCode, url: z.url() });
+
+/** What "Add Sam as a friend?" shows before the tap. */
+export const FriendInvite = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  /** Already friends: the sheet says so and offers Open. */
+  already_friends: z.boolean(),
+});
+
+/** What every friend may see, one switch each, for all friends at once. */
+export const FriendSharing = z.object({
+  days: z.boolean(),
+  workouts: z.boolean(),
+  strength: z.boolean(),
+  weights: z.boolean(),
+});
+
+/** Weights start off; the rest start on. */
+export const DEFAULT_SHARING: z.infer<typeof FriendSharing> = {
+  days: true,
+  workouts: true,
+  strength: true,
+  weights: false,
+};
+
+export const LiftLevelName = z.enum(["beginner", "novice", "intermediate", "advanced", "elite"]);
+
+/** Days trained this week against days planned; planned is null with no program or week set. */
+export const FriendWeek = z.object({
+  trained: z.number().int().min(0).max(7),
+  planned: z.number().int().min(1).max(7).nullable(),
+});
+
+export const FriendTopSet = z.object({ load_lb: Lb, reps: z.number().int(), rpe: Rpe.nullable() });
+
+export const FriendLift = z.object({
+  exercise_id: z.string(),
+  /** The heaviest working set, only when the friend shares weights. */
+  top_set: FriendTopSet.nullable(),
+  new_best: z.boolean(),
+});
+
+export const Cheerer = z.object({ athlete_id: AthleteID, display_name: z.string() });
+
+export const FriendWorkout = z.object({
+  session_id: SessionID,
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  name: z.string(),
+  local_date: LocalDate,
+  minutes: z.number().int().nullable(),
+  lifts: z.array(FriendLift),
+  cheered_by: z.array(Cheerer),
+  /** The reader cheered it. */
+  cheered: z.boolean(),
+});
+
+export const Friend = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  me: z.boolean(),
+  friends_since: Instant.nullable(),
+  /** null when this friend doesn't share days trained. */
+  week: FriendWeek.nullable(),
+});
+
+export const StrengthRow = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  me: z.boolean(),
+  /** null without sex, body weight or a qualifying set: "No level yet". */
+  level: LiftLevelName.nullable(),
+  /** Percent the est. max rose in the last 12 weeks, to a tenth; null with no set 12 weeks ago. */
+  gain_pct: z.number().nullable(),
+});
+
+export const StrengthBoard = z.object({ exercise_id: z.string(), rows: z.array(StrengthRow) });
+
+export const FriendsTab = z.object({
+  /** The reader first, then friends by share of plan. Empty when there are no friends. */
+  people: z.array(Friend),
+  latest: z.array(FriendWorkout),
+  strength: z.array(StrengthBoard),
+});
+
+export const SharedLift = z.object({
+  exercise_id: z.string(),
+  mine: LiftLevelName.nullable(),
+  theirs: LiftLevelName.nullable(),
+});
+
+export const FriendPage = z.object({
+  friend: Friend,
+  /** Days trained last calendar month; null when they don't share days. */
+  last_month_days: z.number().int().nullable(),
+  lifts: z.array(SharedLift),
+  workouts: z.array(FriendWorkout),
+});
+
+export const FriendReportSpec = z.object({
+  id: FriendReportID,
+  reason: z.enum(["name", "pretending", "spam", "other"]),
+});
+
+export type FriendLink = z.infer<typeof FriendLink>;
+export type FriendInvite = z.infer<typeof FriendInvite>;
+export type FriendSharing = z.infer<typeof FriendSharing>;
+export type FriendWeek = z.infer<typeof FriendWeek>;
+export type LiftLevelName = z.infer<typeof LiftLevelName>;
+export type StrengthBoard = z.infer<typeof StrengthBoard>;
+export type FriendWorkout = z.infer<typeof FriendWorkout>;
+export type Friend = z.infer<typeof Friend>;
+export type StrengthRow = z.infer<typeof StrengthRow>;
+export type FriendsTab = z.infer<typeof FriendsTab>;
+export type FriendPage = z.infer<typeof FriendPage>;
+export type FriendReportSpec = z.infer<typeof FriendReportSpec>;
